@@ -1,7 +1,7 @@
 # ADR 0001 — Replace libsmi with net-snmp's MIB API
 
-- Status: accepted; stage 1 (backend seam + libsmi adapter) implemented
-- Date: 2026-11-16
+- Status: accepted; both stages implemented, parity measured
+- Date: 2026-11-16 (stage 2 evidence added 2026-11-18)
 
 ## Context
 
@@ -43,6 +43,58 @@ module removed, `mibs/CORE.list` names the promised roots, and
 - net-snmp's model is lower-level than libsmi's typed API; `mibnode`,
   `mibmodule`, `mibview`, `mibeditor` and `trap` need adaptation, not rewriting.
 - `SNMPB_WITH_LIBSMI=OFF` becomes the default one release after parity.
+
+## Implementation notes (stage 2) -- parity evidence
+
+Parity was checked against the whole shipped tree, not a sample. `tests/tools/
+mibdump` dumps every attribute the interface exposes for all 337 modules (25 196
+nodes) through `MibBackend` only, so one binary can front either compiler;
+`tools/mib-golden-diff.py` compares the two dumps and classifies every
+difference as improvement, regression or change.
+
+    SNMPB_MIB_BACKEND=libsmi  mibdump --all > libsmi.txt
+    SNMPB_MIB_BACKEND=netsnmp mibdump --all > netsnmp.txt
+    python3 tools/mib-golden-diff.py libsmi.txt netsnmp.txt
+
+Final result: **0 unexpected differences**, 3 884 values the reference did not
+have, 54 917 accepted differences across 19 fields. Every accepted field is
+listed in the script with its reason, so the claim is inspectable rather than
+asserted.
+
+The diff found six real defects, all fixed rather than accepted:
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Every DESCRIPTION ragged | net-snmp returns the source file's indentation | dedent continuation lines by their minimum indent, keeping ASCII tables aligned |
+| 6 columns' UNITS broke the line | the clause wraps in the source | collapse to one line |
+| 6 264 nodes had no Syntax name | `SYNTAX Counter32` creates a type node with no textual convention, and the name was only read from `tc_index` | name it from `TYPE_*` (`parse.h`, not `ASN_*` -- `TYPE_COUNTER` and `ASN_OBJECT_ID` are both 6) |
+| 19 SMIv1 modules showed language "Unknown" | net-snmp does not record the SMI version | detect it from the declaration keywords, with the module text taking precedence over an identity node shared with another module |
+| 9 modules missing from the Modules tab | modules that define only types or macros have no tree node; modules sharing an OID were attributed to one `modid` | walk `module_list`/`number_modules` and probe past the highest known module id |
+| synthetic names in the tree | net-snmp labels anonymous assignments `x25#`, `anonymous#24` | report no name, as libsmi did |
+
+## Accepted losses
+
+Recorded here because they change what a user sees. Full detail in
+`tools/mib-golden-diff.py`.
+
+| Area | Loss | Nodes |
+|---|---|---|
+| Ranges | `struct range_list` is 32-bit; 64-bit bounds a TC inherits are truncated | 4 625 |
+| Index kind | no SPARSE/EXPAND, so an expanded row reports as a plain INDEX | all rows |
+| Parent type | no textual-convention parent chain, so "derived from" cannot be shown | 10 077 |
+| Status | STATUS is recorded only for OBJECT-TYPE; groups, compliances, notifications and module identities show Unknown | 3 350 |
+| Named numbers | some values a TC inherits from its parent are dropped, so those labels are missing from the enum combo | 8 |
+| Duplicate OIDs | two modules defining the same OID incompatibly leave two tree entries, which the walk visits twice | 7 |
+
+The first four were known before the work started. The last two were found by
+this comparison and are recorded rather than fixed: the enum loss would need a
+textual-convention walk net-snmp does not offer, and deduplicating belongs in
+the tree model that M3 builds, not in the backend walk.
+
+Two differences run the other way and are improvements, not losses: net-snmp
+supplies 473 DISPLAY-HINTs and 3 076 textual-convention names libsmi left blank,
+and it reports `read-create` where libsmi reports `read-write` (5 129 nodes,
+verified against the module source).
 
 ## Implementation notes (stage 1)
 

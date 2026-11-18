@@ -149,6 +149,71 @@ QString FromChar(const char *s)
     return s ? QString::fromUtf8(s) : QString();
 }
 
+// net-snmp hands back DESCRIPTION/REFERENCE exactly as written in the module:
+// continuation lines keep the source file's indentation. libsmi used to strip
+// it, and the properties panel is laid out for the stripped form -- with the
+// indentation left in, every paragraph after the first is ragged.
+//
+// Dedenting per line rather than re-flowing the text keeps the author's line
+// breaks and any deliberate blank lines, which is what the MIB author
+// intended, while making the result independent of the file's own layout.
+QString NormalizeText(const char *s)
+{
+    if (!s)
+        return QString();
+
+    QStringList lines = QString::fromUtf8(s).split(QLatin1Char('\n'));
+
+    // Trailing whitespace is never meaningful and shows up as ragged gaps in
+    // the properties panel.
+    for (QString &line : lines)
+    {
+        int end = line.size();
+        while (end > 0 && line.at(end - 1).isSpace())
+            --end;
+        line.truncate(end);
+    }
+
+    while (!lines.isEmpty() && lines.first().isEmpty())
+        lines.removeFirst();
+    while (!lines.isEmpty() && lines.last().isEmpty())
+        lines.removeLast();
+
+    // The first line of a DESCRIPTION starts immediately after the opening
+    // quote, so it carries no indentation; every continuation line carries the
+    // module file's. Removing that indentation is what makes the panel read as
+    // a paragraph instead of a ragged block.
+    //
+    // The amount removed is the *smallest* indentation among the continuation
+    // lines, not each line's own: a lot of IETF descriptions contain ASCII
+    // tables whose columns line up because of the extra indentation inside the
+    // clause, and trimming every line individually collapses them into
+    // unreadable text (1599 nodes in the shipped set, every policy table in
+    // IP-FORWARD-MIB among them). This is also exactly what libsmi did, so the
+    // two backends agree.
+    int common = -1;
+    for (int i = 1; i < lines.size(); ++i)
+    {
+        if (lines.at(i).isEmpty())
+            continue;
+
+        int indent = 0;
+        while (indent < lines.at(i).size() &&
+               lines.at(i).at(indent) == QLatin1Char(' '))
+            ++indent;
+
+        common = (common < 0) ? indent : qMin(common, indent);
+    }
+
+    if (common > 0)
+    {
+        for (int i = 1; i < lines.size(); ++i)
+            lines[i].remove(0, qMin(common, lines.at(i).size()));
+    }
+
+    return lines.join(QLatin1Char('\n'));
+}
+
 // net-snmp's value printers produce the form snmpget shows: "INTEGER: 7",
 // "STRING: \"foo\"", "Counter64: 12". A result cell shows the value alone, so
 // the type label and the quotes around a printable string are removed here.
@@ -221,7 +286,8 @@ class NetSnmpBackend;
 class NetSnmpTypeInfo : public MibTypeInfo
 {
 public:
-    explicit NetSnmpTypeInfo(const struct tree *node) : node_(node) {}
+    NetSnmpTypeInfo(const struct tree *node, const MibModuleInfo *module)
+        : node_(node), module_(module) {}
 
     const struct tree *raw() const { return node_; }
 
@@ -231,14 +297,25 @@ public:
     }
 
     // net-snmp keeps only the outermost textual convention for a node, which
-    // is the name the properties panel shows. An anonymous SYNTAX clause has
-    // none.
+    // is the name the properties panel shows.
+    //
+    // A SYNTAX clause that names one of the SMI base types directly --
+    // `SYNTAX Counter32`, `SYNTAX TimeTicks` -- creates a node with no
+    // textual convention at all, so the name has to come from the ASN.1 type
+    // underneath it. Without this, a quarter of the tree shows a blank Syntax
+    // row: 2495 Counter32 nodes, 759 Unsigned32, 602 Integer32, 490 Counter,
+    // 368 Counter64, 358 Gauge32 in the shipped MIB set alone.
+    //
+    // SMIv1 modules use the RFC 1155 spellings (Counter, Gauge); SMIv2 uses
+    // the RFC 2578 ones (Counter32, Gauge32). Plain OCTET STRING and the
+    // anonymous enumerations a node declares for itself stay nameless: they
+    // genuinely have no name, and the panel falls back to the base type.
     QString Name() const override
     {
-        if (node_->tc_index < 0)
-            return QString();
+        if (node_->tc_index >= 0)
+            return FromChar(get_tc_descriptor(node_->tc_index));
 
-        return FromChar(get_tc_descriptor(node_->tc_index));
+        return BaseTypeLabel();
     }
 
     bool IsImplicit() const override { return Name().isEmpty(); }
@@ -277,7 +354,53 @@ public:
     QString Format() const override { return FromChar(node_->hint); }
 
 private:
+    QString BaseTypeLabel() const
+    {
+        // An enumeration or BITS declared inside the OBJECT-TYPE has no name
+        // of its own; it is not a reference to a shared type.
+        if (node_->enums)
+            return QString();
+
+        const bool smiv1 =
+            module_ && module_->Language() == QLatin1String("SMIv1");
+
+        // struct tree::type holds TYPE_* constants from parse.h, not ASN_*
+        // tags -- the two namespaces overlap numerically (TYPE_COUNTER is 6,
+        // the same value as ASN_OBJECT_ID), so the ASN_* names must not be
+        // used here.
+        switch (node_->type)
+        {
+        case TYPE_INTEGER:
+        case TYPE_INTEGER32:
+            return QStringLiteral("Integer32");
+        case TYPE_OBJID:
+            return QStringLiteral("ObjectIdentifier");
+        case TYPE_COUNTER:
+            return smiv1 ? QStringLiteral("Counter") : QStringLiteral("Counter32");
+        case TYPE_GAUGE:
+            return smiv1 ? QStringLiteral("Gauge") : QStringLiteral("Gauge32");
+        case TYPE_TIMETICKS:
+            return QStringLiteral("TimeTicks");
+        case TYPE_IPADDR:
+            return QStringLiteral("IpAddress");
+        case TYPE_NETADDR:
+            return QStringLiteral("NetworkAddress");
+        case TYPE_OPAQUE:
+            return QStringLiteral("Opaque");
+        case TYPE_COUNTER64:
+            return QStringLiteral("Counter64");
+        case TYPE_UINTEGER:
+        case TYPE_UNSIGNED32:
+            return QStringLiteral("Unsigned32");
+        default:
+            // OCTET STRING, BITS and the anonymous INTEGER above have no name
+            // of their own; the panel falls back to the base type.
+            return QString();
+        }
+    }
+
     const struct tree *node_;
+    const MibModuleInfo *module_;
 };
 
 class NetSnmpNodeInfo : public MibNodeInfo
@@ -287,7 +410,19 @@ public:
 
     const struct tree *raw() const { return n_; }
 
-    QString Name() const override { return FromChar(n_->label); }
+    QString Name() const override
+    {
+        QString name = FromChar(n_->label);
+
+        // net-snmp synthesises labels for anonymous assignments -- "x25#",
+        // "anonymous#24". An SMI identifier can never contain '#', so such a
+        // label means "this node has no name", and the tree is better off
+        // showing the OID alone than an obviously generated string.
+        if (name.contains(QLatin1Char('#')))
+            return QString();
+
+        return name;
+    }
 
     QVector<quint32> Subids() const override { return OidOf(n_); }
 
@@ -384,9 +519,22 @@ public:
         return MibIndexKind::None;
     }
 
-    QString Units() const override { return FromChar(n_->units); }
-    QString Description() const override { return FromChar(n_->description); }
-    QString Reference() const override { return FromChar(n_->reference); }
+    QString Units() const override
+    {
+        // The UNITS clause may be wrapped in the source file; a row in the
+        // properties panel has to be one line.
+        QString text = NormalizeText(n_->units);
+        text.replace(QLatin1Char('\n'), QLatin1Char(' '));
+        return text;
+    }
+    QString Description() const override
+    {
+        return NormalizeText(n_->description);
+    }
+    QString Reference() const override
+    {
+        return NormalizeText(n_->reference);
+    }
 
     const MibTypeInfo *Type() const override
     {
@@ -394,7 +542,7 @@ public:
             return nullptr;
 
         if (!type_)
-            type_ = std::make_unique<NetSnmpTypeInfo>(n_);
+            type_ = std::make_unique<NetSnmpTypeInfo>(n_, module_);
 
         return type_.get();
     }
@@ -466,6 +614,24 @@ private:
 
         if (const auto m = revision.match(text); m.hasMatch())
             revision_ = m.captured(1).trimmed();
+
+        // net-snmp does not record which SMI version a module is written in,
+        // and its own parser accepts either. The declaration keywords are the
+        // distinguishing feature, and they are all in the file we just read.
+        // SMIv2 (RFC 2578) has MODULE-IDENTITY, MAX-ACCESS, NOTIFICATION-TYPE,
+        // TEXTUAL-CONVENTION, OBJECT-GROUP and MODULE-COMPLIANCE; SMIv1
+        // (RFC 1155/1212) has ACCESS and TRAP-TYPE and has none of those.
+        static const QRegularExpression v2(
+            QStringLiteral("\\b(MODULE-IDENTITY|MAX-ACCESS|NOTIFICATION-TYPE|"
+                           "TEXTUAL-CONVENTION|OBJECT-GROUP|MODULE-COMPLIANCE|"
+                           "NOTIFICATION-GROUP|WRITE-SYNTAX)\\b"));
+        static const QRegularExpression v1(
+            QStringLiteral("\\b(ACCESS|TRAP-TYPE)\\b"));
+
+        if (v2.match(text).hasMatch())
+            language_ = QStringLiteral("SMIv2");
+        else if (v1.match(text).hasMatch())
+            language_ = QStringLiteral("SMIv1");
     }
 
     int modid_;
@@ -1133,18 +1299,18 @@ private:
                 continue;
 
             module->SetIdentity(Node(candidate));
-            module->SetDescription(FromChar(candidate->description));
+            module->SetDescription(NormalizeText(candidate->description));
             break;
         }
 
-        // net-snmp does not record the SMI version of a module. A module with a
-        // MODULE-IDENTITY is SMIv2 by definition (RFC 2578 §5); one that only
-        // has TRAP-TYPE is SMIv1.
-        if (module->Identity())
-        {
+        // Language was detected from the module's own declaration keywords
+        // when the file was read, and that answer is the authoritative one: a
+        // MODULE-IDENTITY *node* at the module's OID may belong to another
+        // module (net-snmp links shared OIDs), which made RFC1269-MIB -- pure
+        // SMIv1 -- look like SMIv2.
+        if (module->Language().isEmpty() && module->Identity())
             module->SetLanguage(QStringLiteral("SMIv2"));
-        }
-        else
+        else if (module->Language().isEmpty())
         {
             for (const struct tree *candidate : nodes)
             {
@@ -1180,6 +1346,30 @@ private:
             if (node->modid >= 0)
                 module_nodes_[node->modid].append(node);
 
+            // An OID may be defined by several modules -- mib-2 is in both
+            // RFC1213-MIB and SNMPv2-MIB, every SMIv1 base node is in both
+            // RFC1155-SMI and its successor. net-snmp puts the last
+            // definition in `modid` and the rest in `module_list`; without
+            // this, nine modules (RFC1155-SMI, RFC-1212, RFC-1215, IPV6-TC,
+            // ...) have no node of their own and never appear in the Modules
+            // tab, even though LoadModule() reads them perfectly well.
+            if (node->module_list)
+            {
+                for (int i = 0; i < node->number_modules; ++i)
+                {
+                    const int modid = node->module_list[i];
+                    if (modid < 0 || modid == node->modid)
+                        continue;
+
+                    // module_list holds each module once per node, but guard
+                    // anyway: a duplicate here duplicates a row in the tab.
+                    const QVector<const struct tree *> &existing =
+                        module_nodes_[modid];
+                    if (!existing.contains(node))
+                        module_nodes_[modid].append(node);
+                }
+            }
+
             for (const struct tree *child = node->child_list; child;
                  child = child->next_peer)
             {
@@ -1202,6 +1392,24 @@ private:
     QList<int> AllModuleIds() const
     {
         QList<int> ids = ModuleNodeTable().keys();
+
+        // Modules whose declarations are all types or macros -- SNMPv2-TC,
+        // SNMPv2-CONF, RFC-1212, RFC-1215, IPV6-TC -- contribute no node to
+        // the tree, so a node-derived scan cannot see them at all. net-snmp
+        // offers no "list every module" call, but module ids are assigned
+        // densely from 1 in read order, so probing past the highest id the
+        // tree produced finds them. find_module() is a list walk and does not
+        // allocate for an unknown id.
+        int highest = 0;
+        for (int id : ids)
+            highest = qMax(highest, id);
+
+        const int limit = qMin(highest + 128, 1 << 16);
+        for (int id = 1; id <= limit; ++id)
+        {
+            if (!ids.contains(id) && find_module(id))
+                ids.append(id);
+        }
 
         // Module ids are assigned in load order, which is the order the
         // loaded-modules list has always shown.

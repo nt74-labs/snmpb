@@ -71,3 +71,14 @@ if(Python3_Interpreter_FOUND)
 else()
     message(STATUS "Python 3 not found: MIB closure test disabled")
 endif()
+
+# Whole-tree dump used to diff two MIB compilers against each other.  Not a
+# test: it is the input to tools/mib-golden-diff.py, which is what decides
+# whether the replacement backend is actually equivalent.
+add_executable(mibdump tools/mibdump.cpp)
+target_link_libraries(mibdump PRIVATE
+    Qt6::Core
+    snmpb_mib
+    SnmpB::warnings)
+target_compile_definitions(mibdump PRIVATE
+    SNMPB_MIB_DIR_DEFAULT="${SNMPB_MIB_DIR}")

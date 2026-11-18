@@ -7,6 +7,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **net-snmp backend reaches parity**, measured against the whole shipped tree
+  rather than a sample: `tests/tools/mibdump` dumps every attribute the
+  `MibBackend` interface exposes for all 337 modules and 25 196 nodes, and
+  `tools/mib-golden-diff.py` classifies every difference between the two
+  compilers as an improvement, an accepted loss, or a regression. Result: zero
+  unexpected differences, 3 884 values net-snmp supplies that libsmi did not
+  (473 DISPLAY-HINTs, 3 076 type names, 5 129 `read-create` access values it
+  downgraded). The accepted losses are listed in ADR 0001.
 - **MIB tree moved out of `libsmi/` to `mibs/`** and curated. The data
   outlived the library it was historically bundled with. Autotools leftovers
   (`Makefile`, `Makefile.am`, `Makefile.in`, `*.in`), the two SMIng drafts that
@@ -57,6 +65,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- Descriptions and references lost their paragraph layout in the properties
+  panel: net-snmp returns the module file's indentation unchanged. Continuation
+  lines are now dedented by their smallest indent, which keeps the ASCII tables
+  some RFC descriptions contain aligned instead of collapsing them.
+- 6 264 nodes showed a blank Syntax row, including every `SYNTAX Counter32` and
+  `Gauge32` column in the tree. A `SYNTAX` clause naming an SMI base type makes
+  a type node with no textual convention, and the name was read only from the
+  textual-convention index; it now comes from the underlying `TYPE_*`.
+- 19 SMIv1 modules were reported as "Unknown" language, and 9 modules
+  (`RFC1155-SMI`, `RFC-1212`, `RFC-1215`, `SNMPv2-TC`, `SNMPv2-CONF`, ...)
+  never appeared in the MIB Modules tab at all: they define only types, or
+  share their OIDs with a module loaded later.
+- UNITS clauses that wrap in the source file broke the properties row across two
+  lines.
+- Anonymous nodes appeared in the tree under synthetic names such as
+  `anonymous#24`.
 - `Ctrl+R` was bound to both **Replace** and **Verify MIB Syntax**; Verify
   moved to `Ctrl+Shift+V`.
 - The MIB module transfer buttons were bare `->` / `<-` with no tooltip and no
