@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Unit tests.  Integration and conformance suites (CTest fixtures driving a
+# real snmpd) land with the PDU engine work; the harness exists from day one so
+# that new code arrives with a test beside it.
+
+find_package(Qt6 QUIET COMPONENTS Test Gui)
+
+if(NOT TARGET Qt6::Test)
+    message(STATUS "Qt6::Test not found: unit tests will not be built")
+    return()
+endif()
+
+add_executable(tst_smoke unit/tst_smoke.cpp)
+
+target_link_libraries(tst_smoke PRIVATE
+    Qt6::Test
+    Qt6::Gui
+    SnmpB::warnings)
+
+target_include_directories(tst_smoke PRIVATE ${SNMPB_GENERATED_DIR})
+
+target_compile_definitions(tst_smoke PRIVATE
+    SNMPB_EXPECTED_VERSION="${PROJECT_VERSION}")
+
+add_test(NAME unit-smoke COMMAND tst_smoke)
+set_tests_properties(unit-smoke PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# Export writers: quoting, encoding and 64-bit fidelity.
+add_executable(tst_export unit/tst_export.cpp)
+target_link_libraries(tst_export PRIVATE
+    Qt6::Test
+    snmpb_export
+    SnmpB::warnings)
+add_test(NAME unit-export COMMAND tst_export)
+set_tests_properties(unit-export PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# MIB backend: lookups, tree navigation, types and value rendering. This is the
+# harness the net-snmp backend is checked against (ADR 0001). It uses only the
+# interface, so it builds whichever backend is linked.
+add_executable(tst_mibbackend unit/tst_mibbackend.cpp)
+target_link_libraries(tst_mibbackend PRIVATE
+    Qt6::Test
+    snmpb_mib
+    SnmpB::warnings)
+target_compile_definitions(tst_mibbackend PRIVATE
+    SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
+add_test(NAME unit-mibbackend COMMAND tst_mibbackend)
+
+# Search-path lifecycle, i.e. the sequence the GUI actually performs.
+add_executable(tst_mibbackend_paths unit/tst_mibbackend_paths.cpp)
+target_link_libraries(tst_mibbackend_paths PRIVATE
+    Qt6::Test
+    snmpb_mib
+    SnmpB::warnings)
+target_compile_definitions(tst_mibbackend_paths PRIVATE
+    SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
+add_test(NAME unit-mibbackend-paths COMMAND tst_mibbackend_paths)

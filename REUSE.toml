@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# REUSE metadata for files that cannot carry a comment header
+# (binaries, JSON, generated or third-party assets).
+# Per-file SPDX headers take precedence over these annotations.
+
+version = 1
+
+# The rewritten application icon and the artefacts generated from it are
+# original to this project.  This block is deliberately placed after the
+# app/images/** glob so it takes precedence for these three files (the master
+# snmpb.svg carries its own header).
+[[annotations]]
+path = ["app/images/snmpb.icns", "app/images/snmpb.ico", "app/images/snmpb.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 SnmpB contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = ["app/images/**", "installer/macosx/background.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2004-2011 Martin Jolicoeur"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+[[annotations]]
+path = "app/icons/deemakdakshina/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Deemak Dakshina"
+SPDX-License-Identifier = "CC-BY-3.0"
+
+[[annotations]]
+path = "app/icons/feathericons/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Feather Icons Project"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "app/icons/ionicons/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Ionic Project"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "app/icons/open-iconic/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Open Iconic Project"
+SPDX-License-Identifier = "MIT"
+
+# MIB modules are published by the IETF, IANA and vendors under their own
+# terms.  They are redistributed unmodified; see LICENSES/LicenseRef-IETF-MIB.txt.
+[[annotations]]
+path = "libsmi/mibs/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "IETF Trust and the persons identified as authors of the MIB modules"
+SPDX-License-Identifier = "LicenseRef-IETF-MIB"
+
+[[annotations]]
+path = ["CMakePresets.json", "*.md", "docs/**", ".gitignore"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 SnmpB contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"

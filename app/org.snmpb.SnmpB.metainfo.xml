@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 SnmpB contributors -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<component type="desktop-application">
+  <id>org.snmpb.SnmpB</id>
+  <metadata_license>GPL-2.0-or-later</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+
+  <name>SnmpB</name>
+  <summary>SNMP MIB browser, editor and trap receiver</summary>
+
+  <description>
+    <p>
+      SnmpB is a desktop SNMP management tool. It loads standard and private
+      MIB modules, queries and configures agents, and receives notifications.
+    </p>
+    <ul>
+      <li>SNMPv1, SNMPv2c and SNMPv3 with USM (MD5, SHA-1, SHA-2, DES, 3DES, AES-128/192/256)</li>
+      <li>MIB browser with node properties, enums, ranges and descriptions</li>
+      <li>MIB editor with syntax highlighting and RFC-to-MIB extraction</li>
+      <li>Get, GetNext, GetBulk, Get subtree, Walk, Set and table view</li>
+      <li>Trap and inform receiver with per-binding decoding</li>
+      <li>Agent discovery over IPv4 and IPv6</li>
+      <li>USM user and VACM view management</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">org.snmpb.SnmpB.desktop</launchable>
+  <provides>
+    <binary>snmpb</binary>
+    <mediatype>text/x-mib</mediatype>
+    <mediatype>text/x-pib</mediatype>
+    <mediatype>text/x-smi</mediatype>
+  </provides>
+
+  <categories>
+    <category>Network</category>
+    <category>Utility</category>
+  </categories>
+
+  <url type="homepage">https://sourceforge.net/projects/snmpb</url>
+  <url type="bugtracker">https://sourceforge.net/projects/snmpb/tickets</url>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="2.0.0" date="2026-11-16">
+      <description>
+        <p>Qt 6 port, snmp++ 4.0.2, OpenSSL-only crypto and a standard CMake build.</p>
+      </description>
+    </release>
+  </releases>
+</component>

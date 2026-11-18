@@ -1,0 +1,50 @@
+.\" SPDX-FileCopyrightText: 2026 SnmpB contributors
+.\" SPDX-License-Identifier: GPL-2.0-or-later
+.TH SNMPB 1 "2026-11-16" "SnmpB 2.0.0" "User Commands"
+.SH NAME
+snmpb \- SNMP MIB browser, editor and trap receiver
+.SH SYNOPSIS
+.B snmpb
+.RI [ file ]
+.SH DESCRIPTION
+.B SnmpB
+is a graphical SNMP management application.  It compiles standard and private
+MIB modules, lets you browse the resulting object tree, and issues SNMP
+requests against agents.
+.PP
+It supports SNMPv1, SNMPv2c and SNMPv3 (User-based Security Model with MD5,
+SHA-1, SHA-2 authentication and DES, 3DES, AES-128, AES-192 and AES-256
+privacy), over IPv4 and IPv6, and receives SNMP traps and informs.
+.SH ARGUMENTS
+.TP
+.I file
+A MIB file to open in the MIB editor at start-up.
+.SH OPTIONS
+.TP
+.B \-\-help
+Print a short usage summary and exit.
+.TP
+.B \-\-version
+Print the version and exit.
+.SH ENVIRONMENT
+.TP
+.B QT_QPA_PLATFORM
+Standard Qt platform selection, e.g.\fIoffscreen\fR for headless smoke tests.
+.SH FILES
+.TP
+.I ~/.config/SnmpB/
+User preferences, agent profiles, USM users and log settings.
+.TP
+.I share/snmpb/mibs/
+MIB modules installed with the application.
+.SH EXIT STATUS
+0 on success, non-zero on failure to start.
+.SH SEE ALSO
+.BR snmpget (1),
+.BR snmpwalk (1),
+.BR snmptable (1),
+.BR snmptrapd (1)
+.SH BUGS
+Please report issues at the project tracker; see the README for the URL.
+.SH LICENSE
+GPL-2.0-or-later.  This program comes with ABSOLUTELY NO WARRANTY.

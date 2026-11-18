@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Compiler warnings and sanitizers as an interface target, so every target
+# (application, tests) gets the same flags and CI can turn warnings into
+# errors without changing the code.
+
+include_guard(GLOBAL)
+
+# Names containing "::" are reserved for imported/alias targets, so the
+# real target is plain and the namespaced name is an alias.
+add_library(snmpb_warnings INTERFACE)
+add_library(SnmpB::warnings ALIAS snmpb_warnings)
+
+option(SNMPB_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(SNMPB_SANITIZER "Enable sanitizer: address, undefined, thread or OFF" OFF)
+
+if(MSVC)
+    target_compile_options(snmpb_warnings INTERFACE /W4)
+    if(SNMPB_WARNINGS_AS_ERRORS)
+        target_compile_options(snmpb_warnings INTERFACE /WX)
+    endif()
+else()
+    target_compile_options(snmpb_warnings INTERFACE
+        -Wall
+        -Wextra
+        -Wpedantic
+        -Wnon-virtual-dtor
+        -Woverloaded-virtual
+        -Wno-unused-parameter)   # Qt slot signatures carry unused parameters
+    if(SNMPB_WARNINGS_AS_ERRORS)
+        target_compile_options(snmpb_warnings INTERFACE -Werror)
+        # TODO(2.0.0): the Qt 6 port still carries a handful of Qt5-era
+        # deprecations and two ignored return values.  They are tracked in the
+        # roadmap (M2 clean-up); until then CI must not fail on them.
+        target_compile_options(snmpb_warnings INTERFACE
+            -Wno-error=deprecated-declarations
+            -Wno-error=unused-result
+            -Wno-error=unused-but-set-variable)
+    endif()
+endif()
+
+if(SNMPB_SANITIZER)
+    if(NOT SNMPB_SANITIZER MATCHES "^(address|undefined|thread)$")
+        message(FATAL_ERROR "SNMPB_SANITIZER must be address, undefined, thread or OFF")
+    endif()
+    if(MSVC)
+        message(FATAL_ERROR "Sanitizers are not supported with MSVC")
+    endif()
+    target_compile_options(snmpb_warnings INTERFACE
+        -fsanitize=${SNMPB_SANITIZER} -fno-omit-frame-pointer -g)
+    target_link_options(snmpb_warnings INTERFACE
+        -fsanitize=${SNMPB_SANITIZER})
+    message(STATUS "Sanitizer .................. ${SNMPB_SANITIZER}")
+endif()

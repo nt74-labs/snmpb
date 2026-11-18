@@ -1,0 +1,137 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versioning follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+- **Menu bar restructured** along the conventional SNMP-browser layout:
+  `File`, `Edit`, `View`, `Operations`, `Tools`, `MIB`, `Help`. All SNMP
+  requests (Get, Get Next, Get Bulk, Set, Walk, Table View) are now reachable
+  from the menu bar with accelerators, not only from the MIB tree's context
+  menu, and both paths share the same actions so their enabled state cannot
+  diverge.
+- User-facing terminology aligned with the standards the application
+  implements: "MIB module" (RFC 2578) instead of "MIB file", "variable
+  binding" (RFC 3416) instead of "varbind", ellipsis only where a dialogue
+  follows, title-case menu items, no duplicate accelerators.
+- **About dialogue rewritten**: current maintainer, original author and
+  SourceForge era kept as credits, implemented RFCs listed, licence stated as
+  GPL-2.0-or-later, and library versions shown from the compiled-in values.
+- New Help menu with Keyboard Shortcuts (F1). Previously the Help menu was
+  empty and therefore invisible on macOS.
+- **MIB parsing moved to net-snmp** (`app/netsnmp_backend.cpp`). The
+  `MibBackend` contract is unchanged: all 23 backend tests and a new
+  path-lifecycle suite pass with either compiler linked. net-snmp is actively
+  maintained (5.10.rc1, November 2026), packaged everywhere, and its headers
+  ship with the Homebrew keg, so the hand-built static libsmi 0.5.0 is no
+  longer needed for macOS builds. `SNMPB_WITH_LIBSMI` stays for exactly one
+  release so the two can be diffed.
+- **Application icon redrawn** from the original 18x18 PNG, which is the only
+  version of it that ever existed in the repository. The composition is kept
+  (yellow bolt across a blue window) and modernised: the document is now an
+  application window, and its face carries a MIB tree with one cyan node for
+  the object being polled. Regenerated as 1024 px `.icns`, 7-frame `.ico` and a
+  512 px PNG through `tools/make-icons.py`.
+- **Control metrics layer** (`app/uimetrics.cpp`): menus, combo boxes, buttons,
+  line edits and spin boxes are no longer sized by whatever the style happened
+  to produce. Heights derive from the application font with a 28 px floor
+  (WCAG 2.2 SC 2.5.8 asks for 24x24), and every dialogue gets 12 px content
+  margins, 8 px spacing and a 320 px minimum width.
+
+### Fixed
+- `Ctrl+R` was bound to both **Replace** and **Verify MIB Syntax**; Verify
+  moved to `Ctrl+Shift+V`.
+- The MIB module transfer buttons were bare `->` / `<-` with no tooltip and no
+  accessible name; they are now `→` / `←` with both.
+- Rich-text headings hard-coded `font-family:'Sans Serif'`, which produced a
+  Qt warning at every start and rendered incorrectly on macOS.
+- The `Preferences` action was only reachable through a menu macOS hides.
+- The main window opened at 819x600 regardless of display size. It now opens at
+  a working size derived from the screen (1100-1400 x 720-900), centred, with a
+  900x560 minimum. A saved geometry that no longer fits on any attached screen
+  is clamped and re-centred instead of leaving the window off-screen, and the
+  maximised state is remembered.
+- 19 form labels had no `buddy`, so assistive technology announced the field
+  and not what it was for; panel headings now name their pane the same way.
+- Primary dialogue buttons did not take Enter (`Find Next`, `Replace`,
+  `Go to`) and secondary buttons did not refuse it.
+- Two icon-only buttons (`AgentSettings`, `DiscoveryAgentSettings`) exposed no
+  tooltip and no accessible name.
+- `&Find Next` collided with the `&Find:` label mnemonic in the Replace
+  dialogue.
+
+### Added
+- **MIB backend seam** (`app/mibbackend.h`): every MIB query the application
+  makes (node lookup, tree navigation, types, ranges, enumerations, module
+  metadata, value rendering) now goes through a `MibBackend` interface, with
+  libsmi behind it in `app/libsmi_backend.cpp`. This is the first half of ADR
+  0001: the net-snmp implementation becomes a drop-in replacement that is
+  checked against the same `tests/unit/tst_mibbackend.cpp`.
+- `snmpb_mib` static library so the backend can be unit tested without a GUI.
+- `SNMPB_MIB_BACKEND` environment variable to select the backend at runtime
+  (only meaningful when two are compiled in).
+- **Trap log export** as CSV (RFC 4180) or JSON (RFC 8259), from
+  `File -> Export Traps...` or the trap log's context menu (all or selection).
+  Counter64 keeps its exact 64-bit value, byte strings that are not valid UTF-8
+  are written as `0x...` hex, and device-controlled fields that would be read
+  as spreadsheet formulas are defused. The writers live in `app/export.{h,cpp}`
+  with no SNMP or MIB dependency, so later result views can reuse them.
+- `CMakePresets.json` (Linux/macOS/Windows/CI) and a modern top-level CMake
+  project (`project(VERSION ... DESCRIPTION HOMEPAGE_URL)`, `qt_standard_project_setup()`).
+- `tests/` with CTest; the first test asserts version wiring and the presence of
+  the Qt SVG image-format plugin.
+- SPDX headers on every source file, `LICENSES/` and `REUSE.toml`.
+- AppStream metainfo, shared-mime-info definitions, scaled icon install, man page.
+- `README.md`, `BUILDING.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/architecture.md`,
+  `docs/adr/`, `docs/release.md`.
+
+### Changed
+- Version is generated from `project(VERSION)` into `SnmpBVersion.h`; the About
+  box, desktop entry and installers no longer carry their own copy.
+- `main.cpp`: `QApplication` is created before the first widget; application
+  metadata (`QApplication::setDesktopFileName`, version, domain) is set;
+  `--help` / `--version` are handled with `QCommandLineParser`.
+- Desktop entry renamed to the reverse-DNS app id `org.snmpb.SnmpB` and extended
+  with `Keywords`, `StartupWMClass` and `Comment`.
+- macOS bundle now uses a custom `Info.plist` with MIB document types.
+
+### Fixed
+- MIB search paths were joined with `;` on every platform. libsmi uses the
+  platform list separator (`:` on Unix, `;` on Windows), so on Linux and macOS
+  a multi-directory path resolved to one non-existent directory and **no MIB
+  was ever found**. The backend now uses the platform separator, which also
+  fixes the default path saved by older versions.
+- Two adjacent `GetPrintableValue()` calls could return each other's text:
+  libsmi renders into a single static buffer and the call sites held the
+  pointer. Value rendering now returns a `QString`.
+- `app/snmpb.qrc` was never listed in the build, so **no** resources were
+  compiled in and every MIB tree icon was missing. Added to the target sources.
+- About box no longer claims features that are disabled at compile time.
+
+### Removed
+- The **Graphs tab** and the Qwt dependency. The tab never plotted anything: its
+  data path (`Graph::timerEvent`, `AddCurve`, `RemoveCurve`) was entirely inside
+  `#if 0`, so plots were saved as configuration but no SNMP request was ever
+  issued and no curve was ever attached. `graphs.conf` entries are ignored.
+  Dropping Qwt also removes the one dependency Debian/Ubuntu do not package for
+  Qt 6.
+- `libtomcrypt/` and its CMake shim: OpenSSL (through snmp++ 4) is the only
+  crypto backend.
+- Vendored `snmp++/` (3.4.1) and `qwt/` source trees; both are consumed as
+  system/prefix packages.
+- `USE_BUNDLED_*` options and their `ExternalProject` downloads at configure time.
+- Legacy top-level `Makefile` (qmake-era) and `readme.txt` / `install.txt`
+  (superseded by `README.md` / `BUILDING.md`).
+
+### Security
+- libsmi is now explicitly deprecated and optional (`SNMPB_WITH_LIBSMI`);
+  CVE-2026-111137 is documented in `SECURITY.md` until the net-snmp backend lands.
+
+See `docs/history/changelog-legacy.txt` for the 0.x-1.2 history.
+
+## [1.2] - 2017
+
+Last upstream release: Qt 4/5, libsmi, snmp++ 3.3.x, libtomcrypt.

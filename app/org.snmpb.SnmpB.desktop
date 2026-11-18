@@ -1,0 +1,17 @@
+[Desktop Entry]
+# SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+Type=Application
+Name=SnmpB
+GenericName=SNMP MIB Browser
+Comment=Browse MIBs, query agents and receive SNMP traps
+Exec=snmpb %f
+TryExec=snmpb
+Icon=org.snmpb.SnmpB
+Terminal=false
+Categories=Network;Utility;
+Keywords=SNMP;MIB;agent;trap;OID;
+MimeType=text/x-mib;text/x-pib;text/x-smi;
+StartupNotify=true
+StartupWMClass=snmpb

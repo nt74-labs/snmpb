@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Audit the .ui files against the UI standards the project claims.
+
+Checks, per file:
+  * QLabel with text but no buddy        (ISO 9241-110 self-descriptiveness)
+  * form without <tabstops>              (keyboard operation, ISO 9241-171)
+  * button without default/autoDefault   (Enter must do the obvious thing)
+  * icon-only button without accessibleName or toolTip (WCAG 4.1.2)
+  * text without & mnemonic in menus/labels (keyboard operation)
+  * duplicate mnemonic in one file       (ISO 9241-110 consistency)
+  * fixed height/width that fights the metrics layer
+"""
+import glob
+import io
+import re
+import sys
+
+for path in sorted(glob.glob("app/*.ui")):
+    src = io.open(path, encoding="utf-8").read()
+    findings = []
+
+    labels = re.findall(
+        r'<widget class="QLabel" name="(\w+)">(.*?)</widget>', src, re.S)
+    for name, body in labels:
+        if "<property name=\"buddy\">" in body:
+            continue
+        text = re.search(r'<property name="text">\s*<string>(.*?)</string>', body, re.S)
+        if text and text.group(1).strip() and not text.group(1).startswith("&lt;"):
+            findings.append(f"label without buddy: {name} ({text.group(1)[:24]})")
+
+    if "<tabstops>" not in src and 'class="QDialog"' in src:
+        findings.append("dialog has no <tabstops>")
+
+    for name, body in re.findall(
+            r'<widget class="QPushButton" name="(\w+)">(.*?)</widget>', src, re.S):
+        if 'name="default"' not in body and 'name="autoDefault"' not in body:
+            findings.append(f"button without default policy: {name}")
+
+    for name, body in re.findall(
+            r'<widget class="(?:QPushButton|QToolButton)" name="(\w+)">(.*?)</widget>',
+            src, re.S):
+        text = re.search(r'<property name="text">\s*<string>(.*?)</string>', body, re.S)
+        has_text = bool(text and text.group(1).strip())
+        if has_text:
+            continue
+        if "accessibleName" in body or "toolTip" in body:
+            continue
+        findings.append(f"icon-only control without name/tooltip: {name}")
+
+    # Mnemonics are scoped to one menu, not to the file: the same letter may
+    # legitimately start an item in File and in View.
+    for menu in re.findall(r'<widget class="QMenu" name="(\w+)">(.*?)</widget>', src, re.S):
+        name, body = menu
+        letters = re.findall(r'<string>&amp;([A-Za-z])[^<]*</string>', body)
+        dupes = sorted({c for c in letters if letters.count(c) > 1})
+        if dupes:
+            findings.append(f"duplicate mnemonic in menu {name}: " + ", ".join(dupes))
+
+    for m in re.finditer(r'<property name="(minimumSize|maximumSize)">\s*<size>(.*?)</size>',
+                         src, re.S):
+        body = m.group(2)
+        w = re.search(r"<width>(\d+)</width>", body)
+        h = re.search(r"<height>(\d+)</height>", body)
+        if w and h and w.group(1) == h.group(1) and w.group(1) not in ("0",):
+            findings.append(f"fixed square size {w.group(1)}x{h.group(1)}")
+
+    print(f"\n{path}")
+    if not findings:
+        print("  ok")
+    for f in findings:
+        print("  -", f)

@@ -1,0 +1,384 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// MIB backend interface.
+//
+// SnmpB used libsmi directly from a dozen places: every widget reached into
+// SmiNode/SmiType/SmiModule structs and called smi* functions. That made the
+// MIB compiler impossible to replace and kept the project tied to a library
+// with no upstream since 2013 (see docs/adr/0001-net-snmp-mib-backend.md).
+//
+// This header is the seam. Callers ask questions ("what are the children of
+// this node?", "what does this value look like?") and never see a backend
+// structure. Two implementations exist behind it:
+//
+//   LibsmiBackend  -- the historical behaviour, kept as the reference.
+//   NetSnmpBackend -- struct tree walking plus sprint_realloc_*.
+//
+// Design notes:
+//
+//  * Handles are opaque, backend-owned, interned and stable for the lifetime
+//    of a backend instance. Callers may compare them by pointer (the old code
+//    compared SmiNode* the same way) and must not keep them across a
+//    Restart()/Shutdown(): the MIB tree is rebuilt there, exactly as it was
+//    when smiExit()/smiInit() were called.
+//
+//  * Everything returned is a value (QString, QVector), never a borrowed C
+//    string. The libsmi paths returned pointers into a single static render
+//    buffer, so two adjacent calls could overwrite each other's text.
+//
+//  * Rendering stays with the backend because it is the only place that can
+//    do it correctly: enum labels, DISPLAY-HINTs and TimeTicks formatting all
+//    come from the MIB compiler, not from the widget.
+
+#ifndef MIBBACKEND_H
+#define MIBBACKEND_H
+
+#include <QByteArray>
+#include <QList>
+#include <QString>
+#include <QStringList>
+#include <QVector>
+
+#include <functional>
+
+// ---------------------------------------------------------------------------
+// Node classification, access and status
+// ---------------------------------------------------------------------------
+
+// Mirrors the SMI node kinds SnmpB displays. `Unknown` exists because both
+// backends have nodes that fit none of the categories.
+enum class MibKind
+{
+    Node,           // plain OBJECT IDENTIFIER / OBJECT-IDENTITY
+    Scalar,
+    Table,
+    Row,
+    Column,
+    Notification,
+    Group,
+    NotificationGroup,
+    Compliance,
+    Capabilities,
+    ModuleIdentity,
+    Unknown
+};
+
+enum class MibAccess
+{
+    NotAccessible,
+    Notify,
+    ReadOnly,
+    ReadWrite,
+    ReadCreate,
+    Install,
+    InstallNotify,
+    ReportOnly,
+    Unknown
+};
+
+enum class MibStatus
+{
+    Current,
+    Deprecated,
+    Mandatory,
+    Optional,
+    Obsolete,
+    Unknown
+};
+
+// The ASN.1 base type, i.e. what the value on the wire actually is.
+enum class MibBaseType
+{
+    Unknown,
+    Integer32,
+    OctetString,
+    ObjectIdentifier,
+    Unsigned32,
+    Unsigned64,
+    Enum,
+    Bits
+};
+
+// The SMI declaration that introduced the node. Used for the "SMI Type" row
+// in the properties panel and to find OBJECT-IDENTIFIER assignments.
+enum class MibDecl
+{
+    Unknown,
+    ObjectType,
+    ObjectIdentity,
+    ModuleIdentity,
+    NotificationType,
+    TrapType,
+    ObjectGroup,
+    NotificationGroup,
+    ModuleCompliance,
+    AgentCapabilities,
+    ValueAssignment
+};
+
+// ---------------------------------------------------------------------------
+// Small value types
+// ---------------------------------------------------------------------------
+
+enum class MibIndexKind
+{
+    None,
+    Index,
+    Augment,
+    Sparse,
+    Expand,
+    Reorder,
+    Unknown
+};
+
+struct MibRange
+{
+    qint64 min = 0;
+    qint64 max = 0;
+};
+
+struct MibNamedNumber
+{
+    QString name;
+    qint64 value = 0;
+};
+
+// A node's type as far as SnmpB cares: base type for parsing SET values,
+// ranges for validation, named numbers for the enum combo box, and the
+// textual-convention name for display.
+class MibTypeInfo
+{
+public:
+    virtual ~MibTypeInfo() = default;
+
+    virtual MibBaseType BaseType() const = 0;
+
+    // Name of the composed type / textual convention, or an empty string when
+    // the node uses an anonymous (implicit) type.
+    virtual QString Name() const = 0;
+
+    // True for the anonymous type the compiler synthesises for a node's own
+    // SYNTAX clause, e.g. the `INTEGER { up(1) }` inside an OBJECT-TYPE.
+    // Callers use ParentType() when they want the named definition.
+    virtual bool IsImplicit() const = 0;
+
+    virtual QVector<MibRange> Ranges() const = 0;
+    virtual QVector<MibNamedNumber> NamedNumbers() const = 0;
+
+    // ASN.1 DISPLAY-HINT, empty when the type has none.
+    virtual QString Format() const = 0;
+};
+
+class MibNodeInfo;
+class MibModuleInfo;
+
+// ---------------------------------------------------------------------------
+// Node handle
+// ---------------------------------------------------------------------------
+
+class MibNodeInfo
+{
+public:
+    virtual ~MibNodeInfo() = default;
+
+    virtual QString Name() const = 0;
+
+    // Numeric OID as sub-identifiers. SnmpB needs both forms: the components
+    // for snmp++ (which takes unsigned longs, not a string) and the dotted
+    // string for display and for Oid.
+    virtual QVector<quint32> Subids() const = 0;
+    virtual QString OidString() const = 0;
+
+    virtual MibKind Kind() const = 0;
+    virtual MibDecl Decl() const = 0;
+    virtual MibAccess Access() const = 0;
+    virtual MibStatus Status() const = 0;
+
+    // Row-only: the row can be created by a manager, which is what makes its
+    // columns read-create rather than read-write.
+    virtual bool RowCreatable() const = 0;
+
+    // Row-only: how the row obtains its index.
+    virtual MibIndexKind IndexKind() const = 0;
+
+    virtual QString Units() const = 0;
+    virtual QString Description() const = 0;
+    virtual QString Reference() const = 0;
+
+    // nullptr when the node has no type (plain nodes, tables, notifications).
+    virtual const MibTypeInfo *Type() const = 0;
+    virtual const MibModuleInfo *Module() const = 0;
+};
+
+// ---------------------------------------------------------------------------
+// Module handle
+// ---------------------------------------------------------------------------
+
+class MibModuleInfo
+{
+public:
+    virtual ~MibModuleInfo() = default;
+
+    virtual QString Name() const = 0;
+
+    // File the module was read from. SnmpB keys the loaded/unloaded lists on
+    // this, because two modules may share a file and one file may define one
+    // module.
+    virtual QString Path() const = 0;
+
+    virtual QString Description() const = 0;
+    virtual QString Organization() const = 0;
+    virtual QString ContactInfo() const = 0;
+
+    // "SMIv1", "SMIv2", "SMIng", "SPPI" or "Unknown".
+    virtual QString Language() const = 0;
+
+    // Date of the most recent REVISION clause, formatted for display; empty
+    // when the module has none.
+    virtual QString LastRevision() const = 0;
+
+    // Distinct module names this module imports from, in definition order.
+    virtual QStringList Imports() const = 0;
+
+    // MODULE-IDENTITY node, or nullptr.
+    virtual const MibNodeInfo *Identity() const = 0;
+};
+
+// ---------------------------------------------------------------------------
+// Value rendering
+// ---------------------------------------------------------------------------
+
+// A concrete value to render. Only the member matching `type` is meaningful.
+struct MibValue
+{
+    MibBaseType type = MibBaseType::Unknown;
+    qint64 signedValue = 0;
+    quint64 unsignedValue = 0;
+    QByteArray bytes;
+    QVector<quint32> oid;
+};
+
+struct MibError
+{
+    QString path;
+    int line = 0;
+    int severity = 0;       // libsmi levels 0..9; 0-1 error, 2-5 warning
+    QString message;
+    QString tag;
+};
+
+// How much the compiler should tell us. Opening a directory of vendor MIBs
+// with full diagnostics produces hundreds of dialogs' worth of noise, while
+// "Verify MIB" wants every warning.
+enum class MibErrorLevel
+{
+    Errors,     // fatal problems only (default when loading)
+    Warnings,   // + warnings (scanning a MIB directory)
+    All         // + informational notes (MIB verification)
+};
+
+// ---------------------------------------------------------------------------
+// Backend
+// ---------------------------------------------------------------------------
+
+class MibBackend
+{
+public:
+    using ErrorHandler = std::function<void(const MibError &)>;
+
+    virtual ~MibBackend() = default;
+
+    // For logs and for the backend-selection environment variable.
+    virtual QString Name() const = 0;
+
+    // Identity of the MIB compiler itself, for the About box.
+    virtual QString Version() const = 0;
+    virtual QString Homepage() const = 0;
+
+    // Initialise the compiler with an ordered list of MIB directories.
+    // Calling Init() again is allowed and resets all loaded modules.
+    virtual bool Init(const QStringList &searchPaths) = 0;
+
+    // Rebuild the compiler from scratch, keeping the current search path.
+    virtual void Restart() = 0;
+
+    virtual void Shutdown() = 0;
+
+    virtual QStringList SearchPaths() const = 0;
+    virtual void SetSearchPaths(const QStringList &paths) = 0;
+
+    virtual void SetErrorHandler(ErrorHandler handler) = 0;
+
+    virtual void SetErrorLevel(MibErrorLevel level) = 0;
+
+    // Read a module by name or by file name. Returns the module name, or an
+    // empty string on failure.
+    virtual QString LoadModule(const QString &nameOrFile) = 0;
+
+    virtual QList<const MibModuleInfo *> Modules() const = 0;
+    virtual const MibModuleInfo *ModuleByName(const QString &name) const = 0;
+
+    // `module` may be empty when the name is unambiguous.
+    virtual const MibNodeInfo *NodeByName(const QString &name,
+                                          const QString &module = QString()) const = 0;
+
+    // Longest-prefix match, so an instance OID resolves to its object.
+    virtual const MibNodeInfo *NodeByOid(const QVector<quint32> &oid) const = 0;
+
+    // Tree navigation. Child/Sibling return nullptr at the end of a list.
+    virtual const MibNodeInfo *Child(const MibNodeInfo *node) const = 0;
+    virtual const MibNodeInfo *Sibling(const MibNodeInfo *node) const = 0;
+    virtual const MibNodeInfo *Parent(const MibNodeInfo *node) const = 0;
+
+    // Named type an anonymous type is derived from, or nullptr.
+    virtual const MibTypeInfo *ParentType(const MibTypeInfo *type) const = 0;
+
+    // For rows: the row this one augments, or the row/table its INDEX refers
+    // to. nullptr when there is no relation.
+    virtual const MibNodeInfo *RelatedNode(const MibNodeInfo *node) const = 0;
+
+    // For rows: the columns that make up the index, in order. Empty when the
+    // row has no INDEX clause.
+    virtual QList<const MibNodeInfo *> IndexColumns(const MibNodeInfo *row) const = 0;
+    virtual bool IndexImplied(const MibNodeInfo *row) const = 0;
+
+    // Every node read from a module, in definition order, filtered by the
+    // caller (the module loader wants the OBJECT-IDENTIFIER assignments).
+    virtual QList<const MibNodeInfo *> ModuleNodes(const MibModuleInfo *module) const = 0;
+
+    // Render a value the way the MIB says it should look: enum labels,
+    // TimeTicks as 0:00:12.34, OCTET STRING per DISPLAY-HINT.
+    virtual QString RenderValue(const MibValue &value,
+                                const MibTypeInfo *type) const = 0;
+
+    // Render an OID value with symbolic names where the MIB defines them,
+    // falling back to numeric for the part that has none.
+    virtual QString RenderOidSymbolic(const QVector<quint32> &oid) const = 0;
+};
+
+// ---------------------------------------------------------------------------
+// Process-wide access
+// ---------------------------------------------------------------------------
+
+// The backend is a lazily created singleton: the MIB subsystem is used from
+// static helpers (Agent::GetNodeFromOid, MibNode::GetOid) and from widgets
+// that have no pointer to the owning Snmpb object, and a global compiler is
+// what libsmi itself was anyway.
+MibBackend *Mib(void);
+
+// Replace the backend (tests, and the --mib-backend command line switch).
+// Takes ownership; destroys the previous instance, invalidating every handle.
+void SetMibBackendKind(const QString &name);
+
+// Common name-with-instance formatting, e.g. "ifDescr.2" for
+// ("1.3.6.1.2.1.2.2.1.2", "1.3.6.1.2.1.2.2.1.2.2"). Shared by the trap export,
+// the MIB selection dialog and the result log, all of which had their own
+// copy of this string walk.
+QString MibNameWithInstance(const MibNodeInfo *node, const QString &fullOid);
+
+// The instance part alone (".2" above), including the leading dot; empty when
+// the OID is the node itself or does not extend it.
+QString MibInstanceSuffix(const MibNodeInfo *node, const QString &fullOid);
+
+#endif // MIBBACKEND_H

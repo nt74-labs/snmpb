@@ -1,0 +1,234 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# macOS deployment, run by `cmake --install`.
+#
+# macdeployqt copies every plugin it can find, which on Homebrew means the
+# image-format, icon-engine and input-context plugins.  Those pull in QtSvg,
+# QtPdf, QtVirtualKeyboard and the whole QML runtime -- tens of megabytes
+# SnmpB never loads -- and then fail to resolve their frameworks, because
+# macdeployqt looks for "@rpath/QtSvg.framework" relative to the *destination*
+# bundle, where it does not exist yet:
+#
+#   ERROR: Cannot resolve rpath "@rpath/QtSvg.framework/Versions/A/QtSvg"
+#
+# -libpath cannot fix that.  The silent consequence is the one that matters:
+# libqsvgicon.dylib ships with no framework behind it, and every MIB tree icon
+# is an alias to an .svg, so the tree comes up with no icons at all.
+#
+# The working sequence, verified on macOS 27 / Qt 6.12 (Homebrew):
+#
+#   1. copy the plugins the application loads into the bundle,
+#   2. run macdeployqt with -no-plugins and -executable=<plugin> for each of
+#      them, so it rewrites their absolute Homebrew references to
+#      @executable_path-relative ones and copies the frameworks they need
+#      (QtSvg) properly,
+#   3. verify, and fail the install rather than ship the bundle half-deployed.
+#
+# macdeployqt ad-hoc signs what it touches, which is required: copying or
+# editing an arm64 binary invalidates its signature and macOS refuses to load
+# unsigned code.
+#
+# @SNMPB_*@ are substituted at configure time; CMAKE_INSTALL_PREFIX is left
+# alone so that it follows `cmake --install --prefix`.
+
+# `cmake --install --prefix dist/macos` leaves CMAKE_INSTALL_PREFIX relative,
+# and macdeployqt is given absolute paths, so resolve it once here.
+get_filename_component(_prefix "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}" ABSOLUTE)
+set(_app "${_prefix}/snmpb.app")
+
+if(NOT EXISTS "${_app}/Contents/MacOS/snmpb")
+    message(WARNING "macOS deploy: ${_app} not found, skipping")
+    return()
+endif()
+
+# --- 1. the plugins the application loads ---------------------------------
+# platforms/libqcocoa     mandatory on macOS
+# platforms/libqoffscreen headless smoke tests (CI, release checks); without
+#                         it the app cannot be started on a machine with no
+#                         logged-in session
+# styles/libqmacstyle     native widget metrics
+# iconengines/libqsvgicon + imageformats/libqsvg: the MIB tree icons
+set(_snmpb_plugins
+    "platforms/libqcocoa.dylib"
+    "platforms/libqoffscreen.dylib"
+    "styles/libqmacstyle.dylib"
+    "iconengines/libqsvgicon.dylib"
+    "imageformats/libqsvg.dylib")
+
+set(_snmpb_deploy_args
+    "snmpb.app" "-no-plugins" "-always-overwrite" "-appstore-compliant")
+
+foreach(_plugin IN LISTS _snmpb_plugins)
+    set(_source "@SNMPB_QT_PLUGINS@/${_plugin}")
+    if(NOT EXISTS "${_source}")
+        message(FATAL_ERROR "macOS deploy: missing Qt plugin ${_source}")
+    endif()
+
+    # The umbrella keg holds symlinks; copying one would land a dangling
+    # plugin in the bundle, so resolve to the real file first.
+    file(REAL_PATH "${_source}" _source)
+
+    get_filename_component(_dir "${_plugin}" DIRECTORY)
+    get_filename_component(_name "${_plugin}" NAME)
+    file(MAKE_DIRECTORY "${_app}/Contents/PlugIns/${_dir}")
+    file(COPY "${_source}" DESTINATION "${_app}/Contents/PlugIns/${_dir}")
+
+    # Homebrew keg files are read-only, and macdeployqt has to rewrite the
+    # Mach-O headers of the copy.
+    file(CHMOD "${_app}/Contents/PlugIns/${_plugin}" PERMISSIONS
+         OWNER_READ OWNER_WRITE OWNER_EXECUTE
+         GROUP_READ GROUP_EXECUTE
+         WORLD_READ WORLD_EXECUTE)
+
+    list(APPEND _snmpb_deploy_args
+         "-executable=${_app}/Contents/PlugIns/${_plugin}")
+endforeach()
+
+# --- 2. deploy -------------------------------------------------------------
+execute_process(
+    COMMAND "@SNMPB_MACDEPLOYQT@" ${_snmpb_deploy_args}
+    WORKING_DIRECTORY "${_prefix}"
+    RESULT_VARIABLE _rc)
+
+if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR "macdeployqt failed (${_rc}); ${_app} is incomplete")
+endif()
+
+# --- 2b. OpenSSL provider modules -----------------------------------------
+# libcrypto dlopen()s these from the MODULESDIR compiled into it, which is the
+# build machine's Homebrew prefix.  Without the copy, SNMPv3 DES -- the only
+# privacy protocol some agents offer -- fails at connect time on any machine
+# that has no Homebrew.  app/main.cpp points OPENSSL_MODULES at this directory.
+if(IS_DIRECTORY "@SNMPB_OPENSSL_MODULES@")
+    set(_ossl "${_app}/Contents/Resources/ossl-modules")
+    file(MAKE_DIRECTORY "${_ossl}")
+
+    # The module links libcrypto by absolute path.  Derive the bundle-relative
+    # target from what is actually in Contents/Frameworks rather than assuming
+    # a soname, so an OpenSSL major bump does not silently break the copy.
+    file(GLOB _ossl_crypto "${_app}/Contents/Frameworks/libcrypto*.dylib")
+    list(LENGTH _ossl_crypto _ossl_crypto_count)
+
+    file(GLOB _ossl_modules "@SNMPB_OPENSSL_MODULES@/*.dylib")
+    foreach(_module IN LISTS _ossl_modules)
+        get_filename_component(_name "${_module}" NAME)
+        file(COPY "${_module}" DESTINATION "${_ossl}")
+        file(CHMOD "${_ossl}/${_name}" PERMISSIONS
+             OWNER_READ OWNER_WRITE OWNER_EXECUTE
+             GROUP_READ GROUP_EXECUTE
+             WORLD_READ WORLD_EXECUTE)
+
+        # From Contents/Resources/ossl-modules, the frameworks are two levels
+        # up: ../../Frameworks.  (Three levels up lands outside the bundle,
+        # which is exactly the bug this replaces: the provider then fails to
+        # dlopen and DES support disappears without a word.)
+        if(_ossl_crypto_count GREATER 0)
+            list(GET _ossl_crypto 0 _ossl_crypto_path)
+            get_filename_component(_ossl_crypto_name "${_ossl_crypto_path}" NAME)
+
+            # The absolute path is recorded verbatim in the module, so read it
+            # back and rewrite whatever it is -- Cellar, /usr/local, anything.
+            # (CMake's regex engine has no \n class inside a bracket
+            # expression, so split into lines first.)
+            execute_process(COMMAND otool -L "${_ossl}/${_name}"
+                            OUTPUT_VARIABLE _ossl_deps
+                            RESULT_VARIABLE _rc)
+            if(_rc EQUAL 0)
+                string(REPLACE "\n" ";" _ossl_lines "${_ossl_deps}")
+                set(_ossl_old "")
+                foreach(_line IN LISTS _ossl_lines)
+                    string(STRIP "${_line}" _line)
+                    if(_line MATCHES "libcrypto" AND NOT _line MATCHES ":$")
+                        separate_arguments(_ossl_tokens UNIX_COMMAND "${_line}")
+                        list(GET _ossl_tokens 0 _ossl_old)
+                        break()
+                    endif()
+                endforeach()
+
+                if(_ossl_old)
+                    execute_process(COMMAND "@CMAKE_INSTALL_NAME_TOOL@"
+                                    -change "${_ossl_old}"
+                                            "@loader_path/../../Frameworks/${_ossl_crypto_name}"
+                                            "${_ossl}/${_name}"
+                                    RESULT_VARIABLE _rc)
+                    if(NOT _rc EQUAL 0)
+                        message(FATAL_ERROR
+                            "macOS deploy: cannot repoint ${_name} at the bundle libcrypto")
+                    endif()
+                else()
+                    message(FATAL_ERROR
+                        "macOS deploy: ${_name} has no libcrypto dependency to repoint")
+                endif()
+            endif()
+
+            # Fail loudly rather than ship a provider that cannot load.
+            execute_process(COMMAND otool -L "${_ossl}/${_name}"
+                            OUTPUT_VARIABLE _ossl_check)
+            string(REPLACE "\n" ";" _ossl_lines "${_ossl_check}")
+            foreach(_line IN LISTS _ossl_lines)
+                string(STRIP "${_line}" _line)
+                if(_line MATCHES "libcrypto" AND NOT _line MATCHES ":$")
+                    # Plain prefix test: escaping "./" in a CMake regex is a
+                    # needless trap, and a wrong pattern here would fail an
+                    # install that is actually correct.
+                    string(FIND "${_line}" "@loader_path/../../Frameworks/libcrypto" _pos)
+                    if(NOT _pos EQUAL 0)
+                        message(FATAL_ERROR
+                            "macOS deploy: ${_name} still points outside the bundle: ${_line}")
+                    endif()
+                endif()
+            endforeach()
+        else()
+            message(WARNING
+                "macOS deploy: no libcrypto in the bundle; skipping ${_name}")
+        endif()
+
+        execute_process(COMMAND "@SNMPB_CODESIGN@" --force --sign - "${_ossl}/${_name}"
+                        RESULT_VARIABLE _rc)
+        if(NOT _rc EQUAL 0)
+            message(FATAL_ERROR "macOS deploy: cannot ad-hoc sign ${_name}")
+        endif()
+    endforeach()
+endif()
+
+# --- 3. verify -------------------------------------------------------------
+foreach(_path
+        "Contents/Frameworks/QtCore.framework"
+        "Contents/Frameworks/QtGui.framework"
+        "Contents/Frameworks/QtWidgets.framework"
+        "Contents/Frameworks/QtSvg.framework"
+        "Contents/PlugIns/platforms/libqcocoa.dylib"
+        "Contents/PlugIns/iconengines/libqsvgicon.dylib")
+    if(NOT EXISTS "${_app}/${_path}")
+        message(FATAL_ERROR "macOS deploy: ${_path} missing from the bundle")
+    endif()
+endforeach()
+
+# A framework still referenced by absolute path would load twice -- once from
+# the bundle, once from the developer's Homebrew prefix -- which is the classic
+# source of "mysterious crashes" in a half-deployed bundle.
+foreach(_binary
+        "${_app}/Contents/Frameworks/QtSvg.framework/Versions/A/QtSvg"
+        "${_app}/Contents/PlugIns/iconengines/libqsvgicon.dylib"
+        "${_app}/Contents/PlugIns/imageformats/libqsvg.dylib")
+    execute_process(COMMAND otool -L "${_binary}"
+                    OUTPUT_VARIABLE _libs
+                    RESULT_VARIABLE _rc)
+    if(NOT _rc EQUAL 0)
+        continue()
+    endif()
+
+    # The first line is the file, the second its install id.  A framework id
+    # that names the developer's Homebrew prefix is harmless -- nothing loads
+    # a framework by its id -- but any *dependency* naming it means the bundle
+    # would load that library twice, once from Contents/Frameworks and once
+    # from /opt/homebrew.  That is the failure this check exists for.
+    string(REGEX REPLACE "^[^\n]*\n" "" _deps "${_libs}")
+    string(REGEX REPLACE "^[^\n]*\n" "" _deps "${_deps}")
+    if(_deps MATCHES "/opt/homebrew")
+        message(FATAL_ERROR
+            "macOS deploy: ${_binary} still depends on a Homebrew path; "
+            "macdeployqt did not rewrite it")
+    endif()
+endforeach()

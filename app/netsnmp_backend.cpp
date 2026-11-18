@@ -1,0 +1,1272 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// net-snmp implementation of MibBackend.
+//
+// net-snmp keeps MIB modules in one global `struct tree` per node (see
+// <net-snmp/library/parse.h>). That structure is what this file adapts; it is
+// lower level than libsmi's typed API, so several answers have to be derived:
+//
+//   node kind      net-snmp marks tables and rows with TYPE_OTHER and no
+//                  further distinction. A row is TYPE_OTHER with an INDEX or
+//                  AUGMENTS clause; a table is TYPE_OTHER whose child is a row;
+//                  anything else with TYPE_OTHER is a plain node. Nodes with a
+//                  concrete syntax are columns when their parent is a row and
+//                  scalars otherwise.
+//
+//   child order    net-snmp prepends children, so child_list walks them in
+//                  reverse declaration order. This file sorts by sub-identifier,
+//                  which is the OID order a MIB tree is expected to show.
+//
+//   module header  net-snmp parses the MODULE-IDENTITY body for DESCRIPTION but
+//                  discards ORGANIZATION, CONTACT-INFO and REVISION. Those three
+//                  are read back from the module file text, because the Modules
+//                  tab displays them and blanking them would be a regression.
+//
+// Known losses against libsmi, both documented in
+// docs/adr/0001-net-snmp-mib-backend.md:
+//
+//  * struct range_list stores `int low, high`, so a constraint above 2^31-1
+//    (Unsigned32, Counter32, OCTET STRING SIZE, Counter64) is truncated. The
+//    value types themselves are unaffected.
+//  * struct index_list records only a label and an implied flag, so SPARSE and
+//    EXPAND indexes cannot be told apart from a plain INDEX. AUGMENTS is a
+//    separate field and is reported correctly.
+//
+// Handles are interned per `struct tree` pointer and owned by the backend.
+// They stay valid until Restart()/Shutdown(), which is when net-snmp frees the
+// tree -- the same contract the libsmi backend has.
+
+#include "mibbackend.h"
+
+#include <net-snmp/net-snmp-config.h>
+#include <net-snmp/types.h>
+#include <net-snmp/library/asn1.h>
+#include <net-snmp/library/mib.h>
+#include <net-snmp/library/parse.h>
+#include <net-snmp/library/snmp_api.h>
+#include <net-snmp/library/oid.h>
+#include <net-snmp/library/snmp_impl.h>
+#include <net-snmp/library/snmp_logging.h>
+#include <net-snmp/mib_api.h>
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QHash>
+#include <QRegularExpression>
+#include <QSet>
+
+#include <algorithm>
+#include <cctype>
+#include <cstring>
+#include <syslog.h>
+
+namespace
+{
+
+// ---------------------------------------------------------------------------
+// Enum mapping
+// ---------------------------------------------------------------------------
+
+MibAccess ToAccess(int a)
+{
+    switch (a)
+    {
+    case MIB_ACCESS_READONLY:  return MibAccess::ReadOnly;
+    case MIB_ACCESS_READWRITE: return MibAccess::ReadWrite;
+    case MIB_ACCESS_NOTIFY:    return MibAccess::Notify;
+    case MIB_ACCESS_CREATE:    return MibAccess::ReadCreate;
+    case MIB_ACCESS_NOACCESS:  return MibAccess::NotAccessible;
+    default:                   return MibAccess::Unknown;
+    }
+}
+
+MibStatus ToStatus(int s)
+{
+    switch (s)
+    {
+    case MIB_STATUS_CURRENT:    return MibStatus::Current;
+    case MIB_STATUS_DEPRECATED: return MibStatus::Deprecated;
+    case MIB_STATUS_MANDATORY:  return MibStatus::Mandatory;
+    case MIB_STATUS_OPTIONAL:   return MibStatus::Optional;
+    case MIB_STATUS_OBSOLETE:   return MibStatus::Obsolete;
+    default:                    return MibStatus::Unknown;
+    }
+}
+
+// The ASN.1 type a value on the wire has, from net-snmp's own node type.
+// COUNTER/GAUGE/TIMETICKS are all Unsigned32 at the SMI level, exactly as
+// libsmi reports them; only rendering distinguishes them.
+MibBaseType ToBaseType(int type, bool hasEnums)
+{
+    switch (type)
+    {
+    case TYPE_INTEGER:      return hasEnums ? MibBaseType::Enum
+                                            : MibBaseType::Integer32;
+    case TYPE_INTEGER32:    return MibBaseType::Integer32;
+    case TYPE_OCTETSTR:
+    case TYPE_IPADDR:
+    case TYPE_NETADDR:
+    case TYPE_OPAQUE:       return MibBaseType::OctetString;
+    case TYPE_BITSTRING:    return MibBaseType::Bits;
+    case TYPE_OBJID:        return MibBaseType::ObjectIdentifier;
+    case TYPE_COUNTER:
+    case TYPE_GAUGE:
+    case TYPE_TIMETICKS:
+    case TYPE_UINTEGER:
+    case TYPE_UNSIGNED32:   return MibBaseType::Unsigned32;
+    case TYPE_COUNTER64:    return MibBaseType::Unsigned64;
+    default:                return MibBaseType::Unknown;
+    }
+}
+
+// The matching ASN.1 tag, for the renderers.
+u_char ToAsnType(int type, bool hasEnums)
+{
+    switch (type)
+    {
+    case TYPE_INTEGER:      return hasEnums ? ASN_INTEGER : ASN_INTEGER;
+    case TYPE_INTEGER32:    return ASN_INTEGER;
+    case TYPE_OCTETSTR:     return ASN_OCTET_STR;
+    case TYPE_IPADDR:       return ASN_IPADDRESS;
+    case TYPE_NETADDR:      return ASN_IPADDRESS;
+    case TYPE_OPAQUE:       return ASN_OPAQUE;
+    case TYPE_BITSTRING:    return ASN_OCTET_STR;   // rendered as bytes
+    case TYPE_OBJID:        return ASN_OBJECT_ID;
+    case TYPE_COUNTER:      return ASN_COUNTER;
+    case TYPE_GAUGE:        return ASN_GAUGE;
+    case TYPE_TIMETICKS:    return ASN_TIMETICKS;
+    case TYPE_UINTEGER:
+    case TYPE_UNSIGNED32:   return ASN_UNSIGNED;
+    case TYPE_COUNTER64:    return ASN_COUNTER64;
+    default:                return ASN_NULL;
+    }
+}
+
+QString FromChar(const char *s)
+{
+    return s ? QString::fromUtf8(s) : QString();
+}
+
+// net-snmp's value printers produce the form snmpget shows: "INTEGER: 7",
+// "STRING: \"foo\"", "Counter64: 12". A result cell shows the value alone, so
+// the type label and the quotes around a printable string are removed here.
+// The label set is fixed by libnetsnmp's mib.c and has not changed in twenty
+// years; anything unrecognised is left untouched.
+QString ValueOnly(const char *text)
+{
+    QString value = FromChar(text);
+
+    static const QRegularExpression label(QStringLiteral(
+        "^(INTEGER|STRING|Hex-STRING|OID|Timeticks|Counter32|Gauge32|"
+        "Counter64|IpAddress|Network Address|Opaque|BITS|NULL|UInteger32|"
+        "NsapAddress|Float|Double): "));
+
+    if (const auto m = label.match(value); m.hasMatch())
+        value = value.mid(m.capturedLength());
+
+    if (value.size() >= 2 && value.startsWith(QLatin1Char('"')) &&
+        value.endsWith(QLatin1Char('"')))
+    {
+        value = value.mid(1, value.size() - 2);
+    }
+
+    return value;
+}
+
+QVector<quint32> OidOf(const struct tree *node)
+{
+    QVector<quint32> ids;
+
+    for (const struct tree *n = node; n; n = n->parent)
+        ids.prepend(static_cast<quint32>(n->subid));
+
+    return ids;
+}
+
+bool IsRow(const struct tree *node)
+{
+    return node && node->type == TYPE_OTHER &&
+           (node->indexes != nullptr || node->augments != nullptr);
+}
+
+bool IsTable(const struct tree *node)
+{
+    if (!node || node->type != TYPE_OTHER || node->indexes || node->augments)
+        return false;
+
+    for (const struct tree *child = node->child_list; child;
+         child = child->next_peer)
+    {
+        if (IsRow(child))
+            return true;
+    }
+
+    return false;
+}
+
+// A node carries a value ifnet-snmp gave it a concrete syntax.
+bool HasSyntax(const struct tree *node)
+{
+    return node && node->type > TYPE_OTHER && node->type <= TYPE_SIMPLE_LAST;
+}
+
+// ---------------------------------------------------------------------------
+// Handles
+// ---------------------------------------------------------------------------
+
+class NetSnmpBackend;
+
+class NetSnmpTypeInfo : public MibTypeInfo
+{
+public:
+    explicit NetSnmpTypeInfo(const struct tree *node) : node_(node) {}
+
+    const struct tree *raw() const { return node_; }
+
+    MibBaseType BaseType() const override
+    {
+        return ToBaseType(node_->type, node_->enums != nullptr);
+    }
+
+    // net-snmp keeps only the outermost textual convention for a node, which
+    // is the name the properties panel shows. An anonymous SYNTAX clause has
+    // none.
+    QString Name() const override
+    {
+        if (node_->tc_index < 0)
+            return QString();
+
+        return FromChar(get_tc_descriptor(node_->tc_index));
+    }
+
+    bool IsImplicit() const override { return Name().isEmpty(); }
+
+    QVector<MibRange> Ranges() const override
+    {
+        QVector<MibRange> ranges;
+
+        // struct range_list is 32-bit; see the note at the top of this file.
+        for (const struct range_list *r = node_->ranges; r; r = r->next)
+        {
+            MibRange range;
+            range.min = r->low;
+            range.max = r->high;
+            ranges.append(range);
+        }
+
+        return ranges;
+    }
+
+    QVector<MibNamedNumber> NamedNumbers() const override
+    {
+        QVector<MibNamedNumber> values;
+
+        for (const struct enum_list *e = node_->enums; e; e = e->next)
+        {
+            MibNamedNumber value;
+            value.name = FromChar(e->label);
+            value.value = e->value;
+            values.append(value);
+        }
+
+        return values;
+    }
+
+    QString Format() const override { return FromChar(node_->hint); }
+
+private:
+    const struct tree *node_;
+};
+
+class NetSnmpNodeInfo : public MibNodeInfo
+{
+public:
+    explicit NetSnmpNodeInfo(const struct tree *node) : n_(node) {}
+
+    const struct tree *raw() const { return n_; }
+
+    QString Name() const override { return FromChar(n_->label); }
+
+    QVector<quint32> Subids() const override { return OidOf(n_); }
+
+    QString OidString() const override
+    {
+        if (oid_.isNull())
+        {
+            QStringList parts;
+            for (quint32 sub : OidOf(n_))
+                parts << QString::number(sub);
+            oid_ = parts.join(QLatin1Char('.'));
+        }
+
+        return oid_;
+    }
+
+    MibKind Kind() const override
+    {
+        switch (n_->type)
+        {
+        case TYPE_TRAPTYPE:     return MibKind::Notification;
+        case TYPE_NOTIFTYPE:    return MibKind::Notification;
+        case TYPE_OBJGROUP:     return MibKind::Group;
+        case TYPE_NOTIFGROUP:   return MibKind::NotificationGroup;
+        case TYPE_MODCOMP:      return MibKind::Compliance;
+        case TYPE_AGENTCAP:     return MibKind::Capabilities;
+        case TYPE_MODID:        return MibKind::ModuleIdentity;
+        case TYPE_OBJIDENTITY:  return MibKind::Node;
+        default:                break;
+        }
+
+        if (IsRow(n_))
+            return MibKind::Row;
+
+        if (IsTable(n_))
+            return MibKind::Table;
+
+        if (HasSyntax(n_))
+            return IsRow(n_->parent) ? MibKind::Column : MibKind::Scalar;
+
+        return MibKind::Node;
+    }
+
+    MibDecl Decl() const override
+    {
+        switch (n_->type)
+        {
+        case TYPE_TRAPTYPE:     return MibDecl::TrapType;
+        case TYPE_NOTIFTYPE:    return MibDecl::NotificationType;
+        case TYPE_OBJGROUP:     return MibDecl::ObjectGroup;
+        case TYPE_NOTIFGROUP:   return MibDecl::NotificationGroup;
+        case TYPE_MODCOMP:      return MibDecl::ModuleCompliance;
+        case TYPE_AGENTCAP:     return MibDecl::AgentCapabilities;
+        case TYPE_MODID:        return MibDecl::ModuleIdentity;
+        case TYPE_OBJIDENTITY:  return MibDecl::ObjectIdentity;
+        default:                break;
+        }
+
+        // Tables, rows and every object with a syntax are OBJECT-TYPE
+        // declarations; a bare OBJECT IDENTIFIER assignment is neither.
+        if (IsRow(n_) || IsTable(n_) || HasSyntax(n_))
+            return MibDecl::ObjectType;
+
+        return MibDecl::ValueAssignment;
+    }
+
+    MibAccess Access() const override { return ToAccess(n_->access); }
+    MibStatus Status() const override { return ToStatus(n_->status); }
+
+    bool RowCreatable() const override
+    {
+        if (!IsRow(n_))
+            return false;
+
+        // A row a manager may create has at least one read-create column.
+        for (const struct tree *child = n_->child_list; child;
+             child = child->next_peer)
+        {
+            if (child->access == MIB_ACCESS_CREATE)
+                return true;
+        }
+
+        return false;
+    }
+
+    MibIndexKind IndexKind() const override
+    {
+        if (n_->augments)
+            return MibIndexKind::Augment;
+
+        if (n_->indexes)
+            return MibIndexKind::Index;
+
+        return MibIndexKind::None;
+    }
+
+    QString Units() const override { return FromChar(n_->units); }
+    QString Description() const override { return FromChar(n_->description); }
+    QString Reference() const override { return FromChar(n_->reference); }
+
+    const MibTypeInfo *Type() const override
+    {
+        if (!HasSyntax(n_) && !n_->enums)
+            return nullptr;
+
+        if (!type_)
+            type_ = std::make_unique<NetSnmpTypeInfo>(n_);
+
+        return type_.get();
+    }
+
+    const MibModuleInfo *Module() const override { return module_; }
+
+    void SetModule(const MibModuleInfo *module) { module_ = module; }
+
+private:
+    const struct tree *n_;
+    const MibModuleInfo *module_ = nullptr;
+    mutable std::unique_ptr<NetSnmpTypeInfo> type_;
+    mutable QString oid_;
+};
+
+class NetSnmpModuleInfo : public MibModuleInfo
+{
+public:
+    NetSnmpModuleInfo(int modid, QString name, QString path)
+        : modid_(modid), name_(std::move(name)), path_(std::move(path))
+    {
+        ReadHeader();
+    }
+
+    int ModId() const { return modid_; }
+
+    QString Name() const override { return name_; }
+    QString Path() const override { return path_; }
+    QString Description() const override { return description_; }
+    QString Organization() const override { return organization_; }
+    QString ContactInfo() const override { return contact_; }
+
+    QString Language() const override { return language_; }
+    QString LastRevision() const override { return revision_; }
+    QStringList Imports() const override { return imports_; }
+
+    const MibNodeInfo *Identity() const override { return identity_; }
+
+    void SetDescription(const QString &text) { description_ = text; }
+    void SetLanguage(const QString &text) { language_ = text; }
+    void SetImports(const QStringList &list) { imports_ = list; }
+    void SetIdentity(const MibNodeInfo *node) { identity_ = node; }
+
+private:
+    // net-snmp parses DESCRIPTION out of MODULE-IDENTITY but drops
+    // ORGANIZATION, CONTACT-INFO and REVISION entirely. They are three simple
+    // clauses in the module header, so they are read back from the file rather
+    // than left blank in the Modules tab.
+    void ReadHeader(void)
+    {
+        QFile file(path_);
+        if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+            return;
+
+        const QString text = QString::fromUtf8(file.readAll());
+
+        static const QRegularExpression org(
+            QStringLiteral("ORGANIZATION\\s*\"([\\s\\S]*?)\""));
+        static const QRegularExpression contact(
+            QStringLiteral("CONTACT-INFO\\s*\"([\\s\\S]*?)\""));
+        static const QRegularExpression revision(
+            QStringLiteral("REVISION\\s*\"([^\"]*)\""));
+
+        if (const auto m = org.match(text); m.hasMatch())
+            organization_ = m.captured(1).trimmed();
+
+        if (const auto m = contact.match(text); m.hasMatch())
+            contact_ = m.captured(1).trimmed();
+
+        if (const auto m = revision.match(text); m.hasMatch())
+            revision_ = m.captured(1).trimmed();
+    }
+
+    int modid_;
+    QString name_;
+    QString path_;
+    QString description_;
+    QString organization_;
+    QString contact_;
+    QString revision_;
+    QString language_ = QStringLiteral("Unknown");
+    QStringList imports_;
+    const MibNodeInfo *identity_ = nullptr;
+};
+
+// ---------------------------------------------------------------------------
+// Backend
+// ---------------------------------------------------------------------------
+
+// net-snmp's log callback has no user-data slot of its own beyond the argument
+// we pass, and there is one MIB compiler per process, so the live instance is
+// a file-static. It is cleared in the destructor so a late log line cannot
+// reach a destroyed object.
+NetSnmpBackend *Active = nullptr;
+
+class NetSnmpBackend : public MibBackend
+{
+public:
+    NetSnmpBackend();
+    ~NetSnmpBackend() override;
+
+    QString Name() const override { return QStringLiteral("net-snmp"); }
+
+    QString Version() const override
+    {
+#ifdef PACKAGE_VERSION
+        return QStringLiteral(PACKAGE_VERSION);
+#else
+        return QStringLiteral("unknown");
+#endif
+    }
+
+    QString Homepage() const override
+    {
+        return QStringLiteral("http://www.net-snmp.org/");
+    }
+
+    bool Init(const QStringList &searchPaths) override
+    {
+        Shutdown();
+
+        if (searchPaths.isEmpty())
+            return false;
+
+        paths_ = searchPaths;
+
+        // Deliberately not netsnmp_init_mib(): that reads MIBS and MIBDIRS
+        // from the environment, so what the user gets would depend on shell
+        // state. Initialising the internals directly keeps the loaded set
+        // exactly what Preferences configured.
+        netsnmp_init_mib_internals();
+
+        // Without this every DESCRIPTION comes back NULL, and the properties
+        // panel and the Modules tab would both be empty.
+        snmp_set_save_descriptions(1);
+
+        initialised_ = true;
+        ApplyErrorLevel();
+
+        for (const QString &path : paths_)
+            add_mibdir(path.toLocal8Bit().constData());
+
+        return true;
+    }
+
+    void Restart() override
+    {
+        const QStringList paths = paths_;
+        Shutdown();
+        Init(paths);
+    }
+
+    void Shutdown() override
+    {
+        if (initialised_)
+        {
+            shutdown_mib();
+            initialised_ = false;
+        }
+
+        qDeleteAll(nodes_);
+        qDeleteAll(modules_);
+        nodes_.clear();
+        modules_.clear();
+        children_.clear();
+        siblings_.clear();
+        module_nodes_.clear();
+        paths_.clear();
+    }
+
+    QStringList SearchPaths() const override { return paths_; }
+
+    void SetSearchPaths(const QStringList &paths) override
+    {
+        if (paths.isEmpty())
+            return;
+
+        // Init() already rebuilds the compiler and registers every directory;
+        // registering them here as well would add them to a fresh, empty tree
+        // and then throw that tree away.
+        if (initialised_ && paths == paths_)
+            return;
+
+        Init(paths);
+    }
+
+    void SetErrorHandler(ErrorHandler handler) override
+    {
+        handler_ = std::move(handler);
+    }
+
+    void SetErrorLevel(MibErrorLevel level) override
+    {
+        level_ = level;
+        ApplyErrorLevel();
+    }
+
+    QString LoadModule(const QString &nameOrFile) override
+    {
+        if (!initialised_)
+            return QString();
+
+        const QFileInfo info(nameOrFile);
+        const bool looks_like_file =
+            nameOrFile.contains(QLatin1Char('/')) ||
+            nameOrFile.contains(QLatin1Char('\\')) ||
+            info.suffix() == QLatin1String("txt") ||
+            info.suffix() == QLatin1String("mib") ||
+            info.suffix() == QLatin1String("my");
+
+        loading_ = true;
+
+        QString loaded;
+
+        if (looks_like_file)
+        {
+            if (!read_mib(nameOrFile.toLocal8Bit().constData()))
+                loading_ = false;
+            else
+                loaded = ModuleNameForFile(nameOrFile);
+        }
+        else
+        {
+            const QByteArray name = nameOrFile.toLatin1();
+            netsnmp_read_module(name.constData());
+
+            if (which_module(name.constData()) >= 0)
+                loaded = nameOrFile;
+        }
+
+        loading_ = false;
+
+        return loaded;
+    }
+
+    QList<const MibModuleInfo *> Modules() const override
+    {
+        QList<const MibModuleInfo *> list;
+
+        const QList<int> ids = AllModuleIds();
+        for (int modid : ids)
+        {
+            if (const MibModuleInfo *module = InternModule(modid))
+                list << module;
+        }
+
+        return list;
+    }
+
+    const MibModuleInfo *ModuleByName(const QString &name) const override
+    {
+        const QByteArray latin = name.toLatin1();
+        const int modid = which_module(latin.constData());
+        return modid < 0 ? nullptr : InternModule(modid);
+    }
+
+    const MibNodeInfo *NodeByName(const QString &name,
+                                  const QString &module) const override
+    {
+        if (!initialised_)
+            return nullptr;
+
+        int modid = -1;
+        if (!module.isEmpty())
+        {
+            const QByteArray latin = module.toLatin1();
+            modid = which_module(latin.constData());
+            if (modid < 0)
+                return nullptr;
+        }
+
+        return Node(find_tree_node(name.toLatin1().constData(), modid));
+    }
+
+    const MibNodeInfo *NodeByOid(const QVector<quint32> &subids) const override
+    {
+        if (!initialised_ || subids.isEmpty())
+            return nullptr;
+
+        // net-snmp's own `oid` is a typedef, so the argument is called subids
+        // to keep the two from colliding.
+        QVector<oid> ids;
+        ids.reserve(subids.size());
+        for (quint32 sub : subids)
+            ids.append(static_cast<oid>(sub));
+
+        return Node(get_tree(ids.constData(), ids.size(), get_tree_head()));
+    }
+
+    const MibNodeInfo *Child(const MibNodeInfo *node) const override
+    {
+        if (!node)
+            return nullptr;
+
+        const QVector<const struct tree *> &kids = OrderedChildren(Raw(node));
+        return kids.isEmpty() ? nullptr : Node(kids.first());
+    }
+
+    const MibNodeInfo *Sibling(const MibNodeInfo *node) const override
+    {
+        if (!node)
+            return nullptr;
+
+        BuildSiblingLinks(Raw(node)->parent);
+        auto it = siblings_.constFind(Raw(node));
+        return it == siblings_.constEnd() ? nullptr : Node(it.value());
+    }
+
+    const MibNodeInfo *Parent(const MibNodeInfo *node) const override
+    {
+        return node ? Node(Raw(node)->parent) : nullptr;
+    }
+
+    // net-snmp keeps only the outermost textual convention, with no chain back
+    // to the type it is defined from. Nothing in the UI needs the chain: the
+    // properties panel shows Name(), and the editor validates against Ranges()
+    // and NamedNumbers().
+    const MibTypeInfo *ParentType(const MibTypeInfo *) const override
+    {
+        return nullptr;
+    }
+
+    const MibNodeInfo *RelatedNode(const MibNodeInfo *node) const override
+    {
+        if (!node)
+            return nullptr;
+
+        const struct tree *raw = Raw(node);
+        if (!raw->augments)
+            return nullptr;
+
+        return Node(find_tree_node(raw->augments, raw->modid));
+    }
+
+    QList<const MibNodeInfo *> IndexColumns(const MibNodeInfo *row) const override
+    {
+        QList<const MibNodeInfo *> columns;
+
+        if (!row)
+            return columns;
+
+        const struct tree *raw = Raw(row);
+        if (!raw->indexes)
+            return columns;
+
+        for (const struct index_list *il = raw->indexes; il; il = il->next)
+        {
+            // An index may name a column of another table (a foreign key), so
+            // fall back to a global lookup when the module-scoped one fails.
+            struct tree *column = find_tree_node(il->ilabel, raw->modid);
+            if (!column)
+                column = find_tree_node(il->ilabel, -1);
+
+            if (const MibNodeInfo *interned = Node(column))
+                columns << interned;
+        }
+
+        return columns;
+    }
+
+    bool IndexImplied(const MibNodeInfo *row) const override
+    {
+        if (!row)
+            return false;
+
+        for (const struct index_list *il = Raw(row)->indexes; il; il = il->next)
+        {
+            if (il->isimplied)
+                return true;
+        }
+
+        return false;
+    }
+
+    QList<const MibNodeInfo *> ModuleNodes(const MibModuleInfo *module) const override
+    {
+        QList<const MibNodeInfo *> list;
+
+        const auto *concrete = static_cast<const NetSnmpModuleInfo *>(module);
+        if (!concrete)
+            return list;
+
+        for (const struct tree *raw : ModuleNodeTable().value(concrete->ModId()))
+        {
+            if (const MibNodeInfo *node = Node(raw))
+                list << node;
+        }
+
+        return list;
+    }
+
+    QString RenderValue(const MibValue &value,
+                        const MibTypeInfo *type) const override
+    {
+        // An OID-valued object reads better symbolically, and that is the only
+        // case where the renderer needs the MIB tree rather than the type.
+        if (value.type == MibBaseType::ObjectIdentifier)
+            return RenderOidSymbolic(value.oid);
+
+        const struct tree *raw =
+            type ? static_cast<const NetSnmpTypeInfo *>(type)->raw() : nullptr;
+
+        const u_char asn = raw ? ToAsnType(raw->type, raw->enums != nullptr)
+                               : ToAsnTypeFromBase(value.type);
+
+        // netsnmp_vardata is a union of pointers, so every value needs storage
+        // that outlives the call.
+        long integer_value = 0;
+        struct counter64 counter_value;
+        memset(&counter_value, 0, sizeof(counter_value));
+
+        netsnmp_variable_list var;
+        memset(&var, 0, sizeof(var));
+        var.type = asn;
+
+        switch (asn)
+        {
+        case ASN_INTEGER:
+            integer_value = static_cast<long>(value.signedValue);
+            var.val.integer = &integer_value;
+            break;
+
+        // ASN_GAUGE and ASN_UNSIGNED share a tag value, so only one case.
+        case ASN_UNSIGNED:
+        case ASN_COUNTER:
+        case ASN_TIMETICKS:
+            integer_value = static_cast<long>(value.unsignedValue);
+            var.val.integer = &integer_value;
+            break;
+
+        case ASN_COUNTER64:
+            counter_value.high =
+                static_cast<u_long>(value.unsignedValue >> 32);
+            counter_value.low =
+                static_cast<u_long>(value.unsignedValue & 0xffffffffULL);
+            var.val.counter64 = &counter_value;
+            var.val_len = sizeof(counter_value);
+            break;
+
+        case ASN_OCTET_STR:
+        case ASN_IPADDRESS:
+        case ASN_OPAQUE:
+            var.val.string = reinterpret_cast<u_char *>(
+                const_cast<char *>(value.bytes.constData()));
+            var.val_len = static_cast<size_t>(value.bytes.size());
+            break;
+
+        default:
+            break;
+        }
+
+        char buffer[4096] = {};
+        const struct enum_list *enums = raw ? raw->enums : nullptr;
+        const char *hint = raw ? raw->hint : nullptr;
+        const char *units = raw ? raw->units : nullptr;
+
+        // snprint_by_type() prefixes the ASN type name ("INTEGER: ..."), which
+        // is not what a result cell shows. The per-type printers return the
+        // value alone and still apply enums, DISPLAY-HINTs and TimeTicks
+        // formatting.
+        switch (asn)
+        {
+        case ASN_INTEGER:
+            snprint_integer(buffer, sizeof(buffer), &var, enums, hint, units);
+            break;
+        case ASN_COUNTER:
+            snprint_counter(buffer, sizeof(buffer), &var, enums, hint, units);
+            break;
+        case ASN_TIMETICKS:
+            snprint_timeticks(buffer, sizeof(buffer), &var, enums, hint, units);
+            break;
+        case ASN_UNSIGNED:
+            snprint_uinteger(buffer, sizeof(buffer), &var, enums, hint, units);
+            break;
+        case ASN_COUNTER64:
+            snprint_counter64(buffer, sizeof(buffer), &var, enums, hint, units);
+            break;
+        case ASN_OCTET_STR:
+            snprint_octet_string(buffer, sizeof(buffer), &var, enums, hint, units);
+            break;
+        case ASN_IPADDRESS:
+            snprint_ipaddress(buffer, sizeof(buffer), &var, enums, hint, units);
+            break;
+        case ASN_OPAQUE:
+            snprint_opaque(buffer, sizeof(buffer), &var, enums, hint, units);
+            break;
+        case ASN_OBJECT_ID:
+            snprint_object_identifier(buffer, sizeof(buffer), &var, enums,
+                                      hint, units);
+            break;
+        default:
+            break;
+        }
+
+        return ValueOnly(buffer);
+    }
+
+    QString RenderOidSymbolic(const QVector<quint32> &subids) const override
+    {
+        if (!initialised_ || subids.isEmpty())
+            return QString();
+
+        QVector<oid> ids;
+        ids.reserve(subids.size());
+        for (quint32 sub : subids)
+            ids.append(static_cast<oid>(sub));
+
+        const struct tree *node =
+            get_tree(ids.constData(), ids.size(), get_tree_head());
+
+        QString numeric;
+        for (int i = 0; i < ids.size(); i++)
+        {
+            if (i)
+                numeric += QLatin1Char('.');
+            numeric += QString::number(static_cast<quint32>(ids.at(i)));
+        }
+
+        if (!node || !node->label)
+            return numeric;
+
+        const QVector<quint32> base = OidOf(node);
+        if (base.size() > subids.size())
+            return numeric;
+
+        QString suffix;
+        for (int i = base.size(); i < subids.size(); i++)
+        {
+            suffix += QLatin1Char('.');
+            suffix += QString::number(subids.at(i));
+        }
+
+        char module_name_buffer[256] = {};
+        const char *module = module_name(node->modid, module_name_buffer);
+
+        if (!module)
+            return FromChar(node->label) + suffix;
+
+        return FromChar(module) + QStringLiteral("::") +
+               FromChar(node->label) + suffix;
+    }
+
+private:
+    static u_char ToAsnTypeFromBase(MibBaseType type)
+    {
+        switch (type)
+        {
+        case MibBaseType::Integer32:
+        case MibBaseType::Enum:          return ASN_INTEGER;
+        case MibBaseType::OctetString:   return ASN_OCTET_STR;
+        case MibBaseType::Unsigned32:    return ASN_UNSIGNED;
+        case MibBaseType::Unsigned64:    return ASN_COUNTER64;
+        case MibBaseType::Bits:          return ASN_OCTET_STR;
+        case MibBaseType::ObjectIdentifier: return ASN_OBJECT_ID;
+        case MibBaseType::Unknown:
+        default:                         return ASN_NULL;
+        }
+    }
+
+    void ApplyErrorLevel(void)
+    {
+        if (!initialised_)
+            return;
+
+        // net-snmp's own verbosity; the messages themselves are captured
+        // through the log callback, not printed to stderr.
+        switch (level_)
+        {
+        case MibErrorLevel::Errors:   snmp_set_mib_errors(1);
+                                      snmp_set_mib_warnings(0); break;
+        case MibErrorLevel::Warnings: snmp_set_mib_errors(1);
+                                      snmp_set_mib_warnings(1); break;
+        case MibErrorLevel::All:      snmp_set_mib_errors(1);
+                                      snmp_set_mib_warnings(2); break;
+        }
+    }
+
+    void OnLog(int priority, const char *message)
+    {
+        // Only MIB parsing is interesting here; anything else net-snmp logs in
+        // this process would be noise from a library we do not use for I/O.
+        if (!loading_ || !handler_ || !message)
+            return;
+
+        MibError error;
+
+        static const QRegularExpression line_re(
+            QStringLiteral("line (\\d+)"));
+        if (const auto m = line_re.match(QString::fromUtf8(message)); m.hasMatch())
+            error.line = m.captured(1).toInt();
+
+        int severity = 5;
+        if (priority <= LOG_ERR)
+            severity = 0;
+        else if (priority <= LOG_WARNING)
+            severity = 2;
+        else if (priority <= LOG_NOTICE)
+            severity = 5;
+
+        // MibErrorLevel is the caller's filter, and it is applied here because
+        // net-snmp has no equivalent notion.
+        switch (level_)
+        {
+        case MibErrorLevel::Errors:
+            if (severity > 1)
+                return;
+            break;
+        case MibErrorLevel::Warnings:
+            if (severity > 5)
+                return;
+            break;
+        case MibErrorLevel::All:
+        default:
+            break;
+        }
+
+        error.severity = severity;
+        error.message = QString::fromUtf8(message).trimmed();
+        handler_(error);
+    }
+
+    static int LogTrampoline(int, int, void *serverarg, void *)
+    {
+        if (!Active || !serverarg)
+            return 0;
+
+        const auto *entry = static_cast<const struct snmp_log_message *>(serverarg);
+        Active->OnLog(entry->priority, entry->msg);
+        return 0;
+    }
+
+    static const struct tree *Raw(const MibNodeInfo *node)
+    {
+        return static_cast<const NetSnmpNodeInfo *>(node)->raw();
+    }
+
+    // net-snmp prepends children, so child_list is in reverse declaration
+    // order. Sorting by sub-identifier restores the OID order the tree view
+    // expects.
+    const QVector<const struct tree *> &OrderedChildren(const struct tree *parent) const
+    {
+        if (!parent)
+        {
+            static const QVector<const struct tree *> empty;
+            return empty;
+        }
+
+        auto it = children_.constFind(parent);
+        if (it != children_.constEnd())
+            return it.value();
+
+        QVector<const struct tree *> kids;
+        for (const struct tree *child = parent->child_list; child;
+             child = child->next_peer)
+        {
+            kids.append(child);
+        }
+
+        std::sort(kids.begin(), kids.end(),
+                  [](const struct tree *a, const struct tree *b)
+                  {
+                      return a->subid < b->subid;
+                  });
+
+        return children_.insert(parent, kids).value();
+    }
+
+    void BuildSiblingLinks(const struct tree *parent) const
+    {
+        if (!parent || siblings_built_.contains(parent))
+            return;
+
+        siblings_built_.insert(parent);
+
+        const QVector<const struct tree *> &kids = OrderedChildren(parent);
+        for (int i = 0; i + 1 < kids.size(); i++)
+            siblings_.insert(kids.at(i), kids.at(i + 1));
+    }
+
+    const MibNodeInfo *Node(const struct tree *raw) const
+    {
+        if (!raw)
+            return nullptr;
+
+        auto it = nodes_.constFind(raw);
+        if (it != nodes_.constEnd())
+            return it.value();
+
+        auto *node = new NetSnmpNodeInfo(raw);
+        nodes_.insert(raw, node);
+        node->SetModule(InternModule(raw->modid));
+
+        return node;
+    }
+
+    const MibModuleInfo *InternModule(int modid) const
+    {
+        if (modid < 0)
+            return nullptr;
+
+        auto it = modules_.constFind(modid);
+        if (it != modules_.constEnd())
+            return it.value();
+
+        const struct module *raw = find_module(modid);
+        if (!raw)
+            return nullptr;
+
+        auto *module = new NetSnmpModuleInfo(
+            modid, FromChar(raw->name), FromChar(raw->file));
+        modules_.insert(modid, module);
+
+        QStringList imports;
+        QSet<int> seen;
+        for (int i = 0; i < raw->no_imports; i++)
+        {
+            const int imported = raw->imports[i].modid;
+            if (imported == modid || seen.contains(imported))
+                continue;
+
+            seen.insert(imported);
+            char buffer[256] = {};
+            const char *name = module_name(imported, buffer);
+            if (name)
+                imports << FromChar(name);
+        }
+        module->SetImports(imports);
+
+        // MODULE-IDENTITY is TYPE_MODID; that node also carries the module
+        // description, which is where net-snmp keeps it.
+        const QVector<const struct tree *> nodes =
+            ModuleNodeTable().value(modid);
+        for (const struct tree *candidate : nodes)
+        {
+            if (candidate->type != TYPE_MODID)
+                continue;
+
+            module->SetIdentity(Node(candidate));
+            module->SetDescription(FromChar(candidate->description));
+            break;
+        }
+
+        // net-snmp does not record the SMI version of a module. A module with a
+        // MODULE-IDENTITY is SMIv2 by definition (RFC 2578 §5); one that only
+        // has TRAP-TYPE is SMIv1.
+        if (module->Identity())
+        {
+            module->SetLanguage(QStringLiteral("SMIv2"));
+        }
+        else
+        {
+            for (const struct tree *candidate : nodes)
+            {
+                if (candidate->type == TYPE_TRAPTYPE)
+                {
+                    module->SetLanguage(QStringLiteral("SMIv1"));
+                    break;
+                }
+            }
+        }
+
+        return module;
+    }
+
+    // One breadth-first pass over the whole tree, grouped by module. Both
+    // Modules() and ModuleNodes() need this, and rebuilding it per call would
+    // make the Modules tab quadratic.
+    const QHash<int, QVector<const struct tree *>> &ModuleNodeTable() const
+    {
+        if (module_nodes_built_)
+            return module_nodes_;
+
+        module_nodes_built_ = true;
+
+        QVector<const struct tree *> stack;
+        if (const struct tree *head = get_tree_head())
+            stack.append(head);
+
+        while (!stack.isEmpty())
+        {
+            const struct tree *node = stack.takeLast();
+
+            if (node->modid >= 0)
+                module_nodes_[node->modid].append(node);
+
+            for (const struct tree *child = node->child_list; child;
+                 child = child->next_peer)
+            {
+                stack.append(child);
+            }
+        }
+
+        for (auto it = module_nodes_.begin(); it != module_nodes_.end(); ++it)
+        {
+            std::sort(it.value().begin(), it.value().end(),
+                      [](const struct tree *a, const struct tree *b)
+                      {
+                          return OidOf(a) < OidOf(b);
+                      });
+        }
+
+        return module_nodes_;
+    }
+
+    QList<int> AllModuleIds() const
+    {
+        QList<int> ids = ModuleNodeTable().keys();
+
+        // Module ids are assigned in load order, which is the order the
+        // loaded-modules list has always shown.
+        std::sort(ids.begin(), ids.end());
+        return ids;
+    }
+
+    QString ModuleNameForFile(const QString &path) const
+    {
+        const QString absolute = QFileInfo(path).canonicalFilePath();
+
+        for (int modid : AllModuleIds())
+        {
+            const struct module *raw = find_module(modid);
+            if (!raw || !raw->file)
+                continue;
+
+            if (QFileInfo(FromChar(raw->file)).canonicalFilePath() == absolute)
+                return FromChar(raw->name);
+        }
+
+        return QString();
+    }
+
+    ErrorHandler handler_;
+    MibErrorLevel level_ = MibErrorLevel::Errors;
+    bool initialised_ = false;
+    bool loading_ = false;
+
+    QStringList paths_;
+
+    mutable QHash<const struct tree *, NetSnmpNodeInfo *> nodes_;
+    mutable QHash<int, NetSnmpModuleInfo *> modules_;
+    mutable QHash<const struct tree *, QVector<const struct tree *>> children_;
+    mutable QHash<const struct tree *, const struct tree *> siblings_;
+    mutable QSet<const struct tree *> siblings_built_;
+    mutable QHash<int, QVector<const struct tree *>> module_nodes_;
+    mutable bool module_nodes_built_ = false;
+};
+
+NetSnmpBackend::NetSnmpBackend()
+{
+    Active = this;
+
+    // Registered once per process: net-snmp has no per-instance log context.
+    snmp_register_callback(SNMP_CALLBACK_LIBRARY, SNMP_CALLBACK_LOGGING,
+                           &NetSnmpBackend::LogTrampoline, nullptr);
+
+    // Parsing diagnostics reach the application through the callback above;
+    // stderr would duplicate them into the terminal for no benefit.
+    snmp_disable_stderrlog();
+    snmp_enable_calllog();
+}
+
+NetSnmpBackend::~NetSnmpBackend()
+{
+    Shutdown();
+
+    if (Active == this)
+        Active = nullptr;
+}
+
+} // namespace
+
+MibBackend *CreateNetSnmpBackend()
+{
+    return new NetSnmpBackend();
+}

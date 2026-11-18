@@ -1,0 +1,69 @@
+# SnmpB
+
+A desktop **SNMP MIB browser, editor and trap receiver** written in C++/Qt.
+
+SnmpB loads standard and private MIB modules, browses the resulting object
+tree, queries and configures agents, and receives notifications. It is a
+manager/browser: it does not implement an agent.
+
+> **Status:** 2.0.0 — the Qt 6 modernization line. The protocol engine was
+> moved to snmp++ 4.0.2 with OpenSSL as the only crypto backend, and the build
+> is a standard CMake + presets project. The MIB compiler is being moved from
+> the unmaintained libsmi to net-snmp (see `docs/adr/0001`).
+
+## Features
+
+- SNMPv1, SNMPv2c and SNMPv3 with USM
+  - authentication: MD5, SHA-1, SHA-224/256/384/512 (RFC 7860)
+  - privacy: DES, 3DES, AES-128 (RFC 3826), AES-192/256 (de-facto extension)
+- IPv4 and IPv6, dual-stack sessions
+- MIB browser with syntax, access, status, ranges, enums and descriptions
+- MIB editor with syntax highlighting and RFC → MIB extraction
+- Get, Get Next, Get Bulk, Get Subtree, Walk, Set, multi-varbind operations
+- Table view, agent discovery, trap and inform reception
+- Trap log export to CSV or JSON
+- USM user and VACM view management
+
+## Install
+
+| Platform | Artefact | Notes |
+|---|---|---|
+| Linux | `SnmpB-<version>-x86_64.AppImage` | self-contained, no install step |
+| macOS | `SnmpB-<version>-macos-<arch>.dmg` | drag to Applications |
+| Windows | `SnmpB-<version>-win64-setup.exe` | per-machine install |
+
+Distribution packages (`.deb`, `.rpm`) are built by CPack from the same install
+tree; the AppImage is the portable Linux artefact.
+
+## Build from source
+
+```bash
+cmake --preset macos-release      # or linux-release / windows-release
+cmake --build --preset macos-release
+ctest --preset macos-release
+```
+
+Prerequisites, per-OS package names and the dependency prefix variables are in
+[BUILDING.md](BUILDING.md). Nothing is configured with `-D` flags on the command
+line: the presets carry the configuration.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [BUILDING.md](BUILDING.md) | prerequisites, presets, packaging, troubleshooting |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | code style, commits, tests, review checklist |
+| [SECURITY.md](SECURITY.md) | reporting vulnerabilities, supported versions |
+| [CHANGELOG.md](CHANGELOG.md) | release history |
+| [docs/architecture.md](docs/architecture.md) | layering: transport, PDU engine, MIB model, UI |
+| [docs/adr/](docs/adr/) | architecture decision records |
+| [docs/release.md](docs/release.md) | release checklist |
+
+## Licence
+
+GPL-2.0-or-later. Every file carries an SPDX identifier; see `LICENSES/`.
+The MIB modules shipped under `libsmi/mibs/` keep their own terms and are not
+covered by the GPL — see `LICENSES/LicenseRef-IETF-MIB.txt`.
+
+SnmpB bundles no vendored third-party source. It links Qt 6, OpenSSL 3 and
+snmp++ 4.x from the system (or from a prefix you provide).

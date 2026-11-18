@@ -1,0 +1,66 @@
+# Contributing to SnmpB
+
+## Before you start
+
+- Bugs and feature requests: the project tracker (see `README.md`).
+- Security issues: **not** the public tracker — follow `SECURITY.md`.
+- Large changes: open an issue first, or an ADR under `docs/adr/`, so the design
+  is agreed before code exists.
+
+## Development setup
+
+See `BUILDING.md`. The short version:
+
+```bash
+cmake --preset linux-debug && cmake --build --preset linux-debug && ctest --preset linux-debug
+```
+
+## Code style
+
+- C++17, Qt 6 idioms. No `QRegExp`, no `QTextStream::endl`, no `qSort`.
+- Prefer `QRegularExpression`, `std::sort`, `QStringLiteral`.
+- Member naming follows the surrounding file — do not reformat files you are not
+  changing.
+- One logical change per commit.
+- New code needs a test. The harness lives in `tests/`.
+
+## Licence headers
+
+Every source file starts with:
+
+```cpp
+// SPDX-FileCopyrightText: <year> <holder>
+// SPDX-License-Identifier: GPL-2.0-or-later
+```
+
+`reuse lint` must pass. New files: `reuse annotate --license GPL-2.0-or-later
+--copyright "2026 SnmpB contributors" <file>`.
+
+Do not paste code from proprietary tools. Dependencies must be under a licence
+compatible with GPL-2.0-or-later (see `docs/adr/0003`).
+
+## Commits
+
+- One line, imperative, no trailing period: `mib: decode IMPLIED index suffixes`
+- Reference the area: `build:`, `mib:`, `pdu:`, `trap:`, `ui:`, `packaging:`.
+- Sign off your work (DCO):
+
+```
+Signed-off-by: Your Name <you@example.com>
+```
+
+## Pull request checklist
+
+- [ ] builds with the `ci-*` preset on at least one OS
+- [ ] `ctest` passes; new behaviour has a test
+- [ ] `reuse lint` passes
+- [ ] no new compiler warnings (`SNMPB_WARNINGS_AS_ERRORS=ON`)
+- [ ] user-visible change is in `CHANGELOG.md`
+- [ ] architectural change has an ADR
+- [ ] no vendored third-party source added
+
+## Review
+
+Changes that touch the protocol engine, packaging or the dependency set get a
+second pass against `docs/architecture.md` and the ADRs. If a change makes an
+ADR wrong, update the ADR in the same PR.

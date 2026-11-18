@@ -1,0 +1,14 @@
+MIB modules bundled with SnmpB
+
+The files under libsmi/mibs/ are SNMP MIB modules published by:
+
+  - the IETF (RFC-defined modules) and the IANA,
+  - the IETF Trust, in the form distributed with net-snmp and libsmi,
+  - individual vendors (Cisco, Nortel, etc.) who publish their own MIBs.
+
+They are redistributed here unmodified and are not covered by the GPL that
+applies to SnmpB.  Copyright in each module remains with its authors; the
+module text itself carries the applicable notice.
+
+If you redistribute SnmpB, keep these files together with their notices, and
+do not apply the project's licence to them.

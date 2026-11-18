@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 SnmpB contributors -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+
+  <mime-type type="text/x-mib">
+    <comment>SNMP MIB module</comment>
+    <comment xml:lang="de">SNMP-MIB-Modul</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.mib"/>
+    <glob pattern="*.my"/>
+    <magic priority="40">
+      <match value="DEFINITIONS ::= BEGIN" type="string" offset="0:8192"/>
+    </magic>
+  </mime-type>
+
+  <mime-type type="text/x-smi">
+    <comment>SNMP SMI definition</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.smi"/>
+  </mime-type>
+
+  <mime-type type="text/x-pib">
+    <comment>SNMP PIB module</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.pib"/>
+  </mime-type>
+
+</mime-info>
