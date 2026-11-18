@@ -1,17 +1,21 @@
+# SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+#--                              /                    \                          --#
+#--                              | ===== SnmpB app ==== |                          --#
+#--                              \                    /                          --#
+
 set(GUI_SOURCES
     agent.cpp
     agent.h
     agentprofile.cpp
     agentprofile.h
     agentprofile.ui
-    comboboxes.cpp
-    comboboxes.h
     discovery.cpp
     discovery.h
     find.ui
     gotoline.ui
-    graph.cpp
-    graph.h
     logsnmpb.cpp
     logsnmpb.h
     main.cpp
@@ -32,14 +36,16 @@ set(GUI_SOURCES
     mibtextedit.h
     mibview.cpp
     mibview.h
-    plot.ui
     preferences.cpp
+    uimetrics.cpp
     preferences.h
+    uimetrics.h
     preferences.ui
     replace.ui
     snmpbapp.h
     snmpb.cpp
     snmpb.h
+    snmpb.qrc
     trap.cpp
     trap.h
     usmprofile.cpp
@@ -48,17 +54,215 @@ set(GUI_SOURCES
     varbinds.ui
     )
 
-add_executable(snmpb ${GUI_SOURCES})
-target_link_libraries(snmpb
-    Qt5::Widgets
-    qwt
-    snmpxx
-    libtomcrypt
-    libsmi
+# The MIB backend is a library of its own so that the unit tests can drive it
+# without a GUI, and so that a second backend can be linked alongside it for
+# parity comparison.
+set(SNMPB_MIB_SOURCES
+    mibbackend.cpp
+    mibbackend.h
     )
-set_target_properties(snmpb PROPERTIES
-    AUTOMOC ON
-    AUTOUIC ON
-    AUTORCC ON
+
+if(TARGET SnmpB::libsmi)
+    list(APPEND SNMPB_MIB_SOURCES libsmi_backend.cpp)
+endif()
+
+if(TARGET SnmpB::netsnmp)
+    list(APPEND SNMPB_MIB_SOURCES netsnmp_backend.cpp)
+endif()
+
+add_library(snmpb_mib STATIC ${SNMPB_MIB_SOURCES})
+
+# A MIB compiler is an implementation detail: PRIVATE keeps its include
+# directory out of every consumer, so no widget can accidentally include smi.h
+# or parse.h again (and so a stale header tree in a dependency prefix cannot
+# win over the real one).
+target_link_libraries(snmpb_mib PUBLIC Qt6::Core)
+
+if(TARGET SnmpB::libsmi)
+    target_link_libraries(snmpb_mib PRIVATE SnmpB::libsmi)
+endif()
+
+if(TARGET SnmpB::netsnmp)
+    target_link_libraries(snmpb_mib PRIVATE SnmpB::netsnmp)
+    target_compile_definitions(snmpb_mib PRIVATE SNMPB_MIB_BACKEND_NETSNMP)
+endif()
+target_link_libraries(snmpb_mib PRIVATE SnmpB::warnings)
+target_include_directories(snmpb_mib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+# The export writers carry no SNMP or MIB dependency, and the unit tests link
+# them directly, so they live in their own small static library.
+add_library(snmpb_export STATIC export.cpp export.h)
+target_link_libraries(snmpb_export PUBLIC Qt6::Core SnmpB::warnings)
+target_include_directories(snmpb_export PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+qt_add_executable(snmpb ${GUI_SOURCES})
+
+# qt_standard_project_setup() enables AUTOMOC and AUTOUIC but not AUTORCC
+# (rcc is normally driven by qt_add_resources).  SnmpB still ships a classic
+# .qrc file, so opt this target in explicitly — without it no resources are
+# compiled and every MIB tree icon is missing at runtime.
+set_target_properties(snmpb PROPERTIES AUTORCC ON)
+
+target_link_libraries(snmpb PRIVATE
+    Qt6::Widgets
+    snmpb_mib
+    snmpb_export
+    SnmpB::deps
+    SnmpB::warnings
     )
-target_include_directories(snmpb PRIVATE ${SnmpB_SOURCE_DIR}/app)
+
+target_include_directories(snmpb PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${SNMPB_GENERATED_DIR}
+    )
+
+# ---------------------------------------------------------------------------
+# Translations.  main.cpp loads ":/i18n/snmpb.<locale>"; qt_add_translations
+# compiles the .ts files and embeds the .qm files under that resource prefix.
+# Guarded so that a Qt install without Linguist tools still configures.
+# ---------------------------------------------------------------------------
+find_package(Qt6 QUIET COMPONENTS LinguistTools)
+if(TARGET Qt6::lupdate)
+    qt_add_translations(snmpb
+        TS_FILES
+            ${CMAKE_CURRENT_SOURCE_DIR}/l10n/snmpb.uk_UA.ts
+        RESOURCE_PREFIX /i18n)
+else()
+    message(STATUS "Qt6 LinguistTools not found: translations will not be built")
+endif()
+
+# ---------------------------------------------------------------------------
+# Platform metadata
+# ---------------------------------------------------------------------------
+if(APPLE)
+    set_target_properties(snmpb PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_BUNDLE_NAME "SnmpB"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "org.snmpb.SnmpB"
+        MACOSX_BUNDLE_ICON_FILE "snmpb.icns"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in"
+        )
+    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/images/snmpb.icns PROPERTIES
+        MACOSX_PACKAGE_LOCATION "Resources")
+    target_sources(snmpb PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/images/snmpb.icns)
+endif()
+
+# ---------------------------------------------------------------------------
+# Install
+# ---------------------------------------------------------------------------
+include(GNUInstallDirs)
+
+install(TARGETS snmpb
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    BUNDLE  DESTINATION .)
+
+if(UNIX AND NOT APPLE)
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/org.snmpb.SnmpB.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/org.snmpb.SnmpB.metainfo.xml
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/org.snmpb.SnmpB.mime.xml
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages)
+
+    # Ship the vector icon so HiDPI and unusual panel sizes stay sharp; the
+    # 256 px PNG is the fallback for toolkits that cannot read SVG.
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/images/snmpb.svg
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
+        RENAME org.snmpb.SnmpB.svg)
+
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/images/snmpb.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/512x512/apps
+        RENAME org.snmpb.SnmpB.png)
+
+    install(FILES ${PROJECT_SOURCE_DIR}/man/snmpb.1
+        DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+endif()
+
+# The MIB tree ships with the application so that a fresh install can browse
+# and resolve names out of the box.  SNMPB_MIB_DIR is defined at the top level
+# and will move out of libsmi/ when the backend is replaced (ADR 0001).
+#
+# Only files the compiler can actually read are installed.  The repository
+# tree doubles as libsmi's upstream test corpus, so it carries autotools
+# files, and every file that fails to parse is reported to the user in the
+# "MIB files failed to load" dialog at startup -- six Makefiles and three
+# SMIng drafts used to greet a fresh install.  irtf/ is dropped entirely: it
+# contains only SMIng drafts (IRTF-NMRG-SMING*), which are not SMIv1/SMIv2
+# and which neither libsmi nor net-snmp can compile.
+if(EXISTS "${SNMPB_MIB_DIR}")
+    if(APPLE)
+        set(_mib_dest "snmpb.app/Contents/Resources/mibs")
+    elseif(WIN32)
+        set(_mib_dest "mibs")
+    else()
+        set(_mib_dest "${CMAKE_INSTALL_DATADIR}/snmpb/mibs")
+    endif()
+    foreach(_d ietf iana site jacobs tubs)
+        if(EXISTS "${SNMPB_MIB_DIR}/${_d}")
+            install(DIRECTORY "${SNMPB_MIB_DIR}/${_d}" DESTINATION "${_mib_dest}"
+                PATTERN "Makefile*" EXCLUDE
+                PATTERN "*.am" EXCLUDE
+                PATTERN "*.in" EXCLUDE
+                PATTERN "*-orig" EXCLUDE)
+        endif()
+    endforeach()
+endif()
+
+# ---------------------------------------------------------------------------
+# Runtime deployment (Qt >= 6.3).  Replaces hand-written windeployqt and
+# macdeployqt invocations.  On Linux the AppImage recipe owns deployment.
+# ---------------------------------------------------------------------------
+if(APPLE)
+    # See cmake/macos_deploy.cmake.in: macdeployqt is called directly because
+    # the search path for the framework kegs has to be explicit.
+    find_program(SNMPB_MACDEPLOYQT NAMES macdeployqt
+        HINTS "${Qt6_DIR}/../../../bin")
+    if(NOT SNMPB_MACDEPLOYQT)
+        message(FATAL_ERROR
+            "macdeployqt not found; it ships with Qt and is required to "
+            "produce a self-contained .app")
+    endif()
+    message(STATUS "macdeployqt ................ ${SNMPB_MACDEPLOYQT}")
+
+    get_filename_component(_snmpb_qt_prefix "${Qt6_DIR}/../../.." ABSOLUTE)
+    set(SNMPB_QT_LIBDIR "${_snmpb_qt_prefix}/lib")
+    set(SNMPB_QT_PLUGINS "${_snmpb_qt_prefix}/share/qt/plugins")
+
+    # The umbrella keg only holds symlinks into the per-module kegs, and
+    # file(COPY) copies a symlink as a symlink -- which lands a dangling
+    # framework in the bundle.  Copy the real directory instead.
+    file(REAL_PATH "${_snmpb_qt_prefix}/lib/QtSvg.framework"
+                   SNMPB_QT_SVG_FRAMEWORK)
+
+    find_program(SNMPB_CODESIGN NAMES codesign)
+    if(NOT SNMPB_CODESIGN)
+        message(FATAL_ERROR "codesign not found; macOS deployment needs it")
+    endif()
+
+    # OpenSSL 3 keeps the algorithms most SNMPv3 DES users need (single DES,
+    # RC4, MD2) in a separate provider module, and libcrypto looks for it in
+    # the MODULESDIR baked into the binary -- the developer's Homebrew prefix.
+    # Ship the module and point OpenSSL at the copy (see app/main.cpp).
+    set(SNMPB_OPENSSL_MODULES "")
+    if(OPENSSL_SSL_LIBRARY)
+        get_filename_component(_snmpb_ssl_dir "${OPENSSL_SSL_LIBRARY}" DIRECTORY)
+        if(IS_DIRECTORY "${_snmpb_ssl_dir}/ossl-modules")
+            set(SNMPB_OPENSSL_MODULES "${_snmpb_ssl_dir}/ossl-modules")
+        endif()
+    endif()
+
+    configure_file(
+        ${PROJECT_SOURCE_DIR}/cmake/macos_deploy.cmake.in
+        ${CMAKE_BINARY_DIR}/macos_deploy.cmake @ONLY)
+    install(SCRIPT ${CMAKE_BINARY_DIR}/macos_deploy.cmake)
+elseif(WIN32)
+    qt_generate_deploy_app_script(
+        TARGET snmpb
+        OUTPUT_SCRIPT _snmpb_deploy
+        NO_UNSUPPORTED_PLATFORM_ERROR)
+    install(SCRIPT ${_snmpb_deploy})
+endif()

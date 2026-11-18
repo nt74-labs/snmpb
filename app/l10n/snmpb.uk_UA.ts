@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <!DOCTYPE TS>
 <TS version="2.1" language="uk_UA">
 <context>
@@ -708,14 +710,7 @@ p, li { white-space: pre-wrap; }
         <translation type="unfinished"></translation>
     </message>
 </context>
-<context>
-    <name>GraphManager</name>
-    <message>
-        <location filename="app/graph.cpp" line="+354"/>
-        <source>Browse OID</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
+
 <context>
     <name>MainW</name>
     <message>
@@ -968,21 +963,13 @@ p, li { white-space: pre-wrap; }
         <source>Trap info</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+35"/>
-        <source>Graphs</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+22"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+6"/>
-        <source>Graph list</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+9"/>
         <source>Add</source>
@@ -994,31 +981,15 @@ p, li { white-space: pre-wrap; }
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="-100"/>
-        <source>Graph</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
     <message>
         <location line="+8"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+14"/>
-        <source>Poll interval</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+61"/>
-        <source>Plots</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Add  Plot ...</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
+    
+    
     <message>
         <location line="+40"/>
         <source>Log</source>
@@ -1634,64 +1605,7 @@ Error opening file %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
-<context>
-    <name>Plot</name>
-    <message>
-        <location filename="app/plot.ui" line="+14"/>
-        <source>Plot</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Browse OID ...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>SNMP Agent</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+45"/>
-        <source>SNMPv1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>SNMPv2c</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>SNMPv3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <source>Pen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Color</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Shape</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>OID</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
+
 <context>
     <name>Preferences</name>
     <message>
@@ -2141,11 +2055,7 @@ If it continues to be, changes in preferences will not be saved!</source>
         <source>About SnmpB</source>
         <translation>Про програму</translation>
     </message>
-    <message>
-        <location line="+0"/>
-        <source>&lt;H2&gt;&lt;b&gt;SnmpB&lt;/b&gt;&lt;/H2&gt;&lt;br&gt;                                                       Version %1&lt;br&gt;                                                                   &lt;a href=http://sourceforge.net/projects/snmpb&gt;                                   http://sourceforge.net/projects/snmpb&lt;/a&gt;&lt;br&gt;&lt;br&gt;                                                                                                                 Copyright (c) &lt;b&gt;Martin Jolicoeur&lt;/b&gt; (&lt;a href=&quot;mailto:snmpb1@gmail.com&quot;&gt;snmpb1@gmail.com&lt;/a&gt;), 2004-2017&lt;br&gt;&lt;br&gt;                                                                                                                          SnmpB is an SNMP MIB browser (Simple Network Management Protocol) written in QT. It supports SNMPv1, SNMPv2c and SNMPv3. SnmpB can browse/edit/load/add MIB files and can query SNMP agents. It also supports agent discovery, trap events, and    graph plotting.&lt;br&gt;&lt;br&gt;                                                                                                                                           This program is covered by the GNU General Public License, version 2 (GPLv2),    &lt;a href=http://www.gnu.org/licenses&gt;http://www.gnu.org/licenses&lt;/a&gt;&lt;br&gt;&lt;br&gt;                                                                                       This program uses the following libraries, covered by their respective license:  &lt;br&gt;&lt;br&gt;                                                                                                                                                          Snmp++ [v%2] (&lt;a href=http://www.agentpp.com&gt;http://www.agentpp.com&lt;/a&gt;)&lt;br&gt;     Libtomcrypt [v%3] (&lt;a href=http://libtom.net&gt;http://libtom.net&lt;/a&gt;)&lt;br&gt;          Libsmi [v%4] (&lt;a href=http://www.ibr.cs.tu-bs.de/projects/libsmi&gt;                http://www.ibr.cs.tu-bs.de/projects/libsmi&lt;/a&gt;)&lt;br&gt;                              QWT [v%5] (&lt;a href=http://qwt.sourceforge.net&gt;http://qwt.sourceforge.net&lt;/a&gt;)&lt;br&gt;QT [v%6] (&lt;a href=http://qt.io&gt;http://qt.io&lt;/a&gt;)</source>
-        <translation type="unfinished"></translation>
-    </message>
+    
 </context>
 <context>
     <name>USMProfile</name>

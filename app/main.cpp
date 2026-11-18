@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -19,18 +21,63 @@
 */
 #include <qapplication.h>
 #include <qmainwindow.h>
+#include <QCommandLineParser>
+#include <QDir>
 #include <QTranslator>
 #include <QLibraryInfo>
 #include "snmpb.h"
 #include "mibeditor.h"
+#include "uimetrics.h"
 #include "snmpbapp.h"
 
 QString file_to_open;
 
 int main( int argc, char ** argv )
 {
-    Snmpb snmpb;
+    // QApplication must exist before any widget is constructed.
     SnmpBApplication app( argc, argv );
+
+    // Control and dialogue metrics, installed before the first widget exists so
+    // every menu, combo box and dialogue inherits them.
+    UiMetrics::Install(app);
+
+    // OpenSSL 3 loads its provider modules from the MODULESDIR compiled into
+    // libcrypto, which is the build machine's prefix.  The macOS bundle ships
+    // them under Contents/Resources/ossl-modules instead.  This has to happen
+    // after QApplication exists (applicationDirPath() needs it) but before
+    // Snmpb is constructed, because that is where snmp++ initialises OpenSSL.
+    // Without it, SNMPv3 DES -- the only privacy protocol some agents offer --
+    // fails at connect time on a machine that has no Homebrew.
+#if defined(Q_OS_MACOS)
+    {
+        const QString modules = QCoreApplication::applicationDirPath() +
+                                QStringLiteral("/../Resources/ossl-modules");
+        if (QDir(modules).exists())
+            qputenv("OPENSSL_MODULES", QDir(modules).absolutePath().toLocal8Bit());
+    }
+#endif
+
+    app.setApplicationName("SnmpB");
+    app.setApplicationDisplayName("SnmpB");
+    app.setApplicationVersion(QStringLiteral(SNMPB_VERSION_STRING));
+    app.setOrganizationName("SnmpB");
+    app.setOrganizationDomain("snmpb.org");
+    // Matches org.snmpb.SnmpB.desktop so that Wayland/GNOME associate the
+    // window with the installed .desktop entry and its icon.
+    app.setDesktopFileName("org.snmpb.SnmpB");
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription(
+        QObject::tr("SNMP MIB browser, editor and trap receiver"));
+    parser.addHelpOption();
+    parser.addVersionOption();
+    parser.addPositionalArgument(
+        "file", QObject::tr("MIB module file to open in the editor"), "[file]");
+    parser.process(app);
+
+    const QStringList positional = parser.positionalArguments();
+    if (!positional.isEmpty())
+        file_to_open = positional.first();
 
     // Qt translations
     QTranslator l10n_qt;
@@ -43,15 +90,17 @@ int main( int argc, char ** argv )
     l10n_app.load(":/i18n/snmpb." + QLocale::system().name());
     app.installTranslator(&l10n_app);
 
+    Snmpb snmpb;
+
     QMainWindow mw;
     snmpb.BindToGUI(&mw);
     mw.show();
     app.connect(&app, SIGNAL( lastWindowClosed() ), &app, SLOT( quit() ));
 
-    // Load a file specified as argument in the Mib Editor
-    if (!file_to_open.isEmpty() || QCoreApplication::arguments().count() > 1)
+    // Load a file specified as argument (or by Finder) in the Mib Editor
+    if (!file_to_open.isEmpty())
     {
-        snmpb.MibEditorObj()->MibFileOpen(file_to_open.isEmpty()?QCoreApplication::arguments().at(1):file_to_open);
+        snmpb.MibEditorObj()->MibFileOpen(file_to_open);
         snmpb.MainUI()->TabW->setCurrentIndex(2); // Select the Editor Tab
     }
 

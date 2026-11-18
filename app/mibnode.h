@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -28,7 +30,7 @@
 #include <qtreewidget.h>
 #include <QCoreApplication>
 
-#include "smi.h"
+#include "mibbackend.h"
 
 class MibNode : public QTreeWidgetItem
 {
@@ -50,28 +52,28 @@ public:
 
     enum class FoldState { COLLAPSED, EXPANDED };
     
-    MibNode(enum MibType mibtype, SmiNode* node, MibNode* parent, MibNode * sibling = NULL);
+    MibNode(enum MibType mibtype, const MibNodeInfo* node, MibNode* parent, MibNode * sibling = NULL);
     MibNode(QString label, QTreeWidget * parent);
 
     void SetPixmap(FoldState);
     void PrintProperties(QString& text);
-    const char *GetOid();
+    QString GetOid();
     enum MibNode::MibType GetKind(void) { return Type; }
     
 protected:
-    const char *GetAccess(void);
-    const char *GetStatus(void);
-    const char *GetTypeName(void);
-    const char *GetBaseTypeName(void);
-    const char *GetKindName(void);
-    const char *GetSmiTypeName(void);
-    QString GetRowIndex(SmiNode *smiNode);
+    QString GetAccess(void);
+    QString GetStatus(void);
+    QString GetTypeName(void);
+    QString GetBaseTypeName(void);
+    QString GetKindName(void);
+    QString GetSmiTypeName(void);
+    QString GetRowIndex(const MibNodeInfo *node);
     QString GetSizeRange(void);
     QString GetValueList(void);
                     
 private:
     enum MibType Type;
-    SmiNode *Node;
+    const MibNodeInfo *Node;
 };
 
 #endif /* MIBNODE_H */

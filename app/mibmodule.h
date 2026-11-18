@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -22,21 +24,20 @@
 
 #include "snmpb.h"
 #include "mibview.h"
-#include "smi.h"
+#include "mibbackend.h"
 
-#define SMI_PATH_SEPARATOR ';'
 
 
 class LoadedMibModule
 {
 public:
-    LoadedMibModule(SmiModule* mod);
+    LoadedMibModule(const MibModuleInfo* mod);
     
     void PrintProperties(QString& text);   
-    const char* GetMibLanguage();
+    QString GetMibLanguage();
 
     QString name;
-    SmiModule *module;
+    const MibModuleInfo *module;
 };
 
 class MibModule: public QObject
@@ -51,9 +52,7 @@ public:
     QString LoadBestModule(QString oid);
     void SetLoadingPolicy(enum AutomaticLoadingPolicy p) {Policy = p;}
 
-    void RegenerateSmiConf();
-    void ReadMibPaths();
-    void ReadMibPreloads();
+    void ReadMibPaths();    void ReadMibPreloads();
     QStringList GetWantedModules() { return Wanted; }
 
 public slots:

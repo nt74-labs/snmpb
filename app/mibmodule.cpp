@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -17,22 +19,19 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include <memory>
-#include <stdio.h>
-#include <string.h>
+#include <algorithm>
 #include <qfileinfo.h>
 #include <qdir.h>
 #include <qmessagebox.h> 
-#include <qtextstream.h>
 #include <QStringBuilder>
 
 #include "mibmodule.h"
 #include "agent.h"
 #include "preferences.h"
 
-LoadedMibModule::LoadedMibModule(SmiModule* mod)
+LoadedMibModule::LoadedMibModule(const MibModuleInfo* mod)
 {
-    name = mod->name;
+    name = mod->Name();
     module = mod;
 }
 
@@ -43,74 +42,56 @@ void LoadedMibModule::PrintProperties(QString& text)
     
     // Add the name
     text += MibModule::tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>")
-            .arg(module->name);
+            .arg(module->Name());
     
     // Add last revision
-    SmiRevision * rev = smiGetFirstRevision(module);
-    if(rev)
+    const QString revision = module->LastRevision();
+    if (!revision.isEmpty())
         text += MibModule::tr("<tr><td><b>Last revision:</b></td><td>%1</td></tr>")
-                .arg(asctime(gmtime(&rev->date)));
+                .arg(revision);
     
     // Add the description
     text += MibModule::tr("<tr><td><b>Description:</b></td><td><font face=fixed color=blue>");
-    text += Qt::convertFromPlainText (module->description);
+    text += Qt::convertFromPlainText (module->Description());
     text += MibModule::tr("</font></td></tr>");
     
     // Add root node name
-    SmiNode *node = smiGetModuleIdentityNode(module);
-    if (node)
+    if (const MibNodeInfo *node = module->Identity())
         text += MibModule::tr("<tr><td><b>Root node:</b></td><td>%1</td>")
-                .arg(node->name);
+                .arg(node->Name());
     
     // Add required modules
     text += MibModule::tr("<tr><td><b>Requires:</b></td><td><font color=red>");
-    SmiImport * ip = smiGetFirstImport(module);
-    SmiImport * ipprev = NULL;
-    int first = 1;
-    while(ip)    
-    {
-        if (!ipprev || strcmp(ip->module, ipprev->module))
-        {
-            if (!first) text += QString("<br>");
-            first = 0;
-            text += QString("%1").arg(ip->module);
-        }
-        ipprev = ip;
-        ip = smiGetNextImport(ip);
-    }
+    text += module->Imports().join(QStringLiteral("<br>"));
     text += MibModule::tr("</font></td></tr>");
     
     // Add organization
     text += MibModule::tr("<tr><td><b>Organization:</b></td><td>");
-    text += Qt::convertFromPlainText (module->organization);
+    text += Qt::convertFromPlainText (module->Organization());
     text += MibModule::tr("</td></tr>");
     
     // Add contact info
     text += MibModule::tr("<tr><td><b>Contact Info:</b></td><td><font face=fixed>");
-    text += Qt::convertFromPlainText (module->contactinfo);
+    text += Qt::convertFromPlainText (module->ContactInfo());
     text += MibModule::tr("</font></td></tr>");
              
     text += QString("</table>");
 }
 
-const char* LoadedMibModule::GetMibLanguage()
+QString LoadedMibModule::GetMibLanguage()
 {
-    switch(module->language)
-    {
-    case SMI_LANGUAGE_SMIV1:
-        return "SMIv1";
-    case SMI_LANGUAGE_SMIV2:
-        return "SMIv2";
-    case SMI_LANGUAGE_SMING:
-        return "SMIng";
-    case SMI_LANGUAGE_SPPI:
-        return "SPPI";
-    default:
-        return "Unknown";
-    }
+    return module->Language();
 }
 
 static MibModule *CurrentModuleObject = NULL;
+
+static void ModuleErrorHandler(const MibError &error)
+{
+    if (error.severity <= 1 && CurrentModuleObject)
+        CurrentModuleObject->SendLogError(MibModule::tr("ERROR(%1) loading %2: %3")
+                                          .arg(error.severity).arg(error.path,
+                                                                   error.message));
+}
 
 MibModule::MibModule(Snmpb *snmpb)
     : s(snmpb)
@@ -173,16 +154,6 @@ bool compareModule(QStringList s1, QStringList s2)
     return s1[0] < s2[0];
 }
 
-static void NormalErrorHdlr(char *path, int line, int severity, 
-                            char *msg, char *tag)
-{
-    (void)line; (void)tag;
-
-    if (severity <= 1)
-        CurrentModuleObject->SendLogError(MibModule::tr("ERROR(%1) loading %2: %3")
-                                          .arg(severity).arg(path).arg(msg));
-}
-
 static bool MibFilenameFilter(const QString& filename)
 {
     // This is all futile. FIXME
@@ -220,15 +191,13 @@ static bool MibFilenameFilter(const QString& filename)
 
 void MibModule::RebuildTotalList()
 {
-    /* Enable error reporting */
-    smiSetFlags(smiGetFlags() | SMI_FLAG_ERRORS | SMI_FLAG_NODESCR);
-    smiSetErrorHandler(NormalErrorHdlr);
-    smiSetErrorLevel(3);
+    MibBackend *mib = Mib();
 
-    std::unique_ptr<char, decltype(&std::free)>
-        smipath{ smiGetPath(), &std::free };
-    QStringList
-        smipaths = QString(smipath.get()).split(SMI_PATH_SEPARATOR);
+    /* Enable error reporting */
+    mib->SetErrorHandler(ModuleErrorHandler);
+    mib->SetErrorLevel(MibErrorLevel::Warnings);
+
+    const QStringList smipaths = mib->SearchPaths();
    
     Total.clear();
     QStringList errored_files;
@@ -247,8 +216,9 @@ void MibModule::RebuildTotalList()
 
                 // If a module has a fatal error, ignore it
                 ErrorWhileLoading = false;
-                char *mod = smiLoadModule(fn.toLatin1());
-                SmiModule *smiModule = mod?smiGetModule(mod):NULL;
+                const QString name = mib->LoadModule(fn);
+                const MibModuleInfo *info = name.isEmpty() ? nullptr
+                                                           : mib->ModuleByName(name);
                 if (ErrorWhileLoading == true)
                 {
                     errored_files << fn;
@@ -257,19 +227,16 @@ void MibModule::RebuildTotalList()
 
                 module += QFileInfo(fn.toLatin1()).fileName();
 
-                if (smiModule)
+                if (info)
                 {
-                    SmiNode *node = smiGetModuleIdentityNode(smiModule);
-                    if (node)
-                        module += smiRenderOID(node->oidlen, 
-                                               node->oid, SMI_RENDER_NUMERIC);
+                    if (const MibNodeInfo *node = info->Identity())
+                        module += node->OidString();
 
-                    for(node = smiGetFirstNode(smiModule, SMI_NODEKIND_NODE); 
-                        node; node = smiGetNextNode(node, SMI_NODEKIND_NODE))
+                    const QList<const MibNodeInfo *> nodes = mib->ModuleNodes(info);
+                    for (const MibNodeInfo *node : nodes)
                     {
-                        if (node->decl == SMI_DECL_VALUEASSIGNMENT)
-                            module += smiRenderOID(node->oidlen, 
-                                                   node->oid, SMI_RENDER_NUMERIC);
+                        if (node->Decl() == MibDecl::ValueAssignment)
+                            module += node->OidString();
                     }
                 }
                 Total.append(module);
@@ -280,17 +247,17 @@ void MibModule::RebuildTotalList()
     /* warn if there're MIBs which failed to load */
     if (!errored_files.empty())
     {
-        qSort(errored_files.begin(), errored_files.end());
+        std::sort(errored_files.begin(), errored_files.end());
 
         QMessageBox::warning (s->MainUI()->MIBTree, tr("MIB loading errors"),
-                              tr("<p>The following MIB files failed to load. Check the log tab.</p>")
+                              tr("<p>The following MIB modules failed to load. See the Log tab.</p>")
                                   % "<code>\n"
                                   % errored_files.join('\n')
                                   % "\n</code>",
                               QMessageBox::Ok, Qt::NoButton);
     }
 
-    qSort(Total.begin(), Total.end(), compareModule);
+    std::sort(Total.begin(), Total.end(), compareModule);
 }
 
 // Attempts to identify and load a mib module that resolves a specific oid
@@ -384,9 +351,8 @@ void MibModule::RebuildLoadedList()
     Loaded.clear();
     s->MainUI()->LoadedModules->clear();
 
-    for (SmiModule *mod = smiGetFirstModule();
-         mod;
-         mod = smiGetNextModule(mod) )
+    const QList<const MibModuleInfo *> modules = Mib()->Modules();
+    for (const MibModuleInfo *mod : modules)
     {
         LoadedMibModule *lmodule = new LoadedMibModule(mod);
         Loaded.append(lmodule);
@@ -394,14 +360,14 @@ void MibModule::RebuildLoadedList()
         QString required = Wanted.contains(lmodule->name) ? tr("yes") : tr("no");
 
         QStringList columns;
-        columns << lmodule->name.toUtf8().data()
+        columns << lmodule->name
                 << required
                 << lmodule->GetMibLanguage()
-                << lmodule->module->path;
+                << lmodule->module->Path();
         new QTreeWidgetItem(s->MainUI()->LoadedModules, columns);
     }
     
-    qSort(Loaded.begin(), Loaded.end(), lessThanLoadedMibModule);
+    std::sort(Loaded.begin(), Loaded.end(), lessThanLoadedMibModule);
 }
 
 void MibModule::RebuildUnloadedList()
@@ -416,7 +382,7 @@ void MibModule::RebuildUnloadedList()
         bool found = false;
         for(int j = 0; j < Loaded.count(); j++)
         { 
-            if (QFileInfo(Loaded[j]->module->path).fileName() == current)
+            if (QFileInfo(Loaded[j]->module->Path()).fileName() == current)
             {
                 found = true;
                 break;
@@ -469,7 +435,7 @@ void MibModule::ReadMibPaths()
         paths << settings.value("dir").toString();
     }
 
-    smiSetPath(paths.join(SMI_PATH_SEPARATOR).toLocal8Bit().data());
+    Mib()->SetSearchPaths(paths);
 }
 
 void MibModule::ReadMibPreloads()
@@ -486,18 +452,15 @@ void MibModule::ReadMibPreloads()
 
 void MibModule::Refresh()
 {
-    std::unique_ptr<char, decltype(&std::free)> old_smipath{ smiGetPath(), std::free };
+    const QStringList old_paths = Mib()->SearchPaths();
     ReadMibPaths();
-    std::unique_ptr<char, decltype(&std::free)> new_smipath{ smiGetPath(), std::free };
 
-    if (QString(old_smipath.get()) != QString(new_smipath.get())) {
+    if (old_paths != Mib()->SearchPaths()) {
         // trigger MIB rescan
         RescanPath();
     }
 
     ReadMibPreloads();
-
-    RegenerateSmiConf();
 
     InitLib(1);
 
@@ -519,46 +482,13 @@ void MibModule::RescanPath()
 
 void MibModule::InitLib(int restart)
 {
+    MibBackend *mib = Mib();
+
+    mib->SetErrorHandler(ModuleErrorHandler);
+    mib->SetErrorLevel(MibErrorLevel::Errors);
+
     if (restart)
-    {
-        std::unique_ptr<char, decltype(&std::free)>
-            smipath{ smiGetPath(), std::free };
-        smiExit();
-        smiInit(NULL);
-        smiSetPath(smipath.get());
-        smiSetErrorHandler(NormalErrorHdlr);
-        smiSetErrorLevel(0);
-    }
-    else
-    {
-        smiInit(NULL);
-        smiSetFlags(smiGetFlags() | SMI_FLAG_ERRORS);
-        smiSetErrorHandler(NormalErrorHdlr);
-        smiSetErrorLevel(0);
-        // Read in the libsmi rc script -- shouldn't be necessary anymore
-        //smiReadConfig(s->GetSmiConfigFile().toLocal8Bit().data(), NULL);
-    }
-}
-
-void MibModule::RegenerateSmiConf()
-{
-    QFile smiconf(s->GetSmiConfigFile());
-    if (!smiconf.open(QIODevice::WriteOnly | QIODevice::Text))
-    {
-        QString err = tr("Unable to regenerate smi.conf!\nError opening file %1")
-                .arg(smiconf.fileName());
-        QMessageBox::critical(NULL, tr("SnmpB error"), err, QMessageBox::Ok);
-        return;
-    }
-
-    // write out mibpaths
-    QTextStream out(&smiconf);
-
-    std::unique_ptr<char, decltype(&std::free)> smipath{ smiGetPath(), &std::free };
-    QStringList mibpaths = QString(smipath.get()).split(SMI_PATH_SEPARATOR);
-    out << "path " << mibpaths.join(SMI_PATH_SEPARATOR) << endl;
-
-    // write out mib preload list
-    for (int i = 0; i < Wanted.size(); ++i)
-        out << "load " << Wanted[i] << endl;
+        mib->Restart();
+    else if (mib->SearchPaths().isEmpty())
+        mib->Init(QStringList());
 }

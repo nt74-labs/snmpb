@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -18,12 +20,14 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <QtGui>
+#include <QRegularExpression>
 #include <QScrollBar>
 #include <QFileDialog>
 #include <QMessageBox>
 #include <qfileinfo.h>
 #include <qpainter.h>
 #include "mibeditor.h"
+#include "mibbackend.h"
 #include "mibmodule.h"
 
 MibEditor::MibEditor(Snmpb *snmpb)
@@ -202,7 +206,7 @@ void MibEditor::Find(bool reevaluate)
 
     if (reevaluate)
     {
-        ff = 0;
+        ff = QTextDocument::FindFlags();
         find_string = find_uid.comboFind->currentText();
         if (!find_strings.contains(find_string))
             find_strings.append(find_string);
@@ -271,7 +275,7 @@ bool MibEditor::Replace(bool doreplace)
 {
     QTextCursor tc;
 
-    ff = 0;
+    ff = QTextDocument::FindFlags();
     find_string = replace_uid.comboFind->currentText(); 
     if (!find_strings.contains(find_string))
         find_strings.append(find_string);
@@ -365,7 +369,7 @@ void MibEditor::MibFileSaveAs(void)
     QString fileName = NULL;
 
     fileName  = QFileDialog::getSaveFileName(s->MainUI()->MIBFile, 
-                                             tr("Save as..."), "", 
+                                             tr("Save As…"), "", 
                                              tr("MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.pib *.smi *.MIB *.PIB *.SMI);;All Files (*)"));
     if (fileName.isEmpty())
         return;
@@ -373,15 +377,13 @@ void MibEditor::MibFileSaveAs(void)
     return MibFileSave();
 }
 
-void MibEditor::ErrorHandler(char *path, int line, int severity, 
-                         char *msg, char *tag)
+void MibEditor::ErrorHandler(const MibError &error)
 {
-    QString message = NULL;
+    QString message;
     QListWidgetItem *item;
     QBrush item_brush;
-    (void)path;
 
-    switch (severity)
+    switch (error.severity)
     {
         case 0:
         case 1:
@@ -408,41 +410,38 @@ void MibEditor::ErrorHandler(char *path, int line, int severity,
     }
 
     message += tr("(level %1), line %2: [%3] %4")
-                       .arg(severity).arg(line).arg(tag).arg(msg);
+                       .arg(error.severity).arg(error.line)
+                       .arg(error.tag, error.message);
     item = new QListWidgetItem(message, s->MainUI()->MIBLog);
     item->setForeground(item_brush);
     s->MainUI()->MIBLog->addItem(item);
 }
 
 MibEditor *CurrentEditorObject = NULL;
-static void ErrorHdlr(char *path, int line, int severity, 
-                      char *msg, char *tag)
+static void ErrorHdlr(const MibError &error)
 {
-    CurrentEditorObject->ErrorHandler(path, line, severity, msg, tag);
+    if (CurrentEditorObject)
+        CurrentEditorObject->ErrorHandler(error);
 }
 
 void MibEditor::VerifyMIB(void)
 {
-    int flags =  smiGetFlags();
-    int saved_flags = flags;
-    flags |= SMI_FLAG_ERRORS;
-    flags |= SMI_FLAG_NODESCR;
-    smiSetFlags(flags);
+    MibBackend *mib = Mib();
 
     s->MainUI()->MIBLog->clear();
     CurrentEditorObject = this;
-    smiSetErrorHandler(ErrorHdlr);
-    smiSetErrorLevel(9);
+    mib->SetErrorHandler(ErrorHdlr);
+    mib->SetErrorLevel(MibErrorLevel::All);
 
     num_error = 0;
     num_warning = 0;
     num_info = 0;
 
-    QString start_msg = tr("Starting MIB verification...");
+    QString start_msg = tr("Starting MIB verification…");
     s->MainUI()->MIBLog->addItem(new QListWidgetItem(start_msg, 
                                                      s->MainUI()->MIBLog));
 
-    smiLoadModule(QDir::toNativeSeparators(LoadedFile).toLatin1().data());
+    mib->LoadModule(QDir::toNativeSeparators(LoadedFile));
 
     //: %1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos
     QString stop_msg = tr("Verification complete. %1, %2, %3")
@@ -453,22 +452,20 @@ void MibEditor::VerifyMIB(void)
     s->MainUI()->MIBLog->addItem(new QListWidgetItem(stop_msg, 
                                                      s->MainUI()->MIBLog));
 
-    smiSetFlags(saved_flags);
-
     // Reload everything
     s->MibModuleObj()->Refresh();
 }
 
 void MibEditor::ExtractMIBfromRFC(void)
 {
-    QRegExp module_regexp("^[ \t]*([A-Za-z0-9-]*) *(PIB-)?DEFINITIONS *(::=)? *(BEGIN)? *$");
-    QRegExp page_regexp("\\[[pP]age [iv0-9]*\\] *");
-    QRegExp macro_regexp("^[ \t]*[A-Za-z0-9-]* *MACRO *::=");
-    QRegExp end_regexp("^[ \t]*END[ \t]*$");
-    QRegExp blankline_regexp("^[ \t]*$");
-    QRegExp blank_regexp("[^ \t]");
-    QRegExp leadingspaces_regexp("^([ ]*)");
-    QRegExp draft_regexp("^[ ]*Internet[ \\-]Draft");
+    QRegularExpression module_regexp("^[ \t]*([A-Za-z0-9-]*) *(PIB-)?DEFINITIONS *(::=)? *(BEGIN)? *$");
+    QRegularExpression page_regexp("\\[[pP]age [iv0-9]*\\] *");
+    QRegularExpression macro_regexp("^[ \t]*[A-Za-z0-9-]* *MACRO *::=");
+    QRegularExpression end_regexp("^[ \t]*END[ \t]*$");
+    QRegularExpression blankline_regexp("^[ \t]*$");
+    QRegularExpression blank_regexp("[^ \t]");
+    QRegularExpression leadingspaces_regexp("^([ ]*)");
+    QRegularExpression draft_regexp("^[ ]*Internet[ \\-]Draft");
 
     QFile file_in("empty");
     QFile file_tmpout("empty");
@@ -506,7 +503,7 @@ void MibEditor::ExtractMIBfromRFC(void)
 
     // Ask for directory where to save MIB files 
     dir = QFileDialog::getExistingDirectory(s->MainUI()->MIBFile,
-                           tr("Select destination folder for MIB files"), "");
+                           tr("Select a destination folder for MIB modules"), "");
 
     if (dir.isEmpty())
     {
@@ -531,13 +528,13 @@ void MibEditor::ExtractMIBfromRFC(void)
     {
         line = in.readLine();
 
-        if (draft_regexp.indexIn(line) != -1)
+        if (draft_regexp.match(line).hasMatch())
             continue;
 
         // Start of module
-        if (module_regexp.indexIn(line) != -1)
+        if (module_regexp.match(line).hasMatch())
         {
-            module = module_regexp.cap(1); 
+            module = module_regexp.match(line).captured(1); 
             skip = 9;
             skipped = -1;
             macro = 0;
@@ -604,7 +601,7 @@ void MibEditor::ExtractMIBfromRFC(void)
 
         // At the end of a page we start the counter skipped to skip the
         // next few lines.
-        if (page_regexp.indexIn(line) != -1)
+        if (page_regexp.match(line).hasMatch())
             skipped = 0;
 
         // If we are skipping...
@@ -623,7 +620,7 @@ void MibEditor::ExtractMIBfromRFC(void)
                 // we have skipped four lines. remember the miminum of lines
                 // we have ever skipped to keep empty lines in a modules that
                 // appear near the top of a page.
-                if ((skipped >= 4) && (blank_regexp.indexIn(line) != -1))
+                if ((skipped >= 4) && (blank_regexp.match(line).hasMatch()))
                 {
                     if (skipped < skip)
                         skip = skipped;
@@ -637,15 +634,15 @@ void MibEditor::ExtractMIBfromRFC(void)
         if ((skipped == -1) && (module.length() > 0))
         {
             n++;
-            tmpout << line << endl;
+            tmpout << line << Qt::endl;
         }
 
         // Remember when we enter a macro definition
-        if (macro_regexp.indexIn(line) != -1)
+        if (macro_regexp.match(line).hasMatch())
             macro = 1;
 
         // End of module
-        if (end_regexp.indexIn(line) != -1)
+        if (end_regexp.match(line).hasMatch())
         {
             if (macro == 0)
             {
@@ -661,11 +658,11 @@ void MibEditor::ExtractMIBfromRFC(void)
                     // Find the minimum column that contains non-blank
                     // characters in order to cut a blank prefix off.
                     // Ignore lines that only contain white spaces.
-                    if (blankline_regexp.indexIn(line) == -1)
+                    if (!blankline_regexp.match(line).hasMatch())
                     {
-                        if (leadingspaces_regexp.indexIn(line) != -1)
+                        if (leadingspaces_regexp.match(line).hasMatch())
                         {
-                            p = leadingspaces_regexp.cap(1).length(); 
+                            p = leadingspaces_regexp.match(line).captured(1).length(); 
                             if ((p < strip) && (line.length() > p))
                                 strip = p;
                         }
@@ -683,7 +680,7 @@ void MibEditor::ExtractMIBfromRFC(void)
                         line = tmpout.readLine();
                         // For each block of consecutive blank lines,
                         // remove all lines but one.
-                        if (blankline_regexp.indexIn(line) != -1)
+                        if (blankline_regexp.match(line).hasMatch())
                         {
                             num_bl++;
                             continue;
@@ -691,11 +688,11 @@ void MibEditor::ExtractMIBfromRFC(void)
                         else
                         {
                             if (num_bl > 0)
-                                out << endl;
+                                out << Qt::endl;
                             num_bl = 0;
                         }
 
-                        out << line.remove(0, strip) << endl;
+                        out << line.remove(0, strip) << Qt::endl;
                     }
 
                     out.flush(); 
@@ -722,7 +719,7 @@ void MibEditor::ExtractMIBfromRFC(void)
         QMessageBox::information(NULL, tr("SnmpB: Extract MIB from RFC"),
                                  //: %n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.
                                  tr("%n MIB module(s) have been extracted. "
-                                    "The following MIB file(s) were created: %1",
+                                    "The following MIB modules were created: %1",
                                     "", modules.size())
                                  .arg(modules.join("\n\t")));
     }
@@ -730,9 +727,9 @@ void MibEditor::ExtractMIBfromRFC(void)
 
 void MibEditor::SelectedLogEntry(QListWidgetItem *item)
 {
-    QRegExp expression(" line ([1-9][0-9]*|0): ");
-    expression.indexIn(item->text());
-    int line = expression.capturedTexts()[1].toInt();
+    QRegularExpression expression(" line ([1-9][0-9]*|0): ");
+    QRegularExpressionMatch expression_match = expression.match(item->text());
+    int line = expression_match.captured(1).toInt();
 
     s->MainUI()->MIBFileMarker->setMarker(line); 
 }

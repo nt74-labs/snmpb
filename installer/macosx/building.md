@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 # Building SnmpB in MacOS #
 
 1. Have Xcode and Homebrew installed.

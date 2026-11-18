@@ -39,12 +39,12 @@
 
 #ifdef BACKEND_SMI
 #include "scanner-smi.h"
-extern int smiparse();
+extern int smiparse(struct Parser *parserPtr);
 #endif
 
 #ifdef BACKEND_SMING
 #include "scanner-sming.h"
-extern int smingparse();
+extern int smingparse(struct Parser *parserPtr);
 #endif
 
 #define stringKind(kind) ( \

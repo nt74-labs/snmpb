@@ -1,4 +1,6 @@
 #!/bin/bash -eu
+# SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+# SPDX-License-Identifier: GPL-2.0-or-later
 #
 # Script used to build an SnmpB MAC installer.
 # SnmpB needs to be compiled first, this script assumes
@@ -42,7 +44,7 @@ for i in ${APFILESPATH}/pibs/*; do mv $i $i.pib; done
 
 # Copy license file in local resource folder
 mkdir -p ${APPNAME}.app/Contents/Resources/en.lproj
-cp ../../license.txt ${APPNAME}.app/Contents/Resources/en.lproj/License
+cp ../../LICENSE ${APPNAME}.app/Contents/Resources/en.lproj/License
 
 # Create a file-system image (.dmg) with the installer
 macdeployqt ${APPNAME}.app

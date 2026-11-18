@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 ## Building SnmpB on Windows ##
 
 SnmpB builds on windows using MSYS2. http://msys2.org

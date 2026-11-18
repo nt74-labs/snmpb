@@ -36,6 +36,11 @@
 #include "yang-check.h"
 #include "yang-complex-types.h"
 
+/* defined in yang-data.c; not declared in a public header (clang rejects the
+   implicit declaration that gcc only warns about) */
+void createIdentifierRef(_YangNode *node, char *prefix, char *ident);
+
+
 /*
  * Current parser defined in parser-yang. Workaround - can't include data.h
  */

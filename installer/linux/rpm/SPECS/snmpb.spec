@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+# SPDX-License-Identifier: GPL-2.0-or-later
 Name: snmpb
 Summary: Graphical SNMP MIB browser written in QT.
 Version: 0.9
@@ -13,8 +15,7 @@ SnmpB is an SNMP (Simple Network Management Protocol) MIB
 browser written in QT. It supports SNMPv1, SNMPv2c & SNMPv3.
 
 SnmpB can browse/edit/load/add MIB files and can query SNMP
-agents. It also supports agent discovery, trap events
-and graph plotting.
+agents. It also supports agent discovery and trap events.
 
 %prep
 
@@ -43,7 +44,7 @@ update-desktop-database %prefix/share/applications
 %prefix/share/apps/snmpb/mibs/*
 %prefix/share/apps/snmpb/pibs/*
 
-%doc license.txt readme.txt todo.txt changelog.txt
+%doc LICENSE README.md CHANGELOG.md todo.txt
 
 %changelog
 * Wed Nov 7 2018 Max <ulidtko@gmail.com> 0.9-2pre

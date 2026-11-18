@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <ui version="4.0">
  <comment>
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
@@ -36,7 +38,7 @@
    </sizepolicy>
   </property>
   <property name="windowTitle">
-   <string>Agent Profiles</string>
+   <string>SNMP Agent Profiles</string>
   </property>
   <property name="windowIcon">
    <iconset>
@@ -131,7 +133,11 @@
             <property name="text">
              <string>Name</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>ProfileName</cstring>
+   </property>
+  </widget>
           </item>
           <item row="0" column="1">
            <widget class="QLineEdit" name="ProfileName">
@@ -169,7 +175,11 @@
             <property name="text">
              <string>Address/hostname</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>Address</cstring>
+   </property>
+  </widget>
           </item>
           <item row="0" column="1">
            <widget class="QLineEdit" name="Address">
@@ -190,7 +200,11 @@
             <property name="text">
              <string>Agent Port</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>Port</cstring>
+   </property>
+  </widget>
           </item>
          </layout>
         </widget>
@@ -221,14 +235,22 @@
             <property name="text">
              <string>Timeout (sec)</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>Timeout</cstring>
+   </property>
+  </widget>
           </item>
           <item row="0" column="0">
            <widget class="QLabel" name="RetriesL">
             <property name="text">
              <string>Retries</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>Retries</cstring>
+   </property>
+  </widget>
           </item>
           <item row="0" column="1">
            <widget class="QSpinBox" name="Retries">
@@ -325,7 +347,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="GeneralL">
          <property name="text">
-          <string>&lt;span style=&quot;font-family:'Sans Serif'; font-size:18pt; font-weight:600;&quot;&gt;General Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;General Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -413,7 +435,11 @@
             <property name="text">
              <string>Read community</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>ReadComm</cstring>
+   </property>
+  </widget>
           </item>
           <item row="1" column="1">
            <widget class="QLineEdit" name="WriteComm">
@@ -427,7 +453,11 @@
             <property name="text">
              <string>Write community</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>WriteComm</cstring>
+   </property>
+  </widget>
           </item>
          </layout>
         </widget>
@@ -435,7 +465,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="V1V2cL">
          <property name="text">
-          <string>&lt;span style=&quot;font-family:'Sans Serif'; font-size:18pt; font-weight:600;&quot;&gt;SNMPv1 / v2c Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;SNMPv1 / v2c Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -490,7 +520,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="BulkL">
          <property name="text">
-          <string>&lt;span style=&quot;font-family:'Sans Serif'; font-size:18pt; font-weight:600;&quot;&gt;Get-Bulk Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Get-Bulk Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -610,14 +640,22 @@
             <property name="text">
              <string>Context Name</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>ContextName</cstring>
+   </property>
+  </widget>
           </item>
           <item row="1" column="0">
            <widget class="QLabel" name="ContextEngineIDL">
             <property name="text">
              <string>Context Engine ID</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>ContextEngineID</cstring>
+   </property>
+  </widget>
           </item>
          </layout>
         </widget>
@@ -651,14 +689,22 @@
             <property name="text">
              <string>Security Level</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>SecLevel</cstring>
+   </property>
+  </widget>
           </item>
           <item row="0" column="0">
            <widget class="QLabel" name="SecNameL">
             <property name="text">
              <string>Security Name</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>SecName</cstring>
+   </property>
+  </widget>
           </item>
           <item row="1" column="1">
            <widget class="QComboBox" name="SecLevel">
@@ -688,7 +734,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="V3L">
          <property name="text">
-          <string>&lt;span style=&quot;font-family:'Sans Serif'; font-size:18pt; font-weight:600;&quot;&gt;SNMPv3 Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;SNMPv3 Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>

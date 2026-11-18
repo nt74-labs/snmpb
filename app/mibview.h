@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -30,9 +32,10 @@
 #include <qheaderview.h>
 #include "ui_find.h"
 #include "mibnode.h"
-#include "smi.h"
+#include "mibbackend.h"
 
 class MibViewLoader;
+class QMenu;
 
 class BasicMibView : public QTreeWidget
 {
@@ -89,6 +92,11 @@ public:
 
     void SetCurrentAgentIsV1(bool is_v1) { agentisv1 = is_v1; }
 
+    // Operations menu in the menu bar.  It reuses the actions the tree's
+    // context menu shows, so the two paths cannot disagree about what is
+    // enabled for the current node.
+    void AddOperationsToMenu(QMenu *menu);
+
 protected slots:
     void SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void WalkFromNode(void);
@@ -105,7 +113,11 @@ protected slots:
     void StopNode(void);
     void TableViewFromNode(void);
     void VarbindsFromNode(void);
-    void SetWalkInProgress(bool value) { walkinprogress = value; }
+    void SetWalkInProgress(bool value)
+    {
+        walkinprogress = value;
+        UpdateOperationStates();
+    }
     
 signals:
     void NodeProperties(const QString& text);
@@ -123,6 +135,9 @@ protected:
     void contextMenuEvent ( QContextMenuEvent *event);
 
 private:
+    enum MibNode::MibType CurrentKind(void);
+    void UpdateOperationStates(void);
+
     QAction *walkAct;
     QAction *getAct;
     QAction *getPromptAct;
@@ -149,19 +164,18 @@ class MibViewLoader: public QObject
 public:
     MibViewLoader();
     void Load (QStringList &);
-    MibNode *PopulateSubTree (SmiNode *smiNode, MibNode *parent, MibNode *sibling);    
+    MibNode *PopulateSubTree (const MibNodeInfo *smiNode, MibNode *parent, MibNode *sibling);    
     void RegisterView(BasicMibView* view);
 
 signals:
     void LogError(const QString& text);
     
 private:
-    enum MibNode::MibType SmiKindToMibNodeType(int smikind);
-    int PruneSubTree(SmiNode *smiNode);
-    int IsPartOfLoadedModules(SmiNode *smiNode);
+    enum MibNode::MibType KindToMibNodeType(MibKind kind);
+    int PruneSubTree(const MibNodeInfo *smiNode);
+    int IsPartOfLoadedModules(const MibNodeInfo *smiNode);
     
-    int pmodc;
-    SmiModule **pmodv;
+    QList<const MibModuleInfo*> loaded;
     int ignoreconformance;
     int ignoreleafs;
     

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -23,10 +25,10 @@
 #include <qdir.h>
 #include <qmessagebox.h>
 #include "snmpb.h"
+#include "mibbackend.h"
 #include "mibmodule.h"
 #include "agent.h"
 #include "trap.h"
-#include "graph.h"
 #include "logsnmpb.h"
 #include "mibeditor.h"
 #include "discovery.h"
@@ -36,17 +38,13 @@
 #include "preferences.h"
 
 // These are needed to get the libraries version strings for the about box
-#include "smi.h"
-#include "tomcrypt.h"
-#include "qwt.h"
+#include <openssl/opensslv.h>
 #include "snmp_pp/config_snmp_pp.h"
 
-#define SMI_CONFIG_FILE          "smi.conf"
 #define BOOT_COUNTER_CONFIG_FILE "boot_counter.conf"
 #define USM_USERS_CONFIG_FILE    "usm_users.conf"
 #define AGENTS_CONFIG_FILE       "agents.conf"
 #define LOG_CONFIG_FILE          "log.conf"
-#define GRAPHS_CONFIG_FILE       "graphs.conf"
 
 
 Snmpb::Snmpb(void)
@@ -84,8 +82,7 @@ void Snmpb::BindToGUI(QMainWindow* mw)
 
         // Desperate measures: delete the preferences file so 
         // at the next startup, the app might have a chance to start
-        QFile(GetSmiConfigFile()).remove();
-        QFile(QSettings().fileName()).remove(); // this one is probably overkill
+        QFile(QSettings().fileName()).remove();
         exit (-1);
     }
     else
@@ -111,7 +108,6 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     trap = new Trap(this);
     agent->Init();
     upm = new USMProfileManager(this);
-    gm = new GraphManager(this);
     editor = new MibEditor(this);
     discovery = new Discovery(this);
 
@@ -126,12 +122,35 @@ void Snmpb::BindToGUI(QMainWindow* mw)
              this, SLOT( ManagePreferences(bool) ) );
     connect( w.helpAboutAction, SIGNAL( triggered(bool) ),
              this, SLOT( AboutBox(bool) ) );
+    connect( w.fileExportTrapsAction, SIGNAL( triggered(bool) ),
+             trap, SLOT( ExportAllTraps() ) );
+
+    // The Operations menu offers the same node-scoped actions as the MIB
+    // tree's context menu; Stop and the varbinds dialog are the application-
+    // wide ones, because they are not tied to a single selected node.
+    w.MIBTree->AddOperationsToMenu(w.menuOperations);
+    w.menuOperations->addSeparator();
+    w.menuOperations->addAction(w.actionMultipleVarbinds);
+    w.menuOperations->addAction(w.actionStop);
+
+    connect( w.actionViewTree, SIGNAL( triggered() ), this, SLOT( ShowTreeTab() ) );
+    connect( w.actionViewModules, SIGNAL( triggered() ), this, SLOT( ShowModulesTab() ) );
+    connect( w.actionViewEditor, SIGNAL( triggered() ), this, SLOT( ShowEditorTab() ) );
+    connect( w.actionViewDiscovery, SIGNAL( triggered() ), this, SLOT( ShowDiscoveryTab() ) );
+    connect( w.actionViewTraps, SIGNAL( triggered() ), this, SLOT( ShowTrapsTab() ) );
+    connect( w.actionViewLog, SIGNAL( triggered() ), this, SLOT( ShowLogTab() ) );
+
+    connect( w.actionExpandAll, SIGNAL( triggered() ),
+             w.MIBTree, SLOT( expandAll() ) );
+    connect( w.actionCollapseAll, SIGNAL( triggered() ),
+             w.MIBTree, SLOT( collapseAll() ) );
+    connect( w.actionHelpShortcuts, SIGNAL( triggered(bool) ),
+             this, SLOT( HelpShortcuts(bool) ) );
+    connect( w.actionAboutQt, SIGNAL( triggered() ),
+             qApp, SLOT( aboutQt() ) );
 
     // Register every MIB tree to the MIB loader object
     w.MIBTree->RegisterToLoader(&loader);
-#if 0 //MART
-    w.PlotMIBTree->RegisterToLoader(&loader);
-#endif    
     TabSelected();
 }
 
@@ -201,13 +220,6 @@ QString Snmpb::GetBootCounterConfigFile(void)
     return cfgdir.filePath(BOOT_COUNTER_CONFIG_FILE);
 }
 
-QString Snmpb::GetSmiConfigFile(void)
-{
-    QSettings settings;
-    QDir cfgdir = QFileInfo(settings.fileName()).dir();
-    return cfgdir.filePath(SMI_CONFIG_FILE);
-}
-
 QString Snmpb::GetUsmUsersConfigFile(void)
 {
     QSettings settings;
@@ -227,13 +239,6 @@ QString Snmpb::GetLogConfigFile(void)
     QSettings settings;
     QDir cfgdir = QFileInfo(settings.fileName()).dir();
     return cfgdir.filePath(LOG_CONFIG_FILE);
-}
-
-QString Snmpb::GetGraphsConfigFile(void)
-{
-    QSettings settings;
-    QDir cfgdir = QFileInfo(settings.fileName()).dir();
-    return cfgdir.filePath(GRAPHS_CONFIG_FILE);
 }
 
 void Snmpb::ManageAgentProfiles(bool)
@@ -269,6 +274,13 @@ void Snmpb::SetEditorMenus(bool value)
  * This is where anything related to a tab being selected happens:
  * graying-out GUI parts, refreshing MIB trees, ...
  */
+void Snmpb::ShowTreeTab(void)      { w.TabW->setCurrentWidget(w.TreeTab); }
+void Snmpb::ShowModulesTab(void)   { w.TabW->setCurrentWidget(w.ModulesTab); }
+void Snmpb::ShowEditorTab(void)    { w.TabW->setCurrentWidget(w.EditorTab); }
+void Snmpb::ShowDiscoveryTab(void) { w.TabW->setCurrentWidget(w.DiscoveryTab); }
+void Snmpb::ShowTrapsTab(void)     { w.TabW->setCurrentWidget(w.TrapsTab); }
+void Snmpb::ShowLogTab(void)       { w.TabW->setCurrentWidget(w.LogTab); }
+
 void Snmpb::TabSelected(void)
 {
     switch (w.TabW->currentIndex())
@@ -311,26 +323,7 @@ void Snmpb::TabSelected(void)
         SetEditorMenus(false);
         MainUI()->actionMultipleVarbinds->setEnabled(false);
         break;
-    case 5: // Graphs
-        SetEditorMenus(false);
-        // Set find func to MIB tree
-        MainUI()->actionFind->setEnabled(true);
-        MainUI()->actionFindNext->setEnabled(true);
-        disconnect(MainUI()->actionFind, SIGNAL( triggered() ), 0, 0);
-        disconnect(MainUI()->actionFindNext, SIGNAL( triggered() ), 0, 0);
-#if 0 //MART
-        connect( MainUI()->actionFind, SIGNAL( triggered() ),
-                w.PlotMIBTree, SLOT( FindFromNode() ) );
-        connect( MainUI()->actionFindNext, SIGNAL( triggered() ),
-                w.PlotMIBTree, SLOT( ExecuteFindNext() ) );
-#endif
-        MainUI()->actionMultipleVarbinds->setEnabled(false);
-#if 0 //MART
-        // Refresh MIB tree if needed
-        w.PlotMIBTree->Populate();
-#endif
-        break;
-    case 6: // Log
+    case 5: // Log
         SetEditorMenus(false);
         MainUI()->actionMultipleVarbinds->setEnabled(false);
         break;
@@ -339,39 +332,92 @@ void Snmpb::TabSelected(void)
     }
 }
 
+void Snmpb::HelpShortcuts(bool)
+{
+    // Kept in step with the .ui files; QKeySequence renders Ctrl as Cmd on
+    // macOS, so the table says "Ctrl/Cmd" rather than pretending otherwise.
+    const QString text = tr(
+        "<h3>Keyboard Shortcuts</h3>"
+        "<table cellpadding=\"3\">"
+        "<tr><td><b>Ctrl/Cmd+1&hellip;6</b></td><td>MIB Tree, Modules, "
+        "MIB Editor, Discovery, Traps, Log</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+N</b></td><td>New MIB module</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+O</b></td><td>Open MIB module</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+S</b></td><td>Save MIB module</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+F</b></td><td>Find</td></tr>"
+        "<tr><td><b>F3</b></td><td>Find next</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+R</b></td><td>Replace</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+G</b></td><td>Go to line</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+M</b></td><td>Multiple variable bindings</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+Shift+V</b></td><td>Verify MIB syntax</td></tr>"
+        "<tr><td><b>Esc</b></td><td>Stop walk</td></tr>"
+        "</table>");
+
+    QMessageBox::information(MainUI()->TabW, tr("Keyboard Shortcuts"), text);
+}
+
 void Snmpb::AboutBox(bool)
 {
-    QMessageBox::about(MainUI()->TabW, tr("About SnmpB"), tr(
-"<H2><b>SnmpB</b></H2><br>                                                       \
-Version %1<br>                                                                   \
-<a href=http://sourceforge.net/projects/snmpb>                                   \
-http://sourceforge.net/projects/snmpb</a><br><br>                                \
-                                                                                 \
-Copyright (c) <b>Martin Jolicoeur</b> (<a href=\"mailto:snmpb1@gmail.com\">\
-snmpb1@gmail.com</a>), 2004-2017<br><br>                                         \
-                                                                                 \
-SnmpB is an SNMP MIB browser (Simple Network Management Protocol) written in QT. \
-It supports SNMPv1, SNMPv2c and SNMPv3. SnmpB can browse/edit/load/add MIB files \
-and can query SNMP agents. It also supports agent discovery, trap events, and    \
-graph plotting.<br><br>                                                          \
-                                                                                 \
-This program is covered by the GNU General Public License, version 2 (GPLv2),    \
-<a href=http://www.gnu.org/licenses>http://www.gnu.org/licenses</a><br><br>      \
-                                                                                 \
-This program uses the following libraries, covered by their respective license:  \
-<br><br>                                                                         \
-                                                                                 \
-Snmp++ [v%2] (<a href=http://www.agentpp.com>http://www.agentpp.com</a>)<br>     \
-Libtomcrypt [v%3] (<a href=http://libtom.net>http://libtom.net</a>)<br>          \
-Libsmi [v%4] (<a href=http://www.ibr.cs.tu-bs.de/projects/libsmi>                \
-http://www.ibr.cs.tu-bs.de/projects/libsmi</a>)<br>                              \
-QWT [v%5] (<a href=http://qwt.sourceforge.net>http://qwt.sourceforge.net</a>)<br>\
-QT [v%6] (<a href=http://qt.io>http://qt.io</a>)")
+    // QMessageBox:about() renders rich text and keeps the box a consistent
+    // size.  Everything here is HTML-escaped ASCII so the source stays
+    // encoding-independent, and the whole block is one tr() unit so a
+    // translator sees it as the single message it is.
+    const QString body = tr(
+        "<h2>SnmpB %1</h2>"
+        "<p>SNMP MIB browser, MIB editor and trap receiver.</p>"
+
+        "<p><b>Copyright</b><br>"
+        "&copy; 2026 Nikos Toutountzoglou "
+        "&lt;<a href=\"mailto:nikos.toutou@protonmail.com\">"
+        "nikos.toutou@protonmail.com</a>&gt;<br>"
+        "&copy; 2004&ndash;2017 Martin Jolicoeur "
+        "&lt;<a href=\"mailto:snmpb1@gmail.com\">snmpb1@gmail.com</a>&gt; "
+        "(original author)<br>"
+        "Original project: "
+        "<a href=\"https://sourceforge.net/projects/snmpb/\">SourceForge</a>, "
+        "2004&ndash;2017.</p>"
+
+        "<p><b>Standards implemented</b><br>"
+        "SNMPv1 &mdash; RFC 1157<br>"
+        "SNMPv2c &mdash; RFC 1901, RFC 3416<br>"
+        "SNMPv3 &mdash; RFC 3411&ndash;3414, RFC 3416&ndash;3418<br>"
+        "USM privacy &mdash; AES, RFC 3826<br>"
+        "USM authentication &mdash; HMAC-SHA-2, RFC 7860<br>"
+        "SMIv1 &mdash; RFC 1155, RFC 1212, RFC 1215<br>"
+        "SMIv2 &mdash; RFC 2578, RFC 2579, RFC 2580<br>"
+        "<small>VACM (RFC 3415) is an agent-side access-control model and is "
+        "not implemented by a management application.</small></p>"
+
+        "<p><b>Built with</b><br>"
+        "snmp++ %2 &mdash; "
+        "<a href=\"https://www.agentpp.com\">agentpp.com</a><br>"
+        "OpenSSL %3 &mdash; "
+        "<a href=\"https://www.openssl.org\">openssl.org</a><br>"
+        "%4 %5 &mdash; MIB compiler<br>"
+        "Qt %6 &mdash; <a href=\"https://www.qt.io\">qt.io</a></p>"
+
+        "<p><b>Licence</b><br>"
+        "This program is free software: you can redistribute it and/or modify "
+        "it under the terms of the GNU General Public License as published by "
+        "the Free Software Foundation, either version 2 of the Licence, or "
+        "(at your option) any later version.<br>"
+        "This program is distributed in the hope that it will be useful, but "
+        "WITHOUT ANY WARRANTY; without even the implied warranty of "
+        "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU "
+        "General Public License for more details: "
+        "<a href=\"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\">"
+        "gnu.org/licenses/gpl-2.0</a>.</p>"
+
+        "<p><b>Source</b><br>"
+        "github.com/nt74/snmpb</p>")
+
         .arg(SNMPB_VERSION_STRING)
         .arg(SNMP_PP_VERSION_STRING)
-        .arg(SCRYPT)
-        .arg(SMI_VERSION_STRING)
-        .arg(QWT_VERSION_STR)
-        .arg(QT_VERSION_STR));
+        .arg(QString::fromLatin1(OPENSSL_VERSION_TEXT).section(QChar(32), 1, 1))
+        .arg(Mib()->Name())
+        .arg(Mib()->Version())
+        .arg(QT_VERSION_STR);
+
+    QMessageBox::about(MainUI()->TabW, tr("About SnmpB"), body);
 }
 

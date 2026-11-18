@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -40,6 +42,12 @@ public:
     void PrintProperties(QString& text);
     void PrintContent(QTreeWidget* TrapContent);
     void AddVarBind(Vb& vb);
+
+    // Export support. One CSV row per binding (spreadsheet friendly); one JSON
+    // object per notification with its bindings nested.
+    QString NotificationOid(void);
+    void AppendCsvRows(QList<QStringList> &rows);
+    QJsonObject ToJson(void);
     
 private:
     Oid oid;
@@ -66,10 +74,16 @@ public:
     
 protected slots:
     void SelectedTrap( QTreeWidgetItem * item, QTreeWidgetItem * old);
+    void TrapContextMenu(const QPoint &pos);
+    void ExportAllTraps(void);
+    void ExportSelectedTraps(void);
     
 signals:
     void TrapProperties(const QString& text);
     
+private:
+    void Export(const QList<TrapItem *> &traps);
+
 private:
     Snmpb *s;
 };

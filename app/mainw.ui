@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <ui version="4.0">
  <comment>
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
@@ -25,9 +27,15 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>819</width>
-    <height>600</height>
+    <width>1240</width>
+    <height>800</height>
    </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>900</width>
+    <height>560</height>
+   </size>
   </property>
   <property name="sizePolicy">
    <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -43,7 +51,7 @@
     <normaloff>:/images/snmpb.png</normaloff>:/images/snmpb.png</iconset>
   </property>
   <property name="windowIconText">
-   <string>SnmpB - SNMP MIB Browser</string>
+   <string>SnmpB — SNMP MIB Browser</string>
   </property>
   <widget class="QWidget" name="widget">
    <layout class="QGridLayout">
@@ -75,7 +83,7 @@
       </property>
       <widget class="QWidget" name="TreeTab">
        <attribute name="title">
-        <string>Tree</string>
+        <string>MIB Tree</string>
        </attribute>
        <layout class="QGridLayout">
         <property name="leftMargin">
@@ -191,7 +199,18 @@
                    <iconset resource="snmpb.qrc">
                     <normaloff>:/icon/cog</normaloff>:/icon/cog</iconset>
                   </property>
-                 </widget>
+                 
+   <property name="toolTip">
+    <string>SNMP agent settings</string>
+   </property>
+   <property name="accessibleName">
+    <string>SNMP agent settings</string>
+   </property>
+  
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
                 </item>
                 <item row="0" column="2">
                  <widget class="QRadioButton" name="AgentProtoV1">
@@ -215,9 +234,13 @@
              <item>
               <widget class="QLabel" name="MIBTreeL">
                <property name="text">
-                <string>OID tree</string>
+                <string>MIB tree</string>
                </property>
-              </widget>
+              
+   <property name="buddy">
+    <cstring>MIBTree</cstring>
+   </property>
+  </widget>
              </item>
              <item>
               <widget class="MibView" name="MIBTree" native="true">
@@ -254,9 +277,13 @@
              <item>
               <widget class="QLabel" name="NodeInfoL">
                <property name="text">
-                <string>OID info</string>
+                <string>Object details</string>
                </property>
-              </widget>
+              
+   <property name="buddy">
+    <cstring>NodeInfo</cstring>
+   </property>
+  </widget>
              </item>
              <item>
               <widget class="QTextEdit" name="NodeInfo">
@@ -299,7 +326,11 @@
               <property name="text">
                <string>Query Results</string>
               </property>
-             </widget>
+             
+   <property name="buddy">
+    <cstring>Query</cstring>
+   </property>
+  </widget>
             </item>
             <item>
              <widget class="QTextEdit" name="Query">
@@ -349,7 +380,7 @@
       </widget>
       <widget class="QWidget" name="ModulesTab">
        <attribute name="title">
-        <string>Modules</string>
+        <string>MIB Modules</string>
        </attribute>
        <layout class="QGridLayout">
         <property name="leftMargin">
@@ -427,7 +458,11 @@
                  <property name="text">
                   <string>Available MIB modules</string>
                  </property>
-                </widget>
+                
+   <property name="buddy">
+    <cstring>UnloadedModules</cstring>
+   </property>
+  </widget>
                </item>
                <item>
                 <widget class="QTreeWidget" name="UnloadedModules">
@@ -518,9 +553,19 @@
                   <bool>false</bool>
                  </property>
                  <property name="text">
-                  <string>-&gt;</string>
+                  <string>→</string>
                  </property>
-                </widget>
+                 <property name="toolTip">
+                  <string>Add the selected MIB module</string>
+                 </property>
+                 <property name="accessibleName">
+                  <string>Add MIB module</string>
+                 </property>
+                
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
                </item>
                <item>
                 <widget class="QPushButton" name="ModuleDelete">
@@ -537,9 +582,19 @@
                   </size>
                  </property>
                  <property name="text">
-                  <string>&lt;-</string>
+                  <string>←</string>
                  </property>
-                </widget>
+                 <property name="toolTip">
+                  <string>Remove the selected MIB module</string>
+                 </property>
+                 <property name="accessibleName">
+                  <string>Remove MIB module</string>
+                 </property>
+                
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
                </item>
                <item>
                 <spacer>
@@ -583,7 +638,11 @@
                <property name="text">
                 <string>Loaded MIB modules</string>
                </property>
-              </widget>
+              
+   <property name="buddy">
+    <cstring>LoadedModules</cstring>
+   </property>
+  </widget>
              </item>
              <item>
               <widget class="QTreeWidget" name="LoadedModules">
@@ -649,7 +708,11 @@
               <property name="text">
                <string>Module info</string>
               </property>
-             </widget>
+             
+   <property name="buddy">
+    <cstring>ModuleInfo</cstring>
+   </property>
+  </widget>
             </item>
             <item>
              <widget class="QTextEdit" name="ModuleInfo">
@@ -687,7 +750,7 @@
       </widget>
       <widget class="QWidget" name="EditorTab">
        <attribute name="title">
-        <string>Editor</string>
+        <string>MIB Editor</string>
        </attribute>
        <layout class="QGridLayout">
         <property name="leftMargin">
@@ -730,9 +793,13 @@
             <item>
              <widget class="QLabel" name="MIBFileL">
               <property name="text">
-               <string>Loaded MIB file</string>
+               <string>Loaded MIB module</string>
               </property>
-             </widget>
+             
+   <property name="buddy">
+    <cstring>MIBFile</cstring>
+   </property>
+  </widget>
             </item>
             <item>
              <layout class="QHBoxLayout">
@@ -815,7 +882,11 @@
               <property name="text">
                <string>Verification log</string>
               </property>
-             </widget>
+             
+   <property name="buddy">
+    <cstring>MIBLog</cstring>
+   </property>
+  </widget>
             </item>
             <item>
              <widget class="QListWidget" name="MIBLog">
@@ -905,7 +976,11 @@
              <property name="text">
               <string>Wait time per protocol version</string>
              </property>
-            </widget>
+            
+   <property name="buddy">
+    <cstring>DiscoveryWaitTime</cstring>
+   </property>
+  </widget>
            </item>
            <item row="0" column="0" colspan="2">
             <widget class="QCheckBox" name="DiscoverySNMPv3Probe">
@@ -992,7 +1067,18 @@
               <iconset resource="snmpb.qrc">
                <normaloff>:/icon/cog</normaloff>:/icon/cog</iconset>
              </property>
-            </widget>
+            
+   <property name="toolTip">
+    <string>Discovery agent settings</string>
+   </property>
+   <property name="accessibleName">
+    <string>Discovery agent settings</string>
+   </property>
+  
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
            </item>
            <item row="0" column="0">
             <widget class="QComboBox" name="DiscoveryAgentProfile">
@@ -1087,14 +1173,22 @@
              <property name="text">
               <string>To address</string>
              </property>
-            </widget>
+            
+   <property name="buddy">
+    <cstring>DiscoveryTo</cstring>
+   </property>
+  </widget>
            </item>
            <item row="2" column="1">
             <widget class="QLabel" name="DiscoveryFromL">
              <property name="text">
               <string>From address</string>
              </property>
-            </widget>
+            
+   <property name="buddy">
+    <cstring>DiscoveryFrom</cstring>
+   </property>
+  </widget>
            </item>
            <item row="2" column="2" colspan="2">
             <widget class="QLineEdit" name="DiscoveryFrom">
@@ -1216,7 +1310,11 @@
           <property name="text">
            <string>Abort</string>
           </property>
-         </widget>
+         
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
         </item>
         <item row="2" column="2">
          <widget class="QPushButton" name="DiscoveryButton">
@@ -1229,7 +1327,11 @@
           <property name="text">
            <string>Scan</string>
           </property>
-         </widget>
+         
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
         </item>
         <item row="3" column="1" colspan="2">
          <widget class="QProgressBar" name="DiscoveryProgress">
@@ -1248,7 +1350,7 @@
       </widget>
       <widget class="QWidget" name="TrapsTab">
        <attribute name="title">
-        <string>Traps</string>
+        <string>Trap Receiver</string>
        </attribute>
        <layout class="QGridLayout">
         <property name="leftMargin">
@@ -1293,7 +1395,11 @@
               <property name="text">
                <string>Trap log</string>
               </property>
-             </widget>
+             
+   <property name="buddy">
+    <cstring>TrapLog</cstring>
+   </property>
+  </widget>
             </item>
             <item>
              <widget class="QTreeWidget" name="TrapLog">
@@ -1384,7 +1490,11 @@
                <property name="text">
                 <string>Trap content</string>
                </property>
-              </widget>
+              
+   <property name="buddy">
+    <cstring>TrapContent</cstring>
+   </property>
+  </widget>
              </item>
              <item>
               <widget class="QTreeWidget" name="TrapContent">
@@ -1429,7 +1539,11 @@
                <property name="text">
                 <string>Trap info</string>
                </property>
-              </widget>
+              
+   <property name="buddy">
+    <cstring>TrapInfo</cstring>
+   </property>
+  </widget>
              </item>
              <item>
               <widget class="QTextEdit" name="TrapInfo">
@@ -1455,204 +1569,6 @@
              </item>
             </layout>
            </widget>
-          </widget>
-         </widget>
-        </item>
-       </layout>
-      </widget>
-      <widget class="QWidget" name="GraphsTab">
-       <attribute name="title">
-        <string>Graphs</string>
-       </attribute>
-       <layout class="QGridLayout">
-        <property name="leftMargin">
-         <number>0</number>
-        </property>
-        <property name="topMargin">
-         <number>0</number>
-        </property>
-        <property name="rightMargin">
-         <number>0</number>
-        </property>
-        <property name="bottomMargin">
-         <number>0</number>
-        </property>
-        <property name="spacing">
-         <number>6</number>
-        </property>
-        <item row="0" column="0">
-         <widget class="QTabWidget" name="GraphTab">
-          <widget class="QWidget" name="SettingsTab">
-           <attribute name="title">
-            <string>Settings</string>
-           </attribute>
-           <layout class="QGridLayout">
-            <item row="0" column="0">
-             <widget class="QGroupBox" name="groupBox">
-              <property name="title">
-               <string>Graph list</string>
-              </property>
-              <layout class="QGridLayout">
-               <item row="0" column="0" colspan="2">
-                <widget class="QListWidget" name="GraphList"/>
-               </item>
-               <item row="1" column="0">
-                <widget class="QPushButton" name="GraphAdd">
-                 <property name="text">
-                  <string>Add</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="1" column="1">
-                <widget class="QPushButton" name="GraphDelete">
-                 <property name="text">
-                  <string>Delete</string>
-                 </property>
-                </widget>
-               </item>
-              </layout>
-             </widget>
-            </item>
-            <item row="0" column="1">
-             <layout class="QVBoxLayout">
-              <item>
-               <widget class="QGroupBox" name="Graph">
-                <property name="enabled">
-                 <bool>false</bool>
-                </property>
-                <property name="sizePolicy">
-                 <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
-                  <horstretch>0</horstretch>
-                  <verstretch>0</verstretch>
-                 </sizepolicy>
-                </property>
-                <property name="title">
-                 <string>Graph</string>
-                </property>
-                <layout class="QGridLayout">
-                 <item row="0" column="0" colspan="2">
-                  <layout class="QGridLayout">
-                   <item row="0" column="0">
-                    <widget class="QLabel" name="GraphNameL">
-                     <property name="text">
-                      <string>Name</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="0" column="1" colspan="3">
-                    <widget class="QLineEdit" name="GraphName">
-                     <property name="text">
-                      <string/>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="1" column="0">
-                    <widget class="QLabel" name="GraphPollIntervalL">
-                     <property name="text">
-                      <string>Poll interval</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="1" column="1">
-                    <widget class="QSpinBox" name="GraphPollInterval">
-                     <property name="minimum">
-                      <number>1</number>
-                     </property>
-                     <property name="maximum">
-                      <number>1000</number>
-                     </property>
-                     <property name="value">
-                      <number>3</number>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="1" column="2">
-                    <widget class="QLabel" name="GraphPollIntervalL2">
-                     <property name="text">
-                      <string>secs.</string>
-                     </property>
-                    </widget>
-                   </item>
-                   <item row="1" column="3">
-                    <spacer>
-                     <property name="orientation">
-                      <enum>Qt::Horizontal</enum>
-                     </property>
-                     <property name="sizeType">
-                      <enum>QSizePolicy::Fixed</enum>
-                     </property>
-                     <property name="sizeHint" stdset="0">
-                      <size>
-                       <width>60</width>
-                       <height>20</height>
-                      </size>
-                     </property>
-                    </spacer>
-                   </item>
-                  </layout>
-                 </item>
-                 <item row="1" column="0" colspan="2">
-                  <spacer>
-                   <property name="orientation">
-                    <enum>Qt::Vertical</enum>
-                   </property>
-                   <property name="sizeType">
-                    <enum>QSizePolicy::Fixed</enum>
-                   </property>
-                   <property name="sizeHint" stdset="0">
-                    <size>
-                     <width>384</width>
-                     <height>18</height>
-                    </size>
-                   </property>
-                  </spacer>
-                 </item>
-                 <item row="2" column="0">
-                  <widget class="QLabel" name="PlotL">
-                   <property name="text">
-                    <string>Plots</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item row="3" column="0" colspan="2">
-                  <widget class="QListWidget" name="PlotList"/>
-                 </item>
-                 <item row="4" column="0">
-                  <widget class="QPushButton" name="PlotAdd">
-                   <property name="text">
-                    <string>Add  Plot...</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item row="4" column="1">
-                  <widget class="QPushButton" name="PlotDelete">
-                   <property name="text">
-                    <string>Delete</string>
-                   </property>
-                  </widget>
-                 </item>
-                 <item row="5" column="0" colspan="2">
-                  <spacer name="spacer">
-                   <property name="orientation">
-                    <enum>Qt::Vertical</enum>
-                   </property>
-                   <property name="sizeType">
-                    <enum>QSizePolicy::Fixed</enum>
-                   </property>
-                   <property name="sizeHint" stdset="0">
-                    <size>
-                     <width>384</width>
-                     <height>38</height>
-                    </size>
-                   </property>
-                  </spacer>
-                 </item>
-                </layout>
-               </widget>
-              </item>
-             </layout>
-            </item>
-           </layout>
           </widget>
          </widget>
         </item>
@@ -1824,38 +1740,6 @@
      <height>22</height>
     </rect>
    </property>
-   <widget class="QMenu" name="helpMenu">
-    <property name="title">
-     <string>&amp;Help</string>
-    </property>
-    <addaction name="separator"/>
-    <addaction name="helpAboutAction"/>
-   </widget>
-   <widget class="QMenu" name="optionsMenu">
-    <property name="title">
-     <string>&amp;Options</string>
-    </property>
-    <addaction name="actionManageAgentProfiles"/>
-    <addaction name="actionManageUSMProfiles"/>
-    <addaction name="separator"/>
-    <addaction name="actionPreferences"/>
-   </widget>
-   <widget class="QMenu" name="menuTools">
-    <property name="title">
-     <string>&amp;Tools</string>
-    </property>
-    <addaction name="actionGotoLine"/>
-    <addaction name="separator"/>
-    <addaction name="actionFind"/>
-    <addaction name="actionReplace"/>
-    <addaction name="actionFindNext"/>
-    <addaction name="separator"/>
-    <addaction name="actionMultipleVarbinds"/>
-    <addaction name="actionStop"/>
-    <addaction name="separator"/>
-    <addaction name="actionVerifyMIB"/>
-    <addaction name="actionExtractMIBfromRFC"/>
-   </widget>
    <widget class="QMenu" name="fileMenu">
     <property name="title">
      <string>&amp;File</string>
@@ -1865,12 +1749,70 @@
     <addaction name="fileSaveAction"/>
     <addaction name="fileSaveAsAction"/>
     <addaction name="separator"/>
-    <addaction name="fileExitAction"/>
+    <addaction name="fileExportTrapsAction"/>
     <addaction name="separator"/>
+    <addaction name="fileExitAction"/>
+   </widget>
+   <widget class="QMenu" name="editMenu">
+    <property name="title">
+     <string>&amp;Edit</string>
+    </property>
+    <addaction name="actionFind"/>
+    <addaction name="actionFindNext"/>
+    <addaction name="actionReplace"/>
+    <addaction name="separator"/>
+    <addaction name="actionGotoLine"/>
+   </widget>
+   <widget class="QMenu" name="viewMenu">
+    <property name="title">
+     <string>&amp;View</string>
+    </property>
+    <addaction name="actionViewTree"/>
+    <addaction name="actionViewModules"/>
+    <addaction name="actionViewEditor"/>
+    <addaction name="actionViewDiscovery"/>
+    <addaction name="actionViewTraps"/>
+    <addaction name="actionViewLog"/>
+    <addaction name="separator"/>
+    <addaction name="actionExpandAll"/>
+    <addaction name="actionCollapseAll"/>
+   </widget>
+   <widget class="QMenu" name="menuOperations">
+    <property name="title">
+     <string>&amp;Operations</string>
+    </property>
+   </widget>
+   <widget class="QMenu" name="menuTools">
+    <property name="title">
+     <string>&amp;Tools</string>
+    </property>
+    <addaction name="actionManageAgentProfiles"/>
+    <addaction name="actionManageUSMProfiles"/>
+    <addaction name="separator"/>
+    <addaction name="actionPreferences"/>
+   </widget>
+   <widget class="QMenu" name="mibMenu">
+    <property name="title">
+     <string>&amp;MIB</string>
+    </property>
+    <addaction name="actionVerifyMIB"/>
+    <addaction name="actionExtractMIBfromRFC"/>
+   </widget>
+   <widget class="QMenu" name="helpMenu">
+    <property name="title">
+     <string>&amp;Help</string>
+    </property>
+    <addaction name="actionHelpShortcuts"/>
+    <addaction name="separator"/>
+    <addaction name="helpAboutAction"/>
+    <addaction name="actionAboutQt"/>
    </widget>
    <addaction name="fileMenu"/>
+   <addaction name="editMenu"/>
+   <addaction name="viewMenu"/>
+   <addaction name="menuOperations"/>
    <addaction name="menuTools"/>
-   <addaction name="optionsMenu"/>
+   <addaction name="mibMenu"/>
    <addaction name="helpMenu"/>
   </widget>
   <action name="fileNewAction">
@@ -1879,7 +1821,7 @@
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
-    <string>&amp;New MIB</string>
+    <string>&amp;New MIB Module…</string>
    </property>
    <property name="iconText">
     <string>New</string>
@@ -1894,7 +1836,7 @@
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
-    <string>&amp;Open MIB...</string>
+    <string>&amp;Open MIB Module…</string>
    </property>
    <property name="iconText">
     <string>Open</string>
@@ -1909,7 +1851,7 @@
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
-    <string>&amp;Save MIB</string>
+    <string>&amp;Save</string>
    </property>
    <property name="iconText">
     <string>Save</string>
@@ -1924,10 +1866,25 @@
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
-    <string>Save MIB &amp;As...</string>
+    <string>Save &amp;As…</string>
    </property>
    <property name="iconText">
     <string>Save As</string>
+   </property>
+   <property name="shortcut">
+    <string/>
+   </property>
+  </action>
+  <action name="fileExportTrapsAction">
+   <property name="icon">
+    <iconset theme="document-export">
+     <normaloff>.</normaloff>.</iconset>
+   </property>
+   <property name="text">
+    <string>E&amp;xport Traps…</string>
+   </property>
+   <property name="iconText">
+    <string>Export Traps</string>
    </property>
    <property name="shortcut">
     <string/>
@@ -1954,7 +1911,7 @@
      <normaloff>:/images/snmpb.png</normaloff>:/images/snmpb.png</iconset>
    </property>
    <property name="text">
-    <string>&amp;About SnmpB...</string>
+    <string>&amp;About SnmpB</string>
    </property>
    <property name="iconText">
     <string>About</string>
@@ -1969,35 +1926,106 @@
      <normaloff>:/icon/verify</normaloff>:/icon/verify</iconset>
    </property>
    <property name="text">
-    <string>&amp;Verify MIB syntax</string>
+    <string>&amp;Verify MIB Syntax</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+R</string>
+    <string>Ctrl+Shift+V</string>
    </property>
   </action>
   <action name="actionExtractMIBfromRFC">
    <property name="text">
-    <string>&amp;Extract MIB from RFC...</string>
+    <string>&amp;Extract MIB Module from RFC…</string>
    </property>
   </action>
   <action name="actionManageAgentProfiles">
    <property name="text">
-    <string>&amp;Manage Agent Profiles...</string>
+    <string>&amp;Agent Profiles…</string>
+   </property>
+  </action>
+  <action name="actionViewTree">
+   <property name="text">
+    <string>&amp;MIB Tree</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+1</string>
+   </property>
+  </action>
+  <action name="actionViewModules">
+   <property name="text">
+    <string>MIB M&amp;odules</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+2</string>
+   </property>
+  </action>
+  <action name="actionViewEditor">
+   <property name="text">
+    <string>MIB &amp;Editor</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+3</string>
+   </property>
+  </action>
+  <action name="actionViewDiscovery">
+   <property name="text">
+    <string>&amp;Discovery</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+4</string>
+   </property>
+  </action>
+  <action name="actionViewTraps">
+   <property name="text">
+    <string>Trap &amp;Receiver</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+5</string>
+   </property>
+  </action>
+  <action name="actionViewLog">
+   <property name="text">
+    <string>&amp;Log</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+6</string>
+   </property>
+  </action>
+  <action name="actionExpandAll">
+   <property name="text">
+    <string>E&amp;xpand All</string>
+   </property>
+  </action>
+  <action name="actionCollapseAll">
+   <property name="text">
+    <string>&amp;Collapse All</string>
+   </property>
+  </action>
+  <action name="actionHelpShortcuts">
+   <property name="text">
+    <string>&amp;Keyboard Shortcuts</string>
+   </property>
+   <property name="shortcut">
+    <string>F1</string>
+   </property>
+  </action>
+  <action name="actionAboutQt">
+   <property name="text">
+    <string>About &amp;Qt</string>
    </property>
   </action>
   <action name="actionManageUSMProfiles">
    <property name="text">
-    <string extracomment="&quot;USM Profiles&quot; are just accounts, username-password pairs">Manage SNMPv3 USM Profiles...</string>
+    <string extracomment="&quot;USM Profiles&quot; are just accounts, username-password pairs">SNMPv3 &amp;USM Profiles…</string>
    </property>
   </action>
   <action name="actionPreferences">
    <property name="text">
-    <string>Preferences...</string>
+    <string>&amp;Preferences…</string>
    </property>
   </action>
   <action name="actionGotoLine">
    <property name="text">
-    <string>&amp;Goto Line...</string>
+    <string>&amp;Go to Line…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+G</string>
@@ -2009,7 +2037,7 @@
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
-    <string>&amp;Find...</string>
+    <string>&amp;Find…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+F</string>
@@ -2021,7 +2049,7 @@
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
-    <string>&amp;Replace...</string>
+    <string>&amp;Replace…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+R</string>
@@ -2029,10 +2057,10 @@
   </action>
   <action name="actionFindNext">
    <property name="text">
-    <string>Find nex&amp;t</string>
+    <string>Find &amp;Next</string>
    </property>
    <property name="iconText">
-    <string>Find next</string>
+    <string>Find Next</string>
    </property>
    <property name="toolTip">
     <string>Find next</string>
@@ -2043,7 +2071,7 @@
   </action>
   <action name="actionMultipleVarbinds">
    <property name="text">
-    <string>&amp;Multiple Varbinds...</string>
+    <string>&amp;Multiple Variable Bindings…</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+M</string>
@@ -2054,7 +2082,7 @@
     <bool>false</bool>
    </property>
    <property name="text">
-    <string>Stop Walk</string>
+    <string>&amp;Stop Walk</string>
    </property>
    <property name="shortcut">
     <string>Esc</string>
@@ -2116,15 +2144,6 @@
   <tabstop>TrapLog</tabstop>
   <tabstop>TrapContent</tabstop>
   <tabstop>TrapInfo</tabstop>
-  <tabstop>GraphTab</tabstop>
-  <tabstop>GraphList</tabstop>
-  <tabstop>GraphAdd</tabstop>
-  <tabstop>GraphDelete</tabstop>
-  <tabstop>GraphName</tabstop>
-  <tabstop>GraphPollInterval</tabstop>
-  <tabstop>PlotList</tabstop>
-  <tabstop>PlotAdd</tabstop>
-  <tabstop>PlotDelete</tabstop>
   <tabstop>LogEnable</tabstop>
   <tabstop>LogError</tabstop>
   <tabstop>LogWarning</tabstop>

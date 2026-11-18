@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -23,8 +25,10 @@
 #include <QValidator>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QRegularExpression>
 
 #include "snmpb.h"
+#include "mibbackend.h"
 #include "snmp_pp/snmp_pp.h"
 
 #define MIBSELECTION_NONE   0x0
@@ -44,8 +48,11 @@ public:
     // -2147483648 .. 4294967295
     State validate (QString& input, int& pos) const
     {
-        QRegExp r("\\-?\\d{0,10}");
-        if (r.exactMatch(input))
+        QRegularExpression r("\\-?\\d{0,10}");
+        QRegularExpressionMatch m = r.match(input);
+        const bool full_match = m.hasMatch() && m.capturedStart() == 0 &&
+                                m.capturedLength() == input.size();
+        if (full_match)
         {
             bool ok;
             if (is_uint == true)
@@ -70,7 +77,7 @@ public:
         }
         else
         {
-            if (const_cast<QRegExp &>(r).matchedLength() == input.size())
+            if (m.hasMatch() && m.capturedLength() == input.size())
                 return Intermediate;
             else
             {
@@ -92,8 +99,11 @@ public:
 
     State validate (QString& input, int& pos) const
     {
-        QRegExp r("\\-?\\d{0,20}");
-        if (r.exactMatch(input))
+        QRegularExpression r("\\-?\\d{0,20}");
+        QRegularExpressionMatch m = r.match(input);
+        const bool full_match = m.hasMatch() && m.capturedStart() == 0 &&
+                                m.capturedLength() == input.size();
+        if (full_match)
         {
             bool ok;
             unsigned long long uval = input.toULongLong(&ok);
@@ -105,7 +115,7 @@ public:
         }
         else
         {
-            if (const_cast<QRegExp &>(r).matchedLength() == input.size())
+            if (m.hasMatch() && m.capturedLength() == input.size())
                 return Intermediate;
             else
             {
@@ -134,7 +144,7 @@ public:
     QString GetOid(void);
     QString GetValue(void);
     QString GetName(void);
-    SmiNode *GetNode(void);
+    const MibNodeInfo *GetNode(void);
 
 public slots:
     void GetValueCb(int index);
@@ -153,9 +163,9 @@ private:
     Snmpb *s;
 
     Vb vb;
-    SmiType *type;  
+    const MibTypeInfo *type;  
     QString syntax;
-    SmiNode *node;
+    const MibNodeInfo *node;
 
     QGridLayout *gl;
     QLabel *oidlabel;

@@ -24,7 +24,7 @@
 
 
 
-extern int smingparse();
+extern int smingparse(struct Parser *parserPtr);
 
 
 

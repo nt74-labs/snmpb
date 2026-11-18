@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -21,13 +23,10 @@
 #include <qmessagebox.h> 
 #include <qfileinfo.h>
 #include <qtextstream.h>
-
-// For DEFAULT_SMIPATH
-#ifdef WIN32
-#include "../libsmi/win/config.h"
-#else
-#include "../libsmi/config.h"
-#endif
+#include <QCoreApplication>
+#include <QDir>
+#include <QGuiApplication>
+#include <QScreen>
 
 #include "mibmodule.h"
 #include "preferences.h"
@@ -140,8 +139,11 @@ void Preferences::Init(void)
     curprofile = settings.value("ui/selectedprofile", "localhost").toString();
     curproto = settings.value("ui/selectedproto", 0).toInt();
 
-    // reset to default MIB paths if needed
-    if (settings.value("mibpaths/size", 0) == 0) {
+    // Reset the MIB paths when nothing usable is stored: either this is a
+    // first run, or the stored directories no longer exist (the application
+    // was moved, a MIB collection was deleted). Without this second case the
+    // MIB tree comes up silently empty, which looks like a broken install.
+    if (!MibPathsUsable()) {
         MibPathReset();
     }
 
@@ -223,27 +225,78 @@ void Preferences::Save()
     s->TabSelected();
 }
 
+namespace
+{
+
+// The screen the window will open on, or a sane stand-in when there is no
+// screen information yet (offscreen platforms, headless test runs).
+QRect UsableGeometry(const QMainWindow &mw)
+{
+    const QScreen *screen = mw.screen();
+    if (!screen)
+        screen = QGuiApplication::primaryScreen();
+
+    return screen ? screen->availableGeometry() : QRect(0, 0, 1280, 800);
+}
+
+// Opening at a working size for the current display. The .ui was drawn at
+// 819x600, which is smaller than any laptop sold today and leaves the MIB tree
+// and the properties panel fighting over the same 400 px.
+QSize DefaultWindowSize(const QRect &available)
+{
+    return QSize(qBound(1100, available.width() * 3 / 4, 1400),
+                 qBound(720, available.height() * 3 / 4, 900));
+}
+
+} // namespace
+
 void Preferences::SaveWindowGeometry(const QMainWindow& mw)
 {
     QSettings settings;
     settings.beginGroup("mainwindow");
-    settings.setValue("size", mw.size());
-    settings.setValue("pos", mw.pos());
+
+    // normalGeometry() is the pre-maximise rectangle: a maximised window still
+    // remembers a sensible size to return to.
+    const QRect normal = mw.normalGeometry();
+    settings.setValue("size", normal.size());
+    settings.setValue("pos", normal.topLeft());
+    settings.setValue("maximized", mw.isMaximized());
 }
 
 void Preferences::RestoreWindowGeometry(QMainWindow & mw)
 {
     QSettings settings;
     settings.beginGroup("mainwindow");
-    if (settings.contains("size"))
-        mw.resize(settings.value("size").toSize());
-    if (settings.contains("pos"))
-        mw.move(settings.value("pos").toPoint());
+
+    const QRect available = UsableGeometry(mw);
+
+    // A stored size is only usable if it is big enough to be a window; a
+    // 20x20 config (or one from a much smaller screen) is replaced.
+    QSize size = settings.value("size").toSize();
+    if (size.width() < 640 || size.height() < 480)
+        size = DefaultWindowSize(available);
+
+    size = size.boundedTo(available.size());
+    // A stored position is honoured only when the whole window still fits on
+    // a screen that exists right now -- monitors get unplugged.
+    QPoint pos = settings.value("pos").toPoint();
+    const bool pos_usable = settings.contains("pos") &&
+                            available.contains(QRect(pos, size));
+
+    if (!pos_usable)
+        pos = available.center() - QPoint(size.width() / 2, size.height() / 2);
+
+    // Size and position in one call: two separate calls let the platform
+    // window manager re-place the window between them.
+    mw.setGeometry(QRect(pos, size));
+
+    if (settings.value("maximized", false).toBool())
+        mw.setWindowState(mw.windowState() | Qt::WindowMaximized);
 }
 
 void Preferences::MibPathAdd()
 {
-    QListWidgetItem *item = new QListWidgetItem(tr("type new path here"), p->ModulePaths);
+    QListWidgetItem *item = new QListWidgetItem(tr("Type a new path here"), p->ModulePaths);
     item->setFlags(item->flags() | Qt::ItemIsEditable);
 
     p->ModulePaths->addItem(item);
@@ -285,10 +338,44 @@ void Preferences::MibPathRefresh()
         l[i]->setFlags(l[i]->flags() | Qt::ItemIsEditable);
 }
 
+bool Preferences::MibPathsUsable(void) const
+{
+    QSettings settings;
+    const int size = settings.beginReadArray("mibpaths");
+
+    bool usable = false;
+    for (int i = 0; i < size && !usable; ++i)
+    {
+        settings.setArrayIndex(i);
+        const QString dir = settings.value("dir").toString();
+        usable = !dir.isEmpty() && QDir(dir).exists();
+    }
+
+    settings.endArray();
+    return usable;
+}
+
 void Preferences::MibPathReset()
 {
     // "Reset to default" for MIB paths
-    QStringList defaultpaths = QString(DEFAULT_SMIPATH).split(SMI_PATH_SEPARATOR);
+    QStringList defaultpaths;
+
+    // MIBs shipped next to the application come first, so the AppImage / .app
+    // bundle / Windows installer is self-contained and does not depend on
+    // whatever prefix libsmi was built with.
+    QDir appdir(QCoreApplication::applicationDirPath());
+#if defined(Q_OS_MACOS)
+    QDir bundled(appdir.filePath("../Resources/mibs"));
+#elif defined(Q_OS_WIN)
+    QDir bundled(appdir.filePath("mibs"));
+#else
+    QDir bundled(appdir.filePath("../share/snmpb/mibs"));
+#endif
+    if (bundled.exists()) {
+        const QStringList subs = bundled.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+        for (const QString &sub : subs)
+            defaultpaths << bundled.filePath(sub);
+    }
 
     QSettings settings;
     settings.beginWriteArray("mibpaths");

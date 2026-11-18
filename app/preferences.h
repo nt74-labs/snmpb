@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -69,6 +71,9 @@ protected slots:
     void MibPreloadsReset();
 
 private:
+    // True when at least one configured MIB directory still exists on disk.
+    bool MibPathsUsable(void) const;
+
     Snmpb *s;
     Ui_Preferences *p;
     QDialog *pw;

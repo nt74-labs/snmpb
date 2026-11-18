@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <ui version="4.0">
  <comment>
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
@@ -83,7 +85,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="TransportPropsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-family:'Sans Serif'; font-size:18pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -179,7 +181,7 @@
        <item row="2" column="0">
         <widget class="QGroupBox" name="WindowPrefs">
          <property name="title">
-          <string>Window preferences</string>
+          <string>Window</string>
          </property>
          <layout class="QGridLayout">
           <property name="leftMargin">
@@ -268,7 +270,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="MIBTreePropsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-family:'Sans Serif'; font-size:18pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -322,19 +324,27 @@
          <property name="text">
           <string>Reset to defaults</string>
          </property>
-        </widget>
+        
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
        </item>
        <item row="1" column="0" colspan="3">
         <widget class="QLabel" name="ModulePathsL">
          <property name="text">
           <string>MIB Module Search Paths</string>
          </property>
-        </widget>
+        
+   <property name="buddy">
+    <cstring>ModulePaths</cstring>
+   </property>
+  </widget>
        </item>
        <item row="0" column="0" colspan="3">
         <widget class="QLabel" name="ModulesPropsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-family:'Sans Serif'; font-size:18pt; font-weight:600;&quot;&gt;Modules Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Modules Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -343,14 +353,22 @@
          <property name="text">
           <string>Delete</string>
          </property>
-        </widget>
+        
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
        </item>
        <item row="3" column="1">
         <widget class="QPushButton" name="ModulePathsAdd">
          <property name="text">
           <string>Add</string>
          </property>
-        </widget>
+        
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
        </item>
       </layout>
      </widget>
@@ -359,7 +377,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="TrapsPropsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-family:'Sans Serif'; font-size:18pt; font-weight:600;&quot;&gt;Traps Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Traps Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -418,7 +436,11 @@
             <property name="text">
              <string>IPv4 port number</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>TrapPort</cstring>
+   </property>
+  </widget>
           </item>
           <item row="1" column="1">
            <widget class="QSpinBox" name="TrapPort6">
@@ -438,7 +460,11 @@
             <property name="text">
              <string>IPv6 port number</string>
             </property>
-           </widget>
+           
+   <property name="buddy">
+    <cstring>TrapPort6</cstring>
+   </property>
+  </widget>
           </item>
          </layout>
         </widget>

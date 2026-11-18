@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -170,23 +172,12 @@ QString MibSelection::GetValue(void)
 QString MibSelection::GetName(void)
 {
     if (node)
-    {
-        char *b = smiRenderOID(node->oidlen, node->oid, 
-                               SMI_RENDER_NUMERIC);
-        char *f = result_oid.toLatin1().data();
-        while ((*b++ == *f++) && (*b != '\0') && (*f != '\0')) ;
-        /* f is now the remaining part */
-
-        if (*f != '\0')
-            return QString("%1%2").arg(node->name).arg(f);
-        else
-            return QString("%1").arg(node->name);
-    }
+        return MibNameWithInstance(node, result_oid);
     else
-        return  result_oid;
+        return result_oid;
 }
 
-SmiNode *MibSelection::GetNode(void)
+const MibNodeInfo *MibSelection::GetNode(void)
 {
     return node;
 }
@@ -361,23 +352,22 @@ void MibSelection::SetOidInfoType(const QString& oid)
 
     QString outoid = oid;
     QString outinfo = "";
-    SmiNode *thenode;
-    SmiType *thetype;
+    const MibNodeInfo *thenode;
+    const MibTypeInfo *thetype;
     type = NULL;
     node = NULL;
 
     if (poid.valid() == true)
     {
         thenode = Agent::GetNodeFromOid(poid);
-        if (thenode && ((thenode->oidlen >= poid.len()) || 
-                        (thenode->nodekind == SMI_NODEKIND_COLUMN)))
+        if (thenode && ((thenode->Subids().size() >= static_cast<int>(poid.len())) || 
+                        (thenode->Kind() == MibKind::Column)))
         {
-            thetype = smiGetNodeType(thenode);
-            SmiRange *r;
+            thetype = thenode->Type();
 
             // If a column object, ask the user to select the instance ...
-            if ((thenode->nodekind == SMI_NODEKIND_COLUMN) && 
-                (thenode->oidlen >= poid.len()))
+            if ((thenode->Kind() == MibKind::Column) && 
+                (thenode->Subids().size() >= static_cast<int>(poid.len())))
             {
                 QString inst;
                 // Pop-up the selection dialog
@@ -391,23 +381,23 @@ void MibSelection::SetOidInfoType(const QString& oid)
 
             node = thenode;
 
-            if (thetype)
+            if (thetype && !thetype->Ranges().isEmpty())
             {
-                if (smiGetFirstRange(thetype))
+                const QVector<MibRange> ranges = thetype->Ranges();
+
+                outinfo += tr("<br><b>Range:</b> ");
+                for (int i = 0; i < ranges.size(); i++)
                 {
-                    outinfo += tr("<br><b>Range:</b> ");
-                    for (r = smiGetFirstRange(thetype); r; r = smiGetNextRange(r))
-                    {
-                        outinfo += tr("%1 .. %2")
-                                           .arg(r->minValue.value.unsigned64)
-                                           .arg(r->maxValue.value.unsigned64);
-                        if (smiGetNextRange(r))
-                            outinfo += ", ";
-                    }
+                    outinfo += tr("%1 .. %2").arg(ranges.at(i).min)
+                                             .arg(ranges.at(i).max);
+                    if (i + 1 < ranges.size())
+                        outinfo += ", ";
                 }
             }
 
-            if ((thenode->access != SMI_ACCESS_READ_WRITE) && (flags & MIBSELECTION_SET))
+            const MibAccess access = thenode->Access();
+            if ((access != MibAccess::ReadWrite) && 
+                (access != MibAccess::ReadCreate) && (flags & MIBSELECTION_SET))
                 outinfo += tr("<br><b><font color=red>WARNING: object is not writable!</font></b>");
 
             type = thetype;
@@ -423,20 +413,18 @@ void MibSelection::SetOidInfoType(const QString& oid)
 
 void MibSelection::SetValueWidget(void)
 {
-    SmiNamedNumber  *nn;
-
     val_cb->clear();
     val_cb->setVisible(false);
 
-    if (type && smiGetFirstNamedNumber(type) && 
-        (type->basetype == SMI_BASETYPE_ENUM))
+    if (type && type->BaseType() == MibBaseType::Enum && 
+        !type->NamedNumbers().isEmpty())
     {
         val_cb->setVisible(true);
 
-        for (nn = smiGetFirstNamedNumber(type); nn; nn = smiGetNextNamedNumber(nn))
-            val_cb->addItem(QString("%1 (%2)")
-                            .arg(nn->name).arg(nn->value.value.unsigned32), 
-                            QVariant((unsigned int)nn->value.value.unsigned32));
+        const QVector<MibNamedNumber> values = type->NamedNumbers();
+        for (const MibNamedNumber &nn : values)
+            val_cb->addItem(QString("%1 (%2)").arg(nn.name).arg(nn.value), 
+                            QVariant((unsigned int)nn.value));
         connect(val_cb, SIGNAL(currentIndexChanged(int)), 
                 this, SLOT(GetValueCb(int)));
     }
@@ -498,58 +486,54 @@ void MibSelection::SetSyntax(int st)
     {
         if (type)
         {
-            switch (type->basetype)
+            const QString typeName = type->Name();
+
+            switch (type->BaseType())
             {
-                case SMI_BASETYPE_INTEGER32:
-                case SMI_BASETYPE_ENUM:
+                case MibBaseType::Integer32:
+                case MibBaseType::Enum:
                     syntax_cb->setCurrentIndex(0);
                     break;
-                case SMI_BASETYPE_UNSIGNED32:
-                    if (type->name)
+                case MibBaseType::Unsigned32:
+                    if (typeName == QLatin1String("TimeTicks"))
                     {
-                        if (!strcmp(type->name, "TimeTicks"))
-                        {
-                            syntax_cb->setCurrentIndex(8);
-                            break;
-                        }
-                        else if (!strcmp(type->name, "Counter32") || 
-                                !strcmp(type->name, "COUNTER"))
-                        {
-                            syntax_cb->setCurrentIndex(2);
-                            break;
-                        }
-                        else if (!strcmp(type->name, "Gauge32") || 
-                                !strcmp(type->name, "GAUGE"))
-                        {
-                            syntax_cb->setCurrentIndex(3);
-                            break;
-                        }
+                        syntax_cb->setCurrentIndex(8);
+                        break;
+                    }
+                    else if (typeName == QLatin1String("Counter32") || 
+                             typeName == QLatin1String("COUNTER"))
+                    {
+                        syntax_cb->setCurrentIndex(2);
+                        break;
+                    }
+                    else if (typeName == QLatin1String("Gauge32") || 
+                             typeName == QLatin1String("GAUGE"))
+                    {
+                        syntax_cb->setCurrentIndex(3);
+                        break;
                     }
                     syntax_cb->setCurrentIndex(1);
                     break;
-                case SMI_BASETYPE_OCTETSTRING:
-                    if (type->name)
+                case MibBaseType::OctetString:
+                    if (typeName == QLatin1String("IpAddress"))
                     {
-                        if (!strcmp(type->name, "IpAddress"))
-                        {
-                            syntax_cb->setCurrentIndex(9);
-                            break;
-                        }
-                        else if (!strcmp(type->name, "Opaque"))
-                        {
-                            syntax_cb->setCurrentIndex(10);
-                            break;
-                        }
+                        syntax_cb->setCurrentIndex(9);
+                        break;
+                    }
+                    else if (typeName == QLatin1String("Opaque"))
+                    {
+                        syntax_cb->setCurrentIndex(10);
+                        break;
                     }
                     syntax_cb->setCurrentIndex(4);
                     break;
-                case SMI_BASETYPE_BITS: 
+                case MibBaseType::Bits: 
                     syntax_cb->setCurrentIndex(5);
                     break;
-                case SMI_BASETYPE_OBJECTIDENTIFIER:
+                case MibBaseType::ObjectIdentifier:
                     syntax_cb->setCurrentIndex(6);
                     break;
-                case SMI_BASETYPE_UNSIGNED64:
+                case MibBaseType::Unsigned64:
                     syntax_cb->setCurrentIndex(7);
                     break;
                 default:
@@ -585,7 +569,7 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
         {
             val_le->setText(init_val);
             GetValueLe();
-            if (type && (type->basetype == SMI_BASETYPE_ENUM))
+            if (type && (type->BaseType() == MibBaseType::Enum))
             {
                 for (int i = 0; i < val_cb->count(); i++)
                     if (val_cb->itemData(i).toUInt() == init_val.toUInt())
@@ -598,7 +582,7 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
     if (dprompt->exec())
     {
         QString tmpoid;
-        if (node && (node->nodekind == SMI_NODEKIND_SCALAR))
+        if (node && (node->Kind() == MibKind::Scalar))
             tmpoid = result_oid + ".0";
         else
             tmpoid = result_oid;
@@ -622,7 +606,7 @@ void MibSelection::bgrun(const QString& oid)
     OKButtonPressed();
 
     QString tmpoid;
-    if (node && (node->nodekind == SMI_NODEKIND_SCALAR))
+    if (node && (node->Kind() == MibKind::Scalar))
         tmpoid = result_oid + ".0";
     else
         tmpoid = result_oid;

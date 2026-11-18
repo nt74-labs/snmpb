@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -25,6 +27,7 @@
 #include <qtextedit.h>
 
 #include "snmpb.h"
+#include "mibbackend.h"
 #include "mibhighlighter.h"
 #include "ui_gotoline.h"
 #include "ui_find.h"
@@ -36,8 +39,7 @@ class MibEditor: public QObject
     
 public:
     MibEditor(Snmpb *snmpb);
-    void ErrorHandler(char *path, int line, int severity, 
-                      char *msg, char *tag);
+    void ErrorHandler(const MibError &error);
 
 public slots:
     void MibFileNew(void);

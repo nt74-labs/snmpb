@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -61,10 +63,13 @@
         }                                                 \
     } while(0)
 
-/* Internal SNMP++ routine */
+/* Internal SNMP++ routine (signature changed in snmp++ 4.x: Address& plus
+   version/community out-parameters) */
 extern int receive_snmp_response(SnmpSocket sock, Snmp &snmp_session,
-                                 Pdu &pdu, UdpAddress &fromaddress,
-                                 OctetStr &engine_id, bool process_msg = true);
+                                 Pdu &pdu, Address &fromaddress,
+                                 OctetStr &engine_id, snmp_version &version,
+                                 OctetStr &community_name,
+                                 bool process_msg = true);
 
 static unsigned char snmpv3_broadcast_message[] =
 {
@@ -340,8 +345,9 @@ void DiscoverySnmp::discover(const UdpAddress &start_addr, unsigned long long nu
                                                   cur_address.get_printable());
 
                 snmpmsg = new SnmpMessage();
-                if (snmpmsg->loadv3( pdu, engine_id, secname.toLatin1().data(),
-                                     SNMP_SECURITY_MODEL_USM, 
+                if (snmpmsg->loadv3( v3MP::I, pdu, engine_id,
+                                     OctetStr(secname.toLatin1().data()),
+                                     SNMP_SECURITY_MODEL_USM,
                                      version) != SNMP_CLASS_SUCCESS)
                     goto next_addr;
 
@@ -407,8 +413,11 @@ new_loop:
             // Received a message
             UdpAddress from;
             OctetStr engine_id;
-            int res = receive_snmp_response(sock, *this, in_pdu, from, 
-                                            engine_id, true);
+            OctetStr community;
+            snmp_version recv_version = version;
+            int res = receive_snmp_response(sock, *this, in_pdu, from,
+                                            engine_id, recv_version, community,
+                                            true);
 
             if((res == SNMPv3_MP_UNKNOWN_PDU_HANDLERS) || // SNMPv3
                (res == SNMP_CLASS_SUCCESS)) // SNMPv1 or SNMPv2c

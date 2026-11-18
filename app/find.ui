@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <ui version="4.0">
  <comment>
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
@@ -189,7 +191,11 @@
        <property name="text">
         <string>&amp;Close</string>
        </property>
-      </widget>
+      
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
      </item>
     </layout>
    </item>

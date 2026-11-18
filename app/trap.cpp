@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -17,10 +19,20 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-#include "smi.h"
+#include "mibbackend.h"
 #include "trap.h"
 #include "agent.h"
 #include "preferences.h"
+#include "export.h"
+
+#include <QDateTime>
+#include <QFile>
+#include <QFileDialog>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMenu>
+#include <QMessageBox>
 
 TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
                    QString community, QString seclevel, 
@@ -40,22 +52,19 @@ TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
 
 void TrapItem::PrintProperties(QString& text)
 {
-    int oidlen = oid.len();
+    const int oidlen = oid.len();
 
     if (oidlen <= 0)
         return; 
 
-    /* Convert from unsigned long to unsigned int for 64 bit platforms */
-    SmiSubid *ioid = new SmiSubid[oidlen];
-
+    QVector<quint32> subids;
+    subids.reserve(oidlen);
     for (int idx = 0; idx < oidlen; idx++)
-        ioid[idx] = oid[idx];
+        subids.append(oid[idx]);
 
-    SmiNode *Node = smiGetNodeByOID(oidlen, &ioid[0]);
+    const MibNodeInfo *Node = Mib()->NodeByOid(subids);
 
-    delete [] ioid;
-
-    if (!Node || (Node->nodekind != SMI_NODEKIND_NOTIFICATION))
+    if (!Node || (Node->Kind() != MibKind::Notification))
         return;
         
     // Create a table and add elements ...
@@ -63,28 +72,33 @@ void TrapItem::PrintProperties(QString& text)
        
     // Add the name
     text += tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>")
-            .arg(Node->name);
+            .arg(Node->Name());
 	   
     // Add the full Oid
     text += tr("<tr><td><b>Oid:</b></td><td>%1</td></tr>")
-            .arg(smiRenderOID(Node->oidlen, Node->oid, SMI_RENDER_NUMERIC));
+            .arg(Node->OidString());
               
     // Add units (seconds, bits, ....)
-    text += tr("<tr><td><b>Units:</b></td><td>%1</td></tr>")
-            .arg(Node->units);
+    if (!Node->Units().isEmpty())
+        text += tr("<tr><td><b>Units:</b></td><td>%1</td></tr>")
+                .arg(Node->Units());
        
     // Add module
-    text += tr("<tr><td><b>Module:</b></td><td>%1</td></tr>")
-            .arg(smiGetNodeModule(Node)->name);
+    if (Node->Module())
+        text += tr("<tr><td><b>Module:</b></td><td>%1</td></tr>")
+                .arg(Node->Module()->Name());
 
     // Add the reference
-    text += tr("<tr><td><b>Reference:</b></td><td><font face=fixed color=blue>");
-    text += Qt::convertFromPlainText (Node->reference);
-    text += tr("</font></td></tr>");
+    if (!Node->Reference().isEmpty())
+    {
+        text += tr("<tr><td><b>Reference:</b></td><td><font face=fixed color=blue>");
+        text += Qt::convertFromPlainText (Node->Reference());
+        text += tr("</font></td></tr>");
+    }
        
     // Add the description
     text += tr("<tr><td><b>Description:</b></td><td><font face=fixed color=blue>");
-    text += Qt::convertFromPlainText (Node->description);
+    text += Qt::convertFromPlainText (Node->Description());
     text += tr("</font></td></tr>");
 	   
     text += tr("</table>");
@@ -111,18 +125,13 @@ void TrapItem::PrintContent(QTreeWidget* TrapContent)
         bd_val = QString("");
         vb->get_oid(id);
         
-        SmiNode *node = Agent::GetNodeFromOid(id);
+        const MibNodeInfo *node = Agent::GetNodeFromOid(id);
         if (node)
         {
-            char *b = smiRenderOID(node->oidlen, node->oid, 
-                                   SMI_RENDER_NUMERIC);
-            char *f = (char*)vb->get_printable_oid();
-            while ((*b++ == *f++) && (*b != '\0') && (*f != '\0')) ;
-            /* f is now the remaining part */
-                    
             // Print the OID part
-            bd_val += QString("#%1 %2").arg(i).arg(node->name);
-            if (*f != '\0') bd_val += QString("%1").arg(f);
+            bd_val += QString("#%1 %2").arg(i)
+                      .arg(MibNameWithInstance(node,
+                                QString::fromLatin1(vb->get_printable_oid())));
             
             // Print the value part
             bd_val += QString(": %1").arg(Agent::GetPrintableValue(node, vb));            
@@ -155,6 +164,12 @@ Trap::Trap(Snmpb *snmpb)
              this, SLOT( SelectedTrap( QTreeWidgetItem *, QTreeWidgetItem * ) ) );
     connect( this, SIGNAL(TrapProperties(const QString&)),
              (QObject*)s->MainUI()->TrapInfo, SLOT(setHtml(const QString&)) );
+
+    // Right-click on the log to export all notifications or just the selection.
+    s->MainUI()->TrapLog->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect( s->MainUI()->TrapLog, 
+             SIGNAL( customContextMenuRequested(const QPoint &) ),
+             this, SLOT( TrapContextMenu(const QPoint &) ) );
 }
 
 TrapItem* Trap::Add(Oid &id, const QStringList &values,
@@ -178,4 +193,377 @@ void Trap::SelectedTrap(QTreeWidgetItem * item, QTreeWidgetItem *)
     trap->PrintContent(s->MainUI()->TrapContent);
     trap->PrintProperties(text);
     emit TrapProperties(text);
+}
+
+// ---------------------------------------------------------------------------
+// Export
+//
+// The trap log is the one place in the application that already holds typed
+// data (the notifications arrive as Vb objects), so it can be exported without
+// re-parsing anything the UI rendered.
+//
+// CSV is flat: one row per binding, notification fields repeated, because that
+// is what spreadsheets and awk want. JSON keeps one object per notification
+// with its bindings nested.
+// ---------------------------------------------------------------------------
+
+namespace
+{
+
+// SNMP wire type of a binding, by its (well-defined) SMI name.
+QString syntaxName(SmiUINT32 syntax)
+{
+    switch (syntax)
+    {
+    case sNMP_SYNTAX_INT32:          return QStringLiteral("INTEGER");
+    case sNMP_SYNTAX_OCTETS:         return QStringLiteral("OCTET STRING");
+    case sNMP_SYNTAX_OID:            return QStringLiteral("OBJECT IDENTIFIER");
+    case sNMP_SYNTAX_NULL:           return QStringLiteral("NULL");
+    case sNMP_SYNTAX_IPADDR:         return QStringLiteral("IpAddress");
+    case sNMP_SYNTAX_CNTR32:         return QStringLiteral("Counter32");
+    case sNMP_SYNTAX_GAUGE32:        return QStringLiteral("Gauge32");
+    case sNMP_SYNTAX_TIMETICKS:      return QStringLiteral("TimeTicks");
+    case sNMP_SYNTAX_OPAQUE:         return QStringLiteral("Opaque");
+    case sNMP_SYNTAX_CNTR64:         return QStringLiteral("Counter64");
+    case sNMP_SYNTAX_NOSUCHOBJECT:   return QStringLiteral("noSuchObject");
+    case sNMP_SYNTAX_NOSUCHINSTANCE: return QStringLiteral("noSuchInstance");
+    case sNMP_SYNTAX_ENDOFMIBVIEW:   return QStringLiteral("endOfMibView");
+    default:                         return QStringLiteral("Unknown");
+    }
+}
+
+// The exact value, independent of how the UI renders it: decimal digits for
+// numbers (Counter64 keeps all 64 bits, never a double), hex for byte strings
+// that are not safe to write as text.
+QString rawValue(Vb *vb)
+{
+    switch (vb->get_syntax())
+    {
+    case sNMP_SYNTAX_INT32:
+    {
+        long value = 0;
+        vb->get_value(value);
+        return QString::number(value);
+    }
+    case sNMP_SYNTAX_CNTR32:
+    case sNMP_SYNTAX_GAUGE32:
+    case sNMP_SYNTAX_TIMETICKS:
+    {
+        unsigned long value = 0;
+        vb->get_value(value);
+        return QString::number(value);
+    }
+    case sNMP_SYNTAX_CNTR64:
+    {
+        Counter64 value;
+        if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
+            return QString();
+        return QString::number(Counter64::c64_to_ll(value));
+    }
+    case sNMP_SYNTAX_OCTETS:
+    {
+        OctetStr value;
+        if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
+            return QString();
+
+        const QByteArray raw(reinterpret_cast<const char *>(value.data()),
+                             (int) value.len());
+        return SnmpBExport::needsHex(raw) ? SnmpBExport::hexBytes(raw)
+                                          : QString();
+    }
+    case sNMP_SYNTAX_IPADDR:
+    case sNMP_SYNTAX_OPAQUE:
+    {
+        OctetStr value;
+        if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
+            return QString();
+
+        const QByteArray raw(reinterpret_cast<const char *>(value.data()),
+                             (int) value.len());
+        return SnmpBExport::hexBytes(raw);
+    }
+    case sNMP_SYNTAX_OID:
+    {
+        Oid value;
+        if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
+            return QString();
+        return QString(value.get_printable());
+    }
+    default:
+        return QString();
+    }
+}
+
+// MIB name plus the instance suffix, the same shape the MIB tree shows.
+QString bindingName(const MibNodeInfo *node, Oid &id)
+{
+    // An unresolved binding keeps the column empty: its numeric OID is
+    // already in binding_oid, and duplicating it would look like a name.
+    if (!node)
+        return QString();
+
+    return MibNameWithInstance(node, QString::fromLatin1(id.get_printable()));
+}
+
+// index, oid, name, type, value, raw -- one entry per binding.
+QList<QStringList> extractBindings(const QList<Vb *> &content)
+{
+    QList<QStringList> bindings;
+
+    for (int i = 0; i < content.count(); i++)
+    {
+        Vb *vb = content.at(i);
+        Oid id;
+        vb->get_oid(id);
+
+        const MibNodeInfo *node = Agent::GetNodeFromOid(id);
+        const QString rendered = Agent::GetPrintableValue(node, vb);
+
+        QStringList binding;
+        binding << QString::number(i)
+                << QString(id.get_printable())
+                << bindingName(node, id)
+                << syntaxName(vb->get_syntax())
+                << rendered
+                << rawValue(vb);
+
+        bindings << binding;
+    }
+
+    return bindings;
+}
+
+QStringList trapColumns()
+{
+    return QStringList()
+        << QStringLiteral("sequence")
+        << QStringLiteral("date")
+        << QStringLiteral("time")
+        << QStringLiteral("sysuptime")
+        << QStringLiteral("notification")
+        << QStringLiteral("message_type")
+        << QStringLiteral("version")
+        << QStringLiteral("agent_address")
+        << QStringLiteral("agent_port");
+}
+
+// The numeric OID is identity, not presentation: the log shows the name, a
+// consumer needs both.
+QStringList identityColumns()
+{
+    return QStringList() << QStringLiteral("notification_oid");
+}
+
+QStringList contextColumns()
+{
+    return QStringList()
+        << QStringLiteral("community")
+        << QStringLiteral("security_level")
+        << QStringLiteral("context_name")
+        << QStringLiteral("context_engine_id")
+        << QStringLiteral("message_id");
+}
+
+QStringList bindingColumns()
+{
+    return QStringList()
+        << QStringLiteral("binding_index")
+        << QStringLiteral("binding_oid")
+        << QStringLiteral("binding_name")
+        << QStringLiteral("binding_type")
+        << QStringLiteral("binding_value")
+        << QStringLiteral("binding_raw");
+}
+
+const char *const bindingKeys[] =
+{
+    "index", "oid", "name", "type", "value", "raw"
+};
+
+} // namespace
+
+QString TrapItem::NotificationOid(void)
+{
+    return QString(oid.get_printable());
+}
+
+void TrapItem::AppendCsvRows(QList<QStringList> &rows)
+{
+    QStringList base;
+    for (int c = 0; c < columnCount(); c++)
+        base << text(c);
+
+    base << NotificationOid()
+         << _community << _seclevel << _ctxname << _ctxid << _msgid;
+
+    const QList<QStringList> bindings = extractBindings(content);
+
+    // A trap without bindings is still a notification; keep it as one row.
+    if (bindings.isEmpty())
+    {
+        rows << base;
+        return;
+    }
+
+    for (const QStringList &binding : bindings)
+        rows << (base + binding);
+}
+
+QJsonObject TrapItem::ToJson(void)
+{
+    QJsonObject trap;
+
+    trap.insert(QStringLiteral("sequence"), text(0).toInt());
+    trap.insert(QStringLiteral("date"), text(1));
+    trap.insert(QStringLiteral("time"), text(2));
+    trap.insert(QStringLiteral("sysuptime"), text(3));
+    trap.insert(QStringLiteral("notification"), text(4));
+    trap.insert(QStringLiteral("notification_oid"), NotificationOid());
+    trap.insert(QStringLiteral("message_type"), text(5));
+    trap.insert(QStringLiteral("version"), text(6));
+    trap.insert(QStringLiteral("agent_address"), text(7));
+    trap.insert(QStringLiteral("agent_port"), text(8).toInt());
+    trap.insert(QStringLiteral("community"), _community);
+    trap.insert(QStringLiteral("security_level"), _seclevel);
+    trap.insert(QStringLiteral("context_name"), _ctxname);
+    trap.insert(QStringLiteral("context_engine_id"), _ctxid);
+    trap.insert(QStringLiteral("message_id"), _msgid);
+
+    QJsonArray bindings;
+    for (const QStringList &binding : extractBindings(content))
+    {
+        QJsonObject object;
+        for (int i = 0; i < binding.size(); i++)
+            object.insert(QLatin1String(bindingKeys[i]),
+                          i == 0 ? QJsonValue(binding.at(i).toInt())
+                                 : QJsonValue(binding.at(i)));
+        bindings.append(object);
+    }
+
+    trap.insert(QStringLiteral("bindings"), bindings);
+
+    return trap;
+}
+
+void Trap::ExportAllTraps(void)
+{
+    QList<TrapItem *> traps;
+
+    for (int i = 0; i < s->MainUI()->TrapLog->topLevelItemCount(); i++)
+        traps << (TrapItem *) s->MainUI()->TrapLog->topLevelItem(i);
+
+    Export(traps);
+}
+
+void Trap::ExportSelectedTraps(void)
+{
+    QList<TrapItem *> traps;
+
+    const QList<QTreeWidgetItem *> selected =
+        s->MainUI()->TrapLog->selectedItems();
+
+    for (QTreeWidgetItem *item : selected)
+        traps << (TrapItem *) item;
+
+    Export(traps);
+}
+
+void Trap::TrapContextMenu(const QPoint &pos)
+{
+    QMenu menu(s->MainUI()->TrapLog);
+
+    QAction *all = menu.addAction(tr("Export All Traps…"));
+    QAction *selected = menu.addAction(tr("Export Selected Traps…"));
+    selected->setEnabled(!s->MainUI()->TrapLog->selectedItems().isEmpty());
+
+    QAction *chosen = menu.exec(s->MainUI()->TrapLog->viewport()->mapToGlobal(pos));
+
+    if (chosen == all)
+        ExportAllTraps();
+    else if (chosen == selected)
+        ExportSelectedTraps();
+}
+
+void Trap::Export(const QList<TrapItem *> &traps)
+{
+    if (traps.isEmpty())
+    {
+        QMessageBox::information(s->MainUI()->TabW, tr("Export traps"),
+                                 tr("There is no trap to export."));
+        return;
+    }
+
+    const QString csvFilter = tr("CSV file (*.csv)");
+    const QString jsonFilter = tr("JSON file (*.json)");
+    QString chosenFilter = csvFilter;
+
+    const QString suggested = QStringLiteral("snmpb-traps-%1")
+        .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
+
+    QString filename = QFileDialog::getSaveFileName(
+        s->MainUI()->TabW, tr("Export traps"), suggested,
+        csvFilter + QStringLiteral(";;") + jsonFilter, &chosenFilter);
+
+    if (filename.isEmpty())
+        return;
+
+    const bool asJson = (chosenFilter == jsonFilter)
+                        || filename.endsWith(QLatin1String(".json"),
+                                             Qt::CaseInsensitive);
+
+    if (!filename.contains(QLatin1Char('.')))
+        filename += asJson ? QStringLiteral(".json") : QStringLiteral(".csv");
+
+    QFile file(filename);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        QMessageBox::critical(s->MainUI()->TabW, tr("Export traps"),
+                              tr("Cannot write %1: %2")
+                              .arg(filename, file.errorString()));
+        return;
+    }
+
+    QByteArray data;
+
+    if (asJson)
+    {
+        QJsonArray array;
+        for (TrapItem *trap : traps)
+            array.append(trap->ToJson());
+
+        QJsonObject root;
+        root.insert(QStringLiteral("format"), QStringLiteral("snmpb-trap-export"));
+        root.insert(QStringLiteral("format_version"), 1);
+        root.insert(QStringLiteral("producer"),
+                    QStringLiteral("SnmpB ") + QStringLiteral(SNMPB_VERSION_STRING));
+        root.insert(QStringLiteral("generated"),
+                    QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+        root.insert(QStringLiteral("traps"), array);
+
+        data = QJsonDocument(root).toJson(QJsonDocument::Indented);
+    }
+    else
+    {
+        QStringList header = trapColumns() + identityColumns() + contextColumns()
+                             + bindingColumns();
+
+        QList<QStringList> rows;
+        for (TrapItem *trap : traps)
+            trap->AppendCsvRows(rows);
+
+        // Keep the file rectangular: a notification always occupies exactly
+        // one row per binding, whatever the log's column count does.
+        for (QStringList &row : rows)
+        {
+            while (row.size() < header.size())
+                row << QString();
+            if (row.size() > header.size())
+                row = row.mid(0, header.size());
+        }
+
+        data = SnmpBExport::toCsv(header, rows);
+    }
+
+    file.write(data);
+    file.close();
 }

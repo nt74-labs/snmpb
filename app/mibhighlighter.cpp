@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -100,7 +102,7 @@ MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent
 
     foreach (QString pattern, reserved_words)
     {
-        rule.pattern = QRegExp(pattern);
+        rule.pattern = QRegularExpression(pattern);
         rule.format = reserved_word;
         rules.append(rule);
     }
@@ -144,49 +146,51 @@ MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent
 
     foreach (QString pattern, keywords)
     {
-        rule.pattern = QRegExp(pattern);
+        rule.pattern = QRegularExpression(pattern);
         rule.format = keyword;
         rules.append(rule);
     }
 
     number.setForeground(Qt::darkRed);
-    rule.pattern = QRegExp("\\b([1-9][0-9]*|0)\\b");
+    rule.pattern = QRegularExpression("\\b([1-9][0-9]*|0)\\b");
     rule.format = number;
     rules.append(rule);
 
     comment.setFontItalic(true);
     comment.setForeground(Qt::red);
-    rule.pattern = QRegExp("--[^\n]*");
+    rule.pattern = QRegularExpression("--[^\n]*");
     rule.format = comment;
     rules.append(rule);
 
     character.setForeground(Qt::magenta);
-    rule.pattern = QRegExp("'.*'");
+    rule.pattern = QRegularExpression("'.*'");
     rule.format = character;
     rules.append(rule);
 
     enumeration.setForeground(Qt::blue);
-    rule.pattern = QRegExp("\\b[A-Za-z0-9_]+(?=\\()");
+    rule.pattern = QRegularExpression("\\b[A-Za-z0-9_]+(?=\\()");
     rule.format = enumeration;
     rules.append(rule);
 
     string.setForeground(Qt::darkGreen);
-    string_start = QRegExp("\"");
-    string_end = QRegExp("\"");
+    string_start = QString("\"");
+    string_end = QString("\"");
 }
 
 void MibHighlighter::highlightBlock(const QString &text)
 {
     foreach (MibHighlightingRule rule, rules)
     {
-        QRegExp expression(rule.pattern);
-        int index = text.indexOf(expression);
+        const QRegularExpression &expression = rule.pattern;
+        QRegularExpressionMatch m = expression.match(text);
+        int index = m.hasMatch() ? m.capturedStart() : -1;
 
         while (index >= 0)
         {
-            int length = expression.matchedLength();
+            int length = m.capturedLength();
             setFormat(index, length, rule.format);
-            index = text.indexOf(expression, index + length);
+            m = expression.match(text, index + length);
+            index = m.hasMatch() ? m.capturedStart() : -1;
         }
     }
 
@@ -212,7 +216,7 @@ void MibHighlighter::highlightBlock(const QString &text)
         else
         {
             string_length = end_index - start_index
-                            + string_end.matchedLength();
+                            + string_end.length();
         }
 
         setFormat(start_index, string_length, string);

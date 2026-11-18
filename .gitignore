@@ -56,3 +56,8 @@ build-*
 BUILD-*
 BUILD
 CMakeLists.txt.user
+
+# build output and local artefacts
+build/
+dist/
+*~

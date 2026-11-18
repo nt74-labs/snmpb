@@ -13,7 +13,7 @@
 
 
 
-extern int yangparse();
+extern int yangparse(struct Parser *parserPtr);
 
 
 

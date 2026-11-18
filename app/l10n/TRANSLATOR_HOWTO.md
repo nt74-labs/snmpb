@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 ## How to localize SnmpB to your language ##
 
 This project is written using the [Qt][] GUI toolkit, and uses

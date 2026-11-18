@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+# SPDX-License-Identifier: GPL-2.0-or-later
 ; SNMPB win32 installer
 ; Martin Jolicoeur, 2006-2011
 
@@ -233,7 +235,7 @@ NoOwn:
 ;Pages
 
   !insertmacro MUI_PAGE_WELCOME
-  !insertmacro MUI_PAGE_LICENSE "..\..\license.txt"
+  !insertmacro MUI_PAGE_LICENSE "..\..\LICENSE"
   !insertmacro MUI_PAGE_COMPONENTS
   !insertmacro MUI_PAGE_DIRECTORY
 

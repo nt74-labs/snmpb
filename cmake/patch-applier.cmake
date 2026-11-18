@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+# SPDX-License-Identifier: GPL-2.0-or-later
 #-- patch-applier.cmake by ulidtko 2020
 #
 #-- Apply the classic Unified Diff patches in idempotent, CMake-friendly manner.

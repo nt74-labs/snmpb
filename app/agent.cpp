@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -22,6 +24,7 @@
 #include <QDialog>
 
 #include "mibview.h"
+#include <algorithm>
 #include "agent.h"
 #include "mibmodule.h"
 #include "snmp_pp/notifyqueue.h"
@@ -554,115 +557,109 @@ void Agent::TimerExpired(void)
   snmp->get_eventListHolder()->SNMPProcessPendingEvents();
 }
 
-char *Agent::GetPrintableValue(SmiNode *node, Vb *vb)
+QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
 {  
-    SmiValue myvalue;
-    SmiType *type = node?smiGetNodeType(node):NULL;
-     
-    if (type && (type->name == NULL) && 
-        (type->basetype != SMI_BASETYPE_ENUM) && 
-        (type->basetype != SMI_BASETYPE_BITS))
-        type = smiGetParentType(type);
-            
+    const MibTypeInfo *type = node ? node->Type() : nullptr;
+
+    if (type && type->IsImplicit() &&
+        (type->BaseType() != MibBaseType::Enum) &&
+        (type->BaseType() != MibBaseType::Bits))
+        type = Mib()->ParentType(type);
+
     if (type)
-    {                
-        myvalue.basetype = type->basetype;
-        myvalue.len = 0;
-        switch (myvalue.basetype)
+    {
+        MibValue value;
+        value.type = type->BaseType();
+        const MibBackend *mib = Mib();
+
+        switch (value.type)
         {
-        case SMI_BASETYPE_UNSIGNED32:
-            vb->get_value(myvalue.value.unsigned32);
+        case MibBaseType::Unsigned32:
+        {
+            unsigned long raw = 0;
+            vb->get_value(raw);
             if (vb->get_syntax() == sNMP_SYNTAX_TIMETICKS)
-                return (char*)vb->get_printable_value();
-            else
-                return smiRenderValue(&myvalue, type, SMI_RENDER_ALL);
-            break;
-        case SMI_BASETYPE_INTEGER32:
-            vb->get_value(myvalue.value.integer32);
-            return smiRenderValue(&myvalue, type, SMI_RENDER_ALL);
-        case SMI_BASETYPE_ENUM:
-            vb->get_value(myvalue.value.integer32);
-            return smiRenderValue(&myvalue, type, SMI_RENDER_ALL);
-        case SMI_BASETYPE_OBJECTIDENTIFIER:
+                return QString::fromLatin1(vb->get_printable_value());
+            value.unsignedValue = raw;
+            return mib->RenderValue(value, type);
+        }
+        case MibBaseType::Integer32:
+        case MibBaseType::Enum:
+        {
+            long raw = 0;
+            vb->get_value(raw);
+            value.signedValue = raw;
+            return mib->RenderValue(value, type);
+        }
+        case MibBaseType::ObjectIdentifier:
         {
             Oid val;
             vb->get_value(val);
 
-            int oidlen = val.len();
-            if (oidlen <= 0) return (char*)""; 
-            SmiSubid *ioid = new SmiSubid[oidlen];
-            for (int idx = 0; idx < oidlen; idx++) ioid[idx] = val[idx];
+            for (unsigned int i = 0; i < val.len(); i++)
+                value.oid.append(val[i]);
 
-            myvalue.value.oid = ioid;
-            myvalue.len = oidlen;
-            char *ret = smiRenderValue(&myvalue, type, SMI_RENDER_NAME);
+            if (value.oid.isEmpty())
+                return QString();
 
-            delete [] ioid;
-            return ret;
+            return mib->RenderValue(value, type);
         }
-        case SMI_BASETYPE_OCTETSTRING:
-        case SMI_BASETYPE_BITS: /* Always OCTETS case in the switch below */
+        case MibBaseType::OctetString:
+        case MibBaseType::Bits: /* Always OCTETS case in the switch below */
         {
             switch(vb->get_syntax())
             {
             case sNMP_SYNTAX_OCTETS:
             {
                 static unsigned char buf[5000];
-                unsigned long len;
-                vb->get_value(buf, len, 5000);
-                myvalue.len = len;
-                myvalue.value.ptr = &buf[0];
-                myvalue.value.ptr[len] = '\0';
-                return smiRenderValue(&myvalue, type, SMI_RENDER_ALL);
+                unsigned long len = 0;
+                vb->get_value(buf, len, sizeof(buf));
+                value.bytes = QByteArray(reinterpret_cast<const char *>(buf),
+                                         static_cast<int>(len));
+                return mib->RenderValue(value, type);
             }
             case sNMP_SYNTAX_OPAQUE:
             case sNMP_SYNTAX_IPADDR:
-                return (char*)vb->get_printable_value();
+                return QString::fromLatin1(vb->get_printable_value());
             default:
                 break;
             }
         }
-        case SMI_BASETYPE_UNSIGNED64:
+        case MibBaseType::Unsigned64:
         {
             Counter64 cntr64;
             if (vb->get_value(cntr64) == SNMP_CLASS_SUCCESS)
             {
-                myvalue.value.unsigned64 = Counter64::c64_to_ll(cntr64);
-                return smiRenderValue(&myvalue, type, SMI_RENDER_ALL);
+                value.unsignedValue = Counter64::c64_to_ll(cntr64);
+                return mib->RenderValue(value, type);
             }
         }
-        case SMI_BASETYPE_UNKNOWN:
+        case MibBaseType::Unknown:
         default:
             break;
         }
     }
     
     // Last resort ...
-    return (char*)vb->get_printable_value();
+    return QString::fromLatin1(vb->get_printable_value());
 }
 
-// This routine get the sminode pointer based on the oid
-// Note that this routine must create a temporary buffer
-// because of 64 bits platform issues where an "unsigned long"
-// might be 8 bytes long ...
-SmiNode* Agent::GetNodeFromOid(Oid &oid)
+// Longest-prefix MIB lookup: an instance OID resolves to the object that
+// defines it.
+const MibNodeInfo *Agent::GetNodeFromOid(Oid &oid)
 {
-    SmiNode *node = NULL;
-    int oidlen = oid.len();
+    const int oidlen = oid.len();
 
     if (oidlen <= 0)
-        return node; 
+        return nullptr;
 
-    SmiSubid *ioid = new SmiSubid[oidlen];
+    QVector<quint32> subids;
+    subids.reserve(oidlen);
 
     for (int idx = 0; idx < oidlen; idx++)
-        ioid[idx] = oid[idx];
+        subids.append(oid[idx]);
 
-    node = smiGetNodeByOID(oidlen, &ioid[0]);
-
-    delete [] ioid;
-
-    return node;
+    return Mib()->NodeByOid(subids);
 }
 
 void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
@@ -694,19 +691,10 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
     timestamp = ts.get_printable();
   
     pdu.get_notify_id(id);
-    SmiNode *node = GetNodeFromOid(id);
+    const MibNodeInfo *node = GetNodeFromOid(id);
     if (node)
-    {
-        char *b = smiRenderOID(node->oidlen, node->oid, 
-                               SMI_RENDER_NUMERIC);
-        char *f = (char*)id.get_printable();
-        while ((*b++ == *f++) && (*b != '\0') && (*f != '\0')) ;
-        /* f is now the remaining part */
-      
-        // Print the OID part
-        nottype = node->name;
-        if (*f != '\0') nottype += QString(f);
-    }
+        nottype = MibNameWithInstance(node,
+                                      QString::fromLatin1(id.get_printable()));
     else
         nottype = id.get_printable();
       
@@ -765,7 +753,7 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
     {
         ctxname = pdu.get_context_name().get_printable();
         ctxid = pdu.get_context_engine_id().get_printable();
-        msgid = pdu.get_message_id();
+        msgid = QString::number(pdu.get_message_id());
         switch(pdu.get_security_level())
         {
             case SNMP_SECURITY_LEVEL_NOAUTH_NOPRIV:
@@ -894,7 +882,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
                 objects++;
 
 node_restart:
-                SmiNode *node = GetNodeFromOid(tmp);
+                const MibNodeInfo *node = GetNodeFromOid(tmp);
 
                 // Oid not fully resolved, attempting to load mib that will
                 if (!node)
@@ -910,14 +898,12 @@ node_restart:
 
                 if (node)
                 {
-                    char *b = smiRenderOID(node->oidlen, node->oid, 
-                                           SMI_RENDER_NUMERIC);
-                    char *f = (char*)vb.get_printable_oid();
-                    while ((*b++ == *f++) && (*b != '\0') && (*f != '\0')) ;
-                    /* f is now the remaining part */
+                    const QString oidString =
+                        QString::fromLatin1(vb.get_printable_oid());
+                    const QString suffix = MibInstanceSuffix(node, oidString);
 
                     // Oid not fully resolved, attempting to load mib that will
-                    if (strcmp(f,".0"))
+                    if (suffix != QLatin1String(".0"))
                     {
                         QString mod = 
                             s->MibModuleObj()->LoadBestModule(tmp.get_printable());
@@ -930,8 +916,8 @@ node_restart:
          
                     // If the VB type is an OID, make sure the best module 
                     // resolving it is loaded
-                    SmiType *type = smiGetNodeType(node);
-                    if (type && (type->basetype == SMI_BASETYPE_OBJECTIDENTIFIER))
+                    const MibTypeInfo *type = node->Type();
+                    if (type && (type->BaseType() == MibBaseType::ObjectIdentifier))
                     {
                         Oid val_oid;
                         vb.get_value(val_oid);
@@ -948,8 +934,8 @@ node_restart:
                         msg += tr("<font color=red>ERROR on varbind #</font>");
 
                     // Print the OID part
-                    msg += QString("%1: %2").arg(objects).arg(node->name);
-                    if (*f != '\0') msg += QString("%1").arg(f);
+                    msg += QString("%1: %2").arg(objects)
+                           .arg(MibNameWithInstance(node, oidString));
 
                     if (vb_error || (pdu_error && (z+1 == pdu_index)))
                     {
@@ -966,11 +952,7 @@ node_restart:
 
                     // Print the value part
                     msg += tr("    <font color=blue>%1</font>")
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-                                   .arg(Qt::escape(GetPrintableValue(node, &vb)));
-#else
-                                   .arg(QString(GetPrintableValue(node, &vb)).toHtmlEscaped());
-#endif
+                                   .arg(GetPrintableValue(node, &vb).toHtmlEscaped());
                 }
                 else
                 {
@@ -1120,21 +1102,18 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
 
             objects++;
 
-            SmiNode *node = GetNodeFromOid(tmp);
+            const MibNodeInfo *node = GetNodeFromOid(tmp);
             if (node)
             {
-                char *b = smiRenderOID(node->oidlen, node->oid, 
-                        SMI_RENDER_NUMERIC);
-                char *f = (char*)vb.get_printable_oid();
-                while ((*b++ == *f++) && (*b != '\0') && (*f != '\0')) ;
-                /* f is now the remaining part */
+                const QString oidString =
+                    QString::fromLatin1(vb.get_printable_oid());
 
                 if (vb_error || (pdu_error && (z+1 == pdu_index)))
                     msg += tr("<font color=red>ERROR on varbind #</font>");
 
                 // Print the OID part
-                msg += tr("%1: %2").arg(objects).arg(node->name);
-                if (*f != '\0') msg += QString("%1").arg(f);
+                msg += tr("%1: %2").arg(objects)
+                       .arg(MibNameWithInstance(node, oidString));
 
                 if (vb_error || (pdu_error && (z+1 == pdu_index)))
                 {
@@ -1150,11 +1129,7 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
 
                 // Print the value part
                 msg += tr("    <font color=blue>%1</font>")
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-                           .arg(Qt::escape(GetPrintableValue(node, &vb)));
-#else
-                           .arg(QString(GetPrintableValue(node, &vb)).toHtmlEscaped());
-#endif
+                           .arg(GetPrintableValue(node, &vb).toHtmlEscaped());
             }
             else
             {
@@ -1472,15 +1447,16 @@ void Agent::TableViewFrom(const QString& oid)
     objects  = 0;
     msg = "";
 
-    s->MainUI()->Query->append(tr("Collecting table objects, please wait ...<br>"));
+    s->MainUI()->Query->append(tr("Collecting table objects, please wait…<br>"));
     
     /* Set the parent oid & parent node */
     Oid poid(oid.toLatin1().data());
-    SmiNode *pnode = GetNodeFromOid(poid);
+    const MibNodeInfo *pnode = GetNodeFromOid(poid);
+    const MibBackend *mib = Mib();
 
     /* Make sure the parent is a table or row entry ... */
-    if ((pnode->nodekind != SMI_NODEKIND_ROW) && 
-        (pnode->nodekind != SMI_NODEKIND_TABLE))
+    if ((pnode->Kind() != MibKind::Row) && 
+        (pnode->Kind() != MibKind::Table))
     {
         delete target;
         delete pdu;
@@ -1489,18 +1465,18 @@ void Agent::TableViewFrom(const QString& oid)
     }
    
     /* If the oid is the table element, get the row entry element */ 
-    if (pnode->nodekind == SMI_NODEKIND_TABLE)
+    if (pnode->Kind() == MibKind::Table)
     {
-        pnode = smiGetFirstChildNode(pnode);
-        poid = Oid (smiRenderOID(pnode->oidlen, pnode->oid, SMI_RENDER_NUMERIC));
+        pnode = mib->Child(pnode);
+        poid = Oid (pnode->OidString().toLatin1().data());
     }
 
     /* Build the table header */
     msg += tr("<table border=\"1\"><tr bgcolor=yellow><td>Instance</td>");
-    for (SmiNode *node = smiGetFirstChildNode(pnode); node != NULL;
-         node = smiGetNextChildNode(node))
+    for (const MibNodeInfo *node = mib->Child(pnode); node != NULL;
+         node = mib->Sibling(node))
     {
-        msg += QString("<td>%1</td>").arg(node->name);
+        msg += QString("<td>%1</td>").arg(node->Name());
     }    
     msg += QString("</tr>");
     
@@ -1532,20 +1508,21 @@ void Agent::TableViewFrom(const QString& oid)
             break;
         
         /* Get & print the instance part */
-        char *b = (char*)roid.get_printable();
-        char *f = (char*)tvb.get_printable_oid();
-        while ((*b++ == *f++) && (*b != '\0') && (*f != '\0')) ;
-        /* f is now the remaining part */
-        f++; /* skip . */
-        if (*f != '\0') msg += QString("<tr><td bgcolor=pink>%1</td>").arg(f);
+        const QString rowOid = QString::fromLatin1(roid.get_printable());
+        const QString vbOid = QString::fromLatin1(tvb.get_printable_oid());
+        QString f;
+        if (vbOid.startsWith(rowOid) && (vbOid.size() > rowOid.size() + 1))
+            f = vbOid.mid(rowOid.size() + 1);   /* past the '.' */
+        if (!f.isEmpty())
+            msg += QString("<tr><td bgcolor=pink>%1</td>").arg(f);
         
         /* Loop thru all columns of that instance and build the row */
-        for (SmiNode *node = smiGetFirstChildNode(pnode); node != NULL;
-             node = smiGetNextChildNode(node))
+        for (const MibNodeInfo *node = mib->Child(pnode); node != NULL;
+             node = mib->Sibling(node))
         {
             Vb svb;
-            toid = Oid (smiRenderOID(node->oidlen, node->oid, SMI_RENDER_NUMERIC));
-            toid += f;
+            toid = Oid (node->OidString().toLatin1().data());
+            toid += f.toLatin1().data();
             svb.set_oid(toid);    
             pdu->set_vblist(&svb, 1);
             
@@ -1567,11 +1544,7 @@ void Agent::TableViewFrom(const QString& oid)
             }
             else
                 msg += QString("<td>%1</td>")
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-                                   .arg(Qt::escape(GetPrintableValue(node, &svb)));
-#else
-                                   .arg(QString(GetPrintableValue(node, &svb)).toHtmlEscaped());
-#endif
+                                   .arg(GetPrintableValue(node, &svb).toHtmlEscaped());
 
         }
         msg += QString("</tr>");
@@ -1595,8 +1568,9 @@ QString Agent::GetValueString(MibSelection &ms, Vb* vb)
     // Get the printable value, with an exception for the ENUMs and C64
     if (!ms.GetValue().isEmpty())
     {
-        if (ms.GetNode() && 
-            (smiGetNodeType(ms.GetNode())->basetype == SMI_BASETYPE_ENUM) && 
+        const MibTypeInfo *type = ms.GetNode() ? ms.GetNode()->Type() : nullptr;
+
+        if (type && (type->BaseType() == MibBaseType::Enum) && 
             (ms.GetSyntax() == sNMP_SYNTAX_INT32))
         {
             return GetPrintableValue(ms.GetNode(), vb);
@@ -1604,17 +1578,13 @@ QString Agent::GetValueString(MibSelection &ms, Vb* vb)
         else
             if (ms.GetSyntax() == sNMP_SYNTAX_CNTR64)
             {    
-                SmiValue myvalue;
-                myvalue.basetype = SMI_BASETYPE_UNSIGNED64;
-                myvalue.len = 0;
                 Counter64 cntr64;
-                SmiType mytype;
-                mytype.basetype = SMI_BASETYPE_UNSIGNED64;
-                mytype.format = 0;
                 if (vb->get_value(cntr64) == SNMP_CLASS_SUCCESS)
                 {
-                    myvalue.value.unsigned64 = Counter64::c64_to_ll(cntr64);
-                    return smiRenderValue(&myvalue, &mytype, SMI_RENDER_ALL);
+                    MibValue value;
+                    value.type = MibBaseType::Unsigned64;
+                    value.unsignedValue = Counter64::c64_to_ll(cntr64);
+                    return Mib()->RenderValue(value, nullptr);
                 }
             }
             else
@@ -1770,7 +1740,7 @@ void Agent::VarbindsMoveUp(void)
     QList<QTreeWidgetItem *> items = vbl->selectedItems();
     bool cleared = false;
 
-    qSort(items.begin(), items.end(), CompareItemPositions);
+    std::sort(items.begin(), items.end(), CompareItemPositions);
 
     for (int i = 0; i < items.size(); i++)
     {
@@ -1801,7 +1771,7 @@ void Agent::VarbindsMoveDown(void)
     QList<QTreeWidgetItem *> items = vbl->selectedItems();
     bool cleared = false;
 
-    qSort(items.begin(), items.end(), CompareItemPositions);
+    std::sort(items.begin(), items.end(), CompareItemPositions);
 
     for (int i = items.size()-1; i >= 0; i--)
     {
@@ -1912,10 +1882,10 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
 
     /* Set the oid & node */
     Oid roid(oid.toLatin1().data());
-    SmiNode *pnode = GetNodeFromOid(roid);
+    const MibNodeInfo *pnode = GetNodeFromOid(roid);
     
     /* Make sure the node is a column entry ... */
-    if (pnode->nodekind != SMI_NODEKIND_COLUMN)
+    if (pnode->Kind() != MibKind::Column)
     {
         delete target;
         delete pdu;
@@ -2064,39 +2034,4 @@ void Agent::GetFromPromptInstance(const QString& oid, int op)
     delete le;
 }
 
-unsigned long Agent::GetSyncValue(const QString& oid)
-{
-    // Initialize agent & pdu objects
-    SnmpTarget *target;
-    Pdu *pdu;
-    Vb vb;
-    if (Setup(oid, &target, &pdu) < 0)
-        return 0;
-        
-    // Now do a sync get
-    if (snmp->get(*pdu, *target) == SNMP_CLASS_SUCCESS)
-    {
-        pdu->get_vb(vb, 0);
-        
-        unsigned long _uint32 = 0;
-        long _int32 = 0;
-        
-        switch(vb.get_syntax())
-        {
-        case sNMP_SYNTAX_INT32:
-            vb.get_value(_int32);
-            return _int32;
-        case sNMP_SYNTAX_CNTR32:
-        case sNMP_SYNTAX_GAUGE32: /* also sNMP_SYNTAX_UINT32*/
-        case sNMP_SYNTAX_TIMETICKS:
-            vb.get_value(_uint32);
-            return _uint32;
-        /* TODO: case sNMP_SYNTAX_CNTR64: */
-        default:
-            break;
-        }
-    }
-    
-    return 0;
-}
 

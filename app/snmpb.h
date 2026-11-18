@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -22,12 +24,12 @@
 
 #include "ui_mainw.h"
 
-#define SNMPB_VERSION_STRING "1.0"
+// Generated from project(VERSION) at configure time: single source of truth.
+#include "SnmpBVersion.h"
 
 class MibModule;
 class Trap;
 class Agent;
-class GraphManager;
 class MibEditor;
 class LogSnmpb;
 class Discovery;
@@ -54,18 +56,23 @@ public:
 
     void CheckForConfigFiles(void);
     QString GetBootCounterConfigFile(void);
-    QString GetSmiConfigFile(void);
     QString GetUsmUsersConfigFile(void);
     QString GetAgentsConfigFile(void);
     QString GetLogConfigFile(void);
-    QString GetGraphsConfigFile(void);
 
 public slots:
     void TabSelected(void);
+    void ShowTreeTab(void);
+    void ShowModulesTab(void);
+    void ShowEditorTab(void);
+    void ShowDiscoveryTab(void);
+    void ShowTrapsTab(void);
+    void ShowLogTab(void);
     void ManageAgentProfiles(bool);
     void ManageUSMProfiles(bool);
     void ManagePreferences(bool);
     void AboutBox(bool);
+    void HelpShortcuts(bool);
 
 private:
     void SetEditorMenus(bool value);
@@ -80,7 +87,6 @@ private:
     MibViewLoader loader;
     Trap *trap;
     Agent *agent;
-    GraphManager *gm;
     MibEditor *editor;
     LogSnmpb *logsnmpb;
     Discovery *discovery;

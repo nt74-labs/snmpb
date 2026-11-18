@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -24,6 +26,7 @@
 
 #include "snmpb.h"
 #include "mibview.h"
+#include "mibbackend.h"
 #include "trap.h"
 #include "mibselection.h"
 #include "agentprofile.h"
@@ -44,20 +47,17 @@ public:
     void AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target);
     void AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target);
     
-    static char *GetPrintableValue(SmiNode *node, Vb *vb);
+    static QString GetPrintableValue(const MibNodeInfo *node, Vb *vb);
     void ConfigTargetFromSettings(snmp_version v,
                                   SnmpTarget *t, AgentProfile *ap);
     Oid ConfigPduFromSettings(snmp_version v, const QString& oid, 
                               Pdu *p, AgentProfile *ap, bool usevblist = false);
     
-    // Used by graph update timer
-    unsigned long GetSyncValue(const QString& oid);
-
     inline USM *GetUSMObj(void) { return v3mp->get_usm(); }
 
     int SelectTableInstance(const QString& oid, QString& outinstance);
 
-    static SmiNode* GetNodeFromOid(Oid &oid);
+    static const MibNodeInfo *GetNodeFromOid(Oid &oid);
 
 protected:
     int Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist = false);

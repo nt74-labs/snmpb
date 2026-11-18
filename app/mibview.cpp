@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -90,7 +92,7 @@ void BasicMibView::RegisterToLoader(MibViewLoader *loader)
 
 void BasicMibView::Populate(void)
 {
-    SmiNode *smiNode;
+    const MibNodeInfo *smiNode;
     
     if (isdirty)
     {
@@ -98,7 +100,7 @@ void BasicMibView::Populate(void)
         // Create the root folder
         MibNode *root = new MibNode("MIB Tree", this);
         
-        smiNode = smiGetNode(NULL, "iso");
+        smiNode = Mib()->NodeByName(QStringLiteral("iso"));
         if (smiNode)
             MibLoader->PopulateSubTree(smiNode, root, NULL);
     }
@@ -332,32 +334,32 @@ MibView::MibView (QWidget * parent) : BasicMibView(parent)
 
     getAct = new QAction(tr("Get"), this);
     connect(getAct, SIGNAL(triggered()), this, SLOT(GetFromNode()));
-    getPromptAct = new QAction(tr("Prompt for instance..."), this);
+    getPromptAct = new QAction(tr("Prompt for Instance…"), this);
     connect(getPromptAct, SIGNAL(triggered()), this, SLOT(GetFromNodePromptInstance()));
     getSelectAct = new QAction(tr("Select Instance"), this);
     connect(getSelectAct, SIGNAL(triggered()), this, SLOT(GetFromNodeSelectInstance()));
 
     getnextAct = new QAction(tr("Get Next"), this);
     connect(getnextAct, SIGNAL(triggered()), this, SLOT(GetNextFromNode()));
-    getnextPromptAct = new QAction(tr("Prompt for instance..."), this);
+    getnextPromptAct = new QAction(tr("Prompt for Instance…"), this);
     connect(getnextPromptAct, SIGNAL(triggered()), this, SLOT(GetNextFromNodePromptInstance()));
     getnextSelectAct = new QAction(tr("Select Instance"), this);
     connect(getnextSelectAct, SIGNAL(triggered()), this, SLOT(GetNextFromNodeSelectInstance()));
 
     getbulkAct = new QAction(tr("Get Bulk"), this);
     connect(getbulkAct, SIGNAL(triggered()), this, SLOT(GetBulkFromNode()));
-    getbulkPromptAct = new QAction(tr("Prompt for instance..."), this);
+    getbulkPromptAct = new QAction(tr("Prompt for Instance…"), this);
     connect(getbulkPromptAct, SIGNAL(triggered()), this, SLOT(GetBulkFromNodePromptInstance()));
     getbulkSelectAct = new QAction(tr("Select Instance"), this);
     connect(getbulkSelectAct, SIGNAL(triggered()), this, SLOT(GetBulkFromNodeSelectInstance()));
 
-    setAct = new QAction(tr("Set..."), this);
+    setAct = new QAction(tr("Set…"), this);
     connect(setAct, SIGNAL(triggered()), this, SLOT(SetFromNode()));
     stopAct = new QAction(tr("Stop"), this);
     connect(stopAct, SIGNAL(triggered()), this, SLOT(StopNode()));
     tableviewAct = new QAction(tr("Table View"), this);
     connect(tableviewAct, SIGNAL(triggered()), this, SLOT(TableViewFromNode()));
-    varbindsAct = new QAction(tr("Multiple Varbinds..."), this);
+    varbindsAct = new QAction(tr("Multiple Varbinds…"), this);
     connect(varbindsAct, SIGNAL(triggered()), this, SLOT(VarbindsFromNode()));
 
     walkinprogress = false;
@@ -540,6 +542,47 @@ void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem *)
         node->PrintProperties(text);
         emit NodeProperties(text);
     }
+
+    UpdateOperationStates();
+}
+
+enum MibNode::MibType MibView::CurrentKind(void)
+{
+    return currentItem() ? ((MibNode*)currentItem())->GetKind()
+                         : MibNode::MIBNODE_NODE;
+}
+
+// Enabled state is derived from the selected node kind once, here, and used
+// by both the context menu and the menu bar.
+void MibView::UpdateOperationStates(void)
+{
+    enum MibNode::MibType kind = CurrentKind();
+    bool selected = (currentItem() != 0);
+
+    getAct->setEnabled(selected && (kind == MibNode::MIBNODE_SCALAR));
+    getnextAct->setEnabled(selected);
+    getbulkAct->setEnabled(selected && !agentisv1);
+    setAct->setEnabled(selected && ((kind == MibNode::MIBNODE_COLUMN) ||
+                                    (kind == MibNode::MIBNODE_SCALAR)));
+    walkAct->setEnabled(selected);
+    tableviewAct->setEnabled(selected && ((kind == MibNode::MIBNODE_TABLE) ||
+                                          (kind == MibNode::MIBNODE_ROW)));
+    varbindsAct->setEnabled(selected && ((kind == MibNode::MIBNODE_COLUMN) ||
+                                         (kind == MibNode::MIBNODE_SCALAR)));
+    stopAct->setEnabled(walkinprogress);
+}
+
+void MibView::AddOperationsToMenu(QMenu *menu)
+{
+    UpdateOperationStates();
+
+    menu->addAction(getAct);
+    menu->addAction(getnextAct);
+    menu->addAction(getbulkAct);
+    menu->addAction(setAct);
+    menu->addSeparator();
+    menu->addAction(walkAct);
+    menu->addAction(tableviewAct);
 }
 
 void MibView::contextMenuEvent ( QContextMenuEvent *event)
@@ -556,8 +599,9 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
        MIBNODE_GROUP,
        MIBNODE_COMPLIANCE,
     */
-    enum MibNode::MibType kind = currentItem()?((MibNode*)currentItem())
-                                 ->GetKind():MibNode::MIBNODE_NODE;
+    enum MibNode::MibType kind = CurrentKind();
+    UpdateOperationStates();
+
     QMenu menu(tr("Operations"), this);
 
     menu.addAction(expandAct);
@@ -566,12 +610,10 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
 
     menu.addAction(walkAct);
     menu.addAction(stopAct);
-    if (walkinprogress == true)
-        stopAct->setEnabled(true);
-    else
-        stopAct->setEnabled(false);
     menu.addSeparator();
 
+    // A column has no instance of its own, so the request has to name one:
+    // the instance submenu offers the three ways of choosing it.
     if (kind == MibNode::MIBNODE_COLUMN)
     {
         QMenu *get_menu = menu.addMenu(tr("Get"));
@@ -579,58 +621,27 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
         get_menu->addAction(getPromptAct);
 
         QMenu *getnext_menu = menu.addMenu(tr("Get Next"));
-        getnextAct->setText(tr("No Instance"));
         getnext_menu->addAction(getnextAct);
         getnext_menu->addAction(getnextSelectAct);
         getnext_menu->addAction(getnextPromptAct);
 
         QMenu *getbulk_menu = menu.addMenu(tr("Get Bulk"));
-        getbulkAct->setText(tr("No Instance"));
         getbulk_menu->addAction(getbulkAct);
         getbulk_menu->addAction(getbulkSelectAct);
         getbulk_menu->addAction(getbulkPromptAct);
-        if (agentisv1)
-            getbulk_menu->setEnabled(false);
-        else
-            getbulk_menu->setEnabled(true);
     }
     else
     {
         menu.addAction(getAct);
-        if (kind == MibNode::MIBNODE_SCALAR)
-            getAct->setEnabled(true);
-        else
-            getAct->setEnabled(false);
-
-        getnextAct->setText(tr("Get Next"));
         menu.addAction(getnextAct);
-
-        getbulkAct->setText(tr("Get Bulk"));
-        if (agentisv1)
-            getbulkAct->setEnabled(false);
-        else
-            getbulkAct->setEnabled(true);
         menu.addAction(getbulkAct);
     }
 
     menu.addAction(setAct);
-    if ((kind == MibNode::MIBNODE_COLUMN) || (kind == MibNode::MIBNODE_SCALAR))
-        setAct->setEnabled(true);
-    else
-        setAct->setEnabled(false);
-
     menu.addSeparator();
 
     menu.addAction(tableviewAct);
-    if ((kind == MibNode::MIBNODE_TABLE) || (kind == MibNode::MIBNODE_ROW))
-        tableviewAct->setEnabled(true);
-    else
-        tableviewAct->setEnabled(false);
     menu.addAction(varbindsAct);
-    if ((kind == MibNode::MIBNODE_COLUMN) || (kind == MibNode::MIBNODE_SCALAR))
-        varbindsAct->setEnabled(true);
-    else
-        varbindsAct->setEnabled(false);
     menu.addSeparator();
 
     menu.addAction(findAct);
@@ -645,22 +656,12 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
 
 MibViewLoader::MibViewLoader ()
 {    
-    pmodc = 0;
-    pmodv = NULL;
     ignoreconformance = 0;
     ignoreleafs = 0;
 }
 
 void MibViewLoader::Load(QStringList &modules)
 {
-    char *modulename;
-    SmiModule *smiModule;
-    SmiModule **modv = NULL;
-    int modc = 0;
-    
-    modv = (SmiModule **)malloc(modules.count() * sizeof(SmiModule *));
-    modc = 0;
-    
     QString module;
 
     for (int j=0; j < views.count(); j++)
@@ -669,25 +670,25 @@ void MibViewLoader::Load(QStringList &modules)
         views[j]->clear();
     }
 
+    loaded.clear();
+
+    MibBackend *mib = Mib();
+
     for (int i=0; i < modules.count(); i++) 
     {
         module = modules[i];
-        modulename = smiLoadModule(module.toLatin1().data());
-        smiModule = modulename ? smiGetModule(modulename) : NULL;
+        const QString name = mib->LoadModule(module);
+        const MibModuleInfo *info = name.isEmpty() ? nullptr
+                                                   : mib->ModuleByName(name);
 
-        if (smiModule)
-            modv[modc++] = smiModule;
+        if (info)
+            loaded << info;
         else
         {
             emit LogError(tr("Error: `%1` module cannot be loaded (not in MIB paths)")
-                                  .arg(module.toLatin1().data()));
+                                  .arg(module));
         }
     }
-
-    pmodc = modc;
-    if (pmodv)
-        free(pmodv);
-    pmodv = modv;
 }
 
 void MibViewLoader::RegisterView(BasicMibView* view)
@@ -695,19 +696,36 @@ void MibViewLoader::RegisterView(BasicMibView* view)
     views.append(view);
 }
 
-int MibViewLoader::IsPartOfLoadedModules(SmiNode *smiNode)
+int MibViewLoader::IsPartOfLoadedModules(const MibNodeInfo *node)
 {
-    SmiModule *smiModule;
-    int i;
-    
-    smiModule = smiGetNodeModule(smiNode);
-    
-    for (i = 0; i < pmodc; i++) {
-        if (strcmp(pmodv[i]->name, smiModule->name) == 0) {
+    const MibModuleInfo *module = node ? node->Module() : nullptr;
+
+    if (!module)
+        return 0;
+
+    for (const MibModuleInfo *loadedModule : loaded)
+        if (loadedModule->Name() == module->Name())
             return 1;
-        }
-    }
+
     return 0;
+}
+
+// Node kinds that make up a MIB's conformance section, i.e. the parts a
+// browsing user usually wants out of the way.
+static bool IsConformanceKind(MibKind kind)
+{
+    return (kind == MibKind::Group) ||
+           (kind == MibKind::NotificationGroup) ||
+           (kind == MibKind::Compliance);
+}
+
+static bool IsLeafKind(MibKind kind)
+{
+    return IsConformanceKind(kind) ||
+           (kind == MibKind::Column) ||
+           (kind == MibKind::Scalar) ||
+           (kind == MibKind::Row) ||
+           (kind == MibKind::Notification);
 }
 
 /*
@@ -722,15 +740,8 @@ int MibViewLoader::IsPartOfLoadedModules(SmiNode *smiNode)
  * --tree-no-conformance so the code below is still broken.)
  */
 
-int MibViewLoader::PruneSubTree(SmiNode *smiNode)
+int MibViewLoader::PruneSubTree(const MibNodeInfo *smiNode)
 {
-    SmiNode   *childNode;
-    
-    const int confmask = (SMI_NODEKIND_GROUP | SMI_NODEKIND_COMPLIANCE);
-    const int leafmask = (SMI_NODEKIND_GROUP | SMI_NODEKIND_COMPLIANCE
-                          | SMI_NODEKIND_COLUMN | SMI_NODEKIND_SCALAR
-                          | SMI_NODEKIND_ROW | SMI_NODEKIND_NOTIFICATION);
-    
     if (! smiNode) {
         return 1;
     }
@@ -743,18 +754,18 @@ int MibViewLoader::PruneSubTree(SmiNode *smiNode)
      * module identity nodes.
      */
     
-    if (ignoreconformance && (smiNode->nodekind & confmask)) {
+    if (ignoreconformance && IsConformanceKind(smiNode->Kind())) {
         return 1;
     }
     
     if (ignoreleafs) {
-        if (smiNode->nodekind & leafmask) {
+        if (IsLeafKind(smiNode->Kind())) {
             return 1;
         }
-        if (smiNode->nodekind == SMI_NODEKIND_NODE
-            && smiNode->status != SMI_STATUS_UNKNOWN) {
-            SmiModule *smiModule = smiGetNodeModule(smiNode);
-            if (smiModule && smiNode != smiGetModuleIdentityNode(smiModule)) {
+        if (smiNode->Kind() == MibKind::Node
+            && smiNode->Status() != MibStatus::Unknown) {
+            const MibModuleInfo *module = smiNode->Module();
+            if (module && smiNode != module->Identity()) {
                 return 1;
             }
         }
@@ -766,7 +777,7 @@ int MibViewLoader::PruneSubTree(SmiNode *smiNode)
       */
     
     if (IsPartOfLoadedModules(smiNode)) {
-        if (!ignoreconformance || !smiGetFirstChildNode(smiNode)) {
+        if (!ignoreconformance || !Mib()->Child(smiNode)) {
             return 0;
         }
     }
@@ -775,9 +786,9 @@ int MibViewLoader::PruneSubTree(SmiNode *smiNode)
      * Finally, prune all nodes where all child nodes are pruned.
      */
     
-    for (childNode = smiGetFirstChildNode(smiNode);
-    childNode;
-    childNode = smiGetNextChildNode(childNode)) {
+    for (const MibNodeInfo *childNode = Mib()->Child(smiNode);
+         childNode;
+         childNode = Mib()->Sibling(childNode)) {
         
         /*
          * In the case of ignoreleafs, we have to peek at the child
@@ -788,9 +799,9 @@ int MibViewLoader::PruneSubTree(SmiNode *smiNode)
          * to the pruned conformance leafs.
          */
         
-        if (ignoreleafs && (childNode->nodekind & leafmask)) {
+        if (ignoreleafs && IsLeafKind(childNode->Kind())) {
             if (IsPartOfLoadedModules(childNode)) {
-                if (ignoreconformance && (childNode->nodekind & confmask)) {
+                if (ignoreconformance && IsConformanceKind(childNode->Kind())) {
                     return 1;
                 }
                 return 0;
@@ -805,30 +816,31 @@ int MibViewLoader::PruneSubTree(SmiNode *smiNode)
     return 1;
 }
 
-enum MibNode::MibType MibViewLoader::SmiKindToMibNodeType(int smikind)
+enum MibNode::MibType MibViewLoader::KindToMibNodeType(MibKind kind)
 {
-    switch(smikind)
+    switch(kind)
     {
-    case SMI_NODEKIND_NODE:
+    case MibKind::Node:
+    case MibKind::ModuleIdentity:
         return (MibNode::MIBNODE_NODE);
-    case SMI_NODEKIND_SCALAR:
+    case MibKind::Scalar:
         return (MibNode::MIBNODE_SCALAR);
-    case SMI_NODEKIND_TABLE:
+    case MibKind::Table:
         return (MibNode::MIBNODE_TABLE);
-    case SMI_NODEKIND_ROW:
+    case MibKind::Row:
         return (MibNode::MIBNODE_ROW);
-    case SMI_NODEKIND_COLUMN:
+    case MibKind::Column:
         return (MibNode::MIBNODE_COLUMN);
-    case SMI_NODEKIND_NOTIFICATION:
+    case MibKind::Notification:
         return (MibNode::MIBNODE_NOTIFICATION);
-    case SMI_NODEKIND_GROUP:
+    case MibKind::Group:
+    case MibKind::NotificationGroup:
         return (MibNode::MIBNODE_GROUP);
-    case SMI_NODEKIND_COMPLIANCE:
+    case MibKind::Compliance:
         return (MibNode::MIBNODE_COMPLIANCE);
-    case SMI_NODEKIND_CAPABILITIES:
+    case MibKind::Capabilities:
         return (MibNode::MIBNODE_CAPABILITIES);
-    case SMI_NODEKIND_UNKNOWN:
-    case SMI_NODEKIND_ANY:
+    case MibKind::Unknown:
     default:
         break;
     }
@@ -836,19 +848,18 @@ enum MibNode::MibType MibViewLoader::SmiKindToMibNodeType(int smikind)
     return (MibNode::MIBNODE_NODE);
 }
 
-MibNode * MibViewLoader::PopulateSubTree (SmiNode *smiNode, MibNode *parent, MibNode *sibling)
+MibNode * MibViewLoader::PopulateSubTree (const MibNodeInfo *smiNode, MibNode *parent, MibNode *sibling)
 {
-    SmiNode     *childNode;
     MibNode *current = NULL, *prev = NULL;
     
     if (smiNode)
     {
-        current = new MibNode(SmiKindToMibNodeType(smiNode->nodekind), 
+        current = new MibNode(KindToMibNodeType(smiNode->Kind()), 
                               smiNode, parent, sibling);
         
-        for (childNode = smiGetFirstChildNode(smiNode);
-        childNode;
-        childNode = smiGetNextChildNode(childNode))
+        for (const MibNodeInfo *childNode = Mib()->Child(smiNode);
+             childNode;
+             childNode = Mib()->Sibling(childNode))
         {
             if (PruneSubTree(childNode)) continue;
             

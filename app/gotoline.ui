@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <ui version="4.0">
  <comment>
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
@@ -30,7 +32,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Goto Line</string>
+   <string>Go to Line</string>
   </property>
   <layout class="QGridLayout">
    <property name="leftMargin">
@@ -116,7 +118,7 @@
         <enum>Qt::StrongFocus</enum>
        </property>
        <property name="text">
-        <string>&amp;Goto</string>
+        <string>&amp;Go to</string>
        </property>
        <property name="default">
         <bool>true</bool>
@@ -128,7 +130,11 @@
        <property name="text">
         <string>&amp;Cancel</string>
        </property>
-      </widget>
+      
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
      </item>
     </layout>
    </item>

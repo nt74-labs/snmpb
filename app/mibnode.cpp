@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -20,12 +22,13 @@
 #include "mibnode.h"
 #include <qtextedit.h>
 
-MibNode::MibNode(enum MibType mibtype, SmiNode *node, MibNode * parent, MibNode * sibling)
+MibNode::MibNode(enum MibType mibtype, const MibNodeInfo *node,
+                 MibNode *parent, MibNode *sibling)
     : QTreeWidgetItem(parent, sibling)
     , Type(mibtype)
     , Node(node)
-{    
-    setText(0, node->name); 
+{
+    setText(0, node ? node->Name() : QString());
     SetPixmap(FoldState::COLLAPSED);
 }
 
@@ -73,146 +76,118 @@ void MibNode::SetPixmap(FoldState fold)
     }
 }
 
-const char *MibNode::GetAccess(void)
+QString MibNode::GetAccess(void)
 {
-    switch (Node->access)
+    switch (Node->Access())
     {
-    case SMI_ACCESS_NOT_ACCESSIBLE:
+    case MibAccess::NotAccessible:
         return "not-accessible";
-    case SMI_ACCESS_NOTIFY:
+    case MibAccess::Notify:
         return "notify";
-    case SMI_ACCESS_READ_ONLY:
+    case MibAccess::ReadOnly:
         return "read-only";
-    case SMI_ACCESS_READ_WRITE:
-        if (Node->nodekind == SMI_NODEKIND_COLUMN)
+    case MibAccess::ReadWrite:
+    case MibAccess::ReadCreate:
+        if (Node->Kind() == MibKind::Column)
         {
-            SmiNode *p = smiGetParentNode(Node);
-            if (p && p->create)
+            const MibNodeInfo *row = Mib()->Parent(Node);
+            if (row && row->RowCreatable())
                 return "read-create";
         }
         return "read-write";
-    case SMI_ACCESS_INSTALL:
+    case MibAccess::Install:
         return "install";
-    case SMI_ACCESS_INSTALL_NOTIFY:
+    case MibAccess::InstallNotify:
         return "install-notify";
-    case SMI_ACCESS_REPORT_ONLY:
+    case MibAccess::ReportOnly:
         return "report-only";
-    case SMI_ACCESS_UNKNOWN:
-    case SMI_ACCESS_EVENT_ONLY:
-    case SMI_ACCESS_NOT_IMPLEMENTED:
+    case MibAccess::Unknown:
         break;
     }
 	
     return "";
 }
 
-const char *MibNode::GetStatus(void)
+QString MibNode::GetStatus(void)
 {
-    switch (Node->status)
+    switch (Node->Status())
     {
-    case SMI_STATUS_CURRENT:
+    case MibStatus::Current:
         return "current";
-    case SMI_STATUS_DEPRECATED:
+    case MibStatus::Deprecated:
         return "<font color=red>deprecated</font>";
-    case SMI_STATUS_MANDATORY:
+    case MibStatus::Mandatory:
         return "mandatory";
-    case SMI_STATUS_OPTIONAL:
+    case MibStatus::Optional:
         return "optional";
-    case SMI_STATUS_OBSOLETE:
+    case MibStatus::Obsolete:
         return "<font color=red>obsolete</font>";
-    case SMI_STATUS_UNKNOWN:
+    case MibStatus::Unknown:
         break;
     }
 
     return "";
 }
 
-const char *MibNode::GetKindName(void)
+QString MibNode::GetKindName(void)
 {
-    switch(Node->nodekind)
+    switch(Node->Kind())
     {
-    case SMI_NODEKIND_NODE:
+    case MibKind::Node:
         return "Node";
-    case SMI_NODEKIND_SCALAR:
+    case MibKind::Scalar:
         return "Scalar";
-    case SMI_NODEKIND_TABLE:
+    case MibKind::Table:
         return "Table";
-    case SMI_NODEKIND_ROW:
+    case MibKind::Row:
         return "Row";
-    case SMI_NODEKIND_COLUMN:
+    case MibKind::Column:
         return "Column";
-    case SMI_NODEKIND_NOTIFICATION:
+    case MibKind::Notification:
         return "Notification";
-    case SMI_NODEKIND_GROUP:
+    case MibKind::Group:
         return "Group";
-    case SMI_NODEKIND_COMPLIANCE:
+    case MibKind::NotificationGroup:
+        return "Notification Group";
+    case MibKind::Compliance:
         return "Compliance";
-    case SMI_NODEKIND_CAPABILITIES:
+    case MibKind::Capabilities:
         return "Capabilities";
-    case SMI_NODEKIND_UNKNOWN:
-    case SMI_NODEKIND_ANY:
-    default:
+    case MibKind::ModuleIdentity:
+        return "Module Identity";
+    case MibKind::Unknown:
         break;
     }
     
     return "";
 }
 
-const char *MibNode::GetSmiTypeName(void)
+QString MibNode::GetSmiTypeName(void)
 {
-    switch(Node->decl)
+    switch(Node->Decl())
     {    
     /* SMIv1/v2 ASN.1 statements and macros */    
-    case SMI_DECL_OBJECTTYPE:
+    case MibDecl::ObjectType:
         return "OBJECT-TYPE";
-    case SMI_DECL_OBJECTIDENTITY:
+    case MibDecl::ObjectIdentity:
         return "OBJECT-IDENTITY";
-    case SMI_DECL_MODULEIDENTITY:
+    case MibDecl::ModuleIdentity:
         return "MODULE-IDENTITY";
-    case SMI_DECL_NOTIFICATIONTYPE:
+    case MibDecl::NotificationType:
         return "NOTIFICATION-TYPE";
-    case SMI_DECL_TRAPTYPE:
+    case MibDecl::TrapType:
         return "TRAP-TYPE";
-    case SMI_DECL_OBJECTGROUP:
+    case MibDecl::ObjectGroup:
         return "OBJECT-GROUP";
-    case SMI_DECL_NOTIFICATIONGROUP:
+    case MibDecl::NotificationGroup:
         return "NOTIFICATION-GROUP";
-    case SMI_DECL_MODULECOMPLIANCE:
+    case MibDecl::ModuleCompliance:
         return "MODULE-COMPLIANCE";
-    case SMI_DECL_AGENTCAPABILITIES:
+    case MibDecl::AgentCapabilities:
         return "AGENT-CAPABILITIES";
-    case SMI_DECL_VALUEASSIGNMENT:
+    case MibDecl::ValueAssignment:
         return "OBJECT-IDENTIFIER";
-    /* SMIng statements */
-    case SMI_DECL_MODULE:
-        return "module";
-    case SMI_DECL_NODE:
-        return "node";
-    case SMI_DECL_SCALAR:
-        return "scalar";
-    case SMI_DECL_TABLE:
-        return "table";
-    case SMI_DECL_ROW:
-        return "row";
-    case SMI_DECL_COLUMN:
-        return "column";
-    case SMI_DECL_NOTIFICATION:
-        return "notification";
-    case SMI_DECL_GROUP:
-        return "group";
-    case SMI_DECL_COMPLIANCE:
-        return "compliance";
-        
-    case SMI_DECL_IMPLICIT_TYPE:
-    case SMI_DECL_TYPEASSIGNMENT:
-    case SMI_DECL_IMPL_SEQUENCEOF:
-    case SMI_DECL_TEXTUALCONVENTION:
-    case SMI_DECL_MACRO:
-    case SMI_DECL_COMPL_GROUP:
-    case SMI_DECL_COMPL_OBJECT:
-    case SMI_DECL_EXTENSION:
-    case SMI_DECL_TYPEDEF:
-    case SMI_DECL_UNKNOWN:
+    case MibDecl::Unknown:
     default:
         break;
     }
@@ -220,53 +195,49 @@ const char *MibNode::GetSmiTypeName(void)
     return "";
 }
                                   
-const char *MibNode::GetTypeName(void)
+QString MibNode::GetTypeName(void)
 {
-    SmiType *smiType, *parentType;
-    
-    smiType = smiGetNodeType(Node);
+    const MibTypeInfo *type = Node->Type();
 
-    if (!smiType || Node->nodekind == SMI_NODEKIND_TABLE)
-        return NULL;
+    if (!type || Node->Kind() == MibKind::Table)
+        return QString();
 
-    if (smiType->decl == SMI_DECL_IMPLICIT_TYPE)
+    // An anonymous SYNTAX clause has no name of its own; show the named type
+    // it was derived from instead.
+    if (type->IsImplicit())
     {
-        parentType = smiGetParentType(smiType);
-
-        if (!parentType)
-            return NULL;
-        smiType = parentType;
+        type = Mib()->ParentType(type);
+        if (!type)
+            return QString();
     }
 
-    return (smiType->name);
+    return type->Name();
 }
 
-const char *MibNode::GetBaseTypeName(void)
+QString MibNode::GetBaseTypeName(void)
 {
-    SmiType *smiType;
-    
-    smiType = smiGetNodeType(Node);
+    const MibTypeInfo *type = Node->Type();
 
-    if (!smiType || Node->nodekind == SMI_NODEKIND_TABLE)
-        return "" ;
+    if (!type || Node->Kind() == MibKind::Table)
+        return QString();
 
-    switch (smiType->basetype)
+    switch (type->BaseType())
     {
-    case SMI_BASETYPE_UNSIGNED32:
+    case MibBaseType::Unsigned32:
         return "UNSIGNED32";
-    case SMI_BASETYPE_INTEGER32:
+    case MibBaseType::Integer32:
         return "INTEGER";
-    case SMI_BASETYPE_ENUM:
+    case MibBaseType::Enum:
         return "ENUM";
-    case SMI_BASETYPE_OBJECTIDENTIFIER:
+    case MibBaseType::ObjectIdentifier:
         return "OBJECT IDENTIFIER";
-    case SMI_BASETYPE_OCTETSTRING:
+    case MibBaseType::OctetString:
         return "OCTET STRING";
-    case SMI_BASETYPE_BITS:
+    case MibBaseType::Bits:
         return "BITS";
-    case SMI_BASETYPE_UNSIGNED64:
+    case MibBaseType::Unsigned64:
         return "UNSIGNED64";
-    case SMI_BASETYPE_UNKNOWN:
+    case MibBaseType::Unknown:
     default:
         break;
     }
@@ -274,57 +245,56 @@ const char *MibNode::GetBaseTypeName(void)
     return "";
 }
 
-const char *MibNode::GetOid(void)
+QString MibNode::GetOid(void)
 {
     // If the Node is NULL, this is the root node, return the iso OID ...
-    return (Node?smiRenderOID(Node->oidlen, Node->oid, SMI_RENDER_NUMERIC):"1");
+    return (Node ? Node->OidString() : QStringLiteral("1"));
 }
 
 // Generate indexes for table rows
-QString MibNode::GetRowIndex(SmiNode *smiNode)
+QString MibNode::GetRowIndex(const MibNodeInfo *node)
 {
-    SmiNode   *relatedNode;
-    SmiNode   *elementNode;
-    SmiElement *smiElement;
     QString i;
-    int n = 0, j = 0;
+    const MibBackend *mib = Mib();
 
-    relatedNode = smiGetRelatedNode(smiNode);
-
-    switch (smiNode->indexkind)
+    switch (node->IndexKind())
     {
-    case SMI_INDEX_INDEX:
+    case MibIndexKind::Index:
+    {
+        const QList<const MibNodeInfo *> columns = mib->IndexColumns(node);
+        const bool implied = mib->IndexImplied(node);
+        int n = 0, j = 0;
+
         i += tr("<tr><td><b>Index(es):</b></td><td>");
-        for (smiElement = smiGetFirstElement(smiNode); smiElement != NULL; 
-             smiElement = smiGetNextElement(smiElement))
-            n++;
-        for (smiElement = smiGetFirstElement(smiNode); smiElement != NULL; 
-             smiElement = smiGetNextElement(smiElement))
+        n = columns.size();
+        for (const MibNodeInfo *column : columns)
         {
-            elementNode = smiGetElementNode(smiElement);
-            i += QString("%1").arg(elementNode->name);
-            if (smiNode->implied) i += " (Implied)";
+            i += column->Name();
+            if (implied) i += " (Implied)";
             if (++j != n) i += "<br>";
         }
         i += tr("</td></tr>");
         break;
-    case SMI_INDEX_AUGMENT:
-        if (relatedNode)
-            i += tr("<tr><td><b>Augments:</b></td><td>%1</td></tr>")
-                         .arg(relatedNode->name);
+    }
+    case MibIndexKind::Augment:
+    case MibIndexKind::Sparse:
+    case MibIndexKind::Expand:
+    {
+        const MibNodeInfo *related = mib->RelatedNode(node);
+        if (!related)
+            break;
+
+        const QString label = node->IndexKind() == MibIndexKind::Augment
+                              ? tr("Augments:")
+                              : (node->IndexKind() == MibIndexKind::Sparse
+                                 ? tr("Sparse:") : tr("Expands:"));
+        i += tr("<tr><td><b>%1</b></td><td>%2</td></tr>")
+                 .arg(label, related->Name());
         break;
-    case SMI_INDEX_SPARSE:
-        if (relatedNode)
-            i += tr("<tr><td><b>Sparse:</b></td><td>%1</td></tr>")
-                         .arg(relatedNode->name);
-        break;
-    case SMI_INDEX_EXPAND:
-        if (relatedNode)
-            i += tr("<tr><td><b>Expands:</b></td><td>%1</td></tr>")
-                         .arg(relatedNode->name);
-        break;
-    case SMI_INDEX_REORDER:
-    case SMI_INDEX_UNKNOWN:
+    }
+    case MibIndexKind::Reorder:
+    case MibIndexKind::None:
+    case MibIndexKind::Unknown:
         break;
     }
 
@@ -333,19 +303,20 @@ QString MibNode::GetRowIndex(SmiNode *smiNode)
 
 QString MibNode::GetSizeRange(void)
 {
-    SmiType *type = smiGetNodeType(Node);
+    const MibTypeInfo *type = Node->Type();
     QString i;
-    SmiRange *r;
 
-    if (type && smiGetFirstRange(type))
+    if (type && !type->Ranges().isEmpty())
     {
+        const QVector<MibRange> ranges = type->Ranges();
+
         i += tr("<tr><td><b>Size</b></td><td>");
-        for (r = smiGetFirstRange(type); r; r = smiGetNextRange(r))
+        for (int j = 0; j < ranges.size(); j++)
         {
             i += tr("%1 .. %2")
-                    .arg(r->minValue.value.unsigned64)
-                    .arg(r->maxValue.value.unsigned64);
-            if (smiGetNextRange(r))
+                    .arg(ranges.at(j).min)
+                    .arg(ranges.at(j).max);
+            if (j + 1 < ranges.size())
                 i += "<br>";
         }
         i += "</td></tr>";
@@ -356,17 +327,18 @@ QString MibNode::GetSizeRange(void)
 
 QString MibNode::GetValueList(void)
 {
-    SmiType *type = smiGetNodeType(Node);
+    const MibTypeInfo *type = Node->Type();
     QString i;
-    SmiNamedNumber  *nn;
 
-    if (type && smiGetFirstNamedNumber(type))
+    if (type && !type->NamedNumbers().isEmpty())
     {
+        const QVector<MibNamedNumber> values = type->NamedNumbers();
+
         i += tr("<tr><td><b>Value List</b></td><td><font color=green>");
-        for (nn = smiGetFirstNamedNumber(type); nn; nn = smiGetNextNamedNumber(nn))
+        for (int j = 0; j < values.size(); j++)
         {
-            i += QString("%1 (%2)").arg(nn->name).arg(nn->value.value.unsigned32);
-            if (smiGetNextNamedNumber(nn))
+            i += QString("%1 (%2)").arg(values.at(j).name).arg(values.at(j).value);
+            if (j + 1 < values.size())
                 i += "<br>";
         }
         i += tr("</font></td></tr>");
@@ -383,11 +355,10 @@ void MibNode::PrintProperties(QString& text)
     text = tr("<table border=\"1\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\">");
 
     // Add the name
-    text += tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>").arg(Node->name);
+    text += tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>").arg(Node->Name());
 
     // Add the full Oid
-    text += tr("<tr><td><b>Oid:</b></td><td>%1</td></tr>")
-            .arg(smiRenderOID(Node->oidlen, Node->oid, SMI_RENDER_NUMERIC));
+    text += tr("<tr><td><b>Oid:</b></td><td>%1</td></tr>").arg(Node->OidString());
 
     // Add misc attributes
     text += tr("<tr><td><b>Composed Type:</b></td><td>%1</td></tr>").arg(GetTypeName());
@@ -395,7 +366,7 @@ void MibNode::PrintProperties(QString& text)
     text += tr("<tr><td><b>Status:</b></td><td>%1</td></tr>").arg(GetStatus());
     text += tr("<tr><td><b>Access:</b></td><td>%1</td></tr>").arg(GetAccess());
     text += tr("<tr><td><b>Kind:</b></td><td>%1</td></tr>").arg(GetKindName());
-    if (Node->nodekind == SMI_NODEKIND_ROW)
+    if (Node->Kind() == MibKind::Row)
         text += GetRowIndex(Node);
     text += tr("<tr><td><b>SMI Type:</b></td><td>%1</td></tr>").arg(GetSmiTypeName());
 
@@ -403,29 +374,29 @@ void MibNode::PrintProperties(QString& text)
     text += GetSizeRange();
 
     // Add units (seconds, bits, ....)
-    if (Node->units)
-        text += tr("<tr><td><b>Units:</b></td><td>%1</td></tr>").arg(Node->units);
+    if (!Node->Units().isEmpty())
+        text += tr("<tr><td><b>Units:</b></td><td>%1</td></tr>").arg(Node->Units());
 
     // Add value list 
     text += GetValueList();
 
     // Add module
-    text += tr("<tr><td><b>Module:</b></td><td>%1</td></tr>")
-            .arg(smiGetNodeModule(Node)->name);
+    if (Node->Module())
+        text += tr("<tr><td><b>Module:</b></td><td>%1</td></tr>")
+                .arg(Node->Module()->Name());
 
     // Add the reference
-    if (Node->reference)
+    if (!Node->Reference().isEmpty())
     {
         text += tr("<tr><td><b>Reference:</b></td><td><font face=fixed color=blue>");
-        text += Qt::convertFromPlainText (Node->reference);
+        text += Qt::convertFromPlainText (Node->Reference());
         text += tr("</font></td></tr>");
     }
 
     // Add the description
     text += tr("<tr><td><b>Description:</b></td><td><font face=fixed color=blue>");
-    text += Qt::convertFromPlainText (Node->description);
+    text += Qt::convertFromPlainText (Node->Description());
     text += tr("</font></td></tr>");
 
     text += tr("</table>");
 }
-

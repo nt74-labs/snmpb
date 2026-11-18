@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 <ui version="4.0">
  <class>Varbinds</class>
  <widget class="QDialog" name="Varbinds">
@@ -25,7 +27,11 @@
         <property name="text">
          <string>New</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="EditOp">
@@ -35,7 +41,11 @@
         <property name="text">
          <string>Edit</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="DeleteOp">
@@ -45,14 +55,22 @@
         <property name="text">
          <string>Delete</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="DeleteAllOp">
         <property name="text">
          <string>Delete All</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="MoveUpOp">
@@ -62,7 +80,11 @@
         <property name="text">
          <string>Move Up</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="MoveDownOp">
@@ -72,14 +94,22 @@
         <property name="text">
          <string>Move Down</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="QuitOp">
         <property name="text">
-         <string>Quit</string>
+         <string>&amp;Close</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
      </layout>
     </widget>
@@ -98,28 +128,44 @@
         <property name="text">
          <string>Get</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="GetNextOp">
         <property name="text">
          <string>Get Next</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="GetBulkOp">
         <property name="text">
          <string>Get Bulk</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
       <item>
        <widget class="QPushButton" name="SetOp">
         <property name="text">
          <string>Set</string>
         </property>
-       </widget>
+       
+   <property name="autoDefault">
+    <bool>false</bool>
+   </property>
+  </widget>
       </item>
      </layout>
     </widget>

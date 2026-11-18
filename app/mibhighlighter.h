@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-License-Identifier: GPL-2.0-or-later
 /*
     Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
 
@@ -23,6 +25,7 @@
 #include <QSyntaxHighlighter>
 #include <QTextCharFormat>
 #include <QHash>
+#include <QRegularExpression>
 
 class QTextDocument;
 
@@ -39,14 +42,14 @@ protected:
 private:
     struct MibHighlightingRule
     {
-        QRegExp pattern;
+        QRegularExpression pattern;
         QTextCharFormat format;
     };
 
     QVector<MibHighlightingRule> rules;
 
-    QRegExp string_start;
-    QRegExp string_end;
+    QString string_start;
+    QString string_end;
 
     QTextCharFormat reserved_word;
     QTextCharFormat keyword;
