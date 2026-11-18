@@ -36,8 +36,9 @@ trap/inform payloads — all attacker-influenced in a hostile network.
 |---|---|
 | Qt 6 | distro-maintained |
 | OpenSSL 3 | sole crypto backend (snmp++ 4.0.1 dropped libtomcrypt/libdes) |
-| snmp++ 4.0.2 | maintained by AGENT++; two local patches tracked in `patches/snmp++` |
-| libsmi 0.5.0 | **deprecated**; unmaintained since 2013 and affected by CVE-2026-111137 (out-of-bounds write in `smiValueAsString`). Removal tracked in `docs/adr/0001`; until then, do not open untrusted MIB files in the editor on a privileged account |
+| snmp++ 4.0.2 | maintained by AGENT++; built from unpatched upstream source |
+| net-snmp 5.9 | the default MIB compiler; actively maintained, distro-packaged |
+| libsmi 0.5.0 | **legacy, not linked by default** (ADR 0001). Unmaintained since 2013 and affected by CVE-2026-111137 (out-of-bounds write in `smiValueAsString`). `SNMPB_WITH_LIBSMI` exists only to diff the two backends during the 2.0.0 cycle; when it is enabled, do not open untrusted MIB files in the editor on a privileged account |
 | Qwt 6.3 | **removed** — only the unfinished graph tab used it |
 
 ## Hardening notes

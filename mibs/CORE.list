@@ -1,0 +1,62 @@
+# Modules an install promises to resolve.
+#
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# This is not a list of everything in mibs/ -- it is the root set that has to
+# work.  Every module named here, plus everything it imports transitively, is
+# verified by tools/mib-closure.py (and by CTest) to be present and parseable.
+#
+# The choice follows what a manager/browser is actually asked to do:
+# browse a device it has never seen, so the MIB-II and SNMPv3 framework
+# modules come first, then the interface and host/entity modules that carry
+# most real-world object instances.
+
+# --- SMIv2 base: syntax, textual conventions, conformance (RFC 2578-2580) ---
+SNMPv2-SMI
+SNMPv2-TC
+SNMPv2-CONF
+SNMPv2-MIB
+SNMPv2-TM
+
+# --- SMIv1 base, still required to read pre-1996 agent MIBs ---
+RFC1155-SMI
+RFC1213-MIB
+RFC-1212
+RFC-1215
+
+# --- SNMPv3 management framework (RFC 3411-3415) and coexistence (RFC 3584) ---
+SNMP-FRAMEWORK-MIB
+SNMP-MPD-MIB
+SNMP-USER-BASED-SM-MIB
+SNMP-VIEW-BASED-ACM-MIB
+SNMP-TARGET-MIB
+SNMP-NOTIFICATION-MIB
+SNMP-PROXY-MIB
+SNMP-COMMUNITY-MIB
+
+# --- Interfaces and the IP/TCP/UDP stack (RFC 2863, 4293, 4022, 4113) ---
+IF-MIB
+IANAifType-MIB
+IP-MIB
+IP-FORWARD-MIB
+TCP-MIB
+UDP-MIB
+IPV6-MIB
+IPV6-TC
+INET-ADDRESS-MIB
+IANA-ADDRESS-FAMILY-NUMBERS-MIB
+BRIDGE-MIB
+
+# --- Host, hardware inventory and sensors (RFC 2790, 6933, 3433, 4268) ---
+HOST-RESOURCES-MIB
+HOST-RESOURCES-TYPES
+ENTITY-MIB
+ENTITY-SENSOR-MIB
+ENTITY-STATE-MIB
+
+# --- Notifications and scheduled operations (RFC 3413, 2981, 3231, 2819) ---
+NOTIFICATION-LOG-MIB
+DISMAN-EVENT-MIB
+DISMAN-SCHEDULE-MIB
+RMON-MIB

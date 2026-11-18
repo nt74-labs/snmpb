@@ -1,6 +1,6 @@
 MIB modules bundled with SnmpB
 
-The files under libsmi/mibs/ are SNMP MIB modules published by:
+The files under mibs/ are SNMP MIB modules published by:
 
   - the IETF (RFC-defined modules) and the IANA,
   - the IETF Trust, in the form distributed with net-snmp and libsmi,

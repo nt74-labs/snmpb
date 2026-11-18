@@ -36,9 +36,11 @@ include(SnmpBDependencies)
 include(SnmpBWarnings)
 include(SnmpBVersion)
 
-# MIB tree that ships with the installers.  Lives under libsmi/ for historical
-# reasons; ADR 0001 moves it to mibs/ when libsmi is removed.
-set(SNMPB_MIB_DIR "${PROJECT_SOURCE_DIR}/libsmi/mibs" CACHE PATH
+# MIB tree that ships with the installers.  It no longer lives inside libsmi/:
+# the data outlived the library it was once distributed with.  CORE.list names
+# the modules an install promises to resolve, and tools/mib-closure.py proves
+# the promise holds.
+set(SNMPB_MIB_DIR "${PROJECT_SOURCE_DIR}/mibs" CACHE PATH
     "Directory containing the MIB tree to install")
 
 # ---------------------------------------------------------------------------

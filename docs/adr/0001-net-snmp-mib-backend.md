@@ -29,6 +29,10 @@ Introduce a `MibBackend` interface and implement it twice:
 Then delete libsmi. The MIB tree (`libsmi/mibs`) moves to `mibs/` so the data
 survives the library removal; `SNMPB_MIB_DIR` already abstracts the location.
 
+Done: the tree is at `mibs/` with autotools cruft and one stale duplicate
+module removed, `mibs/CORE.list` names the promised roots, and
+`tools/mib-closure.py` verifies the `IMPORTS` closure in CTest.
+
 ## Consequences
 
 - The CVE path disappears; the dependency set becomes "shipped and patched by

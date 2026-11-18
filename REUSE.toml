@@ -50,7 +50,7 @@ SPDX-License-Identifier = "MIT"
 # MIB modules are published by the IETF, IANA and vendors under their own
 # terms.  They are redistributed unmodified; see LICENSES/LicenseRef-IETF-MIB.txt.
 [[annotations]]
-path = "libsmi/mibs/**"
+path = "mibs/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "IETF Trust and the persons identified as authors of the MIB modules"
 SPDX-License-Identifier = "LicenseRef-IETF-MIB"

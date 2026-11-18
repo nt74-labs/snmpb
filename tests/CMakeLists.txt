@@ -59,3 +59,15 @@ target_link_libraries(tst_mibbackend_paths PRIVATE
 target_compile_definitions(tst_mibbackend_paths PRIVATE
     SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
 add_test(NAME unit-mibbackend-paths COMMAND tst_mibbackend_paths)
+
+# The shipped tree has to be self-consistent: everything reachable from
+# mibs/CORE.list must be present and parseable.  A mangled or partially
+# installed tree is then a build failure rather than a user's unresolved node.
+find_package(Python3 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME tree-mib-closure
+        COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/mib-closure.py"
+                --mib-dir "${SNMPB_MIB_DIR}" --check)
+else()
+    message(STATUS "Python 3 not found: MIB closure test disabled")
+endif()

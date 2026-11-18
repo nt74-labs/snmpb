@@ -201,9 +201,13 @@ if(EXISTS "${SNMPB_MIB_DIR}")
     else()
         set(_mib_dest "${CMAKE_INSTALL_DATADIR}/snmpb/mibs")
     endif()
-    foreach(_d ietf iana site jacobs tubs)
-        if(EXISTS "${SNMPB_MIB_DIR}/${_d}")
-            install(DIRECTORY "${SNMPB_MIB_DIR}/${_d}" DESTINATION "${_mib_dest}"
+    # Every subdirectory is one namespace of modules (ietf, iana, vendor dirs)
+    # and the application adds each of them as a separate search path, so a new
+    # directory needs no CMake change.
+    file(GLOB _mib_subdirs LIST_DIRECTORIES true "${SNMPB_MIB_DIR}/*")
+    foreach(_d ${_mib_subdirs})
+        if(IS_DIRECTORY "${_d}")
+            install(DIRECTORY "${_d}" DESTINATION "${_mib_dest}"
                 PATTERN "Makefile*" EXCLUDE
                 PATTERN "*.am" EXCLUDE
                 PATTERN "*.in" EXCLUDE

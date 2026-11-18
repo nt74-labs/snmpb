@@ -7,6 +7,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **MIB tree moved out of `libsmi/` to `mibs/`** and curated. The data
+  outlived the library it was historically bundled with. Autotools leftovers
+  (`Makefile`, `Makefile.am`, `Makefile.in`, `*.in`), the two SMIng drafts that
+  no compiler can parse, the empty `site/` directory and the abandoned
+  `POLICY-DEVICE-AUX-MIB-orig` are gone, as is a stale 2004 copy of
+  `IANA-ITU-ALARM-TC-MIB` that shadowed the 2014 version from `iana/` on the
+  search path. 337 modules ship; all of them parse without a single net-snmp
+  diagnostic.
+- **`mibs/CORE.list`** names the 37 modules an install promises to resolve:
+  the SMIv2 base (RFC 2578-2580), the SMIv1 modules still needed for pre-1996
+  agents, the SNMPv3 framework (RFC 3411-3415, 3584), MIB-II and the IP/TCP/UDP
+  stack, host and entity inventory, and the notification/scheduling modules.
+  `tools/mib-closure.py` walks `IMPORTS ... FROM` transitively from that list
+  and CTest runs it as `tree-mib-closure`, so a tree with a missing dependency
+  fails the build instead of quietly half-resolving in the user's browser.
 - **Menu bar restructured** along the conventional SNMP-browser layout:
   `File`, `Edit`, `View`, `Operations`, `Tools`, `MIB`, `Help`. All SNMP
   requests (Get, Get Next, Get Bulk, Set, Walk, Table View) are now reachable

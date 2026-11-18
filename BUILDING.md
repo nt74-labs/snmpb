@@ -22,7 +22,8 @@ Available presets: `linux-debug`, `linux-release`, `macos-debug`,
 | Qt | 6.8 | Widgets + Svg; LinguistTools optional (translations) |
 | OpenSSL | 3.0 | SNMPv3 USM crypto |
 | snmp++ | 4.0 | built with OpenSSL, `SNMP_PP_NO_POLL_SYSCALL` |
-| libsmi | 0.5.0 | deprecated, removed with the net-snmp backend |
+| net-snmp | 5.9 | MIB compiler (default backend, ADR 0001); headers and libs |
+| libsmi | 0.5.0 | optional, legacy comparison backend only (`SNMPB_WITH_LIBSMI`) |
 
 SnmpB has no vendored copies of these libraries. If a dependency is not in a
 system location, point CMake at a prefix.
@@ -34,7 +35,7 @@ committed:
 
 | Variable | Meaning |
 |---|---|
-| `SNMPB_DEPS_PREFIX` | prefix containing `snmp++`, `libsmi` (and later `net-snmp`) |
+| `SNMPB_DEPS_PREFIX` | prefix containing `snmp++` (and `libsmi`, if that backend is enabled) |
 | `HOMEBREW_PREFIX` | macOS only; defaults to `/opt/homebrew` |
 
 ```bash
@@ -55,17 +56,33 @@ sudo apt install build-essential cmake ninja-build pkg-config \
                  libssl-dev zlib1g-dev libsnmp-dev git
 ```
 
-libsmi and snmp++ also come from source in the same prefix (libsmi 0.5.0 needs
-`-std=gnu89` for its K&R sources; see `patches/`).
+`libsnmp-dev` provides the net-snmp MIB compiler; `pkg-config` finds it with no
+extra configuration. `snmp++` comes from source in `$SNMPB_DEPS_PREFIX`.
+
+The legacy libsmi backend is off by default in the presets for new work; if you
+enable it, libsmi 0.5.0 still has to be built from source with `-std=gnu89` for
+its K&R sources. No patch set is carried any more — the patches that used to
+live in `patches/` are upstream.
 
 ## macOS
 
 ```bash
-brew install cmake ninja pkg-config qt openssl@3
+brew install cmake ninja pkg-config qt openssl@3 net-snmp
 ```
 
-`snmp++` and `libsmi` are built from source (4.0.2 with the two SnmpB patches
-in `patches/snmp++`, installed into `$SNMPB_DEPS_PREFIX`).
+`net-snmp` is keg-only, so its headers and `net-snmp-config` are not on the
+default search path. Point `PKG_CONFIG_PATH` at the keg as well as at your
+dependency prefix:
+
+```bash
+export PKG_CONFIG_PATH=$SNMPB_DEPS_PREFIX/lib/pkgconfig:$(brew --prefix net-snmp)/lib/pkgconfig
+```
+
+`pkg_check_modules` caches its result: if you configured before installing
+net-snmp, wipe the build directory before reconfiguring.
+
+`snmp++` 4.0.2 is built from unpatched upstream source and installed into
+`$SNMPB_DEPS_PREFIX`.
 
 ## Windows
 
@@ -111,4 +128,4 @@ makes every icon vanish without an error.
 | Link errors on `receive_snmp_response` | app and library disagree on `SNMP_PP_NO_POLL_SYSCALL`; rebuild snmp++ with it |
 | Tree icons missing | Qt SVG plugin not deployed (see `tests/unit/tst_smoke.cpp`) |
 | `Could not find Qt6LinguistTools` | translations skipped; install `qt6-tools-dev` / Qt LinguistTools |
-| MIBs not found at runtime | install rules put them in `share/snmpb/mibs`; check `SNMPB_MIB_DIR` |
+| MIBs not found at runtime | install rules put them in `share/snmpb/mibs` from `mibs/`; check `SNMPB_MIB_DIR`, and run `tree-mib-closure` to prove the tree is intact |

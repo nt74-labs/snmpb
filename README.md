@@ -62,8 +62,13 @@ line: the presets carry the configuration.
 ## Licence
 
 GPL-2.0-or-later. Every file carries an SPDX identifier; see `LICENSES/`.
-The MIB modules shipped under `libsmi/mibs/` keep their own terms and are not
+The MIB modules shipped under `mibs/` keep their own terms and are not
 covered by the GPL — see `LICENSES/LicenseRef-IETF-MIB.txt`.
+
+`mibs/CORE.list` names the modules an install promises to resolve. The
+transitive `IMPORTS` closure of that list is verified by
+`tools/mib-closure.py`, which CTest runs as `tree-mib-closure`; the tree
+cannot be shipped with a dependency missing.
 
 SnmpB bundles no vendored third-party source. It links Qt 6, OpenSSL 3 and
 snmp++ 4.x from the system (or from a prefix you provide).
