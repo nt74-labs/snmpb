@@ -116,6 +116,24 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **SNMPv3 crashed the process on the first request.** `Snmp` was created in
+  the `Agent` constructor but the `v3MP` engine only in `Agent::Init()`, and
+  nothing ever called `Snmp::set_mpv3()`. Every v3 GET/WALK therefore entered
+  `Snmp::snmp_engine()` with a null engine and died in
+  `v3MP::get_security_model()`. v2c never touches that pointer, which is why
+  it went unnoticed until a v3 walk was run against a real agent. `Init()` now
+  hands the engine to the session; authPriv (SHA/AES) was verified end to end.
+- **Table View used one request per cell.** A 50 × 23 `ifTable` cost 1 100
+  round trips and took over three minutes against a remote agent. A row is now
+  fetched with a single GET carrying every column as a varbind (22–23× fewer
+  requests); the same table completes in about five seconds. v1 fails the
+  whole PDU when one column is missing, so it keeps a per-cell fallback and
+  still shows `not available` for the missing cell only.
+- **Gauge32 cells read `Wrong Type (should be UInteger32): Gauge32: …`.**
+  `ASN_GAUGE` and `ASN_UNSIGNED` share tag `0x42`, so the renderer sent gauges
+  to `snprint_uinteger()`, which only accepts a SMIv1 `UInteger32`. `ifSpeed`,
+  `ifOutQLen` and every other `Gauge32` now print their value alone; a real
+  `UInteger32` still uses the integer printer.
 - **The MIB tree broke after changing MIB paths in Preferences** until the
   application was restarted. Two caches in the net-snmp backend marked work as
   "already done" with `struct tree` pointers as keys, but were not cleared when

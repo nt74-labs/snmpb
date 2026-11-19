@@ -1095,7 +1095,16 @@ public:
             snprint_timeticks(buffer, sizeof(buffer), &var, enums, hint, units);
             break;
         case ASN_UNSIGNED:
-            snprint_uinteger(buffer, sizeof(buffer), &var, enums, hint, units);
+            // ASN_GAUGE and ASN_UNSIGNED share the tag 0x42, so the value's
+            // type cannot say which printer is right. snprint_uinteger()
+            // only accepts a true SMIv1 UInteger32 (0x47) and otherwise emits
+            // "Wrong Type (should be UInteger32): Gauge32: ..." -- which is
+            // what every Gauge32 cell (ifSpeed, ifOutQLen) used to show.
+            if (raw && raw->type == TYPE_UINTEGER)
+                snprint_uinteger(buffer, sizeof(buffer), &var, enums, hint,
+                                 units);
+            else
+                snprint_gauge(buffer, sizeof(buffer), &var, enums, hint, units);
             break;
         case ASN_COUNTER64:
             snprint_counter64(buffer, sizeof(buffer), &var, enums, hint, units);

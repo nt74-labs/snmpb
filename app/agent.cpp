@@ -306,6 +306,12 @@ void Agent::Init(void)
                                QMessageBox::Ok, Qt::NoButton);
     }
     
+    // Snmp was constructed in the Agent constructor, before this engine
+    // existed, so it holds no v3MP. Without this the first v3 request
+    // dereferences a null engine (v3MP::get_security_model) and the process
+    // dies; v2c never looks at the pointer, which is why it went unnoticed.
+    snmp->set_mpv3(v3mp);
+
     // The v3MP creates a USM object, get the pointer to it
     USM *usm = v3mp->get_usm();
     
@@ -1448,12 +1454,16 @@ void Agent::TableViewFrom(const QString& oid)
         poid = Oid (pnode->OidString().toLatin1().data());
     }
 
-    /* Build the table header */
+    /* Build the table header. The node list is kept: the cell loop needs the
+       same column order, and re-walking Child()/Sibling() for every row was
+       an avoidable cost. */
     QStringList columns;
+    QVector<const MibNodeInfo *> column_nodes;
     for (const MibNodeInfo *node = mib->Child(pnode); node != NULL;
          node = mib->Sibling(node))
     {
         columns << node->Name();
+        column_nodes << node;
     }
 
     table->beginTable(tr("Instance"), columns);
@@ -1493,32 +1503,85 @@ void Agent::TableViewFrom(const QString& oid)
         if (vbOid.startsWith(rowOid) && (vbOid.size() > rowOid.size() + 1))
             instance = vbOid.mid(rowOid.size() + 1);   /* past the '.' */
 
-        /* Loop thru all columns of that instance and build the row */
+        /* Loop thru all columns of that instance and build the row.
+           One GET carries the whole row: with one request per cell a 50x22
+           ifTable costs 1 100 round trips, which is minutes on a remote or
+           bandwidth-limited agent. v2c marks a missing column per varbind;
+           v1 fails the entire PDU (noSuchName), so there the old per-cell
+           path stays as a fallback. */
         QStringList cells;
-        for (const MibNodeInfo *node = mib->Child(pnode); node != NULL;
-             node = mib->Sibling(node))
+        QVector<Vb> row_vbs(column_nodes.size());
+        for (int i = 0; i < column_nodes.size(); i++)
         {
-            Vb svb;
-            toid = Oid (node->OidString().toLatin1().data());
+            toid = Oid (column_nodes[i]->OidString().toLatin1().data());
             toid += instance.toLatin1().data();
-            svb.set_oid(toid);
-            pdu->set_vblist(&svb, 1);
+            row_vbs[i].set_oid(toid);
+        }
 
-            // Now do an sync get
-            const int status = snmp->get(*pdu, *target);
+        pdu->set_vblist(row_vbs.data(), row_vbs.size());
+        int status = snmp->get(*pdu, *target);
+        const int error = pdu->get_error_status();
 
-            pdu->get_vb(svb, 0);
+        if (status == SNMP_CLASS_SUCCESS)
+            pdu->get_vblist(row_vbs.data(), row_vbs.size());
 
-            if ((pdu->get_error_status() == SNMP_ERROR_NO_SUCH_NAME) || // For v1
-                (svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||       // For v2
-                (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
-                (status != SNMP_CLASS_SUCCESS))
+        const bool row_failed = (status != SNMP_CLASS_SUCCESS) ||
+                                ((error != SNMP_ERROR_SUCCESS) &&
+                                 (error != SNMP_ERROR_NO_SUCH_NAME));
+        const bool v1_missing_column = (status == SNMP_CLASS_SUCCESS) &&
+                                       (error == SNMP_ERROR_NO_SUCH_NAME);
+
+        if (v1_missing_column)
+        {
+            // v1: one missing column poisons the PDU, so ask cell by cell and
+            // let each one fail (or succeed) on its own.
+            for (int i = 0; i < column_nodes.size(); i++)
             {
-                cells << tr("not available");
+                Vb svb;
+                toid = Oid (column_nodes[i]->OidString().toLatin1().data());
+                toid += instance.toLatin1().data();
+                svb.set_oid(toid);
+                pdu->set_vblist(&svb, 1);
+
+                const int cell_status = snmp->get(*pdu, *target);
+                pdu->get_vb(svb, 0);
+
+                if ((pdu->get_error_status() == SNMP_ERROR_NO_SUCH_NAME) ||
+                    (svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
+                    (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
+                    (cell_status != SNMP_CLASS_SUCCESS))
+                {
+                    cells << tr("not available");
+                }
+                else
+                {
+                    cells << GetPrintableValue(column_nodes[i], &svb);
+                }
             }
-            else
+        }
+        else if (row_failed)
+        {
+            // Timeout, tooBig, an authorization error: one more request per
+            // column would only repeat the failure, so the row is reported as
+            // unavailable and the walk moves on.
+            for (int i = 0; i < column_nodes.size(); i++)
+                cells << tr("not available");
+        }
+        else
+        {
+            for (int i = 0; i < column_nodes.size(); i++)
             {
-                cells << GetPrintableValue(node, &svb);
+                Vb &svb = row_vbs[i];
+                if ((svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
+                    (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
+                    (svb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW))
+                {
+                    cells << tr("not available");
+                }
+                else
+                {
+                    cells << GetPrintableValue(column_nodes[i], &svb);
+                }
             }
         }
 
