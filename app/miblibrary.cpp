@@ -413,6 +413,23 @@ void MibLibrary::LoadSelected(void)
     if (chosen.isEmpty())
         return;
 
+    // Load means "compile now and at every start". A module that arrived as a
+    // dependency of another one is already in the tree but not preloaded, so
+    // it is not "already loaded" in the sense this button means.
+    QStringList pending;
+    for (const QString &module : chosen)
+    {
+        if (!s->MibModuleObj()->IsPreloaded(module))
+            pending << module;
+    }
+
+    if (pending.isEmpty())
+    {
+        SetStatus(tr("%n module(s) are already loaded at every start.", "",
+                     chosen.size()));
+        return;
+    }
+
     s->MibModuleObj()->LoadModules(chosen);
 }
 
@@ -461,19 +478,55 @@ void MibLibrary::DeleteSelected(void)
     if (selected.isEmpty())
         return;
 
+    const QString collection =
+        QFileInfo(AppPaths::MibCollectionDir()).absoluteFilePath();
+
     QStringList paths;
     QStringList names;
+    QStringList modulesToUnload;
+    QStringList foreign;
 
     for (QTreeWidgetItem *item : selected)
     {
-        paths << item->data(ModuleColumn, Qt::UserRole).toString();
+        const QString path = item->data(ModuleColumn, Qt::UserRole).toString();
+
+        // Delete means "remove this file from my collection". A module that
+        // shipped with the application, or that lives in a folder the user
+        // only added to the search path, is not ours to delete: the trash
+        // either refuses it or -- worse -- succeeds and breaks the install for
+        // every user of that copy. Unload is the operation that says "stop
+        // using this module"; Import brings a modified copy in, and a copy in
+        // the collection shadows the original by module name.
+        if (QFileInfo(path).absolutePath() != collection)
+        {
+            foreign << item->text(ModuleColumn);
+            continue;
+        }
+
+        paths << path;
         names << item->text(ModuleColumn);
+
+        const QString module = item->data(ModuleColumn, Qt::UserRole + 1).toString();
+        if (!module.isEmpty())
+            modulesToUnload << module;
     }
 
-    QStringList dependents;
-    for (QTreeWidgetItem *item : selected)
+    if (!foreign.isEmpty())
     {
-        const QString module = item->data(ModuleColumn, Qt::UserRole + 1).toString();
+        QMessageBox::information(this, tr("Delete MIB"),
+            tr("These modules are not in your MIB collection, so their files "
+               "are left alone:\n\n%1\n\nUse Unload to stop compiling a "
+               "module, or Import a copy -- a file in your collection shadows "
+               "the bundled one with the same module name.")
+                .arg(foreign.join(QStringLiteral("\n"))));
+    }
+
+    if (paths.isEmpty())
+        return;
+
+    QStringList dependents;
+    for (const QString &module : modulesToUnload)
+    {
         for (const QString &dependent : s->MibModuleObj()->Index()->Dependents(module))
             dependents << dependent;
     }
@@ -502,18 +555,11 @@ void MibLibrary::DeleteSelected(void)
             failed << path;
     }
 
-    // Unload whatever is gone, then re-index the directory it came from.
-    QStringList unloaded;
-    for (QTreeWidgetItem *item : selected)
-    {
-        const QString module = item->data(ModuleColumn, Qt::UserRole + 1).toString();
-        if (!module.isEmpty())
-            unloaded << module;
-    }
+    if (!modulesToUnload.isEmpty())
+        s->MibModuleObj()->UnloadModules(modulesToUnload);
 
-    if (!unloaded.isEmpty())
-        s->MibModuleObj()->UnloadModules(unloaded);
-
+    // Re-index the directories, not just the deleted files: the library is a
+    // picture of what is on disk, and what is on disk just changed.
     s->MibModuleObj()->RescanPath();
 
     if (!failed.isEmpty())
@@ -523,7 +569,6 @@ void MibLibrary::DeleteSelected(void)
                                  .arg(failed.join(QStringLiteral("\n"))));
     }
 }
-
 void MibLibrary::RevealSelected(void)
 {
     const QString path = SelectedPath();

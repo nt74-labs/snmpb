@@ -30,6 +30,8 @@ set(GUI_SOURCES
     mibimport.h
     mibindex.cpp
     mibindex.h
+    miblint.cpp
+    miblint.h
     miblibrary.cpp
     miblibrary.h
     mibhighlighter.cpp

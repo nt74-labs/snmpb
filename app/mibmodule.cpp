@@ -315,6 +315,17 @@ void MibModule::UnloadAll(void)
 
 void MibModule::ModuleFileChanged(const QString &path)
 {
+    // A file outside every search path is not part of the library. Editing a
+    // copy somewhere else must not make the same module appear twice in the
+    // index -- and must not make the compiler parse two files that declare
+    // the same module name, which it reports as a "replacement" warning.
+    const QString dir = QFileInfo(path).absolutePath();
+    if (!Mib()->SearchPaths().contains(dir))
+    {
+        emit ModulesChanged();
+        return;
+    }
+
     index.Refresh(path);
     index.CacheSave();
 

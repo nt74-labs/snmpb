@@ -704,6 +704,26 @@ void MibViewLoader::Load(QStringList &modules)
         const MibModuleInfo *info = name.isEmpty() ? nullptr
                                                    : mib->ModuleByName(name);
 
+        if (!info)
+        {
+            // net-snmp refuses to read a module twice. When a vendor pack is
+            // imported, its modules import each other, so one of them is
+            // already parsed by the time the loader asks for it by name --
+            // read_mib() fails and the module used to be reported "Pending"
+            // forever while its symbols sat in the tree. It is loaded; say so.
+            const QString path = QFileInfo(module).absoluteFilePath();
+
+            for (const MibModuleInfo *candidate : mib->Modules())
+            {
+                if (QFileInfo(candidate->Path()).absoluteFilePath() == path &&
+                    !mib->ModuleNodes(candidate).isEmpty())
+                {
+                    info = candidate;
+                    break;
+                }
+            }
+        }
+
         if (info)
             loaded << info;
         else

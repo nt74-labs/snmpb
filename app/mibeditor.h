@@ -26,12 +26,20 @@
 #include <qlabel.h>
 #include <qtextedit.h>
 
+#include <QHash>
+#include <QTimer>
+#include <QVector>
+
 #include "snmpb.h"
 #include "mibbackend.h"
 #include "mibhighlighter.h"
+#include "miblint.h"
+#include "mibtextedit.h"
 #include "ui_gotoline.h"
 #include "ui_find.h"
 #include "ui_replace.h"
+
+class QVBoxLayout;
 
 class MibEditor: public QObject
 {
@@ -74,6 +82,15 @@ public slots:
     void ExecuteReplaceAll(void);
     void SetCurrentFileName(const QString &FileName);
 
+    // Runs the structural checks and repaints the squiggles. Debounced while
+    // typing, so it is cheap enough to run on every change.
+    void RunLint(void);
+
+    // MIB -> Check Syntax: the same checks, listed in the log so every finding
+    // is one double-click away from its line.
+    void CheckSyntax(void);
+    void JumpToFirstProblem(void);
+
 private:
     void Find(bool reevaluate);
     bool Replace(bool doreplace);
@@ -86,6 +103,12 @@ private:
     void UpdateWindowTitle(void);
     QString SuggestedFileName(void) const;
 
+    // A menu bar of its own: the window is separate, so a File menu that only
+    // exists in the main window is a File menu the user cannot find.
+    void BuildMenuBar(QWidget *window, QVBoxLayout *layout);
+    void UpdateSyntaxStatus(void);
+    void RefreshVocabulary(void);
+
 private:
     Snmpb *s;
     Ui_GotoLineDialog goto_uid;
@@ -95,6 +118,11 @@ private:
     MibHighlighter *highlighter;
     QLabel *lnum;
     QLabel *lfn;
+    QLabel *lsyntax;
+
+    QTimer *lintTimer;
+    QList<MibLintIssue> lintIssues;
+    QStringList knownModules;
 
     QWidget *window;
     

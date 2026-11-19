@@ -25,12 +25,17 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QEvent>
+#include <QMenu>
+#include <QMenuBar>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <qfileinfo.h>
 #include <qpainter.h>
 #include "mibeditor.h"
 #include "apppaths.h"
 #include "mibbackend.h"
+#include "mibindex.h"
+#include "miblint.h"
 #include "mibmodule.h"
 
 namespace {
@@ -65,6 +70,10 @@ MibEditor::MibEditor(Snmpb *snmpb)
              this, SLOT( VerifyMIB() ) );
     connect( s->MainUI()->actionExtractMIBfromRFC, SIGNAL( triggered() ),
              this, SLOT( ExtractMIBfromRFC() ) );
+    connect( s->MainUI()->actionCheckMibSyntax, SIGNAL( triggered() ),
+             this, SLOT( CheckSyntax() ) );
+    connect( s->MainUI()->actionFormatMib, SIGNAL( triggered() ),
+             s->MainUI()->MIBFile, SLOT( FormatDocument() ) );
     connect( s->MainUI()->MIBLog, SIGNAL ( itemDoubleClicked ( QListWidgetItem* ) ),
              this, SLOT( SelectedLogEntry ( QListWidgetItem* ) ) );
     connect( s->MainUI()->MIBFile->document(), SIGNAL(modificationChanged(bool)),
@@ -93,6 +102,16 @@ MibEditor::MibEditor(Snmpb *snmpb)
     lfn = new QLabel();
     s->MainUI()->MIBFileStatus->addWidget(lfn);
 
+    // The linter's verdict lives in the status bar: it is always visible, it
+    // never steals focus, and clicking it jumps to the first finding.
+    lsyntax = new QLabel();
+    lsyntax->setTextFormat(Qt::RichText);
+    lsyntax->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    s->MainUI()->MIBFileStatus->addPermanentWidget(lsyntax);
+
+    connect(lsyntax, &QLabel::linkActivated,
+            this, [this](const QString &) { JumpToFirstProblem(); });
+
     SetCurrentFileName("");
 
     connect( s->MainUI()->MIBFile, SIGNAL( cursorPositionChanged() ),
@@ -104,6 +123,24 @@ MibEditor::MibEditor(Snmpb *snmpb)
 
     find_string = "";
     replace_string = "";
+
+    // Live structural checks. 400 ms is the usual debounce for an editor: a
+    // burst of typing costs one pass, but the squiggles still feel attached to
+    // the keystroke that caused them.
+    lintTimer = new QTimer(this);
+    lintTimer->setSingleShot(true);
+    lintTimer->setInterval(400);
+
+    connect(lintTimer, &QTimer::timeout, this, [this]() { RunLint(); });
+    connect(s->MainUI()->MIBFile, &QTextEdit::textChanged,
+            this, [this]() { lintTimer->start(); });
+
+    RefreshVocabulary();
+
+    connect(s->MibModuleObj(), &MibModule::ModulesChanged,
+            this, [this]() { RefreshVocabulary(); RunLint(); });
+
+    RunLint();
 }
 
 void MibEditor::AttachWindow(QWidget *page)
@@ -131,19 +168,147 @@ void MibEditor::AttachWindow(QWidget *page)
     Ui_MainW *ui = s->MainUI();
     const QList<QAction *> commands = {
         ui->fileNewAction, ui->fileOpenAction, ui->fileSaveAction,
-        ui->fileSaveAsAction, ui->actionVerifyMIB, ui->actionExtractMIBfromRFC,
+        ui->fileSaveAsAction, ui->actionVerifyMIB, ui->actionCheckMibSyntax,
+        ui->actionFormatMib, ui->actionExtractMIBfromRFC,
         ui->actionGotoLine, ui->actionFind, ui->actionFindNext,
-        ui->actionReplace,
+        ui->actionReplace, ui->actionImportMibs, ui->actionMibLibrary,
+        ui->actionReloadMibs,
     };
 
     for (QAction *command : commands)
         window->addAction(command);
 
+    BuildMenuBar(window, layout);
+
     // Closing the window with unsaved changes must ask first: the editor is a
     // single document window, so a mis-click on the title bar loses the work.
     window->installEventFilter(this);
 
-    window->resize(960, 700);
+    window->resize(1100, 780);
+}
+
+void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
+{
+    Ui_MainW *ui = s->MainUI();
+    MibTextEdit *edit = s->MainUI()->MIBFile;
+
+    QMenuBar *bar = new QMenuBar(window);
+
+    QMenu *fileMenu = bar->addMenu(tr("&File"));
+    fileMenu->addAction(ui->fileNewAction);
+    fileMenu->addAction(ui->fileOpenAction);
+    fileMenu->addAction(ui->fileSaveAction);
+    fileMenu->addAction(ui->fileSaveAsAction);
+    fileMenu->addSeparator();
+    fileMenu->addAction(ui->actionVerifyMIB);
+    fileMenu->addAction(ui->actionCheckMibSyntax);
+    fileMenu->addAction(ui->actionFormatMib);
+    fileMenu->addSeparator();
+
+    QAction *closeAction = fileMenu->addAction(tr("&Close"));
+    closeAction->setShortcut(QKeySequence::Close);
+    connect(closeAction, &QAction::triggered, window, &QWidget::close);
+    window->addAction(closeAction);
+
+    QMenu *editMenu = bar->addMenu(tr("&Edit"));
+
+    // Undo/redo/cut/copy/paste have no QAction in the main window: the text
+    // edit handles the keys itself, so these exist to make the operations
+    // discoverable, not to add shortcuts.
+    QAction *undo = editMenu->addAction(tr("&Undo"));
+    undo->setShortcut(QKeySequence::Undo);
+    connect(undo, &QAction::triggered, edit, &QTextEdit::undo);
+
+    QAction *redo = editMenu->addAction(tr("&Redo"));
+    redo->setShortcut(QKeySequence::Redo);
+    connect(redo, &QAction::triggered, edit, &QTextEdit::redo);
+
+    editMenu->addSeparator();
+
+    QAction *cut = editMenu->addAction(tr("Cu&t"));
+    cut->setShortcut(QKeySequence::Cut);
+    connect(cut, &QAction::triggered, edit, &QTextEdit::cut);
+
+    QAction *copy = editMenu->addAction(tr("&Copy"));
+    copy->setShortcut(QKeySequence::Copy);
+    connect(copy, &QAction::triggered, edit, &QTextEdit::copy);
+
+    QAction *paste = editMenu->addAction(tr("&Paste"));
+    paste->setShortcut(QKeySequence::Paste);
+    connect(paste, &QAction::triggered, edit, &QTextEdit::paste);
+
+    for (QAction *action : {undo, redo, cut, copy, paste})
+        window->addAction(action);
+
+    editMenu->addSeparator();
+    editMenu->addAction(ui->actionFind);
+    editMenu->addAction(ui->actionFindNext);
+    editMenu->addAction(ui->actionReplace);
+    editMenu->addAction(ui->actionGotoLine);
+    editMenu->addSeparator();
+
+    struct LocalCommand
+    {
+        QString text;
+        QKeySequence shortcut;
+        void (MibTextEdit::*slot)(void);
+    };
+
+    const QList<LocalCommand> local = {
+        {tr("Toggle &Comment"), QKeySequence(Qt::CTRL | Qt::Key_Slash),
+         &MibTextEdit::ToggleComment},
+        {tr("&Duplicate Line"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_D),
+         &MibTextEdit::DuplicateLine},
+        {tr("De&lete Line"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_K),
+         &MibTextEdit::DeleteLine},
+        {tr("Move Line &Up"), QKeySequence(Qt::ALT | Qt::Key_Up),
+         &MibTextEdit::MoveLineUp},
+        {tr("Move Line Do&wn"), QKeySequence(Qt::ALT | Qt::Key_Down),
+         &MibTextEdit::MoveLineDown},
+        {tr("&Indent"), QKeySequence(Qt::CTRL | Qt::Key_BracketRight),
+         &MibTextEdit::IndentSelection},
+        {tr("Unin&dent"), QKeySequence(Qt::CTRL | Qt::Key_BracketLeft),
+         &MibTextEdit::UnindentSelection},
+    };
+
+    for (const LocalCommand &command : local)
+    {
+        QAction *action = editMenu->addAction(command.text);
+        action->setShortcut(command.shortcut);
+        connect(action, &QAction::triggered, edit, command.slot);
+        window->addAction(action);
+    }
+
+    editMenu->addSeparator();
+
+    QAction *complete = editMenu->addAction(tr("&Complete Symbol"));
+    complete->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space));
+    connect(complete, &QAction::triggered, edit, &MibTextEdit::ShowCompletions);
+    window->addAction(complete);
+
+    QMenu *viewMenu = bar->addMenu(tr("&View"));
+
+    const QList<QPair<QString, void (MibTextEdit::*)(void)>> viewCommands = {
+        {tr("Zoom &In"), &MibTextEdit::ZoomIn},
+        {tr("Zoom &Out"), &MibTextEdit::ZoomOut},
+        {tr("&Reset Zoom"), &MibTextEdit::ZoomReset},
+        {tr("&Word Wrap"), &MibTextEdit::ToggleWordWrap},
+    };
+
+    for (const auto &command : viewCommands)
+    {
+        QAction *action = viewMenu->addAction(command.first);
+        connect(action, &QAction::triggered, edit, command.second);
+        window->addAction(action);
+    }
+
+    QMenu *mibMenu = bar->addMenu(tr("&MIB"));
+    mibMenu->addAction(ui->actionImportMibs);
+    mibMenu->addAction(ui->actionMibLibrary);
+    mibMenu->addSeparator();
+    mibMenu->addAction(ui->actionReloadMibs);
+
+    layout->setMenuBar(bar);
 }
 
 bool MibEditor::eventFilter(QObject *obj, QEvent *event)
@@ -239,6 +404,12 @@ QString MibEditor::SuggestedFileName(void) const
         QStringLiteral("\\b([A-Za-z][A-Za-z0-9_-]*)\\s+(?:PIB-)?DEFINITIONS\\s*"
                        "(?:AUTOMATIC\\s+TAGS\\s*)?::=\\s*BEGIN"));
 
+    // Editing a bundled module keeps the name the vendor gave the file: the
+    // copy in the collection shadows it by module name, not by file name, so
+    // there is no reason to rename it on the way in.
+    if (!LoadedFile.isEmpty())
+        return QDir(AppPaths::MibCollectionDir()).filePath(QFileInfo(LoadedFile).fileName());
+
     QString base = QStringLiteral("UNTITLED-MIB");
 
     const QRegularExpressionMatch match =
@@ -263,6 +434,8 @@ void MibEditor::MibFileModified(bool modified)
         lfn->setText(tr("%1 *").arg(ShownName));
     else
         lfn->setText(tr("%1").arg(ShownName));
+
+    UpdateWindowTitle();
 }
 
 void MibEditor::MibFileNew(void)
@@ -534,6 +707,7 @@ void MibEditor::AfterSave(void)
     // Order matters. Verify first: it parses the file with full diagnostics
     // and reports them in this window. Re-indexing afterwards rebuilds the
     // tree, and a rebuild would hide the fact that the parse just failed.
+    RunLint();
     VerifyMIB();
 
     s->MibModuleObj()->ModuleFileChanged(LoadedFile);
@@ -673,6 +847,240 @@ void MibEditor::VerifyMIB(void)
 
     // Reload everything
     s->MibModuleObj()->Refresh();
+}
+
+void MibEditor::RefreshVocabulary(void)
+{
+    knownModules = s->MibModuleObj()->Index()->ModuleNames();
+
+    static const QStringList keywords = {
+        QStringLiteral("ACCESS"),
+        QStringLiteral("AGENT-CAPABILITIES"),
+        QStringLiteral("APPLICATION"),
+        QStringLiteral("AUGMENTS"),
+        QStringLiteral("BEGIN"),
+        QStringLiteral("BITS"),
+        QStringLiteral("CONTACT-INFO"),
+        QStringLiteral("CREATION-REQUIRES"),
+        QStringLiteral("DEFINITIONS"),
+        QStringLiteral("DEFVAL"),
+        QStringLiteral("DESCRIPTION"),
+        QStringLiteral("DISPLAY-HINT"),
+        QStringLiteral("END"),
+        QStringLiteral("ENTERPRISE"),
+        QStringLiteral("EXTENDS"),
+        QStringLiteral("FROM"),
+        QStringLiteral("GROUP"),
+        QStringLiteral("IDENTIFIER"),
+        QStringLiteral("IMPLICIT"),
+        QStringLiteral("IMPLIED"),
+        QStringLiteral("IMPORTS"),
+        QStringLiteral("INDEX"),
+        QStringLiteral("INTEGER"),
+        QStringLiteral("LAST-UPDATED"),
+        QStringLiteral("MANDATORY-GROUPS"),
+        QStringLiteral("MAX-ACCESS"),
+        QStringLiteral("MIN-ACCESS"),
+        QStringLiteral("MODULE-COMPLIANCE"),
+        QStringLiteral("MODULE-IDENTITY"),
+        QStringLiteral("NOTIFICATION-GROUP"),
+        QStringLiteral("NOTIFICATION-TYPE"),
+        QStringLiteral("NOTIFICATIONS"),
+        QStringLiteral("OBJECT-GROUP"),
+        QStringLiteral("OBJECT-IDENTITY"),
+        QStringLiteral("OBJECT-TYPE"),
+        QStringLiteral("OBJECTS"),
+        QStringLiteral("OCTET"),
+        QStringLiteral("ORGANIZATION"),
+        QStringLiteral("REFERENCE"),
+        QStringLiteral("REVISION"),
+        QStringLiteral("SEQUENCE"),
+        QStringLiteral("SIZE"),
+        QStringLiteral("STATUS"),
+        QStringLiteral("STRING"),
+        QStringLiteral("SYNTAX"),
+        QStringLiteral("TEXTUAL-CONVENTION"),
+        QStringLiteral("TRAP-TYPE"),
+        QStringLiteral("UNITS"),
+        QStringLiteral("VARIABLES"),
+        QStringLiteral("Counter32"),
+        QStringLiteral("Counter64"),
+        QStringLiteral("Gauge32"),
+        QStringLiteral("Integer32"),
+        QStringLiteral("IpAddress"),
+        QStringLiteral("TimeTicks"),
+        QStringLiteral("Unsigned32"),
+        QStringLiteral("accessible-for-notify"),
+        QStringLiteral("current"),
+        QStringLiteral("deprecated"),
+        QStringLiteral("not-accessible"),
+        QStringLiteral("obsolete"),
+        QStringLiteral("read-create"),
+        QStringLiteral("read-only"),
+        QStringLiteral("read-write"),
+    };
+
+    QStringList words = keywords;
+    words << knownModules;
+
+    s->MainUI()->MIBFile->SetVocabulary(words);
+}
+
+void MibEditor::RunLint(void)
+{
+    const QString text = s->MainUI()->MIBFile->toPlainText();
+
+    lintIssues.clear();
+
+    QVector<EditorDiagnostic> painted;
+    QHash<int, int> gutter;
+
+    if (!text.trimmed().isEmpty())
+    {
+        lintIssues = MibLint::Check(text, knownModules);
+
+        for (const MibLintIssue &issue : lintIssues)
+        {
+            // Notes are listed by "Check Syntax" but not painted: sloppy
+            // vendor files carry dozens of them, and a gutter of blue dots on
+            // a file that compiles is noise, not information.
+            if (issue.severity > MibLintIssue::Warning)
+                continue;
+
+            EditorDiagnostic diagnostic;
+            diagnostic.line = issue.line;
+            diagnostic.column = issue.column;
+            diagnostic.length = issue.length;
+            diagnostic.severity = issue.severity;
+            diagnostic.message = tr("%1: %2")
+                .arg(MibLint::SeverityName(issue.severity), issue.message);
+
+            painted << diagnostic;
+
+            // One dot per line: the worst finding on that line decides the
+            // colour, because a gutter cannot show two dots in one row.
+            const auto existing = gutter.constFind(issue.line);
+            if (existing == gutter.constEnd() || issue.severity < existing.value())
+                gutter.insert(issue.line, issue.severity);
+        }
+    }
+
+    s->MainUI()->MIBFile->SetDiagnostics(painted);
+    s->MainUI()->MIBFileMarker->setDiagnostics(gutter);
+
+    UpdateSyntaxStatus();
+}
+
+void MibEditor::UpdateSyntaxStatus(void)
+{
+    if (!lsyntax)
+        return;
+
+    int errors = 0;
+    int warnings = 0;
+
+    for (const MibLintIssue &issue : lintIssues)
+    {
+        if (issue.severity == MibLintIssue::Error)
+            ++errors;
+        else if (issue.severity == MibLintIssue::Warning)
+            ++warnings;
+    }
+
+    const int visible = errors + warnings;
+
+    if (visible == 0)
+    {
+        lsyntax->setText(QStringLiteral("<span style='color:#1a7f37;'>%1</span>")
+                             .arg(tr("Lint: no problems")));
+        lsyntax->setToolTip(tr("Structural checks: braces, strings, IMPORTS, "
+                               "OID parents, keyword values. \"Verify MIB\" runs "
+                               "the real compiler on the saved file.") +
+                            (lintIssues.isEmpty()
+                                 ? QString()
+                                 : QLatin1Char('\n') +
+                                       tr("%n note(s) -- press F7 to list them.",
+                                          "", lintIssues.size())));
+        return;
+    }
+
+    const QString label = tr("%n problem(s)", "", visible);
+    const QString color = errors > 0 ? QStringLiteral("#c62828")
+                                     : QStringLiteral("#b26a00");
+
+    lsyntax->setText(QStringLiteral("<a href='#first' style='color:%1;"
+                                    "text-decoration:none;'>%2</a>")
+                         .arg(color, label));
+
+    const MibLintIssue &first = lintIssues.first();
+    lsyntax->setToolTip(tr("First: line %1 — %2").arg(first.line).arg(first.message));
+}
+
+void MibEditor::CheckSyntax(void)
+{
+    ShowWindow();
+    RunLint();
+
+    QListWidget *log = s->MainUI()->MIBLog;
+    log->clear();
+
+    if (lintIssues.isEmpty())
+    {
+        log->addItem(new QListWidgetItem(tr("Syntax check: no problems found."), log));
+        log->addItem(new QListWidgetItem(
+            tr("Structural checks only. \"Verify MIB\" compiles the saved file "
+               "with net-snmp for the authoritative answer."),
+            log));
+        return;
+    }
+
+    int errors = 0;
+    int warnings = 0;
+
+    for (const MibLintIssue &issue : lintIssues)
+    {
+        QString label;
+
+        if (issue.severity == MibLintIssue::Error)
+        {
+            label = tr("Error");
+            ++errors;
+        }
+        else if (issue.severity == MibLintIssue::Warning)
+        {
+            label = tr("Warning");
+            ++warnings;
+        }
+        else
+            label = tr("Info");
+
+        // The " line N: " shape is what SelectedLogEntry() parses, so every
+        // entry stays one double-click away from its line.
+        QListWidgetItem *item = new QListWidgetItem(
+            tr("%1, line %2: %3").arg(label).arg(issue.line).arg(issue.message),
+            log);
+
+        item->setForeground(issue.severity == MibLintIssue::Error ? QBrush(Qt::red)
+                            : issue.severity == MibLintIssue::Warning
+                                  ? QBrush(Qt::darkYellow)
+                                  : QBrush(Qt::blue));
+    }
+
+    log->addItem(new QListWidgetItem(
+        tr("%1 errors, %2 warnings, %3 infos")
+            .arg(errors)
+            .arg(warnings)
+            .arg(lintIssues.size() - errors - warnings),
+        log));
+}
+
+void MibEditor::JumpToFirstProblem(void)
+{
+    if (lintIssues.isEmpty())
+        return;
+
+    ShowWindow();
+    s->MainUI()->MIBFileMarker->setMarker(lintIssues.first().line);
 }
 
 void MibEditor::ExtractMIBfromRFC(void)

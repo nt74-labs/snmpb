@@ -1395,6 +1395,8 @@
     <addaction name="actionImportMibs"/>
     <addaction name="actionMibLibrary"/>
     <addaction name="separator"/>
+    <addaction name="actionCheckMibSyntax"/>
+    <addaction name="actionFormatMib"/>
     <addaction name="actionVerifyMIB"/>
     <addaction name="actionExtractMIBfromRFC"/>
     <addaction name="separator"/>
@@ -1564,10 +1566,32 @@
     <string>MIB &amp;Library</string>
    </property>
    <property name="shortcut">
-    <string>Ctrl+M</string>
+    <string>Ctrl+L</string>
    </property>
    <property name="statusTip">
     <string>List every indexed MIB module</string>
+   </property>
+  </action>
+  <action name="actionCheckMibSyntax">
+   <property name="text">
+    <string>&amp;Check Syntax</string>
+   </property>
+   <property name="shortcut">
+    <string>F7</string>
+   </property>
+   <property name="statusTip">
+    <string>Run the structural checks and list every finding</string>
+   </property>
+  </action>
+  <action name="actionFormatMib">
+   <property name="text">
+    <string>&amp;Format Document</string>
+   </property>
+   <property name="shortcut">
+    <string>Shift+Alt+F</string>
+   </property>
+   <property name="statusTip">
+    <string>Re-indent the module the way the RFCs lay it out</string>
    </property>
   </action>
   <action name="actionVerifyMIB">

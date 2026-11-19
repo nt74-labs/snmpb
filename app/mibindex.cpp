@@ -3,6 +3,8 @@
 
 #include "mibindex.h"
 
+#include "miblint.h"
+
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -345,21 +347,11 @@ QStringList MibIndex::MissingImports(const MibIndexEntry &entry) const
     for (const QString &name : entry.imports)
     {
         // Well-known modules are compiled into net-snmp and resolve without a
-        // file; they must not be reported as missing.
+        // file; they must not be reported as missing. The list lives in the
+        // linter as well, so a module is "builtin" in exactly one place.
         if (byModule.contains(name))
             continue;
-        if (name.startsWith(QLatin1String("SNMPv2-")) ||
-            name == QLatin1String("SNMPv2-SMI") ||
-            name == QLatin1String("SNMPv2-TC") ||
-            name == QLatin1String("SNMPv2-CONF") ||
-            name == QLatin1String("SNMP-FRAMEWORK-MIB") ||
-            name == QLatin1String("SNMP-TARGET-MIB") ||
-            name == QLatin1String("SNMP-NOTIFICATION-MIB") ||
-            name == QLatin1String("SNMP-USER-BASED-SM-MIB") ||
-            name == QLatin1String("SNMP-VIEW-BASED-ACM-MIB") ||
-            name == QLatin1String("SNMP-MPD-MIB") ||
-            name == QLatin1String("SNMPv2-MIB") ||
-            name == QLatin1String("RFC1213-MIB"))
+        if (MibLint::IsBuiltinModule(name))
             continue;
 
         missing << name;
