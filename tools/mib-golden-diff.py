@@ -3,26 +3,31 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Diff two whole-tree MIB dumps and classify what changed.
 
-The question this answers is not "are the two compilers identical" -- they are
-not, and matching libsmi byte for byte is not the goal -- but "which
+The question this answers is not "are the two dumps identical" but "which
 differences cost the user something, and which are documented losses or
-outright improvements". ADR 0001 accepted a known set of losses when libsmi was
-replaced; everything else is a regression until proven otherwise.
-
-Three kinds of difference are distinguished per field:
+outright improvements". Three kinds of difference are distinguished per field:
 
   improvement  the reference had nothing, the candidate has a value
   regression   the reference had a value, the candidate has nothing
   change       both have a value and they differ
 
 Only regressions, changes and missing entries can fail the run, and only if
-they are not listed as accepted below.
+they are not listed as accepted.
 
-Produce the dumps with tests/tools/mibdump:
+Two uses:
 
-    SNMPB_MIB_BACKEND=libsmi  mibdump --all > libsmi.txt
-    SNMPB_MIB_BACKEND=netsnmp mibdump --all > netsnmp.txt
-    python3 tools/mib-golden-diff.py libsmi.txt netsnmp.txt --reference libsmi
+  * Release check after a net-snmp upgrade, or after editing the shipped MIB
+    set. Compare before and after; in this mode nothing is accepted in advance,
+    so any change fails until a human looks at it:
+
+        mibdump --all > before.txt
+        mibdump --all > after.txt
+        python3 tools/mib-golden-diff.py before.txt after.txt
+
+  * The 2.0.0 parity proof, when libsmi was still in the tree. A reference dump
+    whose first line names libsmi selects PARITY_ACCEPTED below, the losses ADR
+    0001 records; everything else is a regression. Reproducible from commit
+    6a5d7e2, the last one that carried both backends.
 """
 
 import argparse
@@ -45,9 +50,11 @@ NODE_COLUMNS = 2 + len(NODE_FIELDS)
 MODULE_COLUMNS = 2 + len(MODULE_FIELDS)
 EMPTY = ("", "-")
 
-# Differences ADR 0001 records as accepted, keyed by (kind, field). Anything
-# not listed here is a regression the reviewer has to look at.
-ACCEPTED = {
+# Differences ADR 0001 records as accepted for the libsmi -> net-snmp
+# replacement, keyed by (kind, field). They are applied only when the reference
+# dump came from libsmi: a later net-snmp-to-net-snmp comparison must not
+# silently accept a regression just because its field name appears here.
+PARITY_ACCEPTED = {
     ("module", "last-revision"):
         "net-snmp does not expose REVISION from the parser; SnmpB reads it "
         "back from the module header instead, so only the formatting differs",
@@ -174,7 +181,7 @@ def compare(reference, candidate, fields):
     return missing, extra, diffs
 
 
-def report(kind, missing, extra, diffs, samples):
+def report(kind, missing, extra, diffs, samples, accepted_table):
     print(f"\n{kind}:")
     problems = collections.Counter()
     accepted = collections.Counter()
@@ -192,7 +199,7 @@ def report(kind, missing, extra, diffs, samples):
     for field in sorted(diffs, key=lambda f: -len(diffs[f])):
         entries = diffs[field]
         tally = collections.Counter(entry[3] for entry in entries)
-        reason = ACCEPTED.get((kind, field))
+        reason = accepted_table.get((kind, field))
 
         improvements[field] = tally.get("improvement", 0)
 
@@ -237,47 +244,66 @@ def main():
     print(f"candidate: {new_meta[0]} {new_meta[1]}  "
           f"({len(new_modules)} modules, {len(new_nodes)} nodes)")
 
+    # Accepted losses describe one specific comparison, libsmi against net-snmp.
+    # Any other pairing starts with an empty table so that a real regression
+    # cannot hide behind a field name.
+    accepted_table = PARITY_ACCEPTED if ref_meta[0] == "libsmi" else {}
+    if accepted_table:
+        print("mode: 2.0.0 parity (reference is libsmi; ADR 0001 losses accepted)")
+    else:
+        print("mode: baseline (nothing accepted in advance)")
+
     m_missing, m_extra, m_diffs = compare(
         ref_modules, new_modules, MODULE_FIELDS)
     n_missing, n_extra, n_diffs = compare(ref_nodes, new_nodes, NODE_FIELDS)
 
     m_problems, m_accepted, m_impr = report(
-        "module", m_missing, m_extra, m_diffs, args.samples)
+        "module", m_missing, m_extra, m_diffs, args.samples, accepted_table)
     n_problems, n_accepted, n_impr = report(
-        "node", n_missing, n_extra, n_diffs, args.samples)
+        "node", n_missing, n_extra, n_diffs, args.samples, accepted_table)
 
     problems = m_problems + n_problems
     accepted = m_accepted + n_accepted
     improvements = m_impr + n_impr
 
+    # A duplicate OID means net-snmp kept two tree entries for one OID because
+    # two modules define it incompatibly. That is a property of the loaded MIB
+    # set, not of the comparison: if both dumps have the same ones, nothing
+    # changed. Only duplicates the candidate introduced are a regression.
     for label, dups in (("reference", ref_dups), ("candidate", new_dups)):
         if not dups:
             continue
-        reason = ACCEPTED.get(("tree", "duplicate-oid"))
         print(f"\n{label} dump: {sum(dups.values())} duplicate OID(s) "
               f"({', '.join(sorted(dups)[:4])}"
               f"{' ...' if len(dups) > 4 else ''})")
+
+    new_only = sorted(set(new_dups) - set(ref_dups))
+    if new_only:
+        reason = accepted_table.get(("tree", "duplicate-oid"))
         if reason:
             print(f"  accepted: {reason}")
-            accepted[("tree", "duplicate-oid")] += sum(dups.values())
+            accepted[("tree", "duplicate-oid")] += len(new_only)
         else:
-            problems["duplicate oid"] += sum(dups.values())
+            problems["duplicate oid"] += len(new_only)
+            for oid in new_only[:5]:
+                print(f"  new: {oid}")
 
     print("\nsummary")
     print(f"  improvements: {sum(improvements.values()):6d} values the "
           f"reference did not have")
-    print(f"  accepted:     {sum(accepted.values()):6d} differences in "
-          f"{len(accepted)} fields, all recorded in ADR 0001")
+    if accepted_table:
+        print(f"  accepted:     {sum(accepted.values()):6d} differences in "
+              f"{len(accepted)} fields, all recorded in ADR 0001")
     print(f"  unexpected:   {sum(problems.values()):6d} in "
           f"{len(problems)} fields")
 
     if problems:
-        print("\nUNEXPECTED -- investigate before deleting the reference backend:")
+        print("\nUNEXPECTED -- investigate before shipping this build:")
         for field, count in problems.most_common():
             print(f"  - {field}: {count}")
         return 1
 
-    print("\nOK: no unexpected difference between the two backends.")
+    print("\nOK: no unexpected difference between the two dumps.")
     return 0
 
 

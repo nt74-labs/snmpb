@@ -3,18 +3,18 @@
 //
 // Dump everything the backend knows, in one canonical line per node.
 //
-// This exists to compare two MIB compilers against each other. The parity tests
-// in tests/unit/tst_mibbackend.cpp pin the answers SnmpB depends on for a
-// handful of modules; this tool covers the whole tree, which is what you want
-// before deleting one of the implementations.
+// The parity tests in tests/unit/tst_mibbackend.cpp pin the answers SnmpB
+// depends on for a handful of modules; this tool covers the whole tree. It was
+// written to compare the two MIB compilers before libsmi was deleted (ADR
+// 0001), and is kept because the same dump makes a net-snmp upgrade, or a
+// change to the shipped MIB set, reviewable instead of hopeful:
+//
+//   mibdump --all > baseline.txt        # before the upgrade
+//   mibdump --all > after.txt           # after it
+//   python3 tools/mib-golden-diff.py baseline.txt after.txt
 //
 // It deliberately talks only to mibbackend.h: whatever a widget can ask, this
-// prints. Run it twice, once per backend, and diff the output:
-//
-//   SNMPB_MIB_BACKEND=libsmi  mibdump --all > libsmi.txt
-//   SNMPB_MIB_BACKEND=netsnmp mibdump --all > netsnmp.txt
-//
-// tools/mib-golden-diff.py drives that and classifies the differences.
+// prints.
 
 #include <QCoreApplication>
 #include <QCryptographicHash>

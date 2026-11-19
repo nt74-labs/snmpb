@@ -45,7 +45,8 @@ cpack --preset windows-release                        # NSIS .exe
 - [ ] CycloneDX SBOM (`cyclonedx-cmake` or `syft`)
 - [ ] git tag `v<version>`, annotated
 - [ ] release notes = the `CHANGELOG.md` section
-- [ ] upstream the snmp++ patches if they are still carried
+- [ ] confirm no third-party source is vendored (`git ls-files | grep -E
+      '^(libsmi|libtomcrypt|snmp\+\+|qwt)/'` returns nothing)
 
 ## After
 

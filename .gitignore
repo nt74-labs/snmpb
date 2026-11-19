@@ -1,61 +1,22 @@
+# Object files and static/shared libraries left by an in-source build.
 *.o
-.deps
-.libs
-*.a
 *.lo
 *.la
+*.a
 *.exe
 *.Debug
 *.Release
+
+# IDE byproducts
 .cproject
 .project
 .settings/
-
-# GNU/autotools exhaust
-*/autom4te.cache
-*/config.log
-*/config.status
-*/libtool
-*/stamp-h1
-libsmi/config.h
-libsmi/config.h.in~
-libsmi/libsmi.pc
-libsmi/win/config.h
-libsmi/**/Makefile
-**/Makefile.in
-
-# Lex/Bison generated
-libsmi/lib/parser-smi.c
-libsmi/lib/parser-smi.tab.h
-libsmi/lib/scanner-smi.c
-libsmi/win/parser-smi.c
-libsmi/win/parser-smi.tab.h
-libsmi/win/scanner-smi.c
-
-# More ignored parts of libsmi
-libsmi/tools/mib2svg.cgi
-libsmi/tools/smicache
-libsmi/tools/smistrip
-#libsmi/tools/smidiff
-#libsmi/tools/smidump
-#libsmi/tools/smilint
-#libsmi/tools/smiquery
-#libsmi/tools/smixlate
-#libsmi/lib/smi_config.3
-libsmi/test/parser.test
-libsmi/test/parser-yang.test
-libsmi/test/parser-yang-ct.test
-
-# NOTE: we can't have libsmi/.gitignore; CMake will wipe the whole subdir.
-
-
-# Qt Creator byproducts
 **/.qmake.stash
 **/*.pro.user
+CMakeLists.txt.user
 build-*
 BUILD-*
 BUILD
-CMakeLists.txt.user
 
 # build output and local artefacts
 build/

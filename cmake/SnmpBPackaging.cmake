@@ -49,7 +49,7 @@ elseif(WIN32)
 else()
     set(CPACK_GENERATOR "DEB;RPM;TXZ")
 
-    # Qt6, OpenSSL and libsmi come from the distribution; since the Qwt
+    # Qt6, OpenSSL and net-snmp come from the distribution; since the Qwt
     # dependency was dropped together with the unfinished graph tab, a .deb
     # built against distro packages resolves without extra third-party bits.
     # The AppImage remains the portable artefact.

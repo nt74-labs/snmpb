@@ -35,12 +35,10 @@ mv -f ${APFILESPATH}/snmpb ${APFILESPATH}/${APPNAME}
 } > ${APFILESPATH}/Info.plist
 
 # Copy preinstalled mib files
-mkdir -p ${APFILESPATH}/{mibs,pibs}
-cp -R ../../libsmi/mibs/{iana,ietf,tubs}/* ${APFILESPATH}/mibs/
-cp -R ../../libsmi/pibs/{ietf,tubs}/* ${APFILESPATH}/pibs/
-rm -f ${APFILESPATH}/{mibs,pibs}/Makefile* ${APFILESPATH}/{mibs,pibs}/*-orig
+mkdir -p ${APFILESPATH}/mibs
+for d in ../../mibs/*/; do cp -R "${d}"* ${APFILESPATH}/mibs/; done
+rm -f ${APFILESPATH}/mibs/Makefile* ${APFILESPATH}/mibs/*-orig
 for i in ${APFILESPATH}/mibs/*; do mv $i $i.mib; done
-for i in ${APFILESPATH}/pibs/*; do mv $i $i.pib; done
 
 # Copy license file in local resource folder
 mkdir -p ${APPNAME}.app/Contents/Resources/en.lproj

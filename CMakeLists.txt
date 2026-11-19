@@ -36,10 +36,9 @@ include(SnmpBDependencies)
 include(SnmpBWarnings)
 include(SnmpBVersion)
 
-# MIB tree that ships with the installers.  It no longer lives inside libsmi/:
-# the data outlived the library it was once distributed with.  CORE.list names
-# the modules an install promises to resolve, and tools/mib-closure.py proves
-# the promise holds.
+# MIB tree that ships with the installers.  CORE.list names the modules an
+# install promises to resolve, and tools/mib-closure.py proves the promise
+# holds.
 set(SNMPB_MIB_DIR "${PROJECT_SOURCE_DIR}/mibs" CACHE PATH
     "Directory containing the MIB tree to install")
 
@@ -62,10 +61,5 @@ message(STATUS "SnmpB ...... ${PROJECT_VERSION} (${SNMPB_GIT_REVISION})")
 message(STATUS "Build type . ${CMAKE_BUILD_TYPE}")
 message(STATUS "Compiler ... ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
 message(STATUS "Qt ......... ${Qt6Widgets_VERSION}")
-if(TARGET SnmpB::netsnmp)
-    message(STATUS "MIB backend  net-snmp (default)")
-endif()
-if(TARGET SnmpB::libsmi)
-    message(STATUS "MIB backend  libsmi (reference, parity testing)")
-endif()
+message(STATUS "MIB backend  net-snmp")
 message(STATUS "-----------------------------------------------------------")

@@ -22,8 +22,7 @@ Available presets: `linux-debug`, `linux-release`, `macos-debug`,
 | Qt | 6.8 | Widgets + Svg; LinguistTools optional (translations) |
 | OpenSSL | 3.0 | SNMPv3 USM crypto |
 | snmp++ | 4.0 | built with OpenSSL, `SNMP_PP_NO_POLL_SYSCALL` |
-| net-snmp | 5.9 | MIB compiler (default backend, ADR 0001); headers and libs |
-| libsmi | 0.5.0 | optional, legacy comparison backend only (`SNMPB_WITH_LIBSMI`) |
+| net-snmp | 5.9 | MIB compiler and value renderer (ADR 0001); headers and libs |
 
 SnmpB has no vendored copies of these libraries. If a dependency is not in a
 system location, point CMake at a prefix.
@@ -35,7 +34,7 @@ committed:
 
 | Variable | Meaning |
 |---|---|
-| `SNMPB_DEPS_PREFIX` | prefix containing `snmp++` (and `libsmi`, if that backend is enabled) |
+| `SNMPB_DEPS_PREFIX` | prefix containing `snmp++` |
 | `HOMEBREW_PREFIX` | macOS only; defaults to `/opt/homebrew` |
 
 ```bash
@@ -59,10 +58,10 @@ sudo apt install build-essential cmake ninja-build pkg-config \
 `libsnmp-dev` provides the net-snmp MIB compiler; `pkg-config` finds it with no
 extra configuration. `snmp++` comes from source in `$SNMPB_DEPS_PREFIX`.
 
-The legacy libsmi backend is off by default in the presets for new work; if you
-enable it, libsmi 0.5.0 still has to be built from source with `-std=gnu89` for
-its K&R sources. No patch set is carried any more — the patches that used to
-live in `patches/` are upstream.
+net-snmp is required, not optional: without a MIB compiler SnmpB cannot resolve
+an OID, so configuration fails rather than producing a degraded build. There is
+no `SNMPB_WITH_LIBSMI` switch and no patch set: the vendored libsmi copy and the
+patches that used to live in `patches/` were removed in 2.0.0 (ADR 0001).
 
 ## macOS
 

@@ -42,7 +42,6 @@ update-desktop-database %prefix/share/applications
 %prefix/share/icons/hicolor/128x128/apps/snmpb.png
 %prefix/share/pixmaps/snmpb.png
 %prefix/share/apps/snmpb/mibs/*
-%prefix/share/apps/snmpb/pibs/*
 
 %doc LICENSE README.md CHANGELOG.md todo.txt
 

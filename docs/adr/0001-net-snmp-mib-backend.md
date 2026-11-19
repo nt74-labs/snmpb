@@ -1,7 +1,7 @@
 # ADR 0001 — Replace libsmi with net-snmp's MIB API
 
-- Status: accepted; both stages implemented, parity measured
-- Date: 2026-11-16 (stage 2 evidence added 2026-11-18)
+- Status: accepted and complete; both stages implemented, parity measured, libsmi removed
+- Date: 2026-11-16 (stage 2 evidence 2026-11-18, libsmi removal 2026-11-18)
 
 ## Context
 
@@ -42,7 +42,8 @@ module removed, `mibs/CORE.list` names the promised roots, and
   encapsulated in the backend.
 - net-snmp's model is lower-level than libsmi's typed API; `mibnode`,
   `mibmodule`, `mibview`, `mibeditor` and `trap` need adaptation, not rewriting.
-- `SNMPB_WITH_LIBSMI=OFF` becomes the default one release after parity.
+- `SNMPB_WITH_LIBSMI` is gone: parity was measured first, then libsmi was
+  deleted in the same cycle rather than kept as a fallback nobody tests.
 
 ## Implementation notes (stage 2) -- parity evidence
 
@@ -55,6 +56,12 @@ difference as improvement, regression or change.
     SNMPB_MIB_BACKEND=libsmi  mibdump --all > libsmi.txt
     SNMPB_MIB_BACKEND=netsnmp mibdump --all > netsnmp.txt
     python3 tools/mib-golden-diff.py libsmi.txt netsnmp.txt
+
+The measurements below were taken while both backends were still compiled in.
+Both have since been deleted from the tree, so those two commands are
+reproducible only from commit `6a5d7e2`, the last one that carried libsmi. The
+tools remain, and are now used to compare a net-snmp dump against a later one
+(after a net-snmp upgrade, or a change to the shipped MIB set).
 
 Final result: **0 unexpected differences**, 3 884 values the reference did not
 have, 54 917 accepted differences across 19 fields. Every accepted field is
@@ -114,11 +121,30 @@ Decisions taken while implementing it:
   entry point, including the "no MIB type" case used for an unloaded Counter64.
 - `snmpb_mib` is a separate static library so `tests/unit/tst_mibbackend.cpp`
   can drive it headless. The net-snmp backend must pass that file unchanged.
-- Known, accepted gap while libsmi is still linked: libsmi's `SMI_FLAG_NODESCR`
-  (skip descriptions when scanning a directory of MIBs) has no equivalent in
-  net-snmp, so the directory scan may get slower once it is the only backend.
+- Known, accepted gap: libsmi's `SMI_FLAG_NODESCR` (skip descriptions when
+  scanning a directory of MIBs) has no equivalent in net-snmp. Descriptions are
+  always read, because the properties panel needs them and the scan that loads
+  hundreds of modules is the same scan that serves the browser.
 - The path separator bug found on the way (`';'` hard-coded, so multi-directory
-  paths silently resolved to nothing on Unix) is fixed in the libsmi adapter.
+  paths silently resolved to nothing on Unix) is fixed in the backend; it was
+  libsmi's separator, and the fix carried over.
+
+## Removal
+
+libsmi is gone as of the change that follows the parity measurement. Deleted
+together, so that no switch can resurrect a half-removed state:
+
+| Removed | Reason |
+|---|---|
+| `libsmi/` (656 tracked files, 20 MB) | vendored, unpatched upstream copy |
+| `app/libsmi_backend.cpp` | the reference implementation, superseded |
+| `SNMPB_WITH_LIBSMI` | a choice between one working backend and one unmaintained CVE surface is not a choice |
+| `SNMPB_MIB_BACKEND` | runtime backend selection has nothing left to select |
+| autotools/lex-bison ignore rules | they described the vendored tree, not this project |
+
+What did *not* change: `tests/unit/tst_mibbackend.cpp` (written to pass against
+either compiler), the `MibBackend` interface (it is why the swap was possible),
+`mibs/` (the data outlived the library), and the on-disk MIB layout.
 
 ## Alternatives rejected
 

@@ -47,11 +47,11 @@ versioning follows [Semantic Versioning](https://semver.org/).
   empty and therefore invisible on macOS.
 - **MIB parsing moved to net-snmp** (`app/netsnmp_backend.cpp`). The
   `MibBackend` contract is unchanged: all 23 backend tests and a new
-  path-lifecycle suite pass with either compiler linked. net-snmp is actively
-  maintained (5.10.rc1, November 2026), packaged everywhere, and its headers
-  ship with the Homebrew keg, so the hand-built static libsmi 0.5.0 is no
-  longer needed for macOS builds. `SNMPB_WITH_LIBSMI` stays for exactly one
-  release so the two can be diffed.
+  path-lifecycle suite pass, and passed with either compiler linked while both
+  were available. net-snmp is actively maintained (5.10.rc1, November 2026),
+  packaged everywhere, and its headers ship with the Homebrew keg, so the
+  hand-built static libsmi 0.5.0 is no longer needed for macOS builds. net-snmp
+  is now the only MIB compiler and is a required dependency.
 - **Application icon redrawn** from the original 18x18 PNG, which is the only
   version of it that ever existed in the repository. The composition is kept
   (yellow bolt across a blue window) and modernised: the document is now an
@@ -81,6 +81,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
   lines.
 - Anonymous nodes appeared in the tree under synthetic names such as
   `anonymous#24`.
+- MIB-compiler warnings were rendered as errors, and informational messages as
+  warnings: the editor's severity bands (0-3 error, 4-5 warning, 6-9 info) were
+  libsmi's, while the net-snmp backend mapped syslog priorities into 0/2/5.
 - `Ctrl+R` was bound to both **Replace** and **Verify MIB Syntax**; Verify
   moved to `Ctrl+Shift+V`.
 - The MIB module transfer buttons were bare `->` / `<-` with no tooltip and no
@@ -110,8 +113,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
   0001: the net-snmp implementation becomes a drop-in replacement that is
   checked against the same `tests/unit/tst_mibbackend.cpp`.
 - `snmpb_mib` static library so the backend can be unit tested without a GUI.
-- `SNMPB_MIB_BACKEND` environment variable to select the backend at runtime
-  (only meaningful when two are compiled in).
+- `SNMPB_MIB_BACKEND` environment variable to select the backend at runtime,
+  used while the two compilers were compared side by side (removed again with
+  libsmi; see below).
 - **Trap log export** as CSV (RFC 4180) or JSON (RFC 8259), from
   `File -> Export Traps...` or the trap log's context menu (all or selection).
   Counter64 keeps its exact 64-bit value, byte strings that are not valid UTF-8
@@ -151,6 +155,13 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - About box no longer claims features that are disabled at compile time.
 
 ### Removed
+- **`libsmi/` and `app/libsmi_backend.cpp`**: 20 MB and 656 files of vendored,
+  patched 0.5.0 source, deleted once net-snmp output parity had been measured
+  across the whole tree (ADR 0001). The `SNMPB_WITH_LIBSMI` option, the
+  `SNMPB_MIB_BACKEND` runtime switch and the autotools/lex-bison ignore rules
+  that described the vendored tree went with it. The `MibBackend` interface
+  stays: it is what made the replacement possible, and it keeps `parse.h` out of
+  every widget.
 - The **Graphs tab** and the Qwt dependency. The tab never plotted anything: its
   data path (`Graph::timerEvent`, `AddCurve`, `RemoveCurve`) was entirely inside
   `#if 0`, so plots were saved as configuration but no SNMP request was ever
@@ -166,8 +177,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
   (superseded by `README.md` / `BUILDING.md`).
 
 ### Security
-- libsmi is now explicitly deprecated and optional (`SNMPB_WITH_LIBSMI`);
-  CVE-2026-111137 is documented in `SECURITY.md` until the net-snmp backend lands.
+- libsmi 0.5.0, unmaintained since 2013 and affected by CVE-2026-111137 (an
+  out-of-bounds write in `smiValueAsString()` reachable from the value-rendering
+  path), is **no longer linked at all**. The CVE does not apply to 2.0.0.
 
 See `docs/history/changelog-legacy.txt` for the 0.x-1.2 history.
 

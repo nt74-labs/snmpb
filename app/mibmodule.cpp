@@ -181,7 +181,7 @@ static bool MibFilenameFilter(const QString& filename)
         extension == "txt" ||
         /* many of taishin/vendor_mibs */
         extension == "my"  ||
-        /* mimic libsmi; see smi_config(3) manpage */
+        /* SMIv2 body files, as published by the IETF tooling */
         extension == "smiv2" || extension == "sming"
         )
         return true;

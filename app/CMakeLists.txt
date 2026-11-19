@@ -55,38 +55,21 @@ set(GUI_SOURCES
     )
 
 # The MIB backend is a library of its own so that the unit tests can drive it
-# without a GUI, and so that a second backend can be linked alongside it for
-# parity comparison.
+# without a GUI.
 set(SNMPB_MIB_SOURCES
     mibbackend.cpp
     mibbackend.h
+    netsnmp_backend.cpp
     )
-
-if(TARGET SnmpB::libsmi)
-    list(APPEND SNMPB_MIB_SOURCES libsmi_backend.cpp)
-endif()
-
-if(TARGET SnmpB::netsnmp)
-    list(APPEND SNMPB_MIB_SOURCES netsnmp_backend.cpp)
-endif()
 
 add_library(snmpb_mib STATIC ${SNMPB_MIB_SOURCES})
 
 # A MIB compiler is an implementation detail: PRIVATE keeps its include
-# directory out of every consumer, so no widget can accidentally include smi.h
-# or parse.h again (and so a stale header tree in a dependency prefix cannot
-# win over the real one).
+# directory out of every consumer, so no widget can accidentally include
+# parse.h again (and so a stale header tree in a dependency prefix cannot win
+# over the real one).
 target_link_libraries(snmpb_mib PUBLIC Qt6::Core)
-
-if(TARGET SnmpB::libsmi)
-    target_link_libraries(snmpb_mib PRIVATE SnmpB::libsmi)
-endif()
-
-if(TARGET SnmpB::netsnmp)
-    target_link_libraries(snmpb_mib PRIVATE SnmpB::netsnmp)
-    target_compile_definitions(snmpb_mib PRIVATE SNMPB_MIB_BACKEND_NETSNMP)
-endif()
-target_link_libraries(snmpb_mib PRIVATE SnmpB::warnings)
+target_link_libraries(snmpb_mib PRIVATE SnmpB::netsnmp SnmpB::warnings)
 target_include_directories(snmpb_mib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # The export writers carry no SNMP or MIB dependency, and the unit tests link
@@ -184,15 +167,14 @@ endif()
 
 # The MIB tree ships with the application so that a fresh install can browse
 # and resolve names out of the box.  SNMPB_MIB_DIR is defined at the top level
-# and will move out of libsmi/ when the backend is replaced (ADR 0001).
+# and points at mibs/, which is the project's own curated tree (ADR 0001).
 #
-# Only files the compiler can actually read are installed.  The repository
-# tree doubles as libsmi's upstream test corpus, so it carries autotools
-# files, and every file that fails to parse is reported to the user in the
-# "MIB files failed to load" dialog at startup -- six Makefiles and three
-# SMIng drafts used to greet a fresh install.  irtf/ is dropped entirely: it
-# contains only SMIng drafts (IRTF-NMRG-SMING*), which are not SMIv1/SMIv2
-# and which neither libsmi nor net-snmp can compile.
+# Only files the compiler can read are installed.  Anything that fails to parse
+# would be reported to the user in the "MIB files failed to load" dialog at
+# startup, so autotools leftovers and *-orig copies are filtered here rather
+# than left for the user to dismiss.  irtf/ was dropped from the tree entirely:
+# it held only SMIng drafts (IRTF-NMRG-SMING*), which are neither SMIv1 nor
+# SMIv2 and which no MIB compiler can read.
 if(EXISTS "${SNMPB_MIB_DIR}")
     if(APPLE)
         set(_mib_dest "snmpb.app/Contents/Resources/mibs")

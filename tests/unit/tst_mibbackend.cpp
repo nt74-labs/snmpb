@@ -3,10 +3,11 @@
 //
 // MibBackend contract tests.
 //
-// These do not test libsmi or (later) net-snmp as such: they pin the answers
-// SnmpB needs from whichever backend is linked, against a real MIB tree. When
-// the net-snmp backend lands it must pass this same file unchanged -- that is
-// the parity proof ADR 0001 asks for.
+// These do not test net-snmp as such: they pin the answers SnmpB needs from
+// its MIB compiler, against a real MIB tree. The file was written against
+// libsmi and had to keep passing unchanged when net-snmp replaced it -- that
+// was the parity proof ADR 0001 asked for, and it is why the assertions talk
+// about MIB semantics rather than about any one library's structures.
 
 #include <QtTest>
 

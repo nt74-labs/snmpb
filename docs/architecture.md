@@ -33,8 +33,8 @@ not used — see `adr/0002-no-agentpp.md`.
 | Agent profiles (v1/v2c/v3, timeouts, bulk parameters) | `app/agentprofile.cpp` |
 | USM users and keys | `app/usmprofile.cpp` |
 | MIB backend interface (nodes, types, modules, rendering) | `app/mibbackend.h` |
-| libsmi implementation of that interface | `app/libsmi_backend.cpp` |
-| Backend selection, shared OID/name helpers | `app/mibbackend.cpp` |
+| net-snmp implementation of that interface | `app/netsnmp_backend.cpp` |
+| Backend singleton, shared OID/name helpers | `app/mibbackend.cpp` |
 | MIB module discovery and loading | `app/mibmodule.cpp` |
 | MIB tree, node properties | `app/mibview.cpp`, `app/mibnode.cpp` |
 | SET value parsing / varbind dialogs | `app/mibselection.cpp` |
@@ -67,8 +67,10 @@ DISPLAY-HINT behave identically in the browser, the table, the trap list and
 exported CSV.
 
 `adr/0001` records the move from libsmi (unmaintained, CVE-2026-111137) to
-net-snmp's MIB API behind a `MibBackend` interface, keeping the old backend
-compiling until output parity is proven.
+net-snmp's MIB API behind a `MibBackend` interface. Parity was measured over the
+whole shipped tree before libsmi was deleted, so the interface survives as the
+seam that made the replacement possible rather than as a second-implementation
+fallback.
 
 The interface is the whole contract: no file outside the backend may include
 `smi.h` or `net-snmp/mib_api.h`, and no widget may hold a raw compiler pointer.
@@ -77,11 +79,13 @@ backend-owned and interned, so pointer comparison still identifies a node (the
 tree compares a module's identity node against nodes found by OID) and every
 query returns a value rather than a borrowed C string. `snmpb_mib` is a static
 library of its own, so `tests/unit/tst_mibbackend.cpp` drives the backend
-without a GUI and the same test file has to pass for the net-snmp
-implementation — that is the parity proof.
+without a GUI; the same test file pinned libsmi's answers and now pins
+net-snmp's unchanged.
 
-`SNMPB_MIB_BACKEND=libsmi|netsnmp` overrides the compile-time default, which
-makes it possible to run the two backends side by side while comparing output.
+`tests/tools/mibdump` dumps every attribute the interface exposes for the whole
+tree. It is a developer tool, not a test: `tools/mib-golden-diff.py` compares
+two dumps and classifies each difference, which is how a net-snmp upgrade (or a
+change to the shipped MIB set) can be checked before release.
 
 ## Build and packaging
 

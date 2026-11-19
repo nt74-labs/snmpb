@@ -361,8 +361,8 @@ void Preferences::MibPathReset()
     QStringList defaultpaths;
 
     // MIBs shipped next to the application come first, so the AppImage / .app
-    // bundle / Windows installer is self-contained and does not depend on
-    // whatever prefix libsmi was built with.
+    // bundle / Windows installer is self-contained and does not depend on a
+    // system MIB path being present.
     QDir appdir(QCoreApplication::applicationDirPath());
 #if defined(Q_OS_MACOS)
     QDir bundled(appdir.filePath("../Resources/mibs"));

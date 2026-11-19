@@ -305,18 +305,13 @@ Section "SnmpB application" SecApp
 
 SectionEnd
 
-Section "Standard MIBs & PIBs" SecMIBS
+Section "Standard MIBs" SecMIBS
 
   SetOutPath "$INSTDIR"
 
-  File /r /x .git /x Makefile* /x test ..\..\libsmi\mibs
-  File /r /x .git /x Makefile* ..\..\libsmi\pibs
+  File /r /x .git /x Makefile* /x test ..\..\mibs
   StrCpy $R0 $INSTDIR\mibs
-  StrCpy $R1 $INSTDIR\pibs
   StrCpy $R2 $R0
-  ${Locate} "$R2" "/L=F" "move_file"
-  ${Locate} "$R2" "/L=DE" "del_dir"
-  StrCpy $R2 $R1
   ${Locate} "$R2" "/L=F" "move_file"
   ${Locate} "$R2" "/L=DE" "del_dir"
 

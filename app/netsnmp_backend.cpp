@@ -1152,20 +1152,23 @@ private:
         if (const auto m = line_re.match(QString::fromUtf8(message)); m.hasMatch())
             error.line = m.captured(1).toInt();
 
-        int severity = 5;
+        // Bands the rest of the application relies on: 0-3 error, 4-5
+        // warning, 6-9 informational (see MibError in mibbackend.h). net-snmp
+        // speaks syslog priorities, which do not line up with them: mapping
+        // LOG_WARNING to 2 would render every warning as an error in the MIB
+        // editor.
+        int severity = 6;
         if (priority <= LOG_ERR)
             severity = 0;
         else if (priority <= LOG_WARNING)
-            severity = 2;
-        else if (priority <= LOG_NOTICE)
-            severity = 5;
+            severity = 4;
 
         // MibErrorLevel is the caller's filter, and it is applied here because
         // net-snmp has no equivalent notion.
         switch (level_)
         {
         case MibErrorLevel::Errors:
-            if (severity > 1)
+            if (severity > 3)
                 return;
             break;
         case MibErrorLevel::Warnings:

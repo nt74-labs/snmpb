@@ -3,29 +3,26 @@
 //
 // MIB backend interface.
 //
-// SnmpB used libsmi directly from a dozen places: every widget reached into
-// SmiNode/SmiType/SmiModule structs and called smi* functions. That made the
-// MIB compiler impossible to replace and kept the project tied to a library
+// SnmpB used to call libsmi directly from a dozen places: every widget reached
+// into SmiNode/SmiType/SmiModule structs and called smi* functions. That made
+// the MIB compiler impossible to replace and kept the project tied to a library
 // with no upstream since 2013 (see docs/adr/0001-net-snmp-mib-backend.md).
 //
 // This header is the seam. Callers ask questions ("what are the children of
-// this node?", "what does this value look like?") and never see a backend
-// structure. Two implementations exist behind it:
-//
-//   LibsmiBackend  -- the historical behaviour, kept as the reference.
-//   NetSnmpBackend -- struct tree walking plus sprint_realloc_*.
+// this node?", "what does this value look like?") and never see a compiler
+// structure. net-snmp's `struct tree` plus sprint_realloc_* sit behind it, in
+// app/netsnmp_backend.cpp, and nothing else in the tree may include parse.h.
 //
 // Design notes:
 //
 //  * Handles are opaque, backend-owned, interned and stable for the lifetime
-//    of a backend instance. Callers may compare them by pointer (the old code
-//    compared SmiNode* the same way) and must not keep them across a
-//    Restart()/Shutdown(): the MIB tree is rebuilt there, exactly as it was
-//    when smiExit()/smiInit() were called.
+//    of a backend instance. Callers may compare them by pointer and must not
+//    keep them across a Restart()/Shutdown(): the MIB tree is rebuilt there.
 //
 //  * Everything returned is a value (QString, QVector), never a borrowed C
-//    string. The libsmi paths returned pointers into a single static render
-//    buffer, so two adjacent calls could overwrite each other's text.
+//    string. libsmi returned pointers into a single static render buffer, so
+//    two adjacent calls could overwrite each other's text; keeping values here
+//    means a handle cannot be invalidated by an unrelated call.
 //
 //  * Rendering stays with the backend because it is the only place that can
 //    do it correctly: enum labels, DISPLAY-HINTs and TimeTicks formatting all
@@ -263,7 +260,10 @@ struct MibError
 {
     QString path;
     int line = 0;
-    int severity = 0;       // libsmi levels 0..9; 0-1 error, 2-5 warning
+    // 0-3 error, 4-5 warning, 6-9 informational. The band boundaries are part
+    // of the contract: the MIB editor colours and counts a diagnostic by them,
+    // and MibErrorLevel filters by them.
+    int severity = 0;
     QString message;
     QString tag;
 };
@@ -363,13 +363,9 @@ public:
 
 // The backend is a lazily created singleton: the MIB subsystem is used from
 // static helpers (Agent::GetNodeFromOid, MibNode::GetOid) and from widgets
-// that have no pointer to the owning Snmpb object, and a global compiler is
-// what libsmi itself was anyway.
+// that have no pointer to the owning Snmpb object, and a MIB compiler is
+// process-wide by nature anyway.
 MibBackend *Mib(void);
-
-// Replace the backend (tests, and the --mib-backend command line switch).
-// Takes ownership; destroys the previous instance, invalidating every handle.
-void SetMibBackendKind(const QString &name);
 
 // Common name-with-instance formatting, e.g. "ifDescr.2" for
 // ("1.3.6.1.2.1.2.2.1.2", "1.3.6.1.2.1.2.2.1.2.2"). Shared by the trap export,
