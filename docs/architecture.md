@@ -35,6 +35,7 @@ not used — see `adr/0002-no-agentpp.md`.
 | MIB backend interface (nodes, types, modules, rendering) | `app/mibbackend.h` |
 | net-snmp implementation of that interface | `app/netsnmp_backend.cpp` |
 | Backend singleton, shared OID/name helpers | `app/mibbackend.cpp` |
+| Per-user file locations, legacy config migration | `app/apppaths.cpp` |
 | MIB module discovery and loading | `app/mibmodule.cpp` |
 | MIB tree, node properties | `app/mibview.cpp`, `app/mibnode.cpp` |
 | SET value parsing / varbind dialogs | `app/mibselection.cpp` |
@@ -56,6 +57,16 @@ Target model (roadmap M4/M5):
 - requests matched by request-id, results delivered to the originating widget,
 - no blocking I/O on the GUI thread (table view, instance picker, name
   resolution move to the session's worker).
+
+## Per-user state
+
+Preferences go through `QSettings` in its native format, so each platform uses
+its own mechanism: a plist named after the bundle identifier on macOS, the
+registry on Windows, INI under `~/.config/SnmpB` on Linux. Everything that is
+not a preference — agent profiles, USM users, the SNMPv3 boot counter, the log
+settings — lives in the application data directory (`app/apppaths.cpp`).
+`docs/adr/0005` records the decision and the one-time migration from the
+pre-2.0 `~/.config/snmpb.sourceforge.net/` tree.
 
 ## MIB model
 

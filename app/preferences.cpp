@@ -28,6 +28,8 @@
 #include <QGuiApplication>
 #include <QScreen>
 
+#include "apppaths.h"
+
 #include "mibmodule.h"
 #include "preferences.h"
 
@@ -48,10 +50,12 @@ Preferences::Preferences(Snmpb *snmpb)
 {
     s = snmpb;
 
-    // setup defaults for the default constructor of QSettings
-    QSettings::setDefaultFormat(QSettings::IniFormat);
-    QCoreApplication::setOrganizationDomain("snmpb.sourceforge.net");
-    QCoreApplication::setApplicationName("SnmpB");
+    // The application identity is set once in main.cpp: name "SnmpB" and domain
+    // "snmpb.org", which Qt turns into ~/Library/Preferences/org.snmpb.SnmpB.plist
+    // on macOS -- the same identifier as the bundle, so `defaults` and MDM see
+    // it. This constructor used to override the domain and force IniFormat,
+    // which is why every platform wrote a Linux-style ~/.config tree.
+    AppPaths::MigrateLegacyConfig();
 
     // read early settings necessary to decide when to drop root
     QSettings settings;

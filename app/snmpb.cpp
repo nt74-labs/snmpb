@@ -25,6 +25,7 @@
 #include <qdir.h>
 #include <qmessagebox.h>
 #include "snmpb.h"
+#include "apppaths.h"
 #include "mibbackend.h"
 #include "mibmodule.h"
 #include "agent.h"
@@ -41,10 +42,14 @@
 #include <openssl/opensslv.h>
 #include "snmp_pp/config_snmp_pp.h"
 
-#define BOOT_COUNTER_CONFIG_FILE "boot_counter.conf"
-#define USM_USERS_CONFIG_FILE    "usm_users.conf"
-#define AGENTS_CONFIG_FILE       "agents.conf"
-#define LOG_CONFIG_FILE          "log.conf"
+// Extensions describe the contents, not the old Unix-daemon habit: the two
+// files QSettings parses are INI, the two snmp++ writes itself are opaque
+// state. The settings proper are not files at all on macOS and Windows -- see
+// apppaths.h.
+#define BOOT_COUNTER_CONFIG_FILE "boot_counter.dat"
+#define USM_USERS_CONFIG_FILE    "usm_users.dat"
+#define AGENTS_CONFIG_FILE       "agents.ini"
+#define LOG_CONFIG_FILE          "log.ini"
 
 
 Snmpb::Snmpb(void)
@@ -80,9 +85,15 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     {
         QMessageBox::critical(nullptr, tr("SnmpB"), start_msg, QMessageBox::Ok);
 
-        // Desperate measures: delete the preferences file so 
-        // at the next startup, the app might have a chance to start
-        QFile(QSettings().fileName()).remove();
+        // Desperate measures: drop the stored preferences so the next
+        // startup has a chance to work. clear() is used rather than removing
+        // QSettings::fileName(), because with the native backends that name is
+        // a plist on macOS but a registry key on Windows -- not a file.
+        {
+            QSettings settings;
+            settings.clear();
+            settings.sync();
+        }
         exit (-1);
     }
     else
@@ -206,7 +217,7 @@ void Snmpb::CheckForConfigFiles(void)
     if (!settings.isWritable())
     {
         QMessageBox::warning(nullptr, tr("SnmpB"),
-                             tr("SnmpB config file is not writable:\n%1\n"
+                             tr("SnmpB settings are not writable:\n%1\n"
                                 "If it continues to be, changes in preferences will not be saved!")
                              .arg(settings.fileName()),
                              QMessageBox::Ok);
@@ -215,30 +226,38 @@ void Snmpb::CheckForConfigFiles(void)
 
 QString Snmpb::GetBootCounterConfigFile(void)
 {
-    QSettings settings;
-    QDir cfgdir = QFileInfo(settings.fileName()).dir();
-    return cfgdir.filePath(BOOT_COUNTER_CONFIG_FILE);
+    // Data files live in the platform's application-data directory, not next
+    // to the settings: on macOS that would be ~/Library/Preferences (a plist
+    // directory) and on Windows a registry key with no directory at all.
+    return AppPaths::DataDir() + QLatin1Char('/')
+           + QLatin1String(BOOT_COUNTER_CONFIG_FILE);
 }
 
 QString Snmpb::GetUsmUsersConfigFile(void)
 {
-    QSettings settings;
-    QDir cfgdir = QFileInfo(settings.fileName()).dir();
-    return cfgdir.filePath(USM_USERS_CONFIG_FILE);
+    // Data files live in the platform's application-data directory, not next
+    // to the settings: on macOS that would be ~/Library/Preferences (a plist
+    // directory) and on Windows a registry key with no directory at all.
+    return AppPaths::DataDir() + QLatin1Char('/')
+           + QLatin1String(USM_USERS_CONFIG_FILE);
 }
 
 QString Snmpb::GetAgentsConfigFile(void)
 {
-    QSettings settings;
-    QDir cfgdir = QFileInfo(settings.fileName()).dir();
-    return cfgdir.filePath(AGENTS_CONFIG_FILE);
+    // Data files live in the platform's application-data directory, not next
+    // to the settings: on macOS that would be ~/Library/Preferences (a plist
+    // directory) and on Windows a registry key with no directory at all.
+    return AppPaths::DataDir() + QLatin1Char('/')
+           + QLatin1String(AGENTS_CONFIG_FILE);
 }
 
 QString Snmpb::GetLogConfigFile(void)
 {
-    QSettings settings;
-    QDir cfgdir = QFileInfo(settings.fileName()).dir();
-    return cfgdir.filePath(LOG_CONFIG_FILE);
+    // Data files live in the platform's application-data directory, not next
+    // to the settings: on macOS that would be ~/Library/Preferences (a plist
+    // directory) and on Windows a registry key with no directory at all.
+    return AppPaths::DataDir() + QLatin1Char('/')
+           + QLatin1String(LOG_CONFIG_FILE);
 }
 
 void Snmpb::ManageAgentProfiles(bool)

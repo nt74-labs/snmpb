@@ -120,6 +120,21 @@ signing and notarization are separate steps documented in `docs/release.md`.
 The MSI needs WiX 3.14 or the WiX 4 SDK on `PATH` or `CPACK_WIX_ROOT`; only
 `cpack` fails without it, not configuration.
 
+## Per-user files
+
+Where a run writes depends on the platform, and `QT_QPA_PLATFORM=offscreen` does
+not change it:
+
+| | macOS | Windows | Linux |
+|---|---|---|---|
+| preferences | `~/Library/Preferences/org.snmpb.SnmpB.plist` | `HKCU\Software\SnmpB\SnmpB` | `~/.config/SnmpB/SnmpB.ini` |
+| data | `~/Library/Application Support/SnmpB/` | `%APPDATA%\SnmpB\` | `~/.local/share/SnmpB/` |
+
+To test a first start, remove both (`defaults delete org.snmpb.SnmpB` on macOS
+— deleting the plist alone leaves `cfprefsd` serving cached values). A build
+from before 2.0.1 may still have `~/.config/snmpb.sourceforge.net/`; it is
+imported once and left in place.
+
 ## Tests
 
 ```bash

@@ -12,6 +12,8 @@ set(GUI_SOURCES
     agentprofile.cpp
     agentprofile.h
     agentprofile.ui
+    apppaths.cpp
+    apppaths.h
     discovery.cpp
     discovery.h
     find.ui

@@ -1,0 +1,163 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "apppaths.h"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QSettings>
+#include <QStandardPaths>
+
+namespace
+{
+// Legacy name -> current name. The first two are INI files parsed by
+// QSettings, the last two are opaque text written by snmp++ itself; the old
+// ".conf" suffix described neither.
+struct DataFileRename
+{
+    const char *legacy;
+    const char *current;
+};
+
+const DataFileRename kDataFiles[] = {
+    {"agents.conf", "agents.ini"},
+    {"log.conf", "log.ini"},
+    {"usm_users.conf", "usm_users.dat"},
+    {"boot_counter.conf", "boot_counter.dat"},
+};
+
+QString LegacyConfigDir()
+{
+    // Reconstruct the path with QSettings instead of QStandardPaths: on macOS
+    // Qt writes IniFormat settings under ~/.config even though
+    // GenericConfigLocation is ~/Library/Preferences, and the old build did
+    // exactly this. Asking QSettings keeps the migration correct on all three
+    // platforms without hard-coded directories.
+    const QSettings legacy(QSettings::IniFormat, QSettings::UserScope,
+                           QStringLiteral("snmpb.sourceforge.net"),
+                           QStringLiteral("SnmpB"));
+
+    return QFileInfo(legacy.fileName()).dir().absolutePath();
+}
+
+// Whether the new location already holds SnmpB settings.
+//
+// Emptiness is not a usable test on macOS: CFPreferences resolves a preference
+// domain that does not exist yet to the global domain, so allKeys() returns
+// several dozen system keys for a fresh install. Only keys this application
+// writes count.
+bool HasOurSettings(const QSettings &settings)
+{
+    if (settings.contains(QStringLiteral("migration/legacy-imported")))
+        return true;
+
+    static const char *const kPrefixes[] = {
+        "mainwindow/", "mibpaths.", "mibpreloads.",
+        "misc/", "network/", "ui/",
+    };
+
+    const QStringList keys = settings.allKeys();
+    for (const QString &key : keys)
+        for (const char *prefix : kPrefixes)
+            if (key.startsWith(QLatin1String(prefix)))
+                return true;
+
+    return false;
+}
+} // namespace
+
+QString AppPaths::DataDir()
+{
+    // GenericDataLocation rather than AppDataLocation: the latter appends the
+    // organization *and* the application name, and both are "SnmpB", so it
+    // would produce .../SnmpB/SnmpB. One level is what the platform
+    // conventions show for a single-application vendor.
+    const QString dir =
+        QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+        + QStringLiteral("/SnmpB");
+
+    QDir().mkpath(dir);
+    return dir;
+}
+
+namespace
+{
+// Early 2.0 builds already used the data directory but still wrote *.conf.
+// Rename those in place; no content changes, and nothing is overwritten.
+void UpgradeDataFileNames()
+{
+    const QString data = AppPaths::DataDir();
+
+    for (const DataFileRename &file : kDataFiles)
+    {
+        const QString from = data + QLatin1Char('/') + QLatin1String(file.legacy);
+        const QString to = data + QLatin1Char('/') + QLatin1String(file.current);
+
+        if (QFileInfo::exists(from) && !QFileInfo::exists(to))
+            QFile::rename(from, to);
+    }
+}
+} // namespace
+
+void AppPaths::MigrateLegacyConfig()
+{
+    UpgradeDataFileNames();
+
+    const QString legacy_dir = LegacyConfigDir();
+    const QString legacy_ini = legacy_dir + QStringLiteral("/SnmpB.ini");
+
+    if (!QFileInfo::exists(legacy_ini))
+        return;
+
+    QSettings current;
+
+    // Anything already stored under the new identity is newer than the legacy
+    // file: importing on top of it would undo choices the user made after
+    // upgrading.
+    if (HasOurSettings(current))
+        return;
+
+    QSettings legacy(legacy_ini, QSettings::IniFormat);
+    for (const QString &key : legacy.allKeys())
+    {
+        // MIB paths are imported separately: a path that no longer exists
+        // would leave the browser with an empty tree after an upgrade, which
+        // looks exactly like data loss.
+        if (key.startsWith(QStringLiteral("mibpaths.")))
+            continue;
+
+        current.setValue(key, legacy.value(key));
+    }
+
+    QStringList mib_dirs;
+    const int mib_count = legacy.value(QStringLiteral("mibpaths.size"), 0).toInt();
+    for (int i = 1; i <= mib_count; ++i)
+    {
+        const QString dir = legacy
+            .value(QStringLiteral("mibpaths.%1.dir").arg(i)).toString();
+        if (!dir.isEmpty() && QFileInfo(dir).isDir())
+            mib_dirs << dir;
+    }
+
+    // Renumber, so a dropped entry cannot leave a hole the reader stops at.
+    current.remove(QStringLiteral("mibpaths"));
+    for (int i = 0; i < mib_dirs.size(); ++i)
+        current.setValue(QStringLiteral("mibpaths.%1.dir").arg(i + 1),
+                         mib_dirs.at(i));
+    if (!mib_dirs.isEmpty())
+        current.setValue(QStringLiteral("mibpaths.size"), mib_dirs.size());
+
+    current.setValue(QStringLiteral("migration/legacy-imported"), true);
+    current.sync();
+
+    const QString data = DataDir();
+    for (const DataFileRename &file : kDataFiles)
+    {
+        const QString from = legacy_dir + QLatin1Char('/') + QLatin1String(file.legacy);
+        const QString to = data + QLatin1Char('/') + QLatin1String(file.current);
+
+        if (QFileInfo::exists(from) && !QFileInfo::exists(to))
+            QFile::copy(from, to);
+    }
+}

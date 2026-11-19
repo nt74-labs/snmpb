@@ -7,6 +7,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **Per-user files follow each platform's conventions.** Preferences now use
+  `QSettings` in its native format instead of forcing an INI file on every
+  system: `~/Library/Preferences/org.snmpb.SnmpB.plist` on macOS (same
+  identifier as the bundle, visible to `defaults` and MDM), the registry on
+  Windows, `~/.config/SnmpB/SnmpB.ini` on Linux. Agent profiles, USM users,
+  the boot counter and the log settings moved out of the settings directory
+  into the application data directory (`~/Library/Application Support/SnmpB`,
+  `%APPDATA%\SnmpB`, `~/.local/share/SnmpB`) because on Windows the settings
+  are a registry key with no directory to share. Extensions now describe the
+  contents: `agents.ini`/`log.ini` are INI, `usm_users.dat`/`boot_counter.dat`
+  are opaque snmp++ state; the Unix-style `*.conf` names are gone. Existing
+  installs migrate once, on first start, including the four data files
+  (ADR 0005).
 - **One artefact per platform, and only one**: Linux `SnmpB-<version>-x86_64.AppImage`,
   macOS `.dmg`, Windows `.msi`. The SourceForge-era `installer/` tree (21 files:
   `.deb`, `.rpm`, NSIS, DMG scripts) is deleted; CPack now has no Linux
