@@ -27,6 +27,7 @@
 #include "snmpb.h"
 #include "mibview.h"
 #include "mibbackend.h"
+#include "querymodels.h"
 #include "trap.h"
 #include "mibselection.h"
 #include "agentprofile.h"
@@ -65,6 +66,9 @@ protected:
 private:
     QString GetValueString(MibSelection &ms, Vb* vb);
     void VarbindsBuildList(void);
+
+    // Renders one response varbind into a row of the results table.
+    QueryResultEntry MakeResultEntry(Vb &vb, const QString &errorText);
 
 public slots:
     void WalkFrom(const QString& oid);
@@ -116,7 +120,6 @@ private:
     
     int requests;
     int objects;
-    QString msg;
     Oid theoid;
 
     QLineEdit *le;

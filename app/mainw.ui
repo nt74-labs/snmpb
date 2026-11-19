@@ -333,44 +333,7 @@
   </widget>
             </item>
             <item>
-             <widget class="QTextEdit" name="Query">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="frameShape">
-               <enum>QFrame::WinPanel</enum>
-              </property>
-              <property name="frameShadow">
-               <enum>QFrame::Plain</enum>
-              </property>
-              <property name="verticalScrollBarPolicy">
-               <enum>Qt::ScrollBarAlwaysOn</enum>
-              </property>
-              <property name="horizontalScrollBarPolicy">
-               <enum>Qt::ScrollBarAlwaysOn</enum>
-              </property>
-              <property name="autoFormatting">
-               <set>QTextEdit::AutoNone</set>
-              </property>
-              <property name="undoRedoEnabled">
-               <bool>false</bool>
-              </property>
-              <property name="lineWrapMode">
-               <enum>QTextEdit::NoWrap</enum>
-              </property>
-              <property name="readOnly">
-               <bool>true</bool>
-              </property>
-              <property name="overwriteMode">
-               <bool>false</bool>
-              </property>
-             </widget>
+             <widget class="QueryView" name="Query"/>
             </item>
            </layout>
           </widget>
@@ -1750,6 +1713,7 @@
     <addaction name="fileSaveAsAction"/>
     <addaction name="separator"/>
     <addaction name="fileExportTrapsAction"/>
+    <addaction name="fileExportResultsAction"/>
     <addaction name="separator"/>
     <addaction name="fileExitAction"/>
    </widget>
@@ -1762,6 +1726,8 @@
     <addaction name="actionReplace"/>
     <addaction name="separator"/>
     <addaction name="actionGotoLine"/>
+    <addaction name="separator"/>
+    <addaction name="actionFindInResults"/>
    </widget>
    <widget class="QMenu" name="viewMenu">
     <property name="title">
@@ -1885,6 +1851,21 @@
    </property>
    <property name="iconText">
     <string>Export Traps</string>
+   </property>
+   <property name="shortcut">
+    <string/>
+   </property>
+  </action>
+  <action name="fileExportResultsAction">
+   <property name="icon">
+    <iconset theme="document-export">
+     <normaloff>.</normaloff>.</iconset>
+   </property>
+   <property name="text">
+    <string>Export &amp;Query Results…</string>
+   </property>
+   <property name="iconText">
+    <string>Export Query Results</string>
    </property>
    <property name="shortcut">
     <string/>
@@ -2031,6 +2012,21 @@
     <string>Ctrl+G</string>
    </property>
   </action>
+  <action name="actionFindInResults">
+   <property name="icon">
+    <iconset theme="edit-find">
+     <normaloff>.</normaloff>.</iconset>
+   </property>
+   <property name="text">
+    <string>Find in &amp;Results…</string>
+   </property>
+   <property name="iconText">
+    <string>Find in Results</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Shift+F</string>
+   </property>
+  </action>
   <action name="actionFind">
    <property name="icon">
     <iconset theme="edit-find">
@@ -2109,6 +2105,11 @@
    <header>mibtextedit.h</header>
    <container>1</container>
   </customwidget>
+  <customwidget>
+   <class>QueryView</class>
+   <extends>QWidget</extends>
+   <header>queryview.h</header>
+  </customwidget>
  </customwidgets>
  <tabstops>
   <tabstop>TabW</tabstop>
@@ -2119,7 +2120,6 @@
   <tabstop>AgentProtoV3</tabstop>
   <tabstop>MIBTree</tabstop>
   <tabstop>NodeInfo</tabstop>
-  <tabstop>Query</tabstop>
   <tabstop>UnloadedModules</tabstop>
   <tabstop>ModuleAdd</tabstop>
   <tabstop>ModuleDelete</tabstop>

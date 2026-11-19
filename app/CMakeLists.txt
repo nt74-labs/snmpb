@@ -43,6 +43,8 @@ set(GUI_SOURCES
     preferences.h
     uimetrics.h
     preferences.ui
+    queryview.cpp
+    queryview.h
     replace.ui
     snmpbapp.h
     snmpb.cpp
@@ -80,6 +82,12 @@ add_library(snmpb_export STATIC export.cpp export.h)
 target_link_libraries(snmpb_export PUBLIC Qt6::Core SnmpB::warnings)
 target_include_directories(snmpb_export PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# Query result models. Same reasoning: they hold finished strings, depend on
+# Qt::Core only, and are unit-tested without an agent, a MIB tree or a GUI.
+add_library(snmpb_query STATIC querymodels.cpp querymodels.h)
+target_link_libraries(snmpb_query PUBLIC Qt6::Core SnmpB::warnings)
+target_include_directories(snmpb_query PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 qt_add_executable(snmpb ${GUI_SOURCES})
 
 # qt_standard_project_setup() enables AUTOMOC and AUTOUIC but not AUTORCC
@@ -92,6 +100,7 @@ target_link_libraries(snmpb PRIVATE
     Qt6::Widgets
     snmpb_mib
     snmpb_export
+    snmpb_query
     SnmpB::deps
     SnmpB::warnings
     )

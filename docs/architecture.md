@@ -9,7 +9,7 @@ not used — see `adr/0002-no-agentpp.md`.
 ```
 ┌───────────────────────────────────────────────────────────────┐
 │ UI            mainw.ui, mibview, mibnode, mibeditor, trap,     │
-│               agentprofile, usmprofile                          │
+│               agentprofile, usmprofile, queryview              │
 ├───────────────────────────────────────────────────────────────┤
 │ Domain        Agent (sessions, operations), Discovery,         │
 │               USMProfile, AgentProfile, Trap                   │
@@ -41,8 +41,26 @@ not used — see `adr/0002-no-agentpp.md`.
 | SET value parsing / varbind dialogs | `app/mibselection.cpp` |
 | MIB editor and RFC extraction | `app/mibeditor.cpp`, `app/mibtextedit.cpp` |
 | Trap/inform reception, display and export | `app/trap.cpp` |
+| Query result models (flat list, table matrix, filter proxy) | `app/querymodels.cpp` |
+| Query results pane (filter, copy, status line) | `app/queryview.cpp` |
 | CSV/JSON writers (dependency-free, unit tested) | `app/export.cpp` |
 | Discovery (broadcast/multicast probe) | `app/discovery.cpp` |
+
+## Query results
+
+A query fills a model, not a text widget. `Agent` does the SNMP and MIB work
+and appends one `QueryResultEntry` per varbind; the models hold finished strings
+and depend on `Qt::Core` only, which is what lets
+`tests/unit/tst_querymodels.cpp` run without an agent, a MIB tree or a display.
+
+| Model | Contents |
+|---|---|
+| `QueryResultModel` | one row per varbind: number, object name with instance, numeric OID, type, status, value. A repeated OID updates the row it already has and `duplicateCount()` reports how many were collapsed. |
+| `QueryTableModel` | the "Table View" matrix: one row per instance, one column per column object, in walk order. |
+| `QueryFilterProxy` | free-text filter across every column, plus "hide errors", driven by `QueryModelBase::ErrorRole`. |
+
+`QueryView` is the widget: filter field, the two tables in a stack, TSV copy,
+and the status line that replaced the `-----SNMP query started-----` markup.
 
 ## Threading and event loop
 

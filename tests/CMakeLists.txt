@@ -38,6 +38,15 @@ add_test(NAME unit-export COMMAND tst_export)
 set_tests_properties(unit-export PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# Query result models: OID normalisation, duplicate collapse, the filter proxy
+# and the table matrix. Core only, so this runs without a display server.
+add_executable(tst_querymodels unit/tst_querymodels.cpp)
+target_link_libraries(tst_querymodels PRIVATE
+    Qt6::Test
+    snmpb_query
+    SnmpB::warnings)
+add_test(NAME unit-querymodels COMMAND tst_querymodels)
+
 # MIB backend: lookups, tree navigation, types and value rendering. This is the
 # harness the net-snmp backend is checked against (ADR 0001). It uses only the
 # interface, so it builds whichever backend is linked.

@@ -136,6 +136,13 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect( w.fileExportTrapsAction, SIGNAL( triggered(bool) ),
              trap, SLOT( ExportAllTraps() ) );
 
+    // The query pane owns its own export and filter, because it is the only
+    // widget that knows which rows are visible.
+    connect( w.fileExportResultsAction, SIGNAL( triggered(bool) ),
+             w.Query, SLOT( exportCsv() ) );
+    connect( w.actionFindInResults, SIGNAL( triggered(bool) ),
+             w.Query, SLOT( focusFilter() ) );
+
     // The Operations menu offers the same node-scoped actions as the MIB
     // tree's context menu; Stop and the varbinds dialog are the application-
     // wide ones, because they are not tied to a single selected node.

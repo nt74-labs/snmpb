@@ -33,14 +33,24 @@
 #include "mibmodule.h"
 #include "preferences.h"
 
+// Modules loaded before the first query. Small on purpose: a browser has to be
+// able to render a device it has never seen, and these are the subtrees a first
+// walk lands in -- MIB-II for the system group, IF-MIB for interfaces,
+// BRIDGE-MIB for switches, HOST-RESOURCES-MIB for servers, the SNMPv3 framework
+// for USM/VACM management, and the notification/disMAN modules the poll and
+// trap views use. Everything else loads on demand when a response points at it
+// (MibModule::LoadBestModule), so a 340-module tree costs nothing at startup.
 const char default_mib_config[] = R"(
+BRIDGE-MIB
+HOST-RESOURCES-MIB
 IF-MIB
 RFC1213-MIB
 SNMP-FRAMEWORK-MIB
 SNMP-NOTIFICATION-MIB
+SNMP-USER-BASED-SM-MIB
+SNMP-VIEW-BASED-ACM-MIB
 SNMPv2-MIB
 SNMPv2-TM
-SNMP-VIEW-BASED-ACM-MIB
 )";
 
 #define STANDARD_TRAP_PORT       162

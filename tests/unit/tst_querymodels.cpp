@@ -1,0 +1,374 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The query result models decide what a user sees after a walk, and they are
+// the only part of that path that can be tested without an agent. What is
+// worth pinning down: OID normalisation, duplicate collapse, the exact cell
+// contents, and that the filter proxy filters on every column rather than just
+// the first one (which is what QSortFilterProxyModel does by default).
+
+#include <QtTest>
+
+#include "querymodels.h"
+
+class TestQueryModels : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void normalizeOid_data();
+    void normalizeOid();
+
+    void appendAddsRowPerBinding();
+    void duplicateOidKeepsOneRow();
+    void duplicateOidKeepsNewestValue();
+    void emptyOidIsNeverMerged();
+    void beginRunClearsPreviousResult();
+
+    void cellsCarryTheExpectedColumns();
+    void errorEntriesAreMarked();
+    void monospaceAppliesToOidAndValue();
+
+    void proxyMatchesEveryColumn();
+    void proxyIsCaseInsensitive();
+    void proxyHidesErrors();
+    void proxyFiltersRowsAddedAfterTheFilter();
+    void proxySortsIndexNumerically();
+
+    void tableModelStartsEmpty();
+    void tableModelExposesColumnsAndInstances();
+    void tableModelFillsMissingCells();
+
+    void statusIsEmittedOnce();
+};
+
+static QueryResultEntry entry(const QString &oid, const QString &name,
+                              const QString &type, const QString &value,
+                              const QString &status = QString())
+{
+    QueryResultEntry e;
+    e.oid = oid;
+    e.name = name;
+    e.type = type;
+    e.value = value;
+    e.status = status;
+    return e;
+}
+
+void TestQueryModels::normalizeOid_data()
+{
+    QTest::addColumn<QString>("input");
+    QTest::addColumn<QString>("expected");
+
+    QTest::newRow("leading dot") << ".1.3.6.1.2.1.1.5.0" << "1.3.6.1.2.1.1.5.0";
+    QTest::newRow("already bare") << "1.3.6.1.2.1.1.5.0" << "1.3.6.1.2.1.1.5.0";
+    QTest::newRow("empty") << "" << "";
+    QTest::newRow("dot only") << "." << "";
+}
+
+void TestQueryModels::normalizeOid()
+{
+    QFETCH(QString, input);
+    QFETCH(QString, expected);
+
+    QCOMPARE(QueryResultModel::normalizeOid(input), expected);
+}
+
+void TestQueryModels::appendAddsRowPerBinding()
+{
+    QueryResultModel model;
+
+    QCOMPARE(model.appendEntry(
+                 entry(".1.3.6.1.2.1.1.1.0", "sysDescr.0", "DisplayString", "x")),
+             0);
+    QCOMPARE(model.appendEntry(
+                 entry(".1.3.6.1.2.1.1.3.0", "sysUpTime.0", "TimeTicks", "12")),
+             1);
+
+    QCOMPARE(model.rowCount(), 2);
+    QCOMPARE(model.duplicateCount(), 0);
+}
+
+void TestQueryModels::duplicateOidKeepsOneRow()
+{
+    QueryResultModel model;
+
+    model.appendEntry(entry(".1.3.6.1.2.1.2.2.1.1.1", "ifIndex.1", "InterfaceIndex", "1"));
+    const int second =
+        model.appendEntry(entry("1.3.6.1.2.1.2.2.1.1.1", "ifIndex.1", "InterfaceIndex", "1"));
+
+    // The second call names the same OID without the leading dot; normalisation
+    // has to make the two identical or every walk grows by its own overlap.
+    QCOMPARE(second, 0);
+    QCOMPARE(model.rowCount(), 1);
+    QCOMPARE(model.duplicateCount(), 1);
+}
+
+void TestQueryModels::duplicateOidKeepsNewestValue()
+{
+    QueryResultModel model;
+
+    model.appendEntry(entry("1.3.6.1.2.1.2.2.1.10.1", "ifInOctets.1", "Counter32", "10"));
+    model.appendEntry(entry("1.3.6.1.2.1.2.2.1.10.1", "ifInOctets.1", "Counter32", "2147483648"));
+
+    QCOMPARE(model.rowCount(), 1);
+    QCOMPARE(model.data(model.index(0, QueryResultModel::ValueColumn)).toString(),
+             QStringLiteral("2147483648"));
+}
+
+void TestQueryModels::emptyOidIsNeverMerged()
+{
+    QueryResultModel model;
+
+    model.appendEntry(entry(QString(), QString(), QString(), "first"));
+    model.appendEntry(entry(QString(), QString(), QString(), "second"));
+
+    // Two unresolved rows are two rows: merging them would silently drop data.
+    QCOMPARE(model.rowCount(), 2);
+    QCOMPARE(model.duplicateCount(), 0);
+}
+
+void TestQueryModels::beginRunClearsPreviousResult()
+{
+    QueryResultModel model;
+
+    model.appendEntry(entry("1.3.6.1.2.1.1.1.0", "sysDescr.0", "DisplayString", "x"));
+    model.appendEntry(entry("1.3.6.1.2.1.1.1.0", "sysDescr.0", "DisplayString", "y"));
+    QCOMPARE(model.duplicateCount(), 1);
+
+    model.beginRun(QStringLiteral("Query started"));
+
+    QCOMPARE(model.rowCount(), 0);
+    QCOMPARE(model.duplicateCount(), 0);
+    QCOMPARE(model.status(), QStringLiteral("Query started"));
+}
+
+void TestQueryModels::cellsCarryTheExpectedColumns()
+{
+    QueryResultModel model;
+    model.appendEntry(entry(".1.3.6.1.2.1.1.5.0", "sysName.0", "DisplayString",
+                            "snmp-test-01"));
+    model.appendEntry(entry(".1.3.6.1.2.1.1.6.0", "sysLocation.0", "DisplayString",
+                            "rack 1"));
+
+    QCOMPARE(model.columnCount(), int(QueryResultModel::ColumnCount));
+    QCOMPARE(model.headerData(QueryResultModel::ObjectColumn, Qt::Horizontal).toString(),
+             QStringLiteral("Object"));
+    QCOMPARE(model.headerData(QueryResultModel::ValueColumn, Qt::Horizontal).toString(),
+             QStringLiteral("Value"));
+
+    // Row numbers are 1-based and do not come from the model's row index, which
+    // changes when the view sorts.
+    QCOMPARE(model.data(model.index(1, QueryResultModel::IndexColumn)).toString(),
+             QStringLiteral("2"));
+
+    QCOMPARE(model.data(model.index(0, QueryResultModel::ObjectColumn)).toString(),
+             QStringLiteral("sysName.0"));
+    QCOMPARE(model.data(model.index(0, QueryResultModel::OidColumn)).toString(),
+             QStringLiteral("1.3.6.1.2.1.1.5.0"));
+    QCOMPARE(model.data(model.index(0, QueryResultModel::TypeColumn)).toString(),
+             QStringLiteral("DisplayString"));
+    QCOMPARE(model.data(model.index(0, QueryResultModel::ValueColumn)).toString(),
+             QStringLiteral("snmp-test-01"));
+    QCOMPARE(model.data(model.index(0, QueryResultModel::StatusColumn)).toString(),
+             QString());
+}
+
+void TestQueryModels::errorEntriesAreMarked()
+{
+    QueryResultModel model;
+    model.appendEntry(entry("1.3.6.1.2.1.1.1.0", "sysDescr.0", "DisplayString", "x"));
+    model.appendEntry(entry("1.3.6.1.2.1.99.1.0", QString(), QString(), QString(),
+                            "No Such Object"));
+
+    QCOMPARE(model.data(model.index(0, 0), QueryModelBase::ErrorRole).toBool(), false);
+    QCOMPARE(model.data(model.index(1, 0), QueryModelBase::ErrorRole).toBool(), true);
+    QCOMPARE(model.data(model.index(1, QueryResultModel::StatusColumn)).toString(),
+             QStringLiteral("No Such Object"));
+}
+
+void TestQueryModels::monospaceAppliesToOidAndValue()
+{
+    QueryResultModel model;
+    model.appendEntry(entry("1.3.6.1.2.1.1.5.0", "sysName.0", "DisplayString", "x"));
+
+    QCOMPARE(model.data(model.index(0, QueryResultModel::OidColumn),
+                        QueryModelBase::MonospaceRole).toBool(), true);
+    QCOMPARE(model.data(model.index(0, QueryResultModel::ValueColumn),
+                        QueryModelBase::MonospaceRole).toBool(), true);
+    QCOMPARE(model.data(model.index(0, QueryResultModel::ObjectColumn),
+                        QueryModelBase::MonospaceRole).toBool(), false);
+}
+
+void TestQueryModels::proxyMatchesEveryColumn()
+{
+    QueryResultModel model;
+    QueryFilterProxy proxy;
+    proxy.setSourceModel(&model);
+
+    model.appendEntry(entry("1.3.6.1.2.1.1.5.0", "sysName.0", "DisplayString",
+                            "snmp-test-01"));
+    model.appendEntry(entry("1.3.6.1.2.1.2.1.0", "ifNumber.0", "Integer32", "2"));
+    model.appendEntry(entry("1.3.6.1.2.1.31.1.1.1.1.7", "ifName.7", "DisplayString",
+                            "GigabitEthernet0/7"));
+
+    // One row matches in the value column, one in the name column and one in
+    // the OID column: filtering must look at all of them.
+    proxy.setFilterText(QStringLiteral("snmp-test"));
+    QCOMPARE(proxy.rowCount(), 1);
+
+    proxy.setFilterText(QStringLiteral("ifNumber"));
+    QCOMPARE(proxy.rowCount(), 1);
+
+    proxy.setFilterText(QStringLiteral("1.3.6.1.2.1.31.1.1.1.1"));
+    QCOMPARE(proxy.rowCount(), 1);
+
+    proxy.setFilterText(QStringLiteral("GigabitEthernet"));
+    QCOMPARE(proxy.rowCount(), 1);
+
+    proxy.setFilterText(QString());
+    QCOMPARE(proxy.rowCount(), 3);
+}
+
+void TestQueryModels::proxyIsCaseInsensitive()
+{
+    QueryResultModel model;
+    QueryFilterProxy proxy;
+    proxy.setSourceModel(&model);
+
+    model.appendEntry(entry("1.3.6.1.2.1.1.5.0", "sysName.0", "DisplayString",
+                            "Snmp-Test-01"));
+
+    proxy.setFilterText(QStringLiteral("SNMP-TEST"));
+    QCOMPARE(proxy.rowCount(), 1);
+}
+
+void TestQueryModels::proxyHidesErrors()
+{
+    QueryResultModel model;
+    QueryFilterProxy proxy;
+    proxy.setSourceModel(&model);
+
+    model.appendEntry(entry("1.3.6.1.2.1.1.5.0", "sysName.0", "DisplayString", "x"));
+    model.appendEntry(entry("1.3.6.1.2.1.99.1.0", QString(), QString(), QString(),
+                            "No Such Object"));
+
+    QCOMPARE(proxy.rowCount(), 2);
+
+    proxy.setHideErrors(true);
+    QCOMPARE(proxy.rowCount(), 1);
+    QCOMPARE(proxy.index(0, QueryResultModel::ObjectColumn).data().toString(),
+             QStringLiteral("sysName.0"));
+
+    proxy.setHideErrors(false);
+    QCOMPARE(proxy.rowCount(), 2);
+}
+
+void TestQueryModels::proxyFiltersRowsAddedAfterTheFilter()
+{
+    QueryResultModel model;
+    QueryFilterProxy proxy;
+    proxy.setSourceModel(&model);
+
+    // A user types in the filter and then starts a walk: every row arrives
+    // after the filter is in place.
+    proxy.setFilterText(QStringLiteral("ifName"));
+    QCOMPARE(proxy.rowCount(), 0);
+
+    model.appendEntry(entry("1.3.6.1.2.1.31.1.1.1.1.1", "ifName.1",
+                            "DisplayString", "eth0"));
+    model.appendEntry(entry("1.3.6.1.2.1.1.5.0", "sysName.0",
+                            "DisplayString", "snmp-test-01"));
+
+    QCOMPARE(proxy.rowCount(), 1);
+    QCOMPARE(proxy.index(0, QueryResultModel::ObjectColumn).data().toString(),
+             QStringLiteral("ifName.1"));
+}
+
+void TestQueryModels::proxySortsIndexNumerically()
+{
+    QueryResultModel model;
+    QueryFilterProxy proxy;
+    proxy.setSourceModel(&model);
+    proxy.setSortRole(Qt::UserRole);
+
+    // Twelve rows: as text, "10" would sort before "2" and the # column would
+    // look shuffled after the tenth result.
+    for (int i = 1; i <= 12; i++)
+        model.appendEntry(entry(QStringLiteral("1.3.6.1.2.1.2.2.1.1.%1").arg(i),
+                                QStringLiteral("ifIndex.%1").arg(i),
+                                QStringLiteral("InterfaceIndex"),
+                                QString::number(i)));
+
+    proxy.sort(QueryResultModel::IndexColumn, Qt::AscendingOrder);
+
+    for (int row = 0; row < proxy.rowCount(); row++)
+    {
+        QCOMPARE(proxy.index(row, QueryResultModel::IndexColumn).data().toString(),
+                 QString::number(row + 1));
+    }
+}
+
+void TestQueryModels::tableModelStartsEmpty()
+{
+    QueryTableModel model;
+
+    QCOMPARE(model.rowCount(), 0);
+    QCOMPARE(model.columnCount(), 1);   // just the instance column
+}
+
+void TestQueryModels::tableModelExposesColumnsAndInstances()
+{
+    QueryTableModel model;
+    model.beginTable(QStringLiteral("Instance"),
+                     QStringList() << "ifIndex" << "ifDescr" << "ifType");
+
+    QCOMPARE(model.columnCount(), 4);
+    QCOMPARE(model.headerData(0, Qt::Horizontal).toString(),
+             QStringLiteral("Instance"));
+    QCOMPARE(model.headerData(2, Qt::Horizontal).toString(),
+             QStringLiteral("ifDescr"));
+
+    model.appendRow(QStringLiteral("7"),
+                    QStringList() << "7" << "GigabitEthernet0/7" << "6");
+
+    QCOMPARE(model.rowCount(), 1);
+    QCOMPARE(model.data(model.index(0, 0)).toString(), QStringLiteral("7"));
+    QCOMPARE(model.data(model.index(0, 2)).toString(),
+             QStringLiteral("GigabitEthernet0/7"));
+}
+
+void TestQueryModels::tableModelFillsMissingCells()
+{
+    QueryTableModel model;
+    model.beginTable(QStringLiteral("Instance"),
+                     QStringList() << "ifIndex" << "ifAlias");
+
+    // Sparse rows are normal: an agent answers notAvailable for the cells it
+    // does not implement, so a short cell list must not shift the columns.
+    model.appendRow(QStringLiteral("3"), QStringList() << "3");
+
+    QCOMPARE(model.data(model.index(0, 1)).toString(), QStringLiteral("3"));
+    QCOMPARE(model.data(model.index(0, 2)).toString(),
+             QStringLiteral("not available"));
+}
+
+void TestQueryModels::statusIsEmittedOnce()
+{
+    QueryResultModel model;
+    QSignalSpy spy(&model, &QueryModelBase::statusChanged);
+
+    model.setStatus(QStringLiteral("Query started"));
+    model.setStatus(QStringLiteral("Query started"));
+
+    QCOMPARE(spy.count(), 1);
+
+    model.setStatus(QStringLiteral("Timeout"), true);
+    QCOMPARE(spy.count(), 2);
+    QCOMPARE(spy.last().at(1).toBool(), true);
+    QVERIFY(model.statusIsError());
+}
+
+QTEST_GUILESS_MAIN(TestQueryModels)
+
+#include "tst_querymodels.moc"

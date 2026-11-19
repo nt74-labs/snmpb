@@ -1,0 +1,327 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "querymodels.h"
+
+#include <QVariant>
+
+// ---------------------------------------------------------------------------
+// QueryModelBase
+// ---------------------------------------------------------------------------
+
+QueryModelBase::QueryModelBase(QObject *parent)
+    : QAbstractTableModel(parent)
+{
+}
+
+void QueryModelBase::setStatus(const QString &text, bool error)
+{
+    if ((text == m_status) && (error == m_statusError))
+        return;
+
+    m_status = text;
+    m_statusError = error;
+    emit statusChanged(m_status, m_statusError);
+}
+
+// ---------------------------------------------------------------------------
+// QueryResultModel
+// ---------------------------------------------------------------------------
+
+QueryResultModel::QueryResultModel(QObject *parent)
+    : QueryModelBase(parent)
+{
+}
+
+int QueryResultModel::rowCount(const QModelIndex &parent) const
+{
+    // A table model has no children below a cell.
+    return parent.isValid() ? 0 : m_entries.size();
+}
+
+int QueryResultModel::columnCount(const QModelIndex &parent) const
+{
+    return parent.isValid() ? 0 : ColumnCount;
+}
+
+QVariant QueryResultModel::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid() || (index.row() >= m_entries.size()))
+        return QVariant();
+
+    const QueryResultEntry &entry = m_entries.at(index.row());
+
+    switch (role)
+    {
+    case Qt::DisplayRole:
+    case Qt::ToolTipRole:
+        switch (index.column())
+        {
+        case IndexColumn:
+            // The tooltip repeats the OID: the index is a sequence number, not
+            // something to copy.
+            return (role == Qt::ToolTipRole)
+                       ? QVariant(entry.oid)
+                       : QVariant(index.row() + 1);
+        case ObjectColumn:
+            // An unresolved OID still has a row; an empty cell is honest about
+            // it, "-" would look like a value.
+            return (role == Qt::ToolTipRole) ? QVariant(entry.oid)
+                                             : QVariant(entry.name);
+        case OidColumn:
+            return entry.oid;
+        case TypeColumn:
+            return entry.type;
+        case StatusColumn:
+            return entry.status;
+        case ValueColumn:
+            return entry.value;
+        default:
+            return QVariant();
+        }
+
+    case Qt::UserRole:
+        // Sort key. The index sorts numerically; every other column sorts by
+        // the text it shows.
+        if (index.column() == IndexColumn)
+            return index.row() + 1;
+        return data(index, Qt::DisplayRole);
+
+    case Qt::TextAlignmentRole:
+        return (index.column() == IndexColumn)
+                   ? QVariant(int(Qt::AlignRight | Qt::AlignVCenter))
+                   : QVariant(int(Qt::AlignLeft | Qt::AlignVCenter));
+
+    case ErrorRole:
+        return entry.isError();
+
+    case MonospaceRole:
+        // OIDs and values are read column-wise; a proportional font makes
+        // "ifIndex.10" and "ifIndex.1O" indistinguishable.
+        return (index.column() == OidColumn) || (index.column() == ValueColumn);
+
+    default:
+        return QVariant();
+    }
+}
+
+QVariant QueryResultModel::headerData(int section, Qt::Orientation orientation,
+                                      int role) const
+{
+    if ((role != Qt::DisplayRole) || (orientation != Qt::Horizontal))
+        return QVariant();
+
+    switch (section)
+    {
+    case IndexColumn:  return QStringLiteral("#");
+    case ObjectColumn: return tr("Object");
+    case OidColumn:    return QStringLiteral("OID");
+    case TypeColumn:   return tr("Type");
+    case StatusColumn: return tr("Status");
+    case ValueColumn:  return tr("Value");
+    default:           return QVariant();
+    }
+}
+
+void QueryResultModel::beginRun(const QString &summary)
+{
+    clear();
+    setStatus(summary);
+    emit runStarted();
+}
+
+void QueryResultModel::clear()
+{
+    if (!m_entries.isEmpty())
+    {
+        beginResetModel();
+        m_entries.clear();
+        m_rowByOid.clear();
+        endResetModel();
+    }
+
+    m_duplicates = 0;
+}
+
+int QueryResultModel::appendEntry(const QueryResultEntry &entry)
+{
+    QueryResultEntry normalised = entry;
+    normalised.oid = normalizeOid(normalised.oid);
+
+    const int existing = normalised.oid.isEmpty()
+                             ? -1
+                             : m_rowByOid.value(normalised.oid, -1);
+
+    if (existing >= 0)
+    {
+        // Keep the row where it is, so the table does not jump under the
+        // cursor during a walk, and let the newest value win.
+        m_entries[existing] = normalised;
+        m_duplicates++;
+        emit dataChanged(index(existing, 0),
+                         index(existing, ColumnCount - 1));
+        return existing;
+    }
+
+    const int row = m_entries.size();
+    beginInsertRows(QModelIndex(), row, row);
+    m_entries.append(normalised);
+    if (!normalised.oid.isEmpty())
+        m_rowByOid.insert(normalised.oid, row);
+    endInsertRows();
+
+    return row;
+}
+
+QString QueryResultModel::normalizeOid(const QString &oid)
+{
+    return oid.startsWith(QLatin1Char('.')) ? oid.mid(1) : oid;
+}
+
+// ---------------------------------------------------------------------------
+// QueryTableModel
+// ---------------------------------------------------------------------------
+
+QueryTableModel::QueryTableModel(QObject *parent)
+    : QueryModelBase(parent)
+{
+}
+
+int QueryTableModel::rowCount(const QModelIndex &parent) const
+{
+    return parent.isValid() ? 0 : m_instances.size();
+}
+
+int QueryTableModel::columnCount(const QModelIndex &parent) const
+{
+    // The instance column is always there, even before a table is known.
+    return parent.isValid() ? 0 : m_columns.size() + 1;
+}
+
+QVariant QueryTableModel::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid() || (index.row() >= m_instances.size()))
+        return QVariant();
+
+    const QString &instance = m_instances.at(index.row());
+    const int cell = index.column() - 1;
+
+    switch (role)
+    {
+    case Qt::DisplayRole:
+        if (index.column() == 0)
+            return instance;
+        if (cell >= m_rows.at(index.row()).size())
+            return tr("not available");
+        return m_rows.at(index.row()).at(cell);
+
+    case Qt::ToolTipRole:
+        if (index.column() == 0)
+            return tr("Index instance %1").arg(instance);
+        return QVariant();
+
+    case ErrorRole:
+        return false;
+
+    case MonospaceRole:
+        // The instance column is an OID suffix and the cells are values.
+        return true;
+
+    default:
+        return QVariant();
+    }
+}
+
+QVariant QueryTableModel::headerData(int section, Qt::Orientation orientation,
+                                     int role) const
+{
+    if ((role != Qt::DisplayRole) || (orientation != Qt::Horizontal))
+        return QVariant();
+
+    if (section == 0)
+        return m_instanceHeader;
+
+    const int cell = section - 1;
+    return (cell < m_columns.size()) ? QVariant(m_columns.at(cell))
+                                     : QVariant();
+}
+
+void QueryTableModel::beginTable(const QString &instanceHeader,
+                                 const QStringList &columns)
+{
+    beginResetModel();
+    m_instanceHeader = instanceHeader;
+    m_columns = columns;
+    m_instances.clear();
+    m_rows.clear();
+    endResetModel();
+
+    emit tableStarted();
+}
+
+void QueryTableModel::appendRow(const QString &instance, const QStringList &cells)
+{
+    const int row = m_instances.size();
+    beginInsertRows(QModelIndex(), row, row);
+    m_instances.append(instance);
+    m_rows.append(cells);
+    endInsertRows();
+}
+
+// ---------------------------------------------------------------------------
+// QueryFilterProxy
+// ---------------------------------------------------------------------------
+
+QueryFilterProxy::QueryFilterProxy(QObject *parent)
+    : QSortFilterProxyModel(parent)
+{
+}
+
+void QueryFilterProxy::setFilterText(const QString &text)
+{
+    if (text == m_text)
+        return;
+
+    m_text = text;
+    invalidateFilter();
+}
+
+void QueryFilterProxy::setHideErrors(bool hide)
+{
+    if (hide == m_hide_errors)
+        return;
+
+    m_hide_errors = hide;
+    invalidateFilter();
+}
+
+bool QueryFilterProxy::filterAcceptsRow(int sourceRow,
+                                        const QModelIndex &sourceParent) const
+{
+    if (m_hide_errors)
+    {
+        const QModelIndex first =
+            sourceModel()->index(sourceRow, 0, sourceParent);
+        if (sourceModel()->data(first, QueryModelBase::ErrorRole).toBool())
+            return false;
+    }
+
+    return m_text.isEmpty() || rowMatches(sourceRow, sourceParent);
+}
+
+bool QueryFilterProxy::rowMatches(int sourceRow,
+                                  const QModelIndex &sourceParent) const
+{
+    const int columns = sourceModel()->columnCount(sourceParent);
+
+    for (int column = 0; column < columns; column++)
+    {
+        const QModelIndex cell =
+            sourceModel()->index(sourceRow, column, sourceParent);
+        if (sourceModel()->data(cell).toString().contains(m_text,
+                                                          Qt::CaseInsensitive))
+            return true;
+    }
+
+    return false;
+}

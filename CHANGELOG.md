@@ -6,7 +6,33 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Export query results to CSV** (`File → Export Query Results…`, or the
+  button over the result table) and `Edit → Find in Results` (Ctrl+Shift+F),
+  which puts the cursor in the result filter. The CSV uses the same writer as
+  the trap export: RFC 4180 quoting, formula-injection guard, CRLF and a UTF-8
+  BOM, so a value containing a comma (a Cisco `sysDescr`, say) survives Excel
+  and `awk -F,` alike. What is exported is what is visible: the filter and the
+  sort apply.
+- The default preload set now includes `HOST-RESOURCES-MIB`, `BRIDGE-MIB` and
+  `SNMP-USER-BASED-SM-MIB` alongside MIB-II, `IF-MIB` and the SNMPv3 framework
+  modules. A first walk against an unconfigured server or switch resolves
+  without a module load on every OID; everything else still loads on demand.
+
 ### Changed
+- **Query results are a table, not a log.** The `QTextEdit` that received
+  pre-formatted HTML from `Agent::AsyncCallback()` is gone. Results are one row
+  per varbind — number, object name with instance, numeric OID, type, status,
+  value — sortable by any column, filterable from one free-text field, and
+  copyable as TSV. The `-----SNMP query started-----` markup became a status
+  line ("Finished: 4 request(s), 50 object(s)"). A table walk now fills a real
+  matrix (one row per instance) instead of an HTML `<table>`, and repeated OIDs
+  — normal at the boundary of a bulk walk — update the row they already have,
+  with the count reported. The models live in `snmpb_query` (Qt::Core only, so
+  no GUI is needed to test them) and are covered by
+  `tests/unit/tst_querymodels.cpp`. The old log buffered ten objects before
+  repainting because appending to a QTextEdit was slow; a table model updates
+  row-wise and has no such limit.
 - **Per-user files follow each platform's conventions.** Preferences now use
   `QSettings` in its native format instead of forcing an INI file on every
   system: `~/Library/Preferences/org.snmpb.SnmpB.plist` on macOS (same

@@ -27,6 +27,7 @@
 #include <algorithm>
 #include "agent.h"
 #include "mibmodule.h"
+#include "querymodels.h"
 #include "snmp_pp/notifyqueue.h"
 #include "preferences.h"
 #include "mibselection.h"
@@ -804,9 +805,132 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
     nbr++;
 }
 
+namespace {
+
+// Type label for the results table. snmp++ reports the wire syntax for every
+// varbind, so a column always has a type -- even for an OID no MIB describes.
+QString SyntaxName(int syntax)
+{
+    switch (syntax)
+    {
+    case sNMP_SYNTAX_INT:            return QStringLiteral("INTEGER");
+    case sNMP_SYNTAX_BITS:           return QStringLiteral("BITS");
+    case sNMP_SYNTAX_OCTETS:         return QStringLiteral("OCTET STRING");
+    case sNMP_SYNTAX_OID:            return QStringLiteral("OID");
+    case sNMP_SYNTAX_IPADDR:         return QStringLiteral("IpAddress");
+    case sNMP_SYNTAX_CNTR32:         return QStringLiteral("Counter32");
+    case sNMP_SYNTAX_GAUGE32:        return QStringLiteral("Gauge32");
+    case sNMP_SYNTAX_TIMETICKS:      return QStringLiteral("TimeTicks");
+    case sNMP_SYNTAX_OPAQUE:         return QStringLiteral("Opaque");
+    case sNMP_SYNTAX_CNTR64:         return QStringLiteral("Counter64");
+    case sNMP_SYNTAX_NOSUCHOBJECT:   return QStringLiteral("No Such Object");
+    case sNMP_SYNTAX_NOSUCHINSTANCE: return QStringLiteral("No Such Instance");
+    case sNMP_SYNTAX_ENDOFMIBVIEW:   return QStringLiteral("End of MIB View");
+    default:                         return QString();
+    }
+}
+
+} // namespace
+
+// Turns one varbind into a result row. The MIB work (finding the defining
+// module, loading it when this OID came from a subtree that was not loaded
+// yet, naming the type) stays here: the models hold finished strings and know
+// nothing about agents or MIBs.
+QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
+{
+    QueryResultEntry entry;
+
+    Oid oid;
+    vb.get_oid(oid);
+
+    const QString oidString = QString::fromLatin1(vb.get_printable_oid());
+    entry.oid = QueryResultModel::normalizeOid(oidString);
+
+    if (!errorText.isEmpty())
+    {
+        entry.status = errorText;
+        return entry;
+    }
+
+    entry.type = SyntaxName(vb.get_syntax());
+
+    const MibNodeInfo *node = nullptr;
+
+    // A walk can leave the loaded tree; each round either loads the module that
+    // explains the OID or ends the loop. The counter only guards against a
+    // backend that reports success without learning anything.
+    for (int attempt = 0; attempt < 8; attempt++)
+    {
+        node = GetNodeFromOid(oid);
+
+        if (!node)
+        {
+            const QString module =
+                s->MibModuleObj()->LoadBestModule(oid.get_printable());
+            if (module.isEmpty())
+                break;
+
+            s->MainUI()->Query->results()->setStatus(tr("Loading %1...").arg(module));
+            continue;
+        }
+
+        // Only a whole-sub-identifier suffix is an instance of this node; a
+        // partial match means the defining module is still missing.
+        if (MibInstanceSuffix(node, oidString) != QLatin1String(".0"))
+        {
+            const QString module =
+                s->MibModuleObj()->LoadBestModule(oid.get_printable());
+            if (!module.isEmpty())
+            {
+                s->MainUI()->Query->results()->setStatus(tr("Loading %1...").arg(module));
+                continue;
+            }
+        }
+
+        // A value that is itself an OID is only readable once its target is
+        // known.
+        const MibTypeInfo *type = node->Type();
+        if (type && (type->BaseType() == MibBaseType::ObjectIdentifier))
+        {
+            Oid value_oid;
+            vb.get_value(value_oid);
+
+            const QString module =
+                s->MibModuleObj()->LoadBestModule(value_oid.get_printable());
+            if (!module.isEmpty())
+            {
+                s->MainUI()->Query->results()->setStatus(tr("Loading %1...").arg(module));
+                continue;
+            }
+        }
+
+        break;
+    }
+
+    if (!node)
+    {
+        entry.value = QString::fromLatin1(vb.get_printable_value());
+        return entry;
+    }
+
+    entry.name = MibNameWithInstance(node, oidString);
+
+    // The textual convention is what a user recognizes ("DisplayString",
+    // "InterfaceIndex"); the wire syntax from above stays only when the MIB
+    // has no name for the type.
+    const MibTypeInfo *type = node->Type();
+    if (type && !type->Name().isEmpty())
+        entry.type = type->Name();
+
+    entry.value = GetPrintableValue(node, &vb);
+
+    return entry;
+}
+
 void Agent::AsyncCallback(int reason, Pdu &pdu,
                           SnmpTarget &target, int iswalk)
 {
+    QueryResultModel *results = s->MainUI()->Query->results();
     int pdu_error;
     int vb_error = 0;
     int pdu_index = 0;
@@ -822,14 +946,14 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     case SNMP_CLASS_SESSION_DESTROYED:
         break;
     case SNMP_CLASS_TIMEOUT:
-        msg = tr("<font color=red>Timeout</font>");
+        results->setStatus(tr("Timeout: no response from the agent"), true);
         goto cleanup;
     default:
-        msg = tr("<font color=red>No response received: (%1) %2</font>")
-                       .arg(reason).arg(Snmp::error_msg(reason));
+        results->setStatus(tr("No response received: (%1) %2")
+                               .arg(reason).arg(Snmp::error_msg(reason)), true);
         goto cleanup;
     }
-    
+
     // Look at the error status of the Pdu
     pdu_error = pdu.get_error_status();
 
@@ -843,8 +967,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
             start_index = objects = pdu_index-1;
         else
         {
-            msg = tr("<font color=red>%1</font><br>")
-                .arg(Snmp::error_msg(pdu_error));
+            results->setStatus(Snmp::error_msg(pdu_error), true);
             goto cleanup;
         }
     }
@@ -852,146 +975,54 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     // The Pdu must contain at least one Vb
     if (pdu.get_vb_count() == 0)
     {
-        msg = tr("<font color=red>Pdu is empty</font>");
+        results->setStatus(tr("The response contained no variable bindings"),
+                           true);
         goto cleanup;
     }
 
     requests++;
- 
+
     for ( z=start_index; z < pdu.get_vb_count(); z++)
     {
         pdu.get_vb( vb, z );
 
-        // look for var bind exception, applies to v2 only   
-        if ( (vb_error = vb.get_syntax()) != sNMP_SYNTAX_ENDOFMIBVIEW )
-        {
-            Oid tmp;
-            vb.get_oid(tmp);
+        vb_error = vb.get_syntax();
 
-            if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) && 
-                (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
-                vb_error = 0;
-
-            // Stop there if we're out of scope
-            if (iswalk && tmp.nCompare(theoid.len(), theoid))
-            {
-                goto end;
-            }
-            else
-            {
-                objects++;
-
-node_restart:
-                const MibNodeInfo *node = GetNodeFromOid(tmp);
-
-                // Oid not fully resolved, attempting to load mib that will
-                if (!node)
-                {
-                    QString mod = 
-                        s->MibModuleObj()->LoadBestModule(tmp.get_printable());
-                    if (mod != "")
-                    {
-                        msg += tr("[<font color=red>Loading %1</font>]<br>").arg(mod);
-                        goto node_restart;
-                    }
-                }
-
-                if (node)
-                {
-                    const QString oidString =
-                        QString::fromLatin1(vb.get_printable_oid());
-                    const QString suffix = MibInstanceSuffix(node, oidString);
-
-                    // Oid not fully resolved, attempting to load mib that will
-                    if (suffix != QLatin1String(".0"))
-                    {
-                        QString mod = 
-                            s->MibModuleObj()->LoadBestModule(tmp.get_printable());
-                        if (mod != "")
-                        {
-                            msg += tr("[<font color=red>Loading %1</font>]<br>").arg(mod);
-                            goto node_restart;
-                        }
-                    }
-         
-                    // If the VB type is an OID, make sure the best module 
-                    // resolving it is loaded
-                    const MibTypeInfo *type = node->Type();
-                    if (type && (type->BaseType() == MibBaseType::ObjectIdentifier))
-                    {
-                        Oid val_oid;
-                        vb.get_value(val_oid);
-                        QString mod = 
-                            s->MibModuleObj()->LoadBestModule(val_oid.get_printable());
-                        if (mod != "")
-                        {
-                            msg += tr("[<font color=red>Loading %1</font>]<br>").arg(mod);
-                            goto node_restart;
-                        }
-                    }
-
-                    if (vb_error || (pdu_error && (z+1 == pdu_index)))
-                        msg += tr("<font color=red>ERROR on varbind #</font>");
-
-                    // Print the OID part
-                    msg += QString("%1: %2").arg(objects)
-                           .arg(MibNameWithInstance(node, oidString));
-
-                    if (vb_error || (pdu_error && (z+1 == pdu_index)))
-                    {
-                        if (pdu_error)
-                            msg += tr("<font color=red><br>%1</font><br>")
-                                           .arg(Snmp::error_msg(pdu_error));
-                        else
-                            msg += tr("<font color=red><br>%1</font><br>")
-                                    .arg(vb_error==sNMP_SYNTAX_NOSUCHOBJECT?
-                                             //: These two strings might best be left untranslated. It's like "not found" in a "404 Not Found".
-                                             tr("No Such Object"):tr("No Such Instance"));
-                        goto end;
-                    }
-
-                    // Print the value part
-                    msg += tr("    <font color=blue>%1</font>")
-                                   .arg(GetPrintableValue(node, &vb).toHtmlEscaped());
-                }
-                else
-                {
-                    if (vb_error || (pdu_error && (z+1 == pdu_index)))
-                    {
-                        msg += tr("<font color=red>ERROR on varbind #</font>%1: %2")
-                                       .arg(objects).arg(vb.get_printable_oid());
-                        if (pdu_error)
-                            msg += tr("<font color=red><br>%3</font><br>")
-                                           .arg(Snmp::error_msg(pdu_error));
-                        else
-                            msg += tr("<font color=red><br>%3</font><br>")
-                                           .arg(vb_error==sNMP_SYNTAX_NOSUCHOBJECT?
-                                            "No Such Object":"No Such Instance");
-                    }
-                    else
-                    {
-                        /* Unknown OID */
-                        msg += tr("%1: %2    <font color=blue>%3</font>")
-                            .arg(objects)
-                            .arg(vb.get_printable_oid())
-                            .arg(vb.get_printable_value());
-                    }
-                }
-            }
-        }
-        else
+        // The walk reached the end of what the agent serves. That is a normal
+        // end, not an error.
+        if (vb_error == sNMP_SYNTAX_ENDOFMIBVIEW)
             goto end;
-        
-        // TextEdit append is too slow ... :-( 
-        // Buffer each 10 objects before displaying.
-        if (!(objects%10))
-        {
-            s->MainUI()->Query->append(msg);
-            msg = "";
-        }
-        else
-            msg += "<br>";
-    } // for  
+
+        Oid tmp;
+        vb.get_oid(tmp);
+
+        if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) &&
+            (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
+            vb_error = 0;
+
+        // Stop there if we're out of scope
+        if (iswalk && tmp.nCompare(theoid.len(), theoid))
+            goto end;
+
+        objects++;
+
+        QString errorText;
+        if (pdu_error && (z+1 == pdu_index))
+            errorText = Snmp::error_msg(pdu_error);
+        else if (vb_error == sNMP_SYNTAX_NOSUCHOBJECT)
+            errorText = tr("No Such Object");
+        else if (vb_error == sNMP_SYNTAX_NOSUCHINSTANCE)
+            errorText = tr("No Such Instance");
+
+        const QueryResultEntry entry = MakeResultEntry(vb, errorText);
+        results->appendEntry(entry);
+
+        // An exception on a resolvable varbind ends the operation: for a walk
+        // the agent has nothing further to serve, and for a GET the response is
+        // already complete.
+        if (!errorText.isEmpty() && !entry.name.isEmpty())
+            goto end;
+    } // for
 
     // Walk request, reissue a get_bulk ...
     if (iswalk && (stop == false))
@@ -999,12 +1030,12 @@ node_restart:
         // Issue next get_bulk ...
         // last vb becomes seed of next request
         pdu.set_vblist(&vb, 1);
- 
+
         // Now do an async get_bulk
         AgentProfile *ap = s->APManagerObj()->GetAgentProfile
                             (s->MainUI()->AgentProfile->currentText());
-        status = snmp->get_bulk(pdu, target, ap?ap->GetNonRepeaters():0, 
-                                ap?ap->GetMaxRepetitions():10, 
+        status = snmp->get_bulk(pdu, target, ap?ap->GetNonRepeaters():0,
+                                ap?ap->GetMaxRepetitions():10,
                                 callback_walk, this);
 
         // Could we send it?
@@ -1013,24 +1044,29 @@ node_restart:
             timer.start(ASYNC_TIMER_MSEC);
             return;
         }
-        else
-        {
-            msg = tr("<font color=red>Could not send GETBULK request: %1</font>")
-                           .arg(Snmp::error_msg(status));
-            goto cleanup;
-        }
+
+        results->setStatus(tr("Could not send the next GETBULK request: %1")
+                               .arg(Snmp::error_msg(status)), true);
+        goto cleanup;
     }
-   
+
 end:
-    if (stop == true)
-        msg += tr("<font color=red>-----SNMP query stopped-----</font><br>");
-    else
-        msg += tr("-----SNMP query finished-----<br>");
-    msg += tr("<font color=#009000>Total # of Requests = ");
-    msg += tr("%1<br>Total # of Objects = %2</font>")
-                    .arg(requests).arg(objects);
+    {
+        QString summary = stop
+            ? tr("Stopped after %1 request(s), %2 object(s)")
+                  .arg(requests).arg(objects)
+            : tr("Finished: %1 request(s), %2 object(s)")
+                  .arg(requests).arg(objects);
+
+        // Duplicates are normal for a bulk walk and worth reporting: they are
+        // what a table that prints the same instance twice looks like.
+        if (results->duplicateCount() > 0)
+            summary += tr(", %1 duplicate OID(s) collapsed")
+                           .arg(results->duplicateCount());
+
+        results->setStatus(summary);
+    }
 cleanup:
-    s->MainUI()->Query->append(msg);
     // Dont stop the timer, but put it back to the lower-rate trap timer value
     timer.start(TRAP_TIMER_MSEC);
     s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_DEFAULT);
@@ -1040,11 +1076,13 @@ cleanup:
 
 void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
 {
+    QueryResultModel *results = s->MainUI()->Query->results();
     int pdu_error;
     int vb_error = 0;
     int pdu_index = 0;
     int start_index = 0;
     int z = 0;
+    QString last_error;
     Vb vb;   // empty Vb
     (void)target;
 
@@ -1055,14 +1093,14 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
     case SNMP_CLASS_SESSION_DESTROYED:
         break;
     case SNMP_CLASS_TIMEOUT:
-        msg = tr("<font color=red>Timeout</font>");
+        results->setStatus(tr("Timeout: no response from the agent"), true);
         goto cleanup;
     default:
-        msg = tr("<font color=red>No response received: (%1) %2</font>")
-                       .arg(reason).arg(Snmp::error_msg(reason));
+        results->setStatus(tr("No response received: (%1) %2")
+                               .arg(reason).arg(Snmp::error_msg(reason)), true);
         goto cleanup;
     }
-    
+
     // Look at the error status of the Pdu
     pdu_error = pdu.get_error_status();
 
@@ -1073,8 +1111,7 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
             start_index = objects = pdu_index-1;
         else
         {
-            msg = tr("<font color=red>%1</font><br>")
-                .arg(Snmp::error_msg(pdu_error));
+            results->setStatus(Snmp::error_msg(pdu_error), true);
             goto cleanup;
         }
     }
@@ -1082,102 +1119,48 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
     // The Pdu must contain at least one Vb
     if (pdu.get_vb_count() == 0)
     {
-        msg = tr("<font color=red>Pdu is empty</font>");
+        results->setStatus(tr("The response contained no variable bindings"),
+                           true);
         goto cleanup;
     }
 
     for ( z=start_index; z < pdu.get_vb_count(); z++)
     {
         pdu.get_vb( vb, z );
-         
-        // look for var bind exception, applies to v2 only   
-        if ( (vb_error = vb.get_syntax()) != sNMP_SYNTAX_ENDOFMIBVIEW )
-        {          
-            Oid tmp;
-            vb.get_oid(tmp);
 
-            if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) && 
-                (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
-                vb_error = 0;
+        vb_error = vb.get_syntax();
 
-            objects++;
+        if (vb_error == sNMP_SYNTAX_ENDOFMIBVIEW)
+            break;
 
-            const MibNodeInfo *node = GetNodeFromOid(tmp);
-            if (node)
-            {
-                const QString oidString =
-                    QString::fromLatin1(vb.get_printable_oid());
+        if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) &&
+            (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
+            vb_error = 0;
 
-                if (vb_error || (pdu_error && (z+1 == pdu_index)))
-                    msg += tr("<font color=red>ERROR on varbind #</font>");
+        objects++;
 
-                // Print the OID part
-                msg += tr("%1: %2").arg(objects)
-                       .arg(MibNameWithInstance(node, oidString));
+        if (pdu_error && (z+1 == pdu_index))
+            last_error = Snmp::error_msg(pdu_error);
+        else if (vb_error == sNMP_SYNTAX_NOSUCHOBJECT)
+            last_error = tr("No Such Object");
+        else if (vb_error == sNMP_SYNTAX_NOSUCHINSTANCE)
+            last_error = tr("No Such Instance");
 
-                if (vb_error || (pdu_error && (z+1 == pdu_index)))
-                {
-                    if (pdu_error)
-                        msg += tr("<font color=red><br>%1</font><br>")
-                                       .arg(Snmp::error_msg(pdu_error));
-                    else
-                        msg += tr("<font color=red><br>%1</font><br>")
-                                       .arg(vb_error==sNMP_SYNTAX_NOSUCHOBJECT?
-                                            tr("No Such Object"):tr("No Such Instance"));
-                    goto end;
-                }
+        results->appendEntry(MakeResultEntry(vb, last_error));
 
-                // Print the value part
-                msg += tr("    <font color=blue>%1</font>")
-                           .arg(GetPrintableValue(node, &vb).toHtmlEscaped());
-            }
-            else
-            {
-                /* Unknown OID */
-                if (vb_error || (pdu_error && (z+1 == pdu_index)))
-                {
-                    msg += tr("<font color=red>ERROR on varbind #</font>%1: %2")
-                                   .arg(objects).arg(vb.get_printable_oid());
-                    if (pdu_error)
-                        msg += tr("<font color=red><br>%3</font><br>")
-                                       .arg(Snmp::error_msg(pdu_error));
-                    else
-                        msg += tr("<font color=red><br>%3</font><br>")
-                                       .arg(vb_error==sNMP_SYNTAX_NOSUCHOBJECT?
-                                            tr("No Such Object"):tr("No Such Instance"));
-                }
-                else
-                {
-                    msg += tr("%1: %2    <font color=blue>%3</font>")
-                        .arg(objects)
-                        .arg(vb.get_printable_oid())
-                        .arg(vb.get_printable_value());
-                }
-            }
-        }
-        else
-            goto end;
-        
-        // TextEdit append is too slow ... :-( 
-        // Buffer each 10 objects before displaying.
-        if (!(objects%10))
-        {
-            s->MainUI()->Query->append(msg);
-            msg = "";
-        }
-        else
-            msg += "<br>";
-    } // for  
+        if (!last_error.isEmpty())
+            break;
+    }
 
-end:
-    msg += tr("-----SNMP set finished-----<br>");
+    if (last_error.isEmpty())
+        results->setStatus(tr("Set finished: %1 object(s)").arg(objects));
+    else
+        results->setStatus(tr("Set failed: %1").arg(last_error), true);
 
 cleanup:
-    s->MainUI()->Query->append(msg);
     // Dont stop the timer, but put it back to the lower-rate trap timer value
     timer.start(TRAP_TIMER_MSEC);
 }
-
 
 void Agent::WalkFrom(const QString& oid)
 {
@@ -1189,14 +1172,12 @@ void Agent::WalkFrom(const QString& oid)
     if (Setup(oid, &target, &pdu) < 0)
         return;
     
-    // Clear the Query window ...
-    s->MainUI()->Query->clear();
-    s->MainUI()->Query->append(tr("<font color=black>-----SNMP query started-----</font>"));
+    // Start a new result set ...
+    s->MainUI()->Query->results()->beginRun(tr("Query started"));
     
     // Clear some global vars
     requests = 0;
     objects  = 0;
-    msg = "";
     stop = false;
     emit StartWalk(true);
     s->MainUI()->actionStop->setEnabled(true);
@@ -1215,9 +1196,9 @@ void Agent::WalkFrom(const QString& oid)
     }
     else
     {
-        msg = tr("<font color=red>Could not send GETBULK request: %1</font>")
-                       .arg(Snmp::error_msg(status));
-        s->MainUI()->Query->append(msg);
+        s->MainUI()->Query->results()->setStatus(
+            tr("Could not send the GETBULK request: %1")
+                .arg(Snmp::error_msg(status)), true);
     }
     
     delete target;
@@ -1252,14 +1233,12 @@ void Agent::Get(const QString& oid, bool usevblist)
     if (Setup(oid, &target, &pdu, usevblist) < 0)
         return;
     
-    // Clear the Query window ...
-    s->MainUI()->Query->clear();
-    s->MainUI()->Query->append(tr("<font color=black>-----SNMP query started-----</font>"));
+    // Start a new result set ...
+    s->MainUI()->Query->results()->beginRun(tr("Query started"));
     
     // Clear some global vars
     requests = 0;
     objects  = 0;
-    msg = "";
     stop = false;
 
     // Now do an async get
@@ -1272,9 +1251,9 @@ void Agent::Get(const QString& oid, bool usevblist)
     }
     else
     {
-        msg = QString(tr("<font color=red>Could not send GET request: %1</font>"))
-                       .arg(Snmp::error_msg(status));
-        s->MainUI()->Query->append(msg);
+        s->MainUI()->Query->results()->setStatus(
+            tr("Could not send the GET request: %1")
+                .arg(Snmp::error_msg(status)), true);
     }
     
     delete target;
@@ -1291,14 +1270,12 @@ void Agent::GetNext(const QString& oid, bool usevblist)
     if (Setup(oid, &target, &pdu, usevblist) < 0)
         return;
         
-    // Clear the Query window ...
-    s->MainUI()->Query->clear();
-    s->MainUI()->Query->append(tr("<font color=black>-----SNMP query started-----</font>"));
+    // Start a new result set ...
+    s->MainUI()->Query->results()->beginRun(tr("Query started"));
     
     // Clear some global vars
     requests = 0;
     objects  = 0;
-    msg = "";
     stop = false;
  
     // Now do an async get_next
@@ -1311,9 +1288,9 @@ void Agent::GetNext(const QString& oid, bool usevblist)
     }
     else
     {
-        msg = QString(tr("<font color=red>Could not send GETNEXT request: %1</font>"))
-                       .arg(Snmp::error_msg(status));
-        s->MainUI()->Query->append(msg);
+        s->MainUI()->Query->results()->setStatus(
+            tr("Could not send the GETNEXT request: %1")
+                .arg(Snmp::error_msg(status)), true);
     }
     
     delete target;
@@ -1330,14 +1307,12 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
     if (Setup(oid, &target, &pdu, usevblist) < 0)
         return;
         
-    // Clear the Query window ...
-    s->MainUI()->Query->clear();
-    s->MainUI()->Query->append(tr("<font color=black>-----SNMP query started-----</font>"));
+    // Start a new result set ...
+    s->MainUI()->Query->results()->beginRun(tr("Query started"));
     
     // Clear some global vars
     requests = 0;
     objects  = 0;
-    msg = "";
     stop = false;
  
     // Now do an async get_bulk
@@ -1354,9 +1329,9 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
     }
     else
     {
-        msg = tr("<font color=red>Could not send GETBULK request: %1</font>")
-                       .arg(Snmp::error_msg(status));
-        s->MainUI()->Query->append(msg);
+        s->MainUI()->Query->results()->setStatus(
+            tr("Could not send the GETBULK request: %1")
+                .arg(Snmp::error_msg(status)), true);
     }
     
     delete target;
@@ -1373,14 +1348,12 @@ void Agent::Set(const QString& oid, bool usevblist)
     if (Setup(oid, &target, &pdu, usevblist) < 0)
         return;
 
-    // Clear the Query window ...
-    s->MainUI()->Query->clear();
-    s->MainUI()->Query->append(tr("<font color=black>-----SNMP set started-----</font>"));
+    // Start a new result set ...
+    s->MainUI()->Query->results()->beginRun(tr("Set started"));
 
     // Clear some global vars
     requests = 0;
     objects = 0;
-    msg = "";
     stop = false;
 
     // Now do an async set 
@@ -1393,9 +1366,9 @@ void Agent::Set(const QString& oid, bool usevblist)
     }
     else
     {
-        msg = tr("<font color=red>Could not send SET request: %1</font>")
-            .arg(Snmp::error_msg(status));
-        s->MainUI()->Query->append(msg);
+        s->MainUI()->Query->results()->setStatus(
+            tr("Could not send the SET request: %1")
+                .arg(Snmp::error_msg(status)), true);
     }
 
 
@@ -1434,131 +1407,130 @@ void Agent::TableViewFrom(const QString& oid)
     Vb tvb;
     Oid toid;
     int rows = 0;
-    
+
     if (Setup(oid, &target, &pdu) < 0)
         return;
-    
-    // Clear the Query window ...
-    s->MainUI()->Query->clear();
-    s->MainUI()->Query->append(tr("<font color=black>-----SNMP query started-----</font>"));
-    
+
+    QueryTableModel *table = s->MainUI()->Query->table();
+
     // Clear some global vars
     requests = 0;
     objects  = 0;
-    msg = "";
 
-    s->MainUI()->Query->append(tr("Collecting table objects, please wait…<br>"));
-    
     /* Set the parent oid & parent node */
     Oid poid(oid.toLatin1().data());
     const MibNodeInfo *pnode = GetNodeFromOid(poid);
     const MibBackend *mib = Mib();
 
     /* Make sure the parent is a table or row entry ... */
-    if ((pnode->Kind() != MibKind::Row) && 
-        (pnode->Kind() != MibKind::Table))
+    if (!pnode ||
+        ((pnode->Kind() != MibKind::Row) &&
+         (pnode->Kind() != MibKind::Table)))
     {
         delete target;
         delete pdu;
-        s->MainUI()->Query->append(tr("<font color=red>Abort, not a table or row entry</font>"));
+        table->setStatus(tr("Abort, not a table or row entry"), true);
         return;
     }
-   
-    /* If the oid is the table element, get the row entry element */ 
+
+    /* If the oid is the table element, get the row entry element */
     if (pnode->Kind() == MibKind::Table)
     {
         pnode = mib->Child(pnode);
+        if (!pnode)
+        {
+            delete target;
+            delete pdu;
+            table->setStatus(tr("Abort, the table has no row entry"), true);
+            return;
+        }
+
         poid = Oid (pnode->OidString().toLatin1().data());
     }
 
     /* Build the table header */
-    msg += tr("<table border=\"1\"><tr bgcolor=yellow><td>Instance</td>");
+    QStringList columns;
     for (const MibNodeInfo *node = mib->Child(pnode); node != NULL;
          node = mib->Sibling(node))
     {
-        msg += QString("<td>%1</td>").arg(node->Name());
-    }    
-    msg += QString("</tr>");
-    
+        columns << node->Name();
+    }
+
+    table->beginTable(tr("Instance"), columns);
+    table->setStatus(tr("Collecting table objects..."));
+
     /* Get next on the parent to get the first entry ... */
     tvb.set_oid(poid);
     pdu->set_vblist(&tvb, 1);
-    
+
     Oid roid(poid);
     int first = 1;
-    
+
     // Now do a sync get_next
     while (snmp->get_next(*pdu, *target) == SNMP_CLASS_SUCCESS)
     {
         pdu->get_vb(tvb, 0);
         toid = tvb.get_oid();
-        
+
         if (first) /* Get the column id we'll iterate on */
         {
             first = 0; /* reset the flag */
             roid += toid[poid.len()];
         }
 
-        // look for var bind exception, applies to v2 only   
+        // look for var bind exception, applies to v2 only
         if ( tvb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW )
             break;
-        
+
         /* Make sure we dont get out of table scope ... */
         if (toid.nCompare(roid.len(), roid))
             break;
-        
-        /* Get & print the instance part */
+
+        /* Get the instance part */
         const QString rowOid = QString::fromLatin1(roid.get_printable());
         const QString vbOid = QString::fromLatin1(tvb.get_printable_oid());
-        QString f;
+        QString instance;
         if (vbOid.startsWith(rowOid) && (vbOid.size() > rowOid.size() + 1))
-            f = vbOid.mid(rowOid.size() + 1);   /* past the '.' */
-        if (!f.isEmpty())
-            msg += QString("<tr><td bgcolor=pink>%1</td>").arg(f);
-        
+            instance = vbOid.mid(rowOid.size() + 1);   /* past the '.' */
+
         /* Loop thru all columns of that instance and build the row */
+        QStringList cells;
         for (const MibNodeInfo *node = mib->Child(pnode); node != NULL;
              node = mib->Sibling(node))
         {
             Vb svb;
             toid = Oid (node->OidString().toLatin1().data());
-            toid += f.toLatin1().data();
-            svb.set_oid(toid);    
+            toid += instance.toLatin1().data();
+            svb.set_oid(toid);
             pdu->set_vblist(&svb, 1);
-            
+
             // Now do an sync get
-            int status = snmp->get(*pdu, *target);
+            const int status = snmp->get(*pdu, *target);
 
             pdu->get_vb(svb, 0);
 
             if ((pdu->get_error_status() == SNMP_ERROR_NO_SUCH_NAME) || // For v1
                 (svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||       // For v2
-                (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE)) 
+                (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
+                (status != SNMP_CLASS_SUCCESS))
             {
-                msg += tr("<td>not available</td>");
+                cells << tr("not available");
             }
             else
-            if (status != SNMP_CLASS_SUCCESS)
             {
-                msg += tr("<td>not available</td>");
+                cells << GetPrintableValue(node, &svb);
             }
-            else
-                msg += QString("<td>%1</td>")
-                                   .arg(GetPrintableValue(node, &svb).toHtmlEscaped());
-
         }
-        msg += QString("</tr>");
+
+        table->appendRow(instance, cells);
         rows++;
-        
+
         // Next get_next ...
-        pdu->set_vblist(&tvb, 1);   
+        pdu->set_vblist(&tvb, 1);
     }
-    
-    msg += QString("</table>");
-    msg += tr("-----SNMP query finished-----<br>");
-    msg += QString("<font color=#009000>Total # of rows = %1<br>").arg(rows);
-    s->MainUI()->Query->append(msg);
-    
+
+    table->setStatus(tr("Finished: %1 row(s)").arg(rows));
+
     delete target;
     delete pdu;
 }

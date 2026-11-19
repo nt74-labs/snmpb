@@ -20,6 +20,8 @@ manager/browser: it does not implement an agent.
 - MIB browser with syntax, access, status, ranges, enums and descriptions
 - MIB editor with syntax highlighting and RFC → MIB extraction
 - Get, Get Next, Get Bulk, Get Subtree, Walk, Set, multi-varbind operations
+- Query results as a sortable, filterable table with TSV copy and CSV export;
+  duplicate OIDs from overlapping walks are collapsed into one row
 - Table view, agent discovery, trap and inform reception
 - Trap log export to CSV or JSON
 - USM user and VACM view management

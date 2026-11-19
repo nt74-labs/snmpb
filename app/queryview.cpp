@@ -1,0 +1,567 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "queryview.h"
+#include "querymodels.h"
+#include "export.h"
+
+#include <QApplication>
+#include <QCheckBox>
+#include <QClipboard>
+#include <QDate>
+#include <QFile>
+#include <QFileDialog>
+#include <QFontDatabase>
+#include <QFontMetrics>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMenu>
+#include <QPushButton>
+#include <QSet>
+#include <QShortcut>
+#include <QStackedWidget>
+#include <QStandardPaths>
+#include <QStyledItemDelegate>
+#include <QTableView>
+#include <QTimer>
+#include <QVBoxLayout>
+
+#include <algorithm>
+
+namespace {
+
+// Painter-side formatting: the model decides *what* is monospace or an error
+// (ErrorRole, MonospaceRole), the delegate decides how that looks. That keeps
+// the models free of Qt::Gui, so the unit tests need no QApplication.
+class QueryItemDelegate : public QStyledItemDelegate
+{
+public:
+    explicit QueryItemDelegate(QObject *parent = nullptr)
+        : QStyledItemDelegate(parent)
+    {
+        m_fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        const qreal size = QApplication::font().pointSizeF();
+        if (size > 0)
+            m_fixed.setPointSizeF(size);
+    }
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option,
+               const QModelIndex &index) const override
+    {
+        QStyleOptionViewItem opt(option);
+        initStyleOption(&opt, index);
+
+        if (index.data(QueryModelBase::MonospaceRole).toBool())
+            opt.font = m_fixed;
+
+        if (index.data(QueryModelBase::ErrorRole).toBool() &&
+            !(opt.state & QStyle::State_Selected))
+            opt.palette.setColor(QPalette::Text, errorColour(opt.palette));
+
+        QStyledItemDelegate::paint(painter, opt, index);
+    }
+
+private:
+    static QColor errorColour(const QPalette &palette)
+    {
+        // One red is unreadable on one of the two themes; pick by background.
+        return (palette.color(QPalette::Base).lightness() < 128)
+                   ? QColor(0xff, 0x8a, 0x80)
+                   : QColor(0xa4, 0x00, 0x22);
+    }
+
+    QFont m_fixed;
+};
+
+} // namespace
+
+QueryView::QueryView(QWidget *parent)
+    : QWidget(parent)
+{
+    m_results = new QueryResultModel(this);
+    m_table = new QueryTableModel(this);
+
+    m_results_proxy = new QueryFilterProxy(this);
+    m_results_proxy->setSourceModel(m_results);
+    m_results_proxy->setSortRole(Qt::UserRole);
+    m_results_proxy->setSortCaseSensitivity(Qt::CaseInsensitive);
+
+    m_table_proxy = new QueryFilterProxy(this);
+    m_table_proxy->setSourceModel(m_table);
+    m_table_proxy->setSortCaseSensitivity(Qt::CaseInsensitive);
+
+    m_results_view = new QTableView(this);
+    setupView(m_results_view, m_results_proxy);
+
+    QHeaderView *header = m_results_view->horizontalHeader();
+    header->setSectionResizeMode(QueryResultModel::IndexColumn, QHeaderView::Fixed);
+    header->setSectionResizeMode(QueryResultModel::ObjectColumn, QHeaderView::Interactive);
+    header->setSectionResizeMode(QueryResultModel::OidColumn, QHeaderView::Interactive);
+    header->setSectionResizeMode(QueryResultModel::TypeColumn, QHeaderView::Interactive);
+    header->setSectionResizeMode(QueryResultModel::StatusColumn, QHeaderView::Interactive);
+    header->setSectionResizeMode(QueryResultModel::ValueColumn, QHeaderView::Stretch);
+
+    // Column widths are set once instead of with ResizeToContents: that mode
+    // measures every row on every insert, which turns a 2 000-row walk into
+    // quadratic work. The user can drag them.
+    m_results_view->setColumnWidth(QueryResultModel::IndexColumn, 56);
+    m_results_view->setColumnWidth(QueryResultModel::ObjectColumn, 280);
+    m_results_view->setColumnWidth(QueryResultModel::OidColumn, 220);
+    m_results_view->setColumnWidth(QueryResultModel::TypeColumn, 130);
+    m_results_view->setColumnWidth(QueryResultModel::StatusColumn, 150);
+
+    // setSortingEnabled() sorts immediately, and the style's default indicator
+    // order is descending on macOS: a walk would render bottom-up, with the
+    // first result last. Sort by # ascending once, then leave the header to the
+    // user.
+    m_results_view->sortByColumn(QueryResultModel::IndexColumn,
+                                 Qt::AscendingOrder);
+
+    m_table_view = new QTableView(this);
+    setupView(m_table_view, m_table_proxy);
+    // A table instance is an OID suffix ("10.23.23.19", "1.3"), so column
+    // sorting would order rows lexicographically. Rows stay in walk order,
+    // which is the order the table defines.
+    m_table_view->setSortingEnabled(false);
+    // setupView() enabled sorting, which sorted this shared proxy by column 0.
+    // sort(-1) restores the source order the table walk defined.
+    m_table_proxy->sort(-1);
+    m_table_view->horizontalHeader()->setMaximumSectionSize(320);
+
+    m_stack = new QStackedWidget(this);
+    m_stack->addWidget(m_results_view);
+    m_stack->addWidget(m_table_view);
+
+    m_filter = new QLineEdit(this);
+    m_filter->setPlaceholderText(tr("Filter results by OID, name or value"));
+    m_filter->setClearButtonEnabled(true);
+    m_filter->setAccessibleName(tr("Filter results"));
+
+    m_hide_errors = new QCheckBox(tr("Hide errors"), this);
+    m_hide_errors->setToolTip(tr("Hide rows whose status reports an exception "
+                                 "(No Such Object, No Such Instance)"));
+
+    m_copy = new QPushButton(tr("Copy"), this);
+    m_copy->setToolTip(tr("Copy the selected rows as tab-separated text (Ctrl+C)"));
+
+    m_copy_all = new QPushButton(tr("Copy all"), this);
+    m_copy_all->setToolTip(tr("Copy every visible row, with a header line"));
+
+    m_export = new QPushButton(tr("Export CSV"), this);
+    m_export->setToolTip(tr("Write the visible rows to a CSV file (RFC 4180)"));
+
+    // The status line repeats what the text log said, minus the markup.
+    QFont small = font();
+    if (small.pointSizeF() > 0)
+        small.setPointSizeF(small.pointSizeF() * 0.9);
+
+    m_status = new QLabel(this);
+    m_status->setTextFormat(Qt::PlainText);
+    m_status->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_status->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    m_status->setFont(small);
+
+    m_counts = new QLabel(this);
+    m_counts->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_counts->setFont(small);
+
+    auto *toolbar = new QHBoxLayout;
+    toolbar->setContentsMargins(0, 0, 0, 0);
+    toolbar->setSpacing(6);
+    toolbar->addWidget(m_filter, 1);
+    toolbar->addWidget(m_hide_errors);
+    toolbar->addWidget(m_copy);
+    toolbar->addWidget(m_copy_all);
+    toolbar->addWidget(m_export);
+
+    auto *footer = new QHBoxLayout;
+    footer->setContentsMargins(0, 0, 0, 0);
+    footer->addWidget(m_status, 1);
+    footer->addWidget(m_counts);
+
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(4);
+    layout->addLayout(toolbar);
+    layout->addWidget(m_stack, 1);
+    layout->addLayout(footer);
+
+    connect(m_filter, &QLineEdit::textChanged,
+            this, &QueryView::filterChanged);
+    connect(m_hide_errors, &QCheckBox::toggled,
+            this, &QueryView::hideErrorsChanged);
+    connect(m_copy, &QPushButton::clicked,
+            this, &QueryView::copySelection);
+    connect(m_copy_all, &QPushButton::clicked,
+            this, &QueryView::copyAll);
+    connect(m_export, &QPushButton::clicked,
+            this, &QueryView::exportCsv);
+
+    connect(m_results, &QueryModelBase::statusChanged,
+            this, &QueryView::statusChanged);
+    connect(m_table, &QueryModelBase::statusChanged,
+            this, &QueryView::statusChanged);
+    connect(m_results, &QueryResultModel::runStarted,
+            this, &QueryView::showResultsPage);
+    connect(m_table, &QueryTableModel::tableStarted,
+            this, &QueryView::showTablePage);
+
+    for (QueryFilterProxy *proxy : {m_results_proxy, m_table_proxy})
+    {
+        connect(proxy, &QAbstractItemModel::modelReset,
+                this, &QueryView::updateCounts);
+        connect(proxy, &QAbstractItemModel::rowsInserted,
+                this, &QueryView::updateCounts);
+        connect(proxy, &QAbstractItemModel::rowsRemoved,
+                this, &QueryView::updateCounts);
+        connect(proxy, &QAbstractItemModel::layoutChanged,
+                this, &QueryView::updateCounts);
+    }
+
+    auto *copy_shortcut = new QShortcut(QKeySequence::Copy, this);
+    copy_shortcut->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(copy_shortcut, &QShortcut::activated,
+            this, &QueryView::copySelection);
+
+    // The table page's columns are measured once the rows stop arriving:
+    // measuring per inserted row is quadratic, and a table walk inserts one row
+    // per instance.
+    m_resize = new QTimer(this);
+    m_resize->setSingleShot(true);
+    m_resize->setInterval(150);
+    connect(m_resize, &QTimer::timeout, this, &QueryView::resizeTableColumns);
+    connect(m_table, &QAbstractItemModel::rowsInserted,
+            m_resize, qOverload<>(&QTimer::start));
+    connect(m_table, &QAbstractItemModel::modelReset,
+            m_resize, qOverload<>(&QTimer::start));
+
+    m_stack->setCurrentWidget(m_results_view);
+    // The "Query Results" label next to the pane has Query as its buddy; point
+    // that focus at the filter field rather than at a container.
+    setFocusProxy(m_filter);
+    m_results_view->setAccessibleName(tr("Query results"));
+    m_table_view->setAccessibleName(tr("Table view result"));
+
+    m_results->setStatus(tr("No query has been run yet"));
+    updateCounts();
+}
+
+void QueryView::setupView(QTableView *view, QueryFilterProxy *proxy)
+{
+    view->setModel(proxy);
+    view->setItemDelegate(new QueryItemDelegate(view));
+    view->setSelectionBehavior(QAbstractItemView::SelectRows);
+    view->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    view->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    view->setAlternatingRowColors(true);
+    view->setWordWrap(false);
+    view->setSortingEnabled(true);
+    view->setCornerButtonEnabled(false);
+    view->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(view, &QTableView::customContextMenuRequested,
+            this, &QueryView::tableContextMenu);
+
+    QHeaderView *header = view->horizontalHeader();
+    header->setHighlightSections(false);
+    header->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    header->setStretchLastSection(false);
+    header->setSectionsMovable(true);
+
+    QHeaderView *vertical = view->verticalHeader();
+    vertical->setVisible(false);
+    vertical->setSectionResizeMode(QHeaderView::Fixed);
+    vertical->setDefaultSectionSize(
+        qMax(22, QFontMetrics(view->font()).height() + 8));
+}
+
+QTableView *QueryView::currentView() const
+{
+    return (m_stack->currentWidget() == m_table_view) ? m_table_view
+                                                      : m_results_view;
+}
+
+QueryFilterProxy *QueryView::currentProxy() const
+{
+    return (currentView() == m_table_view) ? m_table_proxy : m_results_proxy;
+}
+
+QAbstractItemModel *QueryView::currentModel() const
+{
+    return currentView()->model();
+}
+
+void QueryView::showResultsPage()
+{
+    // A new run starts unfiltered: the previous query's filter applied to a
+    // different OID subtree silently hides every row.
+    m_filter->clear();
+    m_stack->setCurrentWidget(m_results_view);
+    updateCounts();
+}
+
+void QueryView::showTablePage()
+{
+    m_filter->clear();
+    m_stack->setCurrentWidget(m_table_view);
+    updateCounts();
+}
+
+void QueryView::resizeTableColumns()
+{
+    // A very large table is left at the default widths: measuring thousands of
+    // rows to save the user one drag is not a trade worth making.
+    if (m_table_view->model() && (m_table_view->model()->rowCount() > 2000))
+        return;
+
+    m_table_view->resizeColumnsToContents();
+}
+
+void QueryView::filterChanged(const QString &text)
+{
+    m_results_proxy->setFilterText(text);
+    m_table_proxy->setFilterText(text);
+    updateCounts();
+}
+
+void QueryView::hideErrorsChanged(bool hide)
+{
+    m_results_proxy->setHideErrors(hide);
+    m_table_proxy->setHideErrors(hide);
+    updateCounts();
+}
+
+void QueryView::statusChanged(const QString &text, bool error)
+{
+    showMessage(text, error);
+}
+
+void QueryView::showMessage(const QString &text, bool error)
+{
+    m_status->setText(text);
+
+    QColor colour = palette().color(QPalette::WindowText);
+    if (error)
+    {
+        colour = (palette().color(QPalette::Base).lightness() < 128)
+                     ? QColor(0xff, 0x8a, 0x80)
+                     : QColor(0xa4, 0x00, 0x22);
+    }
+
+    m_status->setStyleSheet(QStringLiteral("color: %1").arg(colour.name()));
+}
+
+void QueryView::updateCounts()
+{
+    QueryFilterProxy *proxy = currentProxy();
+    const QAbstractItemModel *source = proxy->sourceModel();
+    const int total = source ? source->rowCount() : 0;
+    const int visible = proxy->rowCount();
+
+    m_counts->setText(tr("%1 of %2 rows").arg(visible).arg(total));
+
+    m_copy->setEnabled(visible > 0);
+    m_copy_all->setEnabled(visible > 0);
+    m_export->setEnabled(visible > 0);
+}
+
+QString QueryView::rowsAsText(const QList<int> &rows, bool withHeader) const
+{
+    QAbstractItemModel *model = currentModel();
+    if (!model)
+        return QString();
+
+    const QTableView *view = currentView();
+    const int columns = model->columnCount();
+
+    QStringList lines;
+
+    if (withHeader)
+    {
+        QStringList header;
+        for (int column = 0; column < columns; column++)
+        {
+            if (!view->isColumnHidden(column))
+                header << model->headerData(column, Qt::Horizontal).toString();
+        }
+        lines << header.join(QLatin1Char('\t'));
+    }
+
+    for (int row : rows)
+    {
+        QStringList cells;
+        for (int column = 0; column < columns; column++)
+        {
+            if (view->isColumnHidden(column))
+                continue;
+
+            // A value may be a multi-line octet string; a spreadsheet cell
+            // cannot be, and an embedded tab would shift the columns.
+            QString text =
+                model->index(row, column).data(Qt::DisplayRole).toString();
+            text.replace(QLatin1Char('\t'), QLatin1Char(' '));
+            text.replace(QLatin1Char('\r'), QLatin1Char(' '));
+            text.replace(QLatin1Char('\n'), QLatin1Char(' '));
+            cells << text;
+        }
+        lines << cells.join(QLatin1Char('\t'));
+    }
+
+    return lines.join(QLatin1Char('\n'));
+}
+
+void QueryView::copySelection()
+{
+    QTableView *view = currentView();
+    if (!view || !view->model())
+        return;
+
+    QSet<int> selected;
+    const QModelIndexList indexes = view->selectionModel()->selectedIndexes();
+    for (const QModelIndex &index : indexes)
+        selected.insert(index.row());
+
+    if (selected.isEmpty())
+    {
+        const QModelIndex current = view->currentIndex();
+        if (!current.isValid())
+            return;
+        selected.insert(current.row());
+    }
+
+    QList<int> rows = selected.values();
+    std::sort(rows.begin(), rows.end());
+
+    QGuiApplication::clipboard()->setText(rowsAsText(rows, false));
+}
+
+void QueryView::copyAll()
+{
+    QAbstractItemModel *model = currentModel();
+    if (!model || (model->rowCount() == 0))
+        return;
+
+    QList<int> rows;
+    rows.reserve(model->rowCount());
+    for (int row = 0; row < model->rowCount(); row++)
+        rows << row;
+
+    QGuiApplication::clipboard()->setText(rowsAsText(rows, true));
+}
+
+void QueryView::focusFilter()
+{
+    m_filter->setFocus(Qt::ShortcutFocusReason);
+    m_filter->selectAll();
+}
+
+QByteArray QueryView::resultsAsCsv() const
+{
+    QAbstractItemModel *model = currentModel();
+    if (!model)
+        return QByteArray();
+
+    const QTableView *view = currentView();
+    const int columns = model->columnCount();
+
+    QStringList header;
+    for (int column = 0; column < columns; column++)
+    {
+        if (!view->isColumnHidden(column))
+            header << model->headerData(column, Qt::Horizontal).toString();
+    }
+
+    QList<QStringList> rows;
+    for (int row = 0; row < model->rowCount(); row++)
+    {
+        QStringList cells;
+        for (int column = 0; column < columns; column++)
+        {
+            if (view->isColumnHidden(column))
+                continue;
+            cells << model->index(row, column).data(Qt::DisplayRole).toString();
+        }
+        rows << cells;
+    }
+
+    // toCsv() escapes quoting, guards against formula injection and emits
+    // CRLF plus a UTF-8 BOM, which is what makes Excel read it correctly.
+    return SnmpBExport::toCsv(header, rows);
+}
+
+void QueryView::exportCsv()
+{
+    QAbstractItemModel *model = currentModel();
+    if (!model || (model->rowCount() == 0))
+        return;
+
+    QString start = QStandardPaths::writableLocation(
+        QStandardPaths::DocumentsLocation);
+    start += QStringLiteral("/snmpb-results-%1.csv")
+                 .arg(QDate::currentDate().toString(Qt::ISODate));
+
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Export Query Results"), start, tr("CSV files (*.csv)"));
+
+    if (path.isEmpty())
+        return;
+
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        showMessage(tr("Could not write %1: %2").arg(path, file.errorString()),
+                    true);
+        return;
+    }
+
+    const QByteArray data = resultsAsCsv();
+    if (file.write(data) != data.size())
+    {
+        showMessage(tr("Could not write %1: %2").arg(path, file.errorString()),
+                    true);
+        return;
+    }
+
+    showMessage(tr("Exported %1 rows to %2").arg(model->rowCount()).arg(path));
+}
+
+void QueryView::tableContextMenu(const QPoint &position)
+{
+    QTableView *view = qobject_cast<QTableView *>(sender());
+    if (!view)
+        return;
+
+    const QModelIndex index = view->indexAt(position);
+    if (!index.isValid())
+        return;
+
+    view->setCurrentIndex(index);
+
+    QMenu menu(this);
+    QAction *copy_cell = menu.addAction(tr("Copy Cell"));
+    QAction *copy_row = menu.addAction(tr("Copy Row"));
+    menu.addSeparator();
+    QAction *copy_all = menu.addAction(tr("Copy All Rows"));
+
+    QAction *chosen = menu.exec(view->viewport()->mapToGlobal(position));
+    if (!chosen)
+        return;
+
+    if (chosen == copy_cell)
+    {
+        QString text = index.data(Qt::DisplayRole).toString();
+        text.replace(QLatin1Char('\r'), QLatin1Char(' '));
+        text.replace(QLatin1Char('\n'), QLatin1Char(' '));
+        QGuiApplication::clipboard()->setText(text);
+    }
+    else if (chosen == copy_row)
+    {
+        QGuiApplication::clipboard()->setText(
+            rowsAsText(QList<int>() << index.row(), false));
+    }
+    else if (chosen == copy_all)
+    {
+        copyAll();
+    }
+}
