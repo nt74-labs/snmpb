@@ -26,6 +26,12 @@ set(GUI_SOURCES
     markerwidget.h
     mibeditor.cpp
     mibeditor.h
+    mibimport.cpp
+    mibimport.h
+    mibindex.cpp
+    mibindex.h
+    miblibrary.cpp
+    miblibrary.h
     mibhighlighter.cpp
     mibhighlighter.h
     mibmodule.cpp

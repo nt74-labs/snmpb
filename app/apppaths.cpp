@@ -3,6 +3,7 @@
 
 #include "apppaths.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -79,6 +80,37 @@ QString AppPaths::DataDir()
 
     QDir().mkpath(dir);
     return dir;
+}
+
+QString AppPaths::MibCollectionDir()
+{
+    const QString dir = DataDir() + QStringLiteral("/mibs");
+    QDir().mkpath(dir);
+    return dir;
+}
+
+QStringList AppPaths::BundledMibDirs()
+{
+    const QDir appdir(QCoreApplication::applicationDirPath());
+
+#if defined(Q_OS_MACOS)
+    const QDir bundled(appdir.filePath(QStringLiteral("../Resources/mibs")));
+#elif defined(Q_OS_WIN)
+    const QDir bundled(appdir.filePath(QStringLiteral("mibs")));
+#else
+    const QDir bundled(appdir.filePath(QStringLiteral("../share/snmpb/mibs")));
+#endif
+
+    QStringList paths;
+    if (!bundled.exists())
+        return paths;
+
+    const QStringList subs = bundled.entryList(QDir::Dirs | QDir::NoDotAndDotDot,
+                                               QDir::Name);
+    for (const QString &sub : subs)
+        paths << QDir::cleanPath(bundled.filePath(sub));
+
+    return paths;
 }
 
 namespace

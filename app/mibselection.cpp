@@ -25,6 +25,7 @@
 #include <QValidator>
 
 #include "mibselection.h"
+#include "snmpcompat.h"
 #include "agent.h"
 
 MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _flags)
@@ -307,7 +308,7 @@ void MibSelection::OKButtonPressed(void)
             }
         case sNMP_SYNTAX_CNTR64:
             syntax = "COUNTER64";
-            vb.set_value(Counter64::ll_to_c64(result_string.toULongLong()));
+            vb.set_value(snmpb::ULLToCounter64<Counter64>(result_string.toULongLong()));
             break;
         case sNMP_SYNTAX_TIMETICKS:
             {

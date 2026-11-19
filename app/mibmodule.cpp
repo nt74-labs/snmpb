@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
-    Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
+    Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com)
 
-    This file is part of the SnmpB project 
+    This file is part of the SnmpB project
     (http://sourceforge.net/projects/snmpb)
 
     This program is free software: you can redistribute it and/or modify
@@ -19,464 +20,364 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+
 #include <algorithm>
 #include <qfileinfo.h>
 #include <qdir.h>
-#include <qmessagebox.h> 
+#include <qmessagebox.h>
+#include <QSettings>
 #include <QStringBuilder>
 
 #include "mibmodule.h"
 #include "agent.h"
 #include "preferences.h"
-
-LoadedMibModule::LoadedMibModule(const MibModuleInfo* mod)
-{
-    name = mod->Name();
-    module = mod;
-}
-
-void LoadedMibModule::PrintProperties(QString& text)
-{
-    // Create a table and add elements ...
-    text = MibModule::tr("<table border=\"1\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\">");
-    
-    // Add the name
-    text += MibModule::tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>")
-            .arg(module->Name());
-    
-    // Add last revision
-    const QString revision = module->LastRevision();
-    if (!revision.isEmpty())
-        text += MibModule::tr("<tr><td><b>Last revision:</b></td><td>%1</td></tr>")
-                .arg(revision);
-    
-    // Add the description
-    text += MibModule::tr("<tr><td><b>Description:</b></td><td><font face=fixed color=blue>");
-    text += Qt::convertFromPlainText (module->Description());
-    text += MibModule::tr("</font></td></tr>");
-    
-    // Add root node name
-    if (const MibNodeInfo *node = module->Identity())
-        text += MibModule::tr("<tr><td><b>Root node:</b></td><td>%1</td>")
-                .arg(node->Name());
-    
-    // Add required modules
-    text += MibModule::tr("<tr><td><b>Requires:</b></td><td><font color=red>");
-    text += module->Imports().join(QStringLiteral("<br>"));
-    text += MibModule::tr("</font></td></tr>");
-    
-    // Add organization
-    text += MibModule::tr("<tr><td><b>Organization:</b></td><td>");
-    text += Qt::convertFromPlainText (module->Organization());
-    text += MibModule::tr("</td></tr>");
-    
-    // Add contact info
-    text += MibModule::tr("<tr><td><b>Contact Info:</b></td><td><font face=fixed>");
-    text += Qt::convertFromPlainText (module->ContactInfo());
-    text += MibModule::tr("</font></td></tr>");
-             
-    text += QString("</table>");
-}
-
-QString LoadedMibModule::GetMibLanguage()
-{
-    return module->Language();
-}
-
-static MibModule *CurrentModuleObject = NULL;
-
-static void ModuleErrorHandler(const MibError &error)
-{
-    if (error.severity <= 1 && CurrentModuleObject)
-        CurrentModuleObject->SendLogError(MibModule::tr("ERROR(%1) loading %2: %3")
-                                          .arg(error.severity).arg(error.path,
-                                                                   error.message));
-}
+#include "apppaths.h"
 
 MibModule::MibModule(Snmpb *snmpb)
     : s(snmpb)
     , Policy(MIBLOAD_DEFAULT)
+    , ErrorWhileLoading(false)
 {
-    // Must be connected before call to InitLib ...
+    // Must be connected before the first compile ...
     connect(this, SIGNAL ( LogError(QString) ),
             s->MainUI()->LogOutput, SLOT ( append (QString) ));
+    connect(this, SIGNAL( StopAgentTimer() ),
+            s->AgentObj(), SLOT( StopTimer() ));
 
-    CurrentModuleObject = this;
     InitLib(0);
     RescanPath();
-
-    // Connect some signals
-    connect( s->MainUI()->UnloadedModules, 
-             SIGNAL(itemDoubleClicked ( QTreeWidgetItem *, int )),
-             this, SLOT( AddModule() ) );
-    connect( s->MainUI()->LoadedModules, 
-             SIGNAL(itemDoubleClicked ( QTreeWidgetItem *, int )),
-             this, SLOT( RemoveModule() ) );
-    connect( s->MainUI()->LoadedModules, SIGNAL(itemSelectionChanged ()),
-             this, SLOT( ShowModuleInfo() ) );
-    connect( this, SIGNAL(ModuleProperties(const QString&)),
-             (QObject*)s->MainUI()->ModuleInfo, 
-             SLOT(setHtml(const QString&)) );
-    connect( s->MainUI()->ModuleAdd, 
-             SIGNAL( clicked() ), this, SLOT( AddModule() ));
-    connect( s->MainUI()->ModuleDelete, 
-             SIGNAL( clicked() ), this, SLOT( RemoveModule() ));
-    connect( this, SIGNAL( StopAgentTimer() ), 
-             s->AgentObj(), SLOT( StopTimer() ));
 }
 
-void MibModule::ShowModuleInfo()
+void MibModule::CompilerError(const MibError &error)
 {
-    QTreeWidgetItem *item;
-    QList<QTreeWidgetItem *> item_list = 
-                             s->MainUI()->LoadedModules->selectedItems();
+    // Severity 0-3 are errors, 4-5 warnings, 6-9 information. Loading reports
+    // errors only; "Verify MIB" asks the backend for everything.
+    if (error.severity > 1)
+        return;
 
-    if ((item_list.count() == 1) && ((item = item_list.first()) != 0))
+    // net-snmp names the file it choked on, so the module can be identified
+    // without the caller having to keep track of what it was compiling.
+    QString module;
+    if (const MibIndexEntry *entry = index.EntryForPath(error.path))
+        module = entry->module;
+    if (module.isEmpty())
+        module = QFileInfo(error.path).fileName();
+
+    if (!LoadErrors.contains(module))
     {
-        QString text;
-        LoadedMibModule *lmodule;
-        for(int i = 0; i < Loaded.count(); i++)
-        { 
-            lmodule = Loaded[i];
-            if (lmodule->name == item->text(0))
-            {
-                lmodule->PrintProperties(text);
-                emit ModuleProperties(text);
-                break;
-            }
-        }
-    }    
-}
-
-// For sorting total module list based on name
-bool compareModule(QStringList s1, QStringList s2)
-{
-    return s1[0] < s2[0];
-}
-
-static bool MibFilenameFilter(const QString& filename)
-{
-    // This is all futile. FIXME
-    // To machine code, file extension says literally nothing about its content.
-    // To a human, it *might* vaguely identify the content-type, possibly fooling the human.
-    // But code like this function should not exist.
-    // Instead, try to load every readable file as MIB, and back off gracefully.
-
-    if (filename.endsWith("-MIB") ||
-        filename.endsWith("-SMI") ||
-        filename.endsWith("-PIB") ||
-        filename.endsWith("-TC")  ||
-        filename.endsWith("-TYPES")
-        )
-        return true;
-
-    /* skip git merge conflict artifacts */
-    if (filename.endsWith("-orig"))
-        return false;
-
-    QString extension = QFileInfo(filename).suffix();
-    if (extension == "mib" || extension == "pib" || extension == "smi" ||
-        extension == "MIB" || extension == "PIB" || extension == "SMI" ||
-        /* net-snmp distribution */
-        extension == "txt" ||
-        /* many of taishin/vendor_mibs */
-        extension == "my"  ||
-        /* SMIv2 body files, as published by the IETF tooling */
-        extension == "smiv2" || extension == "sming"
-        )
-        return true;
-
-    return extension.isEmpty();
-}
-
-void MibModule::RebuildTotalList()
-{
-    MibBackend *mib = Mib();
-
-    /* Enable error reporting */
-    mib->SetErrorHandler(ModuleErrorHandler);
-    mib->SetErrorLevel(MibErrorLevel::Warnings);
-
-    const QStringList smipaths = mib->SearchPaths();
-   
-    Total.clear();
-    QStringList errored_files;
-    for (int i = 0; i < smipaths.size(); ++i)
-    {
-        QDir d(smipaths[i], "", QDir::Unsorted, QDir::Files | QDir::Readable);
-        QStringList list = d.entryList();
-        for (QStringListIterator it(list); it.hasNext(); )
-        {
-            const QString& fn = it.next();
-            if (MibFilenameFilter(fn))
-            {
-                // Load each module and build a list of possible root oids
-                // This is used for module auto-loading on mib walk
-                QStringList module;
-
-                // If a module has a fatal error, ignore it
-                ErrorWhileLoading = false;
-                const QString name = mib->LoadModule(fn);
-                const MibModuleInfo *info = name.isEmpty() ? nullptr
-                                                           : mib->ModuleByName(name);
-                if (ErrorWhileLoading == true)
-                {
-                    errored_files << fn;
-                    continue;
-                }
-
-                module += QFileInfo(fn.toLatin1()).fileName();
-
-                if (info)
-                {
-                    if (const MibNodeInfo *node = info->Identity())
-                        module += node->OidString();
-
-                    const QList<const MibNodeInfo *> nodes = mib->ModuleNodes(info);
-                    for (const MibNodeInfo *node : nodes)
-                    {
-                        if (node->Decl() == MibDecl::ValueAssignment)
-                            module += node->OidString();
-                    }
-                }
-                Total.append(module);
-            }
-        }
+        LoadErrors.insert(module,
+                          error.line > 0
+                              ? tr("line %1: %2").arg(error.line).arg(error.message)
+                              : error.message);
     }
 
-    /* warn if there're MIBs which failed to load */
-    if (!errored_files.empty())
-    {
-        std::sort(errored_files.begin(), errored_files.end());
-
-        QMessageBox::warning (s->MainUI()->MIBTree, tr("MIB loading errors"),
-                              tr("<p>The following MIB modules failed to load. See the Log tab.</p>")
-                                  % "<code>\n"
-                                  % errored_files.join('\n')
-                                  % "\n</code>",
-                              QMessageBox::Ok, Qt::NoButton);
-    }
-
-    std::sort(Total.begin(), Total.end(), compareModule);
-}
-
-// Attempts to identify and load a mib module that resolves a specific oid
-//
-// Returns the mib module's filename if there is a match, otherwise
-// returns an empty string
-QString MibModule::LoadBestModule(QString oid)
-{
-    // If automatic loading is disabled, return
-    if ((s->PreferencesObj()->GetAutomaticLoading() == 3) || 
-        (Policy == MIBLOAD_NONE))
-        return "";
-
-    QString best_file = "";
-    QString best_oid = "";
-
-    // Loop though all mibs
-    for (auto& mib: Total)
-    {
-        // Loop through all possible root oids for each mib
-        for (auto& root_oid: mib)
-        {
-            // If we have a possible match better than the best so far ...
-            if (root_oid != "" && oid.startsWith(root_oid) &&
-                root_oid.size() > best_oid.size())
-            {
-                // ...and it is not loaded ...
-                if (Unloaded.contains(mib[0]))
-                {
-                    // ... note it as best match so far and continue.
-                    best_file = mib[0];
-                    best_oid = root_oid;
-                }
-                break;
-            }
-        }
-    }
-
-    // We have a match, try to load it
-    if (best_file != "")
-    {
-        // If automatic loading prompt is enabled and load policy is not set to all
-        if ((s->PreferencesObj()->GetAutomaticLoading() == 2) &&
-            (Policy != MIBLOAD_ALL))
-        {
-            emit StopAgentTimer();
-            int ret = QMessageBox::question (
-                        s->MainUI()->MIBTree,
-                        tr("SnmpB automatic MIB loading"),
-                        tr("Unknown OID %1\nAttempt to load MIB module where this OID is defined?").arg(oid),
-                        QMessageBox::Yes | QMessageBox::No | 
-                        QMessageBox::YesToAll | QMessageBox::NoToAll,
-                        QMessageBox::Yes
-                      );
-
-            switch (ret)
-            {
-                case QMessageBox::NoToAll:
-                    Policy = MIBLOAD_NONE;
-                    // fallthrough
-                case QMessageBox::No:
-                    return "";
-                case QMessageBox::YesToAll:
-                    Policy = MIBLOAD_ALL;
-                    break;
-                case QMessageBox::Yes:
-                default:
-                    break;
-            }
-        }
-
-        // Load the module
-        Wanted.append(best_file.toLatin1().data());
-        s->PreferencesObj()->Save();
-        Refresh();
-
-        s->TabSelected();
-    }
-
-    return best_file;
-}
-
-bool lessThanLoadedMibModule(const LoadedMibModule *lm1, 
-                             const LoadedMibModule *lm2)
-{
-    return lm1->name < lm2->name;
-}
-
-void MibModule::RebuildLoadedList()
-{
-    Loaded.clear();
-    s->MainUI()->LoadedModules->clear();
-
-    const QList<const MibModuleInfo *> modules = Mib()->Modules();
-    for (const MibModuleInfo *mod : modules)
-    {
-        LoadedMibModule *lmodule = new LoadedMibModule(mod);
-        Loaded.append(lmodule);
-
-        QString required = Wanted.contains(lmodule->name) ? tr("yes") : tr("no");
-
-        QStringList columns;
-        columns << lmodule->name
-                << required
-                << lmodule->GetMibLanguage()
-                << lmodule->module->Path();
-        new QTreeWidgetItem(s->MainUI()->LoadedModules, columns);
-    }
-    
-    std::sort(Loaded.begin(), Loaded.end(), lessThanLoadedMibModule);
-}
-
-void MibModule::RebuildUnloadedList()
-{
-    Unloaded.clear();
-    s->MainUI()->UnloadedModules->clear();
-    
-    for(int i = 0; i < Total.count(); ++i)
-    {
-        QString current = Total[i][0];
-
-        bool found = false;
-        for(int j = 0; j < Loaded.count(); j++)
-        { 
-            if (QFileInfo(Loaded[j]->module->Path()).fileName() == current)
-            {
-                found = true;
-                break;
-            }
-        }
-        if (!found) {
-            Unloaded.append(current);
-            new QTreeWidgetItem(s->MainUI()->UnloadedModules, 
-                                QStringList(current));
-        }
-    }
-}
-
-void MibModule::AddModule()
-{
-    QList<QTreeWidgetItem *> item_list = 
-                             s->MainUI()->UnloadedModules->selectedItems();
-
-    for (int i = 0; i < item_list.size(); i++)
-        Wanted.append(item_list[i]->text(0).toLatin1().data());
-
-    if (!item_list.empty())
-    {
-        s->PreferencesObj()->Save();
-    }
-}
-
-void MibModule::RemoveModule()
-{
-    QList<QTreeWidgetItem *> item_list = 
-                             s->MainUI()->LoadedModules->selectedItems();
-
-    for (int i = 0; i < item_list.size(); i++)
-        Wanted.removeAll(QFileInfo(item_list[i]->text(3)).fileName());
-
-    if (!item_list.empty())
-    {
-        s->PreferencesObj()->Save();
-    }
+    ErrorWhileLoading = true;
+    emit LogError(tr("ERROR(%1) loading %2: %3")
+                      .arg(error.severity)
+                      .arg(error.path, error.message));
 }
 
 void MibModule::ReadMibPaths()
 {
-    // read in MIB path from config
     QStringList paths;
+
     QSettings settings;
-    int size = settings.beginReadArray("mibpaths");
+    const int size = settings.beginReadArray("mibpaths");
     for (int i = 0; i < size; ++i) {
         settings.setArrayIndex(i);
-        paths << settings.value("dir").toString();
+        const QString dir = settings.value("dir").toString();
+        if (!dir.isEmpty() && !paths.contains(dir))
+            paths << dir;
     }
+    settings.endArray();
+
+    // Nothing usable stored: this is either a first run or a configuration
+    // whose directories were deleted. Fall back to the packs shipped next to
+    // the binary rather than coming up with an empty tree.
+    if (paths.isEmpty())
+        paths = AppPaths::BundledMibDirs();
+
+    // The user's own collection always comes first. Import writes into it, the
+    // editor saves into it, and a module the user added has to shadow the
+    // bundled module of the same name instead of colliding with it.
+    const QString collection = AppPaths::MibCollectionDir();
+    paths.removeAll(collection);
+    paths.prepend(collection);
 
     Mib()->SetSearchPaths(paths);
 }
 
+void MibModule::WriteMibPaths(const QStringList &paths)
+{
+    const QString collection = AppPaths::MibCollectionDir();
+
+    QStringList ordered = paths;
+    ordered.removeAll(collection);
+    ordered.prepend(collection);
+
+    QSettings settings;
+
+    // Same reason as the preload array: an array written over a longer one
+    // keeps the old tail.
+    settings.remove(QStringLiteral("mibpaths"));
+
+    settings.beginWriteArray("mibpaths");
+    for (int i = 0; i < ordered.size(); ++i) {
+        settings.setArrayIndex(i);
+        settings.setValue("dir", ordered[i]);
+    }
+    settings.endArray();
+}
+
+void MibModule::AddSearchPaths(const QStringList &dirs)
+{
+    QStringList paths = Mib()->SearchPaths();
+    const QStringList before = paths;
+
+    for (const QString &dir : dirs) {
+        const QString clean = QDir::cleanPath(QDir(dir).absolutePath());
+        if (!clean.isEmpty() && !paths.contains(clean))
+            paths << clean;
+    }
+
+    if (paths == before)
+        return;
+
+    WriteMibPaths(paths);
+    RescanPath();
+}
+
 void MibModule::ReadMibPreloads()
 {
-    // read in MIB preload list from preferences
-    Wanted.clear();
+    QStringList stored;
+
     QSettings settings;
-    int size = settings.beginReadArray("mibpreloads");
+    const int size = settings.beginReadArray("mibpreloads");
     for (int i = 0; i < size; ++i) {
         settings.setArrayIndex(i);
-        Wanted << settings.value("mib").toString();
+        const QString value = settings.value("mib").toString();
+        if (!value.isEmpty())
+            stored << value;
     }
+    settings.endArray();
+
+    // 2.0 stored file names here. Translate once: the whole point of the index
+    // is that a preload follows the module, not the name of the file it came
+    // in (PAN-PRODUCT-MIB.my declares PAN-PRODUCTS-MIB).
+    Wanted.clear();
+    for (const QString &value : stored) {
+        const QString name = ResolveModuleName(value);
+        if (!name.isEmpty() && !Wanted.contains(name))
+            Wanted << name;
+    }
+}
+
+void MibModule::SaveMibPreloads(void)
+{
+    QSettings settings;
+
+    // A settings array never shrinks on its own: writing two entries over a
+    // five-entry list leaves the last three in place. Unloading a module would
+    // then come back after the next start-up.
+    settings.remove(QStringLiteral("mibpreloads"));
+
+    settings.beginWriteArray("mibpreloads");
+    for (int i = 0; i < Wanted.size(); ++i) {
+        settings.setArrayIndex(i);
+        settings.setValue("mib", Wanted[i]);
+    }
+    settings.endArray();
+}
+
+QString MibModule::ResolveModuleName(const QString &nameOrFile) const
+{
+    if (nameOrFile.isEmpty())
+        return QString();
+
+    if (const MibIndexEntry *entry = index.Entry(nameOrFile))
+        return entry->module;
+
+    if (const MibIndexEntry *entry = index.EntryForPath(nameOrFile))
+        return entry->module;
+
+    // A bare file name, as stored by 2.0 and as given on a command line:
+    // translate it through the index.
+    const QString base = QFileInfo(nameOrFile).fileName();
+    for (const MibIndexEntry &entry : index.Entries()) {
+        if (entry.isValid() && entry.file.compare(base, Qt::CaseInsensitive) == 0)
+            return entry.module;
+    }
+
+    return nameOrFile;
+}
+
+bool MibModule::IsLoaded(const QString &module) const
+{
+    // The loader knows what it compiled, including modules that arrived as
+    // imports of another module. That is the authoritative answer.
+    if (s->MibLoaderObj()->IsModuleLoaded(module))
+        return true;
+
+    const MibModuleInfo *info = Mib()->ModuleByName(module);
+    if (!info)
+        return false;
+
+    // "Found" is not "loaded". net-snmp's which_module() answers for any module
+    // it has seen while indexing a MIB directory, including the ones it never
+    // parsed, so an index of 337 files looks like 337 loaded modules. A module
+    // that was really read in contributes at least one node to the tree.
+    //
+    // The exception is the modules whose whole content is macro and type
+    // definitions: they have no nodes by nature, and they are always pulled in
+    // as dependencies, so they are reported as available and harmless.
+    if (!Mib()->ModuleNodes(info).isEmpty())
+        return true;
+
+    static const QStringList typeOnly = {
+        QStringLiteral("SNMPv2-TC"),
+        QStringLiteral("SNMPv2-CONF"),
+        QStringLiteral("RFC-1212"),
+        QStringLiteral("RFC-1215"),
+        QStringLiteral("IPV6-TC"),
+    };
+
+    return typeOnly.contains(module);
+}
+
+bool MibModule::IsPreloaded(const QString &module) const
+{
+    return Wanted.contains(module);
+}
+
+QStringList MibModule::LoadedModules(void) const
+{
+    QStringList names;
+
+    for (const MibModuleInfo *info : Mib()->Modules())
+        names << info->Name();
+
+    names.sort(Qt::CaseInsensitive);
+    return names;
+}
+
+QString MibModule::LastLoadError(const QString &module) const
+{
+    return LoadErrors.value(module);
+}
+
+void MibModule::LoadModules(const QStringList &modules)
+{
+    QStringList added;
+
+    for (const QString &module : modules) {
+        const QString resolved = ResolveModuleName(module);
+        if (resolved.isEmpty() || Wanted.contains(resolved))
+            continue;
+        Wanted << resolved;
+        added << resolved;
+    }
+
+    if (added.isEmpty())
+        return;
+
+    SaveMibPreloads();
+    Refresh();
+}
+
+void MibModule::UnloadModules(const QStringList &modules)
+{
+    bool changed = false;
+
+    for (const QString &module : modules) {
+        const QString resolved = ResolveModuleName(module);
+        if (resolved.isEmpty())
+            continue;
+        if (Wanted.removeAll(resolved) > 0)
+            changed = true;
+    }
+
+    if (!changed)
+        return;
+
+    SaveMibPreloads();
+    Refresh();
+}
+
+void MibModule::UnloadAll(void)
+{
+    if (Wanted.isEmpty())
+        return;
+
+    Wanted.clear();
+    SaveMibPreloads();
+    Refresh();
+}
+
+void MibModule::ModuleFileChanged(const QString &path)
+{
+    index.Refresh(path);
+    index.CacheSave();
+
+    const MibIndexEntry *entry = index.EntryForPath(path);
+    if (!entry || !entry->isValid()) {
+        emit ModulesChanged();
+        return;
+    }
+
+    // Only a module that is part of the compiled set changes what the tree can
+    // show. A file the user opened from somewhere else just gets indexed.
+    if (Wanted.contains(entry->module) || IsLoaded(entry->module))
+        Refresh();
+    else
+        emit ModulesChanged();
 }
 
 void MibModule::Refresh()
 {
-    const QStringList old_paths = Mib()->SearchPaths();
     ReadMibPaths();
-
-    if (old_paths != Mib()->SearchPaths()) {
-        // trigger MIB rescan
-        RescanPath();
-    }
-
     ReadMibPreloads();
 
+    // The editor installs its own handler while verifying a module; every
+    // library operation takes the handler back.
+    Mib()->SetErrorHandler([this](const MibError &error) { CompilerError(error); });
+    Mib()->SetErrorLevel(MibErrorLevel::Errors);
+
+    LoadErrors.clear();
+    ErrorWhileLoading = false;
+
+    // Restart: the preload set may have changed, and a module that failed to
+    // compile last time must get another chance. net-snmp never unloads a
+    // single module, so this is a full rebuild by design.
     InitLib(1);
 
-    s->MibLoaderObj()->Load(Wanted);
-    RebuildLoadedList();
-    RebuildUnloadedList();
-    s->MainUI()->LoadedModules->resizeColumnToContents(0);
-    s->MainUI()->UnloadedModules->resizeColumnToContents(0);
-    s->MainUI()->LoadedModules->sortByColumn(0, Qt::AscendingOrder);
-    s->MainUI()->UnloadedModules->sortByColumn(0, Qt::AscendingOrder);
+    // Hand the compiler the files the index found rather than the module
+    // names. net-snmp resolves a name by searching its MIB directories, and
+    // that search is built once per process: a file copied into the collection
+    // while the application is running is invisible to it, so loading by name
+    // silently finds nothing. The index already knows the file for every
+    // module, and the path form of LoadModule() reads it directly.
+    QStringList files;
+    for (const QString &module : Wanted) {
+        if (const MibIndexEntry *entry = index.Entry(module))
+            files << entry->path;
+        else
+            files << module;    // built-in / type-only module: resolve by name
+    }
+
+    s->MibLoaderObj()->Load(files);
+
+    RootOids.clear();
+
+    emit ModulesChanged();
 }
 
 void MibModule::RescanPath()
 {
     ReadMibPaths();
-    RebuildTotalList(); // this guy is slow...
+
+    index.Scan(Mib()->SearchPaths());
+    index.CacheSave();
+
     Refresh();
 }
 
@@ -484,11 +385,146 @@ void MibModule::InitLib(int restart)
 {
     MibBackend *mib = Mib();
 
-    mib->SetErrorHandler(ModuleErrorHandler);
+    mib->SetErrorHandler([this](const MibError &error) { CompilerError(error); });
     mib->SetErrorLevel(MibErrorLevel::Errors);
 
     if (restart)
         mib->Restart();
     else if (mib->SearchPaths().isEmpty())
         mib->Init(QStringList());
+}
+
+/*
+ * Automatic module loading.
+ *
+ * The 2.0 implementation compiled every file in every search path at start-up,
+ * kept the file names that worked, and looked up an unknown OID among their
+ * root OIDs. That is why a vendor directory with one broken MIB produced a
+ * modal dialog before the user had done anything, and why the whole thing took
+ * seconds with a large collection.
+ *
+ * The index knows each module's MODULE-IDENTITY from the header alone, so the
+ * same lookup is now arithmetic: resolve the identity's parent to a numeric
+ * OID once, then compare prefixes. Nothing is compiled until a response
+ * actually needs it.
+ */
+void MibModule::RebuildRoots(void)
+{
+    RootOids.clear();
+
+    MibBackend *mib = Mib();
+
+    // The handful of names every MODULE-IDENTITY hangs off, resolved without
+    // asking the compiler. Most modules point at one of these; the rest point
+    // at a symbol inside a sibling module, which needs that module loaded and
+    // simply yields no root until it is.
+    static const QHash<QString, QString> wellKnown = {
+        {QStringLiteral("iso"), QStringLiteral("1")},
+        {QStringLiteral("org"), QStringLiteral("1.3")},
+        {QStringLiteral("dod"), QStringLiteral("1.3.6")},
+        {QStringLiteral("internet"), QStringLiteral("1.3.6.1")},
+        {QStringLiteral("directory"), QStringLiteral("1.3.6.1.1")},
+        {QStringLiteral("mgmt"), QStringLiteral("1.3.6.1.2")},
+        {QStringLiteral("mib-2"), QStringLiteral("1.3.6.1.2.1")},
+        {QStringLiteral("transmission"), QStringLiteral("1.3.6.1.2.1.10")},
+        {QStringLiteral("experimental"), QStringLiteral("1.3.6.1.3")},
+        {QStringLiteral("private"), QStringLiteral("1.3.6.1.4")},
+        {QStringLiteral("enterprises"), QStringLiteral("1.3.6.1.4.1")},
+        {QStringLiteral("security"), QStringLiteral("1.3.6.1.5")},
+        {QStringLiteral("snmpV2"), QStringLiteral("1.3.6.1.6")},
+        {QStringLiteral("snmpDomains"), QStringLiteral("1.3.6.1.6.1")},
+        {QStringLiteral("snmpProxys"), QStringLiteral("1.3.6.1.6.2")},
+        {QStringLiteral("snmpModules"), QStringLiteral("1.3.6.1.6.3")},
+    };
+
+    for (const MibIndexEntry &entry : index.Entries()) {
+        if (!entry.isValid() || entry.identityParent.isEmpty() ||
+            entry.identitySubid == 0)
+            continue;
+
+        if (RootOids.contains(entry.module))
+            continue;
+
+        QString parent;
+
+        if (const MibNodeInfo *node = mib->NodeByName(entry.identityParent))
+            parent = node->OidString();
+        else
+            parent = wellKnown.value(entry.identityParent);
+
+        if (parent.isEmpty())
+            continue;
+
+        RootOids.insert(entry.module,
+                        parent + QLatin1Char('.') +
+                            QString::number(entry.identitySubid));
+    }
+}
+
+QString MibModule::LoadBestModule(QString oid)
+{
+    // If automatic loading is disabled, return
+    if ((s->PreferencesObj()->GetAutomaticLoading() == 3) ||
+        (Policy == MIBLOAD_NONE))
+        return "";
+
+    if (RootOids.isEmpty())
+        RebuildRoots();
+
+    QString best_module;
+    QString best_oid;
+
+    for (auto it = RootOids.cbegin(); it != RootOids.cend(); ++it) {
+        const QString &root = it.value();
+
+        if (!oid.startsWith(root))
+            continue;
+        if (root.size() <= best_oid.size())
+            continue;
+        if (IsLoaded(it.key()))
+            continue;
+
+        best_module = it.key();
+        best_oid = root;
+    }
+
+    if (best_module.isEmpty())
+        return "";
+
+    // If automatic loading prompt is enabled and load policy is not set to all
+    if ((s->PreferencesObj()->GetAutomaticLoading() == 2) &&
+        (Policy != MIBLOAD_ALL))
+    {
+        emit StopAgentTimer();
+
+        int ret = QMessageBox::question (
+                    s->MainUI()->MIBTree,
+                    tr("SnmpB automatic MIB loading"),
+                    tr("Unknown OID %1\nAttempt to load MIB module %2 where this OID is defined?").arg(oid, best_module),
+                    QMessageBox::Yes | QMessageBox::No | 
+                    QMessageBox::YesToAll | QMessageBox::NoToAll,
+                    QMessageBox::Yes
+                  );
+
+        switch (ret)
+        {
+            case QMessageBox::NoToAll:
+                Policy = MIBLOAD_NONE;
+                // fallthrough
+            case QMessageBox::No:
+                return "";
+            case QMessageBox::YesToAll:
+                Policy = MIBLOAD_ALL;
+                break;
+            case QMessageBox::Yes:
+            default:
+                break;
+        }
+    }
+
+    Wanted << best_module;
+    SaveMibPreloads();
+    Refresh();
+
+    return best_module;
 }

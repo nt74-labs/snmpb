@@ -57,6 +57,10 @@ public:
 
     void SetPixmap(FoldState);
     void PrintProperties(QString& text);
+
+    // The backend handle (name, OID, module, type). Public because the context
+    // menu offers "edit the file this node came from".
+    const MibNodeInfo *NodeInfo(void) const { return Node; }
     QString GetOid();
     enum MibNode::MibType GetKind(void) { return Type; }
     

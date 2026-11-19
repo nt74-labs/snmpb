@@ -101,7 +101,7 @@ int main( int argc, char ** argv )
     if (!file_to_open.isEmpty())
     {
         snmpb.MibEditorObj()->MibFileOpen(file_to_open);
-        snmpb.MainUI()->TabW->setCurrentIndex(2); // Select the Editor Tab
+        snmpb.ShowEditorTab();
     }
 
     return app.exec();

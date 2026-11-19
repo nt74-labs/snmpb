@@ -21,6 +21,10 @@
 */
 #include <functional>
 #include <QtGui>
+#include <QDockWidget>
+#include "miblibrary.h"
+#include <QTabWidget>
+#include <QEvent>
 #include <qfileinfo.h>
 #include <qdir.h>
 #include <qmessagebox.h>
@@ -104,6 +108,7 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     }
 
     w.setupUi(mw);
+    mainwin = mw;
     prefs->RestoreWindowGeometry(*mw);
     static auto saver = std::bind(&Preferences::SaveWindowGeometry, std::ref(*mw));
     connect(QApplication::instance(), &QCoreApplication::aboutToQuit, saver);
@@ -122,9 +127,16 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     editor = new MibEditor(this);
     discovery = new Discovery(this);
 
+    // The library is the module collection; it must exist before the workspace
+    // puts it next to the other result pages.
+    library = new MibLibrary(this);
+
+    // Re-parent the 2.0 tab pages into a dock + result area before the first
+    // TabSelected() call. Must happen after the objects exist (the editor
+    // window takes ownership of its page), but before anything reads TabW.
+    BuildWorkspace(mw);
+
     // Connect some signals
-    connect( w.TabW, SIGNAL( currentChanged(int) ),
-             this, SLOT( TabSelected() ) );
     connect( w.actionManageAgentProfiles, SIGNAL( triggered(bool) ),
              this, SLOT( ManageAgentProfiles(bool) ) );
     connect( w.actionManageUSMProfiles, SIGNAL( triggered(bool) ),
@@ -158,6 +170,22 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect( w.actionViewTraps, SIGNAL( triggered() ), this, SLOT( ShowTrapsTab() ) );
     connect( w.actionViewLog, SIGNAL( triggered() ), this, SLOT( ShowLogTab() ) );
 
+    // Find is routed by focus: the MIB tree when the main window is active,
+    // the editor when its window is. The 2.0 code re-wired these on every tab
+    // change, which is why they could end up pointing at an invisible widget.
+    connect( w.actionFind, SIGNAL( triggered() ), this, SLOT( Find() ) );
+    connect( w.actionFindNext, SIGNAL( triggered() ), this, SLOT( FindNext() ) );
+    connect( w.actionReloadMibs, SIGNAL( triggered() ), this, SLOT( ReloadMibs() ) );
+    connect( w.actionImportMibs, SIGNAL( triggered() ), library, SLOT( Import() ) );
+    connect( w.actionMibLibrary, SIGNAL( triggered() ), this, SLOT( ShowModulesTab() ) );
+
+    // Editing a module always goes through the library: it is the only place
+    // that knows which file a module name belongs to.
+    connect( library, SIGNAL( EditRequested(QString) ),
+             editor, SLOT( MibFileOpen(QString) ) );
+    connect( w.MIBTree, SIGNAL( EditMibFile(QString) ),
+             editor, SLOT( MibFileOpen(QString) ) );
+
     connect( w.actionExpandAll, SIGNAL( triggered() ),
              w.MIBTree, SLOT( expandAll() ) );
     connect( w.actionCollapseAll, SIGNAL( triggered() ),
@@ -169,12 +197,86 @@ void Snmpb::BindToGUI(QMainWindow* mw)
 
     // Register every MIB tree to the MIB loader object
     w.MIBTree->RegisterToLoader(&loader);
-    TabSelected();
+
+    // The tree is built once the loader knows about it. In 2.0 this happened
+    // as a side effect of selecting the tree tab; the tree is now permanent, so
+    // it is populated once, explicitly, at the end of startup. Expanding the
+    // first levels keeps the dock from looking empty on a fresh start.
+    w.MIBTree->Populate();
+    w.MIBTree->expandToDepth(2);
 }
 
 Ui_MainW* Snmpb::MainUI(void)
 {
     return (&w);
+}
+
+QWidget* Snmpb::MainWindow(void)
+{
+    return mainwin;
+}
+
+/*
+ * The 2.x workspace.
+ *
+ * 2.0 had six peer tabs: Tree, Modules, Editor, Discovery, Traps, Log. Two of
+ * them were the same question asked twice ("where is this object" vs "which
+ * files do I have"), one of them was an editor that vanished when you switched
+ * to the tree, and the tree -- the thing you navigate with -- disappeared
+ * whenever you looked at results.
+ *
+ * 2.1 keeps the same widgets but gives them the shape every professional tool
+ * uses: navigation pinned left, results tabbed in the centre, the editor a
+ * document of its own.
+ */
+void Snmpb::BuildWorkspace(QMainWindow *mw)
+{
+    // Left: the tree with the object details underneath it. That pair already
+    // exists as NodeInfoSplitter inside the old "MIB Tree" tab.
+    explorerDock = new QDockWidget(tr("MIB Explorer"), mw);
+    explorerDock->setObjectName(QLatin1String("MibExplorerDock"));
+    explorerDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
+    explorerDock->setFeatures(QDockWidget::DockWidgetMovable |
+                              QDockWidget::DockWidgetFloatable);
+    explorerDock->setWidget(w.NodeInfoSplitter);
+    mw->addDockWidget(Qt::LeftDockWidgetArea, explorerDock);
+
+    // Centre: one result area. Pages are moved, not rebuilt, so their layouts
+    // and signal wiring are untouched. QueryLayout was the lower half of the
+    // old Tree tab; the rest are the former peer tabs.
+    workspace = new QTabWidget(mw);
+    workspace->setObjectName(QLatin1String("Workspace"));
+    workspace->setDocumentMode(true);
+    workspace->setMovable(true);
+    workspace->addTab(w.QueryLayout,  tr("Query Results"));
+    workspace->addTab(w.TrapsTab,     tr("Trap Receiver"));
+    workspace->addTab(w.LogTab,       tr("Log"));
+    workspace->addTab(w.DiscoveryTab, tr("Discovery"));
+    workspace->addTab(library,        tr("MIB Library"));
+
+    // The editor becomes a window of its own, like any editor worth the name.
+    // Its page has to be re-parented before TabW is destroyed, below.
+    editor->AttachWindow(w.EditorTab);
+
+    // setCentralWidget() deletes the previous central widget, i.e. TabW. That
+    // is intended: every page worth keeping has been re-parented by now. The
+    // generated pointer is cleared so a later use cannot dereference it.
+    mw->setCentralWidget(workspace);
+    w.TabW = nullptr;
+
+    mw->resizeDocks({explorerDock}, {380}, Qt::Horizontal);
+    mw->installEventFilter(this);
+}
+
+bool Snmpb::eventFilter(QObject *obj, QEvent *event)
+{
+    // Close the editor together with the main window. Otherwise closing the
+    // main window with the editor open leaves an orphan process window, since
+    // lastWindowClosed() only fires once the editor is closed too.
+    if (obj == mainwin && event->type() == QEvent::Close)
+        editor->CloseWindow();
+
+    return QObject::eventFilter(obj, event);
 }
 
 Agent* Snmpb::AgentObj(void)
@@ -195,6 +297,11 @@ MibViewLoader* Snmpb::MibLoaderObj(void)
 MibModule* Snmpb::MibModuleObj(void)
 {
     return (modules);
+}
+
+MibLibrary* Snmpb::LibraryObj(void)
+{
+    return library;
 }
 
 MibEditor* Snmpb::MibEditorObj(void)
@@ -282,80 +389,53 @@ void Snmpb::ManagePreferences(bool)
     prefs->Execute();
 }
 
-void Snmpb::SetEditorMenus(bool value)
+/*
+ * Navigation. Each menu entry now names a place, not a tab index: the tree is
+ * a dock, the editor is a window, the rest are pages of the result area.
+ */
+void Snmpb::ShowTreeTab(void)
 {
-    MainUI()->fileNewAction->setEnabled(value);
-    MainUI()->fileOpenAction->setEnabled(value);
-    MainUI()->fileSaveAction->setEnabled(value);
-    MainUI()->fileSaveAsAction->setEnabled(value);
-    MainUI()->actionVerifyMIB->setEnabled(value);
-    MainUI()->actionExtractMIBfromRFC->setEnabled(value);
-    MainUI()->actionGotoLine->setEnabled(value);
-    MainUI()->actionFind->setEnabled(value);
-    MainUI()->actionReplace->setEnabled(value);
-    MainUI()->actionFindNext->setEnabled(value);
+    explorerDock->show();
+    explorerDock->raise();
+    w.MIBTree->setFocus();
 }
 
-/* 
- * This is where anything related to a tab being selected happens:
- * graying-out GUI parts, refreshing MIB trees, ...
- */
-void Snmpb::ShowTreeTab(void)      { w.TabW->setCurrentWidget(w.TreeTab); }
-void Snmpb::ShowModulesTab(void)   { w.TabW->setCurrentWidget(w.ModulesTab); }
-void Snmpb::ShowEditorTab(void)    { w.TabW->setCurrentWidget(w.EditorTab); }
-void Snmpb::ShowDiscoveryTab(void) { w.TabW->setCurrentWidget(w.DiscoveryTab); }
-void Snmpb::ShowTrapsTab(void)     { w.TabW->setCurrentWidget(w.TrapsTab); }
-void Snmpb::ShowLogTab(void)       { w.TabW->setCurrentWidget(w.LogTab); }
+void Snmpb::ShowModulesTab(void)   { workspace->setCurrentIndex(ModulesPage); }
+void Snmpb::ShowEditorTab(void)    { editor->ShowWindow(); }
+void Snmpb::ShowDiscoveryTab(void) { workspace->setCurrentIndex(DiscoveryPage); }
+void Snmpb::ShowTrapsTab(void)     { workspace->setCurrentIndex(TrapPage); }
+void Snmpb::ShowLogTab(void)       { workspace->setCurrentIndex(LogPage); }
 
-void Snmpb::TabSelected(void)
+void Snmpb::Find(void)
 {
-    switch (w.TabW->currentIndex())
+    if (editor->IsWindowActive())
+        editor->Find();
+    else
     {
-    case 0: // Tree
-        SetEditorMenus(false);
-        // Set find func to MIB tree
-        MainUI()->actionFind->setEnabled(true);
-        MainUI()->actionFindNext->setEnabled(true);
-        disconnect(MainUI()->actionFind, SIGNAL( triggered() ), 0, 0);
-        disconnect(MainUI()->actionFindNext, SIGNAL( triggered() ), 0, 0);
-        connect( MainUI()->actionFind, SIGNAL( triggered() ),
-                w.MIBTree, SLOT( FindFromNode() ) );
-        connect( MainUI()->actionFindNext, SIGNAL( triggered() ),
-                w.MIBTree, SLOT( ExecuteFindNext() ) );
-        MainUI()->actionMultipleVarbinds->setEnabled(true);
-        // Refresh MIB tree if needed
-        w.MIBTree->Populate();
-        break;
-    case 1: // Modules
-        SetEditorMenus(false);
-        MainUI()->actionMultipleVarbinds->setEnabled(false);
-        break;
-    case 2: // Editor
-        SetEditorMenus(true);
-        // Set find func to MIB editor 
-        disconnect(MainUI()->actionFind, SIGNAL( triggered() ), 0, 0);
-        disconnect(MainUI()->actionFindNext, SIGNAL( triggered() ), 0, 0);
-        connect( MainUI()->actionFind, SIGNAL( triggered() ),
-                editor, SLOT( Find() ) );
-        connect( MainUI()->actionFindNext, SIGNAL( triggered() ),
-                editor, SLOT( ExecuteFindNext() ) );
-        MainUI()->actionMultipleVarbinds->setEnabled(false);
-        break;
-    case 3: // Discovery
-        SetEditorMenus(false);
-        MainUI()->actionMultipleVarbinds->setEnabled(false);
-        break;
-    case 4: // Traps
-        SetEditorMenus(false);
-        MainUI()->actionMultipleVarbinds->setEnabled(false);
-        break;
-    case 5: // Log
-        SetEditorMenus(false);
-        MainUI()->actionMultipleVarbinds->setEnabled(false);
-        break;
-    default:
-        break;
+        ShowTreeTab();
+        w.MIBTree->FindFromNode();
     }
+}
+
+void Snmpb::FindNext(void)
+{
+    if (editor->IsWindowActive())
+        editor->ExecuteFindNext();
+    else
+        w.MIBTree->ExecuteFindNext();
+}
+
+void Snmpb::ReloadMibs(void)
+{
+    // Explicit user request: re-read the search paths, reload the preloaded
+    // modules and rebuild the tree. This is the slow path on purpose -- it is
+    // bound to F5, not to startup.
+    modules->Refresh();
+    w.MIBTree->Populate();
+
+    // A rebuild replaces every item, so the tree comes back fully collapsed
+    // and looks like it lost everything. Open the first levels again.
+    w.MIBTree->expandToDepth(2);
 }
 
 void Snmpb::HelpShortcuts(bool)
@@ -365,8 +445,9 @@ void Snmpb::HelpShortcuts(bool)
     const QString text = tr(
         "<h3>Keyboard Shortcuts</h3>"
         "<table cellpadding=\"3\">"
-        "<tr><td><b>Ctrl/Cmd+1&hellip;6</b></td><td>MIB Tree, Modules, "
-        "MIB Editor, Discovery, Traps, Log</td></tr>"
+        "<tr><td><b>Ctrl/Cmd+1&hellip;6</b></td><td>MIB Explorer, MIB Modules, "
+        "MIB Editor window, Discovery, Trap Receiver, Log</td></tr>"
+        "<tr><td><b>F5</b></td><td>Reload MIB index</td></tr>"
         "<tr><td><b>Ctrl/Cmd+N</b></td><td>New MIB module</td></tr>"
         "<tr><td><b>Ctrl/Cmd+O</b></td><td>Open MIB module</td></tr>"
         "<tr><td><b>Ctrl/Cmd+S</b></td><td>Save MIB module</td></tr>"
@@ -379,7 +460,7 @@ void Snmpb::HelpShortcuts(bool)
         "<tr><td><b>Esc</b></td><td>Stop walk</td></tr>"
         "</table>");
 
-    QMessageBox::information(MainUI()->TabW, tr("Keyboard Shortcuts"), text);
+    QMessageBox::information(MainWindow(), tr("Keyboard Shortcuts"), text);
 }
 
 void Snmpb::AboutBox(bool)
@@ -444,6 +525,6 @@ void Snmpb::AboutBox(bool)
         .arg(Mib()->Version())
         .arg(QT_VERSION_STR);
 
-    QMessageBox::about(MainUI()->TabW, tr("About SnmpB"), body);
+    QMessageBox::about(MainWindow(), tr("About SnmpB"), body);
 }
 

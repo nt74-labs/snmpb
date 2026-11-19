@@ -79,7 +79,7 @@ Preferences::Preferences(Snmpb *snmpb)
 void Preferences::Init(void)
 {
     p = new Ui_Preferences();
-    pw = new QDialog(s->MainUI()->TabW);
+    pw = new QDialog(s->MainWindow());
     p->setupUi(pw);
 
     // Set some properties for the Preferences TreeView
@@ -216,6 +216,7 @@ void Preferences::Save()
         mibpaths << l[i]->text();
 
     // Then save MIB paths to config
+    settings.remove("mibpaths");
     settings.beginWriteArray("mibpaths");
     for (int i = 0; i < mibpaths.size(); ++i) {
         settings.setArrayIndex(i);
@@ -225,6 +226,7 @@ void Preferences::Save()
 
     // Save MIB preload list
     QStringList preloads = s->MibModuleObj()->GetWantedModules();
+    settings.remove("mibpreloads");
     settings.beginWriteArray("mibpreloads");
     for (int i = 0; i < preloads.size(); ++i) {
         settings.setArrayIndex(i);
@@ -235,8 +237,8 @@ void Preferences::Save()
     // Refresh the MIB lists
     s->MibModuleObj()->Refresh();
 
-    // Refresh UI
-    s->TabSelected();
+    // Refresh UI: the tree is a permanent dock, so refresh it directly.
+    s->MainUI()->MIBTree->Populate();
 }
 
 namespace
@@ -339,11 +341,19 @@ void Preferences::MibPathRefresh()
 {
     // discard widget contents and refill it with mib preloads from settings
     p->ModulePaths->clear();
+
+    // The user collection is always on the path and always first; showing it
+    // here means the list the user edits is the list that is actually used.
+    const QString collection = AppPaths::MibCollectionDir();
+    p->ModulePaths->addItem(collection);
+
     QSettings settings;
     int size = settings.beginReadArray("mibpaths");
     for (int i = 0; i < size; ++i) {
         settings.setArrayIndex(i);
-        p->ModulePaths->addItem(settings.value("dir").toString());
+        const QString dir = settings.value("dir").toString();
+        if (!dir.isEmpty() && dir != collection)
+            p->ModulePaths->addItem(dir);
     }
 
     // set all editable
@@ -371,27 +381,15 @@ bool Preferences::MibPathsUsable(void) const
 
 void Preferences::MibPathReset()
 {
-    // "Reset to default" for MIB paths
+    // "Reset to default" for MIB paths. The app's own collection comes first,
+    // then the packs shipped next to the binary, so an AppImage / .app bundle /
+    // Windows install is self-contained.
     QStringList defaultpaths;
-
-    // MIBs shipped next to the application come first, so the AppImage / .app
-    // bundle / Windows installer is self-contained and does not depend on a
-    // system MIB path being present.
-    QDir appdir(QCoreApplication::applicationDirPath());
-#if defined(Q_OS_MACOS)
-    QDir bundled(appdir.filePath("../Resources/mibs"));
-#elif defined(Q_OS_WIN)
-    QDir bundled(appdir.filePath("mibs"));
-#else
-    QDir bundled(appdir.filePath("../share/snmpb/mibs"));
-#endif
-    if (bundled.exists()) {
-        const QStringList subs = bundled.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-        for (const QString &sub : subs)
-            defaultpaths << bundled.filePath(sub);
-    }
+    defaultpaths << AppPaths::MibCollectionDir();
+    defaultpaths << AppPaths::BundledMibDirs();
 
     QSettings settings;
+    settings.remove("mibpaths");
     settings.beginWriteArray("mibpaths");
     for (int i = 0; i < defaultpaths.size(); ++i) {
         settings.setArrayIndex(i);

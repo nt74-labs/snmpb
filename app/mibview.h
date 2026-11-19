@@ -48,14 +48,18 @@ public:
     void RegisterToLoader(MibViewLoader *loader); 
     void SelectFromOid(const QString& oid);
 
+public slots:
+    // Navigation commands: the menu, the toolbar and the address bar all end
+    // up here, so they are public rather than context-menu only.
+    void FindFromNode(void);
+    void ExecuteFindNext(void);
+
 protected slots:
     void ExpandNode( QTreeWidgetItem * item);
     void CollapseNode( QTreeWidgetItem * item);
     void ExpandFromNode(void);
     void CollapseFromNode(void);
-    void FindFromNode(void);
     void ExecuteFind(void);
-    void ExecuteFindNext(void);
     virtual void SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old);
 
 private:
@@ -96,6 +100,11 @@ public:
     // context menu shows, so the two paths cannot disagree about what is
     // enabled for the current node.
     void AddOperationsToMenu(QMenu *menu);
+
+signals:
+    // The tree knows the module, the main window knows the editor. Emitting a
+    // path keeps the two from having to know about each other.
+    void EditMibFile(const QString &path);
 
 protected slots:
     void SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old);
@@ -164,6 +173,12 @@ class MibViewLoader: public QObject
 public:
     MibViewLoader();
     void Load (QStringList &);
+
+    // Module names this loader compiled successfully. The library asks for
+    // these instead of re-deriving "loaded" from the backend: net-snmp's
+    // which_module() answers for modules it has only indexed, and a module
+    // pulled in as an import is loaded without ever being requested.
+    bool IsModuleLoaded(const QString &module) const;
     MibNode *PopulateSubTree (const MibNodeInfo *smiNode, MibNode *parent, MibNode *sibling);    
     void RegisterView(BasicMibView* view);
 

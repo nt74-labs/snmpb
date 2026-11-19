@@ -24,6 +24,7 @@
 #include <QDialog>
 
 #include "mibview.h"
+#include "snmpcompat.h"
 #include <algorithm>
 #include "agent.h"
 #include "mibmodule.h"
@@ -162,7 +163,7 @@ Agent::Agent(Snmpb *snmpb)
 
     // Bind on the SNMP trap ports
     snmp->notify_set_listen_port(port4);
-    snmp->notify_set_listen_port6(port6);
+    snmpb::SetNotifyListenPort6(*snmp, port6);
 
     OidCollection oidc;
     TargetCollection targetc;
@@ -637,7 +638,7 @@ QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
             Counter64 cntr64;
             if (vb->get_value(cntr64) == SNMP_CLASS_SUCCESS)
             {
-                value.unsignedValue = Counter64::c64_to_ll(cntr64);
+                value.unsignedValue = snmpb::Counter64ToULL(cntr64);
                 return mib->RenderValue(value, type);
             }
         }
@@ -805,7 +806,9 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
         for (int i=0; i < pdu.get_vb_count(); i++)
             ipdu += pdu[i];
 
-        snmp->response(ipdu, target, snmp->get_notify_callback_fd());
+        // InformResponse: answer on the socket the request arrived on, or
+        // let the engine choose it on snmp++ builds that do not expose it.
+        snmp->response(ipdu, target, snmpb::NotifyCallbackFd(*snmp));
     }
   
     nbr++;
@@ -1618,7 +1621,7 @@ QString Agent::GetValueString(MibSelection &ms, Vb* vb)
                 {
                     MibValue value;
                     value.type = MibBaseType::Unsigned64;
-                    value.unsignedValue = Counter64::c64_to_ll(cntr64);
+                    value.unsignedValue = snmpb::Counter64ToULL(cntr64);
                     return Mib()->RenderValue(value, nullptr);
                 }
             }

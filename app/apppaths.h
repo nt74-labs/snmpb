@@ -29,6 +29,19 @@ namespace AppPaths
 // ~/.local/share/SnmpB on Linux.
 QString DataDir();
 
+// The user's own MIB collection: <DataDir>/mibs, created if missing.
+//
+// This is where Import writes to and where the editor saves by default. It is
+// always the first entry on the MIB search path, so a module the user added
+// shadows a bundled one with the same name instead of colliding with it.
+QString MibCollectionDir();
+
+// MIB packs shipped next to the binary (share/snmpb/mibs/<pack> on Linux,
+// Resources/mibs/<pack> in a .app, mibs/<pack> in the Windows install).
+// Empty when the application is running from a build tree with no packs,
+// in which case only the collection directory is on the path.
+QStringList BundledMibDirs();
+
 // One-time import of the pre-2.0 layout, which was
 // <config>/snmpb.sourceforge.net/{SnmpB.ini,agents.conf,...} on every platform
 // because the settings format and organization domain were overridden.

@@ -36,6 +36,12 @@ class Discovery;
 class AgentProfileManager;
 class USMProfileManager;
 class Preferences;
+class MibLibrary;
+
+class QDockWidget;
+class QTabWidget;
+class QMainWindow;
+class QEvent;
 
 class Snmpb: public QObject
 {
@@ -45,11 +51,13 @@ public:
     Snmpb(void);
     void BindToGUI(QMainWindow *mw);
     Ui_MainW* MainUI(void);
+    QWidget* MainWindow(void);
     Agent* AgentObj(void);
     Trap* TrapObj(void);
     MibViewLoader* MibLoaderObj(void);
     MibModule* MibModuleObj(void);
     MibEditor* MibEditorObj(void);
+    MibLibrary* LibraryObj(void);
     AgentProfileManager* APManagerObj(void);
     USMProfileManager* UPManagerObj(void);
     Preferences* PreferencesObj(void);
@@ -61,21 +69,42 @@ public:
     QString GetLogConfigFile(void);
 
 public slots:
-    void TabSelected(void);
     void ShowTreeTab(void);
     void ShowModulesTab(void);
     void ShowEditorTab(void);
     void ShowDiscoveryTab(void);
     void ShowTrapsTab(void);
     void ShowLogTab(void);
+    void Find(void);
+    void FindNext(void);
+    void ReloadMibs(void);
     void ManageAgentProfiles(bool);
     void ManageUSMProfiles(bool);
     void ManagePreferences(bool);
     void AboutBox(bool);
     void HelpShortcuts(bool);
 
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override;
+
 private:
-    void SetEditorMenus(bool value);
+    void BuildWorkspace(QMainWindow *mw);
+
+    // The six peer tabs of 2.0 became one result area; the editor became a
+    // window of its own. These are its pages, in this order.
+    enum WorkspacePage
+    {
+        QueryPage = 0,
+        TrapPage,
+        LogPage,
+        DiscoveryPage,
+        ModulesPage
+    };
+
+    QMainWindow *mainwin;
+    QTabWidget *workspace;
+    QDockWidget *explorerDock;
+    MibLibrary *library;
 
 private:
     Ui_MainW w;

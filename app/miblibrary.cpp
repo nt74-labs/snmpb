@@ -1,0 +1,540 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "miblibrary.h"
+
+#include <QCheckBox>
+#include <QDesktopServices>
+#include <QFile>
+#include <QFileInfo>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSplitter>
+#include <QTextBrowser>
+#include <QTreeWidget>
+#include <QUrl>
+#include <QVBoxLayout>
+
+#include "apppaths.h"
+#include "mibimport.h"
+#include "mibmodule.h"
+#include "snmpb.h"
+
+namespace
+{
+enum Column
+{
+    ModuleColumn = 0,
+    StateColumn,
+    LanguageColumn,
+    RevisionColumn,
+    FileColumn,
+    ColumnCount
+};
+} // namespace
+
+MibLibrary::MibLibrary(Snmpb *snmpb, QWidget *parent)
+    : QWidget(parent)
+    , s(snmpb)
+{
+    BuildUi();
+
+    connect(s->MibModuleObj(), SIGNAL( ModulesChanged() ),
+            this, SLOT( Refresh() ));
+
+    Refresh();
+}
+
+void MibLibrary::BuildUi(void)
+{
+    QVBoxLayout *outer = new QVBoxLayout(this);
+    outer->setContentsMargins(6, 6, 6, 6);
+    outer->setSpacing(6);
+
+    QHBoxLayout *filterRow = new QHBoxLayout();
+    search = new QLineEdit(this);
+    search->setPlaceholderText(tr("Filter by module, file or path…"));
+    search->setClearButtonEnabled(true);
+
+    loadedOnly = new QCheckBox(tr("Loaded only"), this);
+
+    filterRow->addWidget(search, 1);
+    filterRow->addWidget(loadedOnly);
+    outer->addLayout(filterRow);
+
+    QSplitter *splitter = new QSplitter(Qt::Vertical, this);
+
+    modules = new QTreeWidget(splitter);
+    modules->setObjectName(QLatin1String("MibLibraryTree"));
+    modules->setRootIsDecorated(false);
+    modules->setAlternatingRowColors(true);
+    modules->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    modules->setSortingEnabled(true);
+    modules->sortByColumn(ModuleColumn, Qt::AscendingOrder);
+    modules->setAllColumnsShowFocus(true);
+
+    QStringList headers;
+    headers << tr("Module") << tr("State") << tr("Language") << tr("Revision")
+            << tr("File");
+    modules->setHeaderLabels(headers);
+    modules->header()->setSectionResizeMode(ModuleColumn, QHeaderView::Interactive);
+    modules->header()->setStretchLastSection(true);
+
+    details = new QTextBrowser(splitter);
+    details->setObjectName(QLatin1String("MibLibraryDetails"));
+    details->setOpenExternalLinks(true);
+
+    splitter->addWidget(modules);
+    splitter->addWidget(details);
+    splitter->setStretchFactor(0, 3);
+    splitter->setStretchFactor(1, 1);
+    outer->addWidget(splitter, 1);
+
+    QHBoxLayout *buttons = new QHBoxLayout();
+
+    importButton = new QPushButton(tr("Import…"), this);
+    importButton->setToolTip(tr("Add MIB files to the library"));
+    loadButton = new QPushButton(tr("Load"), this);
+    loadButton->setToolTip(tr("Compile the module and load it again at every start"));
+    unloadButton = new QPushButton(tr("Unload"), this);
+    unloadButton->setToolTip(tr("Remove the module from the loaded set"));
+    editButton = new QPushButton(tr("Edit"), this);
+    editButton->setToolTip(tr("Open the module's file in the MIB editor"));
+    revealButton = new QPushButton(tr("Reveal"), this);
+    revealButton->setToolTip(tr("Show the file in the system file manager"));
+    deleteButton = new QPushButton(tr("Delete"), this);
+    deleteButton->setToolTip(tr("Move the file to the trash and unload the module"));
+
+    buttons->addWidget(importButton);
+    buttons->addStretch(1);
+    buttons->addWidget(loadButton);
+    buttons->addWidget(unloadButton);
+    buttons->addWidget(editButton);
+    buttons->addWidget(revealButton);
+    buttons->addWidget(deleteButton);
+
+    outer->addLayout(buttons);
+
+    status = new QLabel(this);
+    status->setObjectName(QLatin1String("MibLibraryStatus"));
+    status->setStyleSheet(QStringLiteral("color:#666;"));
+    outer->addWidget(status);
+
+    connect(search, SIGNAL( textChanged(const QString &) ), this, SLOT( ApplyFilter() ));
+    connect(loadedOnly, SIGNAL( toggled(bool) ), this, SLOT( ApplyFilter() ));
+    connect(modules, SIGNAL( itemSelectionChanged() ), this, SLOT( SelectionChanged() ));
+    connect(modules, SIGNAL( itemDoubleClicked(QTreeWidgetItem*, int) ),
+            this, SLOT( EditSelected() ));
+
+    connect(importButton, SIGNAL( clicked() ), this, SLOT( Import() ));
+    connect(loadButton, SIGNAL( clicked() ), this, SLOT( LoadSelected() ));
+    connect(unloadButton, SIGNAL( clicked() ), this, SLOT( UnloadSelected() ));
+    connect(editButton, SIGNAL( clicked() ), this, SLOT( EditSelected() ));
+    connect(revealButton, SIGNAL( clicked() ), this, SLOT( RevealSelected() ));
+    connect(deleteButton, SIGNAL( clicked() ), this, SLOT( DeleteSelected() ));
+
+    SelectionChanged();
+}
+
+void MibLibrary::Refresh(void)
+{
+    const QString previous = SelectedModule();
+
+    const MibIndex *index = s->MibModuleObj()->Index();
+
+    modules->setSortingEnabled(false);
+    modules->clear();
+
+    int loaded_count = 0;
+    int error_count = 0;
+
+    for (const MibIndexEntry &entry : index->Entries())
+    {
+        const bool preloaded = s->MibModuleObj()->IsPreloaded(entry.module);
+        const QString error = s->MibModuleObj()->LastLoadError(entry.module);
+        const bool loaded = s->MibModuleObj()->IsLoaded(entry.module);
+
+        QString state;
+        if (!error.isEmpty())
+        {
+            state = tr("Error");
+            ++error_count;
+        }
+        else if (loaded && preloaded)
+        {
+            state = tr("Loaded");
+            ++loaded_count;
+        }
+        else if (loaded)
+        {
+            state = tr("Loaded (dependency)");
+            ++loaded_count;
+        }
+        else if (preloaded)
+        {
+            state = tr("Pending");
+        }
+        else if (!entry.isValid())
+        {
+            state = tr("Not a MIB");
+        }
+        else
+        {
+            state = tr("Available");
+        }
+
+        QStringList columns;
+        columns << (entry.module.isEmpty() ? entry.file : entry.module)
+                << state
+                << entry.language
+                << entry.revision
+                << entry.file;
+
+        QTreeWidgetItem *item = new QTreeWidgetItem(modules, columns);
+        item->setData(ModuleColumn, Qt::UserRole, entry.path);
+        item->setData(ModuleColumn, Qt::UserRole + 1, entry.module);
+        item->setData(StateColumn, Qt::UserRole, loaded);
+
+        if (!error.isEmpty())
+        {
+            const QBrush red(QColor(0xcc, 0x00, 0x00));
+            item->setForeground(StateColumn, red);
+            item->setToolTip(StateColumn, error);
+        }
+        else if (!entry.isValid())
+        {
+            item->setToolTip(StateColumn, entry.problem);
+        }
+        else if (!entry.shadowedBy.isEmpty())
+        {
+            item->setToolTip(StateColumn,
+                             tr("Shadowed by %1").arg(entry.shadowedBy));
+        }
+    }
+
+    modules->setSortingEnabled(true);
+
+    if (!previous.isEmpty())
+    {
+        const QList<QTreeWidgetItem *> found = modules->findItems(previous, Qt::MatchExactly, ModuleColumn);
+        if (!found.isEmpty())
+            found.first()->setSelected(true);
+    }
+
+    ApplyFilter();
+
+    SetStatus(tr("%1 modules indexed, %2 loaded, %3 with errors — collection: %4")
+                  .arg(modules->topLevelItemCount())
+                  .arg(loaded_count)
+                  .arg(error_count)
+                  .arg(AppPaths::MibCollectionDir()));
+}
+
+void MibLibrary::ApplyFilter(void)
+{
+    const QString needle = search->text().trimmed();
+    const bool only_loaded = loadedOnly->isChecked();
+
+    for (int i = 0; i < modules->topLevelItemCount(); ++i)
+    {
+        QTreeWidgetItem *item = modules->topLevelItem(i);
+
+        bool visible = true;
+
+        if (only_loaded && !item->data(StateColumn, Qt::UserRole).toBool())
+            visible = false;
+        if (visible && !needle.isEmpty())
+        {
+            visible = false;
+            for (int c = 0; c < ColumnCount && !visible; ++c)
+                visible = item->text(c).contains(needle, Qt::CaseInsensitive);
+        }
+
+        item->setHidden(!visible);
+    }
+
+    SelectionChanged();
+}
+
+void MibLibrary::SelectionChanged(void)
+{
+    QList<QTreeWidgetItem *> selected = modules->selectedItems();
+
+    const bool one = selected.size() == 1;
+    const bool any = selected.size() > 0;
+
+    editButton->setEnabled(one);
+    revealButton->setEnabled(one);
+    deleteButton->setEnabled(any);
+    loadButton->setEnabled(any);
+    unloadButton->setEnabled(any);
+
+    if (one)
+        SetDetails(s->MibModuleObj()->Index()->EntryForPath(selected.first()->data(ModuleColumn, Qt::UserRole).toString()));
+    else
+        details->clear();
+}
+
+void MibLibrary::SetDetails(const MibIndexEntry *entry)
+{
+    if (!entry)
+    {
+        details->clear();
+        return;
+    }
+
+    const MibIndex *index = s->MibModuleObj()->Index();
+    const MibModuleInfo *info = s->MibModuleObj()->IsLoaded(entry->module)
+                                    ? Mib()->ModuleByName(entry->module)
+                                    : nullptr;
+    const QStringList missing = index->MissingImports(*entry);
+    const QStringList dependents = index->Dependents(entry->module);
+    const QString error = s->MibModuleObj()->LastLoadError(entry->module);
+
+    QString html;
+
+    html += QStringLiteral("<h3>%1</h3>")
+                .arg((entry->module.isEmpty() ? entry->file : entry->module).toHtmlEscaped());
+
+    html += QStringLiteral("<p style='color:#666;'>%1</p>").arg(entry->path.toHtmlEscaped());
+
+    QStringList facts;
+    if (!entry->language.isEmpty())
+        facts << tr("<b>Language:</b> %1").arg(entry->language);
+    if (!entry->revision.isEmpty())
+        facts << tr("<b>Last revision:</b> %1").arg(entry->revision);
+    facts << tr("<b>Size:</b> %1 bytes").arg(entry->size);
+    if (!entry->shadowedBy.isEmpty())
+        facts << tr("<b>Shadowed by:</b> %1").arg(entry->shadowedBy.toHtmlEscaped());
+    if (!error.isEmpty())
+        facts << tr("<b style='color:#c00;'>Error:</b> %1").arg(error.toHtmlEscaped());
+
+    html += QStringLiteral("<p>%1</p>").arg(facts.join(QStringLiteral("<br>")));
+
+    if (!entry->imports.isEmpty())
+    {
+        QStringList imports;
+        for (const QString &name : entry->imports)
+        {
+            if (missing.contains(name))
+                imports << QStringLiteral("<span style='color:#c00;'>%1</span>").arg(name.toHtmlEscaped());
+            else
+                imports << name.toHtmlEscaped();
+        }
+        html += QStringLiteral("<p><b>Imports:</b> %1</p>").arg(imports.join(QStringLiteral(", ")));
+    }
+
+    if (!missing.isEmpty())
+    {
+        html += QStringLiteral("<p style='color:#c00;'>%1</p>")
+                    .arg(tr("Missing imports: %1. The module cannot compile until they are in the library; use Import to add them.")
+                             .arg(missing.join(QStringLiteral(", ")).toHtmlEscaped()));
+    }
+
+    if (!dependents.isEmpty())
+    {
+        html += QStringLiteral("<p><b>Required by:</b> %1</p>")
+                    .arg(dependents.join(QStringLiteral(", ")).toHtmlEscaped());
+    }
+
+    if (info)
+    {
+        if (!info->Description().isEmpty())
+        {
+            html += QStringLiteral("<p><b>Description:</b></p><p style='color:#444;'>%1</p>")
+                        .arg(info->Description().toHtmlEscaped().replace(QLatin1Char('\n'), QLatin1String("<br>")));
+        }
+    }
+    else if (entry->isValid())
+    {
+        html += QStringLiteral("<p style='color:#666;'>%1</p>")
+                    .arg(tr("Load the module to read its DESCRIPTION."));
+    }
+
+    details->setHtml(html);
+}
+
+QString MibLibrary::SelectedModule(void) const
+{
+    const QList<QTreeWidgetItem *> selected = modules->selectedItems();
+    if (selected.isEmpty())
+        return QString();
+    return selected.first()->data(ModuleColumn, Qt::UserRole + 1).toString();
+}
+
+QString MibLibrary::SelectedPath(void) const
+{
+    const QList<QTreeWidgetItem *> selected = modules->selectedItems();
+    if (selected.isEmpty())
+        return QString();
+    return selected.first()->data(ModuleColumn, Qt::UserRole).toString();
+}
+
+void MibLibrary::Import(void)
+{
+    MibImportDialog dialog(s, this);
+
+    if (dialog.exec() == QDialog::Accepted)
+        Refresh();
+}
+
+void MibLibrary::EditSelected(void)
+{
+    const QString path = SelectedPath();
+
+    if (path.isEmpty())
+        return;
+
+    if (!QFileInfo::exists(path))
+    {
+        QMessageBox::warning(this, tr("Edit MIB"),
+                             tr("The file does not exist any more:\n%1").arg(path));
+        return;
+    }
+
+    emit EditRequested(path);
+}
+
+void MibLibrary::LoadSelected(void)
+{
+    QStringList chosen;
+
+    for (QTreeWidgetItem *item : modules->selectedItems())
+    {
+        const QString module = item->data(ModuleColumn, Qt::UserRole + 1).toString();
+        if (!module.isEmpty())
+            chosen << module;
+    }
+
+    if (chosen.isEmpty())
+        return;
+
+    s->MibModuleObj()->LoadModules(chosen);
+}
+
+void MibLibrary::UnloadSelected(void)
+{
+    QStringList chosen;
+
+    for (QTreeWidgetItem *item : modules->selectedItems())
+    {
+        const QString module = item->data(ModuleColumn, Qt::UserRole + 1).toString();
+        if (!module.isEmpty())
+            chosen << module;
+    }
+
+    if (chosen.isEmpty())
+        return;
+
+    // A module that another loaded module imports cannot be unloaded on its
+    // own: net-snmp keeps it in the tree because the importer still needs it.
+    // Say so instead of silently doing nothing.
+    QStringList blocked;
+    for (const QString &module : chosen)
+    {
+        const QStringList dependents = s->MibModuleObj()->Index()->Dependents(module);
+        for (const QString &dependent : dependents)
+        {
+            if (s->MibModuleObj()->IsPreloaded(dependent) && !chosen.contains(dependent))
+                blocked << tr("%1 (required by %2)").arg(module, dependent);
+        }
+    }
+
+    if (!blocked.isEmpty())
+    {
+        QMessageBox::information(this, tr("Unload MIB"),
+                                 tr("%1\n\nUnload the modules that import it first.")
+                                     .arg(blocked.join(QStringLiteral("\n"))));
+        return;
+    }
+
+    s->MibModuleObj()->UnloadModules(chosen);
+}
+
+void MibLibrary::DeleteSelected(void)
+{
+    const QList<QTreeWidgetItem *> selected = modules->selectedItems();
+    if (selected.isEmpty())
+        return;
+
+    QStringList paths;
+    QStringList names;
+
+    for (QTreeWidgetItem *item : selected)
+    {
+        paths << item->data(ModuleColumn, Qt::UserRole).toString();
+        names << item->text(ModuleColumn);
+    }
+
+    QStringList dependents;
+    for (QTreeWidgetItem *item : selected)
+    {
+        const QString module = item->data(ModuleColumn, Qt::UserRole + 1).toString();
+        for (const QString &dependent : s->MibModuleObj()->Index()->Dependents(module))
+            dependents << dependent;
+    }
+    dependents.removeDuplicates();
+
+    QString question = tr("Move %n module file(s) to the trash?", "", paths.size());
+    question += QLatin1String("\n\n") + names.join(QStringLiteral("\n"));
+
+    if (!dependents.isEmpty())
+    {
+        question += QLatin1String("\n\n") +
+                    tr("These modules import what you are deleting:\n%1")
+                        .arg(dependents.join(QStringLiteral(", ")));
+    }
+
+    if (QMessageBox::question(this, tr("Delete MIB"), question,
+                              QMessageBox::Yes | QMessageBox::No,
+                              QMessageBox::No) != QMessageBox::Yes)
+        return;
+
+    QStringList failed;
+
+    for (const QString &path : paths)
+    {
+        if (!QFile::moveToTrash(path))
+            failed << path;
+    }
+
+    // Unload whatever is gone, then re-index the directory it came from.
+    QStringList unloaded;
+    for (QTreeWidgetItem *item : selected)
+    {
+        const QString module = item->data(ModuleColumn, Qt::UserRole + 1).toString();
+        if (!module.isEmpty())
+            unloaded << module;
+    }
+
+    if (!unloaded.isEmpty())
+        s->MibModuleObj()->UnloadModules(unloaded);
+
+    s->MibModuleObj()->RescanPath();
+
+    if (!failed.isEmpty())
+    {
+        QMessageBox::warning(this, tr("Delete MIB"),
+                             tr("These files could not be moved to the trash:\n%1")
+                                 .arg(failed.join(QStringLiteral("\n"))));
+    }
+}
+
+void MibLibrary::RevealSelected(void)
+{
+    const QString path = SelectedPath();
+
+    if (path.isEmpty())
+        return;
+
+    QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
+}
+
+void MibLibrary::SetStatus(const QString &text)
+{
+    status->setText(text);
+}

@@ -20,6 +20,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "mibbackend.h"
+#include "snmpcompat.h"
 #include "trap.h"
 #include "agent.h"
 #include "preferences.h"
@@ -258,7 +259,7 @@ QString rawValue(Vb *vb)
         Counter64 value;
         if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
             return QString();
-        return QString::number(Counter64::c64_to_ll(value));
+        return QString::number(snmpb::Counter64ToULL(value));
     }
     case sNMP_SYNTAX_OCTETS:
     {
@@ -488,7 +489,7 @@ void Trap::Export(const QList<TrapItem *> &traps)
 {
     if (traps.isEmpty())
     {
-        QMessageBox::information(s->MainUI()->TabW, tr("Export traps"),
+        QMessageBox::information(s->MainWindow(), tr("Export traps"),
                                  tr("There is no trap to export."));
         return;
     }
@@ -501,7 +502,7 @@ void Trap::Export(const QList<TrapItem *> &traps)
         .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
 
     QString filename = QFileDialog::getSaveFileName(
-        s->MainUI()->TabW, tr("Export traps"), suggested,
+        s->MainWindow(), tr("Export traps"), suggested,
         csvFilter + QStringLiteral(";;") + jsonFilter, &chosenFilter);
 
     if (filename.isEmpty())
@@ -517,7 +518,7 @@ void Trap::Export(const QList<TrapItem *> &traps)
     QFile file(filename);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
     {
-        QMessageBox::critical(s->MainUI()->TabW, tr("Export traps"),
+        QMessageBox::critical(s->MainWindow(), tr("Export traps"),
                               tr("Cannot write %1: %2")
                               .arg(filename, file.errorString()));
         return;

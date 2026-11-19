@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
-    Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
+    Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com)
 
-    This file is part of the SnmpB project 
+    This file is part of the SnmpB project
     (http://sourceforge.net/projects/snmpb)
 
     This program is free software: you can redistribute it and/or modify
@@ -25,62 +26,90 @@
 #include "snmpb.h"
 #include "mibview.h"
 #include "mibbackend.h"
+#include "mibindex.h"
 
-
-
-class LoadedMibModule
-{
-public:
-    LoadedMibModule(const MibModuleInfo* mod);
-    
-    void PrintProperties(QString& text);   
-    QString GetMibLanguage();
-
-    QString name;
-    const MibModuleInfo *module;
-};
-
+// The MIB subsystem's state: which directories are searched, which modules are
+// compiled in, and which of them load automatically at start-up.
+//
+// Two collections, deliberately separate:
+//
+//   MibIndex           what exists on disk (cheap, header-only, cached)
+//   MibBackend         what is compiled in the process (expensive, authoritative)
+//
+// Everything user-facing is keyed on the *declared module name*, never on the
+// file name. A file called PAN-PRODUCT-MIB.my declares PAN-PRODUCTS-MIB, and
+// the two must not be confused: net-snmp resolves by declared name, so a
+// file-name key lists a module as available that the compiler calls missing.
 class MibModule: public QObject
 {
     Q_OBJECT
-    
+
 public:
     enum AutomaticLoadingPolicy {MIBLOAD_ALL, MIBLOAD_DEFAULT, MIBLOAD_NONE};
 
     MibModule(Snmpb *snmpb);
+
     void SendLogError(const QString& text){ErrorWhileLoading=true; emit LogError(text);}
+
+    // Called when a response names an OID nothing has defined yet: find the
+    // module whose root covers it and compile that module in.
     QString LoadBestModule(QString oid);
+
     void SetLoadingPolicy(enum AutomaticLoadingPolicy p) {Policy = p;}
 
-    void ReadMibPaths();    void ReadMibPreloads();
+    void ReadMibPaths();
+    void ReadMibPreloads();
     QStringList GetWantedModules() { return Wanted; }
+
+    MibIndex *Index(void) { return &index; }
+    QStringList SearchPaths(void) const { return Mib()->SearchPaths(); }
+
+    bool IsLoaded(const QString &module) const;
+    bool IsPreloaded(const QString &module) const;
+    QStringList LoadedModules(void) const;
+
+    // Library operations. Load/Unload are idempotent and each ends in exactly
+    // one rebuild, so importing twenty files compiles once, not twenty times.
+    void LoadModules(const QStringList &modules);
+    void UnloadModules(const QStringList &modules);
+    void UnloadAll(void);
+
+    // Adds directories to the end of the search path (used by "import in
+    // place") and re-indexes. The user collection stays first.
+    void AddSearchPaths(const QStringList &dirs);
+
+    // A file was rewritten on disk (the editor saved it). Re-index it and, if
+    // it belongs to the loaded set, rebuild the compiler and the tree.
+    void ModuleFileChanged(const QString &path);
+
+    // Diagnostic from the last attempt to compile `module`, empty on success.
+    QString LastLoadError(const QString &module) const;
+
+signals:
+    void ModulesChanged();
+    void LogError(const QString& text);
+    void StopAgentTimer();
 
 public slots:
     void Refresh();
     void RescanPath();
 
-    void AddModule();
-    void RemoveModule();
-    void ShowModuleInfo();
-
-signals:
-    void ModuleProperties(const QString& text);
-    void LogError(const QString& text);
-    void StopAgentTimer();
-
 private:
     void InitLib(int restart);
-    void RebuildTotalList();
-    void RebuildLoadedList();
-    void RebuildUnloadedList();
+    void RebuildRoots(void);
+    void SaveMibPreloads(void);
+    void WriteMibPaths(const QStringList &paths);
+    void CompilerError(const MibError &error);
+    QString ResolveModuleName(const QString &nameOrFile) const;
 
 private:
     Snmpb *s;
 
-    QStringList Unloaded;
-    QList<LoadedMibModule*> Loaded;
-    QList<QStringList> Total;
-    QStringList Wanted;
+    MibIndex index;
+    QStringList Wanted;                 // module names loaded at every start
+    QHash<QString, QString> RootOids;   // module -> numeric root, built lazily
+    QHash<QString, QString> LoadErrors;
+
     enum AutomaticLoadingPolicy Policy;
     bool ErrorWhileLoading;
 };

@@ -24,15 +24,33 @@
 #include <QScrollBar>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QEvent>
+#include <QVBoxLayout>
 #include <qfileinfo.h>
 #include <qpainter.h>
 #include "mibeditor.h"
+#include "apppaths.h"
 #include "mibbackend.h"
 #include "mibmodule.h"
+
+namespace {
+
+// Vendors name their MIB files after the module, or ship them as *.txt, *.mib
+// or *.my (Palo Alto, Brocade, several broadcast vendors). Filtering on a
+// hand-picked suffix list hides files that are sitting right there, so accept
+// the lot and let the compiler decide -- with "All Files" as the escape hatch.
+QString MibFileDialogFilter(void)
+{
+    return QCoreApplication::translate("MibEditor",
+        "MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.MIB *.TXT *.MY);;All Files (*)");
+}
+
+}
 
 MibEditor::MibEditor(Snmpb *snmpb)
 {
     s = snmpb;
+    window = nullptr;
 
     // Menu items
     connect( s->MainUI()->fileNewAction, SIGNAL( triggered() ),
@@ -55,12 +73,11 @@ MibEditor::MibEditor(Snmpb *snmpb)
              this, SLOT( SetCurrentFileName( const QString& ) ));
     connect( s->MainUI()->actionGotoLine, SIGNAL( triggered() ),
              this, SLOT( GotoLine() ) );
-    connect( s->MainUI()->actionFind, SIGNAL( triggered() ),
-             this, SLOT( Find() ) );
+    // Find and Find-next are routed by Snmpb::Find()/FindNext(), which decide
+    // between the tree and this editor from the active window. Connecting them
+    // here as well would make both fire on every trigger.
     connect( s->MainUI()->actionReplace, SIGNAL( triggered() ),
              this, SLOT( Replace() ) );
-    connect( s->MainUI()->actionFindNext, SIGNAL( triggered() ),
-             this, SLOT( ExecuteFindNext() ) );
 
     // Syntax highlighter
     highlighter = new MibHighlighter(s->MainUI()->MIBFile->document());
@@ -89,11 +106,147 @@ MibEditor::MibEditor(Snmpb *snmpb)
     replace_string = "";
 }
 
+void MibEditor::AttachWindow(QWidget *page)
+{
+    window = new QWidget(nullptr, Qt::Window);
+    window->setObjectName(QLatin1String("MibEditorWindow"));
+    window->setWindowIcon(QIcon(QLatin1String(":/images/snmpb.png")));
+    window->setWindowTitle(tr("MIB Editor"));
+
+    QVBoxLayout *layout = new QVBoxLayout(window);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(page);
+
+    // The page came out of a QStackedWidget, which hides every non-current
+    // page. That hide is an explicit flag, so showing the new parent is not
+    // enough: without this the window opens with an empty body.
+    page->show();
+
+    // A QAction's shortcut only fires in a window that carries the action.
+    // The document commands live in the main window's menu, so without this
+    // Ctrl+S, Ctrl+O, Ctrl+F and Ctrl+G are dead in the editor -- which is
+    // precisely where they are needed. Adding the same QAction to a second
+    // window is supported; the trigger still runs once.
+    Ui_MainW *ui = s->MainUI();
+    const QList<QAction *> commands = {
+        ui->fileNewAction, ui->fileOpenAction, ui->fileSaveAction,
+        ui->fileSaveAsAction, ui->actionVerifyMIB, ui->actionExtractMIBfromRFC,
+        ui->actionGotoLine, ui->actionFind, ui->actionFindNext,
+        ui->actionReplace,
+    };
+
+    for (QAction *command : commands)
+        window->addAction(command);
+
+    // Closing the window with unsaved changes must ask first: the editor is a
+    // single document window, so a mis-click on the title bar loses the work.
+    window->installEventFilter(this);
+
+    window->resize(960, 700);
+}
+
+bool MibEditor::eventFilter(QObject *obj, QEvent *event)
+{
+    if (obj == window && event->type() == QEvent::Close && !MaybeSave())
+    {
+        event->ignore();
+        return true;
+    }
+
+    return QObject::eventFilter(obj, event);
+}
+
+void MibEditor::ShowWindow(void)
+{
+    if (!window)
+        return;
+
+    window->show();
+    window->raise();
+    window->activateWindow();
+}
+
+void MibEditor::CloseWindow(void)
+{
+    if (window)
+        window->close();
+}
+
+bool MibEditor::IsWindowActive(void) const
+{
+    return window && window->isActiveWindow();
+}
+
 void MibEditor::SetCurrentFileName(const QString &FileName)
 {
     LoadedFile = FileName;
     s->MainUI()->MIBFile->document()->setModified(false);
     MibFileModified(false);
+    UpdateWindowTitle();
+}
+
+void MibEditor::UpdateWindowTitle(void)
+{
+    if (!window)
+        return;
+
+    QString name = LoadedFile.isEmpty() ? tr("Untitled")
+                                        : QFileInfo(LoadedFile).fileName();
+
+    // A module that came from a read-only place (a system MIB directory, a
+    // mounted pack) can still be edited and saved elsewhere, but the window
+    // has to say so before the user wastes an afternoon on it.
+    if (!LoadedFile.isEmpty() && !QFileInfo(LoadedFile).isWritable())
+        name += tr(" [read-only]");
+
+    if (s->MainUI()->MIBFile->document()->isModified())
+        name += QLatin1String(" *");
+
+    window->setWindowTitle(tr("%1 — MIB Editor").arg(name));
+}
+
+bool MibEditor::MaybeSave(void)
+{
+    if (!s->MainUI()->MIBFile->document()->isModified())
+        return true;
+
+    const QString name = LoadedFile.isEmpty() ? tr("Untitled")
+                                              : QFileInfo(LoadedFile).fileName();
+
+    const int answer = QMessageBox::warning(
+        window, tr("MIB Editor"),
+        tr("%1 has unsaved changes.\n\nSave them before closing?").arg(name),
+        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel,
+        QMessageBox::Save);
+
+    if (answer == QMessageBox::Cancel)
+        return false;
+
+    if (answer == QMessageBox::Discard)
+        return true;
+
+    MibFileSave();
+
+    return !s->MainUI()->MIBFile->document()->isModified();
+}
+
+QString MibEditor::SuggestedFileName(void) const
+{
+    // Vendors name the file after the module often enough that the module
+    // name in the document is the best guess available.
+    static const QRegularExpression defs(
+        QStringLiteral("\\b([A-Za-z][A-Za-z0-9_-]*)\\s+(?:PIB-)?DEFINITIONS\\s*"
+                       "(?:AUTOMATIC\\s+TAGS\\s*)?::=\\s*BEGIN"));
+
+    QString base = QStringLiteral("UNTITLED-MIB");
+
+    const QRegularExpressionMatch match =
+        defs.match(s->MainUI()->MIBFile->toPlainText());
+    if (match.hasMatch())
+        base = match.captured(1);
+
+    return QDir(AppPaths::MibCollectionDir()).filePath(base + QStringLiteral(".mib"));
 }
 
 void MibEditor::MibFileModified(bool modified)
@@ -114,12 +267,18 @@ void MibEditor::MibFileModified(bool modified)
 
 void MibEditor::MibFileNew(void)
 {
+    ShowWindow();
+
+    if (!MaybeSave())
+        return;
+
     s->MainUI()->MIBFile->clear();
     SetCurrentFileName("");
 }
 
 void MibEditor::GotoLine(void)
 {
+    ShowWindow();
     QDialog d(s->MainUI()->MIBFile);
 
     goto_uid.setupUi(&d);
@@ -232,6 +391,7 @@ void MibEditor::Find(bool reevaluate)
 
 void MibEditor::Replace(void)
 {
+    ShowWindow();
     QDialog d(s->MainUI()->MIBFile);
 
     replace_uid.setupUi(&d);
@@ -312,13 +472,21 @@ bool MibEditor::Replace(bool doreplace)
 
 void MibEditor::MibFileOpen(QString fileName)
 {
-    if (!fileName.isEmpty())
+    ShowWindow();
+
+    if (fileName.isEmpty())
+        return;
+
+    if (!MaybeSave())
+        return;
+
     {
         QFile file(fileName);
         if (file.open(QIODevice::ReadOnly | QFile::Text))
         {
             s->MainUI()->MIBFile->setPlainText(file.readAll());
             SetCurrentFileName(fileName);
+            s->MainUI()->MIBFile->moveCursor(QTextCursor::Start);
         }
         else
         {
@@ -338,8 +506,37 @@ void MibEditor::MibFileOpen(void)
 
     fileName = QFileDialog::getOpenFileName(s->MainUI()->MIBFile,
                                             tr("Open File"), "", 
-                                            tr("MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.pib *.smi *.MIB *.PIB *.SMI);;All Files (*)"));
+                                            MibFileDialogFilter());
     MibFileOpen(fileName);
+}
+
+bool MibEditor::WriteFile(const QString &path, QString *error)
+{
+    QFile file(path);
+    if (!file.open(QFile::WriteOnly | QFile::Truncate))
+    {
+        if (error)
+            *error = file.errorString();
+        return false;
+    }
+
+    QTextStream ts(&file);
+    ts << s->MainUI()->MIBFile->toPlainText();
+    file.close();
+
+    return true;
+}
+
+void MibEditor::AfterSave(void)
+{
+    SetCurrentFileName(LoadedFile);
+
+    // Order matters. Verify first: it parses the file with full diagnostics
+    // and reports them in this window. Re-indexing afterwards rebuilds the
+    // tree, and a rebuild would hide the fact that the parse just failed.
+    VerifyMIB();
+
+    s->MibModuleObj()->ModuleFileChanged(LoadedFile);
 }
 
 void MibEditor::MibFileSave(void)
@@ -347,34 +544,47 @@ void MibEditor::MibFileSave(void)
     if (LoadedFile.isEmpty())
         return MibFileSaveAs();
 
-    QFile file(LoadedFile);
-    if (!file.open(QFile::WriteOnly))
+    const QFileInfo info(LoadedFile);
+
+    if (info.exists() && !info.isWritable())
     {
-        QMessageBox::warning(nullptr, tr("SnmpB: Save MIB File"),
-                             tr("Cannot save file %1: %2\n")
-                             .arg(file.fileName())
-                             .arg(file.errorString()));
+        QMessageBox::information(window, tr("SnmpB: Save MIB File"),
+                                 tr("%1 is read-only.\n\n"
+                                    "Save a copy into your MIB collection instead.")
+                                     .arg(info.fileName()));
+        return MibFileSaveAs();
+    }
+
+    QString error;
+    if (!WriteFile(LoadedFile, &error))
+    {
+        QMessageBox::warning(window, tr("SnmpB: Save MIB File"),
+                             tr("Cannot save file %1: %2")
+                                 .arg(LoadedFile, error));
         return;
     }
 
-    QTextStream ts(&file);
-
-    ts << s->MainUI()->MIBFile->toPlainText();
-    SetCurrentFileName(LoadedFile);
-    file.close();
+    AfterSave();
 }
 
 void MibEditor::MibFileSaveAs(void)
 {
-    QString fileName = NULL;
+    QString fileName = QFileDialog::getSaveFileName(
+        window, tr("Save As…"), SuggestedFileName(), MibFileDialogFilter());
 
-    fileName  = QFileDialog::getSaveFileName(s->MainUI()->MIBFile, 
-                                             tr("Save As…"), "", 
-                                             tr("MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.pib *.smi *.MIB *.PIB *.SMI);;All Files (*)"));
     if (fileName.isEmpty())
         return;
-    SetCurrentFileName(fileName);
-    return MibFileSave();
+
+    QString error;
+    if (!WriteFile(fileName, &error))
+    {
+        QMessageBox::warning(window, tr("SnmpB: Save MIB File"),
+                             tr("Cannot save file %1: %2").arg(fileName, error));
+        return;
+    }
+
+    LoadedFile = fileName;
+    AfterSave();
 }
 
 void MibEditor::ErrorHandler(const MibError &error)
@@ -426,6 +636,15 @@ static void ErrorHdlr(const MibError &error)
 
 void MibEditor::VerifyMIB(void)
 {
+    if (LoadedFile.isEmpty())
+    {
+        s->MainUI()->MIBLog->clear();
+        s->MainUI()->MIBLog->addItem(new QListWidgetItem(
+            tr("Save the module first: verification reads the file from disk."),
+            s->MainUI()->MIBLog));
+        return;
+    }
+
     MibBackend *mib = Mib();
 
     s->MainUI()->MIBLog->clear();

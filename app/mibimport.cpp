@@ -1,0 +1,392 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "mibimport.h"
+
+#include <QColor>
+#include <QDir>
+#include <QDirIterator>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QListWidget>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QVBoxLayout>
+
+#include "apppaths.h"
+#include "mibindex.h"
+#include "mibmodule.h"
+#include "snmpb.h"
+
+namespace
+{
+// The path lives in the item's data, never in its text or tooltip: the text is
+// decorated with the module name and the tooltip carries the parse problem.
+QString PathOf(const QListWidgetItem *item)
+{
+    return item->data(Qt::UserRole).toString();
+}
+
+QString MibFileFilter(void)
+{
+    return QCoreApplication::translate("MibImportDialog",
+        "MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)");
+}
+} // namespace
+
+MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
+    : QDialog(parent)
+    , s(snmpb)
+{
+    setObjectName(QLatin1String("MibImportDialog"));
+    setWindowTitle(tr("Import MIB Files"));
+    resize(760, 520);
+
+    QVBoxLayout *outer = new QVBoxLayout(this);
+
+    QLabel *intro = new QLabel(this);
+    intro->setWordWrap(true);
+    intro->setText(tr("Select the MIB files a vendor shipped. Each file is read "
+                      "for its declared module name, copied into your MIB "
+                      "collection (or used where it is), indexed and compiled. "
+                      "Missing imports are reported before anything is loaded."));
+    outer->addWidget(intro);
+
+    files = new QListWidget(this);
+    files->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    outer->addWidget(files, 1);
+
+    QHBoxLayout *addRow = new QHBoxLayout();
+    QPushButton *addFiles = new QPushButton(tr("Add Files…"), this);
+    QPushButton *addFolder = new QPushButton(tr("Add Folder…"), this);
+    QPushButton *remove = new QPushButton(tr("Remove"), this);
+    addRow->addWidget(addFiles);
+    addRow->addWidget(addFolder);
+    addRow->addStretch(1);
+    addRow->addWidget(remove);
+    outer->addLayout(addRow);
+
+    QLabel *where = new QLabel(tr("Where the files go:"), this);
+    outer->addWidget(where);
+
+    copyIn = new QRadioButton(tr("Copy into my MIB collection: %1")
+                                  .arg(AppPaths::MibCollectionDir()), this);
+    copyIn->setChecked(true);
+    inPlace = new QRadioButton(tr("Use the files where they are (adds their folder to the MIB search path)"), this);
+
+    outer->addWidget(copyIn);
+    outer->addWidget(inPlace);
+
+    summary = new QLabel(this);
+    summary->setWordWrap(true);
+    summary->setStyleSheet(QStringLiteral("color:#666;"));
+    outer->addWidget(summary);
+
+    QHBoxLayout *bottom = new QHBoxLayout();
+    QPushButton *cancel = new QPushButton(tr("Cancel"), this);
+    QPushButton *import = new QPushButton(tr("Import"), this);
+    import->setDefault(true);
+    bottom->addStretch(1);
+    bottom->addWidget(cancel);
+    bottom->addWidget(import);
+    outer->addLayout(bottom);
+
+    connect(addFiles, SIGNAL( clicked() ), this, SLOT( AddFiles() ));
+    connect(addFolder, SIGNAL( clicked() ), this, SLOT( AddFolder() ));
+    connect(remove, SIGNAL( clicked() ), this, SLOT( RemoveSelected() ));
+    connect(import, SIGNAL( clicked() ), this, SLOT( DoImport() ));
+    connect(cancel, SIGNAL( clicked() ), this, SLOT( reject() ));
+
+    RefreshSummary();
+}
+
+void MibImportDialog::AddFiles(void)
+{
+    const QStringList chosen = QFileDialog::getOpenFileNames(
+        this, tr("Add MIB Files"), QString(), MibFileFilter());
+
+    AddPaths(chosen);
+}
+
+void MibImportDialog::AddFolder(void)
+{
+    const QString dir = QFileDialog::getExistingDirectory(
+        this, tr("Add MIB Folder"), QString(),
+        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
+
+    if (dir.isEmpty())
+        return;
+
+    // Recursive: vendor packs arrive as a directory tree with one folder per
+    // product line, and picking through them by hand is what makes people stop
+    // bothering to import MIBs at all.
+    QStringList found;
+    QDirIterator it(dir, QDir::Files | QDir::Readable, QDirIterator::Subdirectories);
+    while (it.hasNext())
+    {
+        const QString path = it.next();
+        if (MibIndex::LooksLikeMibFile(path))
+            found << path;
+    }
+
+    found.sort();
+    AddPaths(found);
+}
+
+void MibImportDialog::AddPaths(const QStringList &paths)
+{
+    for (const QString &path : paths)
+    {
+        const QString absolute = QFileInfo(path).absoluteFilePath();
+
+        const QList<QListWidgetItem *> existing =
+            files->findItems(absolute, Qt::MatchExactly);
+        if (!existing.isEmpty())
+            continue;
+
+        QListWidgetItem *item = new QListWidgetItem(files);
+        item->setData(Qt::UserRole, absolute);
+
+        // Show the declared module name next to the file: that is what the
+        // user will look for in the Library afterwards.
+        const MibIndexEntry entry = MibIndex::Probe(absolute);
+        if (!entry.isValid())
+        {
+            item->setForeground(QColor(0xcc, 0x00, 0x00));
+            item->setToolTip(tr("Not a MIB file: %1").arg(entry.problem));
+        }
+        else
+        {
+            item->setText(tr("%1  —  %2").arg(entry.module, absolute));
+            item->setToolTip(absolute);
+        }
+    }
+
+    RefreshSummary();
+}
+
+void MibImportDialog::RemoveSelected(void)
+{
+    qDeleteAll(files->selectedItems());
+    RefreshSummary();
+}
+
+void MibImportDialog::RefreshSummary(void)
+{
+    int valid = 0;
+    int invalid = 0;
+
+    for (int i = 0; i < files->count(); ++i)
+    {
+        if (MibIndex::Probe(PathOf(files->item(i))).isValid())
+            ++valid;
+        else
+            ++invalid;
+    }
+
+    QString text = tr("%n file(s) selected", "", files->count());
+    if (invalid > 0)
+        text += QLatin1String(" — ") + tr("%n file(s) will be skipped (not a MIB)", "", invalid);
+    if (valid > 0)
+        text += QLatin1String(" — ") + tr("%n module(s) to import", "", valid);
+
+    summary->setText(text);
+}
+
+int MibImportDialog::ImportOne(const QString &path, QStringList &imported,
+                               QStringList &failed, QStringList &shadowed)
+{
+    const MibIndexEntry source = MibIndex::Probe(path);
+
+    if (!source.isValid())
+    {
+        failed << tr("%1 — %2").arg(QFileInfo(path).fileName(), source.problem);
+        return 0;
+    }
+
+    QString target = QFileInfo(path).absoluteFilePath();
+
+    if (copyIn->isChecked())
+    {
+        const QDir collection(AppPaths::MibCollectionDir());
+        target = collection.filePath(source.file);
+
+        if (QFileInfo::exists(target) &&
+            QFileInfo(target).absoluteFilePath() != QFileInfo(path).absoluteFilePath())
+        {
+            const QString question =
+                tr("%1 already exists in your MIB collection.\n\nReplace it?")
+                    .arg(source.file);
+
+            const int answer = QMessageBox::question(
+                this, tr("Import MIB"), question,
+                QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel,
+                QMessageBox::No);
+
+            if (answer == QMessageBox::Cancel)
+                return -1;
+
+            if (answer == QMessageBox::No)
+            {
+                // Same declared module, kept on purpose: the collection copy is
+                // older or unwanted. Nothing to do for this file.
+                imported << source.module;
+                return 0;
+            }
+        }
+
+        if (QFileInfo(path).absoluteFilePath() != target)
+        {
+            QFile::remove(target);
+            if (!QFile::copy(path, target))
+            {
+                failed << tr("%1 — cannot copy to %2").arg(source.file, target);
+                return 0;
+            }
+        }
+    }
+
+    // Index the file at its final location.
+    MibIndex *index = s->MibModuleObj()->Index();
+    index->Refresh(target);
+
+    const MibIndexEntry *entry = index->Entry(source.module);
+    if (entry && !entry->shadowedBy.isEmpty() &&
+        entry->path == QFileInfo(target).absoluteFilePath())
+    {
+        shadowed << source.module;
+    }
+
+    imported << source.module;
+    return 1;
+}
+
+void MibImportDialog::DoImport(void)
+{
+    // Enter is the default action, and an empty list must not silently close
+    // the dialog: it reads as "done" when nothing happened at all.
+    if (files->count() == 0)
+        return;
+
+    if (inPlace->isChecked())
+    {
+        QStringList dirs;
+        for (int i = 0; i < files->count(); ++i)
+        {
+            const QString dir = QFileInfo(PathOf(files->item(i))).absolutePath();
+            if (!dirs.contains(dir))
+                dirs << dir;
+        }
+        s->MibModuleObj()->AddSearchPaths(dirs);
+    }
+
+    QStringList imported;
+    QStringList failed;
+    QStringList shadowed;
+
+    for (int i = 0; i < files->count(); ++i)
+    {
+        if (ImportOne(PathOf(files->item(i)), imported, failed, shadowed) < 0)
+            return; // cancelled
+    }
+
+    // One rebuild for the whole batch: LoadModules compiles once.
+    imported.removeDuplicates();
+    if (!imported.isEmpty())
+        s->MibModuleObj()->LoadModules(imported);
+
+    if (!failed.isEmpty())
+    {
+        QMessageBox::warning(this, tr("Import MIB"),
+                             tr("These files were not imported:\n\n%1")
+                                 .arg(failed.mid(0, 20).join(QStringLiteral("\n"))));
+    }
+
+    if (!shadowed.isEmpty())
+    {
+        QMessageBox::information(this, tr("Import MIB"),
+                                 tr("These modules are now shadowed by a copy earlier "
+                                    "on the MIB search path:\n\n%1")
+                                     .arg(shadowed.join(QStringLiteral("\n"))));
+    }
+
+    ResolveMissingImports(imported);
+
+    accept();
+}
+
+void MibImportDialog::ResolveMissingImports(QStringList modules)
+{
+    MibIndex *index = s->MibModuleObj()->Index();
+
+    for (;;)
+    {
+        QStringList missing;
+
+        for (const QString &module : modules)
+        {
+            const MibIndexEntry *entry = index->Entry(module);
+            if (!entry)
+                continue;
+
+            for (const QString &name : index->MissingImports(*entry))
+            {
+                if (!missing.contains(name))
+                    missing << name;
+            }
+        }
+
+        if (missing.isEmpty())
+            return;
+
+        QMessageBox box(this);
+        box.setWindowTitle(tr("Missing imports"));
+        box.setIcon(QMessageBox::Warning);
+        box.setText(tr("These modules are imported but not in the MIB library:"));
+        box.setInformativeText(missing.join(QStringLiteral("\n")));
+        box.setDetailedText(tr("A module that imports a missing module cannot be "
+                               "compiled. Locate the vendor file that defines it, "
+                               "or ignore this and load the module later."));
+
+        QPushButton *locate = box.addButton(tr("Locate…"), QMessageBox::AcceptRole);
+        QPushButton *ignore = box.addButton(tr("Ignore"), QMessageBox::RejectRole);
+        box.setDefaultButton(locate);
+        box.exec();
+
+        if (box.clickedButton() != locate)
+            return;
+
+        const QStringList chosen = QFileDialog::getOpenFileNames(
+            this, tr("Locate Missing MIB Modules"), QString(), MibFileFilter());
+
+        if (chosen.isEmpty())
+            return;
+
+        QStringList failed;
+        QStringList shadowed;
+        int added = 0;
+
+        for (const QString &path : chosen)
+        {
+            if (ImportOne(path, modules, failed, shadowed) > 0)
+                ++added;
+        }
+
+        if (added > 0)
+        {
+            modules.removeDuplicates();
+            s->MibModuleObj()->LoadModules(modules);
+        }
+        else
+        {
+            return;
+        }
+
+        // Loop: the newly added files may import something else.
+        Q_UNUSED(ignore);
+    }
+}

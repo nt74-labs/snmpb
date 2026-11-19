@@ -27,6 +27,9 @@
 #include <qmenu.h>
 #include <qcursor.h>
 #include <QContextMenuEvent>
+#include <QDesktopServices>
+#include <QFileInfo>
+#include <QUrl>
 #include <qtreewidget.h>
 #include <QTreeWidgetItemIterator>
 
@@ -645,8 +648,28 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
     menu.addSeparator();
 
     menu.addAction(findAct);
+    menu.addSeparator();
 
-    menu.exec(event->globalPos());
+    // The source of the node is one click away. When a value does not look the
+    // way the MIB says it should, the next question is always "what does the
+    // file actually say?", and the answer should not require finding the file
+    // by hand in a directory the user may not even remember.
+    const MibNodeInfo *info = currentItem() ? ((MibNode *)currentItem())->NodeInfo()
+                                            : nullptr;
+    const MibModuleInfo *module = info ? info->Module() : nullptr;
+    const QString modulePath = module ? module->Path() : QString();
+
+    QAction *editMibAct = menu.addAction(tr("Edit MIB File"));
+    QAction *revealMibAct = menu.addAction(tr("Reveal MIB File"));
+    editMibAct->setEnabled(!modulePath.isEmpty());
+    revealMibAct->setEnabled(!modulePath.isEmpty());
+
+    QAction *chosen = menu.exec(event->globalPos());
+
+    if (chosen == editMibAct)
+        emit EditMibFile(modulePath);
+    else if (chosen == revealMibAct)
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(modulePath).absolutePath()));
 }
 
 //
@@ -689,6 +712,24 @@ void MibViewLoader::Load(QStringList &modules)
                                   .arg(module));
         }
     }
+
+    // Every registered view was cleared above. Rebuilding them here is what
+    // makes "load this module" visible immediately; without it the tree stays
+    // empty until something else happens to populate it, which is how a
+    // library operation used to look like it had deleted everything.
+    for (int j = 0; j < views.count(); j++)
+        views[j]->Populate();
+}
+
+bool MibViewLoader::IsModuleLoaded(const QString &module) const
+{
+    for (const MibModuleInfo *info : loaded)
+    {
+        if (info->Name() == module)
+            return true;
+    }
+
+    return false;
 }
 
 void MibViewLoader::RegisterView(BasicMibView* view)

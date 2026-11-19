@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The import dialog: the one entry point for "here are some MIB files, make
+// them usable".
+//
+// This is deliberately the only way files enter the library. 2.0 made the user
+// add a directory in Preferences and hope; MG-SOFT, AGENT++ and iReasoning all
+// route this through an explicit import that scans dependencies, copies (or
+// references) the files, compiles them and reports what is missing. The
+// difference matters: a vendor pack is seven files that import each other and
+// two modules that are not in the pack at all, and the tool is expected to say
+// so in one screen.
+#ifndef MIBIMPORT_H
+#define MIBIMPORT_H
+
+#include <QDialog>
+#include <QStringList>
+
+class QLabel;
+class QListWidget;
+class QRadioButton;
+
+class Snmpb;
+
+class MibImportDialog : public QDialog
+{
+    Q_OBJECT
+
+public:
+    explicit MibImportDialog(Snmpb *snmpb, QWidget *parent = nullptr);
+
+private slots:
+    void AddFiles(void);
+    void AddFolder(void);
+    void RemoveSelected(void);
+    void DoImport(void);
+
+private:
+    void AddPaths(const QStringList &paths);
+    void RefreshSummary(void);
+
+    // Returns the number of files that ended up in the library.
+    int ImportOne(const QString &path, QStringList &imported, QStringList &failed,
+                  QStringList &shadowed);
+
+    // Walks the imported modules' IMPORTS clauses and offers to add whatever
+    // is missing. Returns when nothing is missing or the user gives up.
+    void ResolveMissingImports(QStringList modules);
+
+    Snmpb *s;
+
+    QListWidget *files;
+    QRadioButton *copyIn;
+    QRadioButton *inPlace;
+    QLabel *summary;
+};
+
+#endif // MIBIMPORT_H

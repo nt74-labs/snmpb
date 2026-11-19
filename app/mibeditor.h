@@ -41,6 +41,17 @@ public:
     MibEditor(Snmpb *snmpb);
     void ErrorHandler(const MibError &error);
 
+    // The editor is a document window of its own, not a tab. The main window
+    // hands it the page built by the .ui file, so all of the existing widget
+    // wiring (marker, status bar, verification log) keeps working unchanged.
+    void AttachWindow(QWidget *page);
+    void ShowWindow(void);
+    void CloseWindow(void);
+    bool IsWindowActive(void) const;
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override;
+
 public slots:
     void MibFileNew(void);
     void MibFileOpen(void);
@@ -67,6 +78,14 @@ private:
     void Find(bool reevaluate);
     bool Replace(bool doreplace);
 
+    // A save is not finished when the bytes are on disk: the module has to be
+    // re-parsed, re-indexed and, when it is loaded, put back into the tree.
+    bool WriteFile(const QString &path, QString *error);
+    void AfterSave(void);
+    bool MaybeSave(void);
+    void UpdateWindowTitle(void);
+    QString SuggestedFileName(void) const;
+
 private:
     Snmpb *s;
     Ui_GotoLineDialog goto_uid;
@@ -76,6 +95,8 @@ private:
     MibHighlighter *highlighter;
     QLabel *lnum;
     QLabel *lfn;
+
+    QWidget *window;
     
     QString LoadedFile;
 
