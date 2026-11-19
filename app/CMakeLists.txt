@@ -141,6 +141,18 @@ install(TARGETS snmpb
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     BUNDLE  DESTINATION .)
 
+# The licence travels with the binary.  On macOS it belongs inside the bundle,
+# otherwise a dragged-and-dropped .app would lose it (and the DMG would gain a
+# stray directory next to the icon).  The Windows MSI quotes the same terms on
+# its licence page via packaging/windows/license.rtf.
+if(APPLE)
+    install(FILES ${PROJECT_SOURCE_DIR}/LICENSE
+        DESTINATION "snmpb.app/Contents/Resources" RENAME LICENSE.txt)
+else()
+    install(FILES ${PROJECT_SOURCE_DIR}/LICENSE
+        DESTINATION ${CMAKE_INSTALL_DOCDIR} RENAME LICENSE.txt)
+endif()
+
 if(UNIX AND NOT APPLE)
     install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/org.snmpb.SnmpB.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

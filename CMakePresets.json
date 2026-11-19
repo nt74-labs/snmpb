@@ -172,5 +172,20 @@
       "output": { "outputOnFailure": true },
       "environment": { "QT_QPA_PLATFORM": "offscreen" }
     }
+  ],
+
+  "packagePresets": [
+    {
+      "name": "macos-dmg",
+      "displayName": "macOS DMG",
+      "configurePreset": "macos-release",
+      "generators": ["DragNDrop"]
+    },
+    {
+      "name": "windows-msi",
+      "displayName": "Windows MSI",
+      "configurePreset": "windows-release",
+      "generators": ["WIX"]
+    }
   ]
 }

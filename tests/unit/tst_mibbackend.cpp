@@ -82,6 +82,11 @@ private slots:
     void moduleImportsAreDistinct();
     void everyNodeKnowsItsModule();
 
+    // net-snmp's own documentation notes there is "no provision for freeing the
+    // MIB tree"; this backend does free it on every Preferences change, so the
+    // cycle is pinned here rather than assumed safe.
+    void restartIsRepeatable();
+
 private:
     MibBackend *mib = nullptr;
 };
@@ -387,6 +392,57 @@ void TestMibBackend::everyNodeKnowsItsModule()
 
     for (const MibNodeInfo *node : nodes)
         QVERIFY(node->Module() == module);
+}
+
+void TestMibBackend::restartIsRepeatable()
+{
+    // net-snmp's documentation says there is "no provision for freeing the MIB
+    // tree", and SnmpB frees it whenever the MIB path list changes. Ten cycles
+    // prove the init/shutdown pair neither accumulates state nor loses the tree.
+    //
+    // The first cycle is the baseline rather than the pre-restart snapshot: an
+    // add_mibdir() scan indexes every file in a directory once, and a restart
+    // re-registers the same directory without rescanning it, so Modules()
+    // legitimately reports fewer entries until the modules are parsed. Nodes
+    // and parsed modules must be identical from cycle to cycle, which is what
+    // the comparisons below check.
+    int modules_after = -1;
+    int nodes_after = -1;
+
+    for (int cycle = 0; cycle < 10; ++cycle)
+    {
+        mib->Restart();
+
+        QVERIFY(!mib->LoadModule(QStringLiteral("IF-MIB")).isEmpty());
+        QVERIFY(!mib->LoadModule(QStringLiteral("SNMPv2-MIB")).isEmpty());
+
+        const MibModuleInfo *module = mib->ModuleByName(QStringLiteral("IF-MIB"));
+        QVERIFY(module);
+
+        const int nodes = mib->ModuleNodes(module).size();
+        const int modules = mib->Modules().size();
+        QVERIFY2(nodes > 50, qPrintable(QString::number(nodes)));
+        QVERIFY2(modules > 2, qPrintable(QString::number(modules)));
+
+        if (cycle == 0)
+        {
+            modules_after = modules;
+            nodes_after = nodes;
+        }
+
+        QCOMPARE(modules, modules_after);
+        QCOMPARE(nodes, nodes_after);
+
+        const MibNodeInfo *node = mib->NodeByName(QStringLiteral("ifDescr"));
+        QVERIFY(node);
+        QCOMPARE(node->Name(), QStringLiteral("ifDescr"));
+        QCOMPARE(mib->NodeByOid({1, 3, 6, 1, 2, 1, 2, 2, 1, 2, 7}), node);
+
+        // The sibling cache is keyed by `struct tree` pointers. A restart that
+        // forgets to clear its "already built" marker leaves every node without
+        // siblings, which shows up as a tree with one child per level.
+        QVERIFY(mib->Sibling(node));
+    }
 }
 
 QTEST_GUILESS_MAIN(TestMibBackend)

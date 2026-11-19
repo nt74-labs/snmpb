@@ -30,10 +30,11 @@ manager/browser: it does not implement an agent.
 |---|---|---|
 | Linux | `SnmpB-<version>-x86_64.AppImage` | self-contained, no install step |
 | macOS | `SnmpB-<version>-macos-<arch>.dmg` | drag to Applications |
-| Windows | `SnmpB-<version>-win64-setup.exe` | per-machine install |
+| Windows | `SnmpB-<version>-win64.msi` | per-machine install, GPO/Intune friendly |
 
-Distribution packages (`.deb`, `.rpm`) are built by CPack from the same install
-tree; the AppImage is the portable Linux artefact.
+Those are the only three artefacts. There are no `.deb`/`.rpm` targets: the
+AppImage is the Linux deliverable, and distro packaging is left to whoever
+wants to maintain it downstream.
 
 ## Build from source
 

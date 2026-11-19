@@ -100,13 +100,25 @@ manual `windeployqt` invocation is required.
 
 ## Packaging
 
+Three artefacts, one per platform. There is no `.deb`/`.rpm` target.
+
 ```bash
-cpack --preset <preset>        # deb/rpm/txz on Linux, dmg on macOS, nsis on Windows
+# Linux: install tree -> AppImage
+cmake --install build/linux-release --prefix dist/AppDir/usr
+packaging/linux/make-appimage.sh dist/AppDir dist
+
+# macOS: install tree (macdeployqt runs during install) -> DMG
+cpack --preset macos-dmg
+
+# Windows: install tree -> MSI (needs the WiX toolset)
+cpack --preset windows-msi
 ```
 
-The AppImage is produced by `packaging/linux/` (linuxdeploy + Qt plugin) and is
-the supported Linux artefact. macOS signing and notarization are separate steps
-documented in `docs/release.md`.
+The AppImage is produced by `packaging/linux/make-appimage.sh` (linuxdeploy +
+its Qt plugin + appimagetool) and is the supported Linux artefact. macOS
+signing and notarization are separate steps documented in `docs/release.md`.
+The MSI needs WiX 3.14 or the WiX 4 SDK on `PATH` or `CPACK_WIX_ROOT`; only
+`cpack` fails without it, not configuration.
 
 ## Tests
 

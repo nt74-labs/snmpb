@@ -36,6 +36,36 @@
 // Handles are interned per `struct tree` pointer and owned by the backend.
 // They stay valid until Restart()/Shutdown(), which is when net-snmp frees the
 // tree -- the same contract the libsmi backend has.
+//
+// Integration notes, from net-snmp's own documentation
+// (docs/README.thread, docs/README.mibs and the "Header files" wiki page):
+//
+//  * Headers.  net-snmp recommends <net-snmp/net-snmp-includes.h> for
+//    applications and allows including the sub-headers directly for the sake of
+//    the preprocessor, which is what this file does. All of them are wrapped in
+//    extern "C" by the package, so no wrapper is needed here.
+//
+//  * One translation unit.  net-snmp-config.h defines autoconf symbols
+//    (PACKAGE_*, HAVE_*, VERSION) that collide with another package's own
+//    config.h; the documentation's advice is to keep it out of shared headers.
+//    It is included only here, and this header tree is PRIVATE to snmpb_mib.
+//
+//  * Initialisation.  init_snmp()/netsnmp_init_mib() read MIBS and MIBDIRS from
+//    the environment, which would make what the user sees depend on shell
+//    state, so this backend calls netsnmp_init_mib_internals() and registers
+//    directories explicitly.  MIB-only use needs neither init_snmp() nor
+//    snmp_shutdown(); shutdown_mib() is the matching call.
+//
+//  * Logging.  stderr logging is disabled and messages are routed through
+//    SNMP_CALLBACK_LOGGING, because a GUI started from a desktop launcher has
+//    no stderr and net-snmp writes parser diagnostics at LOG_WARNING by default.
+//
+//  * Threads.  README.thread is explicit: "The MIB parsing functions use global
+//    shared data and are not multi-thread safe when the MIB tree is under
+//    construction. Once the tree is built, the data can be safely referenced
+//    from any thread."  Init/Restart/LoadModule therefore run on the GUI thread
+//    only.  The one worker thread in the application (DiscoveryThread) does not
+//    touch the MIB at all; keeping it that way is a requirement, not a detail.
 
 #include "mibbackend.h"
 
@@ -700,8 +730,30 @@ public:
         initialised_ = true;
         ApplyErrorLevel();
 
+        // add_mibdir() returns -1 for a directory it cannot read. Silently
+        // dropping it turns every module in that directory into "not found",
+        // which is what a stale Preferences entry looks like from the outside.
+        //
+        // Note for restarts: net-snmp keeps the directory registered across
+        // shutdown_mib(), so a second Init() with the same paths does not rescan
+        // them. Parsed modules are unaffected, and MibModule::RescanPath() reads
+        // every file explicitly, so the Modules tab does not depend on the scan.
         for (const QString &path : paths_)
-            add_mibdir(path.toLocal8Bit().constData());
+        {
+            if (add_mibdir(QFile::encodeName(path).constData()) >= 0)
+                continue;
+
+            if (!handler_)
+                continue;
+
+            MibError error;
+            error.severity = 4;
+            error.path = path;
+            error.message = QStringLiteral(
+                "MIB directory is not readable: %1").arg(path);
+            error.tag = QStringLiteral("mibdir");
+            handler_(error);
+        }
 
         return true;
     }
@@ -729,6 +781,16 @@ public:
         siblings_.clear();
         module_nodes_.clear();
         paths_.clear();
+
+        // The "already built" markers must go with the data they describe.
+        // They are keyed by `struct tree` pointers, and net-snmp reuses those
+        // addresses when it rebuilds the tree, so a stale marker makes the new
+        // tree look half-built: Sibling() returns null for every node because
+        // BuildSiblingLinks() thinks it already ran for that parent, and
+        // ModuleNodes() returns nothing because the module table is marked
+        // complete but empty. Both are user-visible after a MIB path change.
+        siblings_built_.clear();
+        module_nodes_built_ = false;
     }
 
     QStringList SearchPaths() const override { return paths_; }

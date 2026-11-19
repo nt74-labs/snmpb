@@ -365,6 +365,11 @@ public:
 // static helpers (Agent::GetNodeFromOid, MibNode::GetOid) and from widgets
 // that have no pointer to the owning Snmpb object, and a MIB compiler is
 // process-wide by nature anyway.
+//
+// It is not thread-safe by design. The MIB compiler builds one process-wide
+// tree (net-snmp README.thread), so Init(), Restart(), LoadModule(),
+// SetSearchPaths() and Shutdown() belong to the GUI thread. Once the tree is
+// built, read-only queries may be issued from any thread.
 MibBackend *Mib(void);
 
 // Common name-with-instance formatting, e.g. "ifDescr.2" for

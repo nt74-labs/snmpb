@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Build the Linux artefact: SnmpB-<version>-<arch>.AppImage.
+#
+# The AppImage is the only Linux package this project publishes.  There is no
+# .deb/.rpm: the binary is deployed with everything it loads (Qt, OpenSSL,
+# net-snmp, the Qt platform and SVG plugins) into an AppDir, and the result runs
+# on any glibc distribution from the build host's generation onwards.
+#
+# Requirements (all on PATH, none of them vendored):
+#
+#   linuxdeploy            https://github.com/linuxdeploy/linuxdeploy
+#   linuxdeploy-plugin-qt  ships with linuxdeploy's Qt plugin
+#   appimagetool           https://github.com/AppImage/appimagetool
+#
+# Usage:
+#
+#   cmake --install build/linux-release --prefix dist/AppDir/usr
+#   packaging/linux/make-appimage.sh dist/AppDir
+#
+# The argument is an AppDir: a directory that already contains usr/bin/snmpb,
+# usr/share/applications/org.snmpb.SnmpB.desktop and the icons, which is exactly
+# what `cmake --install --prefix <appdir>/usr` produces.
+#
+# Notes that cost time to discover:
+#
+#  * The install prefix must be <appdir>/usr.  An AppDir with bin/ at the top
+#    level looks right on disk and produces an AppImage whose binary cannot find
+#    its desktop file or icons.
+#  * Qt's SVG image-format plugin has to be forced in.  SnmpB's MIB tree icons
+#    are SVG resources; without the plugin every node icon silently disappears.
+#  * FUSE is not available in most CI containers, hence
+#    APPIMAGE_EXTRACT_AND_RUN=1 for appimagetool itself.
+#  * QMAKE must match the Qt the binary was linked against, otherwise
+#    linuxdeploy-plugin-qt copies a different Qt and the result fails at startup
+#    with "could not find or load the Qt platform plugin".
+
+set -euo pipefail
+
+appdir=${1:-dist/AppDir}
+outdir=${2:-dist}
+
+die() { printf 'make-appimage: %s\n' "$*" >&2; exit 1; }
+
+appdir=$(cd "$appdir" 2>/dev/null && pwd) || die "no such AppDir: ${1:-dist/AppDir}"
+mkdir -p "$outdir"
+outdir=$(cd "$outdir" && pwd)
+
+for tool in linuxdeploy appimagetool; do
+    command -v "$tool" >/dev/null 2>&1 ||
+        die "$tool not found on PATH (see the header of this script)"
+done
+
+[ -x "$appdir/usr/bin/snmpb" ] ||
+    die "$appdir/usr/bin/snmpb is missing: install with --prefix <appdir>/usr"
+
+desktop="$appdir/usr/share/applications/org.snmpb.SnmpB.desktop"
+icon="$appdir/usr/share/icons/hicolor/512x512/apps/org.snmpb.SnmpB.png"
+[ -f "$desktop" ] || die "desktop file missing: $desktop"
+[ -f "$icon" ]    || die "icon missing: $icon"
+
+version=$("$appdir/usr/bin/snmpb" --version 2>/dev/null | head -n1 | tr -dc '0-9.')
+version=${version:-${SNMPB_VERSION:-}}
+[ -n "$version" ] || die "cannot determine the version; pass SNMPB_VERSION"
+
+arch=$(uname -m)
+case "$arch" in
+    x86_64|aarch64) ;;
+    arm64) arch=aarch64 ;;
+    *) die "unsupported architecture: $arch" ;;
+esac
+
+if [ -z "${QMAKE:-}" ]; then
+    QMAKE=$(command -v qmake6 || command -v qmake || true)
+fi
+[ -n "$QMAKE" ] || die "QMAKE is not set and no qmake was found"
+
+# linuxdeploy-plugin-qt variables: the plugin only bundles what it can see the
+# application use, and SVG is loaded through QIcon rather than a linked symbol.
+export EXTRA_QT_MODULES="svg"
+export EXTRA_QT_PLUGINS="svg;imageformats"
+export QMAKE
+
+linuxdeploy \
+    --appdir "$appdir" \
+    --plugin qt \
+    --executable "$appdir/usr/bin/snmpb" \
+    --desktop-file "$desktop" \
+    --icon-file "$icon"
+
+# linuxdeploy removes the AppRun it generated if the AppDir was pre-populated
+# incorrectly; fail loudly instead of shipping a directory that is not runnable.
+[ -x "$appdir/AppRun" ] || die "linuxdeploy produced no AppRun"
+
+# libnetsnmp is not installed by default on desktop distributions, so an
+# AppImage that links it from the host works on the build machine and fails
+# everywhere else.  linuxdeploy's exclusion list has changed over time; assert
+# the result instead of trusting it.
+if ! find "$appdir" -name 'libnetsnmp.so*' -print -quit | grep -q .; then
+    die "libnetsnmp was not bundled into the AppDir; the AppImage would only
+run where net-snmp is installed.  Add it with --library (linuxdeploy) or
+install net-snmp into a non-system prefix for the release build."
+fi
+
+target="$outdir/SnmpB-${version}-${arch}.AppImage"
+
+# Let the caller sign with an AppImage signing key (optional).
+export APPIMAGE_EXTRACT_AND_RUN=${APPIMAGE_EXTRACT_AND_RUN:-1}
+
+appimagetool --no-appstream "$appdir" "$target"
+
+printf '\n%s\n' "built $target"
+if command -v sha256sum >/dev/null 2>&1; then
+    (cd "$outdir" && sha256sum "$(basename "$target")" > SHA256SUMS)
+    printf '%s\n' "wrote $outdir/SHA256SUMS"
+fi

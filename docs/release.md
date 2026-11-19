@@ -14,20 +14,31 @@
 
 ## Build artefacts
 
-```bash
-cmake --preset linux-release   && cmake --build --preset linux-release
-cmake --install build/linux-release --prefix dist/appdir
-packaging/linux/make-appimage.sh dist/appdir          # AppImage
+One artefact per platform, all three built from the same install tree.
 
-cmake --preset macos-release   && cmake --build --preset macos-release
+```bash
+# Linux -> AppImage (the only Linux package)
+cmake --preset linux-release && cmake --build --preset linux-release
+cmake --install build/linux-release --prefix dist/AppDir/usr
+packaging/linux/make-appimage.sh dist/AppDir dist
+
+# macOS -> DMG
+cmake --preset macos-release && cmake --build --preset macos-release
 cmake --install build/macos-release --prefix dist/macos
 codesign --force --deep --options runtime --sign "$DEV_ID" dist/macos/snmpb.app
 xcrun notarytool submit ... && xcrun stapler staple dist/macos/snmpb.app
-packaging/macos/make-dmg.sh dist/macos                # .dmg
+cpack --preset macos-dmg                # DragNDrop -> .dmg
 
+# Windows -> MSI
 cmake --preset windows-release && cmake --build --preset windows-release
-cpack --preset windows-release                        # NSIS .exe
+cmake --install build/windows-release --prefix dist/win
+cpack --preset windows-msi              # WIX -> .msi
 ```
+
+The Windows MSI needs the WiX toolset on PATH or `CPACK_WIX_ROOT` set
+(`winget install WiXToolset.WiXToolset`). Configuring without it is fine;
+only `cpack` fails. Installing the MSI needs administrator rights because it is
+per-machine, which is the form GPO, Intune and SCCM deploy.
 
 ## Verify each artefact
 

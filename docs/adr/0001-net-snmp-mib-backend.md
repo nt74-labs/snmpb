@@ -146,6 +146,27 @@ What did *not* change: `tests/unit/tst_mibbackend.cpp` (written to pass against
 either compiler), the `MibBackend` interface (it is why the swap was possible),
 `mibs/` (the data outlived the library), and the on-disk MIB layout.
 
+## Integration notes
+
+net-snmp's own documentation (`docs/README.thread`, `docs/README.mibs`, the
+"Header files" wiki page and the `TUT:Simple_Application` tutorial) makes a few
+points that matter to a C++/Qt application, and this is how the backend
+complies:
+
+| Guidance | What SnmpB does |
+|---|---|
+| `<net-snmp/net-snmp-includes.h>` is the usual entry point; sub-headers may be included directly to spare the preprocessor | sub-headers, all of which carry their own `extern "C"` guards; no hand-written wrapper |
+| `net-snmp-config.h` defines autoconf symbols that collide with another package's `config.h`, so keep it out of shared headers | included in exactly one translation unit, and that include tree is `PRIVATE` to `snmpb_mib` |
+| call `init_snmp("app")` and `snmp_shutdown("app")` for a general application | deliberately not: `init_snmp()` reads `MIBS`/`MIBDIRS` from the environment. `netsnmp_init_mib_internals()` keeps the loaded set exactly what Preferences configured, and `shutdown_mib()` is the matching call for MIB-only use |
+| `snmp_set_save_descriptions(1)` before reading modules | done in `Init()`, before any directory is registered |
+| MIB parsing is not thread-safe; a built tree may be read from any thread | `Init`/`Restart`/`LoadModule`/`Shutdown` are GUI-thread only; the sole worker thread (discovery) never touches the MIB |
+| the MIBs shipped in an RFC often do not parse; net-snmp ships `rfcmibs.diff` for that | the project ships its own curated tree instead, and the golden diff proves all 337 modules parse without a diagnostic |
+| stderr logging is on by default | disabled; `SNMP_CALLBACK_LOGGING` routes parser diagnostics to the MIB editor, which is what a GUI launched from a desktop icon needs |
+
+Verified against net-snmp **5.9.5.2**, the current supported release
+(5.10 is still a pre-release) and snmp++ **4.0.2**, the current upstream
+release.
+
 ## Alternatives rejected
 
 - **Patch libsmi ourselves**: still no upstream, still our CVE surface.

@@ -18,9 +18,17 @@ SPDX-FileCopyrightText = "2026 SnmpB contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 
 [[annotations]]
-path = ["app/images/**", "installer/macosx/background.png"]
+path = ["app/images/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2004-2011 Martin Jolicoeur"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# The Windows licence page: RTF has no comment syntax, so the SPDX header
+# cannot live in the file itself.
+[[annotations]]
+path = "packaging/windows/license.rtf"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 SnmpB contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 
 [[annotations]]

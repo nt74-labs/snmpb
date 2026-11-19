@@ -7,6 +7,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **One artefact per platform, and only one**: Linux `SnmpB-<version>-x86_64.AppImage`,
+  macOS `.dmg`, Windows `.msi`. The SourceForge-era `installer/` tree (21 files:
+  `.deb`, `.rpm`, NSIS, DMG scripts) is deleted; CPack now has no Linux
+  generator at all, because a half-configured `cpack` that emits a `.deb` would
+  be worse than none. The Windows installer moved from NSIS to **WiX/MSI**:
+  `.msi` is what GPO, Intune and SCCM deploy, it installs per-machine and it
+  gives patch management an upgrade code
+  (`packaging/windows/license.rtf`, `CPACK_WIX_UPGRADE_GUID`). The AppImage is
+  built by `packaging/linux/make-appimage.sh` (linuxdeploy + appimagetool) from
+  an install tree, with the Qt SVG plugin forced in so the tree icons survive.
+- The licence now ships with the binary (`LICENSE.txt`), inside the `.app` on
+  macOS so dragging the bundle does not lose it.
 - **net-snmp backend reaches parity**, measured against the whole shipped tree
   rather than a sample: `tests/tools/mibdump` dumps every attribute the
   `MibBackend` interface exposes for all 337 modules and 25 196 nodes, and
@@ -65,6 +77,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **The MIB tree broke after changing MIB paths in Preferences** until the
+  application was restarted. Two caches in the net-snmp backend marked work as
+  "already done" with `struct tree` pointers as keys, but were not cleared when
+  the tree was rebuilt; net-snmp reuses those addresses, so the new tree looked
+  half-built. `Sibling()` returned null for every node (a tree with one child
+  per level) and `ModuleNodes()` returned nothing. Both markers are now cleared
+  with the data they describe, and `tst_mibbackend` runs ten init/shutdown
+  cycles to keep it that way.
+- A MIB directory that cannot be read (typically a stale path left in
+  Preferences) was dropped silently, so every module in it merely looked
+  "not found". `add_mibdir()` failure is now reported as a warning naming the
+  directory.
 - Descriptions and references lost their paragraph layout in the properties
   panel: net-snmp returns the module file's indentation unchanged. Continuation
   lines are now dedented by their smallest indent, which keeps the ASCII tables
