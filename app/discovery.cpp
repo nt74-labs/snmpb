@@ -25,6 +25,7 @@
 #include "discovery.h"
 #include "preferences.h"
 #include "agent.h"
+#include "uimetrics.h"
 #include "snmp_pp/snmp_pp.h"
 #include "snmp_pp/snmpmsg.h"
 
@@ -140,6 +141,20 @@ Discovery::Discovery(Snmpb *snmpb)
              this, SLOT( ContextMenu ( const QPoint & ) ) );
     addAgentAct = new QAction(tr("&Add agent(s) to profile list"), this);
     connect(addAgentAct, SIGNAL(triggered()), this, SLOT(AddAgentToProfiles()));
+
+    // Same grid rule as the query and trap tables: measured short columns, the
+    // system description elastic. A discovered name and address are useless
+    // when the default 100 px clips them.
+    QStringList discoveries;
+    discoveries << QStringLiteral("proxmox01")
+                << QStringLiteral("255.255.255.255:65535")
+                << QStringLiteral("SNMPv1/SNMPv2c/SNMPv3")
+                << QStringLiteral("365 days, 23:59:59")
+                << QStringLiteral("IT Operations")
+                << QStringLiteral("Rack 12, Datacenter A")
+                << QString();                    // System Description: elastic
+    UiMetrics::SizeColumns(s->MainUI()->DiscoveryOutput->header(),
+                           discoveries, 6);
 }
 
 void Discovery::ShowAgentSettings(void)

@@ -25,14 +25,17 @@
 #include "agent.h"
 #include "preferences.h"
 #include "export.h"
+#include "uimetrics.h"
 
 #include <QBrush>
 #include <QColor>
 #include <QHeaderView>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QFileDialog>
 #include <QJsonArray>
+#include <QSettings>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMenu>
@@ -178,6 +181,40 @@ Trap::Trap(Snmpb *snmpb)
     s->MainUI()->TrapContent->setColumnCount(1);
     s->MainUI()->TrapContent->header()->setSectionResizeMode(
         0, QHeaderView::ResizeToContents);
+
+    // The log is a grid like the result list: every column holds a short,
+    // bounded value, so all of them are measured from the font. The port
+    // column takes the spare width, which is where a grid conventionally puts
+    // it (Excel grows the last column, not an interior one): a trailing empty
+    // strip reads as a rendering gap, while a slightly wide last column reads
+    // as the end of the row. A notification's long fields are in the content
+    // pane, so none of the other eight columns is squeezed.
+    QStringList trapsamples;
+    trapsamples << QStringLiteral("#9999")
+                << QStringLiteral("2026-11-20")
+                << QStringLiteral("08:15:57")
+                << QStringLiteral("day 0:00:40.01")
+                << QStringLiteral("coldStart")
+                << QStringLiteral("Inform")
+                << QStringLiteral("SNMPv2c")
+                << QStringLiteral("fe80::5054:ff:fe12:3456")
+                << QStringLiteral("65535");
+    UiMetrics::SizeColumns(s->MainUI()->TrapLog->header(), trapsamples, 8);
+
+    // Remember the widths the user dragged, like any list view. The trap log is
+    // not part of a document, so the state belongs to the application, not to a
+    // session file; it is written while the widgets still exist.
+    const QByteArray saved_header =
+        QSettings().value("ui/traplog/header-v1").toByteArray();
+    if (!saved_header.isEmpty())
+        s->MainUI()->TrapLog->header()->restoreState(saved_header);
+
+    connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this,
+            [this] {
+                QSettings().setValue(
+                    "ui/traplog/header-v1",
+                    s->MainUI()->TrapLog->header()->saveState());
+            });
 
     connect( s->MainUI()->TrapLog, 
              SIGNAL( currentItemChanged( QTreeWidgetItem *, QTreeWidgetItem * ) ),

@@ -5,6 +5,7 @@
 #include "querymodels.h"
 #include "querydetail.h"
 #include "export.h"
+#include "uimetrics.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -22,6 +23,7 @@
 #include <QMenu>
 #include <QPushButton>
 #include <QSet>
+#include <QSettings>
 #include <QShortcut>
 #include <QStackedWidget>
 #include <QStandardPaths>
@@ -79,6 +81,12 @@ private:
 
 } // namespace
 
+QueryView::~QueryView()
+{
+    QSettings().setValue("ui/queryresults/header-v1",
+                         m_results_view->horizontalHeader()->saveState());
+}
+
 QueryView::QueryView(QWidget *parent)
     : QWidget(parent)
     , m_detail(nullptr)
@@ -99,21 +107,31 @@ QueryView::QueryView(QWidget *parent)
     setupView(m_results_view, m_results_proxy);
 
     QHeaderView *header = m_results_view->horizontalHeader();
-    header->setSectionResizeMode(QueryResultModel::IndexColumn, QHeaderView::Fixed);
-    header->setSectionResizeMode(QueryResultModel::ObjectColumn, QHeaderView::Interactive);
-    header->setSectionResizeMode(QueryResultModel::OidColumn, QHeaderView::Interactive);
-    header->setSectionResizeMode(QueryResultModel::TypeColumn, QHeaderView::Interactive);
-    header->setSectionResizeMode(QueryResultModel::StatusColumn, QHeaderView::Interactive);
-    header->setSectionResizeMode(QueryResultModel::ValueColumn, QHeaderView::Stretch);
 
-    // Column widths are set once instead of with ResizeToContents: that mode
-    // measures every row on every insert, which turns a 2 000-row walk into
-    // quadratic work. The user can drag them.
-    m_results_view->setColumnWidth(QueryResultModel::IndexColumn, 56);
-    m_results_view->setColumnWidth(QueryResultModel::ObjectColumn, 280);
-    m_results_view->setColumnWidth(QueryResultModel::OidColumn, 220);
-    m_results_view->setColumnWidth(QueryResultModel::TypeColumn, 130);
-    m_results_view->setColumnWidth(QueryResultModel::StatusColumn, 150);
+    // Column widths come from the font and a representative value per column,
+    // not from arbitrary pixel counts: a 150 px Status column that is empty for
+    // every successful walk is 150 px the Value column does not get, and the
+    // old fixed widths could overflow the pane and raise a scrollbar even when
+    // the data would have fitted. ResizeToContents is still not used, because
+    // it measures the rows again on every insert (see UiMetrics::SizeColumns);
+    // every column stays draggable, and double-clicking a header handle fits
+    // it to the real contents, which is Qt's AutoFit.
+    QStringList samples;
+    samples << QStringLiteral("#9999")
+            << QStringLiteral("ipIfStatsHCInOctets.1")
+            << QStringLiteral("1.3.6.1.2.1.31.1.1.1.6.1000")
+            << QStringLiteral("Unsigned32")
+            << QStringLiteral("No Such Instance");
+    UiMetrics::SizeColumns(header, samples, QueryResultModel::ValueColumn);
+
+    // Widths are the user's after the first drag, so they survive a restart
+    // the way a column layout does in Excel or Finder. saveState() keeps the
+    // sizes and the order; the resize modes are not part of it, so the rule
+    // above still decides which column is elastic.
+    const QByteArray saved_header =
+        QSettings().value("ui/queryresults/header-v1").toByteArray();
+    if (!saved_header.isEmpty())
+        header->restoreState(saved_header);
 
     // setSortingEnabled() sorts immediately, and the style's default indicator
     // order is descending on macOS: a walk would render bottom-up, with the

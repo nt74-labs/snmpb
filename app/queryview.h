@@ -36,6 +36,7 @@ class QueryView : public QWidget
 
 public:
     explicit QueryView(QWidget *parent = nullptr);
+    ~QueryView() override;
 
     // The flat result list the agent fills for GET/NEXT/BULK/WALK/SET.
     QueryResultModel *results() const { return m_results; }

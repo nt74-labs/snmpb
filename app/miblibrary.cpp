@@ -23,6 +23,7 @@
 #include "mibimport.h"
 #include "mibmodule.h"
 #include "snmpb.h"
+#include "uimetrics.h"
 
 namespace
 {
@@ -81,8 +82,16 @@ void MibLibrary::BuildUi(void)
     headers << tr("Module") << tr("State") << tr("Language") << tr("Revision")
             << tr("File");
     modules->setHeaderLabels(headers);
-    modules->header()->setSectionResizeMode(ModuleColumn, QHeaderView::Interactive);
-    modules->header()->setStretchLastSection(true);
+    // Module names are long and the file path is the elastic field; the state,
+    // language and revision columns only need their own contents. The default
+    // 100 px for all five was sized for none of them.
+    QStringList samples;
+    samples << QStringLiteral("ACCOUNTING-CONTROL-MIB")   // the longest real name
+            << QStringLiteral("Available")
+            << QStringLiteral("SMIv2") << QStringLiteral("2002-10-16")
+            << QString();
+    UiMetrics::SizeColumns(modules->header(), samples,
+                           FileColumn, 36);
 
     details = new QTextBrowser(splitter);
     details->setObjectName(QLatin1String("MibLibraryDetails"));
@@ -143,6 +152,10 @@ void MibLibrary::BuildUi(void)
 void MibLibrary::Refresh(void)
 {
     const QString previous = SelectedModule();
+    // Fit the module column to the real names the first time the tree is
+    // filled, and only then: a refresh after an import must not undo a width
+    // the user dragged.
+    const bool first_fill = (modules->topLevelItemCount() == 0);
 
     const MibIndex *index = s->MibModuleObj()->Index();
 
@@ -214,6 +227,16 @@ void MibLibrary::Refresh(void)
             item->setToolTip(StateColumn,
                              tr("Shadowed by %1").arg(entry.shadowedBy));
         }
+    }
+
+    // Module names run from "IP-MIB" to a 39-character DOCS-IETF name, so no
+    // fixed sample covers them: this is Excel's AutoFit, run once over the
+    // 345 rows (cheap) and capped so one outlier cannot eat the pane.
+    if (first_fill)
+    {
+        modules->resizeColumnToContents(ModuleColumn);
+        modules->setColumnWidth(ModuleColumn,
+                                qMin(modules->columnWidth(ModuleColumn), 320));
     }
 
     modules->setSortingEnabled(true);

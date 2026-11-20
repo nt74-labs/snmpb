@@ -5,7 +5,7 @@
 # real snmpd) land with the PDU engine work; the harness exists from day one so
 # that new code arrives with a test beside it.
 
-find_package(Qt6 QUIET COMPONENTS Test Gui)
+find_package(Qt6 QUIET COMPONENTS Test Gui Network Widgets)
 
 if(NOT TARGET Qt6::Test)
     message(STATUS "Qt6::Test not found: unit tests will not be built")
@@ -58,6 +58,33 @@ target_link_libraries(tst_mibbackend PRIVATE
 target_compile_definitions(tst_mibbackend PRIVATE
     SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
 add_test(NAME unit-mibbackend COMMAND tst_mibbackend)
+
+# Notification reception. The receiver is the one piece whose failure mode was
+# a frozen process, so it is exercised with real datagrams on a loopback socket:
+# one v2c trap must arrive, one garbage datagram must be reported, and a caller
+# that did not ask for notifications must not be crashed by one.
+add_executable(tst_trapreceiver unit/tst_trapreceiver.cpp)
+target_link_libraries(tst_trapreceiver PRIVATE
+    Qt6::Test
+    Qt6::Network          # QUdpSocket, for the sender side only
+    snmpb_trapreceiver
+    SnmpB::warnings)
+add_test(NAME unit-trapreceiver COMMAND tst_trapreceiver)
+
+# The table column rule (content-sized sections, one elastic column, a floor)
+# is arithmetic over QFontMetrics, so it can be asserted without a real screen.
+add_executable(tst_uimetrics unit/tst_uimetrics.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../app/uimetrics.cpp)
+target_include_directories(tst_uimetrics PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../app)
+target_link_libraries(tst_uimetrics PRIVATE
+    Qt6::Test
+    Qt6::Widgets
+    SnmpB::warnings)
+add_test(NAME unit-uimetrics COMMAND tst_uimetrics)
+# QTreeWidget needs a platform plugin; this one renders nothing.
+set_tests_properties(unit-uimetrics PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # Search-path lifecycle, i.e. the sequence the GUI actually performs.
 add_executable(tst_mibbackend_paths unit/tst_mibbackend_paths.cpp)

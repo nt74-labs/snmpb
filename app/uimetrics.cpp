@@ -4,10 +4,12 @@
 #include "uimetrics.h"
 
 #include <QApplication>
+#include <QAbstractItemModel>
 #include <QDialog>
 #include <QEvent>
 #include <QFont>
 #include <QFontMetrics>
+#include <QHeaderView>
 #include <QLayout>
 #include <QMessageBox>
 #include <QObject>
@@ -94,6 +96,53 @@ int ControlHeightFor(const QFont &font)
     // Room for the glyphs, the focus ring and the border, never below the
     // WCAG/HIG floor.
     return qMax(kMinimumControlHeight, QFontMetrics(font).height() + 12);
+}
+
+int ColumnWidth(const QHeaderView *header, int section, const QString &sample)
+{
+    if (!header || !header->model() || (section < 0) ||
+        (section >= header->count()))
+        return 0;
+
+    const QString label =
+        header->model()->headerData(section, header->orientation()).toString();
+
+    const QFontMetrics metrics(header->font());
+    const int text = qMax(metrics.horizontalAdvance(label),
+                          metrics.horizontalAdvance(sample));
+
+    // A text cell has 4 px of frame margin on each side; the sort indicator
+    // needs its own gutter, and a sorted column without it clips its header.
+    return text + 24;
+}
+
+void SizeColumns(QHeaderView *header, const QStringList &samples,
+                 int elasticSection, int minimum)
+{
+    if (!header || (header->count() == 0))
+        return;
+
+    header->setMinimumSectionSize(minimum);
+    // The elastic section is the one that absorbs spare width. Leaving the last
+    // section stretching as well would fight it for the same pixels.
+    header->setStretchLastSection(false);
+
+    for (int section = 0; section < header->count(); ++section)
+    {
+        if (section == elasticSection)
+        {
+            header->setSectionResizeMode(section, QHeaderView::Stretch);
+            continue;
+        }
+
+        header->setSectionResizeMode(section, QHeaderView::Interactive);
+        header->resizeSection(
+            section, qMax(minimum,
+                          ColumnWidth(header, section,
+                                      section < samples.size()
+                                          ? samples.at(section)
+                                          : QString())));
+    }
 }
 
 int ControlHeight(void)

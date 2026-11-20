@@ -60,10 +60,12 @@ else()
         "Expected snmp++::snmp++_static or snmp++::snmp++.")
 endif()
 
-# snmp++ 4.x defaults to a poll() event loop.  SnmpB integrates the notify
-# socket into its own Qt event loop, so both the library and the application
-# must agree on the select() implementation.  Keeping the definition on the
-# interface target guarantees the two cannot drift apart.
+# snmp++ 4.x defaults to a poll() event loop.  SnmpB only pumps async request
+# responses through SNMPProcessPendingEvents() (notifications have their own
+# sockets, see app/trapreceiver.cpp); either loop works, but the library and
+# everything that links it must be built the same way, because the define
+# changes the CEvents/EventListHolder interface.  Keeping it on the interface
+# target is what guarantees they cannot drift apart.
 option(SNMPB_SNMPPP_SELECT_LOOP
     "Build against the snmp++ select() event loop (SNMP_PP_NO_POLL_SYSCALL)" ON)
 if(SNMPB_SNMPPP_SELECT_LOOP)
