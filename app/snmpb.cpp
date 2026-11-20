@@ -20,6 +20,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include <functional>
+#include <cerrno>
+#include <cstring>
 #include <QtGui>
 #include <QDockWidget>
 #include "miblibrary.h"
@@ -86,7 +88,7 @@ Snmpb::Snmpb(void)
     // Drop root privileges
     if (setuid(getuid()) < 0)
     {
-        printf("Unable to drop root privileges: %m\n");
+        printf("Unable to drop root privileges: %s\n", std::strerror(errno));
     }
 #endif
     // Note: beware as anything BEFORE this point is run as root on UNIX ... 

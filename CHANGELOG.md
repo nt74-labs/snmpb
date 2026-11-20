@@ -180,6 +180,17 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **A value renderer fell through its syntax chain silently, and a startup error
+  message was glibc-only.** Building with `SNMPB_WARNINGS_AS_ERRORS=ON` for the
+  Phase 6 gate found both: `Agent::RenderValue()` relied on an undocumented
+  fall-through from an OCTETS object whose varbind arrived with another syntax
+  into the Counter64 attempt (now an explicit `[[fallthrough]]` with the reason
+  written down), and the "Unable to drop root privileges" message used `%m`,
+  which is a glibc extension and printed a literal `%m` on macOS and BSD (now
+  `strerror(errno)`).
+- **`tools/audit-ui.py` reported prose as a defect.** A word-wrapped hint label
+  has no control to buddy, so it is no longer counted as a field label missing
+  one; field labels are still checked, which is what the keyboard rule is about.
 - **The OpenSSL 3 "legacy" provider was never unloaded.** snmp++ loads it from
   the first `AuthPriv` so DES keeps working, and leaves ownership to the
   application; `main()` now unloads it with

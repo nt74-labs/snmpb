@@ -451,6 +451,27 @@ Work:
   "wrong key" and "wrong user" stop looking identical (api audit §4.4);
 - `tools/audit-ui.py` as the static gate, plus the dynamic pass above.
 
+Status 2026-11-20 — the two mechanical gates exist and both earned their keep:
+
+```bash
+cmake -S . -B build/linux-asan -DCMAKE_BUILD_TYPE=Debug \
+      -DSNMPB_SANITIZER=address -DSNMPB_WARNINGS_AS_ERRORS=ON
+LSAN_OPTIONS=suppressions=tests/lsan.supp ctest --test-dir build/linux-asan
+python3 tools/audit-ui.py
+```
+
+`-Werror` found an implicit fall-through in `Agent::RenderValue()`'s historical
+syntax chain and a glibc-only `%m` in the "unable to drop root privileges"
+message — on macOS/BSD that printed a literal `%m` instead of the reason. The
+leak check produced the exit-time inventory for Phase 7: `Snmpb`, `Agent`,
+`Preferences`, `Discovery`, `DiscoveryThread` and `EventListHolder` have no
+destructors, so their object graph (and the snmp++ session inside `Agent`) is
+still allocated when `main()` returns; `tests/lsan.supp` suppresses only
+net-snmp's process-lifetime MIB tree. Unit suite 9/9, `usm-matrix` 48/48 and
+`tls-probe` clean, all under ASan+LSan; `SNMPB_WARNINGS_AS_ERRORS=ON` clean on
+Linux (GCC 14) and macOS (clang); `audit-ui.py` clean (it no longer reports a
+word-wrapped hint label as a field label missing a buddy).
+
 **Done when:** no sanitizer report across the suite and the harnesses; the static
 audit passes; every dialog is operable without a mouse; the error catalogue is
 written down once (manual, Phase 8) instead of being paraphrased per dialog.

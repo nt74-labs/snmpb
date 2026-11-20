@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# LeakSanitizer suppressions for the sanitizer build.
+#
+#     LSAN_OPTIONS=suppressions=tests/lsan.supp ctest --test-dir build/linux-asan
+#
+# Only third-party process-lifetime allocations are listed here. Everything the
+# application allocates is still reported: the point of the run is to find our
+# leaks, not to make net-snmp or Qt quiet.
+
+# net-snmp builds its parsed MIB tree once per process and never frees it:
+# mib-module registry, parse structures and the string interning table. A test
+# that loads a MIB therefore "leaks" 28 800 bytes of library-owned state.
+leak:netsnmp_init_mib_internals
+leak:libnetsnmp
+leak:netsnmp_read_module
+leak:add_mibdir
+leak:parse_mib

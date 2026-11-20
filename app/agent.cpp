@@ -1114,6 +1114,12 @@ QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
             default:
                 break;
             }
+            // A BITS/OCTETS object whose varbind did not arrive as octets
+            // (an agent that answered with a counter, a proxy that rewrote the
+            // syntax) still deserves the numeric attempt below rather than a
+            // bare printable string. This is the historical fall-through
+            // chain, now written down for the compiler.
+            [[fallthrough]];
         }
         case MibBaseType::Unsigned64:
         {
