@@ -152,13 +152,21 @@ uses:
 | VACM as data (RFC 3415) | — | read/edit through ordinary requests |
 | Privacy: DES (RFC 3414), 3DES draft, AES-128 (RFC 3826) | yes | yes |
 | Privacy: AES-192/256 (de-facto key extension) | yes | yes |
-| Notifications (RFC 3413, 3418) | yes | trap/inform receiver |
+| Notifications (RFC 3413, 3418) | yes | trap/inform receiver, UDP only |
 | Transport: UDP over IPv4/IPv6 (RFC 3417) | yes | yes |
-| Transport: TCP (RFC 3430) | yes | **no** |
-| Transport: TLS/DTLS (RFC 6353), TSM (RFC 5591) | yes | **no** |
+| Transport: TCP (RFC 3430) | yes (`TcpTransportMapping`, `TcpAddress`) | **no** — planned 2.1 |
+| Transport: TLS over TCP (RFC 6353), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`) | **no** — planned 2.1 |
+| Transport: DTLS over UDP (RFC 6353) | **no** — not implemented in 4.0.2 | no |
 | SNMP over SSH (RFC 5592) | AGENT++ side | no |
 
-The last two rows are features the engine already has and the application does
-not expose. TCP is the cheap one: `TcpAddress` is a drop-in for `UdpAddress` in
-the session setup, with no new UI concept beyond a transport choice per agent
-profile.
+TCP and TLS are features the engine already has and the application does not
+expose. The transport is chosen by the address type in the target, so a profile
+choice costs one branch in `Setup()`: `UdpAddress`, `TcpAddress` or
+`TlsAddress`, each matched to a registered transport mapping. TLS additionally
+implies SNMPv3 with the Transport Security Model — a certificate identity, not a
+USM user — which is why its profile fields are different rather than extra.
+
+Two limits come from the library, not from us: DTLS is absent from 4.0.2, and
+the notification queue (`CNotifyEventQueue`) is UDP-only, so receiving traps over
+TCP or TLS is application code. The plan, the trust model and the exclusions are
+in `docs/roadmap.md` and `adr/0006-transport-and-tls.md`.
