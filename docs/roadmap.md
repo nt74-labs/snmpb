@@ -54,11 +54,12 @@ Two properties of this design matter for us:
 |---|---|---|
 | `TlsTmSecurityCallback` implementation | the interface ships, the default does not | small (~100 lines) |
 | Trust/profile UI (certificate, key, CA, expected identity) | no library can own this | medium |
-| Trap receiver over TCP/TLS | snmp++'s notify queue is UDP-only (`CNotifyEventQueue` holds two UDP fds); there is no TCP listener | large |
+| Trap receiver over TCP/TLS | the notify queue is UDP-only (`CNotifyEventQueue` holds two UDP fds), and the server-side transports accept one inbound connection at a time | blocked on upstream — Phase 5 |
 | DTLS | not in snmp++ at all | research, not this release |
 
-The third row is the one that decides scope. The fourth row removes DTLS from
-2.1 entirely: writing a DTLS transport mapping and its TSM glue is a library
+The third row is the one that decides scope: it is not just missing application
+code, it is missing engine capability. The fourth row removes DTLS from 2.1
+entirely: writing a DTLS transport mapping and its TSM glue is a library
 project, not an application feature.
 
 ## 4. How the reference product does it
@@ -93,8 +94,8 @@ Consequences for us:
 
 ## 5. Phases
 
-Each phase ends with something verifiable, and no phase depends on an
-unreleased library feature.
+Each phase ends with something verifiable. Phases 0–4 depend only on library
+features that already ship; Phase 5 is explicitly gated on one that does not.
 
 ### Phase 0 — clean tree, recorded decisions (no code)
 
@@ -203,19 +204,93 @@ generated test CA; each failure mode above is reproduced deliberately and shows
 its own message; a self-signed agent can be pinned by fingerprint without
 disabling identity checking globally.
 
-### Phase 5 — notifications over TCP and TLS (not promised in 2.1)
+### Phase 5 — notifications over TCP and TLS: design and a prerequisite
 
 Sending a notification to a TCP or TLS receiver is cheap: `Snmp::trap()` takes a
 target, and the target's address type selects the mapping.
 
-Receiving is not: `CNotifyEventQueue` is UDP-only. A TCP/TLS trap listener means
-our own accept loop over `TcpTransportMapping`/`TLSTM` in server mode, our own
-framing (TLSTM frames by ASN.1 SEQUENCE length), our own peer bookkeeping, and
-the same GUI marshalling that Phase 2 establishes.
+Receiving is a different problem, and not because of the protocol. snmp++'s
+server-side transports accept **one inbound connection at a time**:
 
-This is where "iReasoning does it" is not an argument by itself: their stack is
-their own. Scope it as a separate release, after Phase 2 has proven the notify
-path and Phase 4 has proven TLSTM.
+> Like TLSTM, this class services at most one inbound connection at a time.
+> — `tcp_transport_mapping.h`
+
+> The current implementation is intentionally minimal: it maintains at most one
+> outbound and one inbound TLS connection at a time.
+> — `tls_transport_mapping.h`
+
+A trap receiver is by definition multi-sender. MG-SOFT prices Trap Ringer by the
+number of accepted notification sources (64 / 256 / 1024 / unlimited), which is
+the product confirmation that each source is a connection. So the feature is not
+"a checkbox next to the port field"; it is "N concurrent authenticated peers".
+
+#### Precedents
+
+| Product | Listener model | Sender trust |
+|---|---|---|
+| net-snmp `snmptrapd` | `snmpTrapdAddr udp:162,tcp:162,tlstcp:10162,dtlsudp:10162` — a list of addresses, each with a transport specifier | `trustCert` / `peerCert` fingerprints, `certSecName <hash> <fp> --sn <name>`, then `authUser … -s tsm <name>` |
+| MG-SOFT Trap Ringer | Preferences → **Ports**: a list of listeners, each UDP/TCP/TLS/DTLS with its own X.509 material; receiver runs as a service, GUI is a client | per-listener certificate configuration |
+| SNMP4J | `TLSTM` transport mapping + `DefaultTlsTmSecurityCallback` holding accepted fingerprints; `CertifiedTarget` carries server **and** client fingerprint | fingerprint lists, optional CA |
+| iReasoning | one receiver with a **Transport** field (UDP/TCP); no TLS | none |
+| DataMiner | UDP traps, SNMPv1/v2/v3 USM; TLS in the product is for element connections, not SNMP | USM only |
+| Lawo VSM (vSNMP) | SNMPv1/v2c only, UDP 161/162; TLS in VSM belongs to other APIs | none (no v3 either) |
+| Cisco IOS-XE / Arista EOS | `snmp-server host` over UDP, v1/v2c/v3; no SNMP-over-TLS notifications | USM only |
+
+All three products that actually do it converge on the same shape: **a list of
+listeners**, not a global transport mode, and **a certificate-to-name mapping**
+as the trust model.
+
+#### What the specifications require
+
+- The receiver MUST request and expect a client certificate and MUST NOT accept
+  SNMP messages before it has been authenticated (RFC 6353 §5.3.2). There is no
+  anonymous TLS trap reception; a sender without a certificate cannot deliver.
+- Identity is derived by mapping subjectAltName/CN, or a certificate fingerprint,
+  to a `tmSecurityName`; deployments SHOULD use SAN (RFC 6353 §4.1.1).
+- One certificate per listener unless SNI is used; otherwise "one port per
+  principal" (RFC 6353 §8.2). A desktop tool should take the simple branch.
+- TLS 1.2 is the floor; 1.3 is covered by RFC 9456; TLS 1.0/1.1 are prohibited
+  by RFC 8996.
+- Sessions are connection-oriented and can go stale. RFC 6353 §8.1 asks for
+  graceful close and a heartbeat; field reports show senders failing to recover
+  when the receiver restarts (net-snmp-users, 2019), so reconnect handling is
+  part of the feature, not a polish item.
+
+#### Design, if it proceeds
+
+1. The trap receiver becomes a **list of listeners**:
+   `{transport, bind address, port, certificate, key, accepted identities}`.
+   Defaults: `udp:162`, `tcp:162` (no IANA port exists for trap-over-TCP;
+   162 is what iReasoning uses), `tls:10162` (IANA `snmptls-trap`, RFC 6353 §10).
+2. A TLS listener requires a client certificate. Accepted identities are a
+   per-listener table (SAN/CN, fingerprint as fallback), reusing the same
+   callback used for outbound TLS in Phase 4.
+3. One certificate per listener in the first version; multiple principals mean
+   multiple ports, documented rather than hidden behind SNI.
+4. Connection state per peer: accept, idle timeout, close, reconnect. The trap
+   row gains transport, peer address and certificate identity, because none of
+   them is in the PDU.
+5. Framing by ASN.1 SEQUENCE length, which is what TLSTM already does.
+6. TCP listeners have the same one-connection limit, so this prerequisite is not
+   TLS-specific.
+
+#### Prerequisite and options
+
+| Option | Assessment |
+|---|---|
+| (a) Upstream multi-connection server support in `TcpTransportMapping` / `TLSTM` | Preferred. It is the same "do not write a second stack" rule that governs Phase 3–4 |
+| (b) Our own accept loop plus OpenSSL, reusing only the framing rules | The "invent the wheel" branch; justified only if (a) is refused, and then it is a project, not a phase |
+| (c) One listener per sender | Rejected: the number of senders is not known in advance |
+
+Recommendation: confirm (a) upstream, and keep Phase 5 out of 2.1. The user
+value in this release is Phase 4 — TLS to the agents you poll — not TLS trap
+reception, which even the large NMS products above do not implement.
+
+**Acceptance criteria, if it is scheduled later:** three concurrent senders on
+one TLS listener; a sender without a certificate rejected with a stated reason;
+an unknown identity rejected; receiver restart followed by sender reconnect
+without restarting the agent; 200 notifications/s for 60 s with a flat RSS; every
+row showing transport, peer address and certificate identity.
 
 ## 6. Out of scope for 2.1, with reasons
 
