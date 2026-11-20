@@ -412,7 +412,7 @@ as the trust model.
 
 | Option | Assessment |
 |---|---|
-| (a) Upstream multi-connection server support in `TcpTransportMapping` / `TLSTM` | Preferred. It is the same "do not write a second stack" rule that governs Phase 3–4 |
+| (a) Upstream multi-connection server support in `TcpTransportMapping` / `TLSTM` | Preferred, and smaller than it sounds: both already bind, listen and expose the listening socket (`TLSTM::open_listen()`, `tls_transport_mapping.h:198-209`), so what is missing is an accept loop plus per-connection framing state, not a transport. It is the same "do not write a second stack" rule that governs Phase 3–4 |
 | (b) Our own accept loop plus OpenSSL, reusing only the framing rules | The "invent the wheel" branch; justified only if (a) is refused, and then it is a project, not a phase |
 | (c) One listener per sender | Rejected: the number of senders is not known in advance |
 
@@ -445,6 +445,10 @@ Work:
   agent, wrong community, refused TLS, missing client certificate, wrong CA,
   pinned-fingerprint mismatch, busy trap port, MIB with a syntax error,
   unwritable log;
+- the authentication failures distinguished by cause rather than by timeout:
+  the USM/TSM counters (`usmStatsWrongDigests`, `NotInTimeWindows`,
+  `UnknownUserNames`, `UnknownEngineIDs`, TSM counters) are read and shown, so
+  "wrong key" and "wrong user" stop looking identical (api audit §4.4);
 - `tools/audit-ui.py` as the static gate, plus the dynamic pass above.
 
 **Done when:** no sanitizer report across the suite and the harnesses; the static
@@ -466,8 +470,11 @@ Measured scenarios, same script on the lab box, app on `test-host`:
 | 50 TLS reconnects + 10 agent restarts | socket leak, engine-ID cache growth |
 
 Known items to fix here: `TrapItem` keeps a `new Vb(...)` per binding and never
-frees it (deferred from Phase 2); the trap list and the engine-ID cache have no
-cap; nothing bounds the MIB editor's undo history.
+frees it (deferred from Phase 2); the trap list has no cap; nothing bounds the
+MIB editor's undo history. The engine-ID cache is already bounded by the
+library, so that one is a configuration line rather than new code:
+`v3MP::set_cache_size_limit` and `USM::set_max_discovered_engine_ids` (api audit
+§4.8) — record the values chosen here in the manual's troubleshooting page.
 
 **Done when:** a baseline table exists for each scenario (RSS, FDs, threads,
 swap, idle CPU), RSS is flat after warm-up within ±5 %, no descriptor grows over
@@ -595,8 +602,10 @@ whether the profile dialog offers "system trust store" as a trust-store choice;
 
 Source: `~/projects/agent-reports/2026-11-20-snmpb-ireasoning-feature-gap.md`
 (free "Personal" vs "Professional" edition, MIB Browser 16 Build 6004, vendor
-documentation and release notes). Two conclusions from that analysis shape the
-backlog:
+documentation and release notes) and
+`~/projects/agent-reports/2026-11-20-snmpb-snmppp-api-audit.md` (which snmp++
+4.0.2 APIs the application already uses, where every item below already has
+library support). Two conclusions from that analysis shape the backlog:
 
 - **Protocol coverage is already met and exceeded.** Professional's additions
   over free are SNMPv3, unlimited MIBs, discovery, graphs, USM/VACM
@@ -610,16 +619,18 @@ Ordered by how much a person debugging SNMP would miss it:
 
 | # | Feature | Why it matters | Cost |
 |---|---|---|---|
-| 1 | Trap/INFORM **sender** with bookmarks and varbind fill-in | the most-used tool in our own trap loop; we can answer INFORMs but not originate | small |
+| 1 | Trap/INFORM **sender** with bookmarks and varbind fill-in | the most-used tool in our own trap loop; we can answer INFORMs but not originate, and the client half is already in the library (`Pdu::set_notify_id/enterprise/timestamp`, `set_v1_trap_address`, `Snmp::trap`) | small |
 | 2 | Trap **rules**: severity, acknowledge, suppression window | turns a flat list into triage; v16 of the reference adds exactly this | medium |
 | 3 | **Watches** (periodic polling) and the **graph** (rate view, PNG/CSV) | we have snapshots only, no time series | medium |
 | 4 | **Scripting / CLI** (`GET`/`SET` script files, batch `snmpget`/`snmpwalk`) | the GUI cannot serve CI or repeatable evidence capture | medium |
 | 5 | Trap **persistence** | the panel is lost on exit | small |
 | 6 | **Address groups** (one target, N agents) | fleet checks are N manual runs today | small |
 | 7 | **Device snapshot / compare** | "what changed" triage | medium |
-| 8 | **usmUserTable / VACM** provisioning | the only way to configure an agent from the tool | medium |
+| 8 | **usmUserTable / VACM** provisioning, including **RFC 3414 key change** (`USM::key_update_prepare/commit`) | the only way to configure or rotate a user on an agent from the tool | medium |
 | 9 | **Ping / traceroute** | saves a terminal hop on a timeout | small |
-| 10 | Verify **DES/3-DES** privacy and **IPv6** claims against the USM matrix before claiming parity | both are listed as included in *all* editions | verification only |
+| 10 | Verify **DES/3-DES** privacy and **IPv6** claims against the USM matrix before claiming parity | both are listed as included in *all* editions; 4.0.2 ships `PrivDES`/`Priv3DES_EDE` and `AuthPriv` loads the OpenSSL legacy provider automatically, so this is verification only | verification only |
+| 11 | **Localized USM keys** (import/export; store derived keys instead of passphrases) | `USM::add_localized_user`/`save_localized_users` already exist; removes plaintext passphrases from `agents.ini` | small |
+| 12 | **Diagnostics panel** fed by the USM/TSM counters (`usmStatsWrongDigests`, `NotInTimeWindows`, `UnknownUserNames`, `UnknownEngineIDs`, TSM counters) | turns "it times out" into a named cause; the counters are process-local, so they cover received notifications and inbound authentication failures, not outgoing timeouts | small |
 
 Explicitly not pursued: Enterprise web client/service mode, switch port mapper,
 the separate agent simulator, the Java component/SNMP API, SMTP+OAuth trap
