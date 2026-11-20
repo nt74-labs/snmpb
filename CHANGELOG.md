@@ -149,6 +149,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **Table columns did not match their contents.** Qt's default for a header is
+  one style width for every section (100 px in Fusion), which clipped a
+  timestamp, left a 150 px empty Status column in every successful walk, and
+  could raise a horizontal scrollbar while the Value column had nothing to
+  show. Query Results, Trap Receiver, Discovery and the MIB Library now size
+  each section to its header plus a representative value, keep every column
+  draggable, and give the one genuinely variable field (Value, System
+  Description, File) the spare width. Long module names are fitted from the
+  real list once, capped so one outlier cannot take the pane. Widths and
+  column order survive a restart, the way a spreadsheet remembers its layout.
+  The rule lives in `UiMetrics::SizeColumns` and is asserted by
+  `tests/unit/tst_uimetrics`.
 - **Trap reception froze the application at 100 % CPU.** snmp++ 4.0.x's notify
   queue creates a listening socket but the only function that reads it,
   `receive_snmp_notification()`, looks the descriptor up among the session's

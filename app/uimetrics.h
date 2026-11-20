@@ -25,9 +25,12 @@
 #ifndef UIMETRICS_H
 #define UIMETRICS_H
 
+#include <QStringList>
+
 class QApplication;
 class QDialog;
 class QFont;
+class QHeaderView;
 
 namespace UiMetrics
 {
@@ -50,6 +53,33 @@ void TuneDialog(QDialog *dialog);
 
 // Exposed for the unit test: the height the metrics demand for a font.
 int ControlHeightFor(const QFont &font);
+
+// A table of variable bindings or notifications is a grid, not a form, and
+// Qt's default for a header is one style width for every column (100 px in
+// Fusion). That fits neither a row number nor an OID: short columns waste
+// space, long ones clip, and the sheet does not reach the right edge.
+//
+// The convention every desktop grid follows -- Excel's AutoFit, Finder's list
+// view, Windows Explorer's details view, and the macOS, Windows and GNOME
+// table guidance -- is three rules, applied here:
+//
+//   1. a column wide enough for its header and the widest value it normally
+//      holds (measured from the font, not from the model: measuring 3 000
+//      rows on every insert is the quadratic mistake this avoids);
+//   2. one elastic column that absorbs the spare width, so the grid always
+//      ends at the frame instead of leaving a dead strip;
+//   3. a floor below which a section cannot be dragged, and every measured
+//      column still Interactive -- double-clicking a section handle fits it to
+//      the actual contents, which is Qt's built-in AutoFit.
+//
+// `samples` is indexed by section; an empty string measures just the header.
+// `elasticSection` is the section that stretches (-1 for none).
+void SizeColumns(QHeaderView *header, const QStringList &samples,
+                 int elasticSection = -1, int minimum = 40);
+
+// The width rule above, for one section. Public so the unit test can assert it
+// without a screen.
+int ColumnWidth(const QHeaderView *header, int section, const QString &sample);
 
 } // namespace UiMetrics
 
