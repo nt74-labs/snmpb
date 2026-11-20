@@ -13,6 +13,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QSplitter>
 #include <QTextBrowser>
 #include <QTreeWidget>
@@ -131,6 +132,11 @@ void MibLibrary::BuildUi(void)
     status = new QLabel(this);
     status->setObjectName(QLatin1String("MibLibraryStatus"));
     status->setStyleSheet(QStringLiteral("color:#666;"));
+    // Never let this label decide the pane's width: the text is elided to the
+    // space that is actually there (see ApplyStatusText) and the full string
+    // is in the tooltip.
+    status->setMinimumWidth(0);
+    status->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     outer->addWidget(status);
 
     connect(search, SIGNAL( textChanged(const QString &) ), this, SLOT( ApplyFilter() ));
@@ -250,11 +256,30 @@ void MibLibrary::Refresh(void)
 
     ApplyFilter();
 
-    SetStatus(tr("%1 modules indexed, %2 loaded, %3 with errors — collection: %4")
-                  .arg(modules->topLevelItemCount())
-                  .arg(loaded_count)
-                  .arg(error_count)
-                  .arg(AppPaths::MibCollectionDir()));
+    // The footer answers "what do I have?" in one line. It names a count, not a
+    // path list: someone with ten vendor folders would otherwise get ten paths
+    // squeezed into a single label, and a long collection path would set the
+    // pane's minimum width (the main window already cannot go below 1660x980).
+    // The collection stays visible because that is where Import puts files;
+    // every path lives in the tooltip, and the label elides instead of growing.
+    const QStringList paths = s->MibModuleObj()->SearchPaths();
+    QString footer = tr("%1 modules indexed, %2 loaded, %3 with errors")
+                         .arg(modules->topLevelItemCount())
+                         .arg(loaded_count)
+                         .arg(error_count);
+    if (paths.size() > 1)
+        footer += tr(" · %1 MIB paths").arg(paths.size());
+    else
+        footer += tr(" · collection: %1").arg(AppPaths::MibCollectionDir());
+
+    QStringList detailLines;
+    detailLines << tr("MIB collection: %1").arg(AppPaths::MibCollectionDir());
+    if (paths.size() > 1)
+    {
+        detailLines << tr("%1 MIB search paths:").arg(paths.size());
+        detailLines << paths;
+    }
+    SetStatus(footer, detailLines.join(QLatin1Char('\n')));
 }
 
 void MibLibrary::ApplyFilter(void)
@@ -602,7 +627,31 @@ void MibLibrary::RevealSelected(void)
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
 }
 
-void MibLibrary::SetStatus(const QString &text)
+void MibLibrary::SetStatus(const QString &text, const QString &details)
 {
-    status->setText(text);
+    statusFull = text;
+    statusDetails = details;
+    ApplyStatusText();
+}
+
+// The label does not elide on its own, and QLabel's sizeHint would let a long
+// path push the whole pane wider. Middle elision keeps both ends readable (the
+// count at the start, the folder name at the end) and the full text is always
+// one hover away.
+void MibLibrary::ApplyStatusText(void)
+{
+    const int available = status->width() > 0 ? status->width() : width() - 24;
+    status->setText(status->fontMetrics().elidedText(
+        statusFull, Qt::ElideMiddle, qMax(160, available)));
+
+    QString tip = statusFull;
+    if (!statusDetails.isEmpty())
+        tip += QLatin1String("\n\n") + statusDetails;
+    status->setToolTip(tip);
+}
+
+void MibLibrary::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    ApplyStatusText();
 }

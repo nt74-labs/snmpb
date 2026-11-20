@@ -76,3 +76,23 @@ for path in sorted(glob.glob("app/*.ui")):
         print("  ok")
     for f in findings:
         print("  -", f)
+
+# --- source gate -----------------------------------------------------------
+# A literal with non-ASCII text wrapped in QLatin1String turns every UTF-8 byte
+# into its own character: "—" (e2 80 94) becomes "â€”", which the Import dialog
+# actually displayed. QStringLiteral/QString::fromUtf8 are the correct forms, so
+# the pattern is a defect, not a style question.
+for path in sorted(glob.glob("app/*.cpp")):
+    bad = []
+    for n, line in enumerate(io.open(path, encoding="utf-8",
+                                     errors="replace").read().splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith(("//", "*", "/*")):
+            continue
+        if "QLatin1String(" in line and any(ord(c) > 0x7F for c in line):
+            bad.append(f"{path}:{n}: QLatin1String holding non-ASCII text "
+                       f"— use QStringLiteral")
+    if bad:
+        print("\nsource")
+        for b in bad:
+            print("  -", b)

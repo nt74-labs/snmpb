@@ -53,11 +53,16 @@ private slots:
 private:
     void BuildUi(void);
     void SetDetails(const MibIndexEntry *entry);
+    void ApplyStatusText(void);
 
     QString SelectedModule(void) const;
     QString SelectedPath(void) const;
-    void SetStatus(const QString &text);
+    void SetStatus(const QString &text, const QString &details = QString());
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
+private:
     Snmpb *s;
 
     QLineEdit *search;
@@ -65,6 +70,8 @@ private:
     QTreeWidget *modules;
     QTextBrowser *details;
     QLabel *status;
+    QString statusFull;
+    QString statusDetails;
     QPushButton *importButton;
     QPushButton *loadButton;
     QPushButton *unloadButton;

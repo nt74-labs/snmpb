@@ -179,7 +179,28 @@ versioning follows [Semantic Versioning](https://semver.org/).
   (WCAG 2.2 SC 2.5.8 asks for 24x24), and every dialogue gets 12 px content
   margins, 8 px spacing and a 320 px minimum width.
 
+### Added
+- **Import reports what happened, per folder.** A vendor drop is usually one
+  folder, but an import can mix several, and then "what came from where" is the
+  question. The result is now a scrollable report (summary line, then one group
+  per source folder with one line per file: imported / skipped with the reason /
+  kept the existing copy), with Copy and Close. The happy path — one folder,
+  nothing skipped — stays silent. It replaces two message boxes that truncated
+  at twenty lines.
+
 ### Fixed
+- **The Import dialog printed `â€”` instead of an em dash.** The separator was a
+  UTF-8 literal wrapped in `QLatin1String`, so each byte became its own Latin-1
+  character on every platform. `QStringLiteral` now, and `tools/audit-ui.py`
+  fails the build gate if the pattern comes back.
+- **The MIB Library footer could widen the pane, and listed a path nobody could
+  read past.** It now shows `355 modules indexed, 40 loaded, 0 with errors · 6
+  MIB paths` — a count instead of a path list, elided in the middle, with the
+  collection and every search path in the tooltip.
+- **The two import destinations were unreachable by keyboard.** Tab treats an
+  exclusive radio group as one stop and arrow keys do not move between them on
+  this platform, so "use the files where they are" could not be selected without
+  a mouse. Both options now carry mnemonics (`Alt+C` / `Alt+U`).
 - **A value renderer fell through its syntax chain silently, and a startup error
   message was glibc-only.** Building with `SNMPB_WARNINGS_AS_ERRORS=ON` for the
   Phase 6 gate found both: `Agent::RenderValue()` relied on an undocumented
