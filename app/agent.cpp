@@ -81,6 +81,7 @@ Agent::Agent(Snmpb *snmpb)
 
     walk_policy = MibModule::MIBLOAD_DEFAULT;
 
+    tls_configured = false;
     traps = nullptr;
     trapcount = 1;
 
@@ -95,12 +96,12 @@ Agent::Agent(Snmpb *snmpb)
     // Create our SNMP session object
     if (v4 && v6)
     {
-        snmp = new Snmp(status, UdpAddress("0.0.0.0"), UdpAddress("::"));
+        snmp = new SnmpbSession(status, UdpAddress("0.0.0.0"), UdpAddress("::"));
         if (status != SNMP_CLASS_SUCCESS)
         {
             status2 = status;
             // Try dropping IPv6
-            snmp = new Snmp(status, UdpAddress("0.0.0.0"));
+            snmp = new SnmpbSession(status, UdpAddress("0.0.0.0"));
             if (status != SNMP_CLASS_SUCCESS)
             {
                 start_err = tr("Could not create IPv4 session.\n%1")
@@ -108,7 +109,7 @@ Agent::Agent(Snmpb *snmpb)
                 // Disable IPv4, for the current run only
                 s->PreferencesObj()->SetEnableIPv4(false);
                 // Try dropping IPv4
-                snmp = new Snmp(status, UdpAddress("::"));
+                snmp = new SnmpbSession(status, UdpAddress("::"));
                 if (status != SNMP_CLASS_SUCCESS)
                 {
                     start_err = tr("Could not create IPv4 and IPv6 sessions.\n%1\nAborting.")
@@ -128,7 +129,7 @@ Agent::Agent(Snmpb *snmpb)
     }
     else if (v4)
     {
-        snmp = new Snmp(status, UdpAddress("0.0.0.0"));
+        snmp = new SnmpbSession(status, UdpAddress("0.0.0.0"));
         if (status != SNMP_CLASS_SUCCESS)
         {
             start_err = tr("Could not create IPv4 session.\n%1\nAborting.")
@@ -139,7 +140,7 @@ Agent::Agent(Snmpb *snmpb)
     }
     else if (v6)
     {
-        snmp = new Snmp(status, UdpAddress("::"));
+        snmp = new SnmpbSession(status, UdpAddress("::"));
         if (status != SNMP_CLASS_SUCCESS)
         {
             start_err = tr("Could not create IPv6 session.\n%1\nAborting.")
@@ -561,8 +562,26 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
 
     UdpAddress udp_address;
     TcpAddress tcp_address;
+    TlsAddress tls_address;
     Address *address = nullptr;
-    if (ap->UsesTcp())
+    if (ap->UsesTls())
+    {
+        // TLSTM carries SNMPv3 with the Transport Security Model (RFC 5591).
+        // A v1/v2c TLS request is not a thing the protocol defines, so say so
+        // instead of sending a message the agent will discard.
+        if (!s->MainUI()->AgentProtoV3->isChecked())
+        {
+            QMessageBox::warning(
+                NULL, tr("SnmpB"),
+                tr("The TLS profile \"%1\" requires SNMPv3 (TSM).\n"
+                   "Select SNMPv3 for this agent.").arg(ap->GetName()),
+                QMessageBox::Ok, Qt::NoButton);
+            return -1;
+        }
+        tls_address = TlsAddress(address_bytes.constData());
+        address = &tls_address;
+    }
+    else if (ap->UsesTcp())
     {
         tcp_address = TcpAddress(address_bytes.constData());
         address = &tcp_address;
@@ -583,6 +602,20 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
         QMessageBox::warning ( NULL, "SnmpB", err, 
                                QMessageBox::Ok, Qt::NoButton);
         return -1;
+    }
+
+    if (ap->UsesTls())
+    {
+        QString error;
+        if (!ConfigureTls(ap, &error))
+        {
+            QMessageBox::warning(
+                NULL, tr("SnmpB"),
+                tr("The TLS settings of profile \"%1\" cannot be used:\n\n%2")
+                    .arg(ap->GetName(), error),
+                QMessageBox::Ok, Qt::NoButton);
+            return -1;
+        }
     }
 
     ConfigureTransport(ap, *address);
@@ -617,38 +650,316 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
         *t = ctarget;
     }
 
+    if (ap->UsesTls())
+    {
+        QString error;
+        if (!EnsureTlsContext(ap, *address, pdu, &error))
+        {
+            QMessageBox::warning(
+                NULL, tr("SnmpB"),
+                tr("Could not establish the TLS context of profile \"%1\":\n\n%2\n\n"
+                   "If the agent does not answer the RFC 5343 engine-ID request, "
+                   "enter its engine ID in the profile's SNMPv3 context field.")
+                    .arg(ap->GetName(), error),
+                QMessageBox::Ok, Qt::NoButton);
+            delete pdu;
+            return -1;
+        }
+    }
+
     *p = pdu;
     
     return 0;
 }
 
-void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
+bool Agent::TlsProfileSelected(void) const
 {
-    if (!snmp || !ap->UsesTcp())
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
+        s->MainUI()->AgentProfile->currentText());
+    return ap && ap->UsesTls();
+}
+
+void Agent::WalkTls(const QString &oid)
+{
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;
+    if (Setup(oid, &target, &pdu) < 0)
         return;
 
-    // The session owns one TCP mapping per bound address family. Give the one
-    // this target uses a connect bound no longer than the profile's timeout:
-    // without it a filtered port holds the GUI thread for the kernel's SYN
-    // timeout (75 s measured on the lab LAN), with it the request fails with
-    // a transport error inside the user's own timeout.
+    QueryResultModel *results = s->MainUI()->Query->results();
+    results->beginRun(tr("Query started"));
+
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
+        s->MainUI()->AgentProfile->currentText());
+    MibModule::AutomaticLoadingPolicy policy = s->MibModuleObj()->LoadingPolicy();
+    s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_NONE);
+
+    requests = 0;
+    objects = 0;
+    stop = false;
+    emit StartWalk(true);
+
+    const Oid root = theoid;
+    bool finished = false;
+    while (!stop && !finished)
+    {
+        const int status = snmp->get_bulk(
+            *pdu, *target, ap ? ap->GetNonRepeaters() : 0,
+            ap ? ap->GetMaxRepetitions() : 10);
+        if (status != SNMP_CLASS_SUCCESS)
+        {
+            results->setStatus(tr("Could not send the next GETBULK request: %1")
+                                   .arg(ErrorText(status)), true);
+            break;
+        }
+
+        if (pdu->get_error_status())
+        {
+            results->setStatus(Snmp::error_msg(pdu->get_error_status()), true);
+            break;
+        }
+        const int count = pdu->get_vb_count();
+        if (count == 0)
+        {
+            results->setStatus(tr("The response contained no variable bindings"),
+                               true);
+            break;
+        }
+
+        Vb last;
+        for (int i = 0; i < count; i++)
+        {
+            Vb vb;
+            pdu->get_vb(vb, i);
+            if (vb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW)
+            {
+                finished = true;
+                break;
+            }
+            Oid current;
+            vb.get_oid(current);
+            // GETBULK is lexicographic: once an OID leaves the subtree, so
+            // has the walk.
+            if (current.nCompare(root.len(), root))
+            {
+                finished = true;
+                break;
+            }
+            last = vb;
+        }
+        if (finished)
+            break;
+
+        requests++;
+        objects += count;
+        // Render this page through the same callback the async path uses.
+        AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+
+        pdu->set_vblist(&last, 1);
+    }
+
+    const QString summary = stop
+        ? tr("Stopped after %1 request(s), %2 object(s)")
+              .arg(requests).arg(objects)
+        : tr("Finished: %1 request(s), %2 object(s)")
+              .arg(requests).arg(objects);
+    results->setStatus(summary, false);
+
+    s->MibModuleObj()->SetLoadingPolicy(policy);
+    emit StartWalk(false);
+    delete target;
+    delete pdu;
+}
+
+void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
+{
+    if (!snmp || (!ap->UsesTcp() && !ap->UsesTls()))
+        return;
+
+    // The session owns one stream mapping per bound address family. Give the
+    // one this target uses a connect bound no longer than the profile's
+    // timeout: without it a filtered port holds the GUI thread for the
+    // kernel's SYN timeout (75 s measured on the lab LAN), with it the
+    // request fails with a transport error inside the user's own timeout.
     const unsigned int milliseconds =
         static_cast<unsigned int>(qMax(1, ap->GetTimeout())) * 1000u;
+    const Address::addr_type type =
+        ap->UsesTls() ? Address::type_tls : Address::type_tcp;
 
     const std::vector<TransportMapping *> &mappings =
         snmp->get_transport_mappings();
     for (TransportMapping *mapping : mappings)
     {
-        if (mapping &&
-            (mapping->get_addr_type() == Address::type_tcp) &&
+        if (mapping && (mapping->get_addr_type() == type) &&
             (mapping->get_address().get_ip_version() ==
              target.get_ip_version()))
         {
             if (TcpTransportMapping *tcp =
                     dynamic_cast<TcpTransportMapping *>(mapping))
                 snmpb::SetConnectTimeout(tcp, milliseconds);
+            else if (TLSTM *tls = dynamic_cast<TLSTM *>(mapping))
+                tls->set_connect_timeout(milliseconds);
         }
     }
+}
+
+bool Agent::ConfigureTls(AgentProfile *ap, QString *error)
+{
+    TlsSettings wanted = TlsSettings::FromProfile(ap);
+    if (tls_configured && wanted == tls_settings)
+        return true;
+
+    if (!wanted.Validate(error))
+        return false;
+
+    const QByteArray cert = wanted.certFile.toLocal8Bit();
+    const QByteArray key =
+        (wanted.keyFile.isEmpty() ? wanted.certFile : wanted.keyFile)
+            .toLocal8Bit();
+    const QByteArray ca = wanted.caFile.toLocal8Bit();
+    const QByteArray passphrase = wanted.passphrase.toLocal8Bit();
+    const QByteArray identity = wanted.identity.toLocal8Bit();
+
+    tls_callback.SetPin(wanted.pin.toLatin1());
+
+    // One mapping per address family: the session selects a mapping by
+    // address type and IP version, and TLSTM is a client and a server in one
+    // object. Port 0 means "never listen"; bind addresses are selectors only.
+    const char *families[] = { "0.0.0.0", "::" };
+    std::vector<TransportMapping *> mappings;
+    for (const char *family : families)
+    {
+        TLSTM *tls = new TLSTM(TcpAddress(family), cert.constData(),
+                               key.constData(), ca.constData(),
+                               &tls_callback);
+        tls->set_key_passphrase(passphrase.constData());
+        tls->set_min_tls_version(wanted.minVersion == 13 ? "TLSv1.3"
+                                                         : "TLSv1.2");
+        if (!identity.isEmpty())
+            tls->set_server_identity(identity.constData());
+        tls->set_verify_server_identity(wanted.verifyIdentity);
+        tls->set_connect_timeout(
+            static_cast<unsigned int>(qMax(1, ap->GetTimeout())) * 1000u);
+        mappings.push_back(tls);
+    }
+
+    snmp->ReplaceTlsMappings(mappings);
+    tls_settings = wanted;
+    tls_configured = true;
+    return true;
+}
+
+QString Agent::TlsLastError(void) const
+{
+    if (!snmp)
+        return QString();
+    for (TransportMapping *mapping : snmp->get_transport_mappings())
+    {
+        if (!mapping || mapping->get_addr_type() != Address::type_tls)
+            continue;
+        if (TLSTM *tls = dynamic_cast<TLSTM *>(mapping))
+        {
+            const std::string &reason = tls->get_last_error();
+            if (!reason.empty())
+                return QString::fromStdString(reason);
+        }
+    }
+    return QString();
+}
+
+QString Agent::ErrorText(int status) const
+{
+    QString text = Snmp::error_msg(status);
+    if ((status == SNMP_CLASS_TL_FAILED) ||
+        (status == SNMP_CLASS_TL_UNSUPPORTED) ||
+        (status == SNMP_CLASS_TIMEOUT && tls_configured))
+    {
+        const QString detail = TlsLastError();
+        if (!detail.isEmpty() && !text.contains(detail))
+            text += QStringLiteral(" — ") + detail;
+    }
+    return text;
+}
+
+bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
+                                QByteArray *engineId, QString *error)
+{
+    // RFC 5591 has no authoritative engine ID and no discovery of its own.
+    // RFC 5343 is the interoperable way to learn it: send a GET of
+    // snmpEngineID.0 with the well-known localEngineID as contextEngineID.
+    // snmp++ fills that value when the PDU's contextEngineID is empty.
+    Pdu discovery;
+    Vb vb;
+    vb.set_oid("1.3.6.1.6.3.10.2.1.1.0");
+    discovery += vb;
+    discovery.set_security_level(SNMP_SECURITY_LEVEL_AUTH_PRIV);
+
+    UTarget probe(target);
+    probe.set_version(version3);
+    probe.set_retry(0);
+    // Discovery is one small round trip; never hold the window for the full
+    // profile timeout when the agent does not answer it.
+    probe.set_timeout(qMin(qMax(1, ap->GetTimeout()), 2) * 100);
+    probe.set_security_model(SNMP_SECURITY_MODEL_TSM);
+    probe.set_security_name(ap->GetTlsSecName().toLatin1().constData());
+
+    const int status = snmp->get(discovery, probe);
+    if (status != SNMP_CLASS_SUCCESS)
+    {
+        *error = tr("The engine-ID request failed: %1").arg(ErrorText(status));
+        return false;
+    }
+    if (discovery.get_vb_count() < 1)
+    {
+        *error = tr("The agent's engine-ID reply contained no varbind.");
+        return false;
+    }
+
+    Vb reply;
+    discovery.get_vb(reply, 0);
+    Oid oid;
+    reply.get_oid(oid);
+    if (oid != Oid("1.3.6.1.6.3.10.2.1.1.0"))
+    {
+        *error = tr("The agent answered the engine-ID request with %1.")
+                     .arg(QString::fromLatin1(oid.get_printable()));
+        return false;
+    }
+
+    OctetStr value;
+    reply.get_value(value);
+    if (value.len() == 0)
+    {
+        *error = tr("The agent returned an empty engine ID.");
+        return false;
+    }
+    *engineId = QByteArray(reinterpret_cast<const char *>(value.data()),
+                           static_cast<int>(value.len()));
+    return true;
+}
+
+bool Agent::EnsureTlsContext(AgentProfile *ap, const Address &target, Pdu *pdu,
+                             QString *error)
+{
+    // An explicit context engine ID is an advanced override (the profile's
+    // SNMPv3 context field); trust it and skip discovery.
+    if (!ap->GetContextEngineID().trimmed().isEmpty())
+        return true;
+
+    const QString key = QStringLiteral("%1/%2")
+                            .arg(ap->GetAddress(), ap->GetPort());
+    QByteArray engineId = tls_engine_ids.value(key);
+    if (engineId.isEmpty())
+    {
+        if (!DiscoverTlsEngineId(ap, target, &engineId, error))
+            return false;
+        tls_engine_ids.insert(key, engineId);
+    }
+
+    OctetStr value(reinterpret_cast<const unsigned char *>(engineId.constData()),
+                   static_cast<unsigned long>(engineId.size()));
+    pdu->set_context_engine_id(value);
+    return true;
 }
 
 void Agent::ConfigTargetFromSettings(snmp_version v, SnmpTarget *t, 
@@ -657,8 +968,17 @@ void Agent::ConfigTargetFromSettings(snmp_version v, SnmpTarget *t,
     if (v == version3)
     {
         UTarget *utarget = (UTarget *)t;
-        utarget->set_security_model(SNMP_SECURITY_MODEL_USM);
-        utarget->set_security_name(ap->GetSecName().toLatin1().data());
+        if (ap->UsesTls())
+        {
+            // RFC 5591: the certificate, not a USM user, is the identity.
+            utarget->set_security_model(SNMP_SECURITY_MODEL_TSM);
+            utarget->set_security_name(ap->GetTlsSecName().toLatin1().data());
+        }
+        else
+        {
+            utarget->set_security_model(SNMP_SECURITY_MODEL_USM);
+            utarget->set_security_name(ap->GetSecName().toLatin1().data());
+        }
     }
     else if ((v == version1) || (v == version2c))
     {
@@ -698,7 +1018,13 @@ Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
     if (v == version3)
     {
         // set the security level to use
-        if (ap->GetSecLevel() == 0/*"noAuthNoPriv"*/)
+        if (ap->UsesTls())
+        {
+            // TLS provides authentication and privacy; asking for less would
+            // make the agent's TSM reject the message (RFC 5591 §4.2.1).
+            p->set_security_level(SNMP_SECURITY_LEVEL_AUTH_PRIV);
+        }
+        else if (ap->GetSecLevel() == 0/*"noAuthNoPriv"*/)
             p->set_security_level(SNMP_SECURITY_LEVEL_NOAUTH_NOPRIV);
         else if (ap->GetSecLevel() == 1/*"authNoPriv"*/)
             p->set_security_level(SNMP_SECURITY_LEVEL_AUTH_NOPRIV);
@@ -1210,11 +1536,11 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         // Saying "no response received" here would blame the agent's protocol
         // handling for what is a transport failure.
         results->setStatus(tr("Transport error: %1")
-                               .arg(Snmp::error_msg(reason)), true);
+                               .arg(ErrorText(reason)), true);
         goto cleanup;
     default:
         results->setStatus(tr("No response received: (%1) %2")
-                               .arg(reason).arg(Snmp::error_msg(reason)), true);
+                               .arg(reason).arg(ErrorText(reason)), true);
         goto cleanup;
     }
 
@@ -1313,7 +1639,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         }
 
         results->setStatus(tr("Could not send the next GETBULK request: %1")
-                               .arg(Snmp::error_msg(status)), true);
+                               .arg(ErrorText(status)), true);
         goto cleanup;
     }
 
@@ -1378,11 +1704,11 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
         // Saying "no response received" here would blame the agent's protocol
         // handling for what is a transport failure.
         results->setStatus(tr("Transport error: %1")
-                               .arg(Snmp::error_msg(reason)), true);
+                               .arg(ErrorText(reason)), true);
         goto cleanup;
     default:
         results->setStatus(tr("No response received: (%1) %2")
-                               .arg(reason).arg(Snmp::error_msg(reason)), true);
+                               .arg(reason).arg(ErrorText(reason)), true);
         goto cleanup;
     }
 
@@ -1452,6 +1778,12 @@ cleanup:
 
 void Agent::WalkFrom(const QString& oid)
 {
+    if (TlsProfileSelected())
+    {
+        WalkTls(oid);
+        return;
+    }
+
     int status;
     
     // Initialize agent & pdu objects
@@ -1494,7 +1826,7 @@ void Agent::WalkFrom(const QString& oid)
     {
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the GETBULK request: %1")
-                .arg(Snmp::error_msg(status)), true);
+                .arg(ErrorText(status)), true);
     }
     
     delete target;
@@ -1537,6 +1869,21 @@ void Agent::Get(const QString& oid, bool usevblist)
     objects  = 0;
     stop = false;
 
+    // TLS/TSM: blocking call, then the normal response renderer.
+    if (TlsProfileSelected())
+    {
+        status = snmp->get(*pdu, *target);
+        if (status == SNMP_CLASS_SUCCESS)
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+        else
+            s->MainUI()->Query->results()->setStatus(
+                tr("Could not send the GET request: %1").arg(ErrorText(status)),
+                true);
+        delete target;
+        delete pdu;
+        return;
+    }
+
     // Now do an async get
     status = snmp->get(*pdu, *target, callback, this);
 
@@ -1549,7 +1896,7 @@ void Agent::Get(const QString& oid, bool usevblist)
     {
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the GET request: %1")
-                .arg(Snmp::error_msg(status)), true);
+                .arg(ErrorText(status)), true);
     }
     
     delete target;
@@ -1574,6 +1921,20 @@ void Agent::GetNext(const QString& oid, bool usevblist)
     objects  = 0;
     stop = false;
  
+    if (TlsProfileSelected())
+    {
+        status = snmp->get_next(*pdu, *target);
+        if (status == SNMP_CLASS_SUCCESS)
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+        else
+            s->MainUI()->Query->results()->setStatus(
+                tr("Could not send the GETNEXT request: %1")
+                    .arg(ErrorText(status)), true);
+        delete target;
+        delete pdu;
+        return;
+    }
+
     // Now do an async get_next
     status = snmp->get_next(*pdu, *target, callback, this);
 
@@ -1586,7 +1947,7 @@ void Agent::GetNext(const QString& oid, bool usevblist)
     {
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the GETNEXT request: %1")
-                .arg(Snmp::error_msg(status)), true);
+                .arg(ErrorText(status)), true);
     }
     
     delete target;
@@ -1614,6 +1975,20 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
     // Now do an async get_bulk
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile
                         (s->MainUI()->AgentProfile->currentText());
+    if (TlsProfileSelected())
+    {
+        status = snmp->get_bulk(*pdu, *target, ap?ap->GetNonRepeaters():0,
+                                ap?ap->GetMaxRepetitions():10);
+        if (status == SNMP_CLASS_SUCCESS)
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+        else
+            s->MainUI()->Query->results()->setStatus(
+                tr("Could not send the GETBULK request: %1")
+                    .arg(ErrorText(status)), true);
+        delete target;
+        delete pdu;
+        return;
+    }
     status = snmp->get_bulk(*pdu, *target, ap?ap->GetNonRepeaters():0, 
                             ap?ap->GetMaxRepetitions():10, 
                             callback, this);
@@ -1627,7 +2002,7 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
     {
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the GETBULK request: %1")
-                .arg(Snmp::error_msg(status)), true);
+                .arg(ErrorText(status)), true);
     }
     
     delete target;
@@ -1652,6 +2027,20 @@ void Agent::Set(const QString& oid, bool usevblist)
     objects = 0;
     stop = false;
 
+    if (TlsProfileSelected())
+    {
+        status = snmp->set(*pdu, *target);
+        if (status == SNMP_CLASS_SUCCESS)
+            AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target);
+        else
+            s->MainUI()->Query->results()->setStatus(
+                tr("Could not send the SET request: %1").arg(ErrorText(status)),
+                true);
+        delete target;
+        delete pdu;
+        return;
+    }
+
     // Now do an async set 
     status = snmp->set(*pdu, *target, callback_set, this);
 
@@ -1664,7 +2053,7 @@ void Agent::Set(const QString& oid, bool usevblist)
     {
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the SET request: %1")
-                .arg(Snmp::error_msg(status)), true);
+                .arg(ErrorText(status)), true);
     }
 
 

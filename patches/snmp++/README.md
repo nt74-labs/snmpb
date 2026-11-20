@@ -36,6 +36,73 @@ to a refused target fails with `SNMP_CLASS_TL_FAILED`; the switch back works.
 
 Upstream report: `~/projects/agent-reports/2026-11-20-snmpb-tcp-transport.md`.
 
+## 0002-tls-client.patch (4.0.2)
+
+Fixes the client role of `TLSTM`, the TLS transport (RFC 6353), the same way
+0001 fixes `TcpTransportMapping`:
+
+1. **A second target was served by the first connection.** `send()` reused
+   `outbound.ssl` without comparing the address, so after a GET to one TLS
+   agent a GET to another travelled over the first connection. `connect()` is
+   now keyed by the peer's printable address.
+2. **Connect and handshake blocked the caller.** `::connect()` was blocking
+   (75 s against a filtered port on the lab LAN), and a peer that accepted TCP
+   and then stayed silent blocked in `SSL_connect()`. The connect is now
+   non-blocking and bounded (`set_connect_timeout()`, default 5 s), and the
+   handshake inherits the same budget through socket I/O timeouts.
+3. **Failures had no user-readable reason.** A rejected certificate, an
+   identity mismatch, a closed stream and a refused port all surfaced as
+   `SNMP_CLASS_TL_FAILED`, which the application can only print as "transport
+   operation failed". The transport now records the reason
+   (`get_last_error()`): `X509_verify_cert_error_string()` for path/identity
+   failures, the OpenSSL queue for handshake/write/read failures, and
+   `strerror()` for connect failures. SnmpB appends it to the status line and
+   to the log.
+
+The patch also keeps `SO_NOSIGPIPE` on macOS and closes a dead stream on a
+fatal read or write, so the next request reconnects instead of writing into a
+half-closed socket.
+
+Measured with `tests/tools/tls-probe` on 2026-11-20 against net-snmp 5.9.4
+with a throwaway CA (test-host, `tlstcp:1161`): GET, GETNEXT, GETBULK, WALK and SET
+over TLS; a wrong trust store, a wrong identity, a missing client certificate
+and a pinned-fingerprint mismatch each report their own reason.
+
+## 0003-tsm-response.patch (4.0.2)
+
+**A TSM response could never match its request.** `mp_v3` correlated a
+response or REPORT with the outstanding request by comparing the security
+name. For USM the same user name appears on both sides; for TSM the incoming
+securityName is the *sender's* certificate identity (RFC 5591 §5.2), so a
+client called `snmpb-client` receives a response derived from the agent's
+certificate (`snmp-test-01`) and every reply was rejected with
+`SNMPv3_MP_MATCH_ERROR`. The check is now skipped for TSM only; USM keeps it.
+Correlation remains by msgID/reqID, and the TLS session has already
+authenticated the peer.
+
+## 0004-v3-zero-msgid.patch (4.0.2)
+
+**A zero msgID response was discarded after a successful match.** The message
+queue compares the stored request's msgID with the response's. net-snmp's TSM
+responses carry msgID 0, so a response that the v3 cache had already matched
+by request ID was rejected by the queue. A zero response msgID no longer
+fails that comparison; a non-zero mismatch still does.
+
+## 0005-tsm-engine-table.patch (4.0.2)
+
+**TSM's local engine ID was cached as the peer's engine.** Every TSM message
+reports the local engine ID as its securityEngineID. Accepting a response
+therefore inserted `SnmpB_engine` into the engine-ID table under the agent's
+address. A later response with the real engine ID could not replace it (the
+table refuses unauthenticated replacements), and the message was dropped as
+`SNMPv3_MP_MATCH_ERROR`. The queue now caches only an ID that differs from the
+local engine ID, which is what the table is for (USM's authoritative peer
+engines).
+
+Together with 0002 these are the TLS/TSM client fixes; the harness is
+`tests/tools/tls-probe` (GET, GETNEXT, GETBULK, WALK, SET, refused target,
+wrong CA, wrong identity, wrong pin, missing client certificate).
+
 ## Historical patches
 
 Earlier releases carried patches for separate IPv4/IPv6 notify ports and

@@ -1,0 +1,21 @@
+diff -ruN a/src/msgqueue.cpp b/src/msgqueue.cpp
+--- a/src/msgqueue.cpp	2026-09-20 23:52:00
++++ b/src/msgqueue.cpp	2026-11-20 17:38:58
+@@ -486,7 +486,16 @@
+       LOG(unauthenticated ? "false" : "true");
+       LOG_END;
+ 
+-      m_snmpSession->get_mpv3()->add_to_engine_id_table(
++      /* The engine-ID table is a cache of *peer* engines. TSM reports the
++         local engine ID as the securityEngineID of every message (RFC 5591
++         §3.1.1), so caching it against the peer's address would both hide the
++         real entry and make later responses look like they came from a
++         different engine. Only cache an ID that is not our own. */
++      OctetStr own_engine_id;
++      m_snmpSession->get_mpv3()->get_local_engine_id(own_engine_id);
++      if (strcmp(engine_id.get_printable(),
++                 own_engine_id.get_printable()) != 0)
++          m_snmpSession->get_mpv3()->add_to_engine_id_table(
+                         engine_id,
+                         (char*)addr.cast_ipaddress().get_printable(),
+                         addr.get_port(), unauthenticated);

@@ -64,6 +64,8 @@ set(GUI_SOURCES
     snmpb.qrc
     trap.cpp
     trap.h
+    tlssupport.cpp
+    tlssupport.h
     usmprofile.cpp
     usmprofile.h
     usmprofile.ui
@@ -124,6 +126,8 @@ target_link_libraries(snmpb PRIVATE
     snmpb_trapreceiver
     SnmpB::deps
     SnmpB::warnings
+    OpenSSL::SSL
+    OpenSSL::Crypto
     )
 
 target_include_directories(snmpb PRIVATE

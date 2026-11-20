@@ -21,7 +21,11 @@
 */
 #include "agentprofile.h"
 #include "usmprofile.h"
+#include "tlssupport.h"
 #include <qmessagebox.h>
+#include <QDir>
+#include <QFileDialog>
+#include <QFileInfo>
 
 namespace {
 
@@ -121,6 +125,30 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
              this, SLOT ( SetContextName() ) );
     connect( ap.ContextEngineID, SIGNAL( editingFinished() ), 
              this, SLOT ( SetContextEngineID() ) );
+    connect( ap.TlsCert, SIGNAL( editingFinished() ),
+             this, SLOT ( SetTlsCert() ) );
+    connect( ap.TlsKey, SIGNAL( editingFinished() ),
+             this, SLOT ( SetTlsKey() ) );
+    connect( ap.TlsKeyPass, SIGNAL( editingFinished() ),
+             this, SLOT ( SetTlsKeyPass() ) );
+    connect( ap.TlsCa, SIGNAL( editingFinished() ),
+             this, SLOT ( SetTlsCa() ) );
+    connect( ap.TlsSecName, SIGNAL( editingFinished() ),
+             this, SLOT ( SetTlsSecName() ) );
+    connect( ap.TlsIdentity, SIGNAL( editingFinished() ),
+             this, SLOT ( SetTlsIdentity() ) );
+    connect( ap.TlsPin, SIGNAL( editingFinished() ),
+             this, SLOT ( SetTlsPin() ) );
+    connect( ap.TlsMinVersion, SIGNAL( currentIndexChanged( int ) ),
+             this, SLOT ( SetTlsMinVersion() ) );
+    connect( ap.TlsVerify, SIGNAL( toggled( bool ) ),
+             this, SLOT ( SetTlsVerifyIdentity() ) );
+    connect( ap.TlsCertBrowse, SIGNAL( clicked() ),
+             this, SLOT ( BrowseTlsCert() ) );
+    connect( ap.TlsKeyBrowse, SIGNAL( clicked() ),
+             this, SLOT ( BrowseTlsKey() ) );
+    connect( ap.TlsCaBrowse, SIGNAL( clicked() ),
+             this, SLOT ( BrowseTlsCa() ) );
 
     // First time the app is started, populate with a minimum config of localhost
     if (!QFile::exists(s->GetAgentsConfigFile()))
@@ -161,11 +189,14 @@ void AgentProfileManager::ReadConfigFile (void)
         newagent->SetTarget(settings->value("address").toString(),
                             settings->value("port").toString());
         // Absent in profiles written before 2.1: UDP, the protocol default.
+        const QString transport =
+            settings->value("transport", QStringLiteral("udp")).toString();
         newagent->SetTransport(
-            settings->value("transport", QStringLiteral("udp")).toString() ==
-                    QStringLiteral("tcp")
-                ? AgentProfile::TcpTransport
-                : AgentProfile::UdpTransport);
+            transport == QStringLiteral("tls")
+                ? AgentProfile::TlsTransport
+                : transport == QStringLiteral("tcp")
+                      ? AgentProfile::TcpTransport
+                      : AgentProfile::UdpTransport);
         newagent->SetRetriesTimeout(settings->value("retries").toInt(),
                                     settings->value("timeout").toInt());
         newagent->SetComms(settings->value("readcomm").toString(),
@@ -176,6 +207,18 @@ void AgentProfileManager::ReadConfigFile (void)
                           settings->value("seclevel").toInt());
         newagent->SetContext(settings->value("contextname").toString(), 
                              settings->value("contextengineid").toString());
+        newagent->SetTls(settings->value("tlscert").toString(),
+                         settings->value("tlskey").toString(),
+                         settings->value("tlspass").toString(),
+                         settings->value("tlsca").toString(),
+                         settings->value("tlssecname").toString(),
+                         settings->value("tlsidentity").toString(),
+                         settings->value("tlspin").toString(),
+                         settings->value("tlsminversion", 12).toInt(),
+                         settings->value("tlsverify", true).toBool());
+        // TLS is SNMPv3 + TSM; a hand-edited profile cannot make it v1/v2c.
+        if (newagent->UsesTls())
+            newagent->SetSupportedProtocol(false, false, true);
         agents.append(newagent);
     }
     settings->endArray();
@@ -207,6 +250,15 @@ void AgentProfileManager::WriteConfigFile (void)
         settings->setValue("seclevel", agents[i]->GetSecLevel());
         settings->setValue("contextname", agents[i]->GetContextName());
         settings->setValue("contextengineid", agents[i]->GetContextEngineID());
+        settings->setValue("tlscert", agents[i]->GetTlsCert());
+        settings->setValue("tlskey", agents[i]->GetTlsKey());
+        settings->setValue("tlspass", agents[i]->GetTlsKeyPass());
+        settings->setValue("tlsca", agents[i]->GetTlsCa());
+        settings->setValue("tlssecname", agents[i]->GetTlsSecName());
+        settings->setValue("tlsidentity", agents[i]->GetTlsIdentity());
+        settings->setValue("tlspin", agents[i]->GetTlsPin());
+        settings->setValue("tlsminversion", agents[i]->GetTlsMinVersion());
+        settings->setValue("tlsverify", agents[i]->GetTlsVerifyIdentity());
     }
     settings->endArray();
 }
@@ -229,10 +281,28 @@ void AgentProfileManager::Execute (void)
         ap.SecName->setCurrentIndex(idx >= 0 ? idx : 0);
     }
 
-    if(apw.exec() == QDialog::Accepted)
+    while (apw.exec() == QDialog::Accepted)
     {
+        QString error;
+        bool valid = true;
+        for (int i = 0; i < agents.count(); i++)
+        {
+            if (agents[i]->UsesTls() && !agents[i]->ValidateTls(&error))
+            {
+                QMessageBox::critical(
+                    &apw, tr("TLS profile"),
+                    tr("Profile \"%1\" cannot be used yet:\n\n%2")
+                        .arg(agents[i]->GetName(), error));
+                valid = false;
+                break;
+            }
+        }
+        if (!valid)
+            continue;   // keep the dialog open with the user's values
+
         WriteConfigFile();
         emit AgentProfileListChanged();
+        break;
     }
 }
 
@@ -362,6 +432,105 @@ void AgentProfileManager::SetContextEngineID(void)
         currentprofile->SetContextEngineID();
 }
 
+void AgentProfileManager::SetTlsCert(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsCert();
+}
+
+void AgentProfileManager::SetTlsKey(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsKey();
+}
+
+void AgentProfileManager::SetTlsKeyPass(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsKeyPass();
+}
+
+void AgentProfileManager::SetTlsCa(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsCa();
+}
+
+void AgentProfileManager::SetTlsSecName(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsSecName();
+}
+
+void AgentProfileManager::SetTlsIdentity(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsIdentity();
+}
+
+void AgentProfileManager::SetTlsPin(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsPin();
+}
+
+void AgentProfileManager::SetTlsMinVersion(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsMinVersion();
+}
+
+void AgentProfileManager::SetTlsVerifyIdentity(void)
+{
+    if (currentprofile)
+        currentprofile->SetTlsVerifyIdentity();
+}
+
+void AgentProfileManager::BrowseTlsCert(void)
+{
+    const QString start = currentprofile ? currentprofile->GetTlsCert()
+                                         : QString();
+    const QString file = QFileDialog::getOpenFileName(
+        &apw, tr("Select the TLS client certificate"),
+        start.isEmpty() ? QDir::homePath() : QFileInfo(start).absolutePath(),
+        tr("PEM files (*.pem *.crt *.cer);;All files (*)"));
+    if (file.isEmpty())
+        return;
+    ap.TlsCert->setText(file);
+    if (currentprofile)
+        currentprofile->SetTlsCert();
+}
+
+void AgentProfileManager::BrowseTlsKey(void)
+{
+    const QString start = currentprofile ? currentprofile->GetTlsKey()
+                                         : QString();
+    const QString file = QFileDialog::getOpenFileName(
+        &apw, tr("Select the TLS client private key"),
+        start.isEmpty() ? QDir::homePath() : QFileInfo(start).absolutePath(),
+        tr("PEM files (*.pem *.key);;All files (*)"));
+    if (file.isEmpty())
+        return;
+    ap.TlsKey->setText(file);
+    if (currentprofile)
+        currentprofile->SetTlsKey();
+}
+
+void AgentProfileManager::BrowseTlsCa(void)
+{
+    const QString start = currentprofile ? currentprofile->GetTlsCa()
+                                         : QString();
+    const QString file = QFileDialog::getOpenFileName(
+        &apw, tr("Select the TLS trust store (a CA file, or type a directory)"),
+        start.isEmpty() ? QDir::homePath() : QFileInfo(start).absolutePath(),
+        tr("PEM files (*.pem *.crt);;All files (*)"));
+    if (file.isEmpty())
+        return;
+    ap.TlsCa->setText(file);
+    if (currentprofile)
+        currentprofile->SetTlsCa();
+}
+
 void AgentProfileManager::ContextMenu ( const QPoint &pos )
 {    
     QMenu menu(tr("Actions"), ap.ProfileTree);
@@ -384,6 +553,7 @@ void AgentProfileManager::Add(void)
     newagent->SetBulk(10, 0);
     newagent->SetUser("", 0);
     newagent->SetContext("", "");
+    newagent->SetTls("", "", "", "", "", "", "", 12, true);
 
     agents.append(newagent);
 
@@ -414,6 +584,11 @@ void AgentProfileManager::Add(QString name, QString address, QString port,
     newagent->SetBulk(clone->GetMaxRepetitions(), clone->GetNonRepeaters());
     newagent->SetUser(clone->GetSecName(), clone->GetSecLevel());
     newagent->SetContext(clone->GetContextName(), clone->GetContextEngineID());
+    newagent->SetTls(clone->GetTlsCert(), clone->GetTlsKey(),
+                     clone->GetTlsKeyPass(), clone->GetTlsCa(),
+                     clone->GetTlsSecName(), clone->GetTlsIdentity(),
+                     clone->GetTlsPin(), clone->GetTlsMinVersion(),
+                     clone->GetTlsVerifyIdentity());
     agents.append(newagent);
 
     // Write to config file and notify everybody that the list changed ...
@@ -494,6 +669,9 @@ AgentProfile::AgentProfile(Ui_AgentProfile *uiap, QString *n)
     // Old profiles have no transport key; UDP is the protocol default.
     transport = UdpTransport;
 
+    tlsminversion = 12;
+    tlsverify = true;
+
     general = new QTreeWidgetItem(ap->ProfileTree);
 
     if (n)
@@ -513,6 +691,9 @@ AgentProfile::AgentProfile(Ui_AgentProfile *uiap, QString *n)
     bulk->setText(0, "Get-Bulk");
     v3 = new QTreeWidgetItem(general);
     v3->setText(0, "SnmpV3");
+    tls = new QTreeWidgetItem(general);
+    tls->setText(0, "TLS");
+    tls->setHidden(true);
 }
 
 AgentProfile::~AgentProfile()
@@ -520,6 +701,7 @@ AgentProfile::~AgentProfile()
     delete v1v2c;
     delete bulk;
     delete v3;
+    delete tls;
     delete general;
 }
 
@@ -624,7 +806,9 @@ int AgentProfile::SelectAgentProfile(QTreeWidgetItem * item)
         ap->ProfileName->setText(name);
         ap->Address->setText(address);
         ap->Port->setText(port);
-        ap->Transport->setCurrentIndex(transport == TcpTransport ? 1 : 0);
+        ap->Transport->setCurrentIndex(transport == TlsTransport ? 2
+                                       : transport == TcpTransport ? 1 : 0);
+        ApplyTransportUi();
         ap->Retries->setValue(retries);
         ap->Timeout->setValue(timeout);
 
@@ -659,11 +843,48 @@ int AgentProfile::SelectAgentProfile(QTreeWidgetItem * item)
         ap->SecLevel->setCurrentIndex(seclevel);
         ap->ContextName->setText(contextname);
         ap->ContextEngineID->setText(contextengineid);
+        // TLS carries its identity in the certificate: there is no USM user
+        // to edit for this profile. Context fields still apply.
+        ap->V3User->setEnabled(!UsesTls());
 
+        return 1;
+    }
+    else
+    if (item == tls)
+    {
+        ap->ProfileProps->setCurrentIndex(4);
+        ApplyTlsWidgets();
         return 1;
     }
 
     return 0;
+}
+
+void AgentProfile::ApplyTransportUi(void)
+{
+    const bool tlsSelected = UsesTls();
+
+    tls->setHidden(!tlsSelected);
+    ap->V1->setEnabled(!tlsSelected);
+    ap->V2->setEnabled(!tlsSelected);
+    ap->V3->setEnabled(!tlsSelected);
+    ap->V3User->setEnabled(!tlsSelected && v3support);
+
+    if (!tlsSelected && ap->ProfileProps->currentWidget() == ap->ProfileTls)
+        ap->ProfileProps->setCurrentIndex(0);
+}
+
+void AgentProfile::ApplyTlsWidgets(void)
+{
+    ap->TlsCert->setText(tlscert);
+    ap->TlsKey->setText(tlskey);
+    ap->TlsKeyPass->setText(tlspass);
+    ap->TlsCa->setText(tlsca);
+    ap->TlsSecName->setText(tlssecname);
+    ap->TlsIdentity->setText(tlsidentity);
+    ap->TlsPin->setText(tlspin);
+    ap->TlsMinVersion->setCurrentIndex(tlsminversion == 13 ? 1 : 0);
+    ap->TlsVerify->setChecked(tlsverify);
 }
 
 void AgentProfile::ApplySupportedProtocol(void)
@@ -704,7 +925,8 @@ void AgentProfile::ApplySupportedProtocol(void)
 
 int AgentProfile::IsPartOfAgentProfile(QTreeWidgetItem * item)
 {
-    if ((item == general) || (item == v1v2c) || (item == bulk) || (item == v3))
+    if ((item == general) || (item == v1v2c) || (item == bulk) ||
+        (item == v3) || (item == tls))
         return 1;
     else
         return 0;
@@ -776,9 +998,22 @@ void AgentProfile::SetTarget(QString a, QString p)
 
 void AgentProfile::SetTransport(void)
 {
-    transport = (ap->Transport->currentIndex() == TcpTransport)
-                    ? TcpTransport
-                    : UdpTransport;
+    const int index = ap->Transport->currentIndex();
+    transport = (index == TlsTransport) ? TlsTransport
+              : (index == TcpTransport) ? TcpTransport
+                                        : UdpTransport;
+
+    if (transport == TlsTransport)
+    {
+        // TLS means SNMPv3 with TSM (RFC 5591). v1/v2c cannot be carried, and
+        // there is no USM user to select: the certificate is the identity.
+        v1support = false;
+        v2support = false;
+        v3support = true;
+        ApplySupportedProtocol();
+        ap->V3->setCheckState(Qt::Checked);
+    }
+    ApplyTransportUi();
 }
 
 void AgentProfile::SetRetries(void)
@@ -911,3 +1146,68 @@ void AgentProfile::SetContext(QString n, QString id)
     contextengineid = id;
 }
 
+
+void AgentProfile::SetTlsCert(void)
+{
+    tlscert = ap->TlsCert->text().trimmed();
+}
+
+void AgentProfile::SetTlsKey(void)
+{
+    tlskey = ap->TlsKey->text().trimmed();
+}
+
+void AgentProfile::SetTlsKeyPass(void)
+{
+    tlspass = ap->TlsKeyPass->text();
+}
+
+void AgentProfile::SetTlsCa(void)
+{
+    tlsca = ap->TlsCa->text().trimmed();
+}
+
+void AgentProfile::SetTlsSecName(void)
+{
+    tlssecname = ap->TlsSecName->text().trimmed();
+}
+
+void AgentProfile::SetTlsIdentity(void)
+{
+    tlsidentity = ap->TlsIdentity->text().trimmed();
+}
+
+void AgentProfile::SetTlsPin(void)
+{
+    tlspin = ap->TlsPin->text().trimmed();
+}
+
+void AgentProfile::SetTlsMinVersion(void)
+{
+    tlsminversion = (ap->TlsMinVersion->currentIndex() == 1) ? 13 : 12;
+}
+
+void AgentProfile::SetTlsVerifyIdentity(void)
+{
+    tlsverify = ap->TlsVerify->isChecked();
+}
+
+void AgentProfile::SetTls(QString cert, QString key, QString pass, QString ca,
+                          QString secname, QString identity, QString pin,
+                          int minversion, bool verify)
+{
+    tlscert = cert;
+    tlskey = key;
+    tlspass = pass;
+    tlsca = ca;
+    tlssecname = secname;
+    tlsidentity = identity;
+    tlspin = pin;
+    tlsminversion = (minversion == 13) ? 13 : 12;
+    tlsverify = verify;
+}
+
+bool AgentProfile::ValidateTls(QString *error) const
+{
+    return TlsSettings::FromProfile(this).Validate(error);
+}

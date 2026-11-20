@@ -61,15 +61,23 @@ public:
 
     // Transport is a per-profile property (ADR 0006): the address type selects
     // the snmp++ mapping, so nothing above this layer changes.
-    enum Transport { UdpTransport = 0, TcpTransport = 1 };
+    enum Transport { UdpTransport = 0, TcpTransport = 1, TlsTransport = 2 };
     void SetTransport(void);
     void SetTransport(int t)
-        { transport = (t == TcpTransport) ? TcpTransport : UdpTransport; };
+        {
+            transport = (t == TlsTransport) ? TlsTransport
+                      : (t == TcpTransport) ? TcpTransport
+                                            : UdpTransport;
+        };
     int GetTransport(void) { return transport; }
     bool UsesTcp(void) const { return transport == TcpTransport; }
+    bool UsesTls(void) const { return transport == TlsTransport; }
     QString GetTransportName(void) const
-        { return transport == TcpTransport ? QStringLiteral("tcp")
-                                           : QStringLiteral("udp"); }
+        {
+            return transport == TlsTransport ? QStringLiteral("tls")
+                 : transport == TcpTransport ? QStringLiteral("tcp")
+                                             : QStringLiteral("udp");
+        }
 
     void SetRetries(void);
     int GetRetries(void);
@@ -101,6 +109,33 @@ public:
     QString GetContextEngineID(void);
     void SetContext(QString n, QString id);
 
+    // TLS (RFC 6353) profile material. TLS means SNMPv3 with TSM: there is
+    // no USM user, the certificate is the identity (ADR 0006).
+    void SetTlsCert(void);
+    QString GetTlsCert(void) const { return tlscert; }
+    void SetTlsKey(void);
+    QString GetTlsKey(void) const { return tlskey; }
+    void SetTlsKeyPass(void);
+    QString GetTlsKeyPass(void) const { return tlspass; }
+    void SetTlsCa(void);
+    QString GetTlsCa(void) const { return tlsca; }
+    void SetTlsSecName(void);
+    QString GetTlsSecName(void) const { return tlssecname; }
+    void SetTlsIdentity(void);
+    QString GetTlsIdentity(void) const { return tlsidentity; }
+    void SetTlsPin(void);
+    QString GetTlsPin(void) const { return tlspin; }
+    void SetTlsMinVersion(void);
+    int GetTlsMinVersion(void) const { return tlsminversion; }
+    void SetTlsVerifyIdentity(void);
+    bool GetTlsVerifyIdentity(void) const { return tlsverify; }
+    void SetTls(QString cert, QString key, QString pass, QString ca,
+                QString secname, QString identity, QString pin,
+                int minversion, bool verify);
+    void ApplyTransportUi(void);
+    void ApplyTlsWidgets(void);
+    bool ValidateTls(QString *error) const;
+
 protected:
     Ui_AgentProfile *ap;
 
@@ -108,6 +143,7 @@ protected:
     QTreeWidgetItem *v1v2c;
     QTreeWidgetItem *bulk;
     QTreeWidgetItem *v3;
+    QTreeWidgetItem *tls;
 
     bool v1support;
     bool v2support;
@@ -126,6 +162,15 @@ protected:
     int seclevel;
     QString contextname;
     QString contextengineid;
+    QString tlscert;
+    QString tlskey;
+    QString tlspass;
+    QString tlsca;
+    QString tlssecname;
+    QString tlsidentity;
+    QString tlspin;
+    int tlsminversion;
+    bool tlsverify;
 };
 
 class AgentProfileManager: public QObject
@@ -166,6 +211,18 @@ protected slots:
     void SetSecLevel(void);
     void SetContextName(void);
     void SetContextEngineID(void);
+    void SetTlsCert(void);
+    void SetTlsKey(void);
+    void SetTlsKeyPass(void);
+    void SetTlsCa(void);
+    void SetTlsSecName(void);
+    void SetTlsIdentity(void);
+    void SetTlsPin(void);
+    void SetTlsMinVersion(void);
+    void SetTlsVerifyIdentity(void);
+    void BrowseTlsCert(void);
+    void BrowseTlsKey(void);
+    void BrowseTlsCa(void);
     void SelectedAgentProfile( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void AgentProfileNameChange(QTreeWidgetItem * item, int column);
     void Add(void);

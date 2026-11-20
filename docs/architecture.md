@@ -156,16 +156,25 @@ uses:
 | Notifications (RFC 3413, 3418) | partially — `notify_register()` cannot read its socket in 4.0.x | trap/inform receiver on our own UDP sockets (`app/trapreceiver.cpp`), IPv4 + IPv6, INFORM answered |
 | Transport: UDP over IPv4/IPv6 (RFC 3417) | yes | yes |
 | Transport: TCP (RFC 3430) | yes (`TcpTransportMapping`, `TcpAddress`); client defects fixed by patch 0001 | yes — per-profile setting, v1/v2c/v3, GET/GETNEXT/GETBULK/WALK/TABLE/SET measured 2026-11-20 |
-| Transport: TLS over TCP (RFC 6353, updated by RFC 9456 for TLS 1.3), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`) | **no** — planned 2.1 |
+| Transport: TLS over TCP (RFC 6353, updated by RFC 9456 for TLS 1.3), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`); client fixed by patches 0002-0005 | yes — per-profile, certificate identity, trust store, identity check and optional pin; measured 2026-11-20 |
 | Transport: DTLS over UDP (RFC 6353) | **no** — not implemented in 4.0.2 | no |
 | SNMP over SSH (RFC 5592) | AGENT++ side | no |
 
 The transport is chosen by the address type in the target, so a profile choice
 costs one branch in `Setup()`: `UdpAddress`, `TcpAddress` or `TlsAddress`, each
-matched to the session's mapping. TCP shipped in 2.1; TLS is the next phase and
-additionally implies SNMPv3 with the Transport Security Model — a certificate
-identity, not a USM user — which is why its profile fields are different rather
-than extra.
+matched to the session's mapping. TCP and TLS shipped in 2.1. TLS implies
+SNMPv3 with the Transport Security Model — a certificate identity, not a USM
+user — which is why its profile fields are different rather than extra. The
+trust store is explicit (no OS roots), the server identity is checked by
+default (IP or DNS subjectAltName), and an optional SHA-256 pin makes the
+check exact without disabling it.
+
+TSM has no authoritative engine ID, so when a TLS profile has no context
+engine ID the application asks for `snmpEngineID.0` with the RFC 5343
+localEngineID once and caches the answer. A later request uses the real engine
+ID as its contextEngineID; net-snmp and SNMP4J both accept that flow.
+See ADR 0008 for the four snmp++ client fixes this needed and for the
+blocking-request limit in 2.1.
 
 A session owns one TCP connection per address family. Stock 4.0.2 reused the
 first one for every later target, blocked in `connect()` for the kernel's SYN

@@ -7,6 +7,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **TLS transport per agent profile (RFC 6353 + TSM, RFC 5591).** The profile
+  carries the client certificate, private key (or a combined PEM), optional
+  passphrase, an explicit trust store (CA file or hashed directory), the TSM
+  security name, the expected server identity, the minimum TLS version
+  (1.2 default, 1.3 opt-in) and an optional SHA-256 fingerprint pin. TLS
+  forces SNMPv3 and disables the USM fields: the certificate is the identity.
+  Local material is checked before a request (absolute paths, PEM parsing,
+  key/certificate match, validity window, trust store), and TSM's missing
+  engine-ID discovery is covered by an RFC 5343 request for `snmpEngineID.0`,
+  cached per address:port. Measured against net-snmp on `tlstcp:1161`: GET,
+  WALK (40 rows) and TABLE (2 rows) in the GUI, GET/GETNEXT/GETBULK/WALK/SET
+  in `tests/tools/tls-probe`. Each failure has its own message: hostname
+  mismatch, untrusted issuer, pinned-fingerprint mismatch, a peer that
+  requires a client certificate, and a refused connection. Decision and
+  measurements: ADR 0008.
 - **TCP transport per agent profile (RFC 3430).** The profile dialog has a
   Transport selector (UDP, the default, or TCP), persisted as `transport=udp`
   or `transport=tcp`; an older profile without the key reads as UDP. Every
@@ -165,6 +180,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **The TLS client could answer from the wrong agent, hang and hide every
+  failure.** Four defects in snmp++ 4.0.2: `TLSTM::send()` reused the first
+  outbound session for a later target; connect and a silent handshake blocked
+  for the kernel's SYN timeout and a dead stream was reused; TSM responses
+  were rejected because the sender's certificate identity can never equal the
+  local principal's security name; and net-snmp's TSM responses (msgID 0 plus
+  the local engine ID cached as the peer's) were dropped by the message
+  queue. Patches 0002-0005 (ADR 0008) make the connection follow the target,
+  bound connect/handshake by the profile timeout, skip the TSM security-name
+  comparison, accept a zero response msgID and keep the local engine ID out
+  of the peer cache. Failures now carry `get_last_error()` (X509 reason,
+  OpenSSL alert, `strerror`) and the status line shows it.
 - **The TCP client could answer from the wrong agent, freeze the window and
   die on a reset.** Three defects in snmp++ 4.0.2's `TcpTransportMapping`:
   `send()` treated `EISCONN` as success, so a later target reused the first
