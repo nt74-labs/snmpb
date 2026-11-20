@@ -72,6 +72,28 @@ inline C ULLToCounter64(unsigned long long value)
     }
 }
 
+// The TCP client fix (patches/snmp++/0001-tcp-client-reconnect.patch) adds
+// set_connect_timeout(). Detect it so the application still builds against an
+// unpatched 4.0.2, where TCP keeps the library's blocking connect and the
+// wrong-target reuse; the build script and ADR 0007 make the patch the
+// supported configuration.
+template <class T, class = void>
+struct has_connect_timeout : std::false_type {};
+
+template <class T>
+struct has_connect_timeout<T, void_t<decltype(std::declval<T &>().set_connect_timeout(1u))>>
+    : std::true_type {};
+
+template <class T>
+inline void SetConnectTimeout(T *mapping, unsigned int milliseconds)
+{
+    if constexpr (has_connect_timeout<T>::value)
+        mapping->set_connect_timeout(milliseconds);
+    else
+        (void) mapping;
+    (void) milliseconds;
+}
+
 } // namespace snmpb
 
 #endif // SNMPCOMPAT_H

@@ -27,7 +27,7 @@ architecture, and 4.0.2 is the release where it was made to actually work.
 |---|---|---|
 | Modular transport abstraction | `transport_mapping.h`, `Snmp::add_transport_mapping()` | shipped in 4.0.0 |
 | UDP transport | `UdpTransportMapping`, existing `Snmp(status, UdpAddress)` | in use |
-| TCP transport (RFC 3430) | `TcpTransportMapping`, `TcpAddress` | shipped in 4.0.0 |
+| TCP transport (RFC 3430) | `TcpTransportMapping`, `TcpAddress` | shipped in 4.0.0; client defects fixed by patch 0001 (ADR 0007) |
 | TLS transport (RFC 6353, TLSTM) | `TLSTM`, `TlsAddress` | shipped in 4.0.0 |
 | Transport Security Model (RFC 5591) | `TSM`, `SNMP_SECURITY_MODEL_TSM` | shipped in 4.0.0 |
 | Certificate → security-name mapping | `TlsTmSecurityCallback` (interface) | shipped; **no default implementation** |
@@ -43,6 +43,9 @@ Two properties of this design matter for us:
    the target (`type_udp`, `type_tcp`, `type_tls`). "Transport per agent
    profile" therefore needs no new plumbing in the request path: `Setup()`
    builds a `UdpAddress`, `TcpAddress` or `TlsAddress` and the rest follows.
+   The session registers one mapping per type and address family, so a TCP
+   client owns one connection: patch 0001 makes that connection follow the
+   current target instead of the first one it ever reached.
 2. **TLS implies SNMPv3 with TSM, not USM.** The identity is the
    `tmSecurityName` derived from the peer certificate; USM users are not
    involved. A TLS profile is a certificate profile, and the agent needs a
@@ -101,9 +104,11 @@ features that already ship; Phase 5 is explicitly gated on one that does not.
 
 - Owner commit of the P2.6 operational work already in the tree.
 - Commit this roadmap and `adr/0006-transport-and-tls.md`.
-- Accuracy check: `adr/0004` describes a `patches/snmp++/` set that is not in
-  the tree. Either the patches moved or the ADR is stale; resolve it so the
-  build documentation is true.
+- ~~Accuracy check: `adr/0004` describes a `patches/snmp++/` set that is not in
+  the tree.~~ Resolved 2026-11-20 with Phase 3: the historical patches are
+  obsolete (the `Counter64` shim and the trap receiver replaced them), the only
+  patch now is `patches/snmp++/0001-tcp-client-reconnect.patch`, and
+  `tools/snmppp-build.sh` applies it reproducibly.
 
 **Done when:** `git status` is clean, and the ADR number set has no gaps in
 meaning.
@@ -219,29 +224,47 @@ notification.
 Two upstream reports come out of this phase: the notify-socket defect above, and
 `Snmp::send_raw_data()` ignoring the `fd` argument that `response()` passes it.
 
-### Phase 3 — TCP transport per profile (RFC 3430)
+### Phase 3 — TCP transport per profile (RFC 3430) — **done 2026-11-20**
 
-Scope:
+What shipped:
 
-- `Transport` in the agent profile: **UDP** (default) / **TCP**;
-- `Setup()` builds `TcpAddress` when TCP is selected, `UdpAddress` otherwise —
-  one branch, because the address type selects the mapping;
-- a `TcpTransportMapping` registered on the session (client mode binds an
-  ephemeral port);
-- connection failures surface as errors: refused, reset, closed mid-response,
-  timeout — never a request that never completes;
-- the OID bar and result pane need no change: they already route through
-  `Agent`.
+- `AgentProfile::Transport` — UDP (default) or TCP — persisted as
+  `transport=udp|tcp`; a profile written before 2.1 reads as UDP;
+- a Transport selector in `Tools → Agent Profiles → General`;
+- `Agent::Setup()` builds `TcpAddress` or `UdpAddress`, so the address type
+  selects the mapping; nothing in the query, table or walk path changed;
+- `Agent::ConfigureTransport()` caps the TCP mapping's connect wait at the
+  profile's timeout, and `main.cpp` ignores `SIGPIPE`;
+- snmp++ patch `0001-tcp-client-reconnect` (ADR 0007) makes a changed target
+  reconnect, a connect non-blocking and bounded, and a dead stream reusable on
+  the next request.
 
-**Done when:** GET, GETNEXT, GETBULK, WALK, TABLE and SET all succeed against a
-net-snmp instance listening on `tcp:`, and a killed connection produces a clear
-message within the configured timeout.
+The early spike answered its question: **select() is fine for TCP**. It also
+found three stock 4.0.2 client defects that would have shipped as a wrong-agent
+answer, a frozen window and a process death; those are what the patch fixes,
+and ADR 0007 records why patching was preferred over a second transport layer.
 
-**Early spike, before the UI:** confirm TCP works under our `select()` event
-loop. ADR 0004 pins `SNMP_PP_NO_POLL_SYSCALL`, while 4.0.2's TCP/TLS fixes are
-described in terms of the poll loop. If select() is broken for TCP, the
-decision to revisit is ADR 0004 (poll is now the default and fixed) — a
-contained change, made once, with a measurement.
+Measured 2026-11-20 against net-snmp 5.9.4.pre2 on test-host (`tcp:161`), app on
+test-host; the harness is `tests/tools/tcp-probe`:
+
+| Check | Result |
+|---|---|
+| GET, GETNEXT, GETBULK, WALK (38 rows), SET through snmp++ | pass |
+| GUI GET, v2c | `sysName.0 = snmp-test-01` |
+| GUI GET, v3 authPriv (mat-sha512-aes256) | `sysName.0 = snmp-test-01` |
+| GUI WALK `ifEntry`, v2c and v3 | 44 objects, 5 requests |
+| GUI TABLE `ifEntry` | 2 rows, `Finished: 2 row(s)` |
+| GUI SET to a TCP agent | request decoded, agent answered `wrongValue` for the empty value |
+| TCP profile with no listener | "Could not send the GET request: SNMP++: Transport operation failed" — no answer from the previous agent |
+| `snmpd` restarted mid-session | next GET recovered within the retry window |
+| Transport read/write/persist in the profile dialog | TCP and UDP both written to `agents.ini` |
+| Unit tests | 9/9 on Linux and macOS |
+
+The profile dialog had two latent data-loss bugs that the click-through test
+exposed, both fixed here: populating the page (including the new Transport
+combo) ran the change slot and wrote the previous profile's values into the
+selected one, and filling the USM user combo wrote the first user into
+whichever profile was current when the dialog opened.
 
 ### Phase 4 — TLS transport (RFC 6353, TLSTM + TSM)
 

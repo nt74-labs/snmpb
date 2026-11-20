@@ -17,9 +17,11 @@ Two things changed in a way that affects SnmpB:
 2. **API drift.** `receive_snmp_response()` gained `Address&`, `snmp_version&`
    and `OctetStr&` parameters (used by `app/discovery.cpp`).
 
-The two SnmpB patches are still required: upstream does not provide
-`notify_set_listen_port6`, `notify_get_listen_port6`, `get_notify_callback_fd`,
-`set_notify_callback_fd`, `get_listen_address6` or `c64_to_ll`.
+The two historical SnmpB patches (separate IPv6 notify ports, `c64_to_ll`)
+are no longer required and are not carried: notification reception now owns
+its own sockets (`app/trapreceiver.h`), and `app/snmpcompat.h` handles both
+flavours of `Counter64` at compile time. The only patch carried today is the
+TCP client fix in ADR 0007.
 
 ## Decision
 
@@ -27,8 +29,10 @@ The two SnmpB patches are still required: upstream does not provide
 - Define `SNMP_PP_NO_POLL_SYSCALL` for **both** the library and the application.
   The definition is attached to the `SnmpB::snmp++` interface target so the two
   cannot drift apart.
-- Keep the two patches in `patches/snmp++/`, rebased onto 4.0.2, and treat them
-  as upstream candidates.
+- Keep patches in `patches/snmp++/` only where no application-side adaptation
+  exists, apply them with `tools/snmppp-build.sh` (pinned tarball, verified
+  SHA-256), and treat each one as an upstream candidate. Today that is
+  `0001-tcp-client-reconnect` only (ADR 0007).
 
 ## Consequences
 
@@ -37,5 +41,5 @@ The two SnmpB patches are still required: upstream does not provide
   same descriptors.
 - The `receive_snmp_response` adaptation lives in `app/discovery.cpp` with a
   comment pointing at the signature change.
-- If the patches are merged upstream, the patch set shrinks to nothing; if not,
-  they are rebased at each snmp++ release (mechanical, three hunks).
+- If the patch is merged upstream, the patch set shrinks to nothing; if not, it
+  is rebased at each snmp++ release (mechanical, one file plus its header).

@@ -155,17 +155,24 @@ uses:
 | Privacy: AES-192/256 (de-facto key extension) | yes | yes |
 | Notifications (RFC 3413, 3418) | partially — `notify_register()` cannot read its socket in 4.0.x | trap/inform receiver on our own UDP sockets (`app/trapreceiver.cpp`), IPv4 + IPv6, INFORM answered |
 | Transport: UDP over IPv4/IPv6 (RFC 3417) | yes | yes |
-| Transport: TCP (RFC 3430) | yes (`TcpTransportMapping`, `TcpAddress`) | **no** — planned 2.1 |
+| Transport: TCP (RFC 3430) | yes (`TcpTransportMapping`, `TcpAddress`); client defects fixed by patch 0001 | yes — per-profile setting, v1/v2c/v3, GET/GETNEXT/GETBULK/WALK/TABLE/SET measured 2026-11-20 |
 | Transport: TLS over TCP (RFC 6353, updated by RFC 9456 for TLS 1.3), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`) | **no** — planned 2.1 |
 | Transport: DTLS over UDP (RFC 6353) | **no** — not implemented in 4.0.2 | no |
 | SNMP over SSH (RFC 5592) | AGENT++ side | no |
 
-TCP and TLS are features the engine already has and the application does not
-expose. The transport is chosen by the address type in the target, so a profile
-choice costs one branch in `Setup()`: `UdpAddress`, `TcpAddress` or
-`TlsAddress`, each matched to a registered transport mapping. TLS additionally
-implies SNMPv3 with the Transport Security Model — a certificate identity, not a
-USM user — which is why its profile fields are different rather than extra.
+The transport is chosen by the address type in the target, so a profile choice
+costs one branch in `Setup()`: `UdpAddress`, `TcpAddress` or `TlsAddress`, each
+matched to the session's mapping. TCP shipped in 2.1; TLS is the next phase and
+additionally implies SNMPv3 with the Transport Security Model — a certificate
+identity, not a USM user — which is why its profile fields are different rather
+than extra.
+
+A session owns one TCP connection per address family. Stock 4.0.2 reused the
+first one for every later target, blocked in `connect()` for the kernel's SYN
+timeout and let a reset raise `SIGPIPE`; patch 0001 and ADR 0007 make the
+connection follow the selected profile, bound the connect by the profile's
+timeout, and turn a dead stream into a transport error that the next request
+reconnects from.
 
 Two limits come from the library, not from us: DTLS is absent from 4.0.2, and
 the notification queue (`CNotifyEventQueue`) is UDP-only, so receiving traps over

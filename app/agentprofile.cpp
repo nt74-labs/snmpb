@@ -23,6 +23,36 @@
 #include "usmprofile.h"
 #include <qmessagebox.h>
 
+namespace {
+
+// Populating a page is not an edit. A blocker on the stacked widget would not
+// help: QSignalBlocker stops the object's own signals, not its children's, and
+// every combo and spin box on the page is a child. Blocking the descendants
+// for the duration keeps setCurrentIndex()/setValue() from calling the setters
+// and writing the previous profile's values into the selected one.
+class DescendantSignalsBlocked
+{
+public:
+    explicit DescendantSignalsBlocked(QObject *root)
+    {
+        objects_ = root->findChildren<QObject *>();
+        objects_.prepend(root);
+        for (QObject *object : objects_)
+            object->blockSignals(true);
+    }
+
+    ~DescendantSignalsBlocked()
+    {
+        for (QObject *object : objects_)
+            object->blockSignals(false);
+    }
+
+private:
+    QList<QObject *> objects_;
+};
+
+} // namespace
+
 AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
 {
     s = snmpb;
@@ -69,6 +99,8 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
              this, SLOT ( SetAddress() ) );
     connect( ap.Port, SIGNAL( editingFinished() ), 
              this, SLOT ( SetPort() ) );
+    connect( ap.Transport, SIGNAL( currentIndexChanged( int ) ),
+             this, SLOT ( SetTransport() ) );
     connect( ap.Retries, SIGNAL( valueChanged( int ) ),
              this, SLOT ( SetRetries() ) );
     connect( ap.Timeout, SIGNAL( valueChanged( int ) ), 
@@ -128,6 +160,12 @@ void AgentProfileManager::ReadConfigFile (void)
                                        settings->value("v3").toBool());
         newagent->SetTarget(settings->value("address").toString(),
                             settings->value("port").toString());
+        // Absent in profiles written before 2.1: UDP, the protocol default.
+        newagent->SetTransport(
+            settings->value("transport", QStringLiteral("udp")).toString() ==
+                    QStringLiteral("tcp")
+                ? AgentProfile::TcpTransport
+                : AgentProfile::UdpTransport);
         newagent->SetRetriesTimeout(settings->value("retries").toInt(),
                                     settings->value("timeout").toInt());
         newagent->SetComms(settings->value("readcomm").toString(),
@@ -158,6 +196,7 @@ void AgentProfileManager::WriteConfigFile (void)
         settings->setValue("v3", v3);
         settings->setValue("address", agents[i]->GetAddress());
         settings->setValue("port", agents[i]->GetPort());
+        settings->setValue("transport", agents[i]->GetTransportName());
         settings->setValue("retries", agents[i]->GetRetries());
         settings->setValue("timeout", agents[i]->GetTimeout());
         settings->setValue("readcomm", agents[i]->GetReadComm());
@@ -175,15 +214,19 @@ void AgentProfileManager::WriteConfigFile (void)
 void AgentProfileManager::Execute (void)
 {
     // Fill-in loaded user names
+    // Filling the combo is not an edit. currentIndexChanged would otherwise
+    // call SetSecName() and write the first user into whichever profile
+    // happened to be current when the dialog opened (measured: localhost got
+    // mat512's user, and the write survived OK).
     QString cpn;
     if (currentprofile)
         cpn = currentprofile->GetSecName();
-    ap.SecName->clear();
-    ap.SecName->addItems(s->UPManagerObj()->GetUsersList());
-    if (currentprofile)
     {
-        int idx = ap.SecName->findText(cpn);
-        ap.SecName->setCurrentIndex(idx>0?idx:0);
+        QSignalBlocker blocker(ap.SecName);
+        ap.SecName->clear();
+        ap.SecName->addItems(s->UPManagerObj()->GetUsersList());
+        const int idx = currentprofile ? ap.SecName->findText(cpn) : -1;
+        ap.SecName->setCurrentIndex(idx >= 0 ? idx : 0);
     }
 
     if(apw.exec() == QDialog::Accepted)
@@ -251,6 +294,12 @@ void AgentProfileManager::SetPort(void)
 {
     if (currentprofile)
         currentprofile->SetPort();
+}
+
+void AgentProfileManager::SetTransport(void)
+{
+    if (currentprofile)
+        currentprofile->SetTransport();
 }
 
 void AgentProfileManager::SetRetries(void)
@@ -329,6 +378,7 @@ void AgentProfileManager::Add(void)
     // Set default values
     newagent->SetSupportedProtocol(true, false, false); // SNMPV1 only
     newagent->SetTarget("127.0.0.1", "161");
+    newagent->SetTransport(AgentProfile::UdpTransport);
     newagent->SetRetriesTimeout(1, 3);
     newagent->SetComms("public", "private");
     newagent->SetBulk(10, 0);
@@ -358,6 +408,7 @@ void AgentProfileManager::Add(QString name, QString address, QString port,
     newagent->SetTarget(address, port);
 
     // Copy all other values from the clone 
+    newagent->SetTransport(clone->GetTransport());
     newagent->SetRetriesTimeout(clone->GetRetries(), clone->GetTimeout());
     newagent->SetComms(clone->GetReadComm(), clone->GetWriteComm());
     newagent->SetBulk(clone->GetMaxRepetitions(), clone->GetNonRepeaters());
@@ -439,6 +490,9 @@ QStringList AgentProfileManager::GetAgentsList(void)
 AgentProfile::AgentProfile(Ui_AgentProfile *uiap, QString *n)
 {
     ap = uiap;
+
+    // Old profiles have no transport key; UDP is the protocol default.
+    transport = UdpTransport;
 
     general = new QTreeWidgetItem(ap->ProfileTree);
 
@@ -559,6 +613,9 @@ void AgentProfile::ProtocolV3Support(bool checked)
 
 int AgentProfile::SelectAgentProfile(QTreeWidgetItem * item)
 {
+    // Selecting a profile displays it; it does not edit it.
+    DescendantSignalsBlocked blocker(ap->ProfileProps);
+
     if (item == general)
     {
         ap->ProfileProps->setCurrentIndex(0);
@@ -567,6 +624,7 @@ int AgentProfile::SelectAgentProfile(QTreeWidgetItem * item)
         ap->ProfileName->setText(name);
         ap->Address->setText(address);
         ap->Port->setText(port);
+        ap->Transport->setCurrentIndex(transport == TcpTransport ? 1 : 0);
         ap->Retries->setValue(retries);
         ap->Timeout->setValue(timeout);
 
@@ -714,6 +772,13 @@ void AgentProfile::SetTarget(QString a, QString p)
 {
     address = a;
     port = p; 
+}
+
+void AgentProfile::SetTransport(void)
+{
+    transport = (ap->Transport->currentIndex() == TcpTransport)
+                    ? TcpTransport
+                    : UdpTransport;
 }
 
 void AgentProfile::SetRetries(void)

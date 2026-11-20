@@ -76,6 +76,9 @@ public:
 
 protected:
     int Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist = false);
+    // Chooses the TCP mapping's connect bound for this target, if the profile
+    // uses TCP. A no-op for UDP and for an unpatched snmp++.
+    void ConfigureTransport(AgentProfile *ap, const Address &target);
 
 private:
     QString GetValueString(MibSelection &ms, Vb* vb);

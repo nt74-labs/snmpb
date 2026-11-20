@@ -57,7 +57,8 @@ Two facts limit scope:
    mapping. We do not write a second TLS stack.
 8. **No forking or vendoring of snmp++ for transport work.** If a patch is
    unavoidable, it follows the existing patch discipline and is treated as an
-   upstream candidate.
+   upstream candidate. One was unavoidable for TCP: ADR 0007 and
+   `patches/snmp++/0001-tcp-client-reconnect.patch`.
 
 ## Rationale
 
@@ -75,6 +76,11 @@ Two facts limit scope:
   release whose other phases are small.
 
 ## Consequences
+
+- Update 2026-11-20: TCP shipped as a profile property. The session has one TCP
+  connection per address family; patch 0001 (ADR 0007) makes it follow the
+  selected target, bounds the connect and survives a peer restart. A TLS
+  profile adds the TLSTM mapping the same way, one `Setup()` branch later.
 
 - `AgentProfile` gains a transport field and the profile dialog a selector; the
   OID bar, query view and table view are unaffected because they already route

@@ -81,3 +81,15 @@ cannot be shipped with a dependency missing.
 
 SnmpB bundles no vendored third-party source. It links Qt 6, OpenSSL 3 and
 snmp++ 4.x from the system (or from a prefix you provide).
+
+The TCP transport needs the snmp++ client fix in `patches/snmp++/` (ADR 0007).
+Build the pinned library with:
+
+```bash
+PREFIX=$HOME/snmpb-deps ./tools/snmppp-build.sh
+cmake -S . -B build -Dsnmp++_DIR=$HOME/snmpb-deps/lib/cmake/snmp++
+```
+
+An unpatched 4.0.2 still compiles (the application detects the missing
+`set_connect_timeout()`), but its TCP client reuses the first connection,
+blocks in `connect()` and can kill the process with `SIGPIPE`; do not ship it.
