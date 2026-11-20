@@ -19,9 +19,10 @@ not used — see `adr/0002-no-agentpp.md`.
 │               LibsmiBackend today → NetSnmpBackend next        │
 ├───────────────────────────────────────────────────────────────┤
 │ PDU engine    snmp++ Snmp object: get/getnext/getbulk/set,     │
-│               notify_register, response()                      │
+│               SnmpMessage load/unloadv3 (notifications)        │
 ├───────────────────────────────────────────────────────────────┤
-│ Transport     UdpAddress (IPv4/IPv6), notify sockets           │
+│ Transport     UdpAddress (IPv4/IPv6); TrapReceiver owns the    │
+│               notification sockets (UdpListener)               │
 └───────────────────────────────────────────────────────────────┘
 ```
 
@@ -152,7 +153,7 @@ uses:
 | VACM as data (RFC 3415) | — | read/edit through ordinary requests |
 | Privacy: DES (RFC 3414), 3DES draft, AES-128 (RFC 3826) | yes | yes |
 | Privacy: AES-192/256 (de-facto key extension) | yes | yes |
-| Notifications (RFC 3413, 3418) | yes | trap/inform receiver, UDP only |
+| Notifications (RFC 3413, 3418) | partially — `notify_register()` cannot read its socket in 4.0.x | trap/inform receiver on our own UDP sockets (`app/trapreceiver.cpp`), IPv4 + IPv6, INFORM answered |
 | Transport: UDP over IPv4/IPv6 (RFC 3417) | yes | yes |
 | Transport: TCP (RFC 3430) | yes (`TcpTransportMapping`, `TcpAddress`) | **no** — planned 2.1 |
 | Transport: TLS over TCP (RFC 6353, updated by RFC 9456 for TLS 1.3), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`) | **no** — planned 2.1 |
@@ -170,3 +171,16 @@ Two limits come from the library, not from us: DTLS is absent from 4.0.2, and
 the notification queue (`CNotifyEventQueue`) is UDP-only, so receiving traps over
 TCP or TLS is application code. The plan, the trust model and the exclusions are
 in `docs/roadmap.md` and `adr/0006-transport-and-tls.md`.
+
+Notification reception therefore does not use `Snmp::notify_register()` at all.
+In snmp++ 4.0.2 that queue creates its own socket but the only function that
+reads it, `receive_snmp_notification()`, first looks the descriptor up among the
+session's transport mappings and returns `SNMP_CLASS_TL_FAILED` when it finds
+none — which is always. The datagram is never read, the socket stays readable,
+and `EventListHolder::SNMPProcessPendingEvents()` spins in `while (nfound > 0)`
+at 100 % CPU (measured 2026-11-20; the library's own `receive_trap` example
+fails the same way). SnmpB binds its own sockets, drains them from a
+`QSocketNotifier`, and still delegates BER, USM and v3 processing to
+`SnmpMessage::load`/`unloadv3`. That is also the structure the TCP and TLS
+phases need, because those transports cannot be served by one queue socket in
+any case.

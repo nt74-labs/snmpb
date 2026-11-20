@@ -94,6 +94,14 @@ add_library(snmpb_export STATIC export.cpp export.h)
 target_link_libraries(snmpb_export PUBLIC Qt6::Core SnmpB::warnings)
 target_include_directories(snmpb_export PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# Notification reception: sockets and a drain loop, no widgets. It is a
+# separate library because the only honest test of a receiver is to send it a
+# datagram, and that must not require a GUI.
+add_library(snmpb_trapreceiver STATIC trapreceiver.cpp trapreceiver.h)
+target_link_libraries(snmpb_trapreceiver PUBLIC Qt6::Core SnmpB::snmp++)
+target_link_libraries(snmpb_trapreceiver PRIVATE SnmpB::warnings)
+target_include_directories(snmpb_trapreceiver PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 # Query result models. Same reasoning: they hold finished strings, depend on
 # Qt::Core only, and are unit-tested without an agent, a MIB tree or a GUI.
 add_library(snmpb_query STATIC querymodels.cpp querymodels.h)
@@ -113,6 +121,7 @@ target_link_libraries(snmpb PRIVATE
     snmpb_mib
     snmpb_export
     snmpb_query
+    snmpb_trapreceiver
     SnmpB::deps
     SnmpB::warnings
     )

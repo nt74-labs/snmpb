@@ -29,6 +29,7 @@
 #include <QGuiApplication>
 #include <QScreen>
 
+#include "agent.h"
 #include "apppaths.h"
 
 #include "mibmodule.h"
@@ -181,20 +182,35 @@ void Preferences::Execute (void)
     {
         QSettings settings;
 
-        // Warn if trap port or transport changed ...
+        // Two different kinds of change, with two different consequences:
+        //
+        // - the trap ports only affect the notification listeners, which the
+        //   application owns (app/trapreceiver.h), so they are re-opened in
+        //   place -- no restart, and a port that is already taken is reported
+        //   immediately instead of at the next start;
+        // - the transport flags decide how the SNMP session itself was created,
+        //   so those still need a restart.
+        //
+        // The keys are read with the same names Save() writes. They used to be
+        // compared against "trapport"/"enableipv4", which no code ever writes,
+        // so any port other than 162 looked like a change.
+        const bool portsChanged =
+            trapport4 != settings.value("network/trapport4", 162).toInt() ||
+            trapport6 != settings.value("network/trapport6", 162).toInt();
         const bool transportChanged =
-            trapport4 != settings.value("trapport", 162).toInt() ||
-            trapport6 != settings.value("trapport6", 162).toInt() ||
-            enableipv4 != settings.value("enableipv4", true).toBool() ||
-            enableipv6 != settings.value("enableipv6", true).toBool();
+            enableipv4 != settings.value("network/enableipv4", true).toBool() ||
+            enableipv6 != settings.value("network/enableipv6", true).toBool();
 
         if (!Save())
             continue;
 
+        if (portsChanged)
+            s->AgentObj()->RestartTrapReceiver();
+
         if (transportChanged)
             QMessageBox::information(NULL,
                                      tr("Restart needed"),
-                                     tr("SnmpB transport protocol or trap port has changed.\n"
+                                     tr("SnmpB transport protocol has changed.\n"
                                         "Please restart SnmpB for the changes to take effect."),
                                      QMessageBox::Ok);
         return;

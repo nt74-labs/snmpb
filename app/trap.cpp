@@ -26,6 +26,9 @@
 #include "preferences.h"
 #include "export.h"
 
+#include <QBrush>
+#include <QColor>
+#include <QHeaderView>
 #include <QDateTime>
 #include <QFile>
 #include <QFileDialog>
@@ -37,7 +40,8 @@
 
 TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
                    QString community, QString seclevel, 
-                   QString ctxname, QString ctxid, QString msgid, bool expand):
+                   QString ctxname, QString ctxid, QString msgid, bool expand,
+                   const QString &error):
                    QTreeWidgetItem(parent, values)
 {
     oid = id;
@@ -47,6 +51,7 @@ TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
     _ctxname = ctxname;
     _ctxid = ctxid;
     _msgid = msgid;
+    _error = error;
 
     _expand = expand;
 }
@@ -111,6 +116,15 @@ void TrapItem::PrintContent(QTreeWidget* TrapContent)
 
     QString com_title = tr("Community: %1").arg(_community);
     new QTreeWidgetItem(TrapContent, QStringList(com_title));
+
+    // A rejected notification has no bindings worth showing; the reason is the
+    // only useful thing about it, so it goes first and stays selected.
+    if (!_error.isEmpty())
+    {
+        QTreeWidgetItem *error = new QTreeWidgetItem(TrapContent, QStringList(_error));
+        error->setForeground(0, QBrush(QColor(0xc0, 0x39, 0x2b)));
+        TrapContent->setCurrentItem(error);
+    }
      
     QString bd_title = tr("Bindings (%1)").arg(content.count());
     QTreeWidgetItem *bd = new QTreeWidgetItem(TrapContent, QStringList(bd_title));
@@ -159,6 +173,11 @@ Trap::Trap(Snmpb *snmpb)
  
     s->MainUI()->TrapContent->header()->hide();
     s->MainUI()->TrapContent->setSortingEnabled( false );
+    // One column, sized to the widest line: a binding is an OID plus a value,
+    // and a fixed-width column would clip both.
+    s->MainUI()->TrapContent->setColumnCount(1);
+    s->MainUI()->TrapContent->header()->setSectionResizeMode(
+        0, QHeaderView::ResizeToContents);
 
     connect( s->MainUI()->TrapLog, 
              SIGNAL( currentItemChanged( QTreeWidgetItem *, QTreeWidgetItem * ) ),
@@ -171,17 +190,27 @@ Trap::Trap(Snmpb *snmpb)
     connect( s->MainUI()->TrapLog, 
              SIGNAL( customContextMenuRequested(const QPoint &) ),
              this, SLOT( TrapContextMenu(const QPoint &) ) );
+
+    SetListenStatus();
+}
+
+void Trap::SetListenStatus(void)
+{
+    s->MainUI()->TrapLogL->setText(
+        tr("Trap log (%1)").arg(s->AgentObj()->GetTrapReceiverStatus()));
 }
 
 TrapItem* Trap::Add(Oid &id, const QStringList &values,
                     QString &community, QString &seclevel,
-                    QString &ctxname, QString &ctxid, QString &msgid)
+                    QString &ctxname, QString &ctxid, QString &msgid,
+                    const QString &error)
 {
     // Create the trap item
     TrapItem *ti = new TrapItem(id, s->MainUI()->TrapLog, 
                                 values, community, seclevel, 
                                 ctxname, ctxid, msgid,
-                                s->PreferencesObj()->GetExpandTrapBinding());
+                                s->PreferencesObj()->GetExpandTrapBinding(),
+                                error);
     
     return (ti);
 }

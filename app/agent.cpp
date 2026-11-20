@@ -29,7 +29,6 @@
 #include "agent.h"
 #include "mibmodule.h"
 #include "querymodels.h"
-#include "snmp_pp/notifyqueue.h"
 #include "preferences.h"
 #include "mibselection.h"
 
@@ -64,15 +63,6 @@ void callback_set(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
     }
 }
 
-void callback_trap(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
-{
-    if (cd)
-    {
-        // just call the real callback member function...
-        ((Agent*)cd)->AsyncCallbackTrap(reason, pdu, target);
-    }
-}
-
 void callback(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
 {
     if (cd)
@@ -90,12 +80,13 @@ Agent::Agent(Snmpb *snmpb)
 
     walk_policy = MibModule::MIBLOAD_DEFAULT;
 
+    traps = nullptr;
+    trapcount = 1;
+
     Snmp::socket_startup();  // Initialize socket subsystem
 
     bool v4 = s->PreferencesObj()->GetEnableIPv4();
     bool v6 = s->PreferencesObj()->GetEnableIPv6();
-    int port4 = s->PreferencesObj()->GetTrapPort4();
-    int port6 = s->PreferencesObj()->GetTrapPort6();
 
     start_err = ""; 
     start_result = true;
@@ -163,28 +154,141 @@ Agent::Agent(Snmpb *snmpb)
         return;
     }
 
-    // Bind on the SNMP trap ports
-    snmp->notify_set_listen_port(port4);
-    snmpb::SetNotifyListenPort6(*snmp, port6);
+    // Notification reception runs on sockets we own -- see the comment at the
+    // top of app/trapreceiver.h for why Snmp::notify_register() cannot be used
+    // with snmp++ 4.0.x. A failure here is not fatal: the browser works
+    // without traps, and the reason is kept for the trap panel.
+    traps = new TrapReceiver(snmp, this);
+    traps->SetCallbacks(&Agent::TrapNotificationCallback,
+                        &Agent::TrapRejectCallback, this);
 
-    OidCollection oidc;
-    TargetCollection targetc;
-
-    status = snmp->notify_register(oidc, targetc, callback_trap, this);
-    if (status != SNMP_CLASS_SUCCESS)
-    {
-        start_err = tr("Could not bind on either IPv4 trap\nport \
-%1 or IPv6 trap port %2.\n\n%3\nTrap reception disabled.")
-            .arg(port4)
-            .arg(port6)
-            .arg(Snmp::error_msg(status));
-    }
+    QString traperr;
+    if (!StartTrapReceiver(&traperr))
+        trap_error = traperr;
 }
 
 bool Agent::GetStartupResult(QString &err)
 {
     err = start_err;
     return start_result;
+}
+
+bool Agent::StartTrapReceiver(QString *error)
+{
+    QVector<UdpAddress> addresses;
+
+    if (s->PreferencesObj()->GetEnableIPv4())
+    {
+        UdpAddress address("0.0.0.0");
+        address.set_port(s->PreferencesObj()->GetTrapPort4());
+        addresses.append(address);
+    }
+    if (s->PreferencesObj()->GetEnableIPv6())
+    {
+        UdpAddress address("::");
+        address.set_port(s->PreferencesObj()->GetTrapPort6());
+        addresses.append(address);
+    }
+
+    return traps->Start(addresses, error);
+}
+
+void Agent::RestartTrapReceiver(void)
+{
+    // Only re-open what was open. Stopping the receiver is how a user hands
+    // the port to another tool; changing an unrelated preference afterwards
+    // must not take it back behind their back.
+    if (IsTrapReceiverEnabled())
+    {
+        SetTrapReceiverEnabled(true);   // re-opens on the new ports, emits
+        return;
+    }
+
+    emit TrapReceiverChanged();
+}
+
+void Agent::SetTrapReceiverEnabled(bool enabled)
+{
+    if (!traps)
+        return;
+
+    if (!enabled)
+    {
+        traps->Stop();
+        trap_error.clear();
+        emit TrapReceiverChanged();
+        return;
+    }
+
+    QString error;
+    if (StartTrapReceiver(&error))
+        trap_error.clear();
+    else
+        trap_error = error;
+
+    emit TrapReceiverChanged();
+}
+
+bool Agent::IsTrapReceiverEnabled(void) const
+{
+    return traps && traps->IsRunning();
+}
+
+QString Agent::GetTrapReceiverStatus(void) const
+{
+    if (!traps || !traps->IsRunning())
+    {
+        return trap_error.isEmpty() ? tr("not listening")
+                                    : tr("reception disabled: %1").arg(trap_error);
+    }
+    return tr("listening on %1").arg(traps->Describe());
+}
+
+// Two plain C thunks, because TrapReceiver has no business knowing about Qt
+// signals for snmp++ types that are not registered meta-types.
+void Agent::TrapNotificationCallback(void *context, SnmpSocket fd, Pdu &pdu,
+                                     SnmpTarget &target)
+{
+    static_cast<Agent *>(context)->AsyncCallbackTrap(SNMP_CLASS_NOTIFICATION,
+                                                     pdu, target, fd);
+}
+
+void Agent::TrapRejectCallback(void *context, int status,
+                               const UdpAddress &from)
+{
+    static_cast<Agent *>(context)->AddRejectedTrap(status, from);
+}
+
+// A notification that arrived but could not be decoded (unknown USM user, bad
+// digest, undecodable packet). It is shown in the trap log rather than dropped:
+// "nothing arrives" and "arrives and is rejected" look identical otherwise,
+// and the difference is the whole answer while debugging traps.
+void Agent::AddRejectedTrap(int status, const UdpAddress &from)
+{
+    if (!s->TrapObj())
+        return;
+
+    const QString reason = Snmp::error_msg(status);
+    QString empty;
+
+    QStringList values;
+    values << QString("%1").arg(trapcount++, 4)
+           << QDate::currentDate().toString(Qt::ISODate)
+           << QTime::currentTime().toString(Qt::ISODate)
+           << QStringLiteral("-")          // no sysUpTime: nothing was decoded
+           << tr("Rejected")
+           << tr("Rejected")
+           << tr("Unknown")
+           // Address without the port, like a decoded notification: the port has
+           // its own column. A transport failure has no source at all.
+           << (from.valid() ? QString::fromLatin1(IpAddress(from).get_printable())
+                            : QStringLiteral("-"))
+           << (from.valid() ? QString::number(from.get_port())
+                            : QStringLiteral("-"));
+
+    Oid noid;
+    s->TrapObj()->Add(noid, values, empty, empty, empty, empty, empty,
+                      tr("Notification rejected: %1").arg(reason));
 }
 
 void Agent::StartTrapTimer(void)
@@ -672,9 +776,16 @@ const MibNodeInfo *Agent::GetNodeFromOid(Oid &oid)
     return Mib()->NodeByOid(subids);
 }
 
-void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
+void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
+                              SnmpSocket fd)
 {
-    static unsigned int nbr = 1;
+    // The sockets are open before the trap window exists (see the comment in
+    // Snmpb::Snmpb), and the Qt event loop runs inside the startup dialogs, so
+    // a notification can arrive here first. Drop that one: the log has nowhere
+    // to put it yet.
+    if (!s->TrapObj())
+        return;
+
     Vb vb;
     GenAddress addr;
     TimeTicks ts;
@@ -694,7 +805,7 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
     IpAddress agent(addr);
     UdpAddress agentUDP(addr);
     
-    no = QString("%1").arg(nbr, 4);
+    no = QString("%1").arg(trapcount, 4);
     date = QDate::currentDate().toString(Qt::ISODate);
     time = QTime::currentTime().toString(Qt::ISODate);  
     pdu.get_notify_timestamp(ts);
@@ -737,6 +848,10 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
         break;
     case version3:
         version = "SNMPv3";
+        // SNMPv3 carries notifications in the v2 PDU format; "Trap(v2)" beside
+        // an SNMPv3 version column reads like a protocol mix-up.
+        if (msgtype == "Trap(v2)")
+            msgtype = "Trap";
         break;
     default:
         version = "Unknown";
@@ -808,12 +923,17 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target)
         for (int i=0; i < pdu.get_vb_count(); i++)
             ipdu += pdu[i];
 
-        // InformResponse: answer on the socket the request arrived on, or
-        // let the engine choose it on snmp++ builds that do not expose it.
-        snmp->response(ipdu, target, snmpb::NotifyCallbackFd(*snmp));
+        // Answer from the socket the request came in on. Snmp::response()
+        // would not: in snmp++ 4.0.x its fd argument is unused and the reply
+        // leaves from the session's own socket, which the originator discards
+        // as coming from the wrong port -- the inform then "times out" even
+        // though we answered.
+        const int reply = traps->Reply(fd, ipdu, target);
+        if (reply != SNMP_CLASS_SUCCESS)
+            ti->SetError(tr("INFORM not answered: %1").arg(Snmp::error_msg(reply)));
     }
-  
-    nbr++;
+
+    trapcount++;
 }
 
 namespace {

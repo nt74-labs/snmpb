@@ -14,11 +14,9 @@
 /*
  * Compile-time adaptation to the two snmp++ 4.0.x flavours in the wild.
  *
- * The published 4.0.2 tarball does not have:
- *   - Counter64::c64_to_ll() / Counter64::ll_to_c64()   (static helpers)
- *   - Snmp::get_notify_callback_fd()
- *   - Snmp::notify_set_listen_port6()
- * while the newer 4.0.x snapshots that distribution packages ship do.
+ * The published 4.0.2 tarball does not have Counter64::c64_to_ll() /
+ * Counter64::ll_to_c64() (static helpers), while the newer 4.0.x snapshots that
+ * distribution packages ship do.
  *
  * Pinning a vendor tarball would force us to patch it, which is exactly what we
  * do not want for reproducible AppImage/DMG/MSI builds. So detect the members
@@ -72,40 +70,6 @@ inline C ULLToCounter64(unsigned long long value)
         counter = static_cast<pp_uint64>(value);
         return counter;
     }
-}
-
-template <class S, class = void>
-struct has_notify_fd : std::false_type {};
-
-template <class S>
-struct has_notify_fd<S, void_t<decltype(std::declval<S &>().get_notify_callback_fd())>>
-    : std::true_type {};
-
-template <class S, class = void>
-struct has_notify_port6 : std::false_type {};
-
-template <class S>
-struct has_notify_port6<S, void_t<decltype(std::declval<S &>().notify_set_listen_port6(0))>>
-    : std::true_type {};
-
-// The socket an INFORM response must be sent from. Older snmp++ lets the
-// engine pick it (the default argument), newer versions hand out the exact one.
-template <class S>
-inline SnmpSocket NotifyCallbackFd(S &snmp)
-{
-    if constexpr (has_notify_fd<S>::value)
-        return snmp.get_notify_callback_fd();
-    else
-        return INVALID_SOCKET;
-}
-
-// A separate IPv6 listener port only exists in the newer snapshots; 4.0.2
-// uses one port for both address families.
-template <class S>
-inline void SetNotifyListenPort6(S &snmp, int port)
-{
-    if constexpr (has_notify_port6<S>::value)
-        snmp.notify_set_listen_port6(port);
 }
 
 } // namespace snmpb

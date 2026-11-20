@@ -34,6 +34,7 @@
 #include "agentprofile.h"
 #include "ui_varbinds.h"
 #include "snmp_pp/snmp_pp.h"
+#include "trapreceiver.h"
 
 class Agent: public QObject
 {
@@ -46,8 +47,20 @@ public:
     void Init(void);
     void AsyncCallback(int reason, Pdu &pdu, 
                        SnmpTarget &target, int iswalk);
-    void AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target);
+    // fd is the socket the notification arrived on, so an INFORM is answered
+    // from the same address the sender expects (see TrapReceiver).
+    void AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
+                           SnmpSocket fd);
     void AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target);
+
+    // Re-opens the notification sockets, e.g. after the trap port changed.
+    void RestartTrapReceiver(void);
+    // Opens or closes them (Tools -> Trap Receiver). Closing releases the port
+    // without quitting, so another tool can take it.
+    void SetTrapReceiverEnabled(bool enabled);
+    bool IsTrapReceiverEnabled(void) const;
+    // "udp:162, udp6:162", or the reason reception is off.
+    QString GetTrapReceiverStatus(void) const;
     
     static QString GetPrintableValue(const MibNodeInfo *node, Vb *vb);
     void ConfigTargetFromSettings(snmp_version v,
@@ -76,6 +89,16 @@ private:
     // usmStats* counter as the only varbind. Returns true (after setting the
     // rejection status) if @p pdu is one, so both query paths behave alike.
     bool RejectReportPdu(Pdu &pdu, QueryResultModel *results);
+
+    // Opens the notification sockets from the current preferences. Returns
+    // false and fills error if one of them cannot be bound.
+    bool StartTrapReceiver(QString *error);
+    void AddRejectedTrap(int status, const UdpAddress &from);
+
+    static void TrapNotificationCallback(void *context, SnmpSocket fd,
+                                         Pdu &pdu, SnmpTarget &target);
+    static void TrapRejectCallback(void *context, int status,
+                                   const UdpAddress &from);
 
 public slots:
     void WalkFrom(const QString& oid);
@@ -124,6 +147,10 @@ protected slots:
 
 signals:
     void StartWalk(bool);
+    // The receiver was started, stopped, or failed to start. The menu action
+    // and the trap panel heading follow this, so they cannot disagree with the
+    // sockets that are actually open.
+    void TrapReceiverChanged(void);
 
 private:
     Snmpb *s;
@@ -133,6 +160,11 @@ private:
     Snmp *snmp;
     v3MP *v3mp;
     QTimer timer;
+
+    // Notification reception, and why it is off when it is off.
+    TrapReceiver *traps;
+    QString trap_error;
+    unsigned int trapcount;
     
     int requests;
     int objects;

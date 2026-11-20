@@ -35,13 +35,23 @@ class TrapItem : public QTreeWidgetItem
     Q_DECLARE_TR_FUNCTIONS(TrapItem)
 
 public:
+    // @p error is empty for a notification that was decoded normally. A
+    // notification that could not be decoded (unknown USM user, bad digest)
+    // still gets a row -- "nothing arrives" and "arrives and is rejected" must
+    // not look the same -- and this is the full reason, shown in the content
+    // pane where the log column is too narrow to read it.
     TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
              QString community, QString seclevel,
-             QString ctxname, QString ctxid, QString msgid, bool expand);
+             QString ctxname, QString ctxid, QString msgid, bool expand,
+             const QString &error = QString());
 
     void PrintProperties(QString& text);
     void PrintContent(QTreeWidget* TrapContent);
     void AddVarBind(Vb& vb);
+
+    // Adds a reason to a notification that needs one (a rejected message, an
+    // INFORM that could not be answered). Read by PrintContent().
+    void SetError(const QString &error) { _error = error; }
 
     // Export support. One CSV row per binding (spreadsheet friendly); one JSON
     // object per notification with its bindings nested.
@@ -60,6 +70,7 @@ private:
     bool _expand;
 
     QList<Vb*> content;
+    QString _error;
 };
 
 class Trap: public QObject
@@ -68,9 +79,13 @@ class Trap: public QObject
     
 public:
     Trap(Snmpb *snmpb);
+    // Puts the receiver state in the panel heading: where notifications are
+    // arriving, or why they are not.
+    void SetListenStatus(void);
     TrapItem* Add(Oid &id, const QStringList &values, 
                   QString &community, QString &seclevel,
-                  QString &ctxname, QString &ctxid, QString &msgid);
+                  QString &ctxname, QString &ctxid, QString &msgid,
+                  const QString &error = QString());
     
 protected slots:
     void SelectedTrap( QTreeWidgetItem * item, QTreeWidgetItem * old);

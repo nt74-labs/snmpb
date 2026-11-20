@@ -1381,6 +1381,7 @@
     <addaction name="actionManageAgentProfiles"/>
     <addaction name="actionManageUSMProfiles"/>
     <addaction name="separator"/>
+    <addaction name="actionTrapReceiver"/>
     <addaction name="actionPreferences"/>
    </widget>
    <widget class="QMenu" name="mibMenu">
@@ -1690,6 +1691,14 @@
   <action name="actionManageUSMProfiles">
    <property name="text">
     <string extracomment="&quot;USM Profiles&quot; are just accounts, username-password pairs">SNMPv3 &amp;USM Profiles…</string>
+   </property>
+  </action>
+  <action name="actionTrapReceiver">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>&amp;Trap Receiver</string>
    </property>
   </action>
   <action name="actionPreferences">
