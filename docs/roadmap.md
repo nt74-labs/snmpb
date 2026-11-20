@@ -138,38 +138,86 @@ verification rather than a demo:
 
 Report: `~/projects/agent-reports/2026-11-20-snmpb-usm-sha2-matrix.md`.
 
-### Phase 2 — trap receiver P0 (UDP)
+### Phase 2 — trap receiver P0 (UDP) — **done 2026-11-20**
 
-The blocker: traps freeze the application. The notify path is the one place
-where snmp++ calls back into application code, and today that callback lands on
-the GUI thread: `Agent::TimerExpired()` pumps `SNMPProcessPendingEvents()` from
-a 100 ms `QTimer`. (snmp++ 4.x also offers `start_poll_thread()`, which we do
-not use; it would move callbacks onto a non-GUI thread and require marshalling.)
-Diagnosis precedes patching; the current symptom description ("notify loop
-spins, socket never drained") is not yet a cause.
+The blocker: traps froze the application at 100 % CPU. Diagnosis first, and it
+was neither the GUI thread nor re-entrancy:
 
-Scope:
+> In snmp++ 4.0.x the notify queue creates its own socket, but the only function
+> that reads it — `receive_snmp_notification()` in `uxsnmp.cpp` — first looks the
+> descriptor up among the session's **transport mappings** and returns
+> `SNMP_CLASS_TL_FAILED` when it finds none. The notify socket is never one of
+> them, so the datagram is never read; the socket stays readable, and
+> `EventListHolder::SNMPProcessPendingEvents()` spins in `while (nfound > 0)`
+> forever. The 4.0.2 changelog fixed the poll loop for the TCP/TLS mappings and
+> left this path behind.
 
-- find and fix the freeze (queue handling, re-entrancy, cross-thread widget
-  access, or listener socket state — evidence decides, not preference);
-- keep the existing 100 ms pump; do not start the M4/M5 `QSocketNotifier`
-  refactor in this release;
-- add **Start/Stop** to the trap receiver (iReasoning has one, and a receiver that
-  cannot be restarted after a port conflict is a support ticket); implement it as
-  unregister/re-register so the listening socket is actually re-created;
-- a clear error when the port is already in use, naming the port;
-- **bind address** only if it fits the session model: we run one `Snmp` object
-  for queries and notifications, and its listen address is shared. If binding
-  the receiver separately needs a second session, record that and defer it
-  rather than half-do it.
+Measured with a 40-line program against 4.0.2 and with the library's own
+`consoleExamples/receive_trap`: every tick reports `-22 Transport operation
+failed` while `ss` keeps showing `Recv-Q 960`.
 
-**Done when** all of these hold on the lab box:
+What was built (`app/trapreceiver.{h,cpp}`):
 
-- 1 000 traps at ~50/s: list stays live, window stays draggable, RSS flat;
-- v1 trap, v2c trap, v3 trap at `authNoPriv` and `authPriv`, and an INFORM that
-  receives its response;
-- a trap arriving during a walk is neither lost nor does it re-enter the walk;
-- Stop then Start rebinds the port; starting on a busy port reports it.
+- one `UdpListener` per bound address (`TransportMapping` subclass: socket,
+  bind, non-blocking, precise `errno` reporting), drained from a
+  `QSocketNotifier`, at most 64 messages per activation;
+- decoding still in the library: `SnmpMessage::load` + `unloadv3` through the
+  session's `v3MP`, so USM authentication, privacy and the time window are the
+  same code path the request engine uses;
+- v1/v2c targets rebuilt as `CTarget`, v3 as `UTarget` with engine id, security
+  name and model — the same objects `notify_register` used to hand over;
+- **Start/Stop** as a checkable `Tools → Trap Receiver`, and a trap port change
+  in Preferences now re-opens the sockets in place instead of asking for a
+  restart. If a port is taken, the check mark reverts and the trap panel heading
+  names the port and the reason;
+- INFORM is answered from the receiving socket. `Snmp::response()` cannot do it:
+  its `fd` argument is ignored in 4.0.x and the reply would leave from the
+  session's own port, which the originator discards (measured: `snmpinform`
+  timed out until the reply was sent through the listener);
+- notifications that arrive but cannot be decoded (unknown USM user, wrong
+  passphrase, undecodable packet) get a row of their own with the reason, and
+  the trap content pane shows the full text — a silent drop is what makes "traps
+  do not work" take an afternoon.
+
+Two defects found on the way: the trap content pane had `columnCount 0` in
+`mainw.ui`, so no binding had ever been displayed; and the trap port preference
+was compared against keys nobody wrote (`trapport` instead of
+`network/trapport4`), so the "restart needed" warning fired on the wrong cases.
+
+**Measured on the lab box (2026-11-20):**
+
+| Check | Result |
+|---|---|
+| 1 000 v2c traps at ~50/s | all 1 000 received (last row `#1000`, `sysName.0 = b1000`), list live throughout, RSS 63.6 → 65.8 MB, CPU ~55 % during the burst, 0 % after |
+| v1 trap | row `coldStart.0.1`, `Trap(v1)`, `SNMPv1` |
+| v2c trap | `Trap(v2)`, `SNMPv2c`, bindings in the content pane |
+| v3 `authNoPriv` trap | `SNMPv3` (user `mat-sha512-none`) |
+| v3 `authPriv` trap | `SNMPv3` (user `mat-sha512-aes256`) |
+| v3 wrong passphrase / unknown user | rejected row, content pane: `SNMPv3: USM: Authentication failure` / `Unknown SecurityName` |
+| INFORM | `snmpinform` exit 0 (reply from the listening socket) |
+| 60 traps during a walk of `1.3.6.1.2.1` | walk finished (`293 request(s), 2927 object(s)`), all 60 logged, no re-entry, no gap in the notification numbering |
+| Stop, then Start on a busy port | `reception disabled: Cannot listen on udp:162: the port is already in use by another process`, check mark reverted |
+| port 162 → 1163 → 162 | re-bound each time, trap on 1163 received, no descriptor leak (fd 12/13 → 23/24) |
+
+Deferred: a **bind address** per listener is not exposed. The receiver binds
+`0.0.0.0`/`::` and that is all a UDP receiver needs; a per-interface choice
+belongs with the TCP/TLS listener list in Phase 5, where "which addresses do I
+accept notifications on" becomes a real question.
+
+Also deferred, and now reachable for the first time: `TrapItem` keeps a
+`new Vb(...)` copy per binding and never frees it (`app/trap.h`), so a long
+session leaks a few hundred bytes per notification. It was theoretical while
+reception was broken; it belongs in the trap-workflow phase rather than in this
+correctness fix.
+
+A `tests/unit/tst_trapreceiver.cpp` ctest now covers what the manual matrix
+cannot: a real v2c datagram on a loopback socket must arrive with the right
+version, varbind count and community, a garbage datagram must produce a
+rejection, and a caller that passed no notify callback must not be crashed by a
+notification.
+
+Two upstream reports come out of this phase: the notify-socket defect above, and
+`Snmp::send_raw_data()` ignoring the `fd` argument that `response()` passes it.
 
 ### Phase 3 — TCP transport per profile (RFC 3430)
 

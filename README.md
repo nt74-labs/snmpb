@@ -22,7 +22,13 @@ manager/browser: it does not implement an agent.
 - Get, Get Next, Get Bulk, Get Subtree, Walk, Set, multi-varbind operations
 - Query results as a sortable, filterable table with TSV copy and CSV export;
   duplicate OIDs from overlapping walks are collapsed into one row
-- Table view, agent discovery, trap and inform reception
+- Table view and agent discovery
+- Trap and inform reception on the standard ports, IPv4 and IPv6: v1, v2c, and
+  v3 traps at any security level (v3 *informs* are answered only when the
+  originator already knows SnmpB's engine ID — the receiver does not answer
+  engine-discovery probes). `Tools → Trap Receiver` stops and restarts the
+  listener, and a notification that cannot be decoded is shown with its reason
+  rather than dropped
 - Trap log export to CSV or JSON
 - USM user and VACM view management
 

@@ -7,6 +7,31 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **A notification arriving before the trap window exists is dropped, not
+  fatal.** The sockets open in the agent constructor; the trap panel is created
+  later, and the Qt event loop runs inside the startup dialogs, so a trap can
+  arrive first. That case is now a no-op instead of a null dereference
+  (measured: 300 traps during a restart, process survived and logged what
+  arrived after the panel existed).
+- **Trap receiver controls and feedback.** `Tools → Trap Receiver` starts and
+  stops notification reception without quitting, so another tool can take port
+  162; a port that is already in use is reported by name
+  ("Cannot listen on udp:162: the port is already in use by another process")
+  instead of failing silently, and the trap panel heading always says where
+  notifications are arriving or why they are not. A trap port change in
+  Preferences re-opens the sockets in place.
+- **Notifications that cannot be decoded are shown, not dropped.** A v3 trap
+  with an unknown USM user or a wrong passphrase now produces a "Rejected" row
+  whose content pane names the reason (`SNMPv3: USM: Authentication failure`),
+  which is the difference between a network problem and a configuration
+  problem. INFORM responses are sent from the listening socket, so
+  `snmpinform` receives them.
+- **`tests/unit/tst_trapreceiver`** — a ctest that does what a sender does: one
+  v2c datagram on a loopback socket must arrive with the right version, varbind
+  count and community; one undecodable datagram must produce a rejection; and a
+  caller that registered no notification callback must not be crashed by one.
+  Notification reception is the one component whose failure mode was a frozen
+  process, so it is not left to the manual lab matrix alone.
 - **`tests/tools/usm-matrix`** — the RFC 7860 verification the README has been
   claiming since 2.0: four SHA-2 authentication protocols × (authNoPriv,
   AES-128, AES-256), each proved with GET, WALK and SET through the same snmp++
@@ -124,6 +149,25 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **Trap reception froze the application at 100 % CPU.** snmp++ 4.0.x's notify
+  queue creates a listening socket but the only function that reads it,
+  `receive_snmp_notification()`, looks the descriptor up among the session's
+  transport mappings first and returns `SNMP_CLASS_TL_FAILED` when it finds
+  none — which is always. The datagram is never read, so the socket stays
+  readable and `SNMPProcessPendingEvents()` spins in `while (nfound > 0)` until
+  the GUI is dead. Notification reception now runs on sockets the application
+  owns (`app/trapreceiver.cpp`), with BER/USM/v3 processing still delegated to
+  `SnmpMessage`. Measured after the fix: 1 000 traps at ~50/s, all received, the
+  list live throughout, no CPU spin. The library's own `receive_trap` example
+  fails the same way, so this is reported upstream.
+- **Trap bindings were invisible.** The trap content pane was built with
+  `columnCount 0`, so selecting a notification showed an empty panel even for a
+  normal v2c trap. It now has one column sized to the widest line.
+- **The trap port preference was checked against keys nobody writes.** The
+  "restart needed" warning compared `trapport`/`enableipv4` instead of
+  `network/trapport4`/`network/enableipv4`, so it fired on the wrong changes.
+  Trap ports now take effect immediately (see below) and only a transport
+  change still asks for a restart.
 - **A rejected SNMPv3 request was displayed as a result.** When authentication,
   privacy or the time window fails, snmp++ returns `SNMP_CLASS_SUCCESS` and
   hands back the agent's REPORT PDU (`usmStatsWrongDigests.0` and friends) with

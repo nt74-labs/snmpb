@@ -27,6 +27,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QEvent>
+#include <QSignalBlocker>
 #include <qfileinfo.h>
 #include <qdir.h>
 #include <qmessagebox.h>
@@ -61,6 +62,13 @@
 
 Snmpb::Snmpb(void)
 {
+    // The trap window is created in BindToGUI(), i.e. after the agent has
+    // already opened its notification sockets. A notification can therefore
+    // arrive while `trap` does not exist yet -- including inside the modal
+    // dialogs of CheckForConfigFiles(). A defined null turns that into "drop
+    // one notification" instead of a crash.
+    trap = nullptr;
+
     // First thing to do is to give up root privileges that allow permission to
     // bind on privileged ports (<1024). This is needed to bind on 
     // the RFC-defined trap port number 162 on UNIX machines.
@@ -146,6 +154,25 @@ void Snmpb::BindToGUI(QMainWindow* mw)
              this, SLOT( ManageUSMProfiles(bool) ) );
     connect( w.actionPreferences, SIGNAL( triggered(bool) ),
              this, SLOT( ManagePreferences(bool) ) );
+
+    // Tools -> Trap Receiver: releases or re-opens the notification ports
+    // without quitting, which is what a user needs when another tool wants
+    // port 162.
+    w.actionTrapReceiver->setChecked(agent->IsTrapReceiverEnabled());
+    connect( w.actionTrapReceiver, &QAction::toggled, this,
+             [this](bool on) { agent->SetTrapReceiverEnabled(on); } );
+
+    // One place decides what the menu says. The agent emits this whenever the
+    // receiver changes state, including when a Preferences change re-opens it
+    // or when opening failed because the port was taken -- otherwise the check
+    // mark and reality drift apart.
+    connect( agent, &Agent::TrapReceiverChanged, this, [this] {
+        const bool running = agent->IsTrapReceiverEnabled();
+        QSignalBlocker block(w.actionTrapReceiver);
+        w.actionTrapReceiver->setChecked(running);
+        if (trap)
+            trap->SetListenStatus();
+    } );
     connect( w.helpAboutAction, SIGNAL( triggered(bool) ),
              this, SLOT( AboutBox(bool) ) );
     connect( w.fileExportTrapsAction, SIGNAL( triggered(bool) ),
