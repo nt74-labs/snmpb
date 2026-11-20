@@ -59,6 +59,18 @@ public:
     QString GetPort(void);
     void SetTarget(QString a, QString p);
 
+    // Transport is a per-profile property (ADR 0006): the address type selects
+    // the snmp++ mapping, so nothing above this layer changes.
+    enum Transport { UdpTransport = 0, TcpTransport = 1 };
+    void SetTransport(void);
+    void SetTransport(int t)
+        { transport = (t == TcpTransport) ? TcpTransport : UdpTransport; };
+    int GetTransport(void) { return transport; }
+    bool UsesTcp(void) const { return transport == TcpTransport; }
+    QString GetTransportName(void) const
+        { return transport == TcpTransport ? QStringLiteral("tcp")
+                                           : QStringLiteral("udp"); }
+
     void SetRetries(void);
     int GetRetries(void);
     void SetTimeout(void);
@@ -103,6 +115,7 @@ protected:
     QString name;
     QString address;
     QString port;
+    int transport;
     int retries;
     int timeout;
     QString readcomm;
@@ -142,6 +155,7 @@ protected slots:
     void SetProfileName(void);
     void SetAddress(void);
     void SetPort(void);
+    void SetTransport(void);
     void SetRetries(void);
     void SetTimeout(void);
     void SetReadComm(void);

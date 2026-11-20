@@ -7,6 +7,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **TCP transport per agent profile (RFC 3430).** The profile dialog has a
+  Transport selector (UDP, the default, or TCP), persisted as `transport=udp`
+  or `transport=tcp`; an older profile without the key reads as UDP. Every
+  operation goes through the same path — GET, GETNEXT, GETBULK, WALK, TABLE and
+  SET — for v1, v2c and v3; nothing in the query, table or walk code needed to
+  change, because the target's address class selects the engine's transport.
+  Measured against net-snmp on `tcp:161`: v2c and v3 authPriv GET, v2c and v3
+  WALK of `ifEntry` (44 objects, 5 requests), TABLE (2 rows) and a SET that the
+  agent decoded; a TCP profile with no listener reports "Transport operation
+  failed" instead of the previous agent's answer, and restarting the agent
+  mid-session is recovered on the retry. The harness is
+  `tests/tools/tcp-probe` (`tcp-probe.sh`), which drives the same async path.
+- **A reproducible snmp++ build.** `tools/snmppp-build.sh` downloads the pinned
+  4.0.2 tarball, verifies its SHA-256, applies `patches/snmp++/` and installs a
+  static select-loop build without the `Snmp_pp` namespace. The patch set is
+  documented in `patches/snmp++/README.md`.
 - **A notification arriving before the trap window exists is dropped, not
   fatal.** The sockets open in the agent constructor; the trap panel is created
   later, and the Qt event loop runs inside the startup dialogs, so a trap can
@@ -149,6 +165,25 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **The TCP client could answer from the wrong agent, freeze the window and
+  die on a reset.** Three defects in snmp++ 4.0.2's `TcpTransportMapping`:
+  `send()` treated `EISCONN` as success, so a later target reused the first
+  connection (a GET to a host with no listener returned the previous agent's
+  sysName); `connect()` blocked for the kernel's SYN timeout (75 s measured
+  against a filtered port, on the GUI thread); and a peer reset raised
+  `SIGPIPE`, whose default action terminates the process. Patch
+  `0001-tcp-client-reconnect` (ADR 0007) makes the connection follow the
+  target, connects non-blocking with the profile's timeout, ignores SIGPIPE at
+  the socket, and closes a dead stream so the next request reconnects; the
+  application also ignores SIGPIPE at startup.
+- **Opening the agent profile dialog could overwrite a profile's settings.**
+  Populating the page fired the change slots, so selecting profiles in the list
+  wrote the previously shown USM user and transport into the newly selected
+  profile; the USM user combo likewise wrote its first entry into whichever
+  profile was current when the dialog opened. Signals are now blocked while
+  the page is populated, so selecting a profile displays it without editing it
+  (measured: clicking through the list and pressing OK leaves `localhost`'
+  empty user and `mat512`' user intact).
 - **Table columns did not match their contents.** Qt's default for a header is
   one style width for every section (100 px in Fusion), which clipped a
   timestamp, left a 150 px empty Status column in every successful walk, and

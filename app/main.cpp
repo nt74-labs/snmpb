@@ -25,6 +25,7 @@
 #include <QDir>
 #include <QTranslator>
 #include <QLibraryInfo>
+#include <csignal>
 #include "snmpb.h"
 #include "mibeditor.h"
 #include "uimetrics.h"
@@ -34,6 +35,14 @@ QString file_to_open;
 
 int main( int argc, char ** argv )
 {
+#ifndef Q_OS_WIN
+    // A TCP agent that reboots closes the connection; the next write raises
+    // SIGPIPE, whose default action terminates the process. The transport
+    // reports the write error as an SNMP result instead, which is what a GUI
+    // needs. Windows sockets return WSAECONNRESET and have no SIGPIPE.
+    std::signal(SIGPIPE, SIG_IGN);
+#endif
+
     // QApplication must exist before any widget is constructed.
     SnmpBApplication app( argc, argv );
 

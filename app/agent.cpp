@@ -28,6 +28,7 @@
 #include <algorithm>
 #include "agent.h"
 #include "mibmodule.h"
+#include <snmp_pp/tcp_transport_mapping.h>
 #include "querymodels.h"
 #include "preferences.h"
 #include "mibselection.h"
@@ -550,14 +551,32 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
     if (!ap)
         return -1;
     
-    // Create an address object from the entered values
+    // Create an address object from the entered values. The address type
+    // selects the snmp++ transport mapping: UdpAddress picks the datagram
+    // mapping, TcpAddress the RFC 3430 client mapping (ADR 0006). Nothing
+    // above this point -- PDU building, the query view, the table view --
+    // needs to know which one is in use.
     QString address_str(ap->GetAddress() + "/" + ap->GetPort());
-    UdpAddress address(address_str.toLatin1().data());
-    
+    const QByteArray address_bytes = address_str.toLatin1();
+
+    UdpAddress udp_address;
+    TcpAddress tcp_address;
+    Address *address = nullptr;
+    if (ap->UsesTcp())
+    {
+        tcp_address = TcpAddress(address_bytes.constData());
+        address = &tcp_address;
+    }
+    else
+    {
+        udp_address = UdpAddress(address_bytes.constData());
+        address = &udp_address;
+    }
+
     // check if the address is valid
     // One problem here: if a hostname is entered, a blocking DNS lookup
     // is done by the address object.
-    if (!address.valid())
+    if (!address->valid())
     {
         QString err = tr("Invalid Address or DNS Name: %1\n")
                               .arg(ap->GetAddress());
@@ -566,12 +585,14 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
         return -1;
     }
 
+    ConfigureTransport(ap, *address);
+
     Pdu *pdu = new Pdu();
 
     if (s->MainUI()->AgentProtoV3->isChecked())
     {
         // For SNMPv3 we need a UTarget object
-        UTarget *utarget = new UTarget(address);
+        UTarget *utarget = new UTarget(*address);
 
         ConfigTargetFromSettings(version3, utarget, ap);
         theoid = ConfigPduFromSettings(version3, oid, pdu, ap, usevblist);
@@ -580,7 +601,7 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
     else
     {
         // For SNMPv1/v2c we need a CTarget
-        CTarget *ctarget = new CTarget(address);
+        CTarget *ctarget = new CTarget(*address);
 
         if (s->MainUI()->AgentProtoV2->isChecked())
         {
@@ -599,6 +620,35 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
     *p = pdu;
     
     return 0;
+}
+
+void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
+{
+    if (!snmp || !ap->UsesTcp())
+        return;
+
+    // The session owns one TCP mapping per bound address family. Give the one
+    // this target uses a connect bound no longer than the profile's timeout:
+    // without it a filtered port holds the GUI thread for the kernel's SYN
+    // timeout (75 s measured on the lab LAN), with it the request fails with
+    // a transport error inside the user's own timeout.
+    const unsigned int milliseconds =
+        static_cast<unsigned int>(qMax(1, ap->GetTimeout())) * 1000u;
+
+    const std::vector<TransportMapping *> &mappings =
+        snmp->get_transport_mappings();
+    for (TransportMapping *mapping : mappings)
+    {
+        if (mapping &&
+            (mapping->get_addr_type() == Address::type_tcp) &&
+            (mapping->get_address().get_ip_version() ==
+             target.get_ip_version()))
+        {
+            if (TcpTransportMapping *tcp =
+                    dynamic_cast<TcpTransportMapping *>(mapping))
+                snmpb::SetConnectTimeout(tcp, milliseconds);
+        }
+    }
 }
 
 void Agent::ConfigTargetFromSettings(snmp_version v, SnmpTarget *t, 
@@ -1152,6 +1202,16 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     case SNMP_CLASS_TIMEOUT:
         results->setStatus(tr("Timeout: no response from the agent"), true);
         goto cleanup;
+    case SNMP_CLASS_TL_FAILED:
+    case SNMP_CLASS_TL_UNSUPPORTED:
+    case SNMP_CLASS_TL_IN_USE:
+    case SNMP_CLASS_TL_ACCESS_DENIED:
+        // A TCP connection that cannot be opened or that the peer closed.
+        // Saying "no response received" here would blame the agent's protocol
+        // handling for what is a transport failure.
+        results->setStatus(tr("Transport error: %1")
+                               .arg(Snmp::error_msg(reason)), true);
+        goto cleanup;
     default:
         results->setStatus(tr("No response received: (%1) %2")
                                .arg(reason).arg(Snmp::error_msg(reason)), true);
@@ -1309,6 +1369,16 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
         break;
     case SNMP_CLASS_TIMEOUT:
         results->setStatus(tr("Timeout: no response from the agent"), true);
+        goto cleanup;
+    case SNMP_CLASS_TL_FAILED:
+    case SNMP_CLASS_TL_UNSUPPORTED:
+    case SNMP_CLASS_TL_IN_USE:
+    case SNMP_CLASS_TL_ACCESS_DENIED:
+        // A TCP connection that cannot be opened or that the peer closed.
+        // Saying "no response received" here would blame the agent's protocol
+        // handling for what is a transport failure.
+        results->setStatus(tr("Transport error: %1")
+                               .arg(Snmp::error_msg(reason)), true);
         goto cleanup;
     default:
         results->setStatus(tr("No response received: (%1) %2")
