@@ -180,6 +180,11 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **The OpenSSL 3 "legacy" provider was never unloaded.** snmp++ loads it from
+  the first `AuthPriv` so DES keeps working, and leaves ownership to the
+  application; `main()` now unloads it with
+  `AuthPriv::unload_openssl_legacy_provider()` once the session objects are
+  destroyed, which is the documented call.
 - **The Agent Profiles dialog could show one profile while editing another.**
   Three separate defects, all measured on the lab box: *Tools → Agent Profiles*
   never told the dialog which profile the application was using, and

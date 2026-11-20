@@ -15,13 +15,19 @@
 //
 // For every cell of
 //
-//     auth in { SHA-224, SHA-256, SHA-384, SHA-512 }
-//     priv in { none (authNoPriv), AES-128, AES-256 }
+//     auth in { MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512 }
+//     priv in { none (authNoPriv), DES, AES-128, AES-256 }
 //
 // it performs GET, WALK (GETNEXT over the system group) and SET, and prints one
 // line per operation. The SET rewrites snmpEnableAuthenTraps.0 with the value it
 // already has, so it proves write access without changing state -- the same
 // trick the lab's verify.sh uses for the community-based check.
+//
+// DES is the reason the legacy rows exist: snmp++ loads the OpenSSL 3 "legacy"
+// provider so DES-EDE3 still works, and the reference product advertises CBC-DES
+// in every edition. The lab agent implements DES but not 3-DES (net-snmp offers
+// DES and AES only), so 3-DES has no server here; it is not silently skipped --
+// there is simply no row to run, and this comment is the record.
 //
 // The protocol constants are the trap that costs an afternoon: snmp++ names
 // them HMAC<len><HASH>, and <len> is the truncated HMAC length, not the digest
@@ -61,6 +67,16 @@ struct Cell
 };
 
 const Cell kCells[] = {
+    { "mat-md5-none", "MD5/authNoPriv", SNMP_AUTHPROTOCOL_HMACMD5,
+      SNMP_PRIVPROTOCOL_NONE, SNMP_SECURITY_LEVEL_AUTH_NOPRIV },
+    { "mat-md5-des", "MD5/DES", SNMP_AUTHPROTOCOL_HMACMD5,
+      SNMP_PRIVPROTOCOL_DES, SNMP_SECURITY_LEVEL_AUTH_PRIV },
+
+    { "mat-sha1-none", "SHA-1/authNoPriv", SNMP_AUTHPROTOCOL_HMACSHA,
+      SNMP_PRIVPROTOCOL_NONE, SNMP_SECURITY_LEVEL_AUTH_NOPRIV },
+    { "mat-sha1-des", "SHA-1/DES", SNMP_AUTHPROTOCOL_HMACSHA,
+      SNMP_PRIVPROTOCOL_DES, SNMP_SECURITY_LEVEL_AUTH_PRIV },
+
     { "mat-sha224-none", "SHA-224/authNoPriv", SNMP_AUTHPROTOCOL_HMAC128SHA224,
       SNMP_PRIVPROTOCOL_NONE, SNMP_SECURITY_LEVEL_AUTH_NOPRIV },
     { "mat-sha224-aes128", "SHA-224/AES-128", SNMP_AUTHPROTOCOL_HMAC128SHA224,
