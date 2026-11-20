@@ -71,6 +71,12 @@ private:
     // Renders one response varbind into a row of the results table.
     QueryResultEntry MakeResultEntry(Vb &vb, const QString &errorText);
 
+    // A v3 REPORT is not an answer: when authentication, privacy or the time
+    // window fails, snmp++ returns SNMP_CLASS_SUCCESS with the agent's
+    // usmStats* counter as the only varbind. Returns true (after setting the
+    // rejection status) if @p pdu is one, so both query paths behave alike.
+    bool RejectReportPdu(Pdu &pdu, QueryResultModel *results);
+
 public slots:
     void WalkFrom(const QString& oid);
     void Get(const QString& oid, bool usevblist = false);

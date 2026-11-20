@@ -847,6 +847,26 @@ QString SyntaxName(int syntax)
 // module, loading it when this OID came from a subtree that was not loaded
 // yet, naming the type) stays here: the models hold finished strings and know
 // nothing about agents or MIBs.
+bool Agent::RejectReportPdu(Pdu &pdu, QueryResultModel *results)
+{
+    if (pdu.get_type() != sNMP_PDU_REPORT)
+        return false;
+
+    // The REPORT's single varbind is the counter that failed (usmStats
+    // WrongDigests, NotInTimeWindows, UnsupportedSecLevels, ...), and snmp++
+    // can name it -- that name is the whole diagnostic value here.
+    QString detail = tr("The agent rejected the request");
+    if (pdu.get_vb_count() > 0)
+    {
+        Vb report_vb;
+        pdu.get_vb(report_vb, 0);
+        detail = tr("The agent rejected the request: %1")
+                     .arg(Snmp::error_msg(report_vb.get_oid()));
+    }
+    results->setStatus(detail, true);
+    return true;
+}
+
 QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
 {
     QueryResultEntry entry;
@@ -1018,6 +1038,9 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         goto cleanup;
     }
 
+    if (RejectReportPdu(pdu, results))
+        goto cleanup;
+
     // Look at the error status of the Pdu
     pdu_error = pdu.get_error_status();
 
@@ -1172,6 +1195,9 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
                                .arg(reason).arg(Snmp::error_msg(reason)), true);
         goto cleanup;
     }
+
+    if (RejectReportPdu(pdu, results))
+        goto cleanup;
 
     // Look at the error status of the Pdu
     pdu_error = pdu.get_error_status();

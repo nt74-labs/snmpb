@@ -108,20 +108,35 @@ features that already ship; Phase 5 is explicitly gated on one that does not.
 **Done when:** `git status` is clean, and the ADR number set has no gaps in
 meaning.
 
-### Phase 1 — USM SHA-2 matrix (verification only, no code change)
+### Phase 1 — USM SHA-2 matrix — **done 2026-11-20**
 
 The application already offers MD5, SHA-1, SHA-224, SHA-256, SHA-384 and
 SHA-512 (`app/usmprofile.cpp`), and the binary links snmp++ 4.0.2. The README
-claims RFC 7860 (SHA-2) support; `docs/architecture.md` still calls
-interoperability untested.
+claims RFC 7860 (SHA-2) support; `docs/architecture.md` called interoperability
+untested.
 
-Work: create users on the lab agent for each SHA-2 variant with AES-128 and
-AES-256 (the distro build has `--enable-blumenthal-aes`), then run GET, WALK
-and SET at `authNoPriv` and `authPriv`. Record a pass/fail matrix.
+Work: 12 read-write users on the lab agent (`mat-*`, four SHA-2 protocols ×
+authNoPriv/AES-128/AES-256), then GET, WALK and SET per cell from three clients:
+net-snmp on the agent, `tests/tools/usm-matrix` through snmp++ 4.0.2 with the
+application's build flags, and the application itself in the GUI.
 
-**Done when:** every cell has a measured result, and README/architecture agree
-with it. If a cell fails, the failure is recorded and the claim is corrected —
-not left as "should work".
+**Result:** 36/36 cells pass through snmp++ and through net-snmp; the GUI was
+driven end to end for SHA-512/AES-256. Negative controls make the result
+meaningful: a wrong auth passphrase fails all 36, a wrong priv passphrase fails
+exactly the 24 authPriv checks.
+
+**Two defects came out of it**, which is why this phase was worth running as a
+verification rather than a demo:
+
+1. A v3 **REPORT** PDU was rendered as a query result — a wrong passphrase
+   produced a row containing `usmStatsWrongDigests.0` instead of an error. Fixed
+   in `Agent::AsyncCallback()` and `Agent::AsyncCallbackSet()`.
+2. `usm_users.dat` is not hex: snmp++ encodes each byte as two characters of
+   `0x40 + nibble`. A hand-edited file loads "successfully" with a mangled user
+   name and then fails with `Unknown SecurityName`. `usm-matrix --check-users`
+   now makes that visible.
+
+Report: `~/projects/agent-reports/2026-11-20-snmpb-usm-sha2-matrix.md`.
 
 ### Phase 2 — trap receiver P0 (UDP)
 

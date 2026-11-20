@@ -12,7 +12,9 @@
 //                 why a macOS install ended up with a Linux-style ~/.config
 //                 tree that `defaults` and the platform backup tools ignore.
 //
-//   data files    agents.conf, usm_users.conf, boot_counter.conf and log.conf.
+//   data files    agents.ini, usm_users.dat, boot_counter.dat and log.ini
+//                 (the .conf names are the pre-2.0 spellings and are migrated
+//                 on first start -- see the table in apppaths.cpp).
 //                 These are not settings, so they do not belong next to the
 //                 settings file (on Windows that would be a registry path, and
 //                 on macOS a directory the user is not supposed to write to).
