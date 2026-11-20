@@ -81,6 +81,20 @@ patches, in the same spirit as ADR 0007 and with the same upstream intent.
 - The application keeps one TLS connection per address family; a changed
   target reconnects (patch 0002), and the engine-ID cache is per
   address:port in the running session.
+- There is no peer engine ID to cache over TSM, and patch 0005 keeps the
+  engine-ID table empty for it on purpose. A TSM response reports the
+  *sender's* engine ID in `msgAuthoritativeEngineID` (RFC 5591 §3.1.1), and
+  net-snmp echoes the requester's local one, so caching it would make the next
+  request address its own engine. The peer's real engine ID belongs in the
+  scoped PDU's `contextEngineID`, and 4.0.2 provides both halves of that:
+  `Snmp::discover_engine_id_5343()` performs the RFC 5343 GET, and
+  `Snmp::snmp_engine()` uses the *target's* engine ID as `contextEngineID`
+  whenever the security model has no authoritative engine ID. A TSM caller
+  that discovers for itself must therefore set the target's engine ID
+  (`UTarget::set_engine_id`) and may leave the PDU's context unset. The
+  application does both steps itself (it needs `authPriv` for VACM during
+  discovery); `tls-probe` now does the same, having previously relied on the
+  cache entry patch 0005 correctly stopped writing.
 - TCP/TLS notification reception remains blocked upstream (Phase 5), and
   DTLS remains unsupported.
 - Reported upstream with `tests/tools/tls-probe` as the reproduction.

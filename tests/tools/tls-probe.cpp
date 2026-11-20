@@ -359,6 +359,15 @@ int main(int argc, char **argv)
     std::printf("engine-ID discovery    PASS  %2lu byte(s)\n",
                 (unsigned long)engine_id.len());
 
+    // Vendor-supported TSM pattern. For a security model without an
+    // authoritative engine ID (TSM, RFC 5591), Snmp::snmp_engine() puts the
+    // target's engine ID into the scoped PDU's contextEngineID and leaves
+    // msgAuthoritativeEngineID to the security model, which fills in the local
+    // one. Without this the next request carries no contextEngineID: the
+    // engine-ID table cannot supply it, because a TSM response reports the
+    // sender's engine ID and patch 0005 rightly refuses to cache that.
+    target.set_engine_id(engine_id);
+
     Pdu pdu;
     make_get(pdu, first_oid);
     Exchange exchange;
