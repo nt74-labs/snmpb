@@ -80,12 +80,24 @@ void MibModule::CompilerError(const MibError &error)
 void MibModule::ReadMibPaths()
 {
     QStringList paths;
+    QStringList stored;     // verbatim, so a heal can be detected
 
     QSettings settings;
     const int size = settings.beginReadArray("mibpaths");
     for (int i = 0; i < size; ++i) {
         settings.setArrayIndex(i);
-        const QString dir = settings.value("dir").toString();
+        const QString value = settings.value("dir").toString();
+        if (value.isEmpty())
+            continue;
+
+        // Normalise on the way in. A configuration written before the paths
+        // were cleaned holds "/opt/snmpb/bin/../share/snmpb/mibs/ietf", and
+        // nothing rewrote it: every restart reloaded the same string and the
+        // Preferences list kept showing it.
+        const QString dir = AppPaths::NormalizeDir(value);
+
+        if (!stored.contains(value))
+            stored << value;
         if (!dir.isEmpty() && !paths.contains(dir))
             paths << dir;
     }
@@ -105,13 +117,29 @@ void MibModule::ReadMibPaths()
     paths.prepend(collection);
 
     Mib()->SetSearchPaths(paths);
+
+    // Heal the stored copy only when there was something to heal. Rewriting a
+    // first run (no array at all) would pin the bundled directories into the
+    // settings file, and that is exactly what the "the application was moved,
+    // fall back to the packs next to it" path must stay free to do.
+    if (!stored.isEmpty() && paths != stored)
+        WriteMibPaths(paths);
 }
 
 void MibModule::WriteMibPaths(const QStringList &paths)
 {
     const QString collection = AppPaths::MibCollectionDir();
 
-    QStringList ordered = paths;
+    // One spelling, and no duplicates: the list is shown in Preferences and
+    // handed to net-snmp as-is, so "<prefix>/bin/../share/..." must not be
+    // able to leave this function.
+    QStringList ordered;
+    for (const QString &path : paths) {
+        const QString dir = AppPaths::NormalizeDir(path);
+        if (!dir.isEmpty() && !ordered.contains(dir))
+            ordered << dir;
+    }
+
     ordered.removeAll(collection);
     ordered.prepend(collection);
 
@@ -127,6 +155,26 @@ void MibModule::WriteMibPaths(const QStringList &paths)
         settings.setValue("dir", ordered[i]);
     }
     settings.endArray();
+
+    // SetSearchPaths() writes and then rescans, and the rescan re-reads this
+    // array; syncing keeps the two passes from disagreeing about what is on
+    // disk.
+    settings.sync();
+}
+
+void MibModule::SetSearchPaths(const QStringList &dirs)
+{
+    QStringList paths = dirs;
+
+    // The collection is not a preference: every operation in this class
+    // assumes it is first on the path, so it is enforced here instead of in
+    // each caller.
+    const QString collection = AppPaths::MibCollectionDir();
+    paths.removeAll(collection);
+    paths.prepend(collection);
+
+    WriteMibPaths(paths);
+    RescanPath();
 }
 
 void MibModule::AddSearchPaths(const QStringList &dirs)
@@ -135,7 +183,7 @@ void MibModule::AddSearchPaths(const QStringList &dirs)
     const QStringList before = paths;
 
     for (const QString &dir : dirs) {
-        const QString clean = QDir::cleanPath(QDir(dir).absolutePath());
+        const QString clean = AppPaths::NormalizeDir(dir);
         if (!clean.isEmpty() && !paths.contains(clean))
             paths << clean;
     }

@@ -712,10 +712,21 @@ public:
     {
         Shutdown();
 
-        if (searchPaths.isEmpty())
-            return false;
+        // net-snmp quotes the directory back at us in every warning it emits,
+        // so it is never handed a path with ".." or a relative entry: the
+        // caller normalises, and this is the last gate before the C library
+        // sees it.
+        paths_.clear();
+        for (const QString &path : searchPaths)
+        {
+            const QString clean = QDir::cleanPath(QDir(path).absolutePath());
 
-        paths_ = searchPaths;
+            if (!clean.isEmpty() && !paths_.contains(clean))
+                paths_ << clean;
+        }
+
+        if (paths_.isEmpty())
+            return false;
 
         // Deliberately not netsnmp_init_mib(): that reads MIBS and MIBDIRS
         // from the environment, so what the user gets would depend on shell

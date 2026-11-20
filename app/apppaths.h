@@ -36,6 +36,20 @@ QString DataDir();
 // shadows a bundled one with the same name instead of colliding with it.
 QString MibCollectionDir();
 
+// The one spelling of a directory, for everything that stores or shows one.
+//
+// Absolute, with no "./", no "../", no doubled or trailing separator:
+// "/opt/snmpb/share/snmpb/mibs", never "/opt/snmpb/bin/../share/snmpb/mibs" or
+// "./mibs". QDir::cleanPath does the cleaning but leaves a relative path
+// relative, so the path is anchored first; a leading "~" is shell syntax QDir
+// does not know, so it is expanded here. Native separators are accepted on
+// input and normalised to "/", which is what QSettings, net-snmp and every
+// path this application writes expect.
+//
+// Returns an empty string for empty input, which callers use to drop a blank
+// preference row.
+QString NormalizeDir(const QString &path);
+
 // MIB packs shipped next to the binary (share/snmpb/mibs/<pack> on Linux,
 // Resources/mibs/<pack> in a .app, mibs/<pack> in the Windows install).
 // Empty when the application is running from a build tree with no packs,

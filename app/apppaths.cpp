@@ -89,16 +89,46 @@ QString AppPaths::MibCollectionDir()
     return dir;
 }
 
+QString AppPaths::NormalizeDir(const QString &path)
+{
+    QString cleaned = path.trimmed();
+
+    if (cleaned.isEmpty())
+        return QString();
+
+    // A path typed by hand on Windows may use "\"; QDir and every file this
+    // application writes use "/".
+    cleaned = QDir::fromNativeSeparators(cleaned);
+
+    if (cleaned == QLatin1String("~"))
+        cleaned = QDir::homePath();
+    else if (cleaned.startsWith(QLatin1String("~/")))
+        cleaned = QDir::homePath() + cleaned.mid(1);
+
+    // absolutePath() anchors a relative path at the process directory and
+    // cleans it; cleanPath is what actually resolves "..".
+    return QDir::cleanPath(QDir(cleaned).absolutePath());
+}
+
 QStringList AppPaths::BundledMibDirs()
 {
+    // The packs sit next to the binary in every layout: ../share/snmpb/mibs on
+    // Linux, mibs/ inside a Windows install, ../Resources/mibs inside a .app.
+    // The candidate is therefore built as an absolute path and cleaned once,
+    // here, so the string that reaches the settings file, the Preferences list
+    // and net-snmp is "/opt/snmpb/share/snmpb/mibs", never
+    // "/opt/snmpb/bin/../share/snmpb/mibs".
     const QDir appdir(QCoreApplication::applicationDirPath());
 
 #if defined(Q_OS_MACOS)
-    const QDir bundled(appdir.filePath(QStringLiteral("../Resources/mibs")));
+    const QDir bundled(NormalizeDir(appdir.absolutePath() +
+                                    QStringLiteral("/../Resources/mibs")));
 #elif defined(Q_OS_WIN)
-    const QDir bundled(appdir.filePath(QStringLiteral("mibs")));
+    const QDir bundled(NormalizeDir(appdir.absolutePath() +
+                                    QStringLiteral("/mibs")));
 #else
-    const QDir bundled(appdir.filePath(QStringLiteral("../share/snmpb/mibs")));
+    const QDir bundled(NormalizeDir(appdir.absolutePath() +
+                                    QStringLiteral("/../share/snmpb/mibs")));
 #endif
 
     QStringList paths;
@@ -108,7 +138,7 @@ QStringList AppPaths::BundledMibDirs()
     const QStringList subs = bundled.entryList(QDir::Dirs | QDir::NoDotAndDotDot,
                                                QDir::Name);
     for (const QString &sub : subs)
-        paths << QDir::cleanPath(bundled.filePath(sub));
+        paths << NormalizeDir(bundled.filePath(sub));
 
     return paths;
 }
@@ -166,9 +196,14 @@ void AppPaths::MigrateLegacyConfig()
     const int mib_count = legacy.value(QStringLiteral("mibpaths.size"), 0).toInt();
     for (int i = 1; i <= mib_count; ++i)
     {
-        const QString dir = legacy
-            .value(QStringLiteral("mibpaths.%1.dir").arg(i)).toString();
-        if (!dir.isEmpty() && QFileInfo(dir).isDir())
+        // The pre-2.0 build stored whatever it had been handed, which on a
+        // development tree was the literal "../mibs" and on an installed copy
+        // was ".../bin/../share/snmpb/mibs". Import both in their canonical
+        // form, or the upgrade would carry the old spelling forward forever.
+        const QString dir = NormalizeDir(
+            legacy.value(QStringLiteral("mibpaths.%1.dir").arg(i)).toString());
+
+        if (!dir.isEmpty() && QFileInfo(dir).isDir() && !mib_dirs.contains(dir))
             mib_dirs << dir;
     }
 

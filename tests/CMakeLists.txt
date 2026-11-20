@@ -69,6 +69,19 @@ target_compile_definitions(tst_mibbackend_paths PRIVATE
     SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
 add_test(NAME unit-mibbackend-paths COMMAND tst_mibbackend_paths)
 
+# Path spelling: the settings file, the Preferences list and net-snmp all show
+# the same strings, so "bin/../share/snmpb/mibs" must never survive. AppPaths
+# depends on QtCore only, so the source is compiled straight into the test
+# rather than the whole GUI library being linked.
+add_executable(tst_paths unit/tst_paths.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../app/apppaths.cpp)
+target_include_directories(tst_paths PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../app)
+target_link_libraries(tst_paths PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-paths COMMAND tst_paths)
+
 # The shipped tree has to be self-consistent: everything reachable from
 # mibs/CORE.list must be present and parseable.  A mangled or partially
 # installed tree is then a build failure rather than a user's unresolved node.

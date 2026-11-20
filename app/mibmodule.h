@@ -78,6 +78,10 @@ public:
     // place") and re-indexes. The user collection stays first.
     void AddSearchPaths(const QStringList &dirs);
 
+    // Replaces the whole search path: persists it in canonical form, re-indexes
+    // and recompiles what is loaded. The user collection is always first.
+    void SetSearchPaths(const QStringList &dirs);
+
     // A file was rewritten on disk (the editor saved it). Re-index it and, if
     // it belongs to the loaded set, rebuild the compiler and the tree.
     void ModuleFileChanged(const QString &path);

@@ -50,10 +50,14 @@ int main( int argc, char ** argv )
     // fails at connect time on a machine that has no Homebrew.
 #if defined(Q_OS_MACOS)
     {
-        const QString modules = QCoreApplication::applicationDirPath() +
-                                QStringLiteral("/../Resources/ossl-modules");
+        // Cleaned, not concatenated: the environment variable is a path like
+        // any other, and "Contents/MacOS/../Resources" is not what a bug
+        // report should have to quote back at us.
+        const QString modules = QDir::cleanPath(
+            QCoreApplication::applicationDirPath() +
+            QStringLiteral("/../Resources/ossl-modules"));
         if (QDir(modules).exists())
-            qputenv("OPENSSL_MODULES", QDir(modules).absolutePath().toLocal8Bit());
+            qputenv("OPENSSL_MODULES", modules.toLocal8Bit());
     }
 #endif
 

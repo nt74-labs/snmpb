@@ -25,6 +25,7 @@
 #include <qtextstream.h>
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileDialog>
 #include <QGuiApplication>
 #include <QScreen>
 
@@ -173,29 +174,79 @@ void Preferences::Init(void)
 
 void Preferences::Execute (void)
 {
-    if(pw->exec() != QDialog::Accepted)
+    // The dialog is shown again when a value cannot be accepted (a relative
+    // MIB path, for instance). Closing on a validation error would throw away
+    // every other preference the user just changed.
+    while (pw->exec() == QDialog::Accepted)
     {
-        MibPathRefresh();
+        QSettings settings;
+
+        // Warn if trap port or transport changed ...
+        const bool transportChanged =
+            trapport4 != settings.value("trapport", 162).toInt() ||
+            trapport6 != settings.value("trapport6", 162).toInt() ||
+            enableipv4 != settings.value("enableipv4", true).toBool() ||
+            enableipv6 != settings.value("enableipv6", true).toBool();
+
+        if (!Save())
+            continue;
+
+        if (transportChanged)
+            QMessageBox::information(NULL,
+                                     tr("Restart needed"),
+                                     tr("SnmpB transport protocol or trap port has changed.\n"
+                                        "Please restart SnmpB for the changes to take effect."),
+                                     QMessageBox::Ok);
         return;
     }
 
-    QSettings settings;
-    // Warn if trap port or transport changed ...
-    if (trapport4 != settings.value("trapport", 162).toInt() ||
-        trapport6 != settings.value("trapport6", 162).toInt() ||
-        enableipv4 != settings.value("enableipv4", true).toBool() ||
-        enableipv6 != settings.value("enableipv6", true).toBool() )
-        QMessageBox::information(NULL,
-                                 tr("Restart needed"),
-                                 tr("SnmpB transport protocol or trap port has changed.\n"
-                                    "Please restart SnmpB for the changes to take effect."),
-                                 QMessageBox::Ok);
-
-    Save();
+    MibPathRefresh();
 }
 
-void Preferences::Save()
+bool Preferences::Save()
 {
+    // MIB paths are checked before anything is written: a rejected path must
+    // leave the rest of the preferences untouched, and the dialog open.
+    QStringList mibpaths;
+    QStringList relative;
+
+    const QList<QListWidgetItem *> rows =
+        p->ModulePaths->findItems("*", Qt::MatchWildcard);
+
+    for (int i = 0; i < rows.size(); ++i)
+    {
+        const QString text = rows[i]->text().trimmed();
+        if (text.isEmpty())
+            continue;
+
+        // "~" is expanded by NormalizeDir; anything else relative is refused.
+        // A GUI launch has no meaningful working directory, so "./mibs" would
+        // resolve differently depending on how SnmpB was started -- the kind
+        // of path that works until the user clicks the menu instead of the
+        // terminal.
+        if (text != QLatin1String("~") &&
+            !text.startsWith(QLatin1String("~/")) &&
+            QDir::isRelativePath(QDir::fromNativeSeparators(text)))
+        {
+            relative << text;
+            continue;
+        }
+
+        const QString dir = AppPaths::NormalizeDir(text);
+        if (!dir.isEmpty() && !mibpaths.contains(dir))
+            mibpaths << dir;
+    }
+
+    if (!relative.isEmpty())
+    {
+        QMessageBox::warning(pw, tr("MIB Paths"),
+                             tr("These MIB directories are not full paths:\n\n%1\n\n"
+                                "Use Add to choose a directory, or write the "
+                                "complete path (for example /usr/share/snmp/mibs).")
+                                 .arg(relative.join(QStringLiteral("\n"))));
+        return false;
+    }
+
     QSettings settings;
 
     // Save preferences
@@ -209,20 +260,11 @@ void Preferences::Save()
     settings.setValue("misc/showagentname", showagentname);
     settings.setValue("misc/automaticloading", automaticloading);
 
-    // Store MIB paths in local list
-    QStringList mibpaths;
-    QList<QListWidgetItem *> l = p->ModulePaths->findItems("*", Qt::MatchWildcard);
-    for (int i = 0; i < l.size(); i++)
-        mibpaths << l[i]->text();
-
-    // Then save MIB paths to config
-    settings.remove("mibpaths");
-    settings.beginWriteArray("mibpaths");
-    for (int i = 0; i < mibpaths.size(); ++i) {
-        settings.setArrayIndex(i);
-        settings.setValue("dir", mibpaths[i]);
-    }
-    settings.endArray();
+    // MIB paths go through the module layer: it enforces the collection-first
+    // rule, writes one canonical spelling and re-indexes. Writing the array
+    // here as well would be a second implementation of the same rule, which is
+    // how "<prefix>/bin/../share/..." survived in the first place.
+    s->MibModuleObj()->SetSearchPaths(mibpaths);
 
     // Save MIB preload list
     QStringList preloads = s->MibModuleObj()->GetWantedModules();
@@ -234,11 +276,10 @@ void Preferences::Save()
     }
     settings.endArray();
 
-    // Refresh the MIB lists
-    s->MibModuleObj()->Refresh();
-
     // Refresh UI: the tree is a permanent dock, so refresh it directly.
     s->MainUI()->MIBTree->Populate();
+
+    return true;
 }
 
 namespace
@@ -312,11 +353,21 @@ void Preferences::RestoreWindowGeometry(QMainWindow & mw)
 
 void Preferences::MibPathAdd()
 {
-    QListWidgetItem *item = new QListWidgetItem(tr("Type a new path here"), p->ModulePaths);
-    item->setFlags(item->flags() | Qt::ItemIsEditable);
+    // A directory chooser, not a blank editable row. It returns an existing
+    // absolute path, which is the only kind this list accepts, and it removes
+    // the easiest way to get a typo onto the compiler's search path.
+    const QString chosen = QFileDialog::getExistingDirectory(
+        pw, tr("Add MIB Directory"), AppPaths::MibCollectionDir(),
+        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
 
-    p->ModulePaths->addItem(item);
-    p->ModulePaths->editItem(item);
+    if (chosen.isEmpty())
+        return;
+
+    const QString dir = AppPaths::NormalizeDir(chosen);
+
+    if (!dir.isEmpty() &&
+        p->ModulePaths->findItems(dir, Qt::MatchExactly).isEmpty())
+        new QListWidgetItem(dir, p->ModulePaths);
 }
 
 void Preferences::MibPathDelete()
@@ -324,11 +375,23 @@ void Preferences::MibPathDelete()
     QList<QListWidgetItem *> todel  = p->ModulePaths->selectedItems();
     QList<QListWidgetItem *> total = p->ModulePaths->findItems("*", Qt::MatchWildcard);
 
+    // The collection is not a preference and cannot be removed: every import
+    // and every editor save writes there. It is shown so the list is honest,
+    // not so it can be deleted.
+    const QString collection = AppPaths::MibCollectionDir();
+
+    for (int i = todel.size() - 1; i >= 0; --i)
+    {
+        if (AppPaths::NormalizeDir(todel[i]->text()) == collection)
+            todel.removeAt(i);
+    }
+
     // Protection
-    if (todel.size() >= total.size())
+    if (todel.size() >= total.size() || total.size() - todel.size() < 1)
     {
         QMessageBox::warning(NULL, tr("SnmpB warning"),
-                             tr("Must have at least one defined path. Delete failed."),
+                             tr("At least one MIB directory must remain on the "
+                                "search path. Delete failed."),
                              QMessageBox::Ok);
         return;
     }
@@ -339,27 +402,32 @@ void Preferences::MibPathDelete()
 
 void Preferences::MibPathRefresh()
 {
-    // discard widget contents and refill it with mib preloads from settings
+    // The list shows what the loader is actually using, in the order it uses
+    // it. Reading the settings file back here would be a second copy of the
+    // same state, and the two can disagree (a stored path that no longer
+    // exists, an entry the collection rule reorders).
     p->ModulePaths->clear();
 
-    // The user collection is always on the path and always first; showing it
-    // here means the list the user edits is the list that is actually used.
     const QString collection = AppPaths::MibCollectionDir();
-    p->ModulePaths->addItem(collection);
 
-    QSettings settings;
-    int size = settings.beginReadArray("mibpaths");
-    for (int i = 0; i < size; ++i) {
-        settings.setArrayIndex(i);
-        const QString dir = settings.value("dir").toString();
-        if (!dir.isEmpty() && dir != collection)
-            p->ModulePaths->addItem(dir);
+    for (const QString &dir : s->MibModuleObj()->SearchPaths())
+    {
+        QListWidgetItem *item = new QListWidgetItem(dir, p->ModulePaths);
+
+        if (dir == collection)
+        {
+            // Always first and always present. Editing it would be a lie: the
+            // loader re-prepends the real collection on every save.
+            item->setFlags(item->flags() & ~Qt::ItemIsEditable);
+            item->setToolTip(tr("Your MIB collection. Imports and editor saves "
+                                "go here, and it always comes first."));
+        }
+        else
+        {
+            item->setFlags(item->flags() | Qt::ItemIsEditable);
+            item->setToolTip(dir);
+        }
     }
-
-    // set all editable
-    QList<QListWidgetItem *> l = p->ModulePaths->findItems("*", Qt::MatchWildcard);
-    for (int i = 0; i < l.size(); i++)
-        l[i]->setFlags(l[i]->flags() | Qt::ItemIsEditable);
 }
 
 bool Preferences::MibPathsUsable(void) const
@@ -388,16 +456,10 @@ void Preferences::MibPathReset()
     defaultpaths << AppPaths::MibCollectionDir();
     defaultpaths << AppPaths::BundledMibDirs();
 
-    QSettings settings;
-    settings.remove("mibpaths");
-    settings.beginWriteArray("mibpaths");
-    for (int i = 0; i < defaultpaths.size(); ++i) {
-        settings.setArrayIndex(i);
-        settings.setValue("dir", defaultpaths[i]);
-    }
-    settings.endArray();
+    // Through the module layer: it writes one canonical spelling and rescans.
+    s->MibModuleObj()->SetSearchPaths(defaultpaths);
 
-    s->MibModuleObj()->RescanPath();
+    MibPathRefresh();
 }
 
 void Preferences::MibPreloadsReset()

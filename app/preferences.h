@@ -36,7 +36,7 @@ public:
     Preferences(Snmpb *snmpb);
     void Init(void);
     void Execute(void);
-    void Save();
+    bool Save();
     int GetTrapPort4();
     int GetTrapPort6();
     bool GetEnableIPv4();
