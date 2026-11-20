@@ -26,3 +26,6 @@ dist/
 # Python tooling (tools/*.py): byte-compiled caches are never committed.
 __pycache__/
 *.py[cod]
+
+# macOS Finder metadata
+.DS_Store

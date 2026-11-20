@@ -193,7 +193,14 @@ void DiscoveryThread::SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v)
 
     Vb vb;
 
-    for (int k = 0; k < 5; k++)
+    // A v3 discovery probe is answered with a REPORT when there is no valid
+    // user yet; that is the expected path here, but its single varbind is a
+    // usmStats counter, not sysDescr. Parsing it as agent identity produced
+    // nonsense, and reading past the varbind list handed the switch below a Vb
+    // left over from the previous iteration.
+    const int vbs = (pdu.get_type() == sNMP_PDU_REPORT) ? 0 : pdu.get_vb_count();
+
+    for (int k = 0; k < 5 && k < vbs; k++)
     {
         pdu.get_vb(vb, k);
         if (k == 1)
@@ -206,8 +213,13 @@ void DiscoveryThread::SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v)
         else
         {
             static unsigned char buf[5000];
-            unsigned long len;
-            vb.get_value(buf, len, 5000);
+            unsigned long len = 0;
+            // get_value() leaves len untouched on failure, and a failed
+            // conversion used to write buf[len] at an uninitialized offset.
+            if (vb.get_value(buf, len, 5000) != 0)
+                len = 0;
+            if (len >= sizeof(buf))
+                len = sizeof(buf) - 1;
             buf[len] = '\0';
             switch(k)
             {

@@ -148,7 +148,7 @@ uses:
 |---|---|---|
 | SNMPv1/v2c/v3 framework (RFC 3410–3418, 3584) | yes | yes |
 | USM: MD5, SHA-1 (RFC 3414) | yes | yes |
-| USM: SHA-224/256/384/512 (RFC 7630, since snmp++ 3.3.6) | yes | yes, interoperability test still outstanding |
+| USM: SHA-224/256/384/512 (RFC 7860, formerly RFC 7630, since snmp++ 3.3.6) | yes | yes — GET/WALK/SET measured at all three security levels, 2026-11-20 |
 | VACM as data (RFC 3415) | — | read/edit through ordinary requests |
 | Privacy: DES (RFC 3414), 3DES draft, AES-128 (RFC 3826) | yes | yes |
 | Privacy: AES-192/256 (de-facto key extension) | yes | yes |

@@ -7,6 +7,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **`tests/tools/usm-matrix`** — the RFC 7860 verification the README has been
+  claiming since 2.0: four SHA-2 authentication protocols × (authNoPriv,
+  AES-128, AES-256), each proved with GET, WALK and SET through the same snmp++
+  build the application links, plus negative controls (a wrong auth passphrase
+  must fail every cell, a wrong priv passphrase exactly the authPriv ones) and a
+  `--check-users` mode that loads the application's persisted USM user file and
+  prints what is really in the table. 36/36 cells pass against net-snmp 5.9.4;
+  the lab that serves them is `homelab-ops/fleet-infra/ct161-snmp-test-01/`.
 - **Export query results to CSV** (`File → Export Query Results…`, or the
   button over the result table) and `Edit → Find in Results` (Ctrl+Shift+F),
   which puts the cursor in the result filter. The CSV uses the same writer as
@@ -116,6 +124,24 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **A rejected SNMPv3 request was displayed as a result.** When authentication,
+  privacy or the time window fails, snmp++ returns `SNMP_CLASS_SUCCESS` and
+  hands back the agent's REPORT PDU (`usmStatsWrongDigests.0` and friends) with
+  error status 0 and one varbind. The query and SET paths only checked the error
+  status and the varbind count, so a wrong passphrase produced a normal-looking
+  row whose value was an authentication counter. Both paths now recognise a
+  REPORT and report it as a failure, naming the reason ("The agent rejected the
+  request: SNMPv3: USM: Authentication failure"). Found by the SHA-2 matrix in
+  `tests/tools/usm-matrix.cpp`, which failed the same way before it was taught
+  the difference.
+- **Agent discovery parsed varbinds it did not have.** A v3 discovery probe is
+  answered with a REPORT (one `usmStats*` counter), and `SendAgentInfo()` read
+  five varbinds out of it anyway, keeping the previous iteration's `Vb` for the
+  missing ones. The string path then used an uninitialized `unsigned long len`
+  for `buf[len] = '\0'`, i.e. wrote at a garbage offset. The loop now stops at
+  the varbind count, skips REPORT PDUs, and treats a failed value conversion as
+  an empty string. Found while checking where else a REPORT could be mistaken
+  for data.
 - **SNMPv3 crashed the process on the first request.** `Snmp` was created in
   the `Agent` constructor but the `v3MP` engine only in `Agent::Init()`, and
   nothing ever called `Snmp::set_mpv3()`. Every v3 GET/WALK therefore entered
