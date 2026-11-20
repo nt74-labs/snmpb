@@ -28,7 +28,7 @@ architecture, and 4.0.2 is the release where it was made to actually work.
 | Modular transport abstraction | `transport_mapping.h`, `Snmp::add_transport_mapping()` | shipped in 4.0.0 |
 | UDP transport | `UdpTransportMapping`, existing `Snmp(status, UdpAddress)` | in use |
 | TCP transport (RFC 3430) | `TcpTransportMapping`, `TcpAddress` | shipped in 4.0.0; client defects fixed by patch 0001 (ADR 0007) |
-| TLS transport (RFC 6353, TLSTM) | `TLSTM`, `TlsAddress` | shipped in 4.0.0 |
+| TLS transport (RFC 6353, TLSTM) | `TLSTM`, `TlsAddress` | shipped in 4.0.0; client fixed by patches 0002-0005 (ADR 0008) |
 | Transport Security Model (RFC 5591) | `TSM`, `SNMP_SECURITY_MODEL_TSM` | shipped in 4.0.0 |
 | Certificate → security-name mapping | `TlsTmSecurityCallback` (interface) | shipped; **no default implementation** |
 | Server identity check (RFC 6353 §5.3.1) | `TLSTM::set_server_identity()`, `set_verify_server_identity()` | shipped |
@@ -266,29 +266,64 @@ combo) ran the change slot and wrote the previous profile's values into the
 selected one, and filling the USM user combo wrote the first user into
 whichever profile was current when the dialog opened.
 
-### Phase 4 — TLS transport (RFC 6353, TLSTM + TSM)
+### Phase 4 — TLS transport (RFC 6353, TLSTM + TSM) — **done 2026-11-20**
 
-Scope:
+What shipped:
 
-- `Transport` gains **TLS**; selecting it forces SNMPv3 + TSM and disables the
-  USM user fields (there is no USM user on a TLS session);
-- profile fields: client certificate (PEM), private key (PEM, optional
-  passphrase), trust store (CA file or directory), expected server identity
-  (host name or address, default: the profile address), minimum TLS version
-  (1.2 default, 1.3 opt-in);
-- a `TlsTmSecurityCallback` implementation: map the peer certificate to a
-  security name (SAN/CN first, fingerprint as fallback), reject an empty name;
-- certificate and key paths go through the same absolute-path rules as MIB
-  paths; private keys are referenced in place and never copied into the
-  application data directory;
-- failure messages that name the actual problem: untrusted issuer, expired or
-  not-yet-valid certificate, identity mismatch, missing client certificate,
-  rejected security name.
+- `Transport` gains **TLS**; selecting it forces SNMPv3 and disables the USM
+  fields, because the certificate is the identity (RFC 5591);
+- profile fields for the client certificate, private key (empty = combined
+  PEM), passphrase, trust store (CA file or hashed directory), TSM security
+  name, expected server identity, minimum TLS version (1.2 default/1.3
+  opt-in), the identity check and an optional SHA-256 fingerprint pin;
+- local validation before a request: absolute paths, PEM parsing, key and
+  certificate match, validity window and trust-store loading;
+- `TlsTmSecurityCallback` mapping a peer certificate to a security name and
+  enforcing the pin;
+- RFC 5343 engine-ID discovery when the profile has no context engine ID,
+  cached per address:port;
+- failure messages naming the cause: hostname mismatch, untrusted/expired
+  issuer, a peer that requires a client certificate, a pinned-fingerprint
+  mismatch, and connect failures.
+
+The phase's laboratory found that Debian's net-snmp 5.9.4 TLS is pinned to
+`TLSv1_method()` and caps `SSL_CTX_set_max_proto_version` at TLS 1.0, which
+OpenSSL 3 on trixie no longer provides; the lab therefore runs a patched
+net-snmp on `tlstcp:1161` (see `fleet-infra/ct161-snmp-test-01/`). It also
+found four snmp++ 4.0.2 client defects, carried as patches 0002-0005 and
+recorded in ADR 0008:
+
+1. a later TLS target was served by the first connection;
+2. connect and a silent handshake blocked for the kernel's SYN timeout, and
+   a dead stream was reused;
+3. TSM responses could never match their request (sender vs local security
+   name);
+4. TSM's msgID 0 and local securityEngineID confused the response queue.
 
 **Done when:** GET, WALK and SET succeed against net-snmp with `tlstcp:` and a
-generated test CA; each failure mode above is reproduced deliberately and shows
-its own message; a self-signed agent can be pinned by fingerprint without
-disabling identity checking globally.
+generated test CA; each failure mode shows its own message; a self-signed
+agent can be pinned without disabling identity checking globally. Measured
+2026-11-20 against the patched net-snmp on CT161, app on re-01:
+
+| Check | Result |
+|---|---|
+| GUI GET `sysName.0` over TLS | `tls-test` |
+| GUI WALK `ifEntry` over TLS | 40 rows, 8 requests |
+| GUI TABLE `ifEntry` over TLS | 2 rows |
+| `tls-probe`: GET, GETNEXT, GETBULK, WALK (37 rows), SET | pass |
+| `tls-probe`: same session, refused target | `Transport operation failed` + `connect failed: Connection refused` |
+| Wrong expected identity | `server certificate rejected: hostname mismatch` |
+| Wrong trust store | `server certificate rejected: self-signed certificate in certificate chain` |
+| Wrong pinned fingerprint | `the server certificate does not match the pinned fingerprint` |
+| No client certificate | peer alert; the connection closes and the reason is shown |
+| Unit tests | 9/9 Linux and macOS |
+
+Known limit: the application executes TLS/TSM requests through the engine's
+blocking calls. The asynchronous v3 path still correlates the response by a
+msgID that net-snmp's TSM responses do not carry; the transport and the
+blocking path are proven, and fixing the async correlation is the next
+library-side task. DTLS remains unsupported because 4.0.2 has no transport
+for it.
 
 ### Phase 5 — notifications over TCP and TLS: design and a prerequisite
 

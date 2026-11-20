@@ -35,6 +35,7 @@
 #include "ui_varbinds.h"
 #include "snmp_pp/snmp_pp.h"
 #include "trapreceiver.h"
+#include "tlssupport.h"
 
 class Agent: public QObject
 {
@@ -76,9 +77,34 @@ public:
 
 protected:
     int Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist = false);
-    // Chooses the TCP mapping's connect bound for this target, if the profile
-    // uses TCP. A no-op for UDP and for an unpatched snmp++.
+    // Chooses the stream mapping's connect bound for this target, if the
+    // profile uses TCP or TLS. A no-op for UDP and for an unpatched snmp++.
     void ConfigureTransport(AgentProfile *ap, const Address &target);
+
+    // Installs TLSTM mappings for the profile's certificate material, once
+    // per settings change. False means @p error says what to fix.
+    bool ConfigureTls(AgentProfile *ap, QString *error);
+
+    // Snmp::error_msg() plus the TLS transport's own reason when there is one.
+    QString ErrorText(int status) const;
+
+    // The last reason TLSTM recorded (handshake, certificate, socket).
+    QString TlsLastError(void) const;
+
+    // TLS/TSM requests run through the blocking engine calls for now. The
+    // asynchronous v3 path correlates the response by a msgID that net-snmp's
+    // TSM responses do not carry; see tests/tools/tls-probe and the Phase 4
+    // report. The app still renders the reply through the same callback code.
+    bool TlsProfileSelected(void) const;
+    void WalkTls(const QString &oid);
+
+    // TSM has no engine-ID discovery of its own. When the profile does not
+    // carry a context engine ID, ask the agent for snmpEngineID.0 once and
+    // put the answer on the PDU. Cached per address:port.
+    bool EnsureTlsContext(AgentProfile *ap, const Address &target, Pdu *pdu,
+                          QString *error);
+    bool DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
+                             QByteArray *engineId, QString *error);
 
 private:
     QString GetValueString(MibSelection &ms, Vb* vb);
@@ -160,7 +186,11 @@ private:
     bool start_result;
     QString start_err;
  
-    Snmp *snmp;
+    SnmpbSession *snmp;
+    TlsSettings tls_settings;
+    TlsSecurityCallback tls_callback;
+    bool tls_configured;
+    QHash<QString, QByteArray> tls_engine_ids;
     v3MP *v3mp;
     QTimer timer;
 

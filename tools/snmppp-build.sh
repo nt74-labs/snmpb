@@ -13,7 +13,10 @@
 #     application owns the event loop and both sides must agree on it;
 #   - no Snmp_pp namespace (the application's sources use the global names, and
 #     a namespace mismatch links against symbols that do not exist);
-#   - the TCP client fixes in patches/snmp++/0001-tcp-client-reconnect.patch.
+#   - the stream-client and TSM fixes in patches/snmp++/ (TCP reconnect and
+#     target follow in 0001; TLS target follow, bounded connect/handshake and
+#     diagnostics in 0002; TSM response matching, zero msgID and engine-table
+#     entries in 0003-0005).
 #
 # The tarball is pinned by SHA-256 so a changed download is a build failure,
 # not a silent difference between one developer's machine and another's.
