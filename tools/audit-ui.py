@@ -26,6 +26,11 @@ for path in sorted(glob.glob("app/*.ui")):
     for name, body in labels:
         if "<property name=\"buddy\">" in body:
             continue
+        # A word-wrapped label is prose — a hint that explains a page — not a
+        # field label, so there is no control to buddy it with. Field labels
+        # stay in scope: they are the ones a keyboard user has to reach.
+        if re.search(r'<property name="wordWrap">\s*<bool>true</bool>', body):
+            continue
         text = re.search(r'<property name="text">\s*<string>(.*?)</string>', body, re.S)
         if text and text.group(1).strip() and not text.group(1).startswith("&lt;"):
             findings.append(f"label without buddy: {name} ({text.group(1)[:24]})")
