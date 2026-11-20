@@ -4,7 +4,8 @@
 - Date: 2026-11-20
 - Scope: SNMP over TCP (RFC 3430), SNMP over TLS (RFC 6353 with TSM,
   RFC 5591), a working trap receiver, and the USM verification that precedes
-  them.
+  them. Phases 6-8 — full-application correctness audit, resource audit, and
+  the user manual — are release gates for 2.1; §11 is the 2.2 parity backlog.
 
 This document is the plan of record for the next release. It records *what the
 engine already implements* and *what we therefore do not write*, so that the
@@ -325,6 +326,18 @@ blocking path are proven, and fixing the async correlation is the next
 library-side task. DTLS remains unsupported because 4.0.2 has no transport
 for it.
 
+Follow-up found while demonstrating the phase: the profile dialog had a third
+latent defect. It could open on one profile while the page held another (menu
+entry never named the profile, and `setCurrentItem()` on a tree that has never
+been shown delivers no `currentItemChanged`), so an edit went to the profile
+*the page* remembered rather than the highlighted one; and populating a page
+blocked the signals of every descendant, which stops a `QLineEdit` from
+repainting, so the name/address/port fields kept the previous profile's text.
+Fixed 2026-11-20: the dialog populates explicitly from the profile the
+application is using, only the widgets whose setters are connected are
+blocked, and the protocol check boxes are applied without a round trip through
+the manager (which also stops a cloned profile from overwriting its source).
+
 ### Phase 5 — notifications over TCP and TLS: design and a prerequisite
 
 Sending a notification to a TCP or TLS receiver is cheap: `Snmp::trap()` takes a
@@ -413,6 +426,75 @@ an unknown identity rejected; receiver restart followed by sender reconnect
 without restarting the agent; 200 notifications/s for 60 s with a flat RSS; every
 row showing transport, peer address and certificate identity.
 
+### Phase 6 — application-wide correctness audit
+
+Phase 1-4 each proved one feature. This phase asks the opposite question: what
+does the whole application do when it is used badly? The profile dialog's three
+latent defects (Phase 3, Phase 4 follow-up) are the argument — every one of them
+survived a "the feature works" demonstration and only fell out of driving the
+dialog like a user.
+
+Work:
+
+- a sanitizer build (`-fsanitize=address,undefined,leak`, Linux debug) that runs
+  the unit suite and every `tests/tools/` harness;
+- `SNMPB_WARNINGS_AS_ERRORS=ON` clean on all three platforms, no exceptions;
+- every dialog driven keyboard-only (Tab order, mnemonics, default button,
+  Escape), because that is how the profile bug was invisible to click-tests;
+- every error path exercised and its message reviewed for cause and remedy: no
+  agent, wrong community, refused TLS, missing client certificate, wrong CA,
+  pinned-fingerprint mismatch, busy trap port, MIB with a syntax error,
+  unwritable log;
+- `tools/audit-ui.py` as the static gate, plus the dynamic pass above.
+
+**Done when:** no sanitizer report across the suite and the harnesses; the static
+audit passes; every dialog is operable without a mouse; the error catalogue is
+written down once (manual, Phase 8) instead of being paraphrased per dialog.
+
+### Phase 7 — resource and lifecycle audit
+
+Correctness under load is a different question from correctness of a request.
+Measured scenarios, same script on the lab box, app on `re-01`:
+
+| Scenario | Watch |
+|---|---|
+| idle 10 min, trap receiver on | RSS, CPU %, threads, FDs, swap |
+| 1 000 v2c traps at ~50/s | RSS slope, list growth, CPU during and after |
+| walk of `1.3.6.1.2.1` twice | result model, RSS after clearing |
+| MIB library reload x10 | parsed-tree cache, RSS, load time |
+| profile dialog open/close x100 | dialog objects, FDs, RSS |
+| 50 TLS reconnects + 10 agent restarts | socket leak, engine-ID cache growth |
+
+Known items to fix here: `TrapItem` keeps a `new Vb(...)` per binding and never
+frees it (deferred from Phase 2); the trap list and the engine-ID cache have no
+cap; nothing bounds the MIB editor's undo history.
+
+**Done when:** a baseline table exists for each scenario (RSS, FDs, threads,
+swap, idle CPU), RSS is flat after warm-up within ±5 %, no descriptor grows over
+a run, swap stays at zero, and the leak path is gone rather than documented.
+
+### Phase 8 — built-in manual (F1) for users
+
+The manual is currently a placeholder. This phase makes it the thing a new user
+reads first, and the thing an experienced user presses F1 for.
+
+- context help: F1 opens the page for the focused dialog or panel, not a generic
+  index;
+- topics: first GET against a lab agent; profiles and transports (UDP, TCP,
+  TLS with certificate material); USM and the SHA-2/AES matrix; MIB import,
+  library and editor; tables and walks; trap receiver and INFORM; the
+  troubleshooting table built from Phase 6's error catalogue; keyboard
+  shortcuts; where configuration and logs live on each OS;
+- screenshots produced by `tools/help-shots.sh` against the lab desktop, so they
+  are regenerated rather than hand-edited (and are our own work, not vendor
+  artwork);
+- shipped inside the installer, readable offline — the same HTML source feeds
+  `README.md` where the content overlaps.
+
+**Done when:** every menu action and every dialog has a topic, F1 works from
+each of them, the screenshot set is reproducible by one command, and the
+troubleshooting table lists the exact strings the application prints.
+
 ## 6. Out of scope for 2.1, with reasons
 
 | Item | Why not |
@@ -421,9 +503,15 @@ row showing transport, peer address and certificate identity.
 | SNMP over SSH (RFC 5592) | not an application concern in this codebase; agent-side toolkits only |
 | AgentX / agent simulation | `adr/0002-no-agentpp.md`; unchanged |
 | OS certificate stores (Keychain, CryptoAPI, NSS) | needs platform code; PEM files first, store integration later |
-| VACM editor | valuable, unrelated to transport; a trap/TLS release should not grow a second feature |
+| VACM editor | valuable, unrelated to transport; scheduled in §11 |
 | TCP/TLS trap receiver | Phase 5 |
-| Trap filtering, severity, persistence, rule engine | iReasoning-grade trap management; Phase 2 fixes correctness, not workflow |
+| Trap filtering, severity, persistence, rule engine | iReasoning-grade trap management; Phase 2 fixes correctness, not workflow; scheduled in §11 |
+
+The workflow features that make the reference product "professional" — trap
+sender, trap rules, watches and graphs, scripting/CLI, trap persistence,
+address groups, device snapshot/compare — are out of 2.1 for the same reason:
+2.1 is the transport-and-trust release. They are ordered in §11, which is
+written from the free-vs-professional analysis rather than from feature envy.
 
 ## 7. Test beds
 
@@ -496,3 +584,44 @@ whether the profile dialog offers "system trust store" as a trust-store choice;
 - Integration scripts live under `tests/tools/` and can be re-run against the
   lab without manual steps.
 - No new dependency, no new installer.
+- Phase 6 passes: sanitizer-clean suite and harnesses, warnings-as-errors, every
+  dialog operable keyboard-only, one error catalogue.
+- Phase 7's baseline table exists for every scenario, with a flat RSS and no
+  descriptor growth.
+- Phase 8's manual covers every dialog and menu action, F1 is contextual, and
+  the screenshots regenerate with one command.
+
+## 11. 2.2 backlog — parity with the reference product
+
+Source: `~/projects/agent-reports/2026-11-20-snmpb-ireasoning-feature-gap.md`
+(free "Personal" vs "Professional" edition, MIB Browser 16 Build 6004, vendor
+documentation and release notes). Two conclusions from that analysis shape the
+backlog:
+
+- **Protocol coverage is already met and exceeded.** Professional's additions
+  over free are SNMPv3, unlimited MIBs, discovery, graphs, USM/VACM
+  administration and rule actions; 2.1 has v3 with SHA-2 and AES-256, unlimited
+  MIBs, TCP/TLS and a MIB editor — none of which the reference product documents
+  even for Enterprise.
+- **The remaining delta is workflow**, and almost all of it exists in *both*
+  editions, so it is a parity gap rather than a licence gap.
+
+Ordered by how much a person debugging SNMP would miss it:
+
+| # | Feature | Why it matters | Cost |
+|---|---|---|---|
+| 1 | Trap/INFORM **sender** with bookmarks and varbind fill-in | the most-used tool in our own trap loop; we can answer INFORMs but not originate | small |
+| 2 | Trap **rules**: severity, acknowledge, suppression window | turns a flat list into triage; v16 of the reference adds exactly this | medium |
+| 3 | **Watches** (periodic polling) and the **graph** (rate view, PNG/CSV) | we have snapshots only, no time series | medium |
+| 4 | **Scripting / CLI** (`GET`/`SET` script files, batch `snmpget`/`snmpwalk`) | the GUI cannot serve CI or repeatable evidence capture | medium |
+| 5 | Trap **persistence** | the panel is lost on exit | small |
+| 6 | **Address groups** (one target, N agents) | fleet checks are N manual runs today | small |
+| 7 | **Device snapshot / compare** | "what changed" triage | medium |
+| 8 | **usmUserTable / VACM** provisioning | the only way to configure an agent from the tool | medium |
+| 9 | **Ping / traceroute** | saves a terminal hop on a timeout | small |
+| 10 | Verify **DES/3-DES** privacy and **IPv6** claims against the USM matrix before claiming parity | both are listed as included in *all* editions | verification only |
+
+Explicitly not pursued: Enterprise web client/service mode, switch port mapper,
+the separate agent simulator, the Java component/SNMP API, SMTP+OAuth trap
+forwarding, SNMP expressions, AgentX. Reasons are in §4 of the gap report.
+

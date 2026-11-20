@@ -442,6 +442,10 @@ QString Snmpb::GetLogConfigFile(void)
 
 void Snmpb::ManageAgentProfiles(bool)
 {
+    // Same preamble as the toolbar button next to the agent combo: state which
+    // profile the application is using before the dialog decides what to show,
+    // otherwise the dialog opens on the profile it displayed last.
+    apm->SetSelectedAgent(w.AgentProfile->currentText());
     apm->Execute();
 }
 
