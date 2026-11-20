@@ -40,9 +40,16 @@ private:
     void AddPaths(const QStringList &paths);
     void RefreshSummary(void);
 
-    // Returns the number of files that ended up in the library.
+    // Returns the number of files that ended up in the library. `outcomes`
+    // carries one human-readable line per source path, which is what the
+    // per-folder report is built from.
     int ImportOne(const QString &path, QStringList &imported, QStringList &failed,
-                  QStringList &shadowed);
+                  QStringList &shadowed, QHash<QString, QString> &outcomes);
+
+    // The result of an import can be many lines (one per folder, then one per
+    // file), so it is shown in a scrollable report rather than in the one-line
+    // footer or in a stack of message boxes.
+    void ShowReport(const QString &text);
 
     // Walks the imported modules' IMPORTS clauses and offers to add whatever
     // is missing. Returns when nothing is missing or the user gives up.

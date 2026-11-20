@@ -10,6 +10,13 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
+#include <QHash>
+#include <QMap>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QFontDatabase>
+#include <QGuiApplication>
+#include <QClipboard>
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
@@ -73,10 +80,15 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
     QLabel *where = new QLabel(tr("Where the files go:"), this);
     outer->addWidget(where);
 
-    copyIn = new QRadioButton(tr("Copy into my MIB collection: %1")
+    // Mnemonics on both options: arrow-key navigation between radio buttons is
+    // not reliable on every platform/theme, and Tab treats an exclusive group
+    // as one stop, so Alt+C / Alt+U is the only guaranteed way for a keyboard
+    // user to change the choice.
+    copyIn = new QRadioButton(tr("&Copy into my MIB collection: %1")
                                   .arg(AppPaths::MibCollectionDir()), this);
     copyIn->setChecked(true);
-    inPlace = new QRadioButton(tr("Use the files where they are (adds their folder to the MIB search path)"), this);
+    inPlace = new QRadioButton(tr("&Use the files where they are (adds their "
+                                  "folder to the MIB search path)"), this);
 
     outer->addWidget(copyIn);
     outer->addWidget(inPlace);
@@ -189,22 +201,27 @@ void MibImportDialog::RefreshSummary(void)
     }
 
     QString text = tr("%n file(s) selected", "", files->count());
+    // QStringLiteral, not QLatin1String: the separator is an em dash, and
+    // Latin-1 would turn its three UTF-8 bytes into three characters
+    // ("â€”"), which is exactly what the import dialog used to show.
     if (invalid > 0)
-        text += QLatin1String(" — ") + tr("%n file(s) will be skipped (not a MIB)", "", invalid);
+        text += QStringLiteral(" — ") + tr("%n file(s) will be skipped (not a MIB)", "", invalid);
     if (valid > 0)
-        text += QLatin1String(" — ") + tr("%n module(s) to import", "", valid);
+        text += QStringLiteral(" — ") + tr("%n module(s) to import", "", valid);
 
     summary->setText(text);
 }
 
 int MibImportDialog::ImportOne(const QString &path, QStringList &imported,
-                               QStringList &failed, QStringList &shadowed)
+                               QStringList &failed, QStringList &shadowed,
+                               QHash<QString, QString> &outcomes)
 {
     const MibIndexEntry source = MibIndex::Probe(path);
 
     if (!source.isValid())
     {
         failed << tr("%1 — %2").arg(QFileInfo(path).fileName(), source.problem);
+        outcomes.insert(path, tr("skipped — %1").arg(source.problem));
         return 0;
     }
 
@@ -235,6 +252,8 @@ int MibImportDialog::ImportOne(const QString &path, QStringList &imported,
                 // Same declared module, kept on purpose: the collection copy is
                 // older or unwanted. Nothing to do for this file.
                 imported << source.module;
+                outcomes.insert(path, tr("kept the copy already in the collection (%1)")
+                                         .arg(source.module));
                 return 0;
             }
         }
@@ -245,6 +264,7 @@ int MibImportDialog::ImportOne(const QString &path, QStringList &imported,
             if (!QFile::copy(path, target))
             {
                 failed << tr("%1 — cannot copy to %2").arg(source.file, target);
+                outcomes.insert(path, tr("failed — cannot copy to %1").arg(target));
                 return 0;
             }
         }
@@ -262,6 +282,7 @@ int MibImportDialog::ImportOne(const QString &path, QStringList &imported,
     }
 
     imported << source.module;
+    outcomes.insert(path, tr("imported as %1").arg(source.module));
     return 1;
 }
 
@@ -287,10 +308,12 @@ void MibImportDialog::DoImport(void)
     QStringList imported;
     QStringList failed;
     QStringList shadowed;
+    QHash<QString, QString> outcomes;
 
     for (int i = 0; i < files->count(); ++i)
     {
-        if (ImportOne(PathOf(files->item(i)), imported, failed, shadowed) < 0)
+        if (ImportOne(PathOf(files->item(i)), imported, failed, shadowed,
+                      outcomes) < 0)
             return; // cancelled
     }
 
@@ -299,24 +322,87 @@ void MibImportDialog::DoImport(void)
     if (!imported.isEmpty())
         s->MibModuleObj()->LoadModules(imported);
 
-    if (!failed.isEmpty())
+    // Group the outcome by source folder. A vendor drop is usually one folder,
+    // but an import can mix several, and then "what came from where" is the
+    // question the user actually has. This report is transient, so it is
+    // allowed to be long and to scroll; the always-visible footer stays a
+    // single elided line.
+    QMap<QString, QStringList> perDir;
+    for (int i = 0; i < files->count(); ++i)
     {
-        QMessageBox::warning(this, tr("Import MIB"),
-                             tr("These files were not imported:\n\n%1")
-                                 .arg(failed.mid(0, 20).join(QStringLiteral("\n"))));
+        const QString path = PathOf(files->item(i));
+        const QString line = outcomes.value(path);
+        if (line.isEmpty())
+            continue;
+        perDir[QFileInfo(path).absolutePath()]
+            << QStringLiteral("    %1 — %2")
+                   .arg(QFileInfo(path).fileName(), line);
+    }
+
+    QStringList report;
+    report << tr("%1 file(s) read, %2 module(s) imported, %3 failed, %4 shadowed")
+                  .arg(files->count())
+                  .arg(imported.size())
+                  .arg(failed.size())
+                  .arg(shadowed.size());
+
+    for (QMap<QString, QStringList>::const_iterator it = perDir.constBegin();
+         it != perDir.constEnd(); ++it)
+    {
+        report << QString();
+        report << tr("%1  (%2 file(s))").arg(it.key()).arg(it.value().size());
+        report << it.value();
     }
 
     if (!shadowed.isEmpty())
     {
-        QMessageBox::information(this, tr("Import MIB"),
-                                 tr("These modules are now shadowed by a copy earlier "
-                                    "on the MIB search path:\n\n%1")
-                                     .arg(shadowed.join(QStringLiteral("\n"))));
+        report << QString();
+        report << tr("Shadowed by a copy earlier on the MIB search path:");
+        report << QStringLiteral("    ") + shadowed.join(QStringLiteral(", "));
     }
+
+    // Quiet happy path: one folder, nothing skipped, nothing shadowed. Anything
+    // worth reading gets the scrollable report instead of a message box that
+    // truncates at twenty lines.
+    if (!failed.isEmpty() || !shadowed.isEmpty() || perDir.size() > 1)
+        ShowReport(report.join(QLatin1Char('\n')));
 
     ResolveMissingImports(imported);
 
     accept();
+}
+
+void MibImportDialog::ShowReport(const QString &text)
+{
+    QDialog report(this);
+    report.setObjectName(QLatin1String("MibImportReport"));
+    report.setWindowTitle(tr("Import MIB — result"));
+    report.resize(720, 400);
+
+    QVBoxLayout *layout = new QVBoxLayout(&report);
+
+    QPlainTextEdit *view = new QPlainTextEdit(&report);
+    view->setReadOnly(true);
+    view->setPlainText(text);
+    view->setLineWrapMode(QPlainTextEdit::NoWrap);
+    view->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    layout->addWidget(view);
+
+    QHBoxLayout *buttons = new QHBoxLayout();
+    buttons->addStretch(1);
+    QPushButton *copy = new QPushButton(tr("Copy"), &report);
+    QPushButton *close = new QPushButton(tr("Close"), &report);
+    close->setDefault(true);
+    buttons->addWidget(copy);
+    buttons->addWidget(close);
+    layout->addLayout(buttons);
+
+    connect(copy, &QPushButton::clicked, view, [view]() {
+        QGuiApplication::clipboard()->setText(view->toPlainText());
+    });
+    connect(close, &QPushButton::clicked, &report, &QDialog::accept);
+
+    report.exec();
 }
 
 void MibImportDialog::ResolveMissingImports(QStringList modules)
@@ -368,11 +454,12 @@ void MibImportDialog::ResolveMissingImports(QStringList modules)
 
         QStringList failed;
         QStringList shadowed;
+        QHash<QString, QString> outcomes;
         int added = 0;
 
         for (const QString &path : chosen)
         {
-            if (ImportOne(path, modules, failed, shadowed) > 0)
+            if (ImportOne(path, modules, failed, shadowed, outcomes) > 0)
                 ++added;
         }
 
