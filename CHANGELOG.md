@@ -7,6 +7,26 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **The MIB Library names what did not load, instead of leaving it `Pending`.**
+  A module that was preloaded, had a file in the index, was handed to the
+  compiler and still never appeared in the tree used to sit on "Pending"
+  forever with no reason. It now shows **Not loaded** with the explanation, and
+  the state is recorded per module rather than only printed to the log. The
+  measured case — `CISCO-IP-STAT-MIB`, which net-snmp 5.9.4.pre2 refuses once
+  any other module has been parsed but accepts as the first thing it reads — is
+  handled rather than reported: the library retries failures on a fresh tree
+  with them at the front and records the set in `mibfirst`, so the retry costs
+  one rebuild on the first start and never again. Two guards keep that from
+  turning into its own problem: a file that fails even when read first is
+  recorded in `mibstuck` and is not retried again (otherwise every start would
+  pay two tree builds forever), and a retry that loses more modules than it
+  saves is undone — net-snmp's parser carries a failed module's pending imports
+  into the next file, and no single MIB is worth a tree missing fifteen others.
+- **A `Shadowed` state for modules defined twice.** A module that exists in
+  both the collection and a search path is listed twice, and both rows used to
+  read "Loaded" because the check is per module name. The row whose file is not
+  in use now reads `Shadowed`, its tooltip names the file that wins, and the
+  footer counts them (`· 5 shadowed`).
 - **TLS transport per agent profile (RFC 6353 + TSM, RFC 5591).** The profile
   carries the client certificate, private key (or a combined PEM), optional
   passphrase, an explicit trust store (CA file or hashed directory), the TSM

@@ -237,6 +237,69 @@ void MibModule::SaveMibPreloads(void)
     settings.endArray();
 }
 
+void MibModule::ReadMibFirstLoads(void)
+{
+    QSettings settings;
+
+    QStringList storedFirst;
+    const int first = settings.beginReadArray("mibfirst");
+    for (int i = 0; i < first; ++i) {
+        settings.setArrayIndex(i);
+        const QString value = settings.value("mib").toString();
+        if (!value.isEmpty())
+            storedFirst << value;
+    }
+    settings.endArray();
+
+    QStringList storedStuck;
+    const int stuck = settings.beginReadArray("mibstuck");
+    for (int i = 0; i < stuck; ++i) {
+        settings.setArrayIndex(i);
+        const QString value = settings.value("mib").toString();
+        if (!value.isEmpty())
+            storedStuck << value;
+    }
+    settings.endArray();
+
+    // Only a module that is still preloaded has any business holding a slot in
+    // either set: unloading a module must not leave a phantom entry behind.
+    FirstLoad.clear();
+    for (const QString &name : storedFirst)
+        if (Wanted.contains(name) && !FirstLoad.contains(name))
+            FirstLoad << name;
+
+    Stuck.clear();
+    for (const QString &name : storedStuck)
+        if (Wanted.contains(name) && !Stuck.contains(name))
+            Stuck << name;
+
+    if (FirstLoad != storedFirst || Stuck != storedStuck)
+        SaveMibFirstLoads();
+}
+
+void MibModule::SaveMibFirstLoads(void)
+{
+    QSettings settings;
+
+    // Same reason as SaveMibPreloads: a QSettings array never shrinks on its
+    // own, so an emptied key would keep its old entries alive.
+    settings.remove(QStringLiteral("mibfirst"));
+    settings.beginWriteArray("mibfirst");
+    for (int i = 0; i < FirstLoad.size(); ++i) {
+        settings.setArrayIndex(i);
+        settings.setValue("mib", FirstLoad[i]);
+    }
+    settings.endArray();
+
+    settings.remove(QStringLiteral("mibstuck"));
+    settings.beginWriteArray("mibstuck");
+    for (int i = 0; i < Stuck.size(); ++i) {
+        settings.setArrayIndex(i);
+        settings.setValue("mib", Stuck[i]);
+    }
+    settings.endArray();
+}
+
 QString MibModule::ResolveModuleName(const QString &nameOrFile) const
 {
     if (nameOrFile.isEmpty())
@@ -395,6 +458,7 @@ void MibModule::Refresh()
 {
     ReadMibPaths();
     ReadMibPreloads();
+    ReadMibFirstLoads();
 
     // The editor installs its own handler while verifying a module; every
     // library operation takes the handler back.
@@ -415,19 +479,167 @@ void MibModule::Refresh()
     // while the application is running is invisible to it, so loading by name
     // silently finds nothing. The index already knows the file for every
     // module, and the path form of LoadModule() reads it directly.
+    //
+    // Modules that once needed to be read before anything else go first, so a
+    // machine that hit the compiler quirk below pays for its retry exactly
+    // once, not on every start.
     QStringList files;
+    QStringList deferred;
     for (const QString &module : Wanted) {
-        if (const MibIndexEntry *entry = index.Entry(module))
-            files << entry->path;
+        const MibIndexEntry *entry = index.Entry(module);
+        const QString file = entry ? entry->path : module;  // type-only / built-in
+        if (FirstLoad.contains(module))
+            files << file;
         else
-            files << module;    // built-in / type-only module: resolve by name
+            deferred << file;
     }
+    files += deferred;
 
     s->MibLoaderObj()->Load(files);
+
+    // net-snmp cannot unload a single module, so retrying anything means
+    // rebuilding the tree. That is still worth doing after a failure, because
+    // one measured case is order-dependent rather than broken: 5.9.4.pre2
+    // refuses CISCO-IP-STAT-MIB once *any* other module has been parsed, and
+    // accepts it as the first thing it reads. Give those files the front of the
+    // queue, rebuild once, and remember the outcome.
+    //
+    // Two sets, because the two outcomes cost very different things:
+    //   mibfirst  the retry rescued them -- load them first from now on, so the
+    //             retry itself never happens again;
+    //   mibstuck  the retry did not rescue them -- do not try again. Retrying a
+    //             genuinely broken file every start would mean two full tree
+    //             builds on every start, forever.
+    const QStringList failures = s->MibLoaderObj()->Failures();
+    if (!failures.isEmpty())
+    {
+        QStringList retryable;
+        for (const QString &entry : failures)
+        {
+            const QString module = ModuleForEntry(entry);
+            // Only a file that exists can be order-dependent. A bare module
+            // name that no path declares is simply absent, and handing it to
+            // net-snmp again is worse than useless: a failed read leaves the
+            // parser's pending IMPORTS behind, and the *next* file inherits
+            // them (measured: one stale preload cost fifteen working modules).
+            const bool is_file = entry.contains(QLatin1Char('/')) &&
+                                 QFileInfo::exists(entry);
+            if (is_file && !Stuck.contains(module))
+                retryable << entry;
+        }
+
+        if (!retryable.isEmpty())
+        {
+            QStringList retry = retryable;
+            for (const QString &file : files)
+                if (!retry.contains(file))
+                    retry << file;
+
+            emit LogError(tr("Retrying %n module(s) before the rest: the compiler "
+                             "only reads them on a fresh tree.", "",
+                             retryable.size()));
+
+            InitLib(1);
+            s->MibLoaderObj()->Load(retry);
+
+            const QStringList after = s->MibLoaderObj()->Failures();
+
+            if (after.size() > failures.size())
+            {
+                // The retry lost more modules than it saved. Undo it rather
+                // than keep a tree that is missing working modules: these files
+                // are not order-dependent, they are incompatible, and they must
+                // not be retried again.
+                for (const QString &entry : retryable)
+                {
+                    const QString module = ModuleForEntry(entry);
+                    if (!module.isEmpty() && !Stuck.contains(module))
+                        Stuck << module;
+                }
+                SaveMibFirstLoads();
+
+                InitLib(1);
+                s->MibLoaderObj()->Load(files);
+            }
+            else
+            {
+                for (const QString &entry : retryable)
+                {
+                    const QString module = ModuleForEntry(entry);
+                    if (module.isEmpty())
+                        continue;
+                    if (after.contains(entry))
+                    {
+                        if (!Stuck.contains(module))
+                            Stuck << module;
+                    }
+                    else if (!FirstLoad.contains(module))
+                    {
+                        FirstLoad << module;
+                    }
+                }
+                SaveMibFirstLoads();
+            }
+        }
+    }
+
+    RecordLoadProblems();
 
     RootOids.clear();
 
     emit ModulesChanged();
+}
+
+void MibModule::RecordLoadProblems(void)
+{
+    // A module can be in the preload list, have a file in the index, be handed
+    // to the compiler and still not appear in the tree. Until now that showed
+    // as "Pending" with no explanation, which reads like "queued" and never
+    // resolves. Record the loader's answer per module so the Library can say
+    // what happened; the log line is the long form.
+    LoadProblems.clear();
+
+    for (const QString &entry : s->MibLoaderObj()->Failures())
+    {
+        const QString module = ModuleForEntry(entry);
+
+        // Two different failures hide behind the same empty answer from the
+        // compiler, and the remedy differs: a file that is gone needs the
+        // module removed or re-imported, a file that is present needs a
+        // compiler it can be read by.
+        const bool is_path = entry.contains(QLatin1Char('/'))
+                          || entry.contains(QLatin1Char('\\'));
+        QString problem;
+        if (!is_path)
+            problem = tr("No file on the MIB search paths declares %1.").arg(entry);
+        else if (QFileInfo::exists(entry))
+            problem = tr("The MIB compiler read %1 but produced no module for it. "
+                         "This MIB may need a different net-snmp version.")
+                          .arg(entry);
+        else
+            problem = tr("%1 is no longer on disk. Remove the module, or import "
+                         "the file again.").arg(entry);
+
+        LoadProblems.insert(module, problem);
+        emit LogError(tr("Error: `%1` cannot be loaded: %2").arg(entry, problem));
+    }
+}
+
+QString MibModule::ModuleForEntry(const QString &entry) const
+{
+    if (const MibIndexEntry *found = index.EntryForPath(entry))
+        return found->module;
+
+    // A bare module name (type-only or built-in) is already a module name.
+    if (!entry.contains(QLatin1Char('/')) && !entry.contains(QLatin1Char('\\')))
+        return entry;
+
+    return QFileInfo(entry).fileName();
+}
+
+QString MibModule::LastLoadProblem(const QString &module) const
+{
+    return LoadProblems.value(module);
 }
 
 void MibModule::RescanPath()

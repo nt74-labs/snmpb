@@ -762,6 +762,7 @@ void MibViewLoader::Load(QStringList &modules)
     }
 
     loaded.clear();
+    failed.clear();
 
     MibBackend *mib = Mib();
 
@@ -796,8 +797,12 @@ void MibViewLoader::Load(QStringList &modules)
             loaded << info;
         else
         {
-            emit LogError(tr("Error: `%1` module cannot be loaded (not in MIB paths)")
-                                  .arg(module));
+            // Keep the entry in the shape the caller gave it: the library uses
+            // it to retry the same file, and reports it by module name. The
+            // error is not logged here: a failure that a retry cures is not an
+            // error, and the library is the only caller that knows which one
+            // this is.
+            failed << module;
         }
     }
 
