@@ -180,6 +180,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
   margins, 8 px spacing and a 320 px minimum width.
 
 ### Fixed
+- **The Agent Profiles dialog could show one profile while editing another.**
+  Three separate defects, all measured on the lab box: *Tools → Agent Profiles*
+  never told the dialog which profile the application was using, and
+  `setCurrentItem()` on a tree that has never been shown does not deliver
+  `currentItemChanged`, so the dialog opened on whichever profile the page last
+  held — an edit then went to *that* profile, not the highlighted one. Populating
+  a page blocked the signals of **every** descendant of the stacked widget;
+  blocking a `QLineEdit`'s signals also stops it repainting, so the name,
+  address and port fields kept the previous profile's text while the tree and
+  the transport combo already showed the new one. And applying a profile's
+  protocol set to the check boxes went back through the manager's `toggled()`
+  slots, which write into whichever profile is current — cloning a profile
+  overwrote the profile it was cloned from. The dialog now opens on the
+  application's profile and populates explicitly, only the widgets whose setters
+  are connected are blocked (never the line edits), and the protocol page is
+  applied without a round trip through the manager.
 - **The TLS client could answer from the wrong agent, hang and hide every
   failure.** Four defects in snmp++ 4.0.2: `TLSTM::send()` reused the first
   outbound session for a later target; connect and a silent handshake blocked

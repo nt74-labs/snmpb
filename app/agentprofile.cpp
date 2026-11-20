@@ -29,31 +29,13 @@
 
 namespace {
 
-// Populating a page is not an edit. A blocker on the stacked widget would not
-// help: QSignalBlocker stops the object's own signals, not its children's, and
-// every combo and spin box on the page is a child. Blocking the descendants
-// for the duration keeps setCurrentIndex()/setValue() from calling the setters
-// and writing the previous profile's values into the selected one.
-class DescendantSignalsBlocked
-{
-public:
-    explicit DescendantSignalsBlocked(QObject *root)
-    {
-        objects_ = root->findChildren<QObject *>();
-        objects_.prepend(root);
-        for (QObject *object : objects_)
-            object->blockSignals(true);
-    }
-
-    ~DescendantSignalsBlocked()
-    {
-        for (QObject *object : objects_)
-            object->blockSignals(false);
-    }
-
-private:
-    QList<QObject *> objects_;
-};
+// Populating a page is not an edit, so the widgets whose set*() emits a
+// connected signal get blocked while the page is filled: the transport combo,
+// the spin boxes, the protocol check boxes and the TLS version/verify pair.
+// The line edits are deliberately NOT blocked: blocking a QLineEdit's signals
+// also stops it repainting, so the page kept showing the previous profile's
+// name, address and port while the tree already highlighted the new one
+// (measured on the lab box, Qt 6, xfvb + Xfce).
 
 } // namespace
 
@@ -265,6 +247,22 @@ void AgentProfileManager::WriteConfigFile (void)
 
 void AgentProfileManager::Execute (void)
 {
+    // The dialog must open on the profile the application is working with, and
+    // the page must match the highlighted row. Neither can be left to the
+    // tree's currentItemChanged signal: Tools -> Agent Profiles never named a
+    // profile, and Qt does not deliver the change for a tree that has not been
+    // shown yet (measured: the combo said lab-tls while the page still held
+    // localhost's name, address and port, and a subsequent edit went to
+    // localhost). Populate explicitly before the dialog is shown.
+    QTreeWidgetItem *item = ap.ProfileTree->currentItem();
+    if (!item && ap.ProfileTree->topLevelItemCount() > 0)
+        item = ap.ProfileTree->topLevelItem(0);
+    if (item)
+    {
+        ap.ProfileTree->setCurrentItem(item);
+        SelectedAgentProfile(item, NULL);
+    }
+
     // Fill-in loaded user names
     // Filling the combo is not an edit. currentIndexChanged would otherwise
     // call SetSecName() and write the first user into whichever profile
@@ -315,6 +313,11 @@ void AgentProfileManager::SetSelectedAgent(QString a)
         if (item->text(0) == a)
         {
             ap.ProfileTree->setCurrentItem(item);
+            // Populate here as well: while the dialog is closed the tree has
+            // never been shown, and setCurrentItem() alone does not reach
+            // SelectedAgentProfile() in that state, so the page would keep the
+            // profile it displayed last.
+            SelectedAgentProfile(item, NULL);
             break;
         }
     }
@@ -795,8 +798,16 @@ void AgentProfile::ProtocolV3Support(bool checked)
 
 int AgentProfile::SelectAgentProfile(QTreeWidgetItem * item)
 {
-    // Selecting a profile displays it; it does not edit it.
-    DescendantSignalsBlocked blocker(ap->ProfileProps);
+    // Selecting a profile displays it; it does not edit it. Only the widgets
+    // listed in the namespace comment above are blocked, never the line edits
+    // (see there for why).
+    QSignalBlocker transportBlocked(ap->Transport);
+    QSignalBlocker retriesBlocked(ap->Retries);
+    QSignalBlocker timeoutBlocked(ap->Timeout);
+    QSignalBlocker secNameBlocked(ap->SecName);
+    QSignalBlocker secLevelBlocked(ap->SecLevel);
+    QSignalBlocker tlsMinVersionBlocked(ap->TlsMinVersion);
+    QSignalBlocker tlsVerifyBlocked(ap->TlsVerify);
 
     if (item == general)
     {
@@ -889,6 +900,14 @@ void AgentProfile::ApplyTlsWidgets(void)
 
 void AgentProfile::ApplySupportedProtocol(void)
 {
+    // Applying a profile's protocol set to the check boxes must not be routed
+    // back through the manager's toggled() slots: those write into whatever
+    // profile happens to be current, which is how a cloned profile used to
+    // overwrite the profile it was cloned from.
+    QSignalBlocker v1Blocked(ap->V1);
+    QSignalBlocker v2Blocked(ap->V2);
+    QSignalBlocker v3Blocked(ap->V3);
+
     // Order is important: first set the ones that are supported ...
     if (v1support)
     {
