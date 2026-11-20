@@ -475,6 +475,9 @@ MIB editor's undo history. The engine-ID cache is already bounded by the
 library, so that one is a configuration line rather than new code:
 `v3MP::set_cache_size_limit` and `USM::set_max_discovered_engine_ids` (api audit
 §4.8) — record the values chosen here in the manual's troubleshooting page.
+Snmp++'s OpenSSL legacy provider is now unloaded in `main()` after the sessions
+are destroyed; keep it in the sanitizer run's scope so a reintroduced leak shows
+up there.
 
 **Done when:** a baseline table exists for each scenario (RSS, FDs, threads,
 swap, idle CPU), RSS is flat after warm-up within ±5 %, no descriptor grows over
@@ -628,9 +631,11 @@ Ordered by how much a person debugging SNMP would miss it:
 | 7 | **Device snapshot / compare** | "what changed" triage | medium |
 | 8 | **usmUserTable / VACM** provisioning, including **RFC 3414 key change** (`USM::key_update_prepare/commit`) | the only way to configure or rotate a user on an agent from the tool | medium |
 | 9 | **Ping / traceroute** | saves a terminal hop on a timeout | small |
-| 10 | Verify **DES/3-DES** privacy and **IPv6** claims against the USM matrix before claiming parity | both are listed as included in *all* editions; 4.0.2 ships `PrivDES`/`Priv3DES_EDE` and `AuthPriv` loads the OpenSSL legacy provider automatically, so this is verification only | verification only |
+| 10 | Verify **DES/3-DES** privacy and **IPv6** claims before claiming parity | DES is now measured (MD5/DES and SHA-1/DES in `usm-matrix`, 48/48 including the legacy rows); 3-DES is implemented in snmp++ but the lab agent offers DES and AES only, so it has no peer to test against; IPv6 still unverified | verification only |
 | 11 | **Localized USM keys** (import/export; store derived keys instead of passphrases) | `USM::add_localized_user`/`save_localized_users` already exist; removes plaintext passphrases from `agents.ini` | small |
 | 12 | **Diagnostics panel** fed by the USM/TSM counters (`usmStatsWrongDigests`, `NotInTimeWindows`, `UnknownUserNames`, `UnknownEngineIDs`, TSM counters) | turns "it times out" into a named cause; the counters are process-local, so they cover received notifications and inbound authentication failures, not outgoing timeouts | small |
+| 13 | **MIB import with dependency closure** — when a module's `IMPORTS` cannot be resolved, list what is missing and add it from the search paths instead of leaving the user with an empty tree (`tools/mib-closure.py` already does the analysis, as a CLI) | importing vendor MIBs is the first thing a new user does, and it is currently the most common way to get stuck | small |
+| 14 | **Quirky-MIB mode** — load a malformed module with warnings instead of failing, and show the warnings in the module library | the reference product ships "Lenient parsing" in *both* editions; real vendor MIBs are the input, not textbook ones | medium |
 
 Explicitly not pursued: Enterprise web client/service mode, switch port mapper,
 the separate agent simulator, the Java component/SNMP API, SMTP+OAuth trap

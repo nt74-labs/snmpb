@@ -26,6 +26,7 @@
 #include <QTranslator>
 #include <QLibraryInfo>
 #include <csignal>
+#include <snmp_pp/auth_priv.h>
 #include "snmpb.h"
 #include "mibeditor.h"
 #include "uimetrics.h"
@@ -103,19 +104,33 @@ int main( int argc, char ** argv )
     l10n_app.load(":/i18n/snmpb." + QLocale::system().name());
     app.installTranslator(&l10n_app);
 
-    Snmpb snmpb;
-
-    QMainWindow mw;
-    snmpb.BindToGUI(&mw);
-    mw.show();
-    app.connect(&app, SIGNAL( lastWindowClosed() ), &app, SLOT( quit() ));
-
-    // Load a file specified as argument (or by Finder) in the Mib Editor
-    if (!file_to_open.isEmpty())
+    int exit_code = 0;
     {
-        snmpb.MibEditorObj()->MibFileOpen(file_to_open);
-        snmpb.ShowEditorTab();
+        Snmpb snmpb;
+
+        QMainWindow mw;
+        snmpb.BindToGUI(&mw);
+        mw.show();
+        app.connect(&app, SIGNAL( lastWindowClosed() ), &app, SLOT( quit() ));
+
+        // Load a file specified as argument (or by Finder) in the Mib Editor
+        if (!file_to_open.isEmpty())
+        {
+            snmpb.MibEditorObj()->MibFileOpen(file_to_open);
+            snmpb.ShowEditorTab();
+        }
+
+        exit_code = app.exec();
     }
 
-    return app.exec();
+    // snmp++ loads the OpenSSL 3 "legacy" provider from the first AuthPriv so
+    // that DES keeps working, and documents the release as the application's
+    // job. Do it here: the session objects are already destroyed, so nothing
+    // can use a DES cipher afterwards, and the provider's memory is not still
+    // allocated when the process ends.
+#if defined(_USE_OPENSSL) && OPENSSL_VERSION_NUMBER >= 0x30000000
+    AuthPriv::unload_openssl_legacy_provider();
+#endif
+
+    return exit_code;
 }
