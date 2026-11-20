@@ -90,6 +90,11 @@ public:
     // Diagnostic from the last attempt to compile `module`, empty on success.
     QString LastLoadError(const QString &module) const;
 
+    // Set when the module was handed to the compiler and did not come back:
+    // the compiler had nothing to say (no error, no nodes), so this is the
+    // explanation the Library shows instead of leaving the row on "Pending".
+    QString LastLoadProblem(const QString &module) const;
+
 signals:
     void ModulesChanged();
     void LogError(const QString& text);
@@ -102,7 +107,11 @@ public slots:
 private:
     void InitLib(int restart);
     void RebuildRoots(void);
+    void RecordLoadProblems(void);
+    QString ModuleForEntry(const QString &entry) const;
     void SaveMibPreloads(void);
+    void ReadMibFirstLoads(void);
+    void SaveMibFirstLoads(void);
     void WriteMibPaths(const QStringList &paths);
     void CompilerError(const MibError &error);
     QString ResolveModuleName(const QString &nameOrFile) const;
@@ -112,8 +121,11 @@ private:
 
     MibIndex index;
     QStringList Wanted;                 // module names loaded at every start
+    QStringList FirstLoad;              // modules that must be parsed first
+    QStringList Stuck;                  // modules that fail even when parsed first
     QHash<QString, QString> RootOids;   // module -> numeric root, built lazily
     QHash<QString, QString> LoadErrors;
+    QHash<QString, QString> LoadProblems;
 
     enum AutomaticLoadingPolicy Policy;
     bool ErrorWhileLoading;

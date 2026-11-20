@@ -170,17 +170,33 @@ void MibLibrary::Refresh(void)
 
     int loaded_count = 0;
     int error_count = 0;
+    int shadowed_count = 0;
 
     for (const MibIndexEntry &entry : index->Entries())
     {
         const bool preloaded = s->MibModuleObj()->IsPreloaded(entry.module);
         const QString error = s->MibModuleObj()->LastLoadError(entry.module);
+        const QString problem = s->MibModuleObj()->LastLoadProblem(entry.module);
         const bool loaded = s->MibModuleObj()->IsLoaded(entry.module);
 
         QString state;
         if (!error.isEmpty())
         {
             state = tr("Error");
+            ++error_count;
+        }
+        else if (!entry.shadowedBy.isEmpty())
+        {
+            // Before any "loaded" test: this row is a file whose module is
+            // already defined by an earlier directory. IsLoaded() answers per
+            // module name, so both copies used to read "Loaded" although only
+            // one of them is in the tree.
+            state = tr("Shadowed");
+            ++shadowed_count;
+        }
+        else if (!problem.isEmpty() && !loaded)
+        {
+            state = tr("Not loaded");
             ++error_count;
         }
         else if (loaded && preloaded)
@@ -218,11 +234,13 @@ void MibLibrary::Refresh(void)
         item->setData(ModuleColumn, Qt::UserRole + 1, entry.module);
         item->setData(StateColumn, Qt::UserRole, loaded);
 
-        if (!error.isEmpty())
+        if (!error.isEmpty() || (!problem.isEmpty() && !loaded
+                                 && entry.shadowedBy.isEmpty()))
         {
             const QBrush red(QColor(0xcc, 0x00, 0x00));
             item->setForeground(StateColumn, red);
-            item->setToolTip(StateColumn, error);
+            item->setToolTip(StateColumn,
+                             error.isEmpty() ? problem : error);
         }
         else if (!entry.isValid())
         {
@@ -231,7 +249,9 @@ void MibLibrary::Refresh(void)
         else if (!entry.shadowedBy.isEmpty())
         {
             item->setToolTip(StateColumn,
-                             tr("Shadowed by %1").arg(entry.shadowedBy));
+                             tr("Not in use: the module is already defined by %1, "
+                                "which comes earlier on the MIB search path.")
+                                 .arg(entry.shadowedBy));
         }
     }
 
@@ -267,6 +287,8 @@ void MibLibrary::Refresh(void)
                          .arg(modules->topLevelItemCount())
                          .arg(loaded_count)
                          .arg(error_count);
+    if (shadowed_count > 0)
+        footer += tr(" · %1 shadowed").arg(shadowed_count);
     if (paths.size() > 1)
         footer += tr(" · %1 MIB paths").arg(paths.size());
     else
@@ -342,6 +364,7 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
     const QStringList missing = index->MissingImports(*entry);
     const QStringList dependents = index->Dependents(entry->module);
     const QString error = s->MibModuleObj()->LastLoadError(entry->module);
+    const QString problem = s->MibModuleObj()->LastLoadProblem(entry->module);
 
     QString html;
 
@@ -357,9 +380,12 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
         facts << tr("<b>Last revision:</b> %1").arg(entry->revision);
     facts << tr("<b>Size:</b> %1 bytes").arg(entry->size);
     if (!entry->shadowedBy.isEmpty())
-        facts << tr("<b>Shadowed by:</b> %1").arg(entry->shadowedBy.toHtmlEscaped());
+        facts << tr("<b>Shadowed by:</b> %1 <span style='color:#666;'>(not in use)</span>")
+                     .arg(entry->shadowedBy.toHtmlEscaped());
     if (!error.isEmpty())
         facts << tr("<b style='color:#c00;'>Error:</b> %1").arg(error.toHtmlEscaped());
+    else if (!problem.isEmpty())
+        facts << tr("<b style='color:#c00;'>Not loaded:</b> %1").arg(problem.toHtmlEscaped());
 
     html += QStringLiteral("<p>%1</p>").arg(facts.join(QStringLiteral("<br>")));
 

@@ -180,6 +180,12 @@ public:
     MibViewLoader();
     void Load (QStringList &);
 
+    // The entries of the last Load() call that did not end up in the tree, in
+    // the same form they were passed in (a path when the caller had one). The
+    // library needs them twice: to show a row's real state instead of
+    // "Pending", and to retry them first on a fresh tree.
+    QStringList Failures(void) const { return failed; }
+
     // Module names this loader compiled successfully. The library asks for
     // these instead of re-deriving "loaded" from the backend: net-snmp's
     // which_module() answers for modules it has only indexed, and a module
@@ -197,6 +203,7 @@ private:
     int IsPartOfLoadedModules(const MibNodeInfo *smiNode);
     
     QList<const MibModuleInfo*> loaded;
+    QStringList failed;
     int ignoreconformance;
     int ignoreleafs;
     
