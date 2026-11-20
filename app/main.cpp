@@ -26,6 +26,8 @@
 #include <QTranslator>
 #include <QLibraryInfo>
 #include <csignal>
+#include <cstdio>
+#include <QWidget>
 #include <snmp_pp/auth_priv.h>
 #include "snmpb.h"
 #include "mibeditor.h"
@@ -103,6 +105,28 @@ int main( int argc, char ** argv )
     QTranslator l10n_app;
     l10n_app.load(":/i18n/snmpb." + QLocale::system().name());
     app.installTranslator(&l10n_app);
+
+    // Keyboard audit hook (Phase 6). With SNMPB_FOCUS_TRACE=1 every focus stop
+    // is printed with the dialog it belongs to, so "operable without a mouse"
+    // becomes a list a script can diff against the form's widgets instead of
+    // something a screenshot has to be squinted at. Debug aid only: it is inert
+    // unless the variable is set.
+    if (qEnvironmentVariableIsSet("SNMPB_FOCUS_TRACE"))
+    {
+        QObject::connect(&app, &QApplication::focusChanged,
+                         [](QWidget *, QWidget *now) {
+            if (!now)
+                return;
+            QWidget *top = QApplication::activeModalWidget();
+            if (!top)
+                top = QApplication::activeWindow();
+            std::fprintf(stderr, "focus: %s %s/%s\n",
+                         now->metaObject()->className(),
+                         top ? top->objectName().toUtf8().constData() : "none",
+                         now->objectName().toUtf8().constData());
+            std::fflush(stderr);
+        });
+    }
 
     int exit_code = 0;
     {
