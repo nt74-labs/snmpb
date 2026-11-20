@@ -48,8 +48,11 @@ Two facts limit scope:
 5. **The security-name mapping is ours.** `TlsTmSecurityCallback` has no default
    implementation in the library; we implement SAN/CN mapping with a
    fingerprint fallback and reject an empty name, as RFC 6353 requires.
-6. **Notification reception stays UDP in 2.1.** TCP/TLS trap reception is a
-   separate, scoped release (`docs/roadmap.md`, Phase 5).
+6. **Notification reception stays UDP in 2.1.** TCP/TLS trap reception is not
+   only deferred: its server transports accept one inbound connection at a time,
+   while a trap receiver needs one per sender. It is blocked on upstream
+   multi-connection support; the listener-list design and the precedents are in
+   `docs/roadmap.md`, Phase 5.
 7. **DTLS is out of scope** until the library provides a DTLS transport
    mapping. We do not write a second TLS stack.
 8. **No forking or vendoring of snmp++ for transport work.** If a patch is
@@ -79,7 +82,10 @@ Two facts limit scope:
 - A TLS profile cannot also carry a USM user; validation rejects that
   combination instead of silently ignoring one of the two.
 - The trap receiver keeps two code paths (UDP now, others later) rather than one
-  generic path; accepted, because the generic path does not exist upstream.
+  generic path; accepted, because the generic path does not exist upstream. When
+  a TCP/TLS listener does arrive, it is a **list of listeners** (transport,
+  bind, port, certificate, accepted identities), which is the model `snmptrapd`,
+  MG-SOFT Trap Ringer and SNMP4J all use.
 - Documentation must state DTLS is unsupported rather than implying TLS implies
   both.
 - Revisit this ADR when snmp++ ships a DTLS transport mapping, or when a TLS

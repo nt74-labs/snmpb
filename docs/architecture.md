@@ -155,7 +155,7 @@ uses:
 | Notifications (RFC 3413, 3418) | yes | trap/inform receiver, UDP only |
 | Transport: UDP over IPv4/IPv6 (RFC 3417) | yes | yes |
 | Transport: TCP (RFC 3430) | yes (`TcpTransportMapping`, `TcpAddress`) | **no** — planned 2.1 |
-| Transport: TLS over TCP (RFC 6353), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`) | **no** — planned 2.1 |
+| Transport: TLS over TCP (RFC 6353, updated by RFC 9456 for TLS 1.3), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`) | **no** — planned 2.1 |
 | Transport: DTLS over UDP (RFC 6353) | **no** — not implemented in 4.0.2 | no |
 | SNMP over SSH (RFC 5592) | AGENT++ side | no |
 
