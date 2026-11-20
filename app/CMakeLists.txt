@@ -46,11 +46,15 @@ set(GUI_SOURCES
     mibtextedit.h
     mibview.cpp
     mibview.h
+    operationbar.cpp
+    operationbar.h
     preferences.cpp
     uimetrics.cpp
     preferences.h
     uimetrics.h
     preferences.ui
+    querydetail.cpp
+    querydetail.h
     queryview.cpp
     queryview.h
     replace.ui

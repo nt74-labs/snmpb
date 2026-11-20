@@ -37,6 +37,7 @@ class AgentProfileManager;
 class USMProfileManager;
 class Preferences;
 class MibLibrary;
+class OperationBar;
 
 class QDockWidget;
 class QTabWidget;
@@ -75,6 +76,10 @@ public slots:
     void ShowDiscoveryTab(void);
     void ShowTrapsTab(void);
     void ShowLogTab(void);
+    // Raises the Query Results page and gives it the keyboard. Every operation
+    // (walk, get, set, table view) lands there, so it is what the user asked
+    // for, not wherever the focus happened to be.
+    void ShowQueryResults(void);
     void Find(void);
     void FindNext(void);
     void ReloadMibs(void);
@@ -90,6 +95,11 @@ protected:
 private:
     void BuildWorkspace(QMainWindow *mw);
 
+    // Two widgets emit the same operation signals -- the global bar and a
+    // result row's detail window. Both end in the same Agent slots; this is
+    // that one routing table.
+    void WireOperations(QObject *source);
+
     // The six peer tabs of 2.0 became one result area; the editor became a
     // window of its own. These are its pages, in this order.
     enum WorkspacePage
@@ -104,6 +114,7 @@ private:
     QMainWindow *mainwin;
     QTabWidget *workspace;
     QDockWidget *explorerDock;
+    OperationBar *operations;
     MibLibrary *library;
 
 private:

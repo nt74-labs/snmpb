@@ -3,6 +3,7 @@
 
 #include "queryview.h"
 #include "querymodels.h"
+#include "querydetail.h"
 #include "export.h"
 
 #include <QApplication>
@@ -15,6 +16,7 @@
 #include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -79,6 +81,7 @@ private:
 
 QueryView::QueryView(QWidget *parent)
     : QWidget(parent)
+    , m_detail(nullptr)
 {
     m_results = new QueryResultModel(this);
     m_table = new QueryTableModel(this);
@@ -199,6 +202,25 @@ QueryView::QueryView(QWidget *parent)
     connect(m_export, &QPushButton::clicked,
             this, &QueryView::exportCsv);
 
+    // A double click inspects the row; it does not edit it in place, because a
+    // walk can contain an exception or a 4 kB octet string and neither fits in
+    // a cell.
+    connect(m_results_view, &QTableView::doubleClicked,
+            this, &QueryView::showDetails);
+
+    // iReasoning updates the OID field from the selected result row. Without
+    // it, acting on a row means retyping an OID that is already on screen.
+    connect(m_results_view->selectionModel(),
+            &QItemSelectionModel::currentRowChanged,
+            this, [this](const QModelIndex &current, const QModelIndex &) {
+                if (!current.isValid())
+                    return;
+                const QModelIndex source = m_results_proxy->mapToSource(current);
+                if (!source.isValid())
+                    return;
+                emit oidSelected(m_results->entryAt(source.row()).oid);
+            });
+
     connect(m_results, &QueryModelBase::statusChanged,
             this, &QueryView::statusChanged);
     connect(m_table, &QueryModelBase::statusChanged,
@@ -299,6 +321,7 @@ void QueryView::showResultsPage()
     m_filter->clear();
     m_stack->setCurrentWidget(m_results_view);
     updateCounts();
+    emit resultsActivated();
 }
 
 void QueryView::showTablePage()
@@ -306,6 +329,52 @@ void QueryView::showTablePage()
     m_filter->clear();
     m_stack->setCurrentWidget(m_table_view);
     updateCounts();
+    emit resultsActivated();
+}
+
+void QueryView::focusResults()
+{
+    // The page that is showing, not always the flat list: "Table View" raises
+    // the pane and expects the table to be what the user sees and can steer.
+    QTableView *view = currentView();
+
+    view->setFocus(Qt::OtherFocusReason);
+
+    if ((view == m_results_view) && view->model() &&
+        (view->model()->rowCount() > 0) && !view->currentIndex().isValid())
+        view->setCurrentIndex(view->model()->index(0, 0));
+}
+
+void QueryView::ensureDetailDialog()
+{
+    if (m_detail)
+        return;
+
+    m_detail = new QueryDetailDialog(this);
+
+    connect(m_detail, &QueryDetailDialog::getRequested,
+            this, &QueryView::getRequested);
+    connect(m_detail, &QueryDetailDialog::getNextRequested,
+            this, &QueryView::getNextRequested);
+    connect(m_detail, &QueryDetailDialog::walkRequested,
+            this, &QueryView::walkRequested);
+    connect(m_detail, &QueryDetailDialog::tableRequested,
+            this, &QueryView::tableRequested);
+    connect(m_detail, &QueryDetailDialog::setValueRequested,
+            this, &QueryView::setValueRequested);
+}
+
+void QueryView::showDetails(const QModelIndex &index)
+{
+    if (!index.isValid())
+        return;
+
+    const QModelIndex source = m_results_proxy->mapToSource(index);
+    if (!source.isValid() || (source.row() >= m_results->rowCount()))
+        return;
+
+    ensureDetailDialog();
+    m_detail->showEntry(m_results->entryAt(source.row()));
 }
 
 void QueryView::resizeTableColumns()
@@ -538,7 +607,47 @@ void QueryView::tableContextMenu(const QPoint &position)
 
     view->setCurrentIndex(index);
 
+    // A result row carries an OID; a table-view cell does not, its instance is
+    // the row header. Only the first one can be the subject of an operation.
+    QueryResultEntry entry;
+    bool has_entry = false;
+
+    if (view == m_results_view)
+    {
+        const QModelIndex source = m_results_proxy->mapToSource(index);
+        if (source.isValid() && (source.row() < m_results->rowCount()))
+        {
+            entry = m_results->entryAt(source.row());
+            has_entry = true;
+        }
+    }
+
+    const bool operational = has_entry && !entry.oid.isEmpty();
+    if (operational)
+        emit oidSelected(entry.oid);
+
     QMenu menu(this);
+
+    QAction *details = nullptr;
+    QAction *get_oid = nullptr;
+    QAction *get_next_oid = nullptr;
+    QAction *walk_oid = nullptr;
+    QAction *table_oid = nullptr;
+    QAction *set_oid = nullptr;
+
+    if (operational)
+    {
+        details = menu.addAction(tr("Show Details…"));
+        menu.addSeparator();
+        get_oid = menu.addAction(tr("Get"));
+        get_next_oid = menu.addAction(tr("Get Next"));
+        walk_oid = menu.addAction(tr("Walk Subtree"));
+        table_oid = menu.addAction(tr("Table View"));
+        table_oid->setEnabled(!entry.tableOid.isEmpty());
+        set_oid = menu.addAction(tr("Set…"));
+        menu.addSeparator();
+    }
+
     QAction *copy_cell = menu.addAction(tr("Copy Cell"));
     QAction *copy_row = menu.addAction(tr("Copy Row"));
     menu.addSeparator();
@@ -548,7 +657,23 @@ void QueryView::tableContextMenu(const QPoint &position)
     if (!chosen)
         return;
 
-    if (chosen == copy_cell)
+    if (chosen == details)
+    {
+        ensureDetailDialog();
+        m_detail->showEntry(entry);
+    }
+    else if (chosen == get_oid)
+        emit getRequested(entry.oid);
+    else if (chosen == get_next_oid)
+        emit getNextRequested(entry.oid);
+    else if (chosen == walk_oid)
+        emit walkRequested(entry.objectOid.isEmpty() ? entry.oid
+                                                     : entry.objectOid);
+    else if (chosen == table_oid)
+        emit tableRequested(entry.tableOid);
+    else if (chosen == set_oid)
+        emit setValueRequested(entry.oid, entry.syntax, entry.value);
+    else if (chosen == copy_cell)
     {
         QString text = index.data(Qt::DisplayRole).toString();
         text.replace(QLatin1Char('\r'), QLatin1Char(' '));

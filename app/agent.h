@@ -26,6 +26,7 @@
 
 #include "snmpb.h"
 #include "mibview.h"
+#include "mibmodule.h"
 #include "mibbackend.h"
 #include "querymodels.h"
 #include "trap.h"
@@ -78,8 +79,17 @@ public slots:
     void GetFrom(const QString& oid, int op);
     void GetFromPromptInstance(const QString& oid, int op);
     void GetFromSelectInstance(const QString& oid, int op);
+
+    // One-argument forms of GetFrom(), so a widget that only knows "read this
+    // OID" can be connected straight to the operation it means.
+    void GetOid(const QString& oid) { GetFrom(oid, 0); }
+    void GetNextOid(const QString& oid) { GetFrom(oid, 1); }
+    void GetBulkOid(const QString& oid) { GetFrom(oid, 2); }
     void Set(const QString& oid, bool usevblist = false);
     void SetFrom(const QString& oid);
+    // SET with the value editor prefilled. Used by the result row inspector:
+    // the value on screen is the one the user is about to change.
+    void SetFromValue(const QString& oid, int syntax, const QString& value);
     void Stop(void);
     void TableViewFrom(const QString& oid);
     void Varbinds(void);
@@ -121,6 +131,12 @@ private:
     int requests;
     int objects;
     Oid theoid;
+
+    // Loading policy in force before a walk started. A walk is one operation
+    // over hundreds of objects, so it must not stop at a modal "load this
+    // module?" question per unknown OID, and it must not recompile the MIB
+    // tree mid-run; the previous policy is put back when it ends.
+    MibModule::AutomaticLoadingPolicy walk_policy;
 
     QLineEdit *le;
     QString tinstresult;

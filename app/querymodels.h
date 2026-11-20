@@ -17,6 +17,7 @@
 #define QUERYMODELS_H
 
 #include <QAbstractTableModel>
+#include <QByteArray>
 #include <QHash>
 #include <QSortFilterProxyModel>
 #include <QString>
@@ -31,6 +32,18 @@ struct QueryResultEntry
     // Symbolic name with instance ("sysName.0"); empty when no MIB module
     // resolves the OID.
     QString name;
+    // The object behind the instance, without the instance suffix
+    // ("1.3.6.1.2.1.1.5" for "…1.5.0"). A walk from a result row means "show me
+    // every instance of this object", and walking the instance itself returns
+    // nothing: GETBULK is a GETNEXT underneath, so it starts after the leaf.
+    QString objectOid;
+    // The table an instance belongs to ("1.3.6.1.2.1.2.2" for ifDescr.3), or
+    // empty when the object is not part of one. Table View needs the table, not
+    // the cell it was opened from.
+    QString tableOid;
+    // Wire syntax of the value (sNMP_SYNTAX_*). A SET editor needs it to show
+    // the right field, and the row inspector only knows it from here.
+    int syntax = 0;
     // Type label: the textual convention ("DisplayString") when the MIB defines
     // one, otherwise the wire syntax ("OCTET STRING", "Counter64").
     QString type;
@@ -39,6 +52,12 @@ struct QueryResultEntry
     // Empty when the variable binding came back normally, otherwise the
     // exception or the PDU error that applies to it.
     QString status;
+
+    // Raw octets of an OCTET STRING, OPAQUE or IpAddress value. The rendered
+    // text is what the table shows; these bytes are what a hex view and a
+    // "is this really what the agent sent?" question need. Empty for every
+    // other syntax.
+    QByteArray raw;
 
     bool isError() const { return !status.isEmpty(); }
 };

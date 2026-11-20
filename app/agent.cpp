@@ -88,6 +88,8 @@ Agent::Agent(Snmpb *snmpb)
 
     int status, status2;
 
+    walk_policy = MibModule::MIBLOAD_DEFAULT;
+
     Snmp::socket_startup();  // Initialize socket subsystem
 
     bool v4 = s->PreferencesObj()->GetEnableIPv4();
@@ -862,6 +864,32 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
     }
 
     entry.type = SyntaxName(vb.get_syntax());
+    entry.syntax = vb.get_syntax();
+
+    // Keep the octets as sent. The table shows the rendered text; the row
+    // inspector can show the same value as a hex dump, which is the only way to
+    // answer "did the agent send UTF-8, Latin-1, or something with a trailing
+    // NUL?" without guessing from the text.
+    switch (vb.get_syntax())
+    {
+    case sNMP_SYNTAX_OCTETS:
+    case sNMP_SYNTAX_OPAQUE:
+    case sNMP_SYNTAX_IPADDR:
+    {
+        // One buffer, static: a walk calls this for every varbind and the
+        // largest legal SNMP value is the UDP payload, not more than this.
+        static unsigned char raw[65535];
+        unsigned long len = 0;
+
+        if ((vb.get_value(raw, len, sizeof(raw)) == SNMP_CLASS_SUCCESS) &&
+            (len > 0))
+            entry.raw = QByteArray(reinterpret_cast<const char *>(raw),
+                                   static_cast<int>(len));
+        break;
+    }
+    default:
+        break;
+    }
 
     const MibNodeInfo *node = nullptr;
 
@@ -923,6 +951,33 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
     }
 
     entry.name = MibNameWithInstance(node, oidString);
+    entry.objectOid = node->OidString();
+
+    // A cell knows its table only by walking up the MIB: column -> row ->
+    // table. The row inspector uses it to offer Table View for a cell, which
+    // is the row a user actually clicked.
+    switch (node->Kind())
+    {
+    case MibKind::Column:
+    {
+        const MibNodeInfo *row = Mib()->Parent(node);
+        const MibNodeInfo *table = row ? Mib()->Parent(row) : nullptr;
+
+        if (table && (table->Kind() == MibKind::Table))
+            entry.tableOid = table->OidString();
+        break;
+    }
+    case MibKind::Row:
+    {
+        const MibNodeInfo *table = Mib()->Parent(node);
+
+        if (table && (table->Kind() == MibKind::Table))
+            entry.tableOid = table->OidString();
+        break;
+    }
+    default:
+        break;
+    }
 
     // The textual convention is what a user recognizes ("DisplayString",
     // "InterfaceIndex"); the wire syntax from above stays only when the MIB
@@ -1078,7 +1133,15 @@ end:
 cleanup:
     // Dont stop the timer, but put it back to the lower-rate trap timer value
     timer.start(TRAP_TIMER_MSEC);
-    s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_DEFAULT);
+
+    // A walk disabled automatic MIB loading for its own duration; put the
+    // configured policy back. Other operations still discard the "Yes to All"
+    // answer, which was only ever meant for the operation that asked.
+    if (iswalk)
+        s->MibModuleObj()->SetLoadingPolicy(walk_policy);
+    else
+        s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_DEFAULT);
+
     emit StartWalk(false);
     s->MainUI()->actionStop->setEnabled(false);
 }
@@ -1183,7 +1246,15 @@ void Agent::WalkFrom(const QString& oid)
     
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
-    
+
+    // No mid-walk MIB loading: LoadBestModule() would put a modal question in
+    // front of a running walk (once per unknown module) and each accepted
+    // answer rebuilds the tree, collapsing what the user had open. Names come
+    // from the modules already loaded; the rest are shown numerically, which
+    // is what every other browser does for an OID it cannot resolve.
+    walk_policy = s->MibModuleObj()->LoadingPolicy();
+    s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_NONE);
+
     // Clear some global vars
     requests = 0;
     objects  = 0;
@@ -1391,6 +1462,28 @@ void Agent::SetFrom(const QString& oid)
     MibSelection ms(s, s->MainUI()->MIBTree, "Set", MIBSELECTION_SET|MIBSELECTION_VALUE);
 
     if (ms.run(oid))
+    {
+        Vb *vb = ms.GetVarbind();
+        if (vb)
+        {
+            vblist.clear();
+            vblist += *vb;
+            Set(ms.GetOid(), true);
+        }
+    }
+}
+
+void Agent::SetFromValue(const QString& oid, int syntax, const QString& value)
+{
+    MibSelection ms(s, s->MainUI()->MIBTree, "Set", MIBSELECTION_SET|MIBSELECTION_VALUE);
+
+    // Only text is prefilled. For an enumeration the editor is a combo box
+    // keyed on the numeric value, and the rendered form ("up(1)") would be
+    // read as 0 and preselect the wrong entry. A blank field is honest; a
+    // silently wrong one is not.
+    const QString initial = (syntax == sNMP_SYNTAX_OCTETS) ? value : QString();
+
+    if (ms.run(oid, syntax, initial))
     {
         Vb *vb = ms.GetVarbind();
         if (vb)

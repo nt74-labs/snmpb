@@ -56,6 +56,7 @@ public:
     QString LoadBestModule(QString oid);
 
     void SetLoadingPolicy(enum AutomaticLoadingPolicy p) {Policy = p;}
+    enum AutomaticLoadingPolicy LoadingPolicy(void) const { return Policy; }
 
     void ReadMibPaths();
     void ReadMibPreloads();

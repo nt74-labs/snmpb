@@ -106,8 +106,14 @@ signals:
     // path keeps the two from having to know about each other.
     void EditMibFile(const QString &path);
 
+    // The OID as an operation should address it: a scalar gets its ".0"
+    // instance appended, because that is what a GET can read. The plain
+    // SelectedOid() above is what the object details pane shows.
+    void SelectedQueryOid(const QString &oid);
+
 protected slots:
     void SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old);
+    void NodeActivated( QTreeWidgetItem * item);
     void WalkFromNode(void);
     void GetFromNode(void);
     void GetFromNodePromptInstance(void);

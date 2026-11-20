@@ -28,6 +28,7 @@ class QTimer;
 class QueryFilterProxy;
 class QueryResultModel;
 class QueryTableModel;
+class QueryDetailDialog;
 
 class QueryView : public QWidget
 {
@@ -49,6 +50,9 @@ public slots:
     // Puts the keyboard in the filter field (Edit -> Find in Results).
     void focusFilter();
 
+    // Puts the keyboard on the result rows, for the arrow keys and Ctrl+C.
+    void focusResults();
+
     // Writes the visible rows to a CSV file chosen by the user.
     void exportCsv();
 
@@ -56,6 +60,27 @@ public slots:
     // that wants a different destination (a session file, a test) can reuse
     // the same serialisation the Export action uses.
     QByteArray resultsAsCsv() const;
+
+signals:
+    // A run started or the table view was requested: the window holding this
+    // pane should raise it. The pane cannot do that itself, because whether it
+    // is the current page of a tab widget is its parent's business.
+    void resultsActivated();
+
+    // Operations requested from a row's detail window or its context menu.
+    // The OID bar has its own signals; both end in the same Agent slots.
+    void getRequested(const QString &oid);
+    void getNextRequested(const QString &oid);
+    void getBulkRequested(const QString &oid);
+    void walkRequested(const QString &oid);
+    void setValueRequested(const QString &oid, int syntax,
+                           const QString &value);
+    void tableRequested(const QString &oid);
+    void stopRequested();
+
+    // The selected result row carries an OID. The operation bar follows it, so
+    // acting on a row does not mean retyping an OID that is already on screen.
+    void oidSelected(const QString &oid);
 
 private slots:
     void filterChanged(const QString &text);
@@ -68,6 +93,9 @@ private slots:
     void tableContextMenu(const QPoint &position);
     void resizeTableColumns();
 
+    // Double-click on a result row: the one-row inspector.
+    void showDetails(const QModelIndex &index);
+
 private:
     QTableView *currentView() const;
     QueryFilterProxy *currentProxy() const;
@@ -79,6 +107,7 @@ private:
 
     void setupView(QTableView *view, QueryFilterProxy *proxy);
     void showMessage(const QString &text, bool error = false);
+    void ensureDetailDialog();
 
     QueryResultModel *m_results;
     QueryTableModel *m_table;
@@ -97,6 +126,7 @@ private:
     QTimer *m_resize;
     QLabel *m_status;
     QLabel *m_counts;
+    QueryDetailDialog *m_detail;
 };
 
 #endif /* QUERYVIEW_H */

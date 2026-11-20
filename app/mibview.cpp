@@ -171,11 +171,27 @@ void BasicMibView::FindFromNode(void)
         find_uid.comboFind->setCurrentIndex(find_uid.comboFind->findText(find_string));
     find_last = model()->index(0, 0, QModelIndex());
     d.exec();
+
+    // The dialog had the keyboard; hand it back to the tree. Without this the
+    // found node is selected but the arrow keys still go nowhere, so "find,
+    // then read it" needs a click in between. It is also what makes Enter on
+    // the found node run the query.
+    if (currentItem())
+        scrollToItem(currentItem(), QAbstractItemView::PositionAtCenter);
+
+    setFocus(Qt::ShortcutFocusReason);
 }
 
 void BasicMibView::ExecuteFindNext(void)
 {
     Find(false);
+
+    // F3 repeats a search from anywhere in the main window. The result is the
+    // same as after the dialog: the node is selected, visible and focused.
+    if (currentItem())
+        scrollToItem(currentItem(), QAbstractItemView::PositionAtCenter);
+
+    setFocus(Qt::ShortcutFocusReason);
 }
 
 void BasicMibView::ExecuteFind(void)
@@ -236,8 +252,16 @@ void BasicMibView::Find(bool reevaluate)
             (!find_word && cur->text(0).contains(find_string, 
                            find_cs?Qt::CaseSensitive:Qt::CaseInsensitive)))
         {
-            // Found item
+            // Found item. Expand its ancestors first: a node four levels down
+            // in a collapsed branch is "selected" but invisible, and the user
+            // asked to see it. Focus is set last so the tree keeps the
+            // keyboard after the modal find dialog closes.
+            for (QTreeWidgetItem *parent = cur->parent(); parent;
+                 parent = parent->parent())
+                parent->setExpanded(true);
+
             setCurrentItem(cur);
+            scrollToItem(cur, QAbstractItemView::PositionAtCenter);
             find_last = indexFromItem(cur);
             break;
         }
@@ -365,8 +389,42 @@ MibView::MibView (QWidget * parent) : BasicMibView(parent)
     varbindsAct = new QAction(tr("Multiple Varbinds…"), this);
     connect(varbindsAct, SIGNAL(triggered()), this, SLOT(VarbindsFromNode()));
 
+    // Double-click queries the node, as it does in iReasoning and MG-SOFT: a
+    // scalar is read, a table/row/column walks its subtree. Expansion moves to
+    // the disclosure arrow and the keyboard, so navigating the tree and
+    // querying the agent stop competing for the same gesture.
+    setExpandsOnDoubleClick(false);
+    connect(this, SIGNAL(itemActivated(QTreeWidgetItem*,int)),
+            this, SLOT(NodeActivated(QTreeWidgetItem*)));
+
     walkinprogress = false;
     agentisv1 = true; 
+}
+
+void MibView::NodeActivated(QTreeWidgetItem *item)
+{
+    MibNode *node = static_cast<MibNode *>(item);
+    if (!node)
+        return;
+
+    switch (node->GetKind())
+    {
+    case MibNode::MIBNODE_SCALAR:
+        emit GetFromOid(node->GetOid() + QLatin1String(".0"), 0);
+        break;
+
+    // A subtree read is what the user wants from a table, a row or a column:
+    // one instance of a column says little, the whole column is the operation.
+    case MibNode::MIBNODE_TABLE:
+    case MibNode::MIBNODE_ROW:
+    case MibNode::MIBNODE_COLUMN:
+        emit WalkFromOid(node->GetOid());
+        break;
+
+    default:
+        item->setExpanded(!item->isExpanded());
+        break;
+    }
 }
 
 void MibView::WalkFromNode(void)
@@ -535,15 +593,25 @@ void MibView::VarbindsFromNode(void)
     emit VarbindsFromOid(oid);
 }
 
-void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem *)
+void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old)
 {
+    BasicMibView::SelectedNode(item, old);
+
     MibNode *node = (MibNode*)item;
-    QString text;
 
     if (node)
     {
+        QString text;
         node->PrintProperties(text);
         emit NodeProperties(text);
+
+        // The OID field wants the instance address for a scalar; the details
+        // pane above already has the bare object identifier.
+        QString oid(node->GetOid());
+        if (node->GetKind() == MibNode::MIBNODE_SCALAR)
+            oid += QLatin1String(".0");
+
+        emit SelectedQueryOid(oid);
     }
 
     UpdateOperationStates();

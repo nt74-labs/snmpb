@@ -125,3 +125,40 @@ change to the shipped MIB set) can be checked before release.
   AppImage built from the install tree.
 
 See `adr/` for the decisions that shaped this, and `release.md` for the process.
+
+## Dependency versions and protocol coverage
+
+SnmpB links **snmp++ 4.0.x** (current release line; 3.3/3.4/3.5 are past
+end-of-life, 3.6.x is the previous current line) with OpenSSL as the only
+crypto backend. `cmake/SnmpBDependencies.cmake` requires 4.0 or newer, so a
+distribution cannot silently build against an EOL branch.
+
+The agent-side toolkits (AGENT++, AgentX++) are deliberately **not** linked;
+see `adr/0002-no-agentpp.md`. The AGENT++ documents on queued instrumentation,
+multi-agent processes (4.3+ initialisation, one `Mib`/`RequestList`/`v3MP` per
+agent) and MIB lock order therefore do not describe this application. If an
+agent simulator ever becomes a separate component, the minimum is AGENT++ 4.5.x
+(4.0–4.3 are EOL) and the locking order is `mib->lock_mib()` →
+`entry->start_synch()`, released in reverse.
+
+Protocol coverage, from the library's own RFC table plus what SnmpB actually
+uses:
+
+| Area | In snmp++ 4.0.x | Used by SnmpB |
+|---|---|---|
+| SNMPv1/v2c/v3 framework (RFC 3410–3418, 3584) | yes | yes |
+| USM: MD5, SHA-1 (RFC 3414) | yes | yes |
+| USM: SHA-224/256/384/512 (RFC 7630, since snmp++ 3.3.6) | yes | yes, interoperability test still outstanding |
+| VACM as data (RFC 3415) | — | read/edit through ordinary requests |
+| Privacy: DES (RFC 3414), 3DES draft, AES-128 (RFC 3826) | yes | yes |
+| Privacy: AES-192/256 (de-facto key extension) | yes | yes |
+| Notifications (RFC 3413, 3418) | yes | trap/inform receiver |
+| Transport: UDP over IPv4/IPv6 (RFC 3417) | yes | yes |
+| Transport: TCP (RFC 3430) | yes | **no** |
+| Transport: TLS/DTLS (RFC 6353), TSM (RFC 5591) | yes | **no** |
+| SNMP over SSH (RFC 5592) | AGENT++ side | no |
+
+The last two rows are features the engine already has and the application does
+not expose. TCP is the cheap one: `TcpAddress` is a drop-in for `UdpAddress` in
+the session setup, with no new UI concept beyond a transport choice per agent
+profile.

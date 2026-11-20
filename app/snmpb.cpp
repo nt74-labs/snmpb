@@ -24,6 +24,8 @@
 #include <QDockWidget>
 #include "miblibrary.h"
 #include <QTabWidget>
+#include <QTimer>
+#include <QVBoxLayout>
 #include <QEvent>
 #include <qfileinfo.h>
 #include <qdir.h>
@@ -33,6 +35,7 @@
 #include "mibbackend.h"
 #include "mibmodule.h"
 #include "agent.h"
+#include "operationbar.h"
 #include "trap.h"
 #include "logsnmpb.h"
 #include "mibeditor.h"
@@ -155,6 +158,30 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect( w.actionFindInResults, SIGNAL( triggered(bool) ),
              w.Query, SLOT( focusFilter() ) );
 
+    // Operations started from the result pane: the global OID bar, a row's
+    // detail window and its context menu all go through the same Agent slots
+    // the tree menu uses, so there is one implementation of GET, WALK and SET,
+    // not three.
+    connect( w.Query, SIGNAL( resultsActivated() ),
+             this, SLOT( ShowQueryResults() ) );
+    WireOperations(w.Query);
+    WireOperations(operations);
+    connect( operations, SIGNAL( setRequested(QString) ),
+             agent, SLOT( SetFrom(QString) ) );
+    connect( w.Query, SIGNAL( setValueRequested(QString,int,QString) ),
+             agent, SLOT( SetFromValue(QString,int,QString) ) );
+
+    // Selecting a node fills the OID field with the address a GET can use: a
+    // scalar gets its .0 instance. iReasoning does the same, and it is what
+    // makes "select, press Get" work without retyping. The result table feeds
+    // the same field when a row is selected.
+    connect( w.MIBTree, &MibView::SelectedQueryOid,
+             operations, &OperationBar::setOid );
+    connect( w.Query, &QueryView::oidSelected,
+             operations, &OperationBar::setOid );
+    connect( agent, &Agent::StartWalk,
+             operations, &OperationBar::setWalkInProgress );
+
     // The Operations menu offers the same node-scoped actions as the MIB
     // tree's context menu; Stop and the varbinds dialog are the application-
     // wide ones, because they are not tied to a single selected node.
@@ -258,10 +285,22 @@ void Snmpb::BuildWorkspace(QMainWindow *mw)
     // Its page has to be re-parented before TabW is destroyed, below.
     editor->AttachWindow(w.EditorTab);
 
+    // The operation bar belongs above the tabs, not inside one page: the OID
+    // and the operations that read it are session state, and the user may be
+    // on the trap list when the next thing he wants is a walk.
+    operations = new OperationBar(mw);
+
+    auto *central = new QWidget(mw);
+    auto *central_layout = new QVBoxLayout(central);
+    central_layout->setContentsMargins(6, 4, 6, 0);
+    central_layout->setSpacing(0);
+    central_layout->addWidget(operations);
+    central_layout->addWidget(workspace, 1);
+
     // setCentralWidget() deletes the previous central widget, i.e. TabW. That
     // is intended: every page worth keeping has been re-parented by now. The
     // generated pointer is cleared so a later use cannot dereference it.
-    mw->setCentralWidget(workspace);
+    mw->setCentralWidget(central);
     w.TabW = nullptr;
 
     mw->resizeDocks({explorerDock}, {380}, Qt::Horizontal);
@@ -405,6 +444,53 @@ void Snmpb::ShowEditorTab(void)    { editor->ShowWindow(); }
 void Snmpb::ShowDiscoveryTab(void) { workspace->setCurrentIndex(DiscoveryPage); }
 void Snmpb::ShowTrapsTab(void)     { workspace->setCurrentIndex(TrapPage); }
 void Snmpb::ShowLogTab(void)       { workspace->setCurrentIndex(LogPage); }
+
+// Both the OID bar and a result row's detail window describe an operation with
+// the same signal names. One routing table keeps them from drifting apart.
+void Snmpb::WireOperations(QObject *source)
+{
+    connect(source, SIGNAL( getRequested(QString) ),
+            agent, SLOT( GetOid(QString) ));
+    connect(source, SIGNAL( getNextRequested(QString) ),
+            agent, SLOT( GetNextOid(QString) ));
+    connect(source, SIGNAL( getBulkRequested(QString) ),
+            agent, SLOT( GetBulkOid(QString) ));
+    connect(source, SIGNAL( walkRequested(QString) ),
+            agent, SLOT( WalkFrom(QString) ));
+    connect(source, SIGNAL( tableRequested(QString) ),
+            agent, SLOT( TableViewFrom(QString) ));
+    connect(source, SIGNAL( stopRequested() ),
+            agent, SLOT( Stop() ));
+    // SET is the one operation whose two sources differ: the bar has no value
+    // to offer, the row inspector does. Each is wired where it is created.
+}
+
+void Snmpb::ShowQueryResults(void)
+{
+    if (!workspace)
+        return;
+
+    // Deferred by one event-loop turn on purpose: a menu action fires before
+    // its menu closes, and closing a QMenu hands the focus back to the widget
+    // that opened it. Raising immediately would be undone a millisecond later.
+    QTimer::singleShot(0, this, [this]() {
+        workspace->setCurrentWidget(w.QueryLayout);
+
+        // The MIB editor is a window of its own and can be on top of the main
+        // window; a query started from the main window must not leave its
+        // results behind another window. activateWindow() is skipped when the
+        // main window is already active: on X11 it asks the window manager for
+        // focus, which restores the widget that had it and would undo the
+        // setFocus() below.
+        if (mainwin && !mainwin->isActiveWindow())
+        {
+            mainwin->raise();
+            mainwin->activateWindow();
+        }
+
+        w.Query->focusResults();
+    });
+}
 
 void Snmpb::Find(void)
 {
