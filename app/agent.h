@@ -207,6 +207,13 @@ private:
     bool tls_configured;
     QHash<QString, QByteArray> tls_engine_ids;
     v3MP *v3mp;
+
+    // Object descriptions already built for the current MIB set, keyed by the
+    // object OID. A table walk asks for the same column once per row; the
+    // DESCRIPTION and SYNTAX clauses are then shared by implicit sharing
+    // instead of copied per entry. Cleared when the compiler's module set
+    // changes (ModulesChanged), because a reload can change every answer.
+    QHash<QString, MibObjectDetails> object_details;
     QTimer timer;
 
     // Notification reception, and why it is off when it is off.

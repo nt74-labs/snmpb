@@ -14,6 +14,9 @@ set(GUI_SOURCES
     agentprofile.ui
     apppaths.cpp
     apppaths.h
+    detailstyle.cpp
+    detailstyle.h
+    dialogdraft.h
     discovery.cpp
     discovery.h
     find.ui
@@ -50,6 +53,8 @@ set(GUI_SOURCES
     objectdetails.h
     mibview.cpp
     mibview.h
+    netaddress.cpp
+    netaddress.h
     operationbar.cpp
     operationbar.h
     preferences.cpp

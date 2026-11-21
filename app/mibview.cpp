@@ -39,6 +39,7 @@
 #include <QStyleOptionViewItem>
 #include <QProxyStyle>
 
+#include "detailstyle.h"
 #include "mibnode.h"
 #include "mibview.h"
 
@@ -79,10 +80,12 @@ private:
         if (!(option->state & QStyle::State_Selected))
             return;
 
-        // A tint, not a bar: the row keeps the text colour it had, so a
-        // selected column does not turn into white-on-blue.
-        QColor fill = option->palette.color(QPalette::Highlight);
-        fill.setAlpha(option->state & QStyle::State_HasFocus ? 44 : 30);
+        // A tint, not a bar: the row keeps a text colour chosen for contrast
+        // against the composite, so a selected column does not turn into
+        // white-on-blue. The tint is stronger in a dark theme, where a 30 %
+        // accent over the window colour would be invisible.
+        const QColor fill = DetailStyle::SelectionFill(
+            option->palette, option->state & QStyle::State_HasFocus);
 
         QRect rect = option->rect.adjusted(1, 1, -1, -1);
 
@@ -135,8 +138,10 @@ private:
 };
 
 // Rows were 14 px apart: dense, but the glyphs were heavy enough that it read
-// as cramped rather than compact. A little air around the text is what makes
-// a modern tree feel calm, and it costs one line of vertical space per row.
+// as cramped rather than compact. 20 px is the smallest height that still
+// gives the glyph and the text a line of air; it is one step tighter than the
+// 22 px first attempt, because the dock is a working surface and every row
+// saved is another object visible without scrolling.
 class MibTreeDelegate : public QStyledItemDelegate
 {
 public:
@@ -146,7 +151,7 @@ public:
                    const QModelIndex &index) const override
     {
         QSize size = QStyledItemDelegate::sizeHint(option, index);
-        size.setHeight(qMax(size.height() + 6, 22));
+        size.setHeight(qMax(size.height() + 4, 20));
         return size;
     }
 
@@ -156,11 +161,19 @@ protected:
     {
         QStyledItemDelegate::initStyleOption(option, index);
 
-        // The tree paints its own selection tint, so the delegate must keep the
-        // normal text colour instead of the platform's highlight text.
+        // The tree paints its own selection tint. The text colour is chosen
+        // for contrast against that composite, not taken from the platform's
+        // HighlightedText (which assumes an opaque highlight bar).
         if (option->state & QStyle::State_Selected)
-            option->palette.setColor(QPalette::HighlightedText,
-                                     option->palette.color(QPalette::Text));
+        {
+            option->palette.setColor(
+                QPalette::HighlightedText,
+                DetailStyle::SelectionText(
+                    option->palette,
+                    DetailStyle::SelectionFill(
+                        option->palette,
+                        option->state & QStyle::State_HasFocus)));
+        }
     }
 };
 
@@ -192,9 +205,14 @@ BasicMibView::BasicMibView (QWidget * parent) : QTreeWidget(parent)
     setVerticalScrollMode( QAbstractItemView::ScrollPerPixel );
 
     // 20 px per level is a lot when the useful part of a name is at its end.
-    // 14 still separates the levels, and one less decorative root (see
-    // Populate()) buys another level back.
-    setIndentation( 14 );
+    // 12 still separates the levels, and removing the decorative root (see
+    // Populate()) buys another whole level back. A MIB path is deep by
+    // nature -- iso.org.dod.internet.mgmt.mib-2.system is seven levels before
+    // the first object -- so this is where density matters most. The
+    // single-child chain is left visible rather than folded: an operator
+    // navigates by those names ("under mib-2"), and a folded row would hide
+    // the OID they are looking for.
+    setIndentation( 12 );
 
     m_style = new MibTreeStyle(style());
     setStyle(m_style);

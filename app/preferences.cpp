@@ -34,6 +34,7 @@
 
 #include "mibmodule.h"
 #include "preferences.h"
+#include "dialogdraft.h"
 
 // Modules loaded before the first query. Small on purpose: a browser has to be
 // able to render a device it has never seen, and these are the subtrees a first
@@ -175,6 +176,13 @@ void Preferences::Init(void)
 
 void Preferences::Execute (void)
 {
+    // A preference is a draft until OK. The widgets write into these members
+    // as the user types, so a rejected dialog would otherwise leave the process
+    // with values the file does not contain -- a trap port that looks changed
+    // in the next dialog and in any listener that asks for it, but is not.
+    const PreferencesState before = Snapshot();
+    DialogDraft draft([this, before]() { Restore(before); });
+
     // The dialog is shown again when a value cannot be accepted (a relative
     // MIB path, for instance). Closing on a validation error would throw away
     // every other preference the user just changed.
@@ -213,6 +221,8 @@ void Preferences::Execute (void)
                                      tr("SnmpB transport protocol has changed.\n"
                                         "Please restart SnmpB for the changes to take effect."),
                                      QMessageBox::Ok);
+
+        draft.commit();
         return;
     }
 
@@ -291,6 +301,12 @@ bool Preferences::Save()
         settings.setValue("mib", preloads[i]);
     }
     settings.endArray();
+
+    // The layout preference is applied here, with the rest: toggling it used
+    // to move the splitter while the dialog was open, which made Cancel a lie
+    // about the one change the user could see behind the window.
+    s->MainUI()->QuerySplitter->setOrientation(horizontalsplit ? Qt::Vertical
+                                                              : Qt::Horizontal);
 
     // Refresh UI: the tree is a permanent dock, so refresh it directly.
     s->MainUI()->MIBTree->Populate();
@@ -422,11 +438,16 @@ void Preferences::MibPathRefresh()
     // it. Reading the settings file back here would be a second copy of the
     // same state, and the two can disagree (a stored path that no longer
     // exists, an entry the collection rule reorders).
+    ShowSearchPaths(s->MibModuleObj()->SearchPaths());
+}
+
+void Preferences::ShowSearchPaths(const QStringList &paths)
+{
     p->ModulePaths->clear();
 
     const QString collection = AppPaths::MibCollectionDir();
 
-    for (const QString &dir : s->MibModuleObj()->SearchPaths())
+    for (const QString &dir : paths)
     {
         QListWidgetItem *item = new QListWidgetItem(dir, p->ModulePaths);
 
@@ -468,14 +489,15 @@ void Preferences::MibPathReset()
     // "Reset to default" for MIB paths. The app's own collection comes first,
     // then the packs shipped next to the binary, so an AppImage / .app bundle /
     // Windows install is self-contained.
+    //
+    // The list changes; the loader does not. Save() applies the paths through
+    // the module layer, which is the only place that writes them, so Cancel
+    // leaves the compiler's search path exactly as it was.
     QStringList defaultpaths;
     defaultpaths << AppPaths::MibCollectionDir();
     defaultpaths << AppPaths::BundledMibDirs();
 
-    // Through the module layer: it writes one canonical spelling and rescans.
-    s->MibModuleObj()->SetSearchPaths(defaultpaths);
-
-    MibPathRefresh();
+    ShowSearchPaths(defaultpaths);
 }
 
 void Preferences::MibPreloadsReset()
@@ -498,7 +520,6 @@ void Preferences::MibPreloadsReset()
 void Preferences::SetHorizontalSplit(bool checked)
 {
     horizontalsplit = checked;
-    s->MainUI()->QuerySplitter->setOrientation(checked ? Qt::Vertical : Qt::Horizontal);
 }
 
 void Preferences::SetTrapPort()
@@ -614,6 +635,32 @@ int Preferences::GetCurrentProfile(QString &name)
 {
     name = curprofile;
     return curproto;
+}
+
+PreferencesState Preferences::Snapshot(void) const
+{
+    PreferencesState state;
+    state.horizontalsplit = horizontalsplit;
+    state.trapport4 = trapport4;
+    state.trapport6 = trapport6;
+    state.enableipv4 = enableipv4;
+    state.enableipv6 = enableipv6;
+    state.expandtrapbinding = expandtrapbinding;
+    state.showagentname = showagentname;
+    state.automaticloading = automaticloading;
+    return state;
+}
+
+void Preferences::Restore(const PreferencesState &state)
+{
+    horizontalsplit = state.horizontalsplit;
+    trapport4 = state.trapport4;
+    trapport6 = state.trapport6;
+    enableipv4 = state.enableipv4;
+    enableipv6 = state.enableipv6;
+    expandtrapbinding = state.expandtrapbinding;
+    showagentname = state.showagentname;
+    automaticloading = state.automaticloading;
 }
 
 void Preferences::SelectedPreferences(QTreeWidgetItem * item, QTreeWidgetItem *)

@@ -45,6 +45,7 @@ public:
     QString LastRevision() const override { return QString(); }
     QStringList Imports() const override { return QStringList(); }
     const MibNodeInfo *Identity() const override { return nullptr; }
+    QString Document() const override { return QStringLiteral("RFC 3418"); }
 };
 
 class FakeNode : public MibNodeInfo
@@ -135,7 +136,8 @@ void TestMibDescribe::scalarCarriesTheObjectTypeClauses()
     QCOMPARE(details.module, QStringLiteral("SNMPv2-MIB"));
     QCOMPARE(details.kind, QStringLiteral("Scalar"));
     QCOMPARE(details.smiType, QStringLiteral("OBJECT-TYPE"));
-    QCOMPARE(details.syntax, QStringLiteral("DisplayString (OCTET STRING)"));
+    QCOMPARE(details.syntax, QStringLiteral("DisplayString"));
+    QCOMPARE(details.baseType, QStringLiteral("OCTET STRING"));
     QCOMPARE(details.units, QStringLiteral("seconds"));
     QCOMPARE(details.access, QStringLiteral("read-only"));
     QCOMPARE(details.status, QStringLiteral("current"));
@@ -151,12 +153,12 @@ void TestMibDescribe::textualConventionAndSize()
     node.type.ranges = {{0, 255}};
 
     // A size constraint is part of the SYNTAX clause and is what tells a user
-    // whether a 300-character string will be refused. RFC 2578 writes the
-    // constraint separately ("DisplayString (SIZE (0..255))"); keeping the base
-    // type too is what lets a reader tell a string from a number, so both
-    // appear, separated by the comma that introduces the constraint.
-    QCOMPARE(DescribeNode(&node, nullptr).syntax,
-             QStringLiteral("DisplayString (OCTET STRING), SIZE 0..255"));
+    // whether a 300-character string will be refused. RFC 2578 writes SIZE as
+    // a parenthesised constraint, and the base type is a separate fact the
+    // pane shows on its own row -- not a parenthetical inside the clause.
+    const MibObjectDetails details = DescribeNode(&node, nullptr);
+    QCOMPARE(details.syntax, QStringLiteral("DisplayString (SIZE (0..255))"));
+    QCOMPARE(details.baseType, QStringLiteral("OCTET STRING"));
 }
 
 void TestMibDescribe::enumerationListsItsValues()

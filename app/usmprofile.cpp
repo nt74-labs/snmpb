@@ -20,6 +20,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "usmprofile.h"
+#include "dialogdraft.h"
 #include "agent.h"
 
 USMProfileManager::USMProfileManager(Snmpb *snmpb)
@@ -95,6 +96,28 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
 
 void USMProfileManager::Execute (void)
 {
+    // The page must match the highlighted row. setCurrentItem() alone does not
+    // deliver currentItemChanged for a tree that has never been shown, so the
+    // dialog could open with one user highlighted and another user's name and
+    // passwords in the fields (measured before this was added).
+    QTreeWidgetItem *item = up.ProfileTree->currentItem();
+    if (!item && up.ProfileTree->topLevelItemCount() > 0)
+        item = up.ProfileTree->topLevelItem(0);
+    if (item)
+    {
+        up.ProfileTree->setCurrentItem(item);
+        SelectedUSMProfile(item, nullptr);
+    }
+
+    // Same rule as the agent profiles: the setters write into the live list,
+    // and Cancel must put it back. The snmp++ table and the file are only
+    // touched on accept, so restoring the list is the whole revert.
+    const QString selected = currentprofile ? currentprofile->GetName() : QString();
+    const QVector<USMProfileState> before = SnapshotUsers();
+    DialogDraft draft([this, before, selected]() {
+        RestoreUsers(before, selected);
+    });
+
     if(upw.exec() == QDialog::Accepted)
     {
         USM* usm = s->AgentObj()->GetUSMObj();
@@ -124,6 +147,66 @@ void USMProfileManager::Execute (void)
 
         // ... then save it to file.    
         usm->save_users(s->GetUsmUsersConfigFile().toLatin1().data());
+
+        draft.commit();
+    }
+}
+
+QVector<USMProfileState> USMProfileManager::SnapshotUsers(void) const
+{
+    QVector<USMProfileState> states;
+    states.reserve(users.size());
+
+    for (USMProfile *user : users)
+    {
+        USMProfileState state;
+        state.name = user->GetName();
+        state.authproto = user->GetAuthProto();
+        state.authpass = user->GetAuthPass();
+        state.privproto = user->GetPrivProto();
+        state.privpass = user->GetPrivPass();
+        states.append(state);
+    }
+
+    return states;
+}
+
+void USMProfileManager::RestoreUsers(const QVector<USMProfileState> &states,
+                                     const QString &selectName)
+{
+    currentprofile = nullptr;
+
+    {
+        QSignalBlocker blocked(up.ProfileTree);
+
+        qDeleteAll(users);
+        users.clear();
+
+        for (const USMProfileState &state : states)
+        {
+            USMProfile *user = new USMProfile(&up);
+            user->SetSecurity(state.authproto, state.authpass,
+                              state.privproto, state.privpass);
+            user->SetName(state.name);
+            users.append(user);
+        }
+    }
+
+    USMProfile *restored = users.isEmpty() ? nullptr : users.first();
+    for (USMProfile *user : users)
+    {
+        if (user->GetName() == selectName)
+        {
+            restored = user;
+            break;
+        }
+    }
+
+    if (restored)
+    {
+        currentprofile = restored;
+        up.ProfileTree->setCurrentItem(restored->GetUserWidgetItem());
+        SelectedUSMProfile(restored->GetUserWidgetItem(), nullptr);
     }
 }
 

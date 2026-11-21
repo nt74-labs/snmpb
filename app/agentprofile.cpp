@@ -22,10 +22,15 @@
 #include "agentprofile.h"
 #include "usmprofile.h"
 #include "tlssupport.h"
+#include "dialogdraft.h"
+#include "netaddress.h"
 #include <qmessagebox.h>
+#include <QApplication>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
 
 namespace {
 
@@ -83,6 +88,18 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
              this, SLOT ( SetProfileName() ) );
     connect( ap.Address, SIGNAL( editingFinished() ), 
              this, SLOT ( SetAddress() ) );
+
+    // An agent is addressed by an IP literal or a DNS name, so the field
+    // accepts the characters either can contain and nothing else. A space, a
+    // "/" or a stray "c" that is not a name at all is caught on accept, with a
+    // message that names the profile -- a live validator cannot say "this name
+    // does not resolve" without doing a DNS lookup on every keystroke.
+    ap.Address->setValidator(new QRegularExpressionValidator(
+        QRegularExpression(QStringLiteral("^[A-Za-z0-9_.:%\\[\\]-]*$")),
+        ap.Address));
+    ap.Address->setToolTip(
+        tr("IP address, IPv6 literal ([::1]), or DNS name "
+           "(switch-01.example.net)"));
     connect( ap.Port, SIGNAL( editingFinished() ), 
              this, SLOT ( SetPortNumber() ) );
     connect( ap.Transport, SIGNAL( currentIndexChanged( int ) ),
@@ -279,9 +296,28 @@ void AgentProfileManager::Execute (void)
         ap.SecName->setCurrentIndex(idx >= 0 ? idx : 0);
     }
 
+    // Every setter in this dialog writes into the live profile object, because
+    // that is what the agent already uses. The snapshot makes the dialog a
+    // draft: Cancel, Escape and the window close button all end in
+    // RestoreProfiles(), so nothing the user typed survives a rejection.
+    const QString selected = currentprofile ? currentprofile->GetName() : QString();
+    const QVector<AgentProfileState> before = SnapshotProfiles();
+    DialogDraft draft([this, before, selected]() {
+        RestoreProfiles(before, selected);
+    });
+
     while (apw.exec() == QDialog::Accepted)
     {
+        // A profile that cannot be used is refused here, while the user is
+        // still in the dialog that caused it -- not later, as a query failure
+        // that names neither the profile nor the field.
         QString error;
+        if (!ValidateProfiles(&error))
+        {
+            QMessageBox::critical(&apw, tr("Agent profile"), error);
+            continue;
+        }
+
         bool valid = true;
         for (int i = 0; i < agents.count(); i++)
         {
@@ -300,6 +336,7 @@ void AgentProfileManager::Execute (void)
 
         WriteConfigFile();
         emit AgentProfileListChanged();
+        draft.commit();
         break;
     }
 }
@@ -663,6 +700,136 @@ QStringList AgentProfileManager::GetAgentsList(void)
         sl << agents[i]->GetName();
 
     return sl;
+}
+
+QVector<AgentProfileState> AgentProfileManager::SnapshotProfiles(void) const
+{
+    QVector<AgentProfileState> states;
+    states.reserve(agents.size());
+
+    for (AgentProfile *profile : agents)
+    {
+        AgentProfileState state;
+        state.name = profile->GetName();
+        profile->GetSupportedProtocol(&state.v1, &state.v2, &state.v3);
+        state.address = profile->GetAddress();
+        state.port = profile->GetPort();
+        state.transport = profile->GetTransport();
+        state.retries = profile->GetRetries();
+        state.timeout = profile->GetTimeout();
+        state.readcomm = profile->GetReadComm();
+        state.writecomm = profile->GetWriteComm();
+        state.maxrepetitions = profile->GetMaxRepetitions();
+        state.nonrepeaters = profile->GetNonRepeaters();
+        state.secname = profile->GetSecName();
+        state.seclevel = profile->GetSecLevel();
+        state.contextname = profile->GetContextName();
+        state.contextengineid = profile->GetContextEngineID();
+        state.tlscert = profile->GetTlsCert();
+        state.tlskey = profile->GetTlsKey();
+        state.tlspass = profile->GetTlsKeyPass();
+        state.tlsca = profile->GetTlsCa();
+        state.tlssecname = profile->GetTlsSecName();
+        state.tlsidentity = profile->GetTlsIdentity();
+        state.tlspin = profile->GetTlsPin();
+        state.tlsminversion = profile->GetTlsMinVersion();
+        state.tlsverify = profile->GetTlsVerifyIdentity();
+        states.append(state);
+    }
+
+    return states;
+}
+
+void AgentProfileManager::RestoreProfiles(const QVector<AgentProfileState> &states,
+                                          const QString &selectName)
+{
+    currentprofile = nullptr;
+
+    // Rebuilding is deliberately wholesale. A profile added during the dialog
+    // owns a tree item, a profile deleted during it took its item with it, and
+    // a profile edited during it carries values the user has now rejected; the
+    // one operation that undoes all three is "make the list be what it was".
+    {
+        QSignalBlocker blocked(ap.ProfileTree);
+
+        qDeleteAll(agents);
+        agents.clear();
+
+        for (const AgentProfileState &state : states)
+        {
+            AgentProfile *profile = new AgentProfile(&ap);
+
+            // Transport first: a TLS profile forces SNMPv3, and the protocol
+            // flags captured from the user must be what is restored, not what
+            // the transport implies mid-way through.
+            profile->SetTransport(state.transport);
+            profile->SetSupportedProtocol(state.v1, state.v2, state.v3);
+            profile->SetTarget(state.address, state.port);
+            profile->SetRetriesTimeout(state.retries, state.timeout);
+            profile->SetComms(state.readcomm, state.writecomm);
+            profile->SetBulk(state.maxrepetitions, state.nonrepeaters);
+            profile->SetUser(state.secname, state.seclevel);
+            profile->SetContext(state.contextname, state.contextengineid);
+            profile->SetTls(state.tlscert, state.tlskey, state.tlspass,
+                            state.tlsca, state.tlssecname, state.tlsidentity,
+                            state.tlspin, state.tlsminversion, state.tlsverify);
+            profile->SetName(state.name);
+
+            agents.append(profile);
+        }
+    }
+
+    AgentProfile *restored = agents.isEmpty() ? nullptr : agents.first();
+    for (AgentProfile *profile : agents)
+    {
+        if (profile->GetName() == selectName)
+        {
+            restored = profile;
+            break;
+        }
+    }
+
+    if (restored)
+    {
+        currentprofile = restored;
+        ap.ProfileTree->setCurrentItem(restored->GetGeneralWidgetItem());
+        SelectedAgentProfile(restored->GetGeneralWidgetItem(), nullptr);
+    }
+}
+
+bool AgentProfileManager::ValidateProfiles(QString *error) const
+{
+    for (AgentProfile *profile : agents)
+    {
+        const QString name = profile->GetName().isEmpty()
+                                 ? tr("(unnamed profile)")
+                                 : profile->GetName();
+
+        // A blank address is a template profile: allowed, just not queryable.
+        // A non-blank one must be something this machine can actually reach.
+        const QString address = profile->GetAddress().trimmed();
+        if (address.isEmpty())
+            continue;
+
+        const QString problem = NetAddress::DescribeProblem(address);
+        if (!problem.isEmpty())
+        {
+            *error = tr("Profile \"%1\" cannot be used yet:\n\n%2")
+                         .arg(name, problem);
+            return false;
+        }
+
+        if (!NetAddress::IsValidPort(profile->GetPort()))
+        {
+            *error = tr("Profile \"%1\" has an invalid port \"%2\".\n\n"
+                        "A port is a number between 1 and 65535: SNMP uses 161 "
+                        "for queries and 162 for notifications.")
+                         .arg(name, profile->GetPort());
+            return false;
+        }
+    }
+
+    return true;
 }
 
 AgentProfile::AgentProfile(Ui_AgentProfile *uiap, QString *n)

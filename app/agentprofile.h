@@ -28,6 +28,7 @@
 #include <qtreewidget.h>
 #include <qlist.h>
 #include <qsettings.h>
+#include <QVector>
 
 class AgentProfile: public QObject
 {
@@ -173,6 +174,41 @@ protected:
     bool tlsverify;
 };
 
+// Every field the profile dialog can change, copied out before the dialog is
+// shown. A rejected dialog restores this; an accepted one is written to disk.
+// Kept as plain values rather than a clone of AgentProfile because a clone
+// would carry its own QTreeWidgetItems and the two copies would fight over the
+// same tree.
+struct AgentProfileState
+{
+    QString name;
+    bool v1 = true;
+    bool v2 = false;
+    bool v3 = false;
+    QString address;
+    QString port;
+    int transport = AgentProfile::UdpTransport;
+    int retries = 1;
+    int timeout = 3;
+    QString readcomm;
+    QString writecomm;
+    int maxrepetitions = 10;
+    int nonrepeaters = 0;
+    QString secname;
+    int seclevel = 0;
+    QString contextname;
+    QString contextengineid;
+    QString tlscert;
+    QString tlskey;
+    QString tlspass;
+    QString tlsca;
+    QString tlssecname;
+    QString tlsidentity;
+    QString tlspin;
+    int tlsminversion = 12;
+    bool tlsverify = true;
+};
+
 class AgentProfileManager: public QObject
 {
     Q_OBJECT
@@ -232,6 +268,18 @@ protected slots:
 private:
     void ReadConfigFile(void);
     void WriteConfigFile(void);
+
+    // The dialog edits the live profile objects, because every widget is wired
+    // to a setter on one. That is fine while it is open -- it is modal -- but
+    // Cancel must put the process back exactly where it was. These two are the
+    // two halves of that promise.
+    QVector<AgentProfileState> SnapshotProfiles(void) const;
+    void RestoreProfiles(const QVector<AgentProfileState> &states,
+                         const QString &selectName);
+
+    // Address/port checks for every profile, in the words the user needs at
+    // the moment of accepting. Empty error means "all usable".
+    bool ValidateProfiles(QString *error) const;
 
 private:
     Snmpb *s;

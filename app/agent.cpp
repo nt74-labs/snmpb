@@ -358,6 +358,12 @@ void Agent::Init(void)
              SIGNAL( clicked() ), this, SLOT( ShowAgentSettings() ));
     connect( s->APManagerObj(), SIGNAL( AgentProfileListChanged() ), 
              this, SLOT ( AgentProfileListChange() ) );
+
+    // A reload can redefine any object: its syntax, access, description and
+    // even its OID. The descriptions already handed to the result model are
+    // snapshots, but the cache must not answer with a pre-reload copy.
+    connect(s->MibModuleObj(), &MibModule::ModulesChanged, this,
+            [this]() { object_details.clear(); });
     connect( this, SIGNAL( StartWalk(bool) ), 
              s->MainUI()->MIBTree, SLOT ( SetWalkInProgress(bool) ) );
     connect( s->MainUI()->actionStop, SIGNAL( triggered() ),
@@ -1542,6 +1548,7 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
     }
 
     entry.type = SyntaxName(vb.get_syntax());
+    entry.wireType = entry.type;
     entry.syntax = vb.get_syntax();
 
     // Keep the octets as sent. The table shows the rendered text; the row
@@ -1630,6 +1637,15 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
 
     entry.name = MibNameWithInstance(node, oidString);
     entry.objectOid = node->OidString();
+
+    // The object half of the inspector. Cached by object OID because a walk
+    // asks for the same column once per row; QString sharing makes every copy
+    // after the first one a pointer assignment, not a DESCRIPTION per row.
+    const QString objectOid = node->OidString();
+    auto cached = object_details.constFind(objectOid);
+    if (cached == object_details.constEnd())
+        cached = object_details.insert(objectOid, DescribeNode(node, Mib()));
+    entry.object = cached.value();
 
     // A cell knows its table only by walking up the MIB: column -> row ->
     // table. The row inspector uses it to offer Table View for a cell, which

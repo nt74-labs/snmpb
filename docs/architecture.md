@@ -48,6 +48,36 @@ not used — see `adr/0002-no-agentpp.md`.
 | CSV/JSON writers (dependency-free, unit tested) | `app/export.cpp` |
 | Discovery (broadcast/multicast probe) | `app/discovery.cpp` |
 
+## Dialog transactions
+
+A dialog is a draft until Accepted. This is not a style preference: the
+profile managers wire every widget's `editingFinished()` straight to a setter
+on the live object the agent is using, so before this rule a typo in an agent
+address changed the *running* profile immediately, and Cancel closed the
+window without reverting anything. The value survived until the next start and
+the next query failed with a message that named neither the profile nor the
+dialog.
+
+`app/dialogdraft.h` makes the revert structural: the caller captures a
+snapshot, constructs a `DialogDraft` with the restore function, and calls
+`commit()` only on the accepted path. Cancel, Escape, the window close button
+and a validation failure that loops back into the dialog all hit the
+destructor, which restores.
+
+The three managers that edit persistent state use it:
+
+- `AgentProfileManager` — snapshots every profile field, restores the whole
+  list (adds, deletes and edits) on reject.
+- `USMProfileManager` — same for the user table; the snmp++ table and the file
+  are only touched on accept.
+- `Preferences` — snapshots the members; the MIB search path and the splitter
+  orientation are applied by `Save()`, never by a widget signal.
+
+A fourth rule goes with it: validate on accept, not at query time. The agent
+address accepts an IP literal or an RFC 1123 DNS name, and the accept path
+refuses a name this machine cannot resolve, in a message that names the
+profile, the value, the cause and the remedy. See `app/netaddress.h`.
+
 ## Query results
 
 A query fills a model, not a text widget. `Agent` does the SNMP and MIB work

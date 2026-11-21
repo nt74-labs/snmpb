@@ -591,12 +591,15 @@ public:
     }
 
     const MibModuleInfo *Module() const override { return module_; }
+    QStringList OtherModules() const override { return other_modules_; }
 
     void SetModule(const MibModuleInfo *module) { module_ = module; }
+    void SetOtherModules(const QStringList &modules) { other_modules_ = modules; }
 
 private:
     const struct tree *n_;
     const MibModuleInfo *module_ = nullptr;
+    QStringList other_modules_;
     mutable std::unique_ptr<NetSnmpTypeInfo> type_;
     mutable QString oid_;
 };
@@ -623,6 +626,8 @@ public:
     QStringList Imports() const override { return imports_; }
 
     const MibNodeInfo *Identity() const override { return identity_; }
+
+    QString Document() const override { return document_; }
 
     void SetDescription(const QString &text) { description_ = text; }
     void SetLanguage(const QString &text) { language_ = text; }
@@ -658,6 +663,46 @@ private:
         if (const auto m = revision.match(text); m.hasMatch())
             revision_ = m.captured(1).trimmed();
 
+        // The document that published the module. Two facts are conflated by
+        // every browser's "MIB" column: the SMI module identifier
+        // (SNMPv2-MIB) and the RFC that contains it (RFC 3418). We keep the
+        // module name for the clauses and show the RFC beside it, because the
+        // SMI has no canonical module for an OID and two tools can legitimately
+        // name different modules (RFC1213-MIB vs SNMPv2-MIB for sysDescr).
+        //
+        // The module name is authoritative when it is an RFC module; otherwise
+        // the MODULE-IDENTITY DESCRIPTION names the document ("part of RFC
+        // 3418", "published as RFC 2863"). A few vendor modules cite an RFC
+        // only in a comment, so the whole file is the last resort.
+        static const QRegularExpression rfc_name(
+            QStringLiteral("^RFC(\\d+)-"), QRegularExpression::CaseInsensitiveOption);
+
+        // A module can mention other RFCs (IF-MIB refers to RFC 1229 as an
+        // ancestor), so a bare "RFC nnnn" is the last resort. The document
+        // that published *this* revision is introduced by "published as" or
+        // "part of"; the MODULE-IDENTITY and its REVISION clauses are both in
+        // the file text.
+        static const QRegularExpression published(
+            QStringLiteral("published as\\s+RFC\\s*(\\d{3,4})"),
+            QRegularExpression::CaseInsensitiveOption);
+        static const QRegularExpression part_of(
+            QStringLiteral("part of[^.]{0,40}?RFC\\s*(\\d{3,4})"),
+            QRegularExpression::CaseInsensitiveOption);
+        static const QRegularExpression rfc_mention(
+            QStringLiteral("\\bRFC\\s*(\\d{3,4})\\b"),
+            QRegularExpression::CaseInsensitiveOption);
+
+        if (const auto m = rfc_name.match(name_); m.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
+        else if (const auto m = published.match(text); m.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
+        else if (const auto m = part_of.match(text); m.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
+        else if (const auto m = rfc_mention.match(description_); m.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
+        else if (const auto m = rfc_mention.match(text); m.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
+
         // net-snmp does not record which SMI version a module is written in,
         // and its own parser accepts either. The declaration keywords are the
         // distinguishing feature, and they are all in the file we just read.
@@ -683,6 +728,7 @@ private:
     QString description_;
     QString organization_;
     QString contact_;
+    QString document_;
     QString revision_;
     QString language_ = QStringLiteral("Unknown");
     QStringList imports_;
@@ -1295,8 +1341,35 @@ private:
         auto *node = new NetSnmpNodeInfo(raw);
         nodes_.insert(raw, node);
         node->SetModule(InternModule(raw->modid));
+        node->SetOtherModules(OtherModuleNames(raw));
 
         return node;
+    }
+
+    // net-snmp merges duplicate definitions and keeps every module that
+    // defined the OID in module_list; [0] owns the node, the rest are the
+    // historical or alternative definitions. Resolving them here keeps the
+    // dependency on net-snmp's C structures inside the backend.
+    QStringList OtherModuleNames(const struct tree *raw) const
+    {
+        QStringList names;
+        if (!raw->module_list || raw->number_modules <= 0)
+            return names;
+
+        for (int i = 0; i < raw->number_modules; i++)
+        {
+            const int modid = raw->module_list[i];
+            if (modid == raw->modid)
+                continue;
+
+            if (const MibModuleInfo *module = InternModule(modid))
+            {
+                if (!names.contains(module->Name()))
+                    names << module->Name();
+            }
+        }
+
+        return names;
     }
 
     const MibModuleInfo *InternModule(int modid) const

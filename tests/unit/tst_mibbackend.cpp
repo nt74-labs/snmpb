@@ -17,6 +17,7 @@
 #include <functional>
 
 #include "mibbackend.h"
+#include "mibdescribe.h"
 #include "valueformatter.h"
 
 namespace
@@ -75,6 +76,15 @@ private slots:
     void typeOfTextualConventionResolvesName();
     void defaultValueOfObjectType();
 
+    // The SYNTAX clause as SMI defines it, and the module/document pair the
+    // details pane shows. These are the answers a comparison with another
+    // browser turns on.
+    void syntaxOfObjectTypes();
+    void tablesAndRowsCarryTheirSequenceType();
+    void moduleNamesItsDocument();
+    void duplicateDefinitionsAreReported();
+    void columnDerivesItsIndexFromTheRow();
+
     void renderOctetString();
     void renderEnumeration();
     void renderCounter64();
@@ -117,6 +127,11 @@ void TestMibBackend::initTestCase()
     QVERIFY2(!mib->LoadModule(QStringLiteral("IF-MIB")).isEmpty(),
              qPrintable(paths.join(QLatin1Char(':'))));
     QVERIFY(!mib->LoadModule(QStringLiteral("SNMPv2-MIB")).isEmpty());
+
+    // RFC1213-MIB is the SMIv1 MIB-II module. Loading it beside SNMPv2-MIB is
+    // what makes "the same OID is defined twice" testable: the compiler keeps
+    // the first definition and records the other module.
+    QVERIFY(!mib->LoadModule(QStringLiteral("RFC1213-MIB")).isEmpty());
 }
 
 void TestMibBackend::cleanupTestCase()
@@ -334,6 +349,131 @@ void TestMibBackend::defaultValueOfObjectType()
     const MibNodeInfo *descr = mib->NodeByName(QStringLiteral("sysDescr"));
     QVERIFY(descr);
     QVERIFY(descr->DefaultValue().isEmpty());
+}
+
+void TestMibBackend::syntaxOfObjectTypes()
+{
+    // A textual convention with a size constraint: SIZE is a string
+    // constraint, written parenthesised, and the base type is a separate fact.
+    const MibNodeInfo *descr = mib->NodeByName(QStringLiteral("sysDescr"));
+    QVERIFY(descr);
+    const MibObjectDetails descrDetails = DescribeNode(descr, mib);
+    QCOMPARE(descrDetails.syntax, QStringLiteral("DisplayString (SIZE (0..255))"));
+    QCOMPARE(descrDetails.baseType, QStringLiteral("OCTET STRING"));
+
+    // An integer range is a plain parenthesised constraint. The old renderer
+    // said "Integer32 (INTEGER), SIZE 0..127", which is not SMI: SIZE cannot
+    // apply to an integer, and Integer32 is not a convention over INTEGER.
+    const MibNodeInfo *services = mib->NodeByName(QStringLiteral("sysServices"));
+    QVERIFY(services);
+    const MibObjectDetails servicesDetails = DescribeNode(services, mib);
+    QCOMPARE(servicesDetails.syntax, QStringLiteral("Integer32 (0..127)"));
+    QVERIFY(servicesDetails.baseType.isEmpty());
+
+    // A plain application type stays bare: Gauge32 is not "Gauge32 over
+    // Unsigned32" in the module.
+    const MibNodeInfo *speed = mib->NodeByName(QStringLiteral("ifSpeed"));
+    QVERIFY(speed);
+    QCOMPARE(DescribeNode(speed, mib).syntax, QStringLiteral("Gauge32"));
+
+    // A textual convention with a range: the convention first, the constraint
+    // in the SMI form.
+    const MibNodeInfo *index = mib->NodeByName(QStringLiteral("ifIndex"));
+    QVERIFY(index);
+    const MibObjectDetails indexDetails = DescribeNode(index, mib);
+    QCOMPARE(indexDetails.syntax,
+             QStringLiteral("InterfaceIndex (1..2147483647)"));
+    QCOMPARE(indexDetails.baseType, QStringLiteral("Integer32"));
+
+    // An enumeration keeps the base clause in SYNTAX and its named numbers in
+    // the VALUES row, so a long list does not have to be elided in one cell.
+    const MibNodeInfo *admin = mib->NodeByName(QStringLiteral("ifAdminStatus"));
+    QVERIFY(admin);
+    const MibObjectDetails adminDetails = DescribeNode(admin, mib);
+    QCOMPARE(adminDetails.syntax, QStringLiteral("INTEGER"));
+    QCOMPARE(adminDetails.values,
+             QStringLiteral("up(1), down(2), testing(3)"));
+}
+
+void TestMibBackend::tablesAndRowsCarryTheirSequenceType()
+{
+    // A table's SYNTAX is "SEQUENCE OF <entry type>"; a row's is the entry
+    // type itself. Both used to be blank, because net-snmp discards SEQUENCE
+    // declarations and the old renderer did not derive them.
+    const MibNodeInfo *table = mib->NodeByName(QStringLiteral("ifTable"));
+    QVERIFY(table);
+    QCOMPARE(DescribeNode(table, mib).syntax,
+             QStringLiteral("SEQUENCE OF IfEntry"));
+
+    const MibNodeInfo *entry = mib->NodeByName(QStringLiteral("ifEntry"));
+    QVERIFY(entry);
+    QCOMPARE(DescribeNode(entry, mib).syntax, QStringLiteral("IfEntry"));
+
+    const MibNodeInfo *orTable = mib->NodeByName(QStringLiteral("sysORTable"));
+    QVERIFY(orTable);
+    QCOMPARE(DescribeNode(orTable, mib).syntax,
+             QStringLiteral("SEQUENCE OF SysOREntry"));
+
+    // TimeStamp is a TC over TimeTicks; net-snmp flattens the parent to the
+    // ASN.1 floor (Unsigned32). "Unsigned32" would be the wrong answer to
+    // "what is this built on", so no base-type row is shown. The inspector
+    // still names the wire type (TimeTicks).
+    const MibNodeInfo *orChange = mib->NodeByName(QStringLiteral("sysORLastChange"));
+    QVERIFY(orChange);
+    QCOMPARE(DescribeNode(orChange, mib).syntax, QStringLiteral("TimeStamp"));
+    QVERIFY(DescribeNode(orChange, mib).baseType.isEmpty());
+}
+
+void TestMibBackend::moduleNamesItsDocument()
+{
+    // A module name and an RFC number are different facts. Both are shown,
+    // because two browsers can legitimately resolve an OID to different
+    // modules while agreeing on the object.
+    const MibNodeInfo *descr = mib->NodeByName(QStringLiteral("sysDescr"));
+    QVERIFY(descr);
+    QVERIFY(descr->Module());
+    QCOMPARE(descr->Module()->Name(), QStringLiteral("SNMPv2-MIB"));
+    QCOMPARE(descr->Module()->Document(), QStringLiteral("RFC 3418"));
+
+    const MibNodeInfo *table = mib->NodeByName(QStringLiteral("ifTable"));
+    QVERIFY(table);
+    QVERIFY(table->Module());
+    QCOMPARE(table->Module()->Name(), QStringLiteral("IF-MIB"));
+    QCOMPARE(table->Module()->Document(), QStringLiteral("RFC 2863"));
+}
+
+void TestMibBackend::duplicateDefinitionsAreReported()
+{
+    // sysDescr is defined by both RFC1213-MIB and SNMPv2-MIB. The compiler
+    // keeps the module it parsed first (SNMPv2-MIB here) and records the other
+    // one; the details pane shows it as "Also defined by". This is why
+    // iReasoning can print RFC1213-MIB for the same object without either
+    // tool being wrong about the OID.
+    const MibNodeInfo *descr = mib->NodeByName(QStringLiteral("sysDescr"));
+    QVERIFY(descr);
+    QVERIFY2(descr->OtherModules().contains(QStringLiteral("RFC1213-MIB")),
+             qPrintable(descr->OtherModules().join(QStringLiteral(", "))));
+
+    const MibNodeInfo *descrDetails = mib->NodeByName(QStringLiteral("sysContact"));
+    QVERIFY(descrDetails);
+    QVERIFY(descrDetails->OtherModules().contains(QStringLiteral("RFC1213-MIB")));
+}
+
+void TestMibBackend::columnDerivesItsIndexFromTheRow()
+{
+    // SMI puts INDEX on the row. A column still has a key, and the details
+    // pane shows it, marked as derived rather than invented as a clause.
+    const MibNodeInfo *column = mib->NodeByName(QStringLiteral("ifDescr"));
+    QVERIFY(column);
+    const MibObjectDetails details = DescribeNode(column, mib);
+    QCOMPARE(details.indexes, QStringLiteral("ifIndex"));
+    QVERIFY(details.indexesDerived);
+
+    const MibNodeInfo *row = mib->NodeByName(QStringLiteral("ifEntry"));
+    QVERIFY(row);
+    const MibObjectDetails rowDetails = DescribeNode(row, mib);
+    QCOMPARE(rowDetails.indexes, QStringLiteral("ifIndex"));
+    QVERIFY(!rowDetails.indexesDerived);
 }
 
 void TestMibBackend::renderOctetString()

@@ -21,7 +21,6 @@
 #ifndef OBJECTDETAILS_H
 #define OBJECTDETAILS_H
 
-#include <QColor>
 #include <QWidget>
 
 #include "mibdescribe.h"
@@ -71,7 +70,9 @@ private:
 
     Row m_oid;
     Row m_module;
+    Row m_otherModules;
     Row m_syntax;
+    Row m_baseType;
     Row m_units;
     Row m_access;
     Row m_status;
@@ -87,10 +88,6 @@ private:
 
     MibObjectDetails m_details;
 
-    // Palette-derived inks, resolved once in the constructor.
-    QColor m_accent;
-    QColor m_muted;
-    QColor m_warning;
 };
 
 #endif  // OBJECTDETAILS_H

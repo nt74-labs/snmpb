@@ -39,6 +39,37 @@ add_test(NAME unit-mibdescribe COMMAND tst_mibdescribe)
 set_tests_properties(unit-mibdescribe PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The draft rule: a rejected dialog restores, an accepted one keeps. This is
+# the mechanism that makes Cancel mean "revert" in the profile dialogs.
+add_executable(tst_dialogdraft unit/tst_dialogdraft.cpp)
+target_include_directories(tst_dialogdraft PRIVATE ../app)
+target_link_libraries(tst_dialogdraft PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-dialogdraft COMMAND tst_dialogdraft)
+
+# Selected-row colours: the tint and the text on it must stay readable in a
+# light and a dark theme (WCAG AA). No widgets needed.
+add_executable(tst_detailstyle unit/tst_detailstyle.cpp ../app/detailstyle.cpp)
+target_include_directories(tst_detailstyle PRIVATE ../app)
+target_link_libraries(tst_detailstyle PRIVATE
+    Qt6::Test
+    Qt6::Widgets
+    SnmpB::warnings)
+add_test(NAME unit-detailstyle COMMAND tst_detailstyle)
+set_tests_properties(unit-detailstyle PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# Address rules: what may be typed as an agent address (IPv4, IPv6 or DNS
+# name) and what the accept path says when it is not usable. No GUI and no
+# network: the resolution case uses a name reserved to never resolve.
+add_executable(tst_netaddress unit/tst_netaddress.cpp ../app/netaddress.cpp)
+target_include_directories(tst_netaddress PRIVATE ../app)
+target_link_libraries(tst_netaddress PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-netaddress COMMAND tst_netaddress)
+
 # Value presentation: the octet-string text/hex decision, durations, enums and
 # the raw scalar. No agent and no MIB tree involved.
 add_executable(tst_value unit/tst_value.cpp)
