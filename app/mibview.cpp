@@ -39,6 +39,7 @@
 #include <QStyleOptionViewItem>
 #include <QProxyStyle>
 
+#include "appstyle.h"
 #include "detailstyle.h"
 #include "mibnode.h"
 #include "mibview.h"
@@ -46,96 +47,6 @@
 
 namespace
 {
-
-// A tree looks old when its expander, its selection and its row height come
-// from three different eras. These three overrides replace the small platform
-// triangle with a chevron, and the hard blue selection bar with a soft tint
-// that keeps the row's text readable.
-class MibTreeStyle : public QProxyStyle
-{
-public:
-    using QProxyStyle::QProxyStyle;
-
-    void drawPrimitive(PrimitiveElement element, const QStyleOption *option,
-                       QPainter *painter, const QWidget *widget) const override
-    {
-        if (element == PE_PanelItemViewItem)
-        {
-            DrawSelection(option, painter);
-            return;
-        }
-
-        if (element == PE_IndicatorBranch)
-        {
-            DrawBranch(option, painter);
-            return;
-        }
-
-        QProxyStyle::drawPrimitive(element, option, painter, widget);
-    }
-
-private:
-    static void DrawSelection(const QStyleOption *option, QPainter *painter)
-    {
-        if (!(option->state & QStyle::State_Selected))
-            return;
-
-        // A tint, not a bar: the row keeps a text colour chosen for contrast
-        // against the composite, so a selected column does not turn into
-        // white-on-blue. The tint is stronger in a dark theme, where a 30 %
-        // accent over the window colour would be invisible.
-        const QColor fill = DetailStyle::SelectionFill(
-            option->palette, option->state & QStyle::State_HasFocus);
-
-        QRect rect = option->rect.adjusted(1, 1, -1, -1);
-
-        painter->save();
-        painter->setRenderHint(QPainter::Antialiasing, true);
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(fill);
-        painter->drawRoundedRect(rect, 4.0, 4.0);
-        painter->restore();
-    }
-
-    static void DrawBranch(const QStyleOption *option, QPainter *painter)
-    {
-        if (!(option->state & QStyle::State_Children))
-            return;
-
-        // The chevron points at what the row does, not at "there is more".
-        const bool open = option->state & QStyle::State_Open;
-
-        QColor ink = option->palette.color(QPalette::Text);
-        ink.setAlpha(option->state & QStyle::State_MouseOver ? 200 : 130);
-
-        const QRect rect = option->rect;
-        const QPointF center(rect.center());
-
-        const qreal half = 3.0;
-        const qreal reach = 1.8;
-
-        QPainterPath path;
-        if (open)
-        {
-            path.moveTo(center.x() - half, center.y() - reach * 0.6);
-            path.lineTo(center.x(), center.y() + reach * 0.8);
-            path.lineTo(center.x() + half, center.y() - reach * 0.6);
-        }
-        else
-        {
-            path.moveTo(center.x() - reach * 0.6, center.y() - half);
-            path.lineTo(center.x() + reach * 0.8, center.y());
-            path.lineTo(center.x() - reach * 0.6, center.y() + half);
-        }
-
-        painter->save();
-        painter->setRenderHint(QPainter::Antialiasing, true);
-        painter->setPen(QPen(ink, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-        painter->setBrush(Qt::NoBrush);
-        painter->drawPath(path);
-        painter->restore();
-    }
-};
 
 // Rows were 14 px apart: dense, but the glyphs were heavy enough that it read
 // as cramped rather than compact. 20 px is the smallest height that still
@@ -160,20 +71,6 @@ protected:
                          const QModelIndex &index) const override
     {
         QStyledItemDelegate::initStyleOption(option, index);
-
-        // The tree paints its own selection tint. The text colour is chosen
-        // for contrast against that composite, not taken from the platform's
-        // HighlightedText (which assumes an opaque highlight bar).
-        if (option->state & QStyle::State_Selected)
-        {
-            option->palette.setColor(
-                QPalette::HighlightedText,
-                DetailStyle::SelectionText(
-                    option->palette,
-                    DetailStyle::SelectionFill(
-                        option->palette,
-                        option->state & QStyle::State_HasFocus)));
-        }
     }
 };
 
@@ -214,10 +111,11 @@ BasicMibView::BasicMibView (QWidget * parent) : QTreeWidget(parent)
     // the OID they are looking for.
     setIndentation( 12 );
 
-    m_style = new MibTreeStyle(style());
-    setStyle(m_style);
+    // The chevron, the soft selection and the modern control look come from
+    // the application style (appstyle.h); the tree only keeps its row-height
+    // delegate.
     setItemDelegate(new MibTreeDelegate(this));
-    
+
     // Create context menu actions
     expandAct = new QAction(tr("Expand"), this);
     expandAct->setIcon(QIcon(":/icon/expand"));
@@ -539,7 +437,7 @@ MibView::MibView (QWidget * parent) : BasicMibView(parent)
     getnextSelectAct = new QAction(tr("Select Instance"), this);
     connect(getnextSelectAct, SIGNAL(triggered()), this, SLOT(GetNextFromNodeSelectInstance()));
 
-    getbulkAct = new QAction(tr("Get Bulk"), this);
+    getbulkAct = new QAction(tr("GETBULK"), this);
     connect(getbulkAct, SIGNAL(triggered()), this, SLOT(GetBulkFromNode()));
     getbulkPromptAct = new QAction(tr("Prompt for Instance…"), this);
     connect(getbulkPromptAct, SIGNAL(triggered()), this, SLOT(GetBulkFromNodePromptInstance()));
@@ -867,7 +765,7 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
         getnext_menu->addAction(getnextSelectAct);
         getnext_menu->addAction(getnextPromptAct);
 
-        QMenu *getbulk_menu = menu.addMenu(tr("Get Bulk"));
+        QMenu *getbulk_menu = menu.addMenu(tr("GETBULK"));
         getbulk_menu->addAction(getbulkAct);
         getbulk_menu->addAction(getbulkSelectAct);
         getbulk_menu->addAction(getbulkPromptAct);

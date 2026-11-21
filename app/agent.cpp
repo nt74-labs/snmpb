@@ -1031,7 +1031,7 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
     }
     if (discovery.get_vb_count() < 1)
     {
-        *error = tr("The agent's engine-ID reply contained no varbind.\n\n"
+        *error = tr("The agent's engine ID reply contained no varbind.\n\n"
                     "Enter the agent's engine ID in the profile's SNMPv3 "
                     "context field.");
         return false;
@@ -1043,7 +1043,7 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
     reply.get_oid(oid);
     if (oid != Oid("1.3.6.1.6.3.10.2.1.1.0"))
     {
-        *error = tr("The agent answered the engine-ID request with %1.\n\n"
+        *error = tr("The agent answered the engine ID request with %1.\n\n"
                     "Enter the agent's engine ID in the profile's SNMPv3 "
                     "context field.")
                      .arg(QString::fromLatin1(oid.get_printable()));
@@ -1592,7 +1592,7 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
             if (module.isEmpty())
                 break;
 
-            s->MainUI()->Query->results()->setStatus(tr("Loading %1...").arg(module));
+            s->MainUI()->Query->results()->setStatus(tr("Loading %1…").arg(module));
             continue;
         }
 
@@ -1604,7 +1604,7 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
                 s->MibModuleObj()->LoadBestModule(oid.get_printable());
             if (!module.isEmpty())
             {
-                s->MainUI()->Query->results()->setStatus(tr("Loading %1...").arg(module));
+                s->MainUI()->Query->results()->setStatus(tr("Loading %1…").arg(module));
                 continue;
             }
         }
@@ -1621,7 +1621,7 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
                 s->MibModuleObj()->LoadBestModule(value_oid.get_printable());
             if (!module.isEmpty())
             {
-                s->MainUI()->Query->results()->setStatus(tr("Loading %1...").arg(module));
+                s->MainUI()->Query->results()->setStatus(tr("Loading %1…").arg(module));
                 continue;
             }
         }
@@ -2380,7 +2380,7 @@ void Agent::TableViewFrom(const QString& oid)
     {
         delete target;
         delete pdu;
-        table->setStatus(tr("Abort, not a table or row entry"), true);
+        table->setStatus(tr("Aborting: the selection is not a table or a row"), true);
         return;
     }
 
@@ -2392,7 +2392,7 @@ void Agent::TableViewFrom(const QString& oid)
         {
             delete target;
             delete pdu;
-            table->setStatus(tr("Abort, the table has no row entry"), true);
+            table->setStatus(tr("Aborting: the table has no row"), true);
             return;
         }
 
@@ -2412,7 +2412,7 @@ void Agent::TableViewFrom(const QString& oid)
     }
 
     table->beginTable(tr("Instance"), columns);
-    table->setStatus(tr("Collecting table objects..."));
+    table->setStatus(tr("Collecting table objects…"));
 
     /* Get next on the parent to get the first entry ... */
     tvb.set_oid(poid);
@@ -2675,7 +2675,7 @@ void Agent::VarbindsEdit(void)
     if (items.size() != 1)
     {
         QMessageBox::critical( NULL, tr("Edit VarBind"),
-                tr("Please select only one VarBind"),
+                tr("Select a single variable binding"),
                 QMessageBox::Ok, Qt::NoButton);
         return;
     }
@@ -2906,7 +2906,7 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     dlist.resize(220, 250);
     QGridLayout gl1(&dlist);
     QGridLayout gl2;
-    QLabel label(tr("Please select table instance to query"), &dlist);
+    QLabel label(tr("Select the table instance to query"), &dlist);
     gl2.addWidget(&label, 0, 0, 1, 1);
     QListWidget ilist(&dlist);
     gl2.addWidget(&ilist, 1, 0, 1, 1);
@@ -3006,14 +3006,14 @@ void Agent::GetFromPromptInstance(const QString& oid, int op)
     QDialog dprompt(s->MainUI()->MIBTree, Qt::WindowTitleHint);
     dprompt.resize(370, 60);
     QGridLayout gl(&dprompt);
-    QLabel label(tr("Please type table instance to query"), &dprompt);
+    QLabel label(tr("Type the table instance to query"), &dprompt);
     gl.addWidget(&label, 0, 0, 1, 1);
     QDialogButtonBox box(QDialogButtonBox::Ok, Qt::Vertical, &dprompt);
     gl.addWidget(&box, 0, 1, 2, 1);
     le = new QLineEdit(&dprompt);
     le->setFocus(Qt::OtherFocusReason);
     gl.addWidget(le, 1, 0, 1, 1);
-    dprompt.setWindowTitle(tr("Type Instance"));
+    dprompt.setWindowTitle(tr("Type an Instance"));
     QObject::connect(&box, SIGNAL(accepted()), &dprompt, SLOT(accept()));
     QMetaObject::connectSlotsByName(&dprompt);
     connect(le, SIGNAL(editingFinished(void)), 

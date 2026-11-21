@@ -858,7 +858,7 @@ AgentProfile::AgentProfile(Ui_AgentProfile *uiap, QString *n)
     v1v2c = new QTreeWidgetItem(general);
     v1v2c->setText(0, "Snmpv1/v2c");
     bulk = new QTreeWidgetItem(general);
-    bulk->setText(0, "Get-Bulk");
+    bulk->setText(0, "GETBULK");
     v3 = new QTreeWidgetItem(general);
     v3->setText(0, "SnmpV3");
     tls = new QTreeWidgetItem(general);

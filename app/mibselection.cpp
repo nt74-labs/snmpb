@@ -227,7 +227,7 @@ void MibSelection::OKButtonPressed(void)
     if (result_oid.isEmpty())
     {
         QMessageBox::critical(nullptr, tr("MIB Operation"),
-                tr("Invalid OID value"),
+                tr("Select an object in the MIB tree or a result row first"),
                 QMessageBox::Ok);
         return;
     }
@@ -285,7 +285,7 @@ void MibSelection::OKButtonPressed(void)
                 else
                 {
                     QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid Opaque String value"),
+                            tr("Invalid Opaque value"),
                             QMessageBox::Ok);
                     return;
                 } 
@@ -300,7 +300,7 @@ void MibSelection::OKButtonPressed(void)
                 else
                 {
                     QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid Object Identifier value"),
+                            tr("Invalid OBJECT IDENTIFIER value"),
                             QMessageBox::Ok);
                     return;
                 }
@@ -319,7 +319,7 @@ void MibSelection::OKButtonPressed(void)
                 else
                 {
                     QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid TimeTick value"),
+                            tr("Invalid TimeTicks value"),
                             QMessageBox::Ok);
                     return;
                 }
@@ -334,7 +334,7 @@ void MibSelection::OKButtonPressed(void)
                 else
                 {
                     QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid IP address value"),
+                            tr("Invalid IpAddress value"),
                             QMessageBox::Ok);
                     return;
                 } 

@@ -382,7 +382,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="GeneralL">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;General Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;General Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -500,7 +500,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="V1V2cL">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;SNMPv1 / v2c Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;SNMPv1 / v2c Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -555,14 +555,14 @@
        <item row="0" column="0">
         <widget class="QLabel" name="BulkL">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Get-Bulk Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;GETBULK Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
        <item row="2" column="0">
         <widget class="QGroupBox" name="GetBulk">
          <property name="title">
-          <string>Get-Bulk</string>
+          <string>GETBULK</string>
          </property>
          <layout class="QGridLayout">
           <property name="leftMargin">
@@ -769,7 +769,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="V3L">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;SNMPv3 Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;SNMPv3 Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -811,7 +811,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="TlsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;TLS Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;TLS Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>

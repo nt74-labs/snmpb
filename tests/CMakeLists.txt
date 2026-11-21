@@ -39,6 +39,18 @@ add_test(NAME unit-mibdescribe COMMAND tst_mibdescribe)
 set_tests_properties(unit-mibdescribe PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The tree glyph vocabulary: every kind renders in both palettes, and the ink
+# follows the theme (dark ink on light, light ink on dark).
+add_executable(tst_mibicons unit/tst_mibicons.cpp ../app/mibicons.cpp)
+target_include_directories(tst_mibicons PRIVATE ../app)
+target_link_libraries(tst_mibicons PRIVATE
+    Qt6::Test
+    Qt6::Widgets
+    SnmpB::warnings)
+add_test(NAME unit-mibicons COMMAND tst_mibicons)
+set_tests_properties(unit-mibicons PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # The draft rule: a rejected dialog restores, an accepted one keeps. This is
 # the mechanism that makes Cancel mean "revert" in the profile dialogs.
 add_executable(tst_dialogdraft unit/tst_dialogdraft.cpp)

@@ -30,6 +30,7 @@
 #include <QWidget>
 #include <snmp_pp/auth_priv.h>
 #include "snmpb.h"
+#include "appstyle.h"
 #include "mibeditor.h"
 #include "uimetrics.h"
 #include "snmpbapp.h"
@@ -52,6 +53,11 @@ int main( int argc, char ** argv )
     // Control and dialogue metrics, installed before the first widget exists so
     // every menu, combo box and dialogue inherits them.
     UiMetrics::Install(app);
+
+    // The application-wide look (Fusion base, chevron branches, soft
+    // selection, palette-derived stylesheet). Also before the first widget:
+    // a style installed later leaves the early windows on the platform style.
+    AppStyle::Install(app);
 
     // OpenSSL 3 loads its provider modules from the MODULESDIR compiled into
     // libcrypto, which is the build machine's prefix.  The macOS bundle ships

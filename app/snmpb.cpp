@@ -165,7 +165,6 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // TabSelected() call. Must happen after the objects exist (the editor
     // window takes ownership of its page), but before anything reads TabW.
     BuildWorkspace(mw);
-
     // Connect some signals
     connect( w.actionManageAgentProfiles, SIGNAL( triggered(bool) ),
              this, SLOT( ManageAgentProfiles(bool) ) );
@@ -272,11 +271,23 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     w.MIBTree->RegisterToLoader(&loader);
 
     // The tree is built once the loader knows about it. In 2.0 this happened
-    // as a side effect of selecting the tree tab; the tree is now permanent, so
-    // it is populated once, explicitly, at the end of startup. Expanding the
-    // first levels keeps the dock from looking empty on a fresh start.
-    w.MIBTree->Populate();
-    w.MIBTree->expandToDepth(2);
+    // as a side effect of selecting the tree tab; the tree is now permanent.
+    //
+    // The load itself is deferred to the first event-loop turn: compiling the
+    // preload set takes seconds on a real collection, and the window is only
+    // shown after this constructor returns, so a synchronous load here keeps
+    // the user staring at an empty desktop. main() shows the window right
+    // after BindToGUI(), so a zero-timer lands after the first paint: the
+    // window is on screen and interactive while the MIBs compile, and the
+    // tree fills in as soon as they are parsed.
+    QTimer::singleShot(0, this, [this] {
+        modules->Refresh();
+
+        // A rebuild replaces every item, so the tree comes back fully
+        // collapsed and looks like it lost everything. Open the first levels
+        // again -- the same thing ReloadMibs() does on the slow path.
+        w.MIBTree->expandToDepth(2);
+    });
 }
 
 Ui_MainW* Snmpb::MainUI(void)

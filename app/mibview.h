@@ -85,8 +85,6 @@ private:
     bool find_word;
     QModelIndex find_last;
 
-    // Owned: QWidget::setStyle() does not take ownership of the style.
-    QStyle *m_style = nullptr;
     Ui_FindDialog find_uid;
     QStringList find_strings;
     QString find_string;
