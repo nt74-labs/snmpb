@@ -69,9 +69,9 @@ public:
             !(opt.state & QStyle::State_Selected))
             opt.palette.setColor(QPalette::Text, errorColour(opt.palette));
 
-        // The row tint is painted by QueryItemViewStyle, which keeps the
-        // normal text colour; without this the platform would draw the text
-        // in HighlightedText on top of a translucent wash.
+        // The row tint is painted by the application style (appstyle.h), which
+        // keeps the normal text colour; without this the platform would draw
+        // the text in HighlightedText on top of a translucent wash.
         if (opt.state & QStyle::State_Selected)
             opt.palette.setColor(
                 QPalette::HighlightedText,
@@ -110,44 +110,10 @@ private:
     QFont m_fixed;
 };
 
-// The tree already selects with a soft rounded tint rather than a platform
-// blue bar (mibview.cpp). The result grid is the same kind of reading surface,
-// so it selects the same way: a translucent accent across the row, normal text
-// colour, and no hard edge. Rounded corners are not used here because the tint
-// is painted per cell and adjacent cells must join without seams.
-class QueryItemViewStyle : public QProxyStyle
-{
-public:
-    using QProxyStyle::QProxyStyle;
-
-    void drawPrimitive(PrimitiveElement element, const QStyleOption *option,
-                       QPainter *painter, const QWidget *widget) const override
-    {
-        // An item view paints a cell through PE_PanelItemViewItem, but a row
-        // background (alternating colours, or the strip the platform draws
-        // behind a selected row) arrives as PE_PanelItemViewRow. Handling only
-        // the first left the platform's opaque highlight in place, so the
-        // table selected differently from the tree despite the shared rule.
-        if (element != PE_PanelItemViewItem &&
-            element != PE_PanelItemViewRow)
-        {
-            QProxyStyle::drawPrimitive(element, option, painter, widget);
-            return;
-        }
-
-        if (!(option->state & QStyle::State_Selected))
-            return;
-
-        const QColor fill = DetailStyle::SelectionFill(
-            option->palette, option->state & QStyle::State_HasFocus);
-
-        painter->save();
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(fill);
-        painter->drawRect(option->rect);
-        painter->restore();
-    }
-};
+// The result grid is the same kind of reading surface as the tree, so it
+// selects the same way: a translucent accent across the row, normal text
+// colour, and no hard edge. The paint itself lives in appstyle.h, shared with
+// every other view in the application.
 
 } // namespace
 
@@ -380,13 +346,8 @@ void QueryView::setupView(QTableView *view, QueryFilterProxy *proxy)
     view->setCornerButtonEnabled(false);
     view->setContextMenuPolicy(Qt::CustomContextMenu);
 
-    // The style has to be installed on the viewport as well: the items are
-    // painted by the viewport, and a style set on the frame alone is not the
-    // one the delegate asks for.
-    auto *style = new QueryItemViewStyle(view->style());
-    style->setParent(view);
-    view->setStyle(style);
-    view->viewport()->setStyle(style);
+    // Selection, like the tree's, is painted by the application style; the
+    // delegate above chooses the text colour against the tint.
 
     connect(view, &QTableView::customContextMenuRequested,
             this, &QueryView::tableContextMenu);

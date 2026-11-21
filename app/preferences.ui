@@ -85,7 +85,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="TransportPropsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -270,7 +270,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="MIBTreePropsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -344,7 +344,7 @@
        <item row="0" column="0" colspan="3">
         <widget class="QLabel" name="ModulesPropsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Modules Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Modules Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>
@@ -377,7 +377,7 @@
        <item row="0" column="0">
         <widget class="QLabel" name="TrapsPropsL">
          <property name="text">
-          <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Traps Properties&lt;/span&gt;</string>
+          <string>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Traps Properties&lt;/span&gt;</string>
          </property>
         </widget>
        </item>

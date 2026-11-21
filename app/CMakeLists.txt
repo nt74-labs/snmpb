@@ -14,6 +14,8 @@ set(GUI_SOURCES
     agentprofile.ui
     apppaths.cpp
     apppaths.h
+    appstyle.cpp
+    appstyle.h
     detailstyle.cpp
     detailstyle.h
     dialogdraft.h

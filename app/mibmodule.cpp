@@ -45,7 +45,13 @@ MibModule::MibModule(Snmpb *snmpb)
             s->AgentObj(), SLOT( StopTimer() ));
 
     InitLib(0);
-    RescanPath();
+    // The index only: this constructor runs before the main window is shown,
+    // and compiling the preload set takes seconds on a real collection. The
+    // load itself is deferred (Snmpb::BindToGUI) so the window comes up
+    // immediately and the tree fills right after the first paint.
+    ReadMibPaths();
+    index.Scan(Mib()->SearchPaths());
+    index.CacheSave();
 }
 
 void MibModule::CompilerError(const MibError &error)

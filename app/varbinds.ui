@@ -148,7 +148,7 @@
       <item>
        <widget class="QPushButton" name="GetBulkOp">
         <property name="text">
-         <string>Get Bulk</string>
+         <string>GETBULK</string>
         </property>
        
    <property name="autoDefault">

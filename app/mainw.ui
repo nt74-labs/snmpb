@@ -83,7 +83,7 @@
       </property>
       <widget class="QWidget" name="TreeTab">
        <attribute name="title">
-        <string>MIB Tree</string>
+        <string>MIB tree</string>
        </attribute>
        <layout class="QGridLayout">
         <property name="leftMargin">
@@ -555,7 +555,7 @@
            <item row="1" column="0">
             <widget class="QLabel" name="DiscoveryWaitTimeL">
              <property name="text">
-              <string>Wait time per protocol version</string>
+              <string>Timeout per protocol version</string>
              </property>
             
    <property name="buddy">
@@ -857,7 +857,7 @@
           </column>
           <column>
            <property name="text">
-            <string>Up Time</string>
+            <string>Uptime</string>
            </property>
           </column>
           <column>
@@ -1038,7 +1038,7 @@
               </column>
               <column>
                <property name="text">
-                <string>Agent port</string>
+                <string>Agent Port</string>
                </property>
               </column>
              </widget>

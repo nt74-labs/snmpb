@@ -78,6 +78,55 @@ address accepts an IP literal or an RFC 1123 DNS name, and the accept path
 refuses a name this machine cannot resolve, in a message that names the
 profile, the value, the cause and the remedy. See `app/netaddress.h`.
 
+## One application style
+
+`app/appstyle.h` is the look of everything outside the two custom panes:
+Fusion as the base style, a proxy style that draws the chevron badge and the
+soft selection in *every* tree and table, and a stylesheet rebuilt from the
+live palette.
+
+Two rules keep it from fighting itself:
+
+- **The stylesheet never touches what the style draws.** Any QSS rule on a
+  subcontrol the proxy also paints makes Qt's stylesheet style take the
+  drawing over and drop the custom paint — a `QTreeView::branch` rule alone
+  removes the expander entirely. The stylesheet styles control chrome (tabs,
+  inputs, buttons, menus, scrollbars); the style paints selection and
+  branches.
+- **Every colour is derived from the palette at build time.** There is no
+  light-theme copy and no hard-coded hex: hairlines are the text colour pulled
+  back toward the base, hover fills are a 6 % text wash, selection comes from
+  `DetailStyle::SelectionFill`/`SelectionText`. The stylesheet is rebuilt on
+  `ApplicationPaletteChange`, so a theme switch needs no restart.
+
+Fusion is the base because it renders identically on every platform; a
+modernisation that depends on the host theme is a lottery, not a design.
+
+## Start-up: the window before the MIBs
+
+Compiling the preload set takes seconds on a real collection (3.8 s and
+25 500 objects for 32 modules). In 2.1 the whole load ran inside the startup
+constructor, so the window appeared only after everything was parsed.
+
+The order now is: build the UI, show the window, then compile. `MibModule`'s
+constructor scans the collection index only; `Snmpb::BindToGUI` schedules the
+load with a zero-timer, which lands after the first paint. The window is
+interactive ~2 s after launch and the tree fills in when parsing finishes.
+
+## What the icons cost
+
+Measured on the test container (32 modules, 25 541 tree objects):
+
+| | before | after |
+|---|---|---|
+| start-up to first paint | 5.6–8.0 s | 1.95 s |
+| steady RSS | 298 MB | 80 MB |
+| idle CPU | 0 % | 0 % |
+
+The RSS drop is the icon cache in `mibicons.cpp` (25 000 per-node pixmaps
+→ ~60 shared glyphs) plus the tree no longer being built before the window
+was shown.
+
 ## Query results
 
 A query fills a model, not a text widget. `Agent` does the SNMP and MIB work

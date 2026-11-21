@@ -37,9 +37,9 @@
 namespace MibIcons
 {
 
-// The glyph for one node, tinted for the given palette. An empty icon means
-// "draw nothing": a plain namespace node is identified by its children and the
-// expander beside it, and a folder there only adds ink.
+// The glyph for one node, tinted for the given palette. Every kind has a
+// glyph: a namespace node draws a quiet outline folder, so a private-MIB
+// subtree still reads as structure and not as an unlabelled row.
 QIcon ForNode(MibKind kind, MibAccess access, const QPalette &palette,
               int size = 16);
 
