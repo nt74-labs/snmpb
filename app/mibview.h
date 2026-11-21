@@ -33,9 +33,11 @@
 #include "ui_find.h"
 #include "mibnode.h"
 #include "mibbackend.h"
+#include "mibdescribe.h"
 
 class MibViewLoader;
 class QMenu;
+class QStyle;
 
 class BasicMibView : public QTreeWidget
 {
@@ -82,6 +84,9 @@ private:
     bool find_cs;
     bool find_word;
     QModelIndex find_last;
+
+    // Owned: QWidget::setStyle() does not take ownership of the style.
+    QStyle *m_style = nullptr;
     Ui_FindDialog find_uid;
     QStringList find_strings;
     QString find_string;
@@ -135,7 +140,10 @@ protected slots:
     }
     
 signals:
-    void NodeProperties(const QString& text);
+    // The selected object, described once by mibdescribe and rendered by
+    // whatever pane is listening. Carrying data instead of HTML means the
+    // details pane can be restyled without touching the tree.
+    void NodeDetails(const MibObjectDetails &details);
     void WalkFromOid(const QString& oid);
     void GetFromOid(const QString& oid, int op);
     void GetFromOidPromptInstance(const QString& oid, int op);

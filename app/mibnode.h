@@ -31,6 +31,7 @@
 #include <QCoreApplication>
 
 #include "mibbackend.h"
+#include "mibicons.h"
 
 class MibNode : public QTreeWidgetItem
 {
@@ -55,26 +56,17 @@ public:
     MibNode(enum MibType mibtype, const MibNodeInfo* node, MibNode* parent, MibNode * sibling = NULL);
     MibNode(QString label, QTreeWidget * parent);
 
-    void SetPixmap(FoldState);
-    void PrintProperties(QString& text);
+    // The glyph for this node: shape is the kind, fill and colour are access.
+    // Called again when the tree's palette changes (a theme switch), because
+    // the tint is resolved from the palette rather than baked into the asset.
+    void UpdateIcon(void);
 
     // The backend handle (name, OID, module, type). Public because the context
     // menu offers "edit the file this node came from".
     const MibNodeInfo *NodeInfo(void) const { return Node; }
     QString GetOid();
     enum MibNode::MibType GetKind(void) { return Type; }
-    
-protected:
-    QString GetAccess(void);
-    QString GetStatus(void);
-    QString GetTypeName(void);
-    QString GetBaseTypeName(void);
-    QString GetKindName(void);
-    QString GetSmiTypeName(void);
-    QString GetRowIndex(const MibNodeInfo *node);
-    QString GetSizeRange(void);
-    QString GetValueList(void);
-                    
+
 private:
     enum MibType Type;
     const MibNodeInfo *Node;

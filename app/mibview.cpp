@@ -32,9 +32,139 @@
 #include <QUrl>
 #include <qtreewidget.h>
 #include <QTreeWidgetItemIterator>
+#include <QPainter>
+#include <QPainterPath>
+#include <QStyledItemDelegate>
+#include <QStyleOption>
+#include <QStyleOptionViewItem>
+#include <QProxyStyle>
 
 #include "mibnode.h"
 #include "mibview.h"
+
+
+namespace
+{
+
+// A tree looks old when its expander, its selection and its row height come
+// from three different eras. These three overrides replace the small platform
+// triangle with a chevron, and the hard blue selection bar with a soft tint
+// that keeps the row's text readable.
+class MibTreeStyle : public QProxyStyle
+{
+public:
+    using QProxyStyle::QProxyStyle;
+
+    void drawPrimitive(PrimitiveElement element, const QStyleOption *option,
+                       QPainter *painter, const QWidget *widget) const override
+    {
+        if (element == PE_PanelItemViewItem)
+        {
+            DrawSelection(option, painter);
+            return;
+        }
+
+        if (element == PE_IndicatorBranch)
+        {
+            DrawBranch(option, painter);
+            return;
+        }
+
+        QProxyStyle::drawPrimitive(element, option, painter, widget);
+    }
+
+private:
+    static void DrawSelection(const QStyleOption *option, QPainter *painter)
+    {
+        if (!(option->state & QStyle::State_Selected))
+            return;
+
+        // A tint, not a bar: the row keeps the text colour it had, so a
+        // selected column does not turn into white-on-blue.
+        QColor fill = option->palette.color(QPalette::Highlight);
+        fill.setAlpha(option->state & QStyle::State_HasFocus ? 44 : 30);
+
+        QRect rect = option->rect.adjusted(1, 1, -1, -1);
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(fill);
+        painter->drawRoundedRect(rect, 4.0, 4.0);
+        painter->restore();
+    }
+
+    static void DrawBranch(const QStyleOption *option, QPainter *painter)
+    {
+        if (!(option->state & QStyle::State_Children))
+            return;
+
+        // The chevron points at what the row does, not at "there is more".
+        const bool open = option->state & QStyle::State_Open;
+
+        QColor ink = option->palette.color(QPalette::Text);
+        ink.setAlpha(option->state & QStyle::State_MouseOver ? 200 : 130);
+
+        const QRect rect = option->rect;
+        const QPointF center(rect.center());
+
+        const qreal half = 3.0;
+        const qreal reach = 1.8;
+
+        QPainterPath path;
+        if (open)
+        {
+            path.moveTo(center.x() - half, center.y() - reach * 0.6);
+            path.lineTo(center.x(), center.y() + reach * 0.8);
+            path.lineTo(center.x() + half, center.y() - reach * 0.6);
+        }
+        else
+        {
+            path.moveTo(center.x() - reach * 0.6, center.y() - half);
+            path.lineTo(center.x() + reach * 0.8, center.y());
+            path.lineTo(center.x() - reach * 0.6, center.y() + half);
+        }
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(QPen(ink, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawPath(path);
+        painter->restore();
+    }
+};
+
+// Rows were 14 px apart: dense, but the glyphs were heavy enough that it read
+// as cramped rather than compact. A little air around the text is what makes
+// a modern tree feel calm, and it costs one line of vertical space per row.
+class MibTreeDelegate : public QStyledItemDelegate
+{
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    QSize sizeHint(const QStyleOptionViewItem &option,
+                   const QModelIndex &index) const override
+    {
+        QSize size = QStyledItemDelegate::sizeHint(option, index);
+        size.setHeight(qMax(size.height() + 6, 22));
+        return size;
+    }
+
+protected:
+    void initStyleOption(QStyleOptionViewItem *option,
+                         const QModelIndex &index) const override
+    {
+        QStyledItemDelegate::initStyleOption(option, index);
+
+        // The tree paints its own selection tint, so the delegate must keep the
+        // normal text colour instead of the platform's highlight text.
+        if (option->state & QStyle::State_Selected)
+            option->palette.setColor(QPalette::HighlightedText,
+                                     option->palette.color(QPalette::Text));
+    }
+};
+
+}  // namespace
 
 //
 // BasicMibView class
@@ -43,16 +173,32 @@
 
 BasicMibView::BasicMibView (QWidget * parent) : QTreeWidget(parent)
 {
-    // Set some properties for the TreeView
+    // The tree is a reading surface, not a spreadsheet: no frame, no header,
+    // no always-on scrollbar eating a row of height at the bottom.
     header()->hide();
     setSortingEnabled( false );
-    setHorizontalScrollBarPolicy ( Qt::ScrollBarAlwaysOn );
+    setHorizontalScrollBarPolicy ( Qt::ScrollBarAsNeeded );
     header()->setSortIndicatorShown( false );
-    setLineWidth( 2 );
+    setLineWidth( 0 );
+    setFrameShape(QFrame::NoFrame);
     setAllColumnsShowFocus( false );
-    setFrameShape(QFrame::WinPanel);
-    setFrameShadow(QFrame::Plain);
     setRootIsDecorated( true );
+    setUniformRowHeights( true );
+    setAnimated( true );
+    setExpandsOnDoubleClick( true );
+    setEditTriggers( QAbstractItemView::NoEditTriggers );
+    setIconSize( QSize(16, 16) );
+    setTextElideMode( Qt::ElideRight );
+    setVerticalScrollMode( QAbstractItemView::ScrollPerPixel );
+
+    // 20 px per level is a lot when the useful part of a name is at its end.
+    // 14 still separates the levels, and one less decorative root (see
+    // Populate()) buys another level back.
+    setIndentation( 14 );
+
+    m_style = new MibTreeStyle(style());
+    setStyle(m_style);
+    setItemDelegate(new MibTreeDelegate(this));
     
     // Create context menu actions
     expandAct = new QAction(tr("Expand"), this);
@@ -100,12 +246,20 @@ void BasicMibView::Populate(void)
     if (isdirty)
     {
         isdirty = 0;
-        // Create the root folder
-        MibNode *root = new MibNode("MIB Tree", this);
-        
+
+        // `iso` is the root. The 2.0 tree wrapped it in a "MIB Tree" item that
+        // carried no information and pushed every name one level to the right;
+        // the pane's own header already says what the tree is.
+        //
+        // A MibNode built without a parent is not attached to the view on its
+        // own, so the subtree's top item has to be added explicitly.
         smiNode = Mib()->NodeByName(QStringLiteral("iso"));
         if (smiNode)
-            MibLoader->PopulateSubTree(smiNode, root, NULL);
+        {
+            MibNode *root = MibLoader->PopulateSubTree(smiNode, nullptr, nullptr);
+            if (root)
+                addTopLevelItem(root);
+        }
     }
 }
 
@@ -308,9 +462,6 @@ void BasicMibView::SelectFromOid(const QString& oid)
 
 void BasicMibView::ExpandNode( QTreeWidgetItem * item)
 {
-    MibNode *node = (MibNode*)item;
-    node->SetPixmap(MibNode::FoldState::EXPANDED);
-
     // speed up navigating deep hierarchies
     if (item->childCount() == 1) {
         item->child(0)->setExpanded(true);
@@ -319,9 +470,6 @@ void BasicMibView::ExpandNode( QTreeWidgetItem * item)
 
 void BasicMibView::CollapseNode( QTreeWidgetItem * item)
 {
-    MibNode *node = (MibNode*)item;
-    node->SetPixmap(MibNode::FoldState::COLLAPSED);
-
     // speed up navigating deep hierarchies
     if (item->childCount() == 1) {
         item->child(0)->setExpanded(false);
@@ -601,9 +749,7 @@ void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old)
 
     if (node)
     {
-        QString text;
-        node->PrintProperties(text);
-        emit NodeProperties(text);
+        emit NodeDetails(DescribeNode(node->NodeInfo(), Mib()));
 
         // The OID field wants the instance address for a scalar; the details
         // pane above already has the bare object identifier.
@@ -612,6 +758,13 @@ void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old)
             oid += QLatin1String(".0");
 
         emit SelectedQueryOid(oid);
+    }
+    else
+    {
+        // The tree was cleared (a module was unloaded) or the selection was
+        // dropped: an empty pane, not the last object's details frozen in
+        // place.
+        emit NodeDetails(MibObjectDetails());
     }
 
     UpdateOperationStates();

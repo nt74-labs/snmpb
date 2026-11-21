@@ -24,7 +24,10 @@
 #include <cstring>
 #include <QtGui>
 #include <QDockWidget>
+#include <QLabel>
 #include "miblibrary.h"
+#include "mibview.h"
+#include "objectdetails.h"
 #include <QTabWidget>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -122,6 +125,13 @@ void Snmpb::BindToGUI(QMainWindow* mw)
 
     w.setupUi(mw);
     mainwin = mw;
+
+    // The tree describes a node; the pane renders it. Connected here rather
+    // than in the .ui file because the signal carries a struct, which a
+    // Designer connection cannot express.
+    connect(w.MIBTree, &MibView::NodeDetails,
+            w.NodeInfo, &ObjectDetails::SetDetails);
+
     prefs->RestoreWindowGeometry(*mw);
     static auto saver = std::bind(&Preferences::SaveWindowGeometry, std::ref(*mw));
     connect(QApplication::instance(), &QCoreApplication::aboutToQuit, saver);
@@ -302,6 +312,38 @@ void Snmpb::BuildWorkspace(QMainWindow *mw)
     explorerDock->setFeatures(QDockWidget::DockWidgetMovable |
                               QDockWidget::DockWidgetFloatable);
     explorerDock->setWidget(w.NodeInfoSplitter);
+
+    // The tree is the working surface; the details pane is read once per
+    // selection. Two thirds to one third is enough to show every OBJECT-TYPE
+    // clause of a typical object without scrolling, and the splitter is there
+    // for the objects whose DESCRIPTION runs long.
+    w.NodeInfoSplitter->setStretchFactor(0, 3);
+    w.NodeInfoSplitter->setStretchFactor(1, 1);
+    w.NodeInfoSplitter->setSizes({620, 300});
+    w.MIBTree->setMinimumHeight(160);
+    w.NodeInfo->setMinimumHeight(200);
+
+    // Section headers, in the same voice as the labels inside the details
+    // pane: quiet, small, and not competing with the content.
+    for (QLabel *header : {w.MIBTreeL, w.NodeInfoL})
+    {
+        QFont font = header->font();
+        if (font.pointSizeF() > 0)
+            font.setPointSizeF(qMax(7.5, font.pointSizeF() - 0.5));
+        font.setWeight(QFont::DemiBold);
+        header->setFont(font);
+
+        QColor muted = mw->palette().color(QPalette::Text);
+        const QColor base = mw->palette().color(QPalette::Base);
+        muted = QColor((muted.red() + base.red()) / 2,
+                       (muted.green() + base.green()) / 2,
+                       (muted.blue() + base.blue()) / 2);
+        header->setStyleSheet(QStringLiteral("color: rgb(%1,%2,%3);")
+                                  .arg(muted.red())
+                                  .arg(muted.green())
+                                  .arg(muted.blue()));
+    }
+
     mw->addDockWidget(Qt::LeftDockWidgetArea, explorerDock);
 
     // Centre: one result area. Pages are moved, not rebuilt, so their layouts

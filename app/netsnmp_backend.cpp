@@ -570,6 +570,10 @@ public:
     {
         return NormalizeText(n_->description);
     }
+    QString DefaultValue() const override
+    {
+        return NormalizeText(n_->defaultValue);
+    }
     QString Reference() const override
     {
         return NormalizeText(n_->reference);

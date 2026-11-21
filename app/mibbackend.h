@@ -211,6 +211,10 @@ public:
     virtual QString Description() const = 0;
     virtual QString Reference() const = 0;
 
+    // The DEFVAL clause as the MIB wrote it ("up", "0", "''H"). Empty when the
+    // object declares none, which is the common case outside writable objects.
+    virtual QString DefaultValue() const = 0;
+
     // nullptr when the node has no type (plain nodes, tables, notifications).
     virtual const MibTypeInfo *Type() const = 0;
     virtual const MibModuleInfo *Module() const = 0;

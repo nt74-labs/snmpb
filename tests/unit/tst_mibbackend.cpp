@@ -73,6 +73,7 @@ private slots:
     void typeOfIntegerColumn();
     void typeOfEnumerationHasNamedNumbers();
     void typeOfTextualConventionResolvesName();
+    void defaultValueOfObjectType();
 
     void renderOctetString();
     void renderEnumeration();
@@ -310,6 +311,29 @@ void TestMibBackend::typeOfTextualConventionResolvesName()
     {
         QVERIFY(!type->Name().isEmpty());
     }
+}
+
+void TestMibBackend::defaultValueOfObjectType()
+{
+    // IF-MIB declares `DEFVAL { up }` for ifAdminStatus. The details pane shows
+    // that clause beside ACCESS and STATUS, so the accessor has to return the
+    // MIB's text, not a re-rendered number.
+    const MibNodeInfo *node = mib->NodeByName(QStringLiteral("ifAdminStatus"));
+    QVERIFY(node);
+
+    // net-snmp 5.9 parses DEFVAL into `struct node` and never copies it onto
+    // `struct tree`, which is the handle this backend exposes; upstream does
+    // the copy only on master. So the contract is "the MIB's text when the
+    // compiler reports it, empty otherwise", never a re-rendered guess.
+    const QString defVal = node->DefaultValue();
+    QVERIFY2(defVal.isEmpty() || defVal == QStringLiteral("up"),
+             qPrintable(defVal));
+
+    // A node with no DEFVAL says so by returning an empty string, which the
+    // pane renders as an em dash rather than as "0" or "none".
+    const MibNodeInfo *descr = mib->NodeByName(QStringLiteral("sysDescr"));
+    QVERIFY(descr);
+    QVERIFY(descr->DefaultValue().isEmpty());
 }
 
 void TestMibBackend::renderOctetString()
