@@ -27,6 +27,7 @@
 #include "snmpcompat.h"
 #include <algorithm>
 #include "agent.h"
+#include "valueformatter.h"
 #include "mibbackend.h"
 #include "mibmodule.h"
 #include <snmp_pp/tcp_transport_mapping.h>
@@ -1166,8 +1167,8 @@ void Agent::TimerExpired(void)
   snmp->get_eventListHolder()->SNMPProcessPendingEvents();
 }
 
-QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
-{  
+ValueFormatting::View Agent::GetValueView(const MibNodeInfo *node, Vb *vb)
+{
     const MibTypeInfo *type = node ? node->Type() : nullptr;
 
     if (type && type->IsImplicit() &&
@@ -1187,9 +1188,15 @@ QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
         {
             unsigned long raw = 0;
             vb->get_value(raw);
-            if (vb->get_syntax() == sNMP_SYNTAX_TIMETICKS)
-                return QString::fromLatin1(vb->get_printable_value());
             value.unsignedValue = raw;
+
+            // A TIMETICKS object is declared Unsigned32 in some MIBs, but the
+            // tag on the wire is what it is: a duration in hundredths of a
+            // second, not a count. Rendering it as a number would be wrong by
+            // two orders of magnitude to anyone reading "123456789".
+            if (vb->get_syntax() == sNMP_SYNTAX_TIMETICKS)
+                return ValueFormatting::Ticks(raw);
+
             return mib->RenderValue(value, type);
         }
         case MibBaseType::Integer32:
@@ -1208,8 +1215,10 @@ QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
             for (unsigned int i = 0; i < val.len(); i++)
                 value.oid.append(val[i]);
 
+            // An empty OID list is not an OID value; an empty cell is more
+            // honest than ".0".
             if (value.oid.isEmpty())
-                return QString();
+                return ValueFormatting::View();
 
             return mib->RenderValue(value, type);
         }
@@ -1229,7 +1238,21 @@ QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
             }
             case sNMP_SYNTAX_OPAQUE:
             case sNMP_SYNTAX_IPADDR:
-                return QString::fromLatin1(vb->get_printable_value());
+            {
+                // Both print as text in snmp++; an IpAddress deserves the
+                // address kind so a caller can treat it as one.
+                const QString printable =
+                    QString::fromLatin1(vb->get_printable_value());
+
+                ValueFormatting::View view;
+                view.kind = (vb->get_syntax() == sNMP_SYNTAX_IPADDR)
+                                ? ValueFormatting::Kind::Address
+                                : ValueFormatting::Kind::Text;
+                view.pretty = printable;
+                view.full = printable;
+                view.raw = printable;
+                return view;
+            }
             default:
                 break;
             }
@@ -1254,9 +1277,20 @@ QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
             break;
         }
     }
-    
-    // Last resort ...
-    return QString::fromLatin1(vb->get_printable_value());
+
+    // The MIB has nothing to say about this varbind: show what the wire said,
+    // and mark it as text so no caller treats it as a number.
+    ValueFormatting::View view;
+    view.kind = ValueFormatting::Kind::Text;
+    view.pretty = QString::fromLatin1(vb->get_printable_value());
+    view.full = view.pretty;
+    view.raw = view.pretty;
+    return view;
+}
+
+QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
+{
+    return GetValueView(node, vb).pretty;
 }
 
 // Longest-prefix MIB lookup: an instance OID resolves to the object that
@@ -1630,7 +1664,15 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
     if (type && !type->Name().isEmpty())
         entry.type = type->Name();
 
-    entry.value = GetPrintableValue(node, &vb);
+    // One rendering, kept whole: the cell takes the pretty line, the
+    // tooltip and the inspector take the rest.
+    const ValueFormatting::View view = GetValueView(node, &vb);
+    entry.value = view.pretty;
+    entry.valueFull = view.full;
+    entry.valueRaw = view.raw;
+    entry.unit = view.unit;
+    entry.detail = view.detail;
+    entry.valueKind = static_cast<int>(view.kind);
 
     return entry;
 }
@@ -2531,7 +2573,7 @@ QString Agent::GetValueString(MibSelection &ms, Vb* vb)
                     MibValue value;
                     value.type = MibBaseType::Unsigned64;
                     value.unsignedValue = snmpb::Counter64ToULL(cntr64);
-                    return Mib()->RenderValue(value, nullptr);
+                    return Mib()->RenderValue(value, nullptr).pretty;
                 }
             }
             else

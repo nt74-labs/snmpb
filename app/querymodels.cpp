@@ -3,6 +3,8 @@
 
 #include "querymodels.h"
 
+#include "valueformatter.h"
+
 #include <QVariant>
 
 // ---------------------------------------------------------------------------
@@ -75,17 +77,48 @@ QVariant QueryResultModel::data(const QModelIndex &index, int role) const
         case StatusColumn:
             return entry.status;
         case ValueColumn:
-            return entry.value;
+        {
+            if (role != Qt::ToolTipRole)
+                return entry.value;
+
+            // A cell is one elided line. The tooltip is where the whole text
+            // and the exact scalar live, so nothing is only reachable by
+            // re-querying.
+            QString tip = entry.valueFull.isEmpty() ? entry.value
+                                                    : entry.valueFull;
+
+            if (!entry.valueRaw.isEmpty() && entry.valueRaw != tip)
+                tip += QLatin1Char('\n') + tr("raw: ") + entry.valueRaw;
+
+            return tip;
+        }
         default:
             return QVariant();
         }
 
     case Qt::UserRole:
-        // Sort key. The index sorts numerically; every other column sorts by
-        // the text it shows.
+    {
+        // Sort key. The index sorts numerically, and so does a numeric value:
+        // a Counter32 column compared as text puts "9" after "10", and every
+        // unit-suffixed or grouped value would sort by its decoration.
         if (index.column() == IndexColumn)
             return index.row() + 1;
+
+        if (index.column() == ValueColumn &&
+            (entry.valueKind == static_cast<int>(ValueFormatting::Kind::Number) ||
+             entry.valueKind == static_cast<int>(ValueFormatting::Kind::Counter) ||
+             entry.valueKind == static_cast<int>(ValueFormatting::Kind::Gauge) ||
+             entry.valueKind == static_cast<int>(ValueFormatting::Kind::Ticks)))
+        {
+            bool ok = false;
+            const qlonglong numeric = entry.valueRaw.toLongLong(&ok);
+            if (ok)
+                return numeric;
+        }
+
+        // Everything else sorts by the text it shows.
         return data(index, Qt::DisplayRole);
+    }
 
     case Qt::TextAlignmentRole:
         return (index.column() == IndexColumn)

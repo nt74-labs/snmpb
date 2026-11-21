@@ -165,10 +165,18 @@ public:
 
     // ASN.1 DISPLAY-HINT, empty when the type has none.
     virtual QString Format() const = 0;
+
+    // MIB UNITS ("bits/s"), empty when the object does not declare any.
+    virtual QString Units() const = 0;
 };
 
 class MibNodeInfo;
 class MibModuleInfo;
+
+namespace ValueFormatting
+{
+struct View;
+}
 
 // ---------------------------------------------------------------------------
 // Node handle
@@ -348,9 +356,11 @@ public:
     virtual QList<const MibNodeInfo *> ModuleNodes(const MibModuleInfo *module) const = 0;
 
     // Render a value the way the MIB says it should look: enum labels,
-    // TimeTicks as 0:00:12.34, OCTET STRING per DISPLAY-HINT.
-    virtual QString RenderValue(const MibValue &value,
-                                const MibTypeInfo *type) const = 0;
+    // TimeTicks as a duration, OCTET STRING per DISPLAY-HINT. The view keeps
+    // the exact scalar beside the pretty text, so a cell can show one and a
+    // copy action or a SET can use the other.
+    virtual ValueFormatting::View RenderValue(const MibValue &value,
+                                              const MibTypeInfo *type) const = 0;
 
     // Render an OID value with symbolic names where the MIB defines them,
     // falling back to numeric for the part that has none.

@@ -53,6 +53,19 @@ struct QueryResultEntry
     // exception or the PDU error that applies to it.
     QString status;
 
+    // The value before elision (the cell shows `value`), its exact scalar,
+    // the object's UNITS and the multi-line block the inspector shows. Keeping
+    // all four means a copy, a sort and a "what were the bytes?" question do
+    // not have to re-query the agent or re-derive anything from the text.
+    QString valueFull;
+    QString valueRaw;
+    QString unit;
+    QString detail;
+
+    // ValueFormatting::Kind of this value, as an int for the same reason
+    // `syntax` is one: this header stays free of the formatter's types.
+    int valueKind = 0;
+
     // Raw octets of an OCTET STRING, OPAQUE or IpAddress value. The rendered
     // text is what the table shows; these bytes are what a hex view and a
     // "is this really what the agent sent?" question need. Empty for every

@@ -87,8 +87,16 @@ add_library(snmpb_mib STATIC ${SNMPB_MIB_SOURCES})
 # parse.h again (and so a stale header tree in a dependency prefix cannot win
 # over the real one).
 target_link_libraries(snmpb_mib PUBLIC Qt6::Core)
-target_link_libraries(snmpb_mib PRIVATE SnmpB::netsnmp SnmpB::warnings)
+target_link_libraries(snmpb_mib PRIVATE SnmpB::netsnmp SnmpB::warnings snmpb_value)
 target_include_directories(snmpb_mib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Value presentation: bytes and numbers in, pretty text plus the exact scalar
+# out. Deliberately free of SNMP and MIB-compiler dependencies -- the octet
+# string text/hex decision is the part that needs a golden-string test, and
+# that test must not need an agent or a MIB tree.
+add_library(snmpb_value STATIC valueformatter.cpp valueformatter.h)
+target_link_libraries(snmpb_value PUBLIC Qt6::Core SnmpB::warnings)
+target_include_directories(snmpb_value PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # The export writers carry no SNMP or MIB dependency, and the unit tests link
 # them directly, so they live in their own small static library.
@@ -121,6 +129,7 @@ set_target_properties(snmpb PROPERTIES AUTORCC ON)
 target_link_libraries(snmpb PRIVATE
     Qt6::Widgets
     snmpb_mib
+    snmpb_value
     snmpb_export
     snmpb_query
     snmpb_trapreceiver

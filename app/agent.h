@@ -28,6 +28,7 @@
 #include "mibview.h"
 #include "mibmodule.h"
 #include "mibbackend.h"
+#include "valueformatter.h"
 #include "querymodels.h"
 #include "trap.h"
 #include "mibselection.h"
@@ -63,6 +64,10 @@ public:
     // "udp:162, udp6:162", or the reason reception is off.
     QString GetTrapReceiverStatus(void) const;
     
+    // The full rendering: pretty text plus the exact scalar, units and
+    // a detail block for the inspector.
+    static ValueFormatting::View GetValueView(const MibNodeInfo *node,
+                                              Vb *vb);
     static QString GetPrintableValue(const MibNodeInfo *node, Vb *vb);
     void ConfigTargetFromSettings(snmp_version v,
                                   SnmpTarget *t, AgentProfile *ap);

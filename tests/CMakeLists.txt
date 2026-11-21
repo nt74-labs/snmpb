@@ -28,6 +28,17 @@ add_test(NAME unit-smoke COMMAND tst_smoke)
 set_tests_properties(unit-smoke PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# Value presentation: the octet-string text/hex decision, durations, enums and
+# the raw scalar. No agent and no MIB tree involved.
+add_executable(tst_value unit/tst_value.cpp)
+target_link_libraries(tst_value PRIVATE
+    Qt6::Test
+    snmpb_value
+    SnmpB::warnings)
+add_test(NAME unit-value COMMAND tst_value)
+set_tests_properties(unit-value PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # Export writers: quoting, encoding and 64-bit fidelity.
 add_executable(tst_export unit/tst_export.cpp)
 target_link_libraries(tst_export PRIVATE

@@ -17,6 +17,7 @@
 #include <functional>
 
 #include "mibbackend.h"
+#include "valueformatter.h"
 
 namespace
 {
@@ -320,7 +321,10 @@ void TestMibBackend::renderOctetString()
     value.type = MibBaseType::OctetString;
     value.bytes = QByteArray("SnmpB test agent");
 
-    QCOMPARE(mib->RenderValue(value, type), QStringLiteral("SnmpB test agent"));
+    const auto view = mib->RenderValue(value, type);
+    QCOMPARE(view.pretty, QStringLiteral("SnmpB test agent"));
+    QCOMPARE(view.raw, QString::fromLatin1(value.bytes.toHex()));
+    QCOMPARE(view.kind, ValueFormatting::Kind::Text);
 }
 
 void TestMibBackend::renderEnumeration()
@@ -331,8 +335,12 @@ void TestMibBackend::renderEnumeration()
     value.type = MibBaseType::Enum;
     value.signedValue = 2;
 
-    // The label, not the number: this is what the result log shows.
-    QCOMPARE(mib->RenderValue(value, type), QStringLiteral("down(2)"));
+    // The label, and the number it came from: a reader needs both, and the
+    // raw one is what a SET would send back.
+    const auto view = mib->RenderValue(value, type);
+    QCOMPARE(view.pretty, QStringLiteral("down (2)"));
+    QCOMPARE(view.raw, QStringLiteral("2"));
+    QCOMPARE(view.kind, ValueFormatting::Kind::Enumerated);
 }
 
 void TestMibBackend::renderCounter64()
@@ -342,8 +350,10 @@ void TestMibBackend::renderCounter64()
     value.unsignedValue = 18446744073709551615ULL;
 
     // No type at all: the value still has to print, with no 64-bit loss.
-    QCOMPARE(mib->RenderValue(value, nullptr),
-             QStringLiteral("18446744073709551615"));
+    const auto view = mib->RenderValue(value, nullptr);
+    QCOMPARE(view.pretty, QStringLiteral("18446744073709551615"));
+    QCOMPARE(view.raw, QStringLiteral("18446744073709551615"));
+    QCOMPARE(view.kind, ValueFormatting::Kind::Counter);
 }
 
 void TestMibBackend::renderInteger()
@@ -354,7 +364,9 @@ void TestMibBackend::renderInteger()
     value.type = MibBaseType::Integer32;
     value.signedValue = 7;
 
-    QCOMPARE(mib->RenderValue(value, type), QStringLiteral("7"));
+    const auto view = mib->RenderValue(value, type);
+    QCOMPARE(view.pretty, QStringLiteral("7"));
+    QCOMPARE(view.raw, QStringLiteral("7"));
 }
 
 void TestMibBackend::moduleMetadata()
