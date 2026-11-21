@@ -1,0 +1,178 @@
+# Error catalogue
+
+Every failure path the application can put in front of a user, what it says,
+what it means, and what to do about it. Phase 6 requires this to be written
+down once instead of paraphrased per dialog; Phase 8's manual draws its
+troubleshooting table from here.
+
+Strings are quoted exactly as rendered (measured 2026-11-20 on test-host against
+the lab agent, unless the row says otherwise). Placeholders that depend on the
+user's data are shown as `⟨…⟩`.
+
+## Where a message appears
+
+| Surface | Location | Used for |
+|---|---|---|
+| **Modal warning** | `QMessageBox`, must be dismissed | startup state, profile validation, a request that cannot even be attempted |
+| **Results status** | red line under the query results | an operation that was attempted and failed |
+| **Table status** | red line under the table view | a table read that failed |
+| **Trap tab title** | `Trap log (…)` | whether the notification socket is listening |
+| **MIB Log** | list in the editor / import report | compiler and import diagnostics |
+| **Log tab** | the log text view | startup findings and the SNMP stack log |
+
+Rule of thumb: a *modal* means "nothing was sent"; a *status line* means "it
+was sent and this is what came back".
+
+## 1. Reaching the agent
+
+| Trigger | Surface | Message | Meaning and remedy |
+|---|---|---|---|
+| Agent down, wrong address, UDP filtered, wrong port | Results status | `Timeout: no response from the agent` | Nothing answered within timeout × (retries + 1). Check address/port and the profile's timeout; a filtered UDP path looks exactly like a dead host. |
+| Wrong v1/v2c community | Results status | `Timeout: no response from the agent` | **Indistinguishable from a dead agent, by protocol design.** RFC 1157/3416 agents drop an unauthenticated datagram without a reply, so a wrong community can only ever look like silence. Check the community, or switch to SNMPv3 where the agent's REPORT names the fault (§2). |
+| Table read on the same failures | Table status | `Could not read the table: SNMP++: SNMP request timed out` | The table header still appears (it comes from the MIB), the rows cannot. Before 2026-11-20 this path said `Finished: 0 row(s)`, which read like an empty table. |
+| TCP port closed, TCP not enabled on the agent | Results status | `Transport error: SNMP++: Transport operation failed — connect failed: Connection refused` | The profile is on TCP (`Transport: TCP`) but the agent only serves UDP, or the port is wrong. |
+| Host name does not resolve / bad address | Modal | `Invalid Address or DNS Name: ⟨address⟩` | The profile's address is not usable. Fix the profile; the request was never attempted. |
+| TLS profile whose security name is empty | Modal | `The TLS settings of profile "⟨name⟩" cannot be used:` then `The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.` | A TLS profile needs the TSM security name the agent will derive from the certificate (net-snmp: `certSecName`). Fill it in the profile. |
+
+### Walks that have nothing to walk
+
+`snmpwalk` on a leaf prints the leaf; `snmpwalk` on an OID the agent does not
+have prints `No Such Object available on this agent at this OID`. A browser
+that shows an empty table for both leaves the user unable to tell "nothing
+there" from "the query failed". Measured 2026-11-20:
+
+| Trigger | Surface | Message | Meaning |
+|---|---|---|---|
+| Walk of a scalar's instance (`sysName.0`) or of one table cell (`ifDescr.1`) | Results status | `Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.` | The node is a leaf, so a walk has nothing below it. A GET is issued instead and the row is the value, which is what `snmpwalk` does. |
+| Walk of an OID the agent has nothing under (`1.3.6.1.4.1.99999`) | Results status | `Finished: 0 object(s): nothing at or below ⟨oid⟩; the agent's next object is ⟨oid⟩.` | The agent answered, and its next object is outside the subtree. Evidence, not silence: check the OID for a typo or the wrong enterprise. |
+| Walk past the end of the agent's MIB view | Results status | `Finished: 0 object(s): the agent returned nothing at or below ⟨oid⟩.` | The first reply was `endOfMibView`; the agent serves nothing at that OID. |
+
+A wrong v1/v2c community still times out rather than reaching any of these —
+the agent drops the request before it can answer (§1).
+
+## 2. Authentication — SNMPv3 USM
+
+When the agent rejects a request it answers with a REPORT whose single varbind
+is the counter that failed. The application never renders that counter as if it
+were data; the status line says:
+
+`The agent rejected the request: ⟨counter name⟩`
+
+| Counter | Shown as | Meaning and remedy |
+|---|---|---|
+| `usmStatsWrongDigests` | `SNMPv3: USM: Authentication failure` | Authentication passphrase (or protocol) does not match the user's key on the agent. Re-enter the user's passphrase; check the protocol is the one the agent holds. |
+| `usmStatsUnknownUserNames` | `SNMPv3: USM: Unknown SecurityName` | No such user on the agent. The security name is case-sensitive. |
+| `usmStatsNotInTimeWindows` | `SNMPv3: USM: Message not in TimeWindow` | The agent's engine boots/time and the client's cached value disagree — typically after an agent restart with a lost boot counter. Retry once; if it persists, the agent's `snmpEngineBoots` is stuck. |
+| `usmStatsUnsupportedSecLevels` | `SNMPv3: USM: Unsupported SecurityLevel` | The profile asks for authPriv but the user on the agent has no privacy protocol (or vice versa). |
+| `usmStatsUnknownEngineIDs` | `SNMPv3: USM: Unknown EngineID` | The agent does not know the engine ID the client used. Usually a stale cache after an agent rebuild. |
+| `usmStatsDecryptionErrors` | `SNMPv3: USM: Decryption error` | Privacy passphrase is wrong, or the privacy protocol differs (e.g. DES vs AES). |
+| `snmpUnavailableContexts` | `SNMPv3: Unavailable Context` | The profile's context name does not exist on the agent. |
+| `snmpUnknownContexts` | `SNMPv3: Unknown Context` | Same class: the context name is not known at all. |
+
+Measured for the wrong-auth case (Phase 1 matrix, same wording in the GUI):
+GET `sysName.0` with a wrong auth passphrase → 0 rows, error styling,
+`The agent rejected the request: SNMPv3: USM: Authentication failure`.
+
+The same REPORT check now runs in the table path, so a rejected table read
+reports the counter instead of an empty table.
+
+## 3. Transport security — TLS (RFC 6353 + TSM)
+
+Local material is validated **before** a connection is attempted, so most TLS
+mistakes are a modal naming the profile and the file:
+
+| Trigger | Message (after `The TLS settings of profile "⟨name⟩" cannot be used:`) |
+|---|---|
+| field empty | `⟨field⟩ is not set.` |
+| relative path | `⟨field⟩ must be an absolute path: ⟨path⟩` |
+| `..` in a path | `⟨field⟩ must not contain "..": ⟨path⟩` |
+| file missing | `⟨field⟩ does not exist: ⟨path⟩` |
+| directory given for a file | `⟨field⟩ is not a file: ⟨path⟩` |
+| unreadable / not PEM | `cannot read the certificate: ⟨path⟩` / `not a PEM certificate: ⟨path⟩` |
+| key does not match certificate | `The private key does not belong to the certificate ⟨path⟩.` |
+| certificate not yet valid / expired | `The client certificate is not valid yet: ⟨date⟩` / `The client certificate has expired: ⟨date⟩` |
+| empty trust store / no CA in it | `The trust store does not contain usable CA certificates: ⟨path⟩` |
+| malformed pin | `The pinned fingerprint must be a SHA-256 …` |
+
+Runtime failures happen in two stages, and the message says which:
+
+| Stage | Message |
+|---|---|
+| connection never came up (transport verdict) | `Could not establish the TLS context of profile "⟨name⟩":` then `The TLS connection to ⟨host⟩:⟨port⟩ failed before the engine ID exchange:` `⟨transport reason⟩` then `Check that the agent accepts TLS on that port, and that it trusts this client certificate.` |
+| the request timed out, which cannot say which stage failed | `Could not establish the TLS context of profile "⟨name⟩":` then `The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343 engine-ID request:` `⟨reason⟩` then the two possibilities (connection never came up / agent does not answer `snmpEngineID.0`) and, if both check out, enter the engine ID manually |
+| engine ID learned, request failed | the request's own status line, with the transport's reason appended after an em dash |
+
+Transport reasons measured with `tests/tools/tls-probe` against the lab agent:
+
+| Case | Reason |
+|---|---|
+| nothing listening | `Transport operation failed` + `connect failed: Connection refused` (or `connect timed out after ⟨n⟩ ms` when the path silently drops) |
+| trust store does not contain the issuer | `server certificate rejected: self-signed certificate in certificate chain` |
+| expected identity not in the certificate | `server certificate rejected: hostname mismatch` |
+| wrong SHA-256 pin | `the server certificate does not match the pinned fingerprint` |
+| agent requires a client certificate and none was offered | the agent's TLS alert, shown by name |
+
+Engine ID discovery is RFC 5343 (a GET of `snmpEngineID.0`). If the agent
+answers the transport but not that request, the message says so instead of
+blaming the connection:
+
+- `The agent answered the engine-ID request with ⟨oid⟩.` + `Enter the agent's engine ID in the profile's SNMPv3 context field.`
+- `The agent's engine-ID reply contained no varbind.` / `The agent returned an empty engine ID.` — same remedy.
+- A plain timeout gets both possibilities, because it cannot be attributed:
+  the connection may never have come up, or the agent may ignore
+  `snmpEngineID.0`. The message asks the two questions in that order and offers
+  the manual entry as the last resort.
+
+## 4. MIB files
+
+| Trigger | Surface | Message | Remedy |
+|---|---|---|---|
+| file has a syntax error | MIB Log, after **Verify MIB Syntax** | one line per diagnostic, e.g. `Error (level 0), line 23: Expected label or number (EOF): At line 23 in ⟨path⟩`, ending with `Verification complete. ⟨n⟩ errors, ⟨n⟩ warnings, ⟨n⟩ infos` | The line number is the compiler's. Fix the file; **Verify** compiles the saved copy, not the buffer. |
+| structural problem before compiling | editor status label | `Lint: ⟨n⟩ problem(s)` (green `Lint: no problems` otherwise) | Press F7 to list them. Lint checks braces, strings, IMPORTS and OID parents; it is not the compiler. |
+| module preloaded but never landed in the tree | MIB Library, state `Not loaded` | `The MIB compiler read ⟨path⟩ but produced no module for it. This MIB may need a different net-snmp version.` | Usually a vendor MIB that needs a newer net-snmp. The library retries such files first on the next start (`mibfirst`) and stops retrying ones that fail even then (`mibstuck`). |
+| module named but no file declares it | MIB Library, `Not loaded` | `No file on the MIB search paths declares ⟨module⟩.` | Import the file, or remove the module from the preload list. |
+| file was deleted after it was preloaded | MIB Library, `Not loaded` | `⟨path⟩ is no longer on disk. Remove the module, or import the file again.` | As stated. |
+| module defined twice | MIB Library, `Shadowed` | tooltip: `Not in use: the module is already defined by ⟨path⟩, which comes earlier on the MIB search path.` | Nothing is broken; the first copy wins. Remove one if the duplicate is unwanted. |
+| import cannot copy | Import report | `⟨file⟩ — cannot copy to ⟨target⟩` | Permissions or a full disk; the source is untouched. |
+| import found the module already present | Import report | `kept the copy already in the collection (⟨path⟩)` | Answer `Replace` in the prompt if the new copy should win. |
+| imports a module the library does not have | Modal before import | `These modules are imported but not in the MIB library:` + the list | Import the missing module too, or **Locate…** it. A module that imports a missing one cannot compile. |
+| directory on the MIB search path is unreadable | MIB Log | `Warning (level 4), line 0: [mibdir] MIB directory is not readable: ⟨path⟩` | Fix permissions or remove the path in Preferences → Modules. |
+
+## 5. Local state
+
+| Trigger | Surface | Message | Remedy |
+|---|---|---|---|
+| configuration directory not writable | Modal before the main window opens; the same sentence is copied into the Log tab | `Settings cannot be saved: ⟨dir⟩ is not writable.` then `Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.` | As stated. Checked once at startup: `QSettings::isWritable()` plus the directory (a writable file in a read-only directory cannot be saved, because the write goes through a temporary file there). Before 2026-11-20 this failure was silent. |
+| boot counter cannot be read | Modal + Log tab | `The SNMPv3 engine boot counter could not be read from ⟨path⟩:` `⟨reason⟩.` then the effect on SNMPv3 | The counter restarts at zero; the agent may answer `NotInTimeWindow` until it is relearned. |
+| boot counter cannot be written | Modal + Log tab | `The SNMPv3 engine boot counter could not be written to ⟨path⟩:` `⟨reason⟩.` then `Fix the permissions of that directory. Without the counter, an agent may reject this client's requests as replays after a restart.` | As stated. Reasons are named now (`the file could not be created (is the directory writable?)`), not printed as `-5`. |
+| SNMPv3 message processing model cannot start | Modal + Log tab | `The SNMPv3 message processing model could not be created: ⟨reason⟩.` then `SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.` | Restart; if it repeats, the boot counter or engine ID is unusable. |
+| no transport enabled in the profile | Modal (critical; the application then exits) | `No transport protocol enabled. Aborting.` | Tick at least one of SNMPv1/v2c/v3 in the profile. This is checked at startup, so the fix is in the profile file or a fresh profile. |
+| the IPv4/IPv6 session cannot be opened | Modal (warning) | `Could not create IPv4 session.` / `Could not create IPv6 session.` + the library's reason | The other family is then disabled **for this run only**; the preference is not written, so the next start tries again. |
+
+## 6. Notifications
+
+| Trigger | Surface | Message | Remedy |
+|---|---|---|---|
+| trap port taken at start or on re-enable | Trap tab title | `Trap log (reception disabled: Cannot listen on udp:162: the port is already in use by another process)` | Stop the other listener (`snmptrapd`, another SnmpB), or change the port in Preferences → Notifications. The rest of the application keeps working. |
+| privileged port, no permission | Trap tab title | `… Cannot listen on udp:162: the port needs a privilege this user does not have (ports below 1024)` (the parenthetical is POSIX-only) | Run the notification receiver as root, or use a port above 1024. |
+| address is not local | Trap tab title | `… Cannot listen on ⟨addr⟩: the address is not an address of this host …` | Fix the listen address in Preferences. |
+| notification arrived but could not be decoded | Trap log row + details | `Notification rejected: ⟨reason⟩` (`SNMPv3: USM: Authentication failure`, `Unknown SecurityName`, …) | Same causes as §2; the counter name is the diagnosis. |
+
+## What is deliberately indistinguishable
+
+- **Wrong v1/v2c community vs dead agent** — protocol design, see §1. The only
+  way to tell them apart is to try SNMPv3 or to look at the agent's own log.
+- **"No rows" vs "not authorised"** on a table read used to be
+  indistinguishable; it no longer is (the REPORT and transport statuses are
+  shown).
+- **A wrong privacy passphrase and a wrong privacy protocol** both surface as
+  `Decryption error`; the agent cannot say which.
+
+## Known gaps
+
+- A module that net-snmp *registers* with zero nodes and that is not in the
+  type-only list still shows `Pending` without an explanation. Only the
+  empty-`LoadModule` path is covered by `Not loaded`.
+- `QTextCursor::setPosition: Position '⟨n⟩' out of range` can be printed to the
+  console when the editor opens a file whose bracket highlight is computed
+  before the text is in place. Console-only; tracked for Phase 7.

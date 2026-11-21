@@ -64,13 +64,17 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
     outer->addWidget(intro);
 
     files = new QListWidget(this);
+    files->setObjectName(QLatin1String("ImportFiles"));
     files->setSelectionMode(QAbstractItemView::ExtendedSelection);
     outer->addWidget(files, 1);
 
     QHBoxLayout *addRow = new QHBoxLayout();
     QPushButton *addFiles = new QPushButton(tr("Add Files…"), this);
+    addFiles->setObjectName(QLatin1String("AddFiles"));
     QPushButton *addFolder = new QPushButton(tr("Add Folder…"), this);
+    addFolder->setObjectName(QLatin1String("AddFolder"));
     QPushButton *remove = new QPushButton(tr("Remove"), this);
+    remove->setObjectName(QLatin1String("RemoveFile"));
     addRow->addWidget(addFiles);
     addRow->addWidget(addFolder);
     addRow->addStretch(1);
@@ -86,9 +90,11 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
     // user to change the choice.
     copyIn = new QRadioButton(tr("&Copy into my MIB collection: %1")
                                   .arg(AppPaths::MibCollectionDir()), this);
+    copyIn->setObjectName(QLatin1String("CopyIntoCollection"));
     copyIn->setChecked(true);
     inPlace = new QRadioButton(tr("&Use the files where they are (adds their "
                                   "folder to the MIB search path)"), this);
+    inPlace->setObjectName(QLatin1String("UseInPlace"));
 
     outer->addWidget(copyIn);
     outer->addWidget(inPlace);
@@ -100,7 +106,9 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
 
     QHBoxLayout *bottom = new QHBoxLayout();
     QPushButton *cancel = new QPushButton(tr("Cancel"), this);
+    cancel->setObjectName(QLatin1String("CancelButton"));
     QPushButton *import = new QPushButton(tr("Import"), this);
+    import->setObjectName(QLatin1String("ImportButton"));
     import->setDefault(true);
     bottom->addStretch(1);
     bottom->addWidget(cancel);

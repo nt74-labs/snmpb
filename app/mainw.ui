@@ -157,7 +157,7 @@
                    </sizepolicy>
                   </property>
                   <property name="text">
-                   <string notr="true">SNMPv3</string>
+                   <string notr="true">SNMPv&amp;3</string>
                   </property>
                  </widget>
                 </item>
@@ -170,7 +170,7 @@
                    </sizepolicy>
                   </property>
                   <property name="text">
-                   <string notr="true">SNMPv2c</string>
+                   <string notr="true">SNMPv&amp;2c</string>
                   </property>
                  </widget>
                 </item>
@@ -221,7 +221,7 @@
                    </sizepolicy>
                   </property>
                   <property name="text">
-                   <string notr="true">SNMPv1</string>
+                   <string notr="true">SNMPv&amp;1</string>
                   </property>
                   <property name="autoRepeat">
                    <bool>false</bool>

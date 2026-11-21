@@ -455,9 +455,9 @@ void MibEditor::GotoLine(void)
     QDialog d(s->MainUI()->MIBFile);
 
     goto_uid.setupUi(&d);
-    connect( goto_uid.PushButton2, SIGNAL( clicked() ), 
+    connect( goto_uid.buttonGoTo, SIGNAL( clicked() ), 
              this, SLOT( ExecuteGotoLine() ));
-    connect( goto_uid.PushButton2, SIGNAL( clicked() ), 
+    connect( goto_uid.buttonGoTo, SIGNAL( clicked() ), 
              &d, SLOT( accept() ));
     goto_uid.spinLine->setFocus(Qt::TabFocusReason);
     d.exec();
@@ -793,9 +793,17 @@ void MibEditor::ErrorHandler(const MibError &error)
             break;
     }
 
-    message += tr("(level %1), line %2: [%3] %4")
-                       .arg(error.severity).arg(error.line)
-                       .arg(error.tag, error.message);
+    // net-snmp's compiler messages carry no tag. Printing the empty pair as
+    // "[]" in front of every line looks like a broken character, which is
+    // exactly the kind of thing a user reports as garbage.
+    if (error.tag.isEmpty())
+        message += tr("(level %1), line %2: %3")
+                           .arg(error.severity).arg(error.line)
+                           .arg(error.message);
+    else
+        message += tr("(level %1), line %2: [%3] %4")
+                           .arg(error.severity).arg(error.line)
+                           .arg(error.tag, error.message);
     item = new QListWidgetItem(message, s->MainUI()->MIBLog);
     item->setForeground(item_brush);
     s->MainUI()->MIBLog->addItem(item);
@@ -1004,7 +1012,7 @@ void MibEditor::UpdateSyntaxStatus(void)
         return;
     }
 
-    const QString label = tr("%n problem(s)", "", visible);
+    const QString label = tr("Lint: %n problem(s)", "", visible);
     const QString color = errors > 0 ? QStringLiteral("#c62828")
                                      : QStringLiteral("#b26a00");
 

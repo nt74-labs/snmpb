@@ -16,13 +16,14 @@ not used — see `adr/0002-no-agentpp.md`.
 ├───────────────────────────────────────────────────────────────┤
 │ MIB model     MibModule, MibNode, MibSelection                 │
 │               ↓ MibBackend (mibbackend.h)                      │
-│               LibsmiBackend today → NetSnmpBackend next        │
+│               NetSnmpBackend (netsnmp_backend.cpp)             │
 ├───────────────────────────────────────────────────────────────┤
 │ PDU engine    snmp++ Snmp object: get/getnext/getbulk/set,     │
 │               SnmpMessage load/unloadv3 (notifications)        │
 ├───────────────────────────────────────────────────────────────┤
-│ Transport     UdpAddress (IPv4/IPv6); TrapReceiver owns the    │
-│               notification sockets (UdpListener)               │
+│ Transport     UdpAddress / TcpAddress / TLSTM per profile;     │
+│               TrapReceiver owns the notification sockets       │
+│               (UdpListener)                                    │
 └───────────────────────────────────────────────────────────────┘
 ```
 

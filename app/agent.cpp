@@ -27,6 +27,7 @@
 #include "snmpcompat.h"
 #include <algorithm>
 #include "agent.h"
+#include "mibbackend.h"
 #include "mibmodule.h"
 #include <snmp_pp/tcp_transport_mapping.h>
 #include "querymodels.h"
@@ -305,6 +306,32 @@ void Agent::StopTimer(void)
     timer.stop();
 }
 
+// The snmp++ boot-counter functions answer with one of half a dozen negative
+// codes. Printing the number, as 2.0 did, tells a user nothing they can act
+// on: -5 is "could not create the file", which is a permissions problem, while
+// -1 is "the file has no entry for this installation", which is normal on a
+// first run. Name the cause so the message has a remedy.
+static QString BootCounterProblem(int status)
+{
+    switch (status) {
+    case SNMPv3_NO_ENTRY_ERROR:
+        return Agent::tr("the file has no entry for this installation");
+    case SNMPv3_FILEOPEN_ERROR:
+        return Agent::tr("the file could not be opened");
+    case SNMPv3_TOO_LONG_ERROR:
+        return Agent::tr("the stored engine ID is too long");
+    case SNMPv3_FILE_ERROR:
+        return Agent::tr("the file is damaged");
+    case SNMPv3_FILECREATE_ERROR:
+        return Agent::tr("the file could not be created (is the directory "
+                         "writable?)");
+    case SNMPv3_FILERENAME_ERROR:
+        return Agent::tr("the new file could not be moved into place");
+    default:
+        return Agent::tr("status %1").arg(status);
+    }
+}
+
 void Agent::Init(void)
 {
     int status;
@@ -385,9 +412,16 @@ void Agent::Init(void)
                             engineId, snmpEngineBoots);
     if ((status != SNMPv3_OK) && (status < SNMPv3_FILEOPEN_ERROR))
     {
-        QString err = tr("Error loading snmpEngineBoots counter: %1\n")
-                              .arg(status);
-        QMessageBox::warning ( NULL, "SnmpB", err, 
+        const QString err = tr("The SNMPv3 engine boot counter could not be "
+                               "read from %1:\n%2.\n\n"
+                               "SNMPv3 requests still work; the counter starts "
+                               "from zero, so an agent that remembers this "
+                               "client may answer NotInTimeWindow until it is "
+                               "relearned.")
+                                .arg(s->GetBootCounterConfigFile(),
+                                     BootCounterProblem(status));
+        s->MainUI()->LogOutput->append(err);
+        QMessageBox::warning ( NULL, tr("SnmpB"), err,
                                QMessageBox::Ok, Qt::NoButton);
     }
     
@@ -399,9 +433,15 @@ void Agent::Init(void)
                              engineId, snmpEngineBoots);
     if (status != SNMPv3_OK)
     {
-        QString err = tr("Error saving snmpEngineBoots counter: %1\n")
-                              .arg(status);
-        QMessageBox::warning ( NULL, "SnmpB", err, 
+        const QString err = tr("The SNMPv3 engine boot counter could not be "
+                               "written to %1:\n%2.\n\n"
+                               "Fix the permissions of that directory. Without "
+                               "the counter, an agent may reject this client's "
+                               "requests as replays after a restart.")
+                                .arg(s->GetBootCounterConfigFile(),
+                                     BootCounterProblem(status));
+        s->MainUI()->LogOutput->append(err);
+        QMessageBox::warning ( NULL, tr("SnmpB"), err,
                                QMessageBox::Ok, Qt::NoButton);
     }
     
@@ -409,9 +449,13 @@ void Agent::Init(void)
     v3mp = new v3MP(engineId, snmpEngineBoots, status);
     if (status != SNMPv3_MP_OK)
     {
-        QString err = tr("Could not create v3MP object:\n")
-                              .arg(Snmp::error_msg(status));
-        QMessageBox::warning ( NULL, "SnmpB", err, 
+        const QString err = tr("The SNMPv3 message processing model could not "
+                               "be created: %1.\n\n"
+                               "SNMPv1 and v2c are unaffected; SNMPv3 requests "
+                               "will fail until this is fixed.")
+                                .arg(Snmp::error_msg(status));
+        s->MainUI()->LogOutput->append(err);
+        QMessageBox::warning ( NULL, tr("SnmpB"), err,
                                QMessageBox::Ok, Qt::NoButton);
     }
     
@@ -657,9 +701,7 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
         {
             QMessageBox::warning(
                 NULL, tr("SnmpB"),
-                tr("Could not establish the TLS context of profile \"%1\":\n\n%2\n\n"
-                   "If the agent does not answer the RFC 5343 engine-ID request, "
-                   "enter its engine ID in the profile's SNMPv3 context field.")
+                tr("Could not establish the TLS context of profile \"%1\":\n\n%2")
                     .arg(ap->GetName(), error),
                 QMessageBox::Ok, Qt::NoButton);
             delete pdu;
@@ -679,6 +721,28 @@ bool Agent::TlsProfileSelected(void) const
     return ap && ap->UsesTls();
 }
 
+bool Agent::WalkIsSingleObject(const QString &oid)
+{
+    // A scalar's instance and a table cell are leaves: the agent's next object
+    // is already outside the subtree, so GETNEXT returns nothing and the user
+    // gets an empty table for a node that plainly has a value. snmpwalk and the
+    // reference browsers answer such a request with the object itself; so does
+    // this, and the status line says why.
+    //
+    // "Unknown to the MIB" is not the same thing: the agent may still have the
+    // object, so that case is left to the walk, which explains itself when the
+    // first response leaves the subtree.
+    Oid id(oid.toLatin1().constData());
+    const MibNodeInfo *node = GetNodeFromOid(id);
+    if (!node)
+        return false;
+    if ((node->Kind() != MibKind::Scalar) && (node->Kind() != MibKind::Column))
+        return false;
+
+    return !MibInstanceSuffix(node, QString::fromLatin1(id.get_printable()))
+                .isEmpty();
+}
+
 void Agent::WalkTls(const QString &oid)
 {
     SnmpTarget *target = nullptr;
@@ -688,6 +752,29 @@ void Agent::WalkTls(const QString &oid)
 
     QueryResultModel *results = s->MainUI()->Query->results();
     results->beginRun(tr("Query started"));
+
+    if (WalkIsSingleObject(oid))
+    {
+        const int status = snmp->get(*pdu, *target);
+        if (status == SNMP_CLASS_SUCCESS)
+        {
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+            // The callback may have found a real failure (a REPORT, an empty
+            // response); do not paper over it with the explanation.
+            if (!results->statusIsError())
+                results->setStatus(tr("Finished: 1 request(s), 1 object(s) — a "
+                                      "single object with nothing below it, so "
+                                      "GET was used."));
+        }
+        else
+        {
+            results->setStatus(tr("Could not send the GET request: %1")
+                                   .arg(ErrorText(status)), true);
+        }
+        delete target;
+        delete pdu;
+        return;
+    }
 
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
         s->MainUI()->AgentProfile->currentText());
@@ -906,12 +993,40 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
     const int status = snmp->get(discovery, probe);
     if (status != SNMP_CLASS_SUCCESS)
     {
-        *error = tr("The engine-ID request failed: %1").arg(ErrorText(status));
+        // A generic timeout is ambiguous: the connection may never have come
+        // up (wrong port, firewall, TLS alert swallowed) or it may have come up
+        // and the agent simply does not answer snmpEngineID.0. Both need an
+        // answer, and the manual override fixes the second one, so the message
+        // names both possibilities instead of guessing.
+        if (status == SNMP_CLASS_TIMEOUT)
+        {
+            *error = tr("The agent at %1:%2 did not answer the RFC 5343 "
+                        "engine-ID request:\n%3\n\n"
+                        "Either the TLS connection never came up, or it did and "
+                        "the agent does not answer snmpEngineID.0. Check that the "
+                        "agent serves TLS on that port, and that it trusts this "
+                        "client certificate; if both hold, enter the agent's "
+                        "engine ID in the profile's SNMPv3 context field.")
+                         .arg(ap->GetAddress())
+                         .arg(ap->GetPort())
+                         .arg(ErrorText(status));
+            return false;
+        }
+
+        // Anything else is a transport verdict about the connection itself.
+        *error = tr("The TLS connection to %1:%2 failed before the engine ID "
+                    "exchange:\n%3\n\nCheck that the agent accepts TLS on that "
+                    "port, and that it trusts this client certificate.")
+                     .arg(ap->GetAddress())
+                     .arg(ap->GetPort())
+                     .arg(ErrorText(status));
         return false;
     }
     if (discovery.get_vb_count() < 1)
     {
-        *error = tr("The agent's engine-ID reply contained no varbind.");
+        *error = tr("The agent's engine-ID reply contained no varbind.\n\n"
+                    "Enter the agent's engine ID in the profile's SNMPv3 "
+                    "context field.");
         return false;
     }
 
@@ -921,7 +1036,9 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
     reply.get_oid(oid);
     if (oid != Oid("1.3.6.1.6.3.10.2.1.1.0"))
     {
-        *error = tr("The agent answered the engine-ID request with %1.")
+        *error = tr("The agent answered the engine-ID request with %1.\n\n"
+                    "Enter the agent's engine ID in the profile's SNMPv3 "
+                    "context field.")
                      .arg(QString::fromLatin1(oid.get_printable()));
         return false;
     }
@@ -930,7 +1047,9 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
     reply.get_value(value);
     if (value.len() == 0)
     {
-        *error = tr("The agent returned an empty engine ID.");
+        *error = tr("The agent returned an empty engine ID.\n\n"
+                    "Enter the agent's engine ID in the profile's SNMPv3 "
+                    "context field.");
         return false;
     }
     *engineId = QByteArray(reinterpret_cast<const char *>(value.data()),
@@ -1349,23 +1468,26 @@ QString SyntaxName(int syntax)
 // module, loading it when this OID came from a subtree that was not loaded
 // yet, naming the type) stays here: the models hold finished strings and know
 // nothing about agents or MIBs.
+QString Agent::ReportReason(Pdu &pdu) const
+{
+    // The REPORT's single varbind is the counter that failed (usmStats
+    // WrongDigests, NotInTimeWindows, UnsupportedSecLevels, ...), and snmp++
+    // can name it -- that name is the whole diagnostic value here.
+    if (pdu.get_vb_count() == 0)
+        return tr("The agent rejected the request");
+
+    Vb report_vb;
+    pdu.get_vb(report_vb, 0);
+    return tr("The agent rejected the request: %1")
+               .arg(Snmp::error_msg(report_vb.get_oid()));
+}
+
 bool Agent::RejectReportPdu(Pdu &pdu, QueryResultModel *results)
 {
     if (pdu.get_type() != sNMP_PDU_REPORT)
         return false;
 
-    // The REPORT's single varbind is the counter that failed (usmStats
-    // WrongDigests, NotInTimeWindows, UnsupportedSecLevels, ...), and snmp++
-    // can name it -- that name is the whole diagnostic value here.
-    QString detail = tr("The agent rejected the request");
-    if (pdu.get_vb_count() > 0)
-    {
-        Vb report_vb;
-        pdu.get_vb(report_vb, 0);
-        detail = tr("The agent rejected the request: %1")
-                     .arg(Snmp::error_msg(report_vb.get_oid()));
-    }
-    results->setStatus(detail, true);
+    results->setStatus(ReportReason(pdu), true);
     return true;
 }
 
@@ -1524,6 +1646,9 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     int status;
     Vb vb;   // empty Vb
     int z = 0;
+    // Set when a walk's first response leaves the subtree: names what the
+    // agent does have and fills the "0 object(s)" summary (see the end label).
+    QString walk_empty_note;
 
     switch(reason)
     {
@@ -1599,9 +1724,20 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
             (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
             vb_error = 0;
 
-        // Stop there if we're out of scope
+        // Stop there if we're out of scope. If this is the first response and
+        // nothing was taken from it, the agent is telling us that the subtree
+        // is empty: remember its next object so the summary can say so instead
+        // of a bare "0 object(s)" — that is the difference between "nothing
+        // there" and "the walk did not work".
         if (iswalk && tmp.nCompare(theoid.len(), theoid))
+        {
+            if ((objects == 0) && walk_empty_note.isEmpty())
+                walk_empty_note = tr("nothing at or below %1; the agent's next "
+                                     "object is %2")
+                                      .arg(theoid.get_printable(),
+                                           tmp.get_printable());
             goto end;
+        }
 
         objects++;
 
@@ -1651,11 +1787,27 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
 
 end:
     {
-        QString summary = stop
-            ? tr("Stopped after %1 request(s), %2 object(s)")
-                  .arg(requests).arg(objects)
-            : tr("Finished: %1 request(s), %2 object(s)")
-                  .arg(requests).arg(objects);
+        QString summary;
+
+        if (iswalk && (objects == 0) && !stop)
+        {
+            // A walk that returns nothing is a result, not a failure: say what
+            // the agent does have, so an empty table cannot be mistaken for a
+            // broken query. `walk_empty_note` is set when the first response
+            // already left the subtree; without it the agent ended the view.
+            summary = walk_empty_note.isEmpty()
+                ? tr("Finished: 0 object(s): the agent returned nothing at or "
+                     "below %1.").arg(theoid.get_printable())
+                : tr("Finished: 0 object(s): %1.").arg(walk_empty_note);
+        }
+        else
+        {
+            summary = stop
+                ? tr("Stopped after %1 request(s), %2 object(s)")
+                      .arg(requests).arg(objects)
+                : tr("Finished: %1 request(s), %2 object(s)")
+                      .arg(requests).arg(objects);
+        }
 
         // Duplicates are normal for a bulk walk and worth reporting: they are
         // what a table that prints the same instance twice looks like.
@@ -1801,13 +1953,41 @@ void Agent::WalkFrom(const QString& oid)
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
 
+    // One object with nothing below it (a scalar's instance, a table cell):
+    // a GETBULK walk would return nothing at all. Answer with the value and
+    // say why. See WalkIsSingleObject().
+    if (WalkIsSingleObject(oid))
+    {
+        const int status = snmp->get(*pdu, *target);
+        if (status == SNMP_CLASS_SUCCESS)
+        {
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+            // The callback may have found a real failure (a REPORT, an empty
+            // response); do not paper over it with the explanation.
+            QueryResultModel *results = s->MainUI()->Query->results();
+            if (!results->statusIsError())
+                results->setStatus(
+                    tr("Finished: 1 request(s), 1 object(s) — a single object with "
+                       "nothing below it, so GET was used."));
+        }
+        else
+        {
+            s->MainUI()->Query->results()->setStatus(
+                tr("Could not send the GET request: %1").arg(ErrorText(status)),
+                true);
+        }
+        delete target;
+        delete pdu;
+        return;
+    }
+    walk_policy = s->MibModuleObj()->LoadingPolicy();
+    s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_NONE);
+
     // No mid-walk MIB loading: LoadBestModule() would put a modal question in
     // front of a running walk (once per unknown module) and each accepted
     // answer rebuilds the tree, collapsing what the user had open. Names come
     // from the modules already loaded; the rest are shown numerically, which
     // is what every other browser does for an OID it cannot resolve.
-    walk_policy = s->MibModuleObj()->LoadingPolicy();
-    s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_NONE);
 
     // Clear some global vars
     requests = 0;
@@ -2183,9 +2363,20 @@ void Agent::TableViewFrom(const QString& oid)
     Oid roid(poid);
     int first = 1;
 
-    // Now do a sync get_next
-    while (snmp->get_next(*pdu, *target) == SNMP_CLASS_SUCCESS)
+    // Now do a sync get_next. Keep its status: a table request that fails at
+    // the transport (or is rejected by v3) used to end the loop silently and
+    // report "Finished: 0 row(s)", which reads like an empty table instead of
+    // a failure -- the one place the deferred REPORT gap was visible.
+    QString stop_reason;
+    int next_status = snmp->get_next(*pdu, *target);
+    while (next_status == SNMP_CLASS_SUCCESS)
     {
+        if (pdu->get_type() == sNMP_PDU_REPORT)
+        {
+            stop_reason = ReportReason(*pdu);
+            break;
+        }
+
         pdu->get_vb(tvb, 0);
         toid = tvb.get_oid();
 
@@ -2227,6 +2418,13 @@ void Agent::TableViewFrom(const QString& oid)
 
         pdu->set_vblist(row_vbs.data(), row_vbs.size());
         int status = snmp->get(*pdu, *target);
+
+        if (pdu->get_type() == sNMP_PDU_REPORT)
+        {
+            stop_reason = ReportReason(*pdu);
+            break;
+        }
+
         const int error = pdu->get_error_status();
 
         if (status == SNMP_CLASS_SUCCESS)
@@ -2297,9 +2495,16 @@ void Agent::TableViewFrom(const QString& oid)
 
         // Next get_next ...
         pdu->set_vblist(&tvb, 1);
+        next_status = snmp->get_next(*pdu, *target);
     }
 
-    table->setStatus(tr("Finished: %1 row(s)").arg(rows));
+    if (!stop_reason.isEmpty())
+        table->setStatus(stop_reason, true);
+    else if (next_status != SNMP_CLASS_SUCCESS)
+        table->setStatus(tr("Could not read the table: %1")
+                             .arg(ErrorText(next_status)), true);
+    else
+        table->setStatus(tr("Finished: %1 row(s)").arg(rows));
 
     delete target;
     delete pdu;
