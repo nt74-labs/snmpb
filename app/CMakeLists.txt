@@ -38,12 +38,16 @@ set(GUI_SOURCES
     mibhighlighter.h
     mibmodule.cpp
     mibmodule.h
+    mibicons.cpp
+    mibicons.h
     mibnode.cpp
     mibnode.h
     mibselection.cpp
     mibselection.h
     mibtextedit.cpp
     mibtextedit.h
+    objectdetails.cpp
+    objectdetails.h
     mibview.cpp
     mibview.h
     operationbar.cpp
@@ -77,6 +81,8 @@ set(GUI_SOURCES
 set(SNMPB_MIB_SOURCES
     mibbackend.cpp
     mibbackend.h
+    mibdescribe.cpp
+    mibdescribe.h
     netsnmp_backend.cpp
     )
 

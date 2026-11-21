@@ -286,20 +286,7 @@
   </widget>
              </item>
              <item>
-              <widget class="QTextEdit" name="NodeInfo">
-               <property name="frameShape">
-                <enum>QFrame::WinPanel</enum>
-               </property>
-               <property name="frameShadow">
-                <enum>QFrame::Plain</enum>
-               </property>
-               <property name="autoFormatting">
-                <set>QTextEdit::AutoAll</set>
-               </property>
-               <property name="readOnly">
-                <bool>true</bool>
-               </property>
-              </widget>
+              <widget class="ObjectDetails" name="NodeInfo" native="true"/>
              </item>
             </layout>
            </widget>
@@ -1808,6 +1795,11 @@
    <container>1</container>
   </customwidget>
   <customwidget>
+   <class>ObjectDetails</class>
+   <extends>QWidget</extends>
+   <header>objectdetails.h</header>
+  </customwidget>
+  <customwidget>
    <class>QueryView</class>
    <extends>QWidget</extends>
    <header>queryview.h</header>
@@ -1867,22 +1859,6 @@
     <hint type="sourcelabel">
      <x>-1</x>
      <y>-1</y>
-    </hint>
-    <hint type="destinationlabel">
-     <x>20</x>
-     <y>20</y>
-    </hint>
-   </hints>
-  </connection>
-  <connection>
-   <sender>MIBTree</sender>
-   <signal>NodeProperties(QString)</signal>
-   <receiver>NodeInfo</receiver>
-   <slot>setHtml(QString)</slot>
-   <hints>
-    <hint type="sourcelabel">
-     <x>20</x>
-     <y>20</y>
     </hint>
     <hint type="destinationlabel">
      <x>20</x>

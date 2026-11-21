@@ -28,6 +28,17 @@ add_test(NAME unit-smoke COMMAND tst_smoke)
 set_tests_properties(unit-smoke PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The object description: the vocabulary of access, status and kind, and the
+# clause order the details pane shows. No compiler, no GUI.
+add_executable(tst_mibdescribe unit/tst_mibdescribe.cpp)
+target_link_libraries(tst_mibdescribe PRIVATE
+    Qt6::Test
+    snmpb_mib
+    SnmpB::warnings)
+add_test(NAME unit-mibdescribe COMMAND tst_mibdescribe)
+set_tests_properties(unit-mibdescribe PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # Value presentation: the octet-string text/hex decision, durations, enums and
 # the raw scalar. No agent and no MIB tree involved.
 add_executable(tst_value unit/tst_value.cpp)
