@@ -84,7 +84,7 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     connect( ap.Address, SIGNAL( editingFinished() ), 
              this, SLOT ( SetAddress() ) );
     connect( ap.Port, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetPort() ) );
+             this, SLOT ( SetPortNumber() ) );
     connect( ap.Transport, SIGNAL( currentIndexChanged( int ) ),
              this, SLOT ( SetTransport() ) );
     connect( ap.Retries, SIGNAL( valueChanged( int ) ),
@@ -363,10 +363,10 @@ void AgentProfileManager::SetAddress(void)
         currentprofile->SetAddress();
 }
 
-void AgentProfileManager::SetPort(void)
+void AgentProfileManager::SetPortNumber(void)
 {
     if (currentprofile)
-        currentprofile->SetPort();
+        currentprofile->SetPortNumber();
 }
 
 void AgentProfileManager::SetTransport(void)
@@ -999,7 +999,7 @@ QString AgentProfile::GetAddress(void)
     return address;
 }
 
-void AgentProfile::SetPort(void)
+void AgentProfile::SetPortNumber(void)
 {
     port = ap->Port->text();
 }
