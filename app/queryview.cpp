@@ -4,6 +4,7 @@
 #include "queryview.h"
 #include "querymodels.h"
 #include "querydetail.h"
+#include "detailstyle.h"
 #include "export.h"
 #include "uimetrics.h"
 
@@ -21,13 +22,17 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QPainter>
 #include <QPushButton>
+#include <QProxyStyle>
 #include <QSet>
 #include <QSettings>
 #include <QShortcut>
 #include <QStackedWidget>
 #include <QStandardPaths>
 #include <QStyledItemDelegate>
+#include <QStyleOption>
+#include <QStyleOptionViewItem>
 #include <QTableView>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -64,7 +69,33 @@ public:
             !(opt.state & QStyle::State_Selected))
             opt.palette.setColor(QPalette::Text, errorColour(opt.palette));
 
+        // The row tint is painted by QueryItemViewStyle, which keeps the
+        // normal text colour; without this the platform would draw the text
+        // in HighlightedText on top of a translucent wash.
+        if (opt.state & QStyle::State_Selected)
+            opt.palette.setColor(
+                QPalette::HighlightedText,
+                DetailStyle::SelectionText(
+                    opt.palette,
+                    DetailStyle::SelectionFill(
+                        opt.palette,
+                        opt.state & QStyle::State_HasFocus)));
+
         QStyledItemDelegate::paint(painter, opt, index);
+
+        // One hairline between rows instead of a full grid: a walk is read
+        // across a row, and a box around every cell competes with the values.
+        if (!(opt.state & QStyle::State_Selected))
+        {
+            QColor line = DetailStyle::Text(opt.palette);
+            line = DetailStyle::Blend(line,
+                                      opt.palette.color(QPalette::Base), 0.90);
+
+            painter->save();
+            painter->setPen(line);
+            painter->drawLine(opt.rect.bottomLeft(), opt.rect.bottomRight());
+            painter->restore();
+        }
     }
 
 private:
@@ -77,6 +108,45 @@ private:
     }
 
     QFont m_fixed;
+};
+
+// The tree already selects with a soft rounded tint rather than a platform
+// blue bar (mibview.cpp). The result grid is the same kind of reading surface,
+// so it selects the same way: a translucent accent across the row, normal text
+// colour, and no hard edge. Rounded corners are not used here because the tint
+// is painted per cell and adjacent cells must join without seams.
+class QueryItemViewStyle : public QProxyStyle
+{
+public:
+    using QProxyStyle::QProxyStyle;
+
+    void drawPrimitive(PrimitiveElement element, const QStyleOption *option,
+                       QPainter *painter, const QWidget *widget) const override
+    {
+        // An item view paints a cell through PE_PanelItemViewItem, but a row
+        // background (alternating colours, or the strip the platform draws
+        // behind a selected row) arrives as PE_PanelItemViewRow. Handling only
+        // the first left the platform's opaque highlight in place, so the
+        // table selected differently from the tree despite the shared rule.
+        if (element != PE_PanelItemViewItem &&
+            element != PE_PanelItemViewRow)
+        {
+            QProxyStyle::drawPrimitive(element, option, painter, widget);
+            return;
+        }
+
+        if (!(option->state & QStyle::State_Selected))
+            return;
+
+        const QColor fill = DetailStyle::SelectionFill(
+            option->palette, option->state & QStyle::State_HasFocus);
+
+        painter->save();
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(fill);
+        painter->drawRect(option->rect);
+        painter->restore();
+    }
 };
 
 } // namespace
@@ -120,7 +190,10 @@ QueryView::QueryView(QWidget *parent)
     samples << QStringLiteral("#9999")
             << QStringLiteral("ipIfStatsHCInOctets.1")
             << QStringLiteral("1.3.6.1.2.1.31.1.1.1.6.1000")
-            << QStringLiteral("Unsigned32")
+            // The longest type label the column has to hold. A shorter sample
+            // elided "OBJECT IDENTIFIER" to "ObjectIdenti...", which reads as
+            // a missing answer rather than a long one.
+            << QStringLiteral("OBJECT IDENTIFIER")
             << QStringLiteral("No Such Instance");
     UiMetrics::SizeColumns(header, samples, QueryResultModel::ValueColumn);
 
@@ -295,11 +368,26 @@ void QueryView::setupView(QTableView *view, QueryFilterProxy *proxy)
     view->setSelectionBehavior(QAbstractItemView::SelectRows);
     view->setSelectionMode(QAbstractItemView::ExtendedSelection);
     view->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    view->setAlternatingRowColors(true);
+
+    // A grid is a spreadsheet; a result list is a reading surface. The tree
+    // dropped its frame and grid for the same reason, and the two panes now
+    // agree on what a selected row looks like.
+    view->setShowGrid(false);
+    view->setAlternatingRowColors(false);
+    view->setFrameShape(QFrame::NoFrame);
     view->setWordWrap(false);
     view->setSortingEnabled(true);
     view->setCornerButtonEnabled(false);
     view->setContextMenuPolicy(Qt::CustomContextMenu);
+
+    // The style has to be installed on the viewport as well: the items are
+    // painted by the viewport, and a style set on the frame alone is not the
+    // one the delegate asks for.
+    auto *style = new QueryItemViewStyle(view->style());
+    style->setParent(view);
+    view->setStyle(style);
+    view->viewport()->setStyle(style);
+
     connect(view, &QTableView::customContextMenuRequested,
             this, &QueryView::tableContextMenu);
 
@@ -309,11 +397,30 @@ void QueryView::setupView(QTableView *view, QueryFilterProxy *proxy)
     header->setStretchLastSection(false);
     header->setSectionsMovable(true);
 
+    // Column titles in the same voice as every other label in the window:
+    // small, demi-bold, uppercase, muted. The sort indicator still comes from
+    // the style, so ordering stays visible.
+    QFont headerFont = view->font();
+    if (headerFont.pointSizeF() > 0)
+        headerFont.setPointSizeF(qMax(7.5, headerFont.pointSizeF() - 0.5));
+    headerFont.setWeight(QFont::DemiBold);
+    headerFont.setCapitalization(QFont::AllUppercase);
+    header->setFont(headerFont);
+    header->setFixedHeight(
+        qMax(24, QFontMetrics(headerFont).height() + 8));
+    header->setStyleSheet(
+        QStringLiteral("QHeaderView::section { background: transparent;"
+                       " border: none; border-bottom: 1px solid %1;"
+                       " padding: 2px 6px; }")
+            .arg(DetailStyle::Rgba(DetailStyle::Blend(
+                DetailStyle::Text(view->palette()),
+                view->palette().color(QPalette::Base), 0.80))));
+
     QHeaderView *vertical = view->verticalHeader();
     vertical->setVisible(false);
     vertical->setSectionResizeMode(QHeaderView::Fixed);
     vertical->setDefaultSectionSize(
-        qMax(22, QFontMetrics(view->font()).height() + 8));
+        qMax(24, QFontMetrics(view->font()).height() + 10));
 }
 
 QTableView *QueryView::currentView() const
@@ -451,6 +558,23 @@ void QueryView::updateCounts()
     m_copy->setEnabled(visible > 0);
     m_copy_all->setEnabled(visible > 0);
     m_export->setEnabled(visible > 0);
+
+    // A successful walk has no status to report, and a column that is empty
+    // for every row is noise: it takes width from Value and teaches the user
+    // to ignore the header. Show it only when a row actually carries an
+    // exception or a PDU error. The inspector and the CSV keep the text either
+    // way, so nothing becomes unreachable.
+    bool anyError = false;
+    for (int row = 0; row < m_results->rowCount(); ++row)
+    {
+        if (m_results->entryAt(row).isError())
+        {
+            anyError = true;
+            break;
+        }
+    }
+
+    m_results_view->setColumnHidden(QueryResultModel::StatusColumn, !anyError);
 }
 
 QString QueryView::rowsAsText(const QList<int> &rows, bool withHeader) const

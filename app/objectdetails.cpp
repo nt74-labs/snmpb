@@ -3,6 +3,8 @@
 
 #include "objectdetails.h"
 
+#include "detailstyle.h"
+
 #include <QClipboard>
 #include <QFontDatabase>
 #include <QFrame>
@@ -15,50 +17,10 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-namespace
-{
-
-// Blend two colours; `t` is how much of `b` ends up in the result.
-QColor Mix(const QColor &a, const QColor &b, qreal t)
-{
-    return QColor(qRound(a.red() + (b.red() - a.red()) * t),
-                  qRound(a.green() + (b.green() - a.green()) * t),
-                  qRound(a.blue() + (b.blue() - a.blue()) * t));
-}
-
-QString Rgba(const QColor &color)
-{
-    return QStringLiteral("rgba(%1,%2,%3,%4)")
-        .arg(color.red())
-        .arg(color.green())
-        .arg(color.blue())
-        .arg(QString::number(color.alphaF(), 'f', 3));
-}
-
-// A field label: small, muted, with a little tracking. The tracking is what
-// makes an uppercase label read as a label rather than as shouting.
-QFont LabelFont(const QFont &base)
-{
-    QFont font = base;
-    if (font.pointSizeF() > 0)
-        font.setPointSizeF(qMax(7.5, font.pointSizeF() - 1.0));
-    font.setWeight(QFont::DemiBold);
-    font.setLetterSpacing(QFont::AbsoluteSpacing, 0.4);
-    return font;
-}
-
-const QString kEmDash = QString::fromUtf8("—");
-
-}  // namespace
 
 ObjectDetails::ObjectDetails(QWidget *parent)
     : QWidget(parent)
 {
-    const QColor text = palette().color(QPalette::Active, QPalette::Text);
-    const QColor base = palette().color(QPalette::Active, QPalette::Base);
-    const QColor accent = palette().color(QPalette::Active, QPalette::Highlight);
-    const QColor muted = Mix(text, base, 0.45);
-
     setObjectName(QStringLiteral("ObjectDetails"));
     setAutoFillBackground(false);
 
@@ -73,11 +35,7 @@ ObjectDetails::ObjectDetails(QWidget *parent)
     m_name->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_name->setWordWrap(true);
 
-    QFont nameFont = font();
-    if (nameFont.pointSizeF() > 0)
-        nameFont.setPointSizeF(nameFont.pointSizeF() + 1.5);
-    nameFont.setWeight(QFont::DemiBold);
-    m_name->setFont(nameFont);
+    m_name->setFont(DetailStyle::TitleFont(font()));
 
     m_copyOid = new QToolButton(this);
     m_copyOid->setText(tr("Copy OID"));
@@ -128,7 +86,9 @@ ObjectDetails::ObjectDetails(QWidget *parent)
     auto *rule = new QFrame(this);
     rule->setFrameShape(QFrame::HLine);
     rule->setFrameShadow(QFrame::Plain);
-    rule->setStyleSheet(QStringLiteral("color: %1;").arg(Rgba(Mix(text, base, 0.75))));
+    rule->setStyleSheet(QStringLiteral("color: %1;").arg(DetailStyle::Rgba(
+        DetailStyle::Blend(DetailStyle::Text(palette()),
+                           palette().color(QPalette::Base), 0.75))));
     root->addWidget(rule);
 
     // --- the definition list ---------------------------------------------
@@ -153,7 +113,9 @@ ObjectDetails::ObjectDetails(QWidget *parent)
     int row = 0;
     m_oid = AddRow(grid, row++, tr("OID"), /*monospace=*/true);
     m_module = AddRow(grid, row++, tr("MIB"));
+    m_otherModules = AddRow(grid, row++, tr("Also defined by"));
     m_syntax = AddRow(grid, row++, tr("Syntax"));
+    m_baseType = AddRow(grid, row++, tr("Base type"));
     m_units = AddRow(grid, row++, tr("Units"));
     m_access = AddRow(grid, row++, tr("Access"));
     m_status = AddRow(grid, row++, tr("Status"));
@@ -165,8 +127,8 @@ ObjectDetails::ObjectDetails(QWidget *parent)
     // actually read, and it used to be the part squeezed into a table cell.
     m_descriptionLabel = new QLabel(this);
     m_descriptionLabel->setText(tr("Description"));
-    m_descriptionLabel->setFont(LabelFont(font()));
-    m_descriptionLabel->setStyleSheet(QStringLiteral("color: %1;").arg(Rgba(muted)));
+    m_descriptionLabel->setFont(DetailStyle::LabelFont(font()));
+    m_descriptionLabel->setStyleSheet(DetailStyle::MutedSheet(palette()));
 
     m_description = new QLabel(m_content);
     m_description->setTextFormat(Qt::PlainText);
@@ -194,14 +156,8 @@ ObjectDetails::ObjectDetails(QWidget *parent)
     m_empty->setText(tr("Select an object in the MIB tree."));
     m_empty->setWordWrap(true);
     m_empty->setAlignment(Qt::AlignCenter);
-    m_empty->setStyleSheet(QStringLiteral("color: %1;").arg(Rgba(muted)));
+    m_empty->setStyleSheet(DetailStyle::MutedSheet(palette()));
     root->addWidget(m_empty, 1);
-
-    // Two facts drive the pills' colour, so they are computed once per update
-    // rather than on every keystroke of a selection.
-    m_accent = accent;
-    m_muted = muted;
-    m_warning = QColor(0xc0, 0x4a, 0x2b);
 
     Clear();
 }
@@ -213,8 +169,8 @@ ObjectDetails::Row ObjectDetails::AddRow(QGridLayout *grid, int row,
 
     entry.label = new QLabel(m_content);
     entry.label->setText(title.toUpper());
-    entry.label->setFont(LabelFont(font()));
-    entry.label->setStyleSheet(QStringLiteral("color: %1;").arg(Rgba(m_muted)));
+    entry.label->setFont(DetailStyle::LabelFont(font()));
+    entry.label->setStyleSheet(DetailStyle::MutedSheet(palette()));
     entry.label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
     entry.value = new QLabel(m_content);
@@ -223,12 +179,7 @@ ObjectDetails::Row ObjectDetails::AddRow(QGridLayout *grid, int row,
     entry.value->setWordWrap(true);
 
     if (monospace)
-    {
-        QFont fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-        if (fixed.pointSizeF() > 0 && font().pointSizeF() > 0)
-            fixed.setPointSizeF(qMax(8.0, font().pointSizeF() - 0.5));
-        entry.value->setFont(fixed);
-    }
+        entry.value->setFont(DetailStyle::FixedFont(font()));
 
     grid->addWidget(entry.label, row, 0, Qt::AlignTop | Qt::AlignLeft);
     grid->addWidget(entry.value, row, 1);
@@ -243,11 +194,11 @@ ObjectDetails::Row ObjectDetails::AddRow(QGridLayout *grid, int row,
 
 void ObjectDetails::SetRow(const Row &row, const QString &text)
 {
-    const QString shown = text.isEmpty() ? kEmDash : text;
+    const QString shown = text.isEmpty() ? DetailStyle::EmDash() : text;
     row.value->setText(shown);
 
     if (text.isEmpty())
-        row.value->setStyleSheet(QStringLiteral("color: %1;").arg(Rgba(m_muted)));
+        row.value->setStyleSheet(DetailStyle::FaintSheet(palette()));
     else
         row.value->setStyleSheet(QString());
 }
@@ -260,24 +211,6 @@ void ObjectDetails::SetRowVisible(const Row &row, bool visible)
 
 void ObjectDetails::UpdatePills()
 {
-    const QColor text = palette().color(QPalette::Active, QPalette::Text);
-    const QColor base = palette().color(QPalette::Active, QPalette::Base);
-
-    const QColor accentText = Mix(m_accent, text, 0.35);
-    const QColor accentFill = m_accent;
-    QColor fill = accentFill;
-    fill.setAlpha(38);
-
-    const QString pillStyle =
-        QStringLiteral("QLabel { color: %1; background: %2; border-radius: 9px;"
-                       " padding: 1px 8px; }")
-            .arg(Rgba(accentText), Rgba(fill));
-
-    const QString plainStyle =
-        QStringLiteral("QLabel { color: %1; background: %2; border-radius: 9px;"
-                       " padding: 1px 8px; }")
-            .arg(Rgba(m_muted), Rgba(Mix(base, text, 0.06)));
-
     // Access: the word from the MIB, highlighted only when it means "writable",
     // because that is the only value that changes what the user may do next.
     if (m_details.access.isEmpty())
@@ -288,20 +221,18 @@ void ObjectDetails::UpdatePills()
     {
         m_accessPill->setVisible(true);
         m_accessPill->setText(m_details.access);
-        m_accessPill->setStyleSheet(m_details.writable ? pillStyle : plainStyle);
+        DetailStyle::StylePill(m_accessPill,
+                               m_details.writable ? DetailStyle::Pill::Accent
+                                                  : DetailStyle::Pill::Quiet,
+                               palette());
     }
 
     if (m_details.deprecated || m_details.obsolete)
     {
-        QColor warningFill = m_warning;
-        warningFill.setAlpha(30);
-
         m_statusPill->setVisible(true);
         m_statusPill->setText(m_details.status);
-        m_statusPill->setStyleSheet(
-            QStringLiteral("QLabel { color: %1; background: %2; border-radius: 9px;"
-                           " padding: 1px 8px; }")
-                .arg(Rgba(m_warning), Rgba(warningFill)));
+        DetailStyle::StylePill(m_statusPill, DetailStyle::Pill::Warning,
+                               palette());
     }
     else
     {
@@ -333,11 +264,13 @@ void ObjectDetails::SetDetails(const MibObjectDetails &details)
                               : QStringLiteral("%1 · %2").arg(kind, details.smiType);
 
     m_kind->setText(kind);
-    m_kind->setStyleSheet(QStringLiteral("color: %1;").arg(Rgba(m_muted)));
+    m_kind->setStyleSheet(DetailStyle::MutedSheet(palette()));
 
     SetRow(m_oid, details.oid);
-    SetRow(m_module, details.module);
+    SetRow(m_module, details.ModuleLabel());
+    SetRow(m_otherModules, details.otherModules.join(QStringLiteral(", ")));
     SetRow(m_syntax, details.syntax);
+    SetRow(m_baseType, details.baseType);
     SetRow(m_units, details.units);
     SetRow(m_access, details.access);
     SetRow(m_status, details.status);
@@ -368,6 +301,15 @@ void ObjectDetails::SetDetails(const MibObjectDetails &details)
     SetRowVisible(m_units, !details.units.isEmpty());
     SetRowVisible(m_values, !details.values.isEmpty());
     SetRowVisible(m_reference, !details.reference.isEmpty());
+    SetRowVisible(m_baseType, !details.baseType.isEmpty());
+    SetRowVisible(m_otherModules, !details.otherModules.isEmpty());
+
+    // A column's key comes from its row's INDEX clause; say so on hover rather
+    // than pretending the column declared it (SMI does not allow that).
+    m_indexes.value->setToolTip(
+        details.indexesDerived
+            ? tr("Derived from the INDEX clause of the row this column belongs to.")
+            : QString());
 
     if (details.description.isEmpty())
     {

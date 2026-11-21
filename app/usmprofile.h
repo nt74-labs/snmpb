@@ -27,6 +27,7 @@
 #include <qdialog.h>
 #include <qtreewidget.h>
 #include <qlist.h>
+#include <QVector>
 
 class USMProfile: public QObject
 {
@@ -66,6 +67,18 @@ protected:
     QString privpass;
 };
 
+// The USM user fields the dialog can change, copied before it opens. A
+// rejected dialog restores them; an accepted one rebuilds the snmp++ table and
+// the file.
+struct USMProfileState
+{
+    QString name;
+    int authproto = 0;
+    QString authpass;
+    int privproto = 0;
+    QString privpass;
+};
+
 class USMProfileManager: public QObject
 {
     Q_OBJECT
@@ -99,6 +112,13 @@ protected slots:
     int LibPrivToUiPriv(int prot);
 
 private:
+    // USM profiles are edited in place by the dialog's setters, exactly like
+    // agent profiles. Cancel restores these, so a rejected passphrase change
+    // never reaches the running USM table.
+    QVector<USMProfileState> SnapshotUsers(void) const;
+    void RestoreUsers(const QVector<USMProfileState> &states,
+                      const QString &selectName);
+
     Snmpb *s;
     Ui_USMProfile up;
     QDialog upw;

@@ -3,6 +3,8 @@
 
 #include "mibdescribe.h"
 
+#include <QSet>
+
 namespace
 {
 
@@ -179,32 +181,149 @@ QString ReflowProse(const QString &text)
 namespace
 {
 
-// "OCTET STRING, SIZE 0..255", or just the bare type when the MIB gives none.
-QString SyntaxText(const MibNodeInfo *node)
+// The SMI's base and application types. When a SYNTAX clause names one of
+// these, the ASN.1 type underneath is the same thing under another spelling
+// ("Integer32" is not a textual convention over "INTEGER"), so showing both
+// would add a parenthetical that explains nothing.
+bool IsBaseTypeName(const QString &name)
 {
+    static const QSet<QString> names = {
+        QStringLiteral("INTEGER"),    QStringLiteral("Integer32"),
+        QStringLiteral("Unsigned32"), QStringLiteral("Gauge32"),
+        QStringLiteral("Counter32"),  QStringLiteral("Counter64"),
+        QStringLiteral("TimeTicks"),  QStringLiteral("IpAddress"),
+        QStringLiteral("Opaque"),     QStringLiteral("BITS"),
+        QStringLiteral("OCTET STRING"), QStringLiteral("OBJECT IDENTIFIER"),
+        // SMIv1 spellings an old module may still use.
+        QStringLiteral("Counter"),    QStringLiteral("Gauge"),
+        QStringLiteral("NetworkAddress")
+    };
+
+    return names.contains(name);
+}
+
+// The SEQUENCE type of an entry, by the naming convention SMIv2 uses: the
+// entry object's descriptor with its first letter capitalised (ifEntry ->
+// IfEntry, sysOREntry -> SysOREntry). net-snmp discards the SEQUENCE
+// declarations ("Structures are ignored by this parser"), so this is the only
+// source for a table's SYNTAX that the backend can offer.
+QString EntryTypeName(const MibNodeInfo *row)
+{
+    QString name = row->Name();
+    if (name.isEmpty())
+        return name;
+
+    name[0] = name[0].toUpper();
+    return name;
+}
+
+QString RangeText(const QVector<MibRange> &ranges)
+{
+    QStringList parts;
+    parts.reserve(ranges.size());
+    for (const MibRange &range : ranges)
+        parts << QStringLiteral("%1..%2").arg(range.min).arg(range.max);
+
+    return parts.join(QStringLiteral(" | "));
+}
+
+// The SYNTAX clause, in the shape the SMI defines it.
+//
+//   INTEGER (0..127)                     a range is a parenthesised constraint
+//   DisplayString (SIZE (0..255))        SIZE belongs to strings only
+//   InterfaceIndex                       a textual convention with no constraint
+//   SEQUENCE OF IfEntry                  a table
+//   IfEntry                              a row
+//
+// The old implementation appended ", SIZE" to every range, so sysServices
+// read "Integer32 (INTEGER), SIZE 0..127" -- which is not SMI at all: SIZE is
+// a constraint on OCTET STRING, never on an integer. It also hid the syntax of
+// tables and rows completely.
+QString SyntaxText(const MibNodeInfo *node, const MibBackend *mib,
+                   QString *baseTypeOut)
+{
+    if (baseTypeOut)
+        baseTypeOut->clear();
+
+    if (node->Kind() == MibKind::Table)
+    {
+        if (mib)
+        {
+            for (const MibNodeInfo *child = mib->Child(node); child;
+                 child = mib->Sibling(child))
+            {
+                if (child->Kind() == MibKind::Row)
+                    return QStringLiteral("SEQUENCE OF %1")
+                        .arg(EntryTypeName(child));
+            }
+        }
+        return QString();
+    }
+
+    if (node->Kind() == MibKind::Row)
+        return EntryTypeName(node);
+
     const MibTypeInfo *type = node->Type();
-    if (!type || node->Kind() == MibKind::Table)
+    if (!type)
         return QString();
 
     QString base = BaseTypeName(type->BaseType());
 
-    // A named textual convention is what the MIB author meant; the ASN.1 type
-    // underneath is what the wire carries. Both, in that order.
-    QString composed = type->Name();
-    if (composed.isEmpty() && type->IsImplicit())
-        composed = QString();
+    // MibBaseType::Integer32 covers both spellings. SMIv2 named it Integer32;
+    // SMIv1 (and RFC 1212) wrote INTEGER. The module's language decides, so an
+    // RFC1213-MIB node is not shown with a type that did not exist when it was
+    // published, and an IF-MIB node is not shown with the ASN.1 spelling.
+    if (type->BaseType() == MibBaseType::Integer32 &&
+        base == QLatin1String("INTEGER"))
+    {
+        const MibModuleInfo *module = node->Module();
+        if (module && module->Language() == QLatin1String("SMIv2"))
+            base = QStringLiteral("Integer32");
+    }
 
-    QString text = composed.isEmpty() ? base
-                                      : QStringLiteral("%1 (%2)").arg(composed, base);
+    // An inline enumeration is written "INTEGER { up(1) }" even in SMIv2
+    // modules; its base type is the ASN.1 INTEGER, not Integer32.
+
+    const QString name = type->Name();
+
+    QString text;
+    if (name.isEmpty() || type->IsImplicit())
+    {
+        text = base;
+    }
+    else
+    {
+        // The declared name wins even when it is a base/application type:
+        // SNMPv2-MIB says "Integer32", not "INTEGER", and "Gauge32" is not a
+        // convention over "Unsigned32" that a reader needs spelled out.
+        text = name;
+
+        // A textual convention names a type the author chose; the underlying
+        // type says what the agent will actually encode. Expose it separately
+        // rather than wedging it into the clause -- but only when it is the
+        // immediate, useful answer. net-snmp flattens TimeStamp to Unsigned32,
+        // which is the ASN.1 floor rather than its declared base (TimeTicks),
+        // and showing that would replace a precise type with a misleading one.
+        if (baseTypeOut && !IsBaseTypeName(name) && !base.isEmpty() &&
+            base != name)
+        {
+            const MibBaseType kind = type->BaseType();
+            if (kind == MibBaseType::OctetString ||
+                kind == MibBaseType::Integer32 ||
+                kind == MibBaseType::ObjectIdentifier)
+                *baseTypeOut = base;
+        }
+    }
 
     const QVector<MibRange> ranges = type->Ranges();
     if (!ranges.isEmpty())
     {
-        QStringList parts;
-        for (const MibRange &range : ranges)
-            parts << QStringLiteral("%1..%2").arg(range.min).arg(range.max);
+        const QString constraint = RangeText(ranges);
 
-        text += QStringLiteral(", SIZE %1").arg(parts.join(QStringLiteral(", ")));
+        if (type->BaseType() == MibBaseType::OctetString)
+            text += QStringLiteral(" (SIZE (%1))").arg(constraint);
+        else
+            text += QStringLiteral(" (%1)").arg(constraint);
     }
 
     return text;
@@ -293,19 +412,37 @@ MibObjectDetails DescribeNode(const MibNodeInfo *node, const MibBackend *mib)
     details.kind = KindName(node->Kind());
     details.smiType = DeclName(node->Decl());
 
-    if (const MibModuleInfo *module = node->Module())
+    const MibModuleInfo *module = node->Module();
+    if (module)
         details.module = module->Name();
 
-    details.syntax = SyntaxText(node);
+    details.syntax = SyntaxText(node, mib, &details.baseType);
     details.units = node->Units();
     details.access = AccessName(node, mib);
     details.status = StatusName(node->Status());
     details.defVal = node->DefaultValue();
+    details.document = module ? module->Document() : QString();
+    details.otherModules = node->OtherModules();
     details.reference = ReflowProse(node->Reference());
     details.description = ReflowProse(node->Description());
     details.values = ValuesText(node);
-    details.indexes = node->Kind() == MibKind::Row ? IndexesText(node, mib)
-                                                   : QString();
+    // A row has an INDEX clause; a column does not (SMI puts it on the row).
+    // Showing the column's key is still the question a table view has to
+    // answer, so it is derived from the row and marked as derived, not
+    // presented as if the column declared it.
+    if (node->Kind() == MibKind::Row)
+    {
+        details.indexes = IndexesText(node, mib);
+    }
+    else if (node->Kind() == MibKind::Column && mib)
+    {
+        const MibNodeInfo *row = mib->Parent(node);
+        if (row && row->Kind() == MibKind::Row)
+        {
+            details.indexes = IndexesText(row, mib);
+            details.indexesDerived = !details.indexes.isEmpty();
+        }
+    }
 
     details.writable = details.access == QLatin1String("read-write") ||
                        details.access == QLatin1String("read-create") ||

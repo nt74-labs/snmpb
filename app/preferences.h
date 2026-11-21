@@ -28,6 +28,21 @@
 #include <qtreewidget.h>
 #include <qsettings.h>
 
+// Everything the preferences dialog can change in memory. The search path is
+// deliberately not here: it is applied by Save() through the module layer, and
+// a rejected dialog never reaches that code.
+struct PreferencesState
+{
+    bool horizontalsplit = false;
+    int trapport4 = 162;
+    int trapport6 = 162;
+    bool enableipv4 = true;
+    bool enableipv6 = true;
+    bool expandtrapbinding = false;
+    bool showagentname = false;
+    int automaticloading = 2;
+};
+
 class Preferences: public QObject
 {
     Q_OBJECT
@@ -73,6 +88,14 @@ protected slots:
 private:
     // True when at least one configured MIB directory still exists on disk.
     bool MibPathsUsable(void) const;
+
+    // Fills the path list from `paths`; used by both the live refresh and the
+    // dialog-local "Reset to defaults", which must not touch the loader until
+    // the user accepts.
+    void ShowSearchPaths(const QStringList &paths);
+
+    PreferencesState Snapshot(void) const;
+    void Restore(const PreferencesState &state);
 
     Snmpb *s;
     Ui_Preferences *p;

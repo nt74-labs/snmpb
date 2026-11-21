@@ -55,7 +55,7 @@ SVG, because the tint has to follow the palette on light and dark themes and a
 | indentation | 14 px | 20 px pushed long names out of a dock-width pane |
 | decorative root | none | `iso` is the root; the pane header says "MIB tree" |
 | expander | chevron, 1.5 px | the platform triangle is the single strongest "old Qt app" signal |
-| selection | rounded tint, 30 % accent | a full blue bar forces white text and loses the row's own colour |
+| selection | rounded tint, 30 % accent (44 % focused; 70/90 % in a dark theme with text chosen for contrast) | a full blue bar forces white text and loses the row's own colour; the tint is stronger on a dark background or it disappears |
 | frame | none | the dock already provides the boundary |
 | horizontal scrollbar | on demand | always-on cost a row of height for a bar nobody used |
 
@@ -90,6 +90,65 @@ sequence. Specific rules:
   the clause but keeps it on the syntax node, so the tree handle cannot see it
   (upstream copies it over only since master). A dash there would claim "this
   MIB defines no default" when the truth is "this compiler cannot say".
+
+## What the MIB row says: module, document, duplicates
+
+The `MIB` row shows the module that supplied the clauses on screen, plus the
+document that published it:
+
+    SNMPv2-MIB (RFC 3418)
+    IF-MIB (RFC 2863)
+
+A module name and an RFC number are different facts. `SNMPv2-MIB` is the SMI
+identifier; `RFC 3418` is the document that contains it. Both are shown
+because two tools can legitimately name different modules for one OID.
+
+SMI has no canonical module for an object. `sysDescr`, `sysContact`, `ifTable`
+and `ifDescr` are defined by both `RFC1213-MIB` (RFC 1213, MIB-II, SMIv1) and
+the current SMIv2 modules (`SNMPv2-MIB`, `IF-MIB`). A compiler keeps the
+module it parsed first as the owner of the node; net-snmp records the others.
+iReasoning loads MIB-II first, so it prints `RFC1213-MIB` and `STATUS
+mandatory`; we load `SNMPv2-MIB` first, so we print `SNMPv2-MIB` and `STATUS
+current`. Neither tool is wrong about the OID; they are showing different
+definitions of it.
+
+We report the module whose clauses are displayed. A row labelled
+`RFC1213-MIB` above a `STATUS current` would be two modules in one pane. When
+more than one loaded module defines the OID, the pane adds:
+
+    Also defined by   RFC1213-MIB
+
+That is the honest answer to "why does the other browser say RFC1213-MIB?".
+
+## Syntax rendering, in SMI terms
+
+The `SYNTAX` row is the clause as RFC 2578 defines it, within what the
+compiler exposes:
+
+| Object | Rendered | Why |
+|---|---|---|
+| `sysDescr` | `DisplayString (SIZE (0..255))` | SIZE is a string constraint, written in its own parentheses |
+| `sysServices` | `Integer32 (0..127)` | an integer range is a plain constraint, **not** `SIZE` |
+| `ifIndex` | `InterfaceIndex (1..2147483647)` | the convention, then its constraint |
+| `ifSpeed` | `Gauge32` | an application type is not "Gauge32 over Unsigned32" |
+| `ifTable` | `SEQUENCE OF IfEntry` | a table's syntax is its entry type |
+| `ifEntry` | `IfEntry` | a row's syntax is the entry type |
+| `ifAdminStatus` | `INTEGER`, VALUES `up(1), down(2), testing(3)` | the base clause and the named numbers are split so a long list is not elided in one cell |
+
+A `Base type` row appears only when the syntax names a textual convention and
+the underlying type is a useful answer (`DisplayString` → `OCTET STRING`,
+`InterfaceIndex` → `Integer32`). It is suppressed when net-snmp can only offer
+the ASN.1 floor: `TimeStamp` is over `TimeTicks`, not `Unsigned32`, and the
+inspector's `Wire type` row already names `TimeTicks`.
+
+`SEQUENCE` declarations are discarded by net-snmp ("Structures are ignored by
+this parser"), so the entry type is derived from the row's identifier with the
+first letter capitalised, which is the SMIv2 naming convention (`ifEntry` →
+`IfEntry`, `sysOREntry` → `SysOREntry`).
+
+A column has no `INDEX` clause — SMI puts it on the row — but the question "what
+keys this column?" is still real. The pane shows the row's index and marks it
+as derived, with a tooltip saying where it came from.
 
 ## Vocabulary
 

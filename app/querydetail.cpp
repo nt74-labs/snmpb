@@ -3,19 +3,25 @@
 
 #include "querydetail.h"
 
+#include "detailstyle.h"
+
 #include <QCheckBox>
 #include <QClipboard>
-#include <QDialogButtonBox>
 #include <QFontDatabase>
-#include <QFormLayout>
+#include <QFrame>
+#include <QGridLayout>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
 
-namespace {
+namespace
+{
 
 // Readable hex dump: offset, sixteen bytes, ASCII column. The classic format
 // every packet analyser and hex editor uses, because it is the one operators
@@ -62,7 +68,20 @@ QString HexDump(const QByteArray &bytes)
     return out;
 }
 
-} // namespace
+// "0", "1.2", "10" -- the part of the instance OID that is not the object.
+// Empty when the row is the object itself (a notification, for instance).
+QString InstanceSuffix(const QueryResultEntry &entry)
+{
+    if (entry.objectOid.isEmpty() || entry.oid.isEmpty())
+        return QString();
+
+    if (!entry.oid.startsWith(entry.objectOid))
+        return QString();
+
+    return entry.oid.mid(entry.objectOid.size());
+}
+
+}  // namespace
 
 QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     : QDialog(parent)
@@ -73,78 +92,206 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     setWindowFlag(Qt::Window, true);
     setWindowModality(Qt::NonModal);
     setSizeGripEnabled(true);
-    resize(720, 480);
+    resize(760, 620);
 
-    const QFont fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    const QColor muted = DetailStyle::Muted(palette());
+
+    auto *root = new QVBoxLayout(this);
+    root->setContentsMargins(12, 10, 12, 10);
+    root->setSpacing(6);
+
+    // --- header -----------------------------------------------------------
 
     m_name = new QLabel(this);
-    m_oid = new QLabel(this);
-    m_type = new QLabel(this);
+    m_name->setTextFormat(Qt::PlainText);
+    m_name->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_name->setWordWrap(true);
+    m_name->setFont(DetailStyle::TitleFont(font()));
 
-    for (QLabel *label : {m_name, m_oid, m_type})
+    m_copyOid = new QToolButton(this);
+    m_copyOid->setText(tr("Copy OID"));
+    m_copyOid->setToolTip(tr("Copy the numeric instance OID to the clipboard"));
+    m_copyOid->setAutoRaise(true);
+    m_copyOid->setCursor(Qt::PointingHandCursor);
+    connect(m_copyOid, &QToolButton::clicked, this, [this]() {
+        if (m_entry.oid.isEmpty())
+            return;
+
+        QGuiApplication::clipboard()->setText(m_entry.oid);
+        m_copyOid->setText(tr("Copied"));
+        QTimer::singleShot(1200, m_copyOid,
+                           [this]() { m_copyOid->setText(tr("Copy OID")); });
+    });
+
+    auto *header = new QHBoxLayout;
+    header->setContentsMargins(0, 0, 0, 0);
+    header->setSpacing(6);
+    header->addWidget(m_name, 1);
+    header->addWidget(m_copyOid, 0, Qt::AlignTop);
+    root->addLayout(header);
+
+    m_kind = new QLabel(this);
+    m_kind->setTextFormat(Qt::PlainText);
+    m_kind->setStyleSheet(DetailStyle::MutedSheet(palette()));
+
+    m_accessPill = new QLabel(this);
+    m_statusPill = new QLabel(this);
+    for (QLabel *pill : {m_accessPill, m_statusPill})
     {
-        label->setTextFormat(Qt::PlainText);
-        label->setTextInteractionFlags(Qt::TextSelectableByMouse);
-        label->setWordWrap(true);
+        pill->setTextFormat(Qt::PlainText);
+        pill->setVisible(false);
     }
 
-    m_oid->setFont(fixed);
+    auto *meta = new QHBoxLayout;
+    meta->setContentsMargins(0, 0, 0, 0);
+    meta->setSpacing(6);
+    meta->addWidget(m_kind);
+    meta->addWidget(m_accessPill);
+    meta->addWidget(m_statusPill);
+    meta->addStretch(1);
+    root->addLayout(meta);
 
-    m_status = new QLabel(this);
-    m_status->setTextFormat(Qt::PlainText);
-    m_status->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    m_status->setWordWrap(true);
+    auto *rule = new QFrame(this);
+    rule->setFrameShape(QFrame::HLine);
+    rule->setFrameShadow(QFrame::Plain);
+    rule->setStyleSheet(
+        QStringLiteral("color: %1;")
+            .arg(DetailStyle::Rgba(DetailStyle::Blend(
+                DetailStyle::Text(palette()),
+                palette().color(QPalette::Base), 0.75))));
+    root->addWidget(rule);
 
-    auto *form = new QFormLayout;
-    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    form->addRow(tr("Object"), m_name);
-    form->addRow(tr("OID"), m_oid);
-    form->addRow(tr("Type"), m_type);
-    form->addRow(tr("Status"), m_status);
+    // --- the scrollable body ---------------------------------------------
 
-    m_value = new QPlainTextEdit(this);
-    m_value->setReadOnly(true);
-    m_value->setFont(fixed);
-    m_value->setLineWrapMode(QPlainTextEdit::WidgetWidth);
-    m_value->setAccessibleName(tr("Value"));
+    auto *scroll = new QScrollArea(this);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
-    m_hex = new QCheckBox(tr("Show as hexadecimal"), this);
-    m_hex->setToolTip(tr("Show the raw bytes of an octet string instead of its "
-                         "rendered text"));
+    auto *content = new QWidget(scroll);
+    auto *body = new QVBoxLayout(content);
+    body->setContentsMargins(0, 2, 0, 2);
+    body->setSpacing(6);
+
+    auto *grid = new QGridLayout;
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setHorizontalSpacing(10);
+    grid->setVerticalSpacing(2);
+    grid->setColumnStretch(1, 1);
+    body->addLayout(grid);
+
+    int row = 0;
+    m_oid = AddRow(grid, row++, tr("OID"), /*monospace=*/true);
+    m_instance = AddRow(grid, row++, tr("Instance"), /*monospace=*/true);
+    m_module = AddRow(grid, row++, tr("MIB"));
+    m_otherModules = AddRow(grid, row++, tr("Also defined by"));
+    m_syntax = AddRow(grid, row++, tr("Syntax"));
+    m_baseType = AddRow(grid, row++, tr("Base type"));
+    m_access = AddRow(grid, row++, tr("Access"));
+    m_status = AddRow(grid, row++, tr("Status"));
+    m_defVal = AddRow(grid, row++, tr("DefVal"), /*monospace=*/true);
+    m_indexes = AddRow(grid, row++, tr("Indexes"));
+    m_units = AddRow(grid, row++, tr("Units"));
+    m_values = AddRow(grid, row++, tr("Values"));
+    m_reference = AddRow(grid, row++, tr("Reference"));
+
+    // A row with no MIB behind it is a real answer, not an error: the agent
+    // returned an OID this machine cannot name. Say so once, where the MIB
+    // clauses would have been.
+    m_unresolved = new QLabel(
+        tr("This OID is not defined by any loaded MIB module. Load the module "
+           "that declares it to see its syntax, access and description."),
+        content);
+    m_unresolved->setWordWrap(true);
+    m_unresolved->setStyleSheet(DetailStyle::MutedSheet(palette()));
+    m_unresolved->setVisible(false);
+    body->addWidget(m_unresolved);
+
+    // --- value ------------------------------------------------------------
+
+    auto *valueHeading = new QLabel(tr("Value").toUpper(), content);
+    valueHeading->setFont(DetailStyle::LabelFont(font()));
+    valueHeading->setStyleSheet(DetailStyle::MutedSheet(palette()));
+    body->addWidget(valueHeading);
+
+    m_valueMeta = new QLabel(content);
+    m_valueMeta->setTextFormat(Qt::PlainText);
+    m_valueMeta->setTextInteractionFlags(Qt::TextSelectableByMouse);
+
+    m_hex = new QCheckBox(tr("Show raw bytes"), content);
+    m_hex->setToolTip(tr("Show the bytes the agent sent as a hex dump instead "
+                         "of the rendered text"));
     m_hex->setEnabled(false);
 
-    m_size = new QLabel(this);
-    QFont small = font();
-    if (small.pointSizeF() > 0)
-        small.setPointSizeF(small.pointSizeF() * 0.9);
-    m_size->setFont(small);
+    auto *valueMetaRow = new QHBoxLayout;
+    valueMetaRow->setContentsMargins(0, 0, 0, 0);
+    valueMetaRow->setSpacing(8);
+    valueMetaRow->addWidget(m_valueMeta, 1);
+    valueMetaRow->addWidget(m_hex);
+    body->addLayout(valueMetaRow);
 
-    auto *valueHeader = new QHBoxLayout;
-    valueHeader->setContentsMargins(0, 0, 0, 0);
-    valueHeader->addWidget(new QLabel(tr("Value"), this));
-    valueHeader->addStretch(1);
-    valueHeader->addWidget(m_size);
-    valueHeader->addWidget(m_hex);
+    m_value = new QPlainTextEdit(content);
+    m_value->setReadOnly(true);
+    m_value->setFont(DetailStyle::FixedFont(font(), 0.0));
+    m_value->setLineWrapMode(QPlainTextEdit::WidgetWidth);
+    m_value->setMinimumHeight(120);
+    m_value->setAccessibleName(tr("Value"));
+    m_value->setAccessibleDescription(
+        tr("The value this agent returned, in the form its syntax defines"));
+    m_value->setStyleSheet(
+        QStringLiteral("QPlainTextEdit { background: %1; border: 1px solid %2;"
+                       " border-radius: 4px; padding: 6px; }")
+            .arg(DetailStyle::Rgba(DetailStyle::Blend(
+                     palette().color(QPalette::Base),
+                     DetailStyle::Text(palette()), 0.035)),
+                 DetailStyle::Rgba(DetailStyle::Blend(
+                     DetailStyle::Text(palette()),
+                     palette().color(QPalette::Base), 0.82))));
+    body->addWidget(m_value, 1);
 
-    m_get = new QPushButton(tr("Get"), this);
-    m_get_next = new QPushButton(tr("Get Next"), this);
-    m_walk = new QPushButton(tr("Walk Subtree"), this);
-    m_table = new QPushButton(tr("Table View"), this);
-    m_set = new QPushButton(tr("Set…"), this);
+    m_wireType = AddRow(grid, row++, tr("Wire type"));
+
+    // --- prose ------------------------------------------------------------
+
+    m_descriptionLabel = new QLabel(tr("Description").toUpper(), content);
+    m_descriptionLabel->setFont(DetailStyle::LabelFont(font()));
+    m_descriptionLabel->setStyleSheet(DetailStyle::MutedSheet(palette()));
+
+    m_description = new QLabel(content);
+    m_description->setTextFormat(Qt::PlainText);
+    m_description->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_description->setWordWrap(true);
+    m_description->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+
+    body->addWidget(m_descriptionLabel);
+    body->addWidget(m_description);
+    body->addStretch(1);
+
+    scroll->setWidget(content);
+    root->addWidget(scroll, 1);
+
+    // --- operations -------------------------------------------------------
+
+    m_get = new QPushButton(tr("&Get"), this);
+    m_get_next = new QPushButton(tr("Get &Next"), this);
+    m_walk = new QPushButton(tr("&Walk Subtree"), this);
+    m_table = new QPushButton(tr("&Table View"), this);
+    m_set = new QPushButton(tr("S&et…"), this);
 
     m_get->setToolTip(tr("Read this exact instance again (GET)"));
     m_get_next->setToolTip(tr("Read the next instance in the tree (GETNEXT)"));
-    m_walk->setToolTip(tr("Walk every instance at or below this OID"));
+    m_walk->setToolTip(tr("Walk every instance at or below this object"));
     m_table->setToolTip(tr("Open the MIB table this object belongs to"));
     m_set->setToolTip(tr("Open the type-aware value editor and send a SET"));
 
-    auto *copy_value = new QPushButton(tr("Copy Value"), this);
-    auto *copy_row = new QPushButton(tr("Copy Row"), this);
-    auto *close = new QPushButton(tr("Close"), this);
+    auto *copy_value = new QPushButton(tr("Copy &Value"), this);
+    auto *copy_row = new QPushButton(tr("Copy &Row"), this);
+    auto *close = new QPushButton(tr("&Close"), this);
     close->setDefault(true);
 
     auto *operations = new QHBoxLayout;
     operations->setContentsMargins(0, 0, 0, 0);
+    operations->setSpacing(6);
     operations->addWidget(m_get);
     operations->addWidget(m_get_next);
     operations->addWidget(m_walk);
@@ -154,16 +301,13 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     operations->addWidget(copy_value);
     operations->addWidget(copy_row);
     operations->addWidget(close);
-
-    auto *layout = new QVBoxLayout(this);
-    layout->addLayout(form);
-    layout->addLayout(valueHeader);
-    layout->addWidget(m_value, 1);
-    layout->addLayout(operations);
+    root->addLayout(operations);
 
     connect(m_hex, &QCheckBox::toggled, this, &QueryDetailDialog::hexToggled);
-    connect(copy_value, &QPushButton::clicked, this, &QueryDetailDialog::copyValue);
-    connect(copy_row, &QPushButton::clicked, this, &QueryDetailDialog::copyRow);
+    connect(copy_value, &QPushButton::clicked, this,
+            &QueryDetailDialog::copyValue);
+    connect(copy_row, &QPushButton::clicked, this,
+            &QueryDetailDialog::copyRow);
     connect(close, &QPushButton::clicked, this, &QDialog::close);
 
     // Each operation closes the window first: GET/WALK are asynchronous, but
@@ -201,6 +345,92 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
         QDialog::close();
         emit setValueRequested(oid, syntax, value);
     });
+
+    Q_UNUSED(muted);
+
+    setTabOrder(m_copyOid, m_value);
+    setTabOrder(m_value, m_hex);
+    setTabOrder(m_hex, m_get);
+    setTabOrder(m_get, m_get_next);
+    setTabOrder(m_get_next, m_walk);
+    setTabOrder(m_walk, m_table);
+    setTabOrder(m_table, m_set);
+    setTabOrder(m_set, copy_value);
+    setTabOrder(copy_value, copy_row);
+    setTabOrder(copy_row, close);
+}
+
+QueryDetailDialog::Row QueryDetailDialog::AddRow(QGridLayout *grid, int row,
+                                                 const QString &title,
+                                                 bool monospace)
+{
+    Row entry;
+
+    entry.label = new QLabel(title.toUpper(), grid->parentWidget());
+    entry.label->setFont(DetailStyle::LabelFont(font()));
+    entry.label->setStyleSheet(DetailStyle::MutedSheet(palette()));
+    entry.label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    entry.value = new QLabel(grid->parentWidget());
+    entry.value->setTextFormat(Qt::PlainText);
+    entry.value->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    entry.value->setWordWrap(true);
+
+    if (monospace)
+        entry.value->setFont(DetailStyle::FixedFont(font()));
+
+    grid->addWidget(entry.label, row, 0, Qt::AlignTop | Qt::AlignLeft);
+    grid->addWidget(entry.value, row, 1);
+
+    entry.label->setMinimumWidth(entry.label->fontMetrics().horizontalAdvance(
+                                    QStringLiteral("Description")) + 2);
+
+    return entry;
+}
+
+void QueryDetailDialog::SetRow(const Row &row, const QString &text)
+{
+    const QString shown = text.isEmpty() ? DetailStyle::EmDash() : text;
+    row.value->setText(shown);
+    row.value->setStyleSheet(text.isEmpty() ? DetailStyle::FaintSheet(palette())
+                                            : QString());
+}
+
+void QueryDetailDialog::SetRowVisible(const Row &row, bool visible)
+{
+    row.label->setVisible(visible);
+    row.value->setVisible(visible);
+}
+
+void QueryDetailDialog::UpdatePills()
+{
+    const MibObjectDetails &object = m_entry.object;
+
+    if (object.access.isEmpty())
+    {
+        m_accessPill->setVisible(false);
+    }
+    else
+    {
+        m_accessPill->setVisible(true);
+        m_accessPill->setText(object.access);
+        DetailStyle::StylePill(m_accessPill,
+                               object.writable ? DetailStyle::Pill::Accent
+                                               : DetailStyle::Pill::Quiet,
+                               palette());
+    }
+
+    if (object.deprecated || object.obsolete)
+    {
+        m_statusPill->setVisible(true);
+        m_statusPill->setText(object.status);
+        DetailStyle::StylePill(m_statusPill, DetailStyle::Pill::Warning,
+                               palette());
+    }
+    else
+    {
+        m_statusPill->setVisible(false);
+    }
 }
 
 void QueryDetailDialog::showEntry(const QueryResultEntry &entry)
@@ -208,19 +438,85 @@ void QueryDetailDialog::showEntry(const QueryResultEntry &entry)
     m_entry = entry;
     m_hasRaw = !entry.raw.isEmpty();
 
-    m_name->setText(entry.name.isEmpty() ? tr("(no MIB name — module not loaded)")
-                                         : entry.name);
-    m_oid->setText(entry.oid);
-    m_type->setText(entry.type);
+    const bool resolved = entry.object.valid;
 
-    const bool error = entry.isError();
-    m_status->setText(error ? entry.status : tr("OK"));
-    m_status->setStyleSheet(
-        error ? QStringLiteral("color: %1")
-                    .arg((palette().color(QPalette::Base).lightness() < 128)
-                             ? QStringLiteral("#ff8a80")
-                             : QStringLiteral("#a40022"))
-              : QString());
+    m_name->setText(entry.name.isEmpty() ? tr("(no MIB name)")
+                                         : entry.name);
+
+    QString kind;
+    if (resolved)
+    {
+        kind = entry.object.kind;
+        if (!entry.object.smiType.isEmpty())
+            kind = kind.isEmpty()
+                       ? entry.object.smiType
+                       : QStringLiteral("%1 · %2").arg(kind, entry.object.smiType);
+    }
+    else
+    {
+        kind = tr("Unresolved object");
+    }
+    m_kind->setText(kind);
+
+    // Object half, in the RFC 2578 clause order. A field the MIB does not
+    // define is dashed when every OBJECT-TYPE has it, hidden when only some
+    // do -- the same rule the details pane follows.
+    SetRow(m_oid, entry.oid);
+    SetRow(m_instance, InstanceSuffix(entry));
+    SetRow(m_module, resolved ? entry.object.ModuleLabel() : QString());
+    SetRow(m_otherModules,
+           resolved ? entry.object.otherModules.join(QStringLiteral(", "))
+                    : QString());
+    SetRow(m_syntax, resolved ? entry.object.syntax : QString());
+    SetRow(m_baseType, resolved ? entry.object.baseType : QString());
+    SetRow(m_access, resolved ? entry.object.access : QString());
+    SetRow(m_status, resolved ? entry.object.status : QString());
+    SetRow(m_defVal, resolved ? entry.object.defVal : QString());
+    SetRow(m_indexes, resolved ? entry.object.indexes : QString());
+    SetRow(m_units, resolved ? entry.object.units : QString());
+    SetRow(m_values, resolved ? entry.object.values : QString());
+    SetRow(m_reference, resolved ? entry.object.reference : QString());
+
+    const bool objectType =
+        resolved && entry.object.smiType == QLatin1String("OBJECT-TYPE");
+
+    SetRowVisible(m_module, resolved);
+    SetRowVisible(m_otherModules, !entry.object.otherModules.isEmpty());
+    SetRowVisible(m_syntax, objectType);
+    SetRowVisible(m_baseType, !entry.object.baseType.isEmpty());
+    SetRowVisible(m_access, objectType);
+    SetRowVisible(m_status, objectType);
+    SetRowVisible(m_defVal, objectType && !entry.object.defVal.isEmpty());
+    SetRowVisible(m_indexes, objectType && !entry.object.indexes.isEmpty());
+    SetRowVisible(m_units, !entry.object.units.isEmpty());
+    SetRowVisible(m_values, !entry.object.values.isEmpty());
+    SetRowVisible(m_reference, !entry.object.reference.isEmpty());
+    SetRowVisible(m_instance, !InstanceSuffix(entry).isEmpty());
+
+    m_indexes.value->setToolTip(
+        entry.object.indexesDerived
+            ? tr("Derived from the INDEX clause of the row this column belongs to.")
+            : QString());
+
+    m_unresolved->setVisible(!resolved);
+
+    // Value half. The wire type is what came off the network; the MIB type
+    // above is what the module calls it. Both are useful, so both are shown.
+    SetRow(m_wireType, entry.wireType);
+
+    QString meta;
+    if (!entry.wireType.isEmpty())
+        meta = entry.wireType;
+
+    if (m_hasRaw)
+        meta += (meta.isEmpty() ? QString() : QStringLiteral(" · ")) +
+                tr("%1 byte(s)").arg(entry.raw.size());
+    else if (!entry.value.isEmpty())
+        meta += (meta.isEmpty() ? QString() : QStringLiteral(" · ")) +
+                tr("%1 character(s)").arg(entry.value.size());
+
+    m_valueMeta->setText(meta);
+    m_valueMeta->setStyleSheet(DetailStyle::MutedSheet(palette()));
 
     // A new row starts in the rendered form. Remembering the hex toggle would
     // show the next row in a mode the user did not choose for it.
@@ -228,15 +524,23 @@ void QueryDetailDialog::showEntry(const QueryResultEntry &entry)
     m_hex->setChecked(false);
     m_hex->blockSignals(false);
     m_hex->setEnabled(m_hasRaw);
+    m_hex->setVisible(m_hasRaw);
 
     m_value->setPlainText(displayedValue());
 
-    if (m_hasRaw)
-        m_size->setText(tr("%1 byte(s)").arg(entry.raw.size()));
-    else if (entry.value.isEmpty())
-        m_size->setText(QString());
+    if (resolved && !entry.object.description.isEmpty())
+    {
+        m_descriptionLabel->setVisible(true);
+        m_description->setVisible(true);
+        m_description->setText(entry.object.description);
+    }
     else
-        m_size->setText(tr("%1 character(s)").arg(entry.value.size()));
+    {
+        m_descriptionLabel->setVisible(false);
+        m_description->setVisible(false);
+    }
+
+    UpdatePills();
 
     const bool has_oid = !entry.oid.isEmpty();
     m_get->setEnabled(has_oid);

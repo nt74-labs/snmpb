@@ -12,6 +12,22 @@
 // It is modeless and reused: double-clicking another row replaces the content
 // instead of stacking windows, which is what makes comparing two rows in a
 // walk practical.
+//
+// The 2.1 version of this window was four label/value pairs and a plain text
+// box. That answered "what is the value" and nothing else: no module, no
+// access, no syntax with its constraint, no index, no description, no raw
+// bytes. It read like a debug print because it was one.
+//
+// The window now has the two halves an operator actually asks about:
+//
+//   * OBJECT  -- the MIB clauses of the object type, in the order RFC 2578
+//                defines them (SYNTAX, ACCESS, STATUS, ..., DESCRIPTION);
+//   * INSTANCE -- the OID and index suffix that name this particular value,
+//                followed by the value itself, its wire type, its size and the
+//                raw octets when the value came as an octet string.
+//
+// The layout and vocabulary are the ones in app/detailstyle.h, so this window
+// and the MIB details pane cannot disagree about what "read-create" looks like.
 
 #ifndef QUERYDETAIL_H
 #define QUERYDETAIL_H
@@ -24,6 +40,7 @@ class QCheckBox;
 class QLabel;
 class QPlainTextEdit;
 class QPushButton;
+class QToolButton;
 
 class QueryDetailDialog : public QDialog
 {
@@ -49,6 +66,21 @@ private slots:
     void copyRow();
 
 private:
+    // One label/value pair of the object half. Created once and updated in
+    // place, exactly like the MIB details pane.
+    struct Row
+    {
+        QLabel *label = nullptr;
+        QLabel *value = nullptr;
+    };
+
+    Row AddRow(class QGridLayout *grid, int row, const QString &title,
+               bool monospace = false);
+    void SetRow(const Row &row, const QString &text);
+    void SetRowVisible(const Row &row, bool visible);
+
+    void UpdatePills();
+
     // What the value field should show right now: the rendered text, or the
     // bytes as a hex dump with an ASCII column.
     QString displayedValue() const;
@@ -57,12 +89,32 @@ private:
     bool m_hasRaw = false;
 
     QLabel *m_name;
-    QLabel *m_oid;
-    QLabel *m_type;
-    QLabel *m_status;
-    QLabel *m_size;
+    QLabel *m_kind;
+    QLabel *m_accessPill;
+    QLabel *m_statusPill;
+    QLabel *m_valueMeta;
+    QLabel *m_descriptionLabel;
+    QLabel *m_description;
+    QLabel *m_unresolved;
+    QToolButton *m_copyOid;
+
     QPlainTextEdit *m_value;
     QCheckBox *m_hex;
+
+    Row m_oid;
+    Row m_instance;
+    Row m_module;
+    Row m_otherModules;
+    Row m_syntax;
+    Row m_baseType;
+    Row m_access;
+    Row m_status;
+    Row m_defVal;
+    Row m_indexes;
+    Row m_units;
+    Row m_values;
+    Row m_reference;
+    Row m_wireType;
 
     QPushButton *m_get;
     QPushButton *m_get_next;

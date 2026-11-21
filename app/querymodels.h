@@ -24,6 +24,8 @@
 #include <QStringList>
 #include <QVector>
 
+#include "mibdescribe.h"
+
 // One varbind of one response, rendered for display.
 struct QueryResultEntry
 {
@@ -47,6 +49,10 @@ struct QueryResultEntry
     // Type label: the textual convention ("DisplayString") when the MIB defines
     // one, otherwise the wire syntax ("OCTET STRING", "Counter64").
     QString type;
+    // The type as it came off the wire, always a protocol name. The inspector
+    // shows both: "DisplayString" is what the MIB calls it, "OCTET STRING" is
+    // what the agent encoded.
+    QString wireType;
     // Printable value.
     QString value;
     // Empty when the variable binding came back normally, otherwise the
@@ -71,6 +77,13 @@ struct QueryResultEntry
     // "is this really what the agent sent?" question need. Empty for every
     // other syntax.
     QByteArray raw;
+
+    // The MIB object behind the instance: module, syntax with its constraint,
+    // access, status, units, indexes, description, in the same structure the
+    // MIB details pane renders. Filled by Agent::MakeResultEntry from the
+    // shared description cache, so a walk that repeats one column 5 000 times
+    // shares one copy of its DESCRIPTION rather than storing it per row.
+    MibObjectDetails object;
 
     bool isError() const { return !status.isEmpty(); }
 };

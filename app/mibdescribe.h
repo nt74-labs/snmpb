@@ -37,7 +37,16 @@ struct MibObjectDetails
     QString kind;        // Scalar, Column, Notification, ...
     QString smiType;     // OBJECT-TYPE, NOTIFICATION-TYPE, ...
 
-    QString syntax;      // DisplayString (OCTET STRING, SIZE 0..255)
+    // The SYNTAX clause as the SMI writes it, within what the compiler
+    // exposes: "DisplayString (SIZE (0..255))", "Integer32 (0..127)",
+    // "SEQUENCE OF IfEntry", "IfEntry".
+    QString syntax;
+    // The ASN.1 base type behind a textual convention ("OCTET STRING"), empty
+    // when SYNTAX already names the base type itself. Shown as its own row so
+    // the SYNTAX line can stay faithful to the module without hiding what the
+    // wire carries.
+    QString baseType;
+
     QString units;       // bits/s, empty when the object has none
     QString access;      // read-only, read-write, not-accessible, ...
     QString status;      // current, deprecated, obsolete, ...
@@ -46,6 +55,18 @@ struct MibObjectDetails
     QString values;      // "up(1), down(2)" for an enumeration, else empty
     QString reference;   // the REFERENCE clause
     QString description; // the DESCRIPTION clause
+
+    // The document that published the module ("RFC 3418"), when the module
+    // says. An SMI module name and an RFC number are different facts.
+    QString document;
+
+    // Other loaded modules that define the same OID (RFC1213-MIB for a node
+    // whose clauses come from SNMPv2-MIB). Empty when the OID is defined once.
+    QStringList otherModules;
+
+    // Indexes were derived from the row this column belongs to, not from an
+    // INDEX clause on the column itself (which SMI does not allow).
+    bool indexesDerived = false;
 
     // For a caller that wants to colour one word: writing is the only access
     // that changes what the user can do with the object.
@@ -58,6 +79,16 @@ struct MibObjectDetails
     // True when there is a node behind this description. An empty pane and a
     // node with no MIB data must not look the same.
     bool valid = false;
+
+    // "SNMPv2-MIB (RFC 3418)", or just the module when the file cites no
+    // document. Kept here so every pane spells the pair the same way.
+    QString ModuleLabel() const
+    {
+        if (document.isEmpty())
+            return module;
+        return module.isEmpty() ? document
+                                : QStringLiteral("%1 (%2)").arg(module, document);
+    }
 };
 
 // The access word for a value, in SMI terms: "read-only", "read-write",

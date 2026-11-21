@@ -218,6 +218,14 @@ public:
     // nullptr when the node has no type (plain nodes, tables, notifications).
     virtual const MibTypeInfo *Type() const = 0;
     virtual const MibModuleInfo *Module() const = 0;
+
+    // Modules that define the same OID, other than the one Module() reports.
+    // SMI has no "canonical module": sysDescr is defined by both RFC1213-MIB
+    // (SMIv1) and SNMPv2-MIB (SMIv2), and a compiler keeps whichever module it
+    // parsed first as the owner of the node. net-snmp records the rest; they
+    // are what makes a different tool's "RFC1213-MIB" label explainable rather
+    // than mysterious. Empty when the OID is defined by one module only.
+    virtual QStringList OtherModules() const { return QStringList(); }
 };
 
 // ---------------------------------------------------------------------------
@@ -252,6 +260,12 @@ public:
 
     // MODULE-IDENTITY node, or nullptr.
     virtual const MibNodeInfo *Identity() const = 0;
+
+    // The IETF document that published the module, as "RFC 3418", or empty
+    // when the file does not say. This is a document number, not an SMI
+    // identifier: the module name (SNMPv2-MIB) and the RFC that contains it
+    // (RFC 3418) are two different facts, and the details pane shows both.
+    virtual QString Document() const = 0;
 };
 
 // ---------------------------------------------------------------------------
