@@ -98,6 +98,12 @@ protected:
     bool TlsProfileSelected(void) const;
     void WalkTls(const QString &oid);
 
+    // True when @p oid names one object with nothing below it: an instance of
+    // a scalar, or one cell of a table (a column with an index). GETNEXT
+    // leaves such a subtree immediately, so a walk would show an empty table.
+    // The walk paths answer with a GET instead and say why.
+    bool WalkIsSingleObject(const QString &oid);
+
     // TSM has no engine-ID discovery of its own. When the profile does not
     // carry a context engine ID, ask the agent for snmpEngineID.0 once and
     // put the answer on the PDU. Cached per address:port.
@@ -118,6 +124,10 @@ private:
     // usmStats* counter as the only varbind. Returns true (after setting the
     // rejection status) if @p pdu is one, so both query paths behave alike.
     bool RejectReportPdu(Pdu &pdu, QueryResultModel *results);
+
+    // The sentence RejectReportPdu puts in the status line, for the paths that
+    // have no QueryResultModel (the table view has its own model).
+    QString ReportReason(Pdu &pdu) const;
 
     // Opens the notification sockets from the current preferences. Returns
     // false and fills error if one of them cannot be bound.

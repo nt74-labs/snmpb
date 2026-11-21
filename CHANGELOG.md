@@ -7,6 +7,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **An error catalogue and a keyboard-only audit, in `docs/`.** Phase 6's two
+  text deliverables are written down where the next person will find them:
+  `docs/error-catalogue.md` lists every failure the application can show — exact
+  string, surface, cause, remedy — and `docs/keyboard-audit.md` documents the
+  harness, the eight dialogs it drives, and what it caught. Both are fed by
+  measurements on the lab agent, not by reading the source.
 - **The MIB Library names what did not load, instead of leaving it `Pending`.**
   A module that was preloaded, had a file in the index, was handed to the
   compiler and still never appeared in the tree used to sit on "Pending"
@@ -209,6 +215,51 @@ versioning follows [Semantic Versioning](https://semver.org/).
   at twenty lines.
 
 ### Fixed
+- **A walk that could not walk anything said nothing useful.** Walking a
+  scalar's instance (`sysName.0`) or one table cell (`ifDescr.1`) produced an
+  empty table: GETNEXT leaves such a subtree on the first response, so the walk
+  legitimately had no rows — but the user saw a blank pane for an object that
+  plainly has a value. It now detects that the OID is a leaf, asks for it with
+  a GET and says so (`… a single object with nothing below it, so GET was
+  used.`), which is what `snmpwalk` shows. An OID the agent has nothing under
+  now names the evidence instead of `0 object(s)`:
+  `nothing at or below ⟨oid⟩; the agent's next object is ⟨oid⟩`.
+- **A failed table read reported an empty table.** `Agent::TableViewFrom()` ended
+  its loop on any `get_next` failure and always said `Finished: 0 row(s)`, so a
+  timeout or an SNMPv3 REPORT looked like a table with no rows. It now reports
+  `Could not read the table: ⟨reason⟩`, and a REPORT in either the row walk or
+  the per-row GET is named like every other query path (this was the last
+  deferred item of the v3 REPORT fix).
+- **Startup failures named a number instead of a cause.** The SNMPv3 boot-counter
+  messages printed snmp++'s status code (`Error saving snmpEngineBoots counter:
+  -5`) and the v3MP message had lost its `%1` placeholder, so the reason was
+  dropped entirely. Both now say what happened, in words, with the consequence
+  and the fix ("the file could not be created (is the directory writable?)";
+  "Fix the permissions of that directory"). The line also goes to the Log tab,
+  not only to a modal.
+- **A read-only settings directory was silent — or double-reported.** `QSettings`
+  fails without a word, so profiles, MIB paths and window geometry were lost at
+  every exit with no hint; the one check that existed only looked at the file,
+  not the directory it is written through, and reported `SnmpB settings are not
+  writable` with no consequence or fix. There is now one check, at startup, that
+  tests the directory as well, names what will be lost and how to fix it, and
+  copies the same sentence into the Log tab.
+- **TLS engine-ID failures blamed the wrong thing.** Every discovery failure was
+  reported as "the engine-ID request failed" with advice to enter the engine ID
+  by hand — including a connection that never came up, where that advice is
+  useless. A transport failure now names the host and port, carries the
+  transport's own reason, and asks the two questions that matter (does the agent
+  serve TLS there, does it trust this client certificate); the manual-engine-ID
+  advice stays with the cases where the agent *did* answer.
+- **A compiler message was prefixed with `[]`.** net-snmp's diagnostics carry no
+  tag, and the editor printed the empty tag as `[]` on every verification line,
+  which reads like a broken character. The tag is printed only when it exists.
+  The editor's status label also says `Lint: 2 problem(s)` now instead of
+  `2 problem(s)`, so it is not mistaken for the compiler's count.
+- **The protocol radio buttons could not be changed without a mouse.** Tab
+  treats an exclusive group as one stop and arrow keys do not move inside it on
+  this platform, and the three radios had no mnemonics — so SNMPv1/v2c/v3 was
+  mouse-only. `Alt+1`, `Alt+2` and `Alt+3` now select them (measured).
 - **The Import dialog printed `â€”` instead of an em dash.** The separator was a
   UTF-8 literal wrapped in `QLatin1String`, so each byte became its own Latin-1
   character on every platform. `QStringLiteral` now, and `tools/audit-ui.py`

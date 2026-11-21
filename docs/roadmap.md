@@ -426,7 +426,7 @@ an unknown identity rejected; receiver restart followed by sender reconnect
 without restarting the agent; 200 notifications/s for 60 s with a flat RSS; every
 row showing transport, peer address and certificate identity.
 
-### Phase 6 — application-wide correctness audit
+### Phase 6 — application-wide correctness audit — **done 2026-11-20**
 
 Phase 1-4 each proved one feature. This phase asks the opposite question: what
 does the whole application do when it is used badly? The profile dialog's three
@@ -458,6 +458,7 @@ cmake -S . -B build/linux-asan -DCMAKE_BUILD_TYPE=Debug \
       -DSNMPB_SANITIZER=address -DSNMPB_WARNINGS_AS_ERRORS=ON
 LSAN_OPTIONS=suppressions=tests/lsan.supp ctest --test-dir build/linux-asan
 python3 tools/audit-ui.py
+DISPLAY=:99 SNMPB_BIN=/opt/snmpb-test/bin/snmpb tools/keyboard-audit.py
 ```
 
 `-Werror` found an implicit fall-through in `Agent::RenderValue()`'s historical
@@ -472,9 +473,49 @@ net-snmp's process-lifetime MIB tree. Unit suite 9/9, `usm-matrix` 48/48 and
 Linux (GCC 14) and macOS (clang); `audit-ui.py` clean (it no longer reports a
 word-wrapped hint label as a field label missing a buddy).
 
+The keyboard pass is a script now, not a checklist: `tools/keyboard-audit.py`
+opens each dialog from the keyboard, walks it with Tab, closes it with Escape
+and diffs the focus stops against the form. All eight dialogs pass; the first
+run's three failures were the harness's own blind spots (dialogs parented to
+the editor return focus there, and two code-built dialogs had unnamed widgets so
+the trace could not identify a single stop) — both fixed, see
+`docs/keyboard-audit.md`. The one thing Tab cannot do is change an exclusive
+radio group on this platform, so every such group now carries mnemonics
+(`Alt+C`/`Alt+U` in the import dialog, `Alt+1`/`Alt+2`/`Alt+3` for the
+protocol).
+
+The error-path pass is written down once in `docs/error-catalogue.md`: each
+message with its surface, cause and remedy, measured against the lab agent.
+Reviewing them changed five besides the wording — a failed table read reported
+`Finished: 0 row(s)` instead of the rejection, the boot-counter messages printed
+snmp++ status numbers (and the v3MP message had lost its `%1`), the settings
+check looked at the file rather than the directory it is written through and
+never said what would be lost, every TLS engine-ID failure gave the "enter the
+engine ID" advice even when the connection never came up (and, once fixed,
+would have blamed the connection for a plain timeout), and the editor printed
+an empty tag as `[]` on every compiler line. The v3 REPORT
+handling now covers the table path too, which closes the deferred item from the
+Phase 1 audit.
+
 **Done when:** no sanitizer report across the suite and the harnesses; the static
 audit passes; every dialog is operable without a mouse; the error catalogue is
 written down once (manual, Phase 8) instead of being paraphrased per dialog.
+
+Two dialogs are still outside the keyboard script, with reasons: the row
+inspector needs a result row to exist, and the Set dialog needs an OID and has
+no menu shortcut (the value-editor defect, §11 item 15). Both are cheap to add
+when the manual screenshots are generated; neither is a 2.1 blocker.
+
+One behaviour was added after the phase was otherwise closed, prompted by the
+owner asking whether an impossible walk is detected. It was not: a walk of a
+scalar's instance or of one table cell returned an empty table, because GETNEXT
+leaves such a subtree on the first response. Both walk paths now answer with a
+GET in that case and say so, and a walk of an OID the agent has nothing under
+names the agent's next object instead of reporting zero rows. Measured on the
+lab: `sysName.0` → one row + the note; `1.3.6.1.4.1.99999` → the next-object
+sentence; `ifTable` unchanged at 44 objects. A v1 walk needs no special case —
+measured at 45 requests for 44 objects, because the library degrades GETBULK to
+GETNEXT for a v1 target.
 
 ### Phase 7 — resource and lifecycle audit
 

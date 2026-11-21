@@ -17,7 +17,11 @@ shortcut, walks it with Tab, closes it with Escape, and then checks:
   * every focusable widget of its .ui that is not on a hidden stacked page
     received focus;
   * at least one button (the default/OK path) received focus;
-  * Escape returned the focus to the main window.
+  * Escape closed it -- judged by the window title afterwards, because the
+    editor's own dialogs (Find, Replace, Go to Line) hand focus back to the
+    editor, not to the main window;
+  * at least one focus stop could be identified by name, so "operable" is
+    proven rather than counted.
 
 Usage (needs a display and the app's port free):
 
@@ -45,16 +49,23 @@ FOCUSABLE = {
     "QTabWidget", "QKeySequenceEdit", "QSlider",
 }
 
-# name, .ui file or None, keys that open it, how many Tab presses
+# name, .ui file or None, keys that open it, how many Tab presses, the
+# objectName the dialog carries in the focus trace.
+#
+# The object name matters because not every dialog belongs to the main window:
+# Find/Replace/Goto Line are children of the MIB Editor, and closing one puts
+# the focus back into `MibEditorWindow`, not `MainW`. An audit that only
+# accepts MainW reports "Escape did not close it" for a dialog that closed,
+# and then keeps typing into a window it thinks is still modal.
 CASES = [
-    ("AgentProfile", "agentprofile.ui", ["alt+t", "a"], 60),
-    ("Preferences", "preferences.ui", ["alt+t", "p"], 45),
-    ("USMProfile", "usmprofile.ui", ["alt+t", "u"], 30),
-    ("FindDialog", "find.ui", ["ctrl+f"], 20),
-    ("ReplaceDialog", "replace.ui", ["ctrl+r"], 25),
-    ("GotoLineDialog", "gotoline.ui", ["ctrl+g"], 15),
-    ("Varbinds", "varbinds.ui", ["ctrl+m"], 25),
-    ("MibImportDialog", None, ["ctrl+i"], 20),
+    ("AgentProfile", "agentprofile.ui", ["alt+t", "a"], 60, "AgentProfile"),
+    ("Preferences", "preferences.ui", ["alt+t", "p"], 45, "Preferences"),
+    ("USMProfile", "usmprofile.ui", ["alt+t", "u"], 30, "USMProfile"),
+    ("FindDialog", "find.ui", ["ctrl+f"], 20, "FindDialog"),
+    ("ReplaceDialog", "replace.ui", ["ctrl+r"], 25, "ReplaceDialog"),
+    ("GotoLineDialog", "gotoline.ui", ["ctrl+g"], 15, "GotoLineDialog"),
+    ("Varbinds", "varbinds.ui", ["ctrl+m"], 25, "Varbinds"),
+    ("MibImportDialog", None, ["ctrl+i"], 20, "MibImportDialog"),
 ]
 
 
@@ -81,7 +92,7 @@ def focusable_widgets(ui_path):
     root = ET.parse(ui_path).getroot()
     found = set()
 
-    def walk(node, in_stack, parent_is_stack):
+    def walk(node, in_stack):
         for child in node:
             if child.tag != "widget":
                 continue
@@ -91,10 +102,9 @@ def focusable_widgets(ui_path):
                 r'<property name="enabled">\s*<bool>false</bool>', ET.tostring(child, encoding="unicode"))
             if (cls in FOCUSABLE and name and enabled and not in_stack):
                 found.add(name)
-            walk(child, in_stack or (cls == "QStackedWidget"),
-                 cls == "QStackedWidget")
+            walk(child, in_stack or (cls == "QStackedWidget"))
 
-    walk(root, False, False)
+    walk(root, False)
     return found
 
 
@@ -110,12 +120,22 @@ def main():
             print("FAIL: the application window never appeared")
             return 2
 
-        xdo("windowactivate", "--sync",
-            subprocess.run(["xdotool", "search", "--name", "^SnmpB$"],
-                           capture_output=True, text=True).stdout.split()[-1])
+        main_ids = subprocess.run(["xdotool", "search", "--name", "^SnmpB$"],
+                                  capture_output=True, text=True).stdout.split()
+        if not main_ids:
+            print("FAIL: the application window disappeared")
+            return 2
+        main_id = main_ids[-1]
+        xdo("windowactivate", "--sync", main_id)
         time.sleep(1)
 
-        for dialog, ui_name, keys, tabs in CASES:
+        for dialog, ui_name, keys, tabs, dlg_name in CASES:
+            # Every case starts from the main window. Without this, a case that
+            # leaves focus in the editor (Find and friends live there) sends the
+            # next shortcut to the editor, which has no such action, and the
+            # audit reports a missing dialog that was never asked for.
+            xdo("windowactivate", "--sync", main_id)
+            time.sleep(0.4)
             with open(trace.name, encoding="utf-8", errors="replace") as f:
                 offset = len(f.readlines())
             for key in keys:
@@ -127,22 +147,26 @@ def main():
             title = subprocess.run(
                 ["xdotool", "getactivewindow", "getwindowname"],
                 capture_output=True, text=True).stdout.strip()
+            with open(trace.name, encoding="utf-8", errors="replace") as f:
+                before_escape = len(f.readlines())
             xdo("key", "--clearmodifiers", "Escape")
             time.sleep(1.0)
-            # One Tab after Escape proves the dialog is gone and the main
-            # window took the focus back; "focus is now nothing" is also a
-            # legitimate state on a bare X server, so it cannot be the test.
+            after_title = subprocess.run(
+                ["xdotool", "getactivewindow", "getwindowname"],
+                capture_output=True, text=True).stdout.strip()
+            # One Tab after Escape proves focus landed somewhere again; "focus
+            # is nothing" is also legitimate on a bare X server.
             xdo("key", "--clearmodifiers", "Tab")
             time.sleep(0.4)
 
             with open(trace.name, encoding="utf-8", errors="replace") as f:
-                lines = f.readlines()[offset:]
+                lines = f.readlines()
             stops = []
-            for line in lines:
+            for line in lines[offset:]:
                 m = re.match(r"focus: (\w+) ([^/]*)/(\w*)$", line.strip())
                 if m:
                     stops.append((m.group(2), m.group(3), m.group(1)))
-            dlg_stops = [s for s in stops if s[0] not in ("MainW", "none", "")]
+            dlg_stops = [s for s in stops if s[0] == dlg_name]
             names = [s[1] for s in dlg_stops if s[1]]
             # Tab wraps, so the meaningful figure is the cycle: stops up to the
             # first repeat. Everything after that is the same ring again.
@@ -152,12 +176,26 @@ def main():
                     break
                 seen.add(n)
                 cycle.append(n)
-            back = any(s[0] == "MainW" for s in stops)
+            # Closed is decided by two independent signals: the window title
+            # after Escape, and the focus trace showing a stop in some *other*
+            # top-level window. The latter may be the editor rather than the
+            # main window, which is correct for the editor's own dialogs.
+            after = []
+            for line in lines[before_escape:]:
+                m = re.match(r"focus: (\w+) ([^/]*)/(\w*)$", line.strip())
+                if m:
+                    after.append((m.group(2), m.group(3), m.group(1)))
+            left = any(s[0] != dlg_name for s in after)
 
             problems = []
             if not dlg_stops:
                 problems.append("did not open from the keyboard")
-            if dlg_stops and not back:
+            elif not names:
+                # The dialog opened but every focus stop is anonymous: the
+                # trace cannot say what was reached, so "operable" is unproven.
+                # Name the widgets instead of trusting a stop count.
+                problems.append("opened, but no focus stop could be identified")
+            if dlg_stops and (after_title == title or not left):
                 problems.append(f"Escape did not close it (still active: {title!r})")
             if dlg_stops and not any(s[2] == "QPushButton" for s in dlg_stops):
                 problems.append("no button reachable (default/OK path)")

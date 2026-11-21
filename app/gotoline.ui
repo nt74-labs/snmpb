@@ -113,7 +113,7 @@
       </spacer>
      </item>
      <item>
-      <widget class="QPushButton" name="PushButton2">
+      <widget class="QPushButton" name="buttonGoTo">
        <property name="focusPolicy">
         <enum>Qt::StrongFocus</enum>
        </property>
@@ -126,15 +126,14 @@
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="PushButton1">
+      <widget class="QPushButton" name="buttonCancel">
        <property name="text">
         <string>&amp;Cancel</string>
        </property>
-      
-   <property name="autoDefault">
-    <bool>false</bool>
-   </property>
-  </widget>
+       <property name="autoDefault">
+        <bool>false</bool>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -159,13 +158,13 @@
  <layoutdefault spacing="6" margin="11"/>
  <tabstops>
   <tabstop>spinLine</tabstop>
-  <tabstop>PushButton2</tabstop>
-  <tabstop>PushButton1</tabstop>
+  <tabstop>buttonGoTo</tabstop>
+  <tabstop>buttonCancel</tabstop>
  </tabstops>
  <resources/>
  <connections>
   <connection>
-   <sender>PushButton1</sender>
+   <sender>buttonCancel</sender>
    <signal>clicked()</signal>
    <receiver>GotoLineDialog</receiver>
    <slot>reject()</slot>

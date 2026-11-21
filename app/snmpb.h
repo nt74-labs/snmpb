@@ -132,6 +132,9 @@ private:
     Discovery *discovery;
 
     QString start_msg;
+    // Set by CheckForConfigFiles() when the settings cannot be saved; shown as
+    // a modal there and copied into the Log tab by BindToGUI().
+    QString startup_warning;
     bool start_issuccess;
 };
 

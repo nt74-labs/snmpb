@@ -126,6 +126,13 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     static auto saver = std::bind(&Preferences::SaveWindowGeometry, std::ref(*mw));
     connect(QApplication::instance(), &QCoreApplication::aboutToQuit, saver);
 
+    // QSettings writes its file on sync() and says nothing when the directory
+    // is not writable. CheckForConfigFiles() already told the user, before the
+    // main window existed; keep the same sentence in the Log tab so it is not
+    // lost with a dismissed dialog.
+    if (!startup_warning.isEmpty())
+        w.LogOutput->append(startup_warning);
+
     connect(&loader, SIGNAL ( LogError(QString) ),
             w.LogOutput, SLOT ( append (QString) ));
 
@@ -396,14 +403,36 @@ void Snmpb::CheckForConfigFiles(void)
 {
     QSettings settings;
 
-    if (!settings.isWritable())
-    {
-        QMessageBox::warning(nullptr, tr("SnmpB"),
-                             tr("SnmpB settings are not writable:\n%1\n"
-                                "If it continues to be, changes in preferences will not be saved!")
-                             .arg(settings.fileName()),
-                             QMessageBox::Ok);
-    }
+    // The directory, not the file: QSettings writes through a temporary file
+    // in the same directory and renames it, so a writable file in a read-only
+    // directory cannot be saved either. QSettings' own isWritable() answers
+    // for the backend as a whole (and is all there is on Windows), so both
+    // tests are kept.
+    const QFileInfo file(settings.fileName());
+#ifndef WIN32
+    const QDir dir(file.absolutePath());
+    const bool dir_usable = dir.exists()
+                                ? QFileInfo(dir.absolutePath()).isWritable()
+                                : dir.mkpath(QStringLiteral("."));
+#else
+    const bool dir_usable = true;
+#endif
+
+    if (settings.isWritable() && dir_usable)
+        return;
+
+    // One modal, here, before the main window exists: the settings cannot be
+    // saved and nobody finds out until the next start, when the work is gone.
+    // The same sentence also goes to the Log tab once there is one (BindToGUI)
+    // so a dismissed dialog is not the only copy.
+    startup_warning =
+        tr("Settings cannot be saved: %1 is not writable.\n\n"
+           "Profiles, MIB paths and the window layout will be lost when SnmpB "
+           "exits. Fix the permissions of that directory, or point "
+           "XDG_CONFIG_HOME at a directory you own.")
+            .arg(file.absolutePath());
+
+    QMessageBox::warning(nullptr, tr("SnmpB"), startup_warning, QMessageBox::Ok);
 }
 
 QString Snmpb::GetBootCounterConfigFile(void)
