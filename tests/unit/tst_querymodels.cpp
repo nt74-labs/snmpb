@@ -34,6 +34,8 @@ private slots:
     void proxyHidesErrors();
     void proxyFiltersRowsAddedAfterTheFilter();
     void proxySortsIndexNumerically();
+    void valueTooltipCarriesTheRawScalar();
+    void valueSortsNumerically();
 
     void tableModelStartsEmpty();
     void tableModelExposesColumnsAndInstances();
@@ -307,6 +309,64 @@ void TestQueryModels::proxySortsIndexNumerically()
         QCOMPARE(proxy.index(row, QueryResultModel::IndexColumn).data().toString(),
                  QString::number(row + 1));
     }
+}
+
+void TestQueryModels::valueTooltipCarriesTheRawScalar()
+{
+    QueryResultModel model;
+
+    QueryResultEntry e = entry(QStringLiteral("1.3.6.1.2.1.2.2.1.5.2"),
+                               QStringLiteral("ifSpeed.2"),
+                               QStringLiteral("Gauge32"),
+                               QStringLiteral("10000000 bits/s"));
+    e.valueFull = QStringLiteral("10000000 bits/s");
+    e.valueRaw = QStringLiteral("10000000");
+    e.unit = QStringLiteral("bits/s");
+    e.valueKind = 4;  // ValueFormatting::Kind::Gauge
+    model.appendEntry(e);
+
+    const QModelIndex cell = model.index(0, QueryResultModel::ValueColumn);
+
+    // The cell keeps the unit, the tooltip adds the exact scalar: "what did
+    // the agent actually send" is answered without another query.
+    QCOMPARE(cell.data().toString(), QStringLiteral("10000000 bits/s"));
+    QVERIFY(cell.data(Qt::ToolTipRole).toString().contains(
+        QStringLiteral("raw: 10000000")));
+}
+
+void TestQueryModels::valueSortsNumerically()
+{
+    QueryResultModel model;
+    QueryFilterProxy proxy;
+    proxy.setSourceModel(&model);
+    proxy.setSortRole(Qt::UserRole);
+
+    const QVector<quint64> counters{9, 10, 100, 1001};
+
+    for (const quint64 counter : counters)
+    {
+        QueryResultEntry e = entry(
+            QStringLiteral("1.3.6.1.2.1.2.2.1.10.%1").arg(counter),
+            QStringLiteral("ifInOctets.%1").arg(counter),
+            QStringLiteral("Counter32"), QString::number(counter));
+        e.valueFull = QString::number(counter);
+        e.valueRaw = QString::number(counter);
+        e.valueKind = 2;  // ValueFormatting::Kind::Counter
+        model.appendEntry(e);
+    }
+
+    proxy.sort(QueryResultModel::ValueColumn, Qt::AscendingOrder);
+
+    // As text, 1001 and 100 would sort before 10.
+    QCOMPARE(proxy.rowCount(), 4);
+    QCOMPARE(proxy.index(0, QueryResultModel::ValueColumn).data().toString(),
+             QStringLiteral("9"));
+    QCOMPARE(proxy.index(1, QueryResultModel::ValueColumn).data().toString(),
+             QStringLiteral("10"));
+    QCOMPARE(proxy.index(2, QueryResultModel::ValueColumn).data().toString(),
+             QStringLiteral("100"));
+    QCOMPARE(proxy.index(3, QueryResultModel::ValueColumn).data().toString(),
+             QStringLiteral("1001"));
 }
 
 void TestQueryModels::tableModelStartsEmpty()

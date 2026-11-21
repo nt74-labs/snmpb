@@ -68,6 +68,7 @@
 //    touch the MIB at all; keeping it that way is a requirement, not a detail.
 
 #include "mibbackend.h"
+#include "valueformatter.h"
 
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
@@ -244,32 +245,6 @@ QString NormalizeText(const char *s)
     return lines.join(QLatin1Char('\n'));
 }
 
-// net-snmp's value printers produce the form snmpget shows: "INTEGER: 7",
-// "STRING: \"foo\"", "Counter64: 12". A result cell shows the value alone, so
-// the type label and the quotes around a printable string are removed here.
-// The label set is fixed by libnetsnmp's mib.c and has not changed in twenty
-// years; anything unrecognised is left untouched.
-QString ValueOnly(const char *text)
-{
-    QString value = FromChar(text);
-
-    static const QRegularExpression label(QStringLiteral(
-        "^(INTEGER|STRING|Hex-STRING|OID|Timeticks|Counter32|Gauge32|"
-        "Counter64|IpAddress|Network Address|Opaque|BITS|NULL|UInteger32|"
-        "NsapAddress|Float|Double): "));
-
-    if (const auto m = label.match(value); m.hasMatch())
-        value = value.mid(m.capturedLength());
-
-    if (value.size() >= 2 && value.startsWith(QLatin1Char('"')) &&
-        value.endsWith(QLatin1Char('"')))
-    {
-        value = value.mid(1, value.size() - 2);
-    }
-
-    return value;
-}
-
 QVector<quint32> OidOf(const struct tree *node)
 {
     QVector<quint32> ids;
@@ -312,6 +287,38 @@ bool HasSyntax(const struct tree *node)
 // ---------------------------------------------------------------------------
 
 class NetSnmpBackend;
+
+// DISPLAY-HINT application belongs to the compiler: RFC 2579 has a small
+// grammar and net-snmp has implemented it correctly for two decades. We only
+// need the text, so the printer is called for that one case.
+QString HintedOctets(const QByteArray &bytes, const struct tree *raw)
+{
+    if (!raw || !raw->hint)
+        return QString();
+
+    netsnmp_variable_list var;
+    memset(&var, 0, sizeof(var));
+    var.type = ASN_OCTET_STR;
+    var.val.string =
+        reinterpret_cast<u_char *>(const_cast<char *>(bytes.constData()));
+    var.val_len = static_cast<size_t>(bytes.size());
+
+    char buffer[4096] = {};
+    snprint_octet_string(buffer, sizeof(buffer), &var, raw->enums, raw->hint,
+                         raw->units);
+
+    // The per-type printers still prefix the ASN type name ("STRING: 02:19:..."),
+    // which is not part of the value. This is the only text SnmpB now borrows
+    // from the printers, so the strip lives next to the call.
+    static const QRegularExpression label(
+        QStringLiteral("^(STRING|Hex-STRING): "));
+
+    const QString text = FromChar(buffer);
+    if (const auto match = label.match(text); match.hasMatch())
+        return text.mid(match.capturedLength());
+
+    return text;
+}
 
 class NetSnmpTypeInfo : public MibTypeInfo
 {
@@ -382,6 +389,8 @@ public:
     }
 
     QString Format() const override { return FromChar(node_->hint); }
+
+    QString Units() const override { return FromChar(node_->units); }
 
 private:
     QString BaseTypeLabel() const
@@ -1025,119 +1034,64 @@ public:
         return list;
     }
 
-    QString RenderValue(const MibValue &value,
-                        const MibTypeInfo *type) const override
+    ValueFormatting::View RenderValue(const MibValue &value,
+                                      const MibTypeInfo *type) const override
     {
-        // An OID-valued object reads better symbolically, and that is the only
-        // case where the renderer needs the MIB tree rather than the type.
-        if (value.type == MibBaseType::ObjectIdentifier)
-            return RenderOidSymbolic(value.oid);
-
+        // The wire type is the authority on how to *present* a number: an
+        // Unsigned32 that the PDU carried as TIMETICKS is a duration, not a
+        // count, and Counter32 and Gauge32 print identically but mean
+        // different things to whoever reads the cell.
         const struct tree *raw =
             type ? static_cast<const NetSnmpTypeInfo *>(type)->raw() : nullptr;
 
         const u_char asn = raw ? ToAsnType(raw->type, raw->enums != nullptr)
                                : ToAsnTypeFromBase(value.type);
 
-        // netsnmp_vardata is a union of pointers, so every value needs storage
-        // that outlives the call.
-        long integer_value = 0;
-        struct counter64 counter_value;
-        memset(&counter_value, 0, sizeof(counter_value));
+        // A BITS value arrives as octets; only the MIB knows the bit names.
+        if (value.type == MibBaseType::Bits)
+            return ValueFormatting::Bits(value.bytes, type);
 
-        netsnmp_variable_list var;
-        memset(&var, 0, sizeof(var));
-        var.type = asn;
+        const QString units = type ? type->Units() : QString();
 
         switch (asn)
         {
         case ASN_INTEGER:
-            integer_value = static_cast<long>(value.signedValue);
-            var.val.integer = &integer_value;
-            break;
+            return ValueFormatting::Integer(value.signedValue, type);
 
-        // ASN_GAUGE and ASN_UNSIGNED share a tag value, so only one case.
-        case ASN_UNSIGNED:
         case ASN_COUNTER:
-        case ASN_TIMETICKS:
-            integer_value = static_cast<long>(value.unsignedValue);
-            var.val.integer = &integer_value;
-            break;
-
         case ASN_COUNTER64:
-            counter_value.high =
-                static_cast<u_long>(value.unsignedValue >> 32);
-            counter_value.low =
-                static_cast<u_long>(value.unsignedValue & 0xffffffffULL);
-            var.val.counter64 = &counter_value;
-            var.val_len = sizeof(counter_value);
-            break;
+            return ValueFormatting::Number(value.unsignedValue,
+                                           ValueFormatting::Kind::Counter,
+                                           units);
 
-        case ASN_OCTET_STR:
-        case ASN_IPADDRESS:
-        case ASN_OPAQUE:
-            var.val.string = reinterpret_cast<u_char *>(
-                const_cast<char *>(value.bytes.constData()));
-            var.val_len = static_cast<size_t>(value.bytes.size());
-            break;
+        // ASN_GAUGE and ASN_UNSIGNED share the tag 0x42, so one case.
+        case ASN_GAUGE:
+            return ValueFormatting::Number(value.unsignedValue,
+                                           ValueFormatting::Kind::Gauge, units);
 
-        default:
-            break;
-        }
-
-        char buffer[4096] = {};
-        const struct enum_list *enums = raw ? raw->enums : nullptr;
-        const char *hint = raw ? raw->hint : nullptr;
-        const char *units = raw ? raw->units : nullptr;
-
-        // snprint_by_type() prefixes the ASN type name ("INTEGER: ..."), which
-        // is not what a result cell shows. The per-type printers return the
-        // value alone and still apply enums, DISPLAY-HINTs and TimeTicks
-        // formatting.
-        switch (asn)
-        {
-        case ASN_INTEGER:
-            snprint_integer(buffer, sizeof(buffer), &var, enums, hint, units);
-            break;
-        case ASN_COUNTER:
-            snprint_counter(buffer, sizeof(buffer), &var, enums, hint, units);
-            break;
         case ASN_TIMETICKS:
-            snprint_timeticks(buffer, sizeof(buffer), &var, enums, hint, units);
-            break;
-        case ASN_UNSIGNED:
-            // ASN_GAUGE and ASN_UNSIGNED share the tag 0x42, so the value's
-            // type cannot say which printer is right. snprint_uinteger()
-            // only accepts a true SMIv1 UInteger32 (0x47) and otherwise emits
-            // "Wrong Type (should be UInteger32): Gauge32: ..." -- which is
-            // what every Gauge32 cell (ifSpeed, ifOutQLen) used to show.
-            if (raw && raw->type == TYPE_UINTEGER)
-                snprint_uinteger(buffer, sizeof(buffer), &var, enums, hint,
-                                 units);
-            else
-                snprint_gauge(buffer, sizeof(buffer), &var, enums, hint, units);
-            break;
-        case ASN_COUNTER64:
-            snprint_counter64(buffer, sizeof(buffer), &var, enums, hint, units);
-            break;
-        case ASN_OCTET_STR:
-            snprint_octet_string(buffer, sizeof(buffer), &var, enums, hint, units);
-            break;
-        case ASN_IPADDRESS:
-            snprint_ipaddress(buffer, sizeof(buffer), &var, enums, hint, units);
-            break;
-        case ASN_OPAQUE:
-            snprint_opaque(buffer, sizeof(buffer), &var, enums, hint, units);
-            break;
+            return ValueFormatting::Ticks(value.unsignedValue);
+
         case ASN_OBJECT_ID:
-            snprint_object_identifier(buffer, sizeof(buffer), &var, enums,
-                                      hint, units);
-            break;
+            return ValueFormatting::Oid(value.oid, RenderOidSymbolic(value.oid));
+
+        case ASN_IPADDRESS:
+            return ValueFormatting::Address(value.bytes);
+
+        case ASN_OCTET_STR:
+        case ASN_OPAQUE:
         default:
             break;
         }
 
-        return ValueOnly(buffer);
+        // Everything else is bytes, and the only question is whether they are
+        // text. That question is answered in one place, from the bytes
+        // themselves, instead of borrowing the compiler's "printable or hex"
+        // fallback and losing the difference.
+        const QString hint = FromChar(raw ? raw->hint : nullptr);
+        const QString hinted = hint.isEmpty() ? QString() : HintedOctets(value.bytes, raw);
+
+        return ValueFormatting::Octets(value.bytes, hint, hinted);
     }
 
     QString RenderOidSymbolic(const QVector<quint32> &subids) const override
