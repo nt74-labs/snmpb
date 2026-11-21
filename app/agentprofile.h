@@ -55,7 +55,7 @@ public:
     void SetAddress(void);
     void SetAddress(QString a) {address = a;};
     QString GetAddress(void);
-    void SetPort(void);
+    void SetPortNumber(void);
     QString GetPort(void);
     void SetTarget(QString a, QString p);
 
@@ -199,7 +199,7 @@ protected slots:
     void ProtocolV3Support(bool checked);
     void SetProfileName(void);
     void SetAddress(void);
-    void SetPort(void);
+    void SetPortNumber(void);
     void SetTransport(void);
     void SetRetries(void);
     void SetTimeout(void);
