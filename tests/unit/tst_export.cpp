@@ -39,6 +39,11 @@ private slots:
     void controlBytesNeedHex();
     void tabDoesNotNeedHex();
 
+    void rawTwinsFollowRawBearingColumns();
+    void rawTwinsEscapeTheirCells();
+    void noRawDataMeansPlainCsv();
+    void rawTwinsPadShortRows();
+
     void counter64SurvivesAsText();
 };
 
@@ -170,6 +175,67 @@ void TestExport::counter64SurvivesAsText()
     // Prove the hazard this avoids: a double round-trip rounds 2^64-1 up.
     QCOMPARE(QString::number(max64.toDouble(), 'f', 0),
              QStringLiteral("18446744073709551616"));
+}
+
+void TestExport::rawTwinsFollowRawBearingColumns()
+{
+    // Three source columns; only the value column carries raw scalars. The
+    // twin goes directly after its column, not at the end of the row.
+    const QStringList header{"#", "value", "type"};
+    const QList<QStringList> cells{{"1", "14d 06:56:07.89", "TimeTicks"},
+                                   {"2", "hello", "DisplayString"}};
+    const QList<QStringList> raws{{"", "123456789", ""},   // # has no raw
+                                  {"", "68656c6c6f", ""}};
+
+    const QByteArray csv = toCsvWithRaw(header, cells, raws, /*withBom*/ false);
+    const QString text = QString::fromUtf8(csv);
+    const QStringList lines = text.split(QStringLiteral("\r\n"));
+
+    QCOMPARE(lines.at(0), QStringLiteral("#,value,value (raw),type"));
+    QCOMPARE(lines.at(1), QStringLiteral("1,14d 06:56:07.89,123456789,TimeTicks"));
+    QCOMPARE(lines.at(2), QStringLiteral("2,hello,68656c6c6f,DisplayString"));
+}
+
+void TestExport::rawTwinsEscapeTheirCells()
+{
+    // Raw scalars come from the device too: quoting and the formula guard
+    // apply to them exactly as to any other field.
+    const QStringList header{"value"};
+    const QByteArray csv = toCsvWithRaw(
+        header, {{QStringLiteral("=cmd")}}, {{QStringLiteral("@x,y")}},
+        /*withBom*/ false);
+
+    const QString text = QString::fromUtf8(csv);
+    // The guard runs before quoting, so the apostrophe ends up inside.
+    QVERIFY(text.contains(QStringLiteral("'=cmd")));
+    QVERIFY(text.contains(QStringLiteral("\"'@x,y\"")));
+}
+
+void TestExport::noRawDataMeansPlainCsv()
+{
+    // No raw anywhere (an error table, say): no twins at all, byte-identical
+    // to what toCsv() would have written.
+    const QStringList header{"#", "status"};
+    const QList<QStringList> cells{{"1", "Timeout"}};
+    const QList<QStringList> raws{{"", ""}};
+
+    QCOMPARE(toCsvWithRaw(header, cells, raws, /*withBom*/ false),
+             toCsv(header, cells, /*withBom*/ false));
+}
+
+void TestExport::rawTwinsPadShortRows()
+{
+    // A raw list shorter than the row must not shift anything: the twin is
+    // padded with an empty field like any other column.
+    const QStringList header{"value"};
+    const QByteArray csv = toCsvWithRaw(header, {{"a"}, {"b"}},
+                                        {{QStringLiteral("1")}}, /*withBom*/ false);
+
+    const QStringList lines =
+        QString::fromUtf8(csv).split(QStringLiteral("\r\n"));
+    QCOMPARE(lines.at(0), QStringLiteral("value,value (raw)"));
+    QCOMPARE(lines.at(1), QStringLiteral("a,1"));
+    QCOMPARE(lines.at(2), QStringLiteral("b,"));   // missing raw -> empty field
 }
 
 QTEST_MAIN(TestExport)

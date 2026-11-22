@@ -106,8 +106,12 @@ target_include_directories(snmpb_mib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # Value presentation: bytes and numbers in, pretty text plus the exact scalar
 # out. Deliberately free of SNMP and MIB-compiler dependencies -- the octet
 # string text/hex decision is the part that needs a golden-string test, and
-# that test must not need an agent or a MIB tree.
-add_library(snmpb_value STATIC valueformatter.cpp valueformatter.h)
+# that test must not need an agent or a MIB tree. valueparser is its inverse
+# (typed text in, exact bytes out) and shares the same constraint: it reads
+# the MIB type through mibbackend.h's abstract interface, never the compiler.
+add_library(snmpb_value STATIC
+    valueformatter.cpp valueformatter.h
+    valueparser.cpp valueparser.h)
 target_link_libraries(snmpb_value PUBLIC Qt6::Core SnmpB::warnings)
 target_include_directories(snmpb_value PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

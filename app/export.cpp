@@ -123,4 +123,54 @@ bool needsHex(const QByteArray &raw)
     return false;
 }
 
+QByteArray toCsvWithRaw(const QStringList &header,
+                        const QList<QStringList> &cells,
+                        const QList<QStringList> &raws,
+                        bool withBom)
+{
+    // Which columns carry raw data at all. A column whose raw cells are all
+    // empty (status, type, "not available") gains nothing from a twin.
+    const int columns = header.size();
+    QVector<bool> hasRaw(columns, false);
+    for (const QStringList &row : raws)
+    {
+        for (int i = 0; i < columns; i++)
+        {
+            if (i < row.size() && !row.at(i).isEmpty())
+                hasRaw[i] = true;
+        }
+    }
+
+    // The output layout: every raw-bearing column is followed by its twin.
+    QStringList outHeader;
+    for (int i = 0; i < columns; i++)
+    {
+        outHeader << header.at(i);
+        if (hasRaw[i])
+            outHeader << header.at(i) + QStringLiteral(" (raw)");
+    }
+
+    const bool *twin = hasRaw.constData();
+    QList<QStringList> outRows;
+    outRows.reserve(cells.size());
+    for (int r = 0; r < cells.size(); r++)
+    {
+        const QStringList &row = cells.at(r);
+        const QStringList &rowRaw =
+            (r < raws.size()) ? raws.at(r) : QStringList();
+        QStringList out;
+        out.reserve(outHeader.size());
+
+        for (int i = 0; i < columns; i++)
+        {
+            out << (i < row.size() ? row.at(i) : QString());
+            if (twin[i])
+                out << (i < rowRaw.size() ? rowRaw.at(i) : QString());
+        }
+        outRows << out;
+    }
+
+    return toCsv(outHeader, outRows, withBom);
+}
+
 } // namespace SnmpBExport

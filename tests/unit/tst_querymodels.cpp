@@ -40,6 +40,8 @@ private slots:
     void tableModelStartsEmpty();
     void tableModelExposesColumnsAndInstances();
     void tableModelFillsMissingCells();
+    void resultModelCarriesFullAndRawValues();
+    void tableModelCarriesRawPerCell();
 
     void statusIsEmittedOnce();
 };
@@ -411,6 +413,59 @@ void TestQueryModels::tableModelFillsMissingCells()
     QCOMPARE(model.data(model.index(0, 1)).toString(), QStringLiteral("3"));
     QCOMPARE(model.data(model.index(0, 2)).toString(),
              QStringLiteral("not available"));
+}
+
+void TestQueryModels::resultModelCarriesFullAndRawValues()
+{
+    QueryResultModel model;
+
+    // A long value: the cell clips it, the FullRole must not.
+    QueryResultEntry e = entry(QStringLiteral("1.3.6.1.2.1.1.5.0"),
+                               QStringLiteral("sysName.0"),
+                               QStringLiteral("DisplayString"),
+                               QStringLiteral("lab-snmpd"));
+    e.valueFull = QStringLiteral("lab-snmpd.example.lan (pre-elided long form)");
+    e.valueRaw = QStringLiteral("6c 61 62 2d 73 6e 6d 70 64");
+    model.appendEntry(e);
+
+    const QModelIndex value =
+        model.index(0, QueryResultModel::ValueColumn);
+    QCOMPARE(value.data(QueryModelBase::FullRole).toString(),
+             QStringLiteral("lab-snmpd.example.lan (pre-elided long form)"));
+    QCOMPARE(value.data(QueryModelBase::RawRole).toString(),
+             QStringLiteral("6c 61 62 2d 73 6e 6d 70 64"));
+
+    // Non-value columns have no raw form; their full form is the display text
+    // so a CSV writer can ask one role and never repeat a value twice.
+    const QModelIndex type = model.index(0, QueryResultModel::TypeColumn);
+    QCOMPARE(type.data(QueryModelBase::FullRole).toString(),
+             QStringLiteral("DisplayString"));
+    QVERIFY(type.data(QueryModelBase::RawRole).toString().isEmpty());
+}
+
+void TestQueryModels::tableModelCarriesRawPerCell()
+{
+    QueryTableModel model;
+    model.beginTable(QStringLiteral("Instance"),
+                     QStringList() << "ifIndex" << "ifSpeed");
+
+    model.appendRow(QStringLiteral("7"),
+                    QStringList() << "7" << "1 Gb/s",
+                    QStringList() << "7" << "1000000000");
+
+    QCOMPARE(model.index(0, 1).data(QueryModelBase::RawRole).toString(),
+             QStringLiteral("7"));
+    QCOMPARE(model.index(0, 2).data(QueryModelBase::RawRole).toString(),
+             QStringLiteral("1000000000"));
+    // The instance column already IS the raw index: no twin for it.
+    QVERIFY(model.index(0, 0).data(QueryModelBase::RawRole).toString().isEmpty());
+
+    // A row without raws (older caller, or all "not available") answers empty.
+    model.appendRow(QStringLiteral("8"), QStringList() << "8");
+    QVERIFY(model.index(1, 1).data(QueryModelBase::RawRole).toString().isEmpty());
+    // And the short-row padding still applies to the raw list.
+    QCOMPARE(model.index(1, 1).data().toString(), QStringLiteral("8"));
+    QCOMPARE(model.index(1, 2).data().toString(), QStringLiteral("not available"));
 }
 
 void TestQueryModels::statusIsEmittedOnce()

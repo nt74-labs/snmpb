@@ -2466,6 +2466,7 @@ void Agent::TableViewFrom(const QString& oid)
            v1 fails the entire PDU (noSuchName), so there the old per-cell
            path stays as a fallback. */
         QStringList cells;
+        QStringList raws;   // exact scalars for the CSV export's raw twins
         QVector<Vb> row_vbs(column_nodes.size());
         for (int i = 0; i < column_nodes.size(); i++)
         {
@@ -2515,10 +2516,14 @@ void Agent::TableViewFrom(const QString& oid)
                     (cell_status != SNMP_CLASS_SUCCESS))
                 {
                     cells << tr("not available");
+                    raws << QString();
                 }
                 else
                 {
-                    cells << GetPrintableValue(column_nodes[i], &svb);
+                    const ValueFormatting::View view =
+                        GetValueView(column_nodes[i], &svb);
+                    cells << view.pretty;
+                    raws << view.raw;
                 }
             }
         }
@@ -2528,7 +2533,10 @@ void Agent::TableViewFrom(const QString& oid)
             // column would only repeat the failure, so the row is reported as
             // unavailable and the walk moves on.
             for (int i = 0; i < column_nodes.size(); i++)
+            {
                 cells << tr("not available");
+                raws << QString();
+            }
         }
         else
         {
@@ -2540,15 +2548,19 @@ void Agent::TableViewFrom(const QString& oid)
                     (svb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW))
                 {
                     cells << tr("not available");
+                    raws << QString();
                 }
                 else
                 {
-                    cells << GetPrintableValue(column_nodes[i], &svb);
+                    const ValueFormatting::View view =
+                        GetValueView(column_nodes[i], &svb);
+                    cells << view.pretty;
+                    raws << view.raw;
                 }
             }
         }
 
-        table->appendRow(instance, cells);
+        table->appendRow(instance, cells, raws);
         rows++;
 
         // Next get_next ...
