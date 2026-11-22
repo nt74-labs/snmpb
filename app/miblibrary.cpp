@@ -238,7 +238,7 @@ void MibLibrary::Refresh(void)
         if (!error.isEmpty() || (!problem.isEmpty() && !loaded
                                  && entry.shadowedBy.isEmpty()))
         {
-            const QBrush red(QColor(0xcc, 0x00, 0x00));
+            const QBrush red(DetailStyle::Error(palette()));
             item->setForeground(StateColumn, red);
             item->setToolTip(StateColumn,
                              error.isEmpty() ? problem : error);
@@ -372,10 +372,7 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
     const QString muted = DetailStyle::Rgba(DetailStyle::Muted(palette()));
     // One red is unreadable on one of the two themes; pick by background
     // (the same rule the query result errors use).
-    const QString errorRed =
-        palette().color(QPalette::Base).lightness() < 128
-            ? DetailStyle::Rgba(QColor(0xff, 0x8a, 0x80))
-            : DetailStyle::Rgba(QColor(0xa4, 0x00, 0x22));
+    const QString errorRed = DetailStyle::Rgba(DetailStyle::Error(palette()));
 
     html += QStringLiteral("<h3>%1</h3>")
                 .arg((entry->module.isEmpty() ? entry->file : entry->module).toHtmlEscaped());

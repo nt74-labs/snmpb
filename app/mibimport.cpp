@@ -178,7 +178,7 @@ void MibImportDialog::AddPaths(const QStringList &paths)
         const MibIndexEntry entry = MibIndex::Probe(absolute);
         if (!entry.isValid())
         {
-            item->setForeground(QColor(0xcc, 0x00, 0x00));
+            item->setForeground(DetailStyle::Error(palette()));
             item->setToolTip(tr("Not a MIB file: %1").arg(entry.problem));
         }
         else

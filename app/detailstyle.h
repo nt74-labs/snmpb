@@ -39,9 +39,20 @@ QColor Blend(const QColor &a, const QColor &b, qreal t);
 
 QColor Text(const QPalette &palette);
 QColor Muted(const QPalette &palette);   // labels
-QColor Faint(const QPalette &palette);   // "the MIB does not say"
+QColor Faint(const QPalette &palette);   // quiet values
 QColor Accent(const QPalette &palette);
-QColor Warning(void);                    // deprecated / obsolete / error
+
+// Semantic colours. All are theme-picked: one red that reads on dark and a
+// different one that reads on light (the same rule the query result errors
+// use), likewise for warning amber and the "no problems" green. Nothing in
+// the app hard-codes them; tst_detailstyle pins every pair at WCAG AA.
+QColor Error(const QPalette &palette);   // errors, failing rows
+QColor Warning(const QPalette &palette); // deprecated / obsolete
+QColor OkText(const QPalette &palette);  // "lint: no problems"
+// A line colour for focus borders and the selected-tab underline: the accent
+// does not reach 3:1 against a dark GTK base, so on dark it is pulled toward
+// the text colour until it does (light keeps the accent).
+QColor FocusLine(const QPalette &palette);
 
 // The fill for a selected row or cell: the opaque accent-over-base composite
 // (see the definition for why it is not translucent).

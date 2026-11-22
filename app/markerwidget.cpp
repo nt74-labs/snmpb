@@ -26,16 +26,21 @@
 #include <QTextEdit>
 #include <qpainter.h>
 #include "markerwidget.h"
+#include "detailstyle.h"
 
 namespace
 {
-QColor SeverityColor(int severity)
+// The lint bars are 3 px of pure signal, so each colour has to clear the 3:1
+// non-text contrast the WCAG asks for against the editor's own base -- on a
+// dark Adwaita base the original fixed palette measured below that, so all
+// three now come from DetailStyle and follow the theme.
+QColor SeverityColor(const QPalette &palette, int severity)
 {
     switch (severity)
     {
-    case 0: return QColor(0xd9, 0x30, 0x25);
-    case 1: return QColor(0xb2, 0x6a, 0x00);
-    default: return QColor(0x1a, 0x73, 0xe8);
+    case 0: return DetailStyle::Error(palette);
+    case 1: return DetailStyle::Warning(palette);
+    default: return DetailStyle::FocusLine(palette);
     }
 }
 } // namespace
@@ -210,7 +215,7 @@ void MarkerWidget::paintEvent( QPaintEvent* /*e*/ )
         {
             const int barHeight = qMax(4, lineHeight - 4);
             painter.fillRect(QRect(width() - 5, y + 2, 3, barHeight),
-                             SeverityColor(diagnostic.value()));
+                             SeverityColor(palette(), diagnostic.value()));
         }
     }
 

@@ -25,6 +25,7 @@ private slots:
     void darkThemeKeepsLightText();
     void darkThemeTintsMoreThanLight();
     void brokenThemeFallsBackToContrastingText();
+    void deployedPalettesPassAccessibility();
 };
 
 void TestDetailStyle::lightThemeKeepsDarkText()
@@ -107,6 +108,75 @@ void TestDetailStyle::brokenThemeFallsBackToContrastingText()
 
     QVERIFY(DetailStyle::ContrastRatio(text, fill) >= 4.5);
     QVERIFY(text.lightness() < 128);
+}
+
+void TestDetailStyle::deployedPalettesPassAccessibility()
+{
+    // The palettes the deployed app actually renders with, measured on the
+    // test host: light is the generic palette a bare session falls back to,
+    // dark is what the gtk3 platform theme hands over under Adwaita-dark.
+    QPalette light;
+    light.setColor(QPalette::Active, QPalette::Base, QColor(0xff, 0xff, 0xff));
+    light.setColor(QPalette::Active, QPalette::Window, QColor(0xef, 0xef, 0xef));
+    light.setColor(QPalette::Active, QPalette::Text, Qt::black);
+    light.setColor(QPalette::Active, QPalette::WindowText, Qt::black);
+    light.setColor(QPalette::Active, QPalette::Highlight, QColor(0x30, 0x8c, 0xc6));
+
+    QPalette dark;
+    dark.setColor(QPalette::Active, QPalette::Base, QColor(0x32, 0x32, 0x32));
+    dark.setColor(QPalette::Active, QPalette::Window, QColor(0x32, 0x32, 0x32));
+    dark.setColor(QPalette::Active, QPalette::Text, QColor(0xff, 0xff, 0xff));
+    dark.setColor(QPalette::Active, QPalette::WindowText, QColor(0xff, 0xff, 0xff));
+    dark.setColor(QPalette::Active, QPalette::Highlight, QColor(0x15, 0x53, 0x9e));
+
+    // Body text, labels and quiet values are content: WCAG AA for normal
+    // text is 4.5:1. Focus lines and markers are non-text UI: 3:1.
+    const QList<QPair<QString, qreal>> textPairs = {
+        {"Text/Base", 4.5},  {"Text/Window", 4.5},
+        {"Muted/Base", 4.5}, {"Faint/Base", 4.5},
+        {"Error/Base", 4.5}, {"Warning/Base", 4.5},
+        {"OkText/Base", 4.5}};
+    const QList<QPair<QString, qreal>> uiPairs = {
+        {"FocusLine/Base", 3.0}};
+
+    for (const QPalette *palette : {&light, &dark})
+    {
+        const QString theme = palette == &light ? "light" : "dark";
+        const QColor base = palette->color(QPalette::Active, QPalette::Base);
+
+        struct Pair { const char *name; QColor fg; QColor bg; qreal min; };
+        const QList<Pair> pairs = {
+            {"Text/Base", palette->color(QPalette::Active, QPalette::Text), base, 4.5},
+            {"Text/Window", palette->color(QPalette::Active, QPalette::Text),
+             palette->color(QPalette::Active, QPalette::Window), 4.5},
+            {"Muted/Base", DetailStyle::Muted(*palette), base, 4.5},
+            {"Faint/Base", DetailStyle::Faint(*palette), base, 4.5},
+            {"Error/Base", DetailStyle::Error(*palette), base, 4.5},
+            {"Warning/Base", DetailStyle::Warning(*palette), base, 4.5},
+            {"OkText/Base", DetailStyle::OkText(*palette), base, 4.5},
+            {"FocusLine/Base", DetailStyle::FocusLine(*palette), base, 3.0},
+        };
+        for (const Pair &p : pairs)
+        {
+            const qreal ratio = DetailStyle::ContrastRatio(p.fg, p.bg);
+            QVERIFY2(ratio >= p.min,
+                     qPrintable(QStringLiteral("%1 theme %2: %3 = %4 < %5")
+                                    .arg(theme, p.name)
+                                    .arg(ratio, 0, 'f', 2)
+                                    .arg(p.min)));
+        }
+
+        // The selection pair, on the palettes the deployment really uses.
+        for (bool focused : {true, false})
+        {
+            const QColor fill = DetailStyle::SelectionFill(*palette, focused);
+            const QColor text = DetailStyle::SelectionText(*palette, fill);
+            QVERIFY2(DetailStyle::ContrastRatio(text, fill) >= 4.5,
+                     qPrintable(QStringLiteral("%1 selection focused=%2: %3")
+                                    .arg(theme, focused ? "yes" : "no")
+                                    .arg(DetailStyle::ContrastRatio(text, fill), 0, 'f', 2)));
+        }
+    }
 }
 
 QTEST_MAIN(TestDetailStyle)

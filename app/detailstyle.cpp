@@ -26,14 +26,19 @@ QColor Text(const QPalette &palette)
 
 QColor Muted(const QPalette &palette)
 {
+    // Two stops below the body text, but never below WCAG AA (4.5:1)
+    // against the pane it sits on -- both themes pass with margin.
     return Blend(Text(palette),
-                 palette.color(QPalette::Active, QPalette::Base), 0.45);
+                 palette.color(QPalette::Active, QPalette::Base), 0.42);
 }
 
 QColor Faint(const QPalette &palette)
 {
+    // Quiet values are still content: they have to stay AA-readable, so the
+    // wash cannot be much deeper than Muted's. Hierarchy comes from this
+    // small difference plus the font, not from dropping below 4.5:1.
     return Blend(Text(palette),
-                 palette.color(QPalette::Active, QPalette::Base), 0.62);
+                 palette.color(QPalette::Active, QPalette::Base), 0.46);
 }
 
 QColor Accent(const QPalette &palette)
@@ -42,9 +47,40 @@ QColor Accent(const QPalette &palette)
     return accent.isValid() ? accent : QColor(0x2f, 0x6f, 0xeb);
 }
 
-QColor Warning(void)
+// One red per theme: on a dark GTK base the dark reds drop to ~2:1, on white
+// the light reds wash out. The pair is the same the query result errors use.
+QColor Error(const QPalette &palette)
 {
-    return QColor(0xc0, 0x4a, 0x2b);
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightness() < 128;
+    return dark ? QColor(0xff, 0x8a, 0x80) : QColor(0xa4, 0x00, 0x22);
+}
+
+QColor Warning(const QPalette &palette)
+{
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightness() < 128;
+    return dark ? QColor(0xff, 0xb7, 0x4d) : QColor(0x8a, 0x5a, 0x00);
+}
+
+QColor OkText(const QPalette &palette)
+{
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightness() < 128;
+    return dark ? QColor(0x81, 0xc9, 0x95) : QColor(0x1a, 0x7f, 0x37);
+}
+
+QColor FocusLine(const QPalette &palette)
+{
+    const QColor accent = Accent(palette);
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightness() < 128;
+    if (!dark)
+        return accent;
+    // The accent measures ~1.7:1 against Adwaita's #323232 -- below the 3:1
+    // a focus indicator needs. Pulling it toward the text colour lands ~3.8:1
+    // while keeping the same hue family.
+    return Blend(accent, Text(palette), 0.35);
 }
 
 namespace
@@ -178,12 +214,12 @@ void StylePill(QLabel *pill, Pill kind, const QPalette &palette)
     }
     case Pill::Warning:
     {
-        QColor fill = Warning();
+        QColor fill = Warning(palette);
         fill.setAlpha(30);
         pill->setStyleSheet(
             QStringLiteral("QLabel { color: %1; background: %2;"
                            " border-radius: 9px; padding: 1px 8px; }")
-                .arg(Rgba(Warning()), Rgba(fill)));
+                .arg(Rgba(Warning(palette)), Rgba(fill)));
         break;
     }
     case Pill::Quiet:
