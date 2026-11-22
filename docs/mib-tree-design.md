@@ -55,7 +55,7 @@ SVG, because the tint has to follow the palette on light and dark themes and a
 | indentation | 14 px | 20 px pushed long names out of a dock-width pane |
 | decorative root | none | `iso` is the root; the pane header says "MIB tree" |
 | expander | chevron, 1.5 px | the platform triangle is the single strongest "old Qt app" signal |
-| selection | rounded tint, 30 % accent (44 % focused; 70/90 % in a dark theme with text chosen for contrast) | a full blue bar forces white text and loses the row's own colour; the tint is stronger on a dark background or it disappears |
+| selection | rounded tint, 30 % accent (44 % focused; 35/27 % in a dark theme, text chosen for contrast) | a full blue bar forces white text and loses the row's own colour; the tint is stronger on a dark background or it disappears |
 | expander | chevron in a circular badge, on every row that has a subtree; fills with the hover tint | a bare chevron is too quiet to say "there is a subtree here"; the badge is the modern form of the classic +/- |
 | glyphs | every kind has one: folder (namespace), tag (module identity), sheet (table), bar (row/column), dot (scalar), bell (notification), lines (group), check box (compliance), chip (capabilities) | a private-MIB subtree used to render as bare text; shape says what the object is, fill+colour says whether it is writable |
 | icon memory | glyphs are rendered once per (kind, access, palette, size) and shared | 25 000 tree items each owning a private pixmap cost ~100 MB of heap |

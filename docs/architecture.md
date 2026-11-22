@@ -98,9 +98,33 @@ Two rules keep it from fighting itself:
   back toward the base, hover fills are a 6 % text wash, selection comes from
   `DetailStyle::SelectionFill`/`SelectionText`. The stylesheet is rebuilt on
   `ApplicationPaletteChange`, so a theme switch needs no restart.
+- **The selection fill is the opaque composite, not a translucent wash.** Qt
+  paints a selected row twice (the row primitive, then the per-cell item
+  primitive), so a translucent fill lands twice: two 27 % layers measured as
+  48 % on screen, and the strength the code asked for was never what the user
+  saw. `SelectionFill` therefore returns the accent blended to opacity over
+  the pane's base; a second paint of the same colour is a no-op, and the text
+  contrast is computed against exactly the colour on screen.
+- **Reading surfaces are frameless.** The old `WinPanel`/`Sunken` frames came
+  out white on a dark GTK palette (the platform theme leaves the Light role
+  light) and are pure 1990s chrome. The tree and the result grid were already
+  frameless; the trap log, trap content, discovery results, MIB import log and
+  the varbind list joined them.
 
 Fusion is the base because it renders identically on every platform; a
 modernisation that depends on the host theme is a lottery, not a design.
+
+### Dark mode on Linux
+
+The palette follows the desktop colour scheme, and the platform theme is what
+decides: Qt selects the gtk3 theme plugin from `XDG_CURRENT_DESKTOP`
+(verified: with `XDG_CURRENT_DESKTOP=XFCE` and the XFCE theme set to
+Adwaita-dark, `QPalette` comes out dark, `styleHints()->colorScheme()` is
+Dark; without the variable — as when a systemd unit launches the app outside
+the session — Qt falls back to the generic light palette and no setting
+inside the app changes that). The test container's unit carries
+`XDG_CURRENT_DESKTOP=XFCE` for exactly this reason. A desktop launched app
+needs nothing.
 
 ## Start-up: the window before the MIBs
 

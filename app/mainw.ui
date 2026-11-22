@@ -417,10 +417,7 @@
                  </font>
                 </property>
                 <property name="frameShape">
-                 <enum>QFrame::WinPanel</enum>
-                </property>
-                <property name="frameShadow">
-                 <enum>QFrame::Plain</enum>
+                 <enum>QFrame::NoFrame</enum>
                 </property>
                 <property name="readOnly">
                  <bool>false</bool>
@@ -478,10 +475,7 @@
                </sizepolicy>
               </property>
               <property name="frameShape">
-               <enum>QFrame::WinPanel</enum>
-              </property>
-              <property name="frameShadow">
-               <enum>QFrame::Plain</enum>
+               <enum>QFrame::NoFrame</enum>
               </property>
              </widget>
             </item>
@@ -826,10 +820,7 @@
         <item row="4" column="0" colspan="3">
          <widget class="QTreeWidget" name="DiscoveryOutput">
           <property name="frameShape">
-           <enum>QFrame::WinPanel</enum>
-          </property>
-          <property name="frameShadow">
-           <enum>QFrame::Plain</enum>
+           <enum>QFrame::NoFrame</enum>
           </property>
           <property name="selectionMode">
            <enum>QAbstractItemView::ExtendedSelection</enum>
@@ -985,10 +976,7 @@
             <item>
              <widget class="QTreeWidget" name="TrapLog">
               <property name="frameShape">
-               <enum>QFrame::WinPanel</enum>
-              </property>
-              <property name="frameShadow">
-               <enum>QFrame::Plain</enum>
+               <enum>QFrame::NoFrame</enum>
               </property>
               <property name="rootIsDecorated">
                <bool>false</bool>
@@ -1083,10 +1071,7 @@
                 <bool>true</bool>
                </property>
                <property name="frameShape">
-                <enum>QFrame::WinPanel</enum>
-               </property>
-               <property name="frameShadow">
-                <enum>QFrame::Plain</enum>
+                <enum>QFrame::NoFrame</enum>
                </property>
                <property name="rootIsDecorated">
                 <bool>true</bool>
@@ -1135,10 +1120,7 @@
                 </sizepolicy>
                </property>
                <property name="frameShape">
-                <enum>QFrame::WinPanel</enum>
-               </property>
-               <property name="frameShadow">
-                <enum>QFrame::Plain</enum>
+                <enum>QFrame::NoFrame</enum>
                </property>
                <property name="readOnly">
                 <bool>true</bool>

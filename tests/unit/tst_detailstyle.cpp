@@ -35,16 +35,15 @@ void TestDetailStyle::lightThemeKeepsDarkText()
     palette.setColor(QPalette::Highlight, QColor(0x30, 0x8c, 0xc6));
 
     const QColor fill = DetailStyle::SelectionFill(palette, true);
-    QVERIFY(fill.alpha() < 255);
-    QVERIFY(fill.alpha() > 0);
+    // The fill is the colour that will actually be on screen: opaque, so a
+    // second paint of the same row primitive cannot make it stronger.
+    QCOMPARE(fill.alpha(), 255);
 
-    const QColor composite = DetailStyle::Blend(
-        palette.color(QPalette::Base), fill, fill.alphaF());
     const QColor text = DetailStyle::SelectionText(palette, fill);
 
-    QVERIFY2(DetailStyle::ContrastRatio(text, composite) >= 4.5,
+    QVERIFY2(DetailStyle::ContrastRatio(text, fill) >= 4.5,
              qPrintable(QStringLiteral("contrast %1")
-                            .arg(DetailStyle::ContrastRatio(text, composite))));
+                            .arg(DetailStyle::ContrastRatio(text, fill))));
     QVERIFY(text.lightness() < 128);
 }
 
@@ -56,13 +55,11 @@ void TestDetailStyle::darkThemeKeepsLightText()
     palette.setColor(QPalette::Highlight, QColor(0x30, 0x8c, 0xc6));
 
     const QColor fill = DetailStyle::SelectionFill(palette, true);
-    const QColor composite = DetailStyle::Blend(
-        palette.color(QPalette::Base), fill, fill.alphaF());
     const QColor text = DetailStyle::SelectionText(palette, fill);
 
-    QVERIFY2(DetailStyle::ContrastRatio(text, composite) >= 4.5,
+    QVERIFY2(DetailStyle::ContrastRatio(text, fill) >= 4.5,
              qPrintable(QStringLiteral("contrast %1")
-                            .arg(DetailStyle::ContrastRatio(text, composite))));
+                            .arg(DetailStyle::ContrastRatio(text, fill))));
     QVERIFY(text.lightness() > 128);
 }
 
@@ -76,13 +73,24 @@ void TestDetailStyle::darkThemeTintsMoreThanLight()
     dark.setColor(QPalette::Base, QColor(0x1e, 0x1e, 0x1e));
     dark.setColor(QPalette::Text, QColor(0xf0, 0xf0, 0xf0));
 
-    QVERIFY(DetailStyle::SelectionFill(dark, true).alpha() >
-            DetailStyle::SelectionFill(light, true).alpha());
+    // The dark theme's fill must move further from its base than the light
+    // theme's does from white -- that is the whole point of the two strengths.
+    // Compare as on-screen contrast against each pane's own base colour.
+    QVERIFY(DetailStyle::ContrastRatio(
+                DetailStyle::SelectionFill(dark, true),
+                dark.color(QPalette::Base)) >
+            DetailStyle::ContrastRatio(
+                DetailStyle::SelectionFill(light, true),
+                light.color(QPalette::Base)));
 
     // A dark theme is also stronger when the pane does not have focus, or the
     // selection disappears behind the next window.
-    QVERIFY(DetailStyle::SelectionFill(dark, false).alpha() >
-            DetailStyle::SelectionFill(light, false).alpha());
+    QVERIFY(DetailStyle::ContrastRatio(
+                DetailStyle::SelectionFill(dark, false),
+                dark.color(QPalette::Base)) >
+            DetailStyle::ContrastRatio(
+                DetailStyle::SelectionFill(light, false),
+                light.color(QPalette::Base)));
 }
 
 void TestDetailStyle::brokenThemeFallsBackToContrastingText()
@@ -95,11 +103,9 @@ void TestDetailStyle::brokenThemeFallsBackToContrastingText()
     palette.setColor(QPalette::Highlight, QColor(0xff, 0xf0, 0x90));
 
     const QColor fill = DetailStyle::SelectionFill(palette, false);
-    const QColor composite = DetailStyle::Blend(
-        palette.color(QPalette::Base), fill, fill.alphaF());
     const QColor text = DetailStyle::SelectionText(palette, fill);
 
-    QVERIFY(DetailStyle::ContrastRatio(text, composite) >= 4.5);
+    QVERIFY(DetailStyle::ContrastRatio(text, fill) >= 4.5);
     QVERIFY(text.lightness() < 128);
 }
 
