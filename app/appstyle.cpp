@@ -63,10 +63,10 @@ public:
         if (element == CE_ItemViewItem)
         {
             // QCommonStyle draws the text of a selected row in
-            // HighlightedText, which assumes the opaque platform bar below
-            // us. Our tint is translucent, so the text colour has to be
-            // chosen for contrast against the tint over the theme's base --
-            // dark text on a light theme, light text on a dark one.
+            // HighlightedText, which assumes the platform's opaque highlight
+            // bar below us. Our tint is its own colour, so the text colour
+            // has to be chosen for contrast against the fill -- dark text on
+            // a light theme, light text on a dark one.
             QStyleOptionViewItem item(*qstyleoption_cast<const QStyleOptionViewItem *>(option));
             if (item.state & QStyle::State_Selected)
             {
@@ -99,6 +99,9 @@ private:
             qobject_cast<const QTreeView *>(widget ? widget->parentWidget()
                                                    : nullptr) != nullptr;
 
+        // The fill is opaque, and this primitive arrives twice per selected
+        // row (once for the row, once per cell), so painting the same colour
+        // twice is harmless by construction.
         const QColor fill = DetailStyle::SelectionFill(
             option->palette, option->state & QStyle::State_HasFocus);
 

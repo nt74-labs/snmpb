@@ -173,10 +173,7 @@
    <item row="0" column="0">
     <widget class="QTreeWidget" name="VarbindsList">
      <property name="frameShape">
-      <enum>QFrame::Box</enum>
-     </property>
-     <property name="frameShadow">
-      <enum>QFrame::Plain</enum>
+      <enum>QFrame::NoFrame</enum>
      </property>
      <property name="selectionMode">
       <enum>QAbstractItemView::ExtendedSelection</enum>

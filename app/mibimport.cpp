@@ -3,6 +3,8 @@
 
 #include "mibimport.h"
 
+#include "detailstyle.h"
+
 #include <QColor>
 #include <QDir>
 #include <QDirIterator>
@@ -101,7 +103,7 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
 
     summary = new QLabel(this);
     summary->setWordWrap(true);
-    summary->setStyleSheet(QStringLiteral("color:#666;"));
+    summary->setStyleSheet(DetailStyle::MutedSheet(palette()));
     outer->addWidget(summary);
 
     QHBoxLayout *bottom = new QHBoxLayout();

@@ -43,16 +43,15 @@ QColor Faint(const QPalette &palette);   // "the MIB does not say"
 QColor Accent(const QPalette &palette);
 QColor Warning(void);                    // deprecated / obsolete / error
 
-// The translucent tint behind a selected row or cell. A dark theme needs a
-// stronger tint than a light one: the same 30 % accent over #1e1e1e is almost
-// invisible, while over white it is already a clear wash.
+// The fill for a selected row or cell: the opaque accent-over-base composite
+// (see the definition for why it is not translucent).
 QColor SelectionFill(const QPalette &palette, bool focused);
 
 // The text colour to draw on that tint. Normally the theme's normal text
 // colour -- a selected row should not turn white-on-blue just because it is
 // selected. If the theme's own text colour cannot reach WCAG AA contrast on
-// the composite tint, fall back to black or white by luminance, so a selected
-// row is readable under any palette.
+// the fill, fall back to black or white by luminance, so a selected row is
+// readable under any palette.
 QColor SelectionText(const QPalette &palette, const QColor &fill);
 
 // WCAG 2.2 relative-luminance contrast, 1..21. Exposed for the test.

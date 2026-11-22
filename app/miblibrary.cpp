@@ -21,6 +21,7 @@
 #include <QVBoxLayout>
 
 #include "apppaths.h"
+#include "detailstyle.h"
 #include "mibimport.h"
 #include "mibmodule.h"
 #include "snmpb.h"
@@ -131,7 +132,7 @@ void MibLibrary::BuildUi(void)
 
     status = new QLabel(this);
     status->setObjectName(QLatin1String("MibLibraryStatus"));
-    status->setStyleSheet(QStringLiteral("color:#666;"));
+    status->setStyleSheet(DetailStyle::MutedSheet(palette()));
     // Never let this label decide the pane's width: the text is elided to the
     // space that is actually there (see ApplyStatusText) and the full string
     // is in the tooltip.
@@ -368,10 +369,19 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
 
     QString html;
 
+    const QString muted = DetailStyle::Rgba(DetailStyle::Muted(palette()));
+    // One red is unreadable on one of the two themes; pick by background
+    // (the same rule the query result errors use).
+    const QString errorRed =
+        palette().color(QPalette::Base).lightness() < 128
+            ? DetailStyle::Rgba(QColor(0xff, 0x8a, 0x80))
+            : DetailStyle::Rgba(QColor(0xa4, 0x00, 0x22));
+
     html += QStringLiteral("<h3>%1</h3>")
                 .arg((entry->module.isEmpty() ? entry->file : entry->module).toHtmlEscaped());
 
-    html += QStringLiteral("<p style='color:#666;'>%1</p>").arg(entry->path.toHtmlEscaped());
+    html += QStringLiteral("<p style='color:%1;'>%2</p>")
+                .arg(muted, entry->path.toHtmlEscaped());
 
     QStringList facts;
     if (!entry->language.isEmpty())
@@ -380,12 +390,12 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
         facts << tr("<b>Last revision:</b> %1").arg(entry->revision);
     facts << tr("<b>Size:</b> %1 bytes").arg(entry->size);
     if (!entry->shadowedBy.isEmpty())
-        facts << tr("<b>Shadowed by:</b> %1 <span style='color:#666;'>(not in use)</span>")
-                     .arg(entry->shadowedBy.toHtmlEscaped());
+        facts << tr("<b>Shadowed by:</b> %1 <span style='color:%2;'>(not in use)</span>")
+                     .arg(entry->shadowedBy.toHtmlEscaped(), muted);
     if (!error.isEmpty())
-        facts << tr("<b style='color:#c00;'>Error:</b> %1").arg(error.toHtmlEscaped());
+        facts << tr("<b style='color:%1;'>Error:</b> %2").arg(errorRed, error.toHtmlEscaped());
     else if (!problem.isEmpty())
-        facts << tr("<b style='color:#c00;'>Not loaded:</b> %1").arg(problem.toHtmlEscaped());
+        facts << tr("<b style='color:%1;'>Not loaded:</b> %2").arg(errorRed, problem.toHtmlEscaped());
 
     html += QStringLiteral("<p>%1</p>").arg(facts.join(QStringLiteral("<br>")));
 
@@ -425,8 +435,8 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
     }
     else if (entry->isValid())
     {
-        html += QStringLiteral("<p style='color:#666;'>%1</p>")
-                    .arg(tr("Load the module to read its DESCRIPTION."));
+        html += QStringLiteral("<p style='color:%1;'>%2</p>")
+                    .arg(muted, tr("Load the module to read its DESCRIPTION."));
     }
 
     details->setHtml(html);
