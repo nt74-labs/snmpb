@@ -410,4 +410,14 @@ QString MibNameWithInstance(const MibNodeInfo *node, const QString &fullOid);
 // the OID is the node itself or does not extend it.
 QString MibInstanceSuffix(const MibNodeInfo *node, const QString &fullOid);
 
+// The label for a dotted instance OID, resolved against the loaded modules:
+// "1.3.6.1.2.1.1.5.0" -> "sysName.0". Empty when no module defines the object
+// or the text is not a numeric OID. The watch panel and the bookmark dialog
+// use it for their prefills.
+QString MibLabelForOid(const QString &oid);
+
+// The node behind a dotted instance OID (the object that defines it), or
+// nullptr when no loaded module defines it or the text is not numeric.
+const MibNodeInfo *MibNodeForOid(const QString &oid);
+
 #endif // MIBBACKEND_H

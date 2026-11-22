@@ -73,6 +73,16 @@ set(GUI_SOURCES
     snmpb.cpp
     snmpb.h
     snmpb.qrc
+    bookmarkstore.cpp
+    bookmarkstore.h
+    bookmarks.cpp
+    bookmarks.h
+    viewdelegate.cpp
+    viewdelegate.h
+    watchmodel.cpp
+    watchmodel.h
+    watchpanel.cpp
+    watchpanel.h
     trap.cpp
     trap.h
     tlssupport.cpp
@@ -135,6 +145,18 @@ add_library(snmpb_query STATIC querymodels.cpp querymodels.h)
 target_link_libraries(snmpb_query PUBLIC Qt6::Core SnmpB::warnings)
 target_include_directories(snmpb_query PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# The watch model and the bookmark store: pinned OIDs and named OIDs as
+# data. Same reasoning again — they hold finished strings and one vector
+# each, depend on Qt::Core only, and are unit-tested without an agent, a
+# MIB tree or a GUI.
+add_library(snmpb_watchbookmarks STATIC
+    watchmodel.cpp watchmodel.h
+    bookmarkstore.cpp bookmarkstore.h)
+target_link_libraries(snmpb_watchbookmarks PUBLIC
+    Qt6::Core SnmpB::warnings snmpb_query)
+target_include_directories(snmpb_watchbookmarks PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR})
+
 qt_add_executable(snmpb ${GUI_SOURCES})
 
 # qt_standard_project_setup() enables AUTOMOC and AUTOUIC but not AUTORCC
@@ -150,6 +172,7 @@ target_link_libraries(snmpb PRIVATE
     snmpb_export
     snmpb_query
     snmpb_trapreceiver
+    snmpb_watchbookmarks
     SnmpB::deps
     SnmpB::warnings
     OpenSSL::SSL

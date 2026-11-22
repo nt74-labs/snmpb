@@ -56,3 +56,31 @@ QString MibNameWithInstance(const MibNodeInfo *node, const QString &fullOid)
 
     return node->Name() + MibInstanceSuffix(node, fullOid);
 }
+
+QString MibLabelForOid(const QString &oid)
+{
+    const MibNodeInfo *node = MibNodeForOid(oid);
+    if (!node)
+        return QString();
+
+    return MibNameWithInstance(node, oid);
+}
+
+const MibNodeInfo *MibNodeForOid(const QString &oid)
+{
+    // Not a numeric OID: no node.
+    const QStringList parts = oid.split(QLatin1Char('.'));
+    QVector<quint32> subids;
+    subids.reserve(parts.size());
+    for (const QString &part : parts)
+    {
+        bool ok = false;
+        const qulonglong value = part.toULongLong(&ok);
+        if (!ok || (value > 4294967295ULL))
+            return nullptr;
+        subids.append(static_cast<quint32>(value));
+    }
+
+    // NodeByOid resolves an instance OID to the object that defines it.
+    return Mib()->NodeByOid(subids);
+}

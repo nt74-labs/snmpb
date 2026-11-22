@@ -7,6 +7,7 @@
 #include "detailstyle.h"
 #include "export.h"
 #include "uimetrics.h"
+#include "viewdelegate.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -39,75 +40,9 @@
 
 #include <algorithm>
 
-namespace {
-
-// Painter-side formatting: the model decides *what* is monospace or an error
-// (ErrorRole, MonospaceRole), the delegate decides how that looks. That keeps
-// the models free of Qt::Gui, so the unit tests need no QApplication.
-class QueryItemDelegate : public QStyledItemDelegate
-{
-public:
-    explicit QueryItemDelegate(QObject *parent = nullptr)
-        : QStyledItemDelegate(parent)
-    {
-        m_fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-        const qreal size = QApplication::font().pointSizeF();
-        if (size > 0)
-            m_fixed.setPointSizeF(size);
-    }
-
-    void paint(QPainter *painter, const QStyleOptionViewItem &option,
-               const QModelIndex &index) const override
-    {
-        QStyleOptionViewItem opt(option);
-        initStyleOption(&opt, index);
-
-        if (index.data(QueryModelBase::MonospaceRole).toBool())
-            opt.font = m_fixed;
-
-        if (index.data(QueryModelBase::ErrorRole).toBool() &&
-            !(opt.state & QStyle::State_Selected))
-            opt.palette.setColor(QPalette::Text, DetailStyle::Error(opt.palette));
-
-        // The row tint is painted by the application style (appstyle.h), which
-        // keeps the normal text colour; without this the platform would draw
-        // the text in HighlightedText on top of a translucent wash.
-        if (opt.state & QStyle::State_Selected)
-            opt.palette.setColor(
-                QPalette::HighlightedText,
-                DetailStyle::SelectionText(
-                    opt.palette,
-                    DetailStyle::SelectionFill(
-                        opt.palette,
-                        opt.state & QStyle::State_HasFocus)));
-
-        QStyledItemDelegate::paint(painter, opt, index);
-
-        // One hairline between rows instead of a full grid: a walk is read
-        // across a row, and a box around every cell competes with the values.
-        if (!(opt.state & QStyle::State_Selected))
-        {
-            QColor line = DetailStyle::Text(opt.palette);
-            line = DetailStyle::Blend(line,
-                                      opt.palette.color(QPalette::Base), 0.90);
-
-            painter->save();
-            painter->setPen(line);
-            painter->drawLine(opt.rect.bottomLeft(), opt.rect.bottomRight());
-            painter->restore();
-        }
-    }
-
-private:
-    QFont m_fixed;
-};
-
-// The result grid is the same kind of reading surface as the tree, so it
-// selects the same way: a translucent accent across the row, normal text
-// colour, and no hard edge. The paint itself lives in appstyle.h, shared with
-// every other view in the application.
-
-} // namespace
+// Painter-side formatting lives in viewdelegate.h, shared with the watch
+// panel so the two grids cannot drift into two fonts, two error reds and two
+// hairlines.
 
 QueryView::~QueryView()
 {
@@ -322,7 +257,7 @@ QueryView::QueryView(QWidget *parent)
 void QueryView::setupView(QTableView *view, QueryFilterProxy *proxy)
 {
     view->setModel(proxy);
-    view->setItemDelegate(new QueryItemDelegate(view));
+    view->setItemDelegate(new SnmpBItemDelegate(view));
     view->setSelectionBehavior(QAbstractItemView::SelectRows);
     view->setSelectionMode(QAbstractItemView::ExtendedSelection);
     view->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -751,6 +686,7 @@ void QueryView::tableContextMenu(const QPoint &position)
     QAction *walk_oid = nullptr;
     QAction *table_oid = nullptr;
     QAction *set_oid = nullptr;
+    QAction *watch_oid = nullptr;
 
     if (operational)
     {
@@ -762,6 +698,7 @@ void QueryView::tableContextMenu(const QPoint &position)
         table_oid = menu.addAction(tr("Table View"));
         table_oid->setEnabled(!entry.tableOid.isEmpty());
         set_oid = menu.addAction(tr("Set…"));
+        watch_oid = menu.addAction(tr("Add to Watches"));
         menu.addSeparator();
     }
 
@@ -790,6 +727,8 @@ void QueryView::tableContextMenu(const QPoint &position)
         emit tableRequested(entry.tableOid);
     else if (chosen == set_oid)
         emit setValueRequested(entry.oid, entry.syntax, entry.value);
+    else if (chosen == watch_oid)
+        emit watchRequested(entry.oid);
     else if (chosen == copy_cell)
     {
         QString text = index.data(Qt::DisplayRole).toString();

@@ -163,6 +163,19 @@ add_test(NAME unit-uimetrics COMMAND tst_uimetrics)
 set_tests_properties(unit-uimetrics PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The watch model and the bookmark store: change detection on the scalars
+# the agent sent, failed refreshes keeping the last good value, duplicate
+# refusals with reasons, and the stored lists round-tripping through
+# QSettings. No agent and no screen involved.
+add_executable(tst_watchbookmarks unit/tst_watchbookmarks.cpp)
+target_link_libraries(tst_watchbookmarks PRIVATE
+    Qt6::Test
+    snmpb_watchbookmarks
+    SnmpB::warnings)
+add_test(NAME unit-watchbookmarks COMMAND tst_watchbookmarks)
+set_tests_properties(unit-watchbookmarks PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # Search-path lifecycle, i.e. the sequence the GUI actually performs.
 add_executable(tst_mibbackend_paths unit/tst_mibbackend_paths.cpp)
 target_link_libraries(tst_mibbackend_paths PRIVATE
