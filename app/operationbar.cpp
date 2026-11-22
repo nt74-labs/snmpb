@@ -100,6 +100,8 @@ void OperationBar::oidChanged()
     for (QPushButton *button : {m_get, m_get_next, m_get_bulk, m_walk, m_set,
                                 m_table})
         button->setEnabled(has_oid);
+
+    Q_EMIT oidEdited(targetOid());
 }
 
 void OperationBar::oidReturnPressed()

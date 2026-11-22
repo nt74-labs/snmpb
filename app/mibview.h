@@ -56,6 +56,11 @@ public slots:
     void FindFromNode(void);
     void ExecuteFindNext(void);
 
+    // SelectFromOid selects the node behind an OID; this variant also
+    // expands the path to it, so a restored bookmark becomes visible even
+    // when it sits inside collapsed parents.
+    void SelectAndRevealFromOid(const QString &oid);
+
 protected slots:
     void ExpandNode( QTreeWidgetItem * item);
     void CollapseNode( QTreeWidgetItem * item);
@@ -131,6 +136,7 @@ protected slots:
     void StopNode(void);
     void TableViewFromNode(void);
     void VarbindsFromNode(void);
+    void WatchFromNode(void);
     void SetWalkInProgress(bool value)
     {
         walkinprogress = value;
@@ -143,6 +149,7 @@ signals:
     // details pane can be restyled without touching the tree.
     void NodeDetails(const MibObjectDetails &details);
     void WalkFromOid(const QString& oid);
+    void WatchFromOid(const QString& oid);
     void GetFromOid(const QString& oid, int op);
     void GetFromOidPromptInstance(const QString& oid, int op);
     void GetFromOidSelectInstance(const QString& oid, int op);
@@ -173,6 +180,7 @@ private:
     QAction *stopAct;
     QAction *tableviewAct;
     QAction *varbindsAct;
+    QAction *watchAct;
 
     bool walkinprogress;
     bool agentisv1;
@@ -202,6 +210,11 @@ public:
 
 signals:
     void LogError(const QString& text);
+
+    // The views were rebuilt after a Load(): the tree, and anything that
+    // resolves OIDs against the loaded modules, can now re-run what it had
+    // to defer while the compilation was still running.
+    void LoadFinished(void);
     
 private:
     enum MibNode::MibType KindToMibNodeType(MibKind kind);

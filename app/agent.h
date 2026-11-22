@@ -69,6 +69,17 @@ public:
     static ValueFormatting::View GetValueView(const MibNodeInfo *node,
                                               Vb *vb);
     static QString GetPrintableValue(const MibNodeInfo *node, Vb *vb);
+
+    // One synchronous GET for a single value (the watch list): the current
+    // agent profile and protocol, the same Setup() every operation uses. On
+    // success `view` carries the same rendering the result table would show
+    // and the answer is Answered; on failure the answer names the class of
+    // failure and `error` is a cause-first sentence for the row's status
+    // cell. The classes matter to the caller: a dead agent fails every
+    // remaining request the same way, while an agent refusal is per-object.
+    enum class SingleResult { Answered, AgentRefused, RequestFailed };
+    SingleResult GetSingleValue(const QString &oid,
+                                ValueFormatting::View *view, QString *error);
     void ConfigTargetFromSettings(snmp_version v,
                                   SnmpTarget *t, AgentProfile *ap);
     Oid ConfigPduFromSettings(snmp_version v, const QString& oid, 

@@ -1299,6 +1299,70 @@ QString Agent::GetPrintableValue(const MibNodeInfo *node, Vb *vb)
     return GetValueView(node, vb).pretty;
 }
 
+// One synchronous GET for the watch list. The table walk already does
+// synchronous round trips on this thread, so one more blocking request for
+// a handful of pinned values is the same trade the table view made: simple,
+// ordered, and no second event loop to keep alive.
+Agent::SingleResult Agent::GetSingleValue(const QString &oid,
+                                          ValueFormatting::View *view,
+                                          QString *error)
+{
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;
+
+    if (Setup(oid, &target, &pdu) < 0)
+    {
+        // Setup() reported the concrete cause (address, TLS material) in its
+        // own dialog; the row still needs a status naming what did not happen.
+        *error = tr("The request was not built: the current agent profile "
+                    "cannot be used (see the message just shown).");
+        return SingleResult::RequestFailed;
+    }
+
+    const int status = snmp->get(*pdu, *target);
+    const int pdu_error = (status == SNMP_CLASS_SUCCESS)
+                              ? pdu->get_error_status()
+                              : SNMP_ERROR_SUCCESS;
+    Vb vb;
+    if (status == SNMP_CLASS_SUCCESS)
+        pdu->get_vb(vb, 0);
+    delete target;
+    delete pdu;
+
+    if (status != SNMP_CLASS_SUCCESS)
+    {
+        *error = tr("The agent did not answer: %1").arg(ErrorText(status));
+        return SingleResult::RequestFailed;
+    }
+
+    if (pdu_error != SNMP_ERROR_SUCCESS)
+    {
+        *error = tr("The agent refused the request: %1")
+                     .arg(Snmp::error_msg(pdu_error));
+        return SingleResult::AgentRefused;
+    }
+
+    switch (vb.get_syntax())
+    {
+    case sNMP_SYNTAX_NOSUCHOBJECT:
+        *error = tr("No Such Object");
+        return SingleResult::AgentRefused;
+    case sNMP_SYNTAX_NOSUCHINSTANCE:
+        *error = tr("No Such Instance");
+        return SingleResult::AgentRefused;
+    case sNMP_SYNTAX_ENDOFMIBVIEW:
+        *error = tr("End of MIB View");
+        return SingleResult::AgentRefused;
+    default:
+        break;
+    }
+
+    Oid wire_oid;
+    vb.get_oid(wire_oid);
+    *view = GetValueView(GetNodeFromOid(wire_oid), &vb);
+    return SingleResult::Answered;
+}
+
 // Longest-prefix MIB lookup: an instance OID resolves to the object that
 // defines it.
 const MibNodeInfo *Agent::GetNodeFromOid(Oid &oid)

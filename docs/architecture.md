@@ -45,6 +45,8 @@ not used — see `adr/0002-no-agentpp.md`.
 | Trap/inform reception, display and export | `app/trap.cpp` |
 | Query result models (flat list, table matrix, filter proxy) | `app/querymodels.cpp` |
 | Query results pane (filter, copy, status line) | `app/queryview.cpp` |
+| Watch model and panel (pinned-value list) | `app/watchmodel.cpp`, `app/watchpanel.cpp` |
+| Bookmark store, menu and dialogs | `app/bookmarkstore.cpp`, `app/bookmarks.cpp` |
 | CSV/JSON writers (dependency-free, unit tested) | `app/export.cpp` |
 | Discovery (broadcast/multicast probe) | `app/discovery.cpp` |
 
@@ -197,6 +199,35 @@ and depend on `Qt::Core` only, which is what lets
 
 `QueryView` is the widget: filter field, the two tables in a stack, TSV copy,
 and the status line that replaced the `-----SNMP query started-----` markup.
+
+## Watches and bookmarks
+
+The watch panel is a pinned-value list: one row per OID the user wants to
+come back to, refreshed on demand with a synchronous GET
+(`Agent::GetSingleValue`, the same `Setup()` every operation uses — the
+Remote SNMP Agent box decides which agent a watch talks to, as it does for
+every operation). Rules worth keeping:
+
+- change detection compares the **scalars** the agent sent
+  (`WatchEntry::comparable()`), not the renderings — a TimeTicks value
+  re-renders differently every second, but the centiseconds answer the real
+  question;
+- a failed refresh keeps the last good value and names the cause in the
+  Status cell; a request that never reached an answer (timeout, transport
+  failure) stops the whole refresh, because every remaining watch would go
+  to the same broken agent;
+- labels resolve against the loaded modules **at refresh time**, never at
+  start-up: the MIB load is asynchronous, and a label asked for during the
+  load comes back as the `iso.` skeleton walk. `MibViewLoader::LoadFinished`
+  gives the panel its second chance.
+
+Bookmarks store name + OID + agent profile. Restoring selects the profile
+in the Remote SNMP Agent box and reveals the object in the MIB tree, which
+fills the address bar; the protocol radio stays where the user left it.
+Duplicate refusal is per (OID, profile) — the same OID on a different agent
+is a different answer. Both lists persist through `QSettings` arrays, and
+the widget-free parts (`app/watchmodel.cpp`, `app/bookmarkstore.cpp`) are
+unit-tested in `tests/unit/tst_watchbookmarks.cpp`.
 
 ## Threading and event loop
 

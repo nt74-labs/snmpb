@@ -1334,6 +1334,7 @@
     <addaction name="actionViewDiscovery"/>
     <addaction name="actionViewTraps"/>
     <addaction name="actionViewLog"/>
+    <addaction name="actionViewWatches"/>
     <addaction name="separator"/>
     <addaction name="actionExpandAll"/>
     <addaction name="actionCollapseAll"/>
@@ -1352,6 +1353,13 @@
     <addaction name="separator"/>
     <addaction name="actionTrapReceiver"/>
     <addaction name="actionPreferences"/>
+   </widget>
+   <widget class="QMenu" name="menuBookmarks">
+    <property name="title">
+     <string>&amp;Bookmarks</string>
+    </property>
+    <addaction name="actionBookmarkThisOid"/>
+    <addaction name="actionManageBookmarks"/>
    </widget>
    <widget class="QMenu" name="mibMenu">
     <property name="title">
@@ -1386,6 +1394,7 @@
    <addaction name="viewMenu"/>
    <addaction name="menuOperations"/>
    <addaction name="menuTools"/>
+   <addaction name="menuBookmarks"/>
    <addaction name="mibMenu"/>
    <addaction name="helpMenu"/>
   </widget>
@@ -1632,6 +1641,27 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+6</string>
+   </property>
+  </action>
+  <action name="actionViewWatches">
+   <property name="text">
+    <string>&amp;Watches</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+7</string>
+   </property>
+  </action>
+  <action name="actionBookmarkThisOid">
+   <property name="text">
+    <string>&amp;Bookmark This OID…</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+B</string>
+   </property>
+  </action>
+  <action name="actionManageBookmarks">
+   <property name="text">
+    <string>&amp;Manage Bookmarks…</string>
    </property>
   </action>
   <action name="actionExpandAll">

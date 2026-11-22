@@ -44,6 +44,16 @@ signals:
     void tableRequested(const QString &oid);
     void stopRequested();
 
+    // Emitted whenever the field changes, with the trimmed OID (possibly
+    // empty): the watchers that act on "what the bar currently says" --
+    // bookmarking, pinning a watch -- enable and read through it.
+    void oidEdited(const QString &oid);
+
+public:
+    // The OID the operations above would act on right now: the field's text,
+    // trimmed and without a leading dot. Empty when the field is empty.
+    QString currentOid(void) const { return targetOid(); }
+
 private slots:
     void oidChanged();
     void oidReturnPressed();

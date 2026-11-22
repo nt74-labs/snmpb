@@ -38,6 +38,8 @@ class USMProfileManager;
 class Preferences;
 class MibLibrary;
 class OperationBar;
+class WatchPanel;
+class BookmarkManager;
 
 class QDockWidget;
 class QTabWidget;
@@ -76,6 +78,12 @@ public slots:
     void ShowDiscoveryTab(void);
     void ShowTrapsTab(void);
     void ShowLogTab(void);
+    void ShowWatchesTab(void);
+    // "Bookmark This OID…" for whatever the address bar currently holds.
+    void BookmarkCurrentOid(void);
+    // A bookmark's restore: selects its agent profile (when it still exists)
+    // and reveals its object in the MIB tree, which fills the address bar.
+    void RestoreBookmark(const QString &oid, const QString &profile);
     // Raises the Query Results page and gives it the keyboard. Every operation
     // (walk, get, set, table view) lands there, so it is what the user asked
     // for, not wherever the focus happened to be.
@@ -105,6 +113,7 @@ private:
     enum WorkspacePage
     {
         QueryPage = 0,
+        WatchPage,
         TrapPage,
         LogPage,
         DiscoveryPage,
@@ -116,6 +125,8 @@ private:
     QDockWidget *explorerDock;
     OperationBar *operations;
     MibLibrary *library;
+    WatchPanel *watchpanel;
+    BookmarkManager *bookmarks;
 
 private:
     Ui_MainW w;

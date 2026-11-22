@@ -83,6 +83,10 @@ signals:
     // acting on a row does not mean retyping an OID that is already on screen.
     void oidSelected(const QString &oid);
 
+    // "Add to Watches" on a result row: the row's instance OID, not whatever
+    // the address bar happens to hold when the menu opens.
+    void watchRequested(const QString &oid);
+
 private slots:
     void filterChanged(const QString &text);
     void hideErrorsChanged(bool hide);

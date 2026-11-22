@@ -46,6 +46,8 @@
 #include "logsnmpb.h"
 #include "mibeditor.h"
 #include "discovery.h"
+#include "watchpanel.h"
+#include "bookmarks.h"
 
 #include "agentprofile.h"
 #include "usmprofile.h"
@@ -161,6 +163,13 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // puts it next to the other result pages.
     library = new MibLibrary(this);
 
+    // The watch panel asks the agent for values and the bookmark manager
+    // asks the tree and the profile list for restore targets, so both need
+    // to exist before the wiring below.
+    watchpanel = new WatchPanel(this);
+    bookmarks = new BookmarkManager(this);
+    bookmarks->Load();
+
     // Re-parent the 2.0 tab pages into a dock + result area before the first
     // TabSelected() call. Must happen after the objects exist (the editor
     // window takes ownership of its page), but before anything reads TabW.
@@ -241,6 +250,43 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect( w.actionViewDiscovery, SIGNAL( triggered() ), this, SLOT( ShowDiscoveryTab() ) );
     connect( w.actionViewTraps, SIGNAL( triggered() ), this, SLOT( ShowTrapsTab() ) );
     connect( w.actionViewLog, SIGNAL( triggered() ), this, SLOT( ShowLogTab() ) );
+    connect( w.actionViewWatches, SIGNAL( triggered() ), this, SLOT( ShowWatchesTab() ) );
+
+    // Bookmarks. The menu's stored list is rebuilt by the manager on every
+    // show; the two fixed entries route here.
+    bookmarks->AttachMenu(w.menuBookmarks);
+
+    // The watch list's Object labels resolve against the loaded modules;
+    // until the asynchronous load finishes they would come back as the
+    // "iso." skeleton walk, so they are re-resolved once it lands.
+    connect(&loader, &MibViewLoader::LoadFinished,
+            watchpanel, &WatchPanel::resolveLabels);    connect( w.actionBookmarkThisOid, SIGNAL( triggered() ), this,
+             SLOT( BookmarkCurrentOid() ) );
+    connect( w.actionManageBookmarks, SIGNAL( triggered() ),
+             bookmarks, SLOT( Manage() ) );
+    connect( bookmarks, &BookmarkManager::restoreRequested,
+             this, &Snmpb::RestoreBookmark );
+    // Bookmarking needs something to name: the action follows the address
+    // bar, the same field every other operation reads.
+    connect( operations, &OperationBar::oidEdited, this, [this](QString oid) {
+        w.actionBookmarkThisOid->setEnabled(!oid.trimmed().isEmpty());
+    } );
+    w.actionBookmarkThisOid->setEnabled(!operations->currentOid().isEmpty());
+
+    // Watches. The panel asks for the address bar's OID through its signal,
+    // so it stays independent of where that OID came from; a result row's
+    // context menu names its own OID explicitly.
+    connect( watchpanel, &WatchPanel::addFromOidRequested, this, [this] {
+        watchpanel->addFromOid(operations->currentOid());
+    } );
+    connect( w.Query, &QueryView::watchRequested,
+             watchpanel, &WatchPanel::addFromOid );
+    connect( w.Query, &QueryView::watchRequested,
+             this, &Snmpb::ShowWatchesTab );
+    connect( w.MIBTree, &MibView::WatchFromOid,
+             watchpanel, &WatchPanel::addFromOid );
+    connect( w.MIBTree, &MibView::WatchFromOid,
+             this, &Snmpb::ShowWatchesTab );
 
     // Find is routed by focus: the MIB tree when the main window is active,
     // the editor when its window is. The 2.0 code re-wired these on every tab
@@ -365,6 +411,7 @@ void Snmpb::BuildWorkspace(QMainWindow *mw)
     workspace->setDocumentMode(true);
     workspace->setMovable(true);
     workspace->addTab(w.QueryLayout,  tr("Query Results"));
+    workspace->addTab(watchpanel,     tr("Watches"));
     workspace->addTab(w.TrapsTab,     tr("Trap Receiver"));
     workspace->addTab(w.LogTab,       tr("Log"));
     workspace->addTab(w.DiscoveryTab, tr("Discovery"));
@@ -559,6 +606,46 @@ void Snmpb::ShowEditorTab(void)    { editor->ShowWindow(); }
 void Snmpb::ShowDiscoveryTab(void) { workspace->setCurrentIndex(DiscoveryPage); }
 void Snmpb::ShowTrapsTab(void)     { workspace->setCurrentIndex(TrapPage); }
 void Snmpb::ShowLogTab(void)       { workspace->setCurrentIndex(LogPage); }
+void Snmpb::ShowWatchesTab(void)   { workspace->setCurrentIndex(WatchPage); }
+
+void Snmpb::RestoreBookmark(const QString &oid, const QString &profile)
+{
+    // The agent first: the address bar and every operation read that
+    // selection, and restoring the OID without its agent would answer for
+    // a different device than the bookmark names.
+    if (!profile.isEmpty())
+    {
+        const int index = w.AgentProfile->findText(profile);
+        if (index < 0)
+        {
+            // Cause plus remedy, in the log where it is not lost with a
+            // dismissed dialog.
+            w.LogOutput->append(
+                tr("The bookmark's agent \"%1\" no longer exists; the "
+                   "currently selected agent stays in use. Re-add the "
+                   "profile or edit the bookmark.").arg(profile));
+        }
+        else
+        {
+            w.AgentProfile->setCurrentIndex(index);
+        }
+    }
+
+    // The object behind the instance OID: the tree selects nodes, and the
+    // selection fills the address bar (scalars get their ".0" back).
+    const MibNodeInfo *node = MibNodeForOid(oid);
+    if (!node)
+    {
+        w.LogOutput->append(
+            tr("The bookmarked OID %1 does not resolve to an object in "
+               "the loaded MIB modules. Load its module, or check the "
+               "bookmark.").arg(oid));
+        return;
+    }
+
+    ShowTreeTab();
+    w.MIBTree->SelectAndRevealFromOid(node->OidString());
+}
 
 // Both the OID bar and a result row's detail window describe an operation with
 // the same signal names. One routing table keeps them from drifting apart.
@@ -616,6 +703,11 @@ void Snmpb::Find(void)
         ShowTreeTab();
         w.MIBTree->FindFromNode();
     }
+}
+
+void Snmpb::BookmarkCurrentOid(void)
+{
+    bookmarks->PromptNew(operations->currentOid());
 }
 
 void Snmpb::FindNext(void)

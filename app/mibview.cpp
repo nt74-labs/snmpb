@@ -376,6 +376,34 @@ void BasicMibView::SelectFromOid(const QString& oid)
     }
 }
 
+void BasicMibView::SelectAndRevealFromOid(const QString& oid)
+{
+    QTreeWidgetItem *start = itemFromIndex(
+        model()->index(0, 0, QModelIndex()));
+
+    QTreeWidgetItemIterator it(start);
+
+    while (QTreeWidgetItem *cur = *it++)
+    {
+        MibNode *mn = (MibNode *)cur;
+        if (mn->GetOid() != oid)
+            continue;
+
+        // Expand the path from the root down, so the selection is visible
+        // rather than current-but-hidden behind a collapsed parent.
+        for (QTreeWidgetItem *parent = cur->parent(); parent;
+             parent = parent->parent())
+        {
+            if (!parent->isExpanded())
+                parent->setExpanded(true);
+        }
+
+        setCurrentItem(cur);
+        scrollToItem(cur);
+        return;
+    }
+}
+
 void BasicMibView::ExpandNode( QTreeWidgetItem * item)
 {
     // speed up navigating deep hierarchies
@@ -452,6 +480,13 @@ MibView::MibView (QWidget * parent) : BasicMibView(parent)
     connect(tableviewAct, SIGNAL(triggered()), this, SLOT(TableViewFromNode()));
     varbindsAct = new QAction(tr("Multiple Varbinds…"), this);
     connect(varbindsAct, SIGNAL(triggered()), this, SLOT(VarbindsFromNode()));
+    watchAct = new QAction(tr("Add to Watches"), this);
+    connect(watchAct, SIGNAL(triggered()), this, SLOT(WatchFromNode()));
+    // A scalar is what a watch can read in one GET; anything else either
+    // needs an instance the tree cannot express, or a subtree the Polls
+    // feature will walk on a timer. The tooltip says what the action pins.
+    watchAct->setToolTip(tr("Pin this object's instance in the watch list "
+                            "(a scalar is read in one GET)"));
 
     // Double-click queries the node, as it does in iReasoning and MG-SOFT: a
     // scalar is read, a table/row/column walks its subtree. Expansion moves to
@@ -645,6 +680,23 @@ void MibView::TableViewFromNode(void)
     emit TableViewFromOid(((MibNode*)start)->GetOid());
 }
 
+void MibView::WatchFromNode(void)
+{
+    QTreeWidgetItem *start = NULL;
+
+    // Could it be null ?
+    if ((start = currentItem()) == NULL)
+        return;
+
+    // A watch is read with a GET, and only an instance answers one: a
+    // scalar's is ".0", exactly what the address bar would carry.
+    QString oid(((MibNode*)start)->GetOid());
+    if (((MibNode*)start)->GetKind() == MibNode::MIBNODE_SCALAR)
+        oid += QLatin1String(".0");
+
+    emit WatchFromOid(oid);
+}
+
 void MibView::VarbindsFromNode(void)
 {
     QTreeWidgetItem *start = NULL;
@@ -709,6 +761,7 @@ void MibView::UpdateOperationStates(void)
                                           (kind == MibNode::MIBNODE_ROW)));
     varbindsAct->setEnabled(selected && ((kind == MibNode::MIBNODE_COLUMN) ||
                                          (kind == MibNode::MIBNODE_SCALAR)));
+    watchAct->setEnabled(selected && (kind == MibNode::MIBNODE_SCALAR));
     stopAct->setEnabled(walkinprogress);
 }
 
@@ -723,6 +776,7 @@ void MibView::AddOperationsToMenu(QMenu *menu)
     menu->addSeparator();
     menu->addAction(walkAct);
     menu->addAction(tableviewAct);
+    menu->addAction(watchAct);
 }
 
 void MibView::contextMenuEvent ( QContextMenuEvent *event)
@@ -782,6 +836,7 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
 
     menu.addAction(tableviewAct);
     menu.addAction(varbindsAct);
+    menu.addAction(watchAct);
     menu.addSeparator();
 
     menu.addAction(findAct);
@@ -881,6 +936,10 @@ void MibViewLoader::Load(QStringList &modules)
     // library operation used to look like it had deleted everything.
     for (int j = 0; j < views.count(); j++)
         views[j]->Populate();
+
+    // The modules are in: OID-to-name resolution now answers with the real
+    // objects, not with the skeleton the tree started from.
+    emit LoadFinished();
 }
 
 bool MibViewLoader::IsModuleLoaded(const QString &module) const
