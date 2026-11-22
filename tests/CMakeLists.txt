@@ -93,6 +93,18 @@ add_test(NAME unit-value COMMAND tst_value)
 set_tests_properties(unit-value PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The SET value parser: the inverse of the formatter, and it must accept every
+# form the formatter produces (enum labels, durations, hex blobs, grouped
+# digits) plus the plain machine forms.
+add_executable(tst_valueparser unit/tst_valueparser.cpp)
+target_link_libraries(tst_valueparser PRIVATE
+    Qt6::Test
+    snmpb_value
+    SnmpB::warnings)
+add_test(NAME unit-valueparser COMMAND tst_valueparser)
+set_tests_properties(unit-valueparser PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # Export writers: quoting, encoding and 64-bit fidelity.
 add_executable(tst_export unit/tst_export.cpp)
 target_link_libraries(tst_export PRIVATE

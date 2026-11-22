@@ -561,9 +561,16 @@ QString QueryView::rowsAsText(const QList<int> &rows, bool withHeader) const
                 continue;
 
             // A value may be a multi-line octet string; a spreadsheet cell
-            // cannot be, and an embedded tab would shift the columns.
-            QString text =
-                model->index(row, column).data(Qt::DisplayRole).toString();
+            // cannot be, and an embedded tab would shift the columns. The
+            // full (unelided) text is what a copy is for -- FullRole answers
+            // the display text where the model has no better form.
+            const QVariant full =
+                model->index(row, column).data(QueryModelBase::FullRole);
+            QString text = (full.isValid() && !full.toString().isEmpty())
+                               ? full.toString()
+                               : model->index(row, column)
+                                     .data(Qt::DisplayRole)
+                                     .toString();
             text.replace(QLatin1Char('\t'), QLatin1Char(' '));
             text.replace(QLatin1Char('\r'), QLatin1Char(' '));
             text.replace(QLatin1Char('\n'), QLatin1Char(' '));
@@ -630,28 +637,43 @@ QByteArray QueryView::resultsAsCsv() const
     const int columns = model->columnCount();
 
     QStringList header;
+    QList<QStringList> cells;
+    QList<QStringList> raws;
     for (int column = 0; column < columns; column++)
     {
         if (!view->isColumnHidden(column))
             header << model->headerData(column, Qt::Horizontal).toString();
     }
 
-    QList<QStringList> rows;
     for (int row = 0; row < model->rowCount(); row++)
     {
-        QStringList cells;
+        QStringList rowCells;
+        QStringList rowRaws;
         for (int column = 0; column < columns; column++)
         {
             if (view->isColumnHidden(column))
                 continue;
-            cells << model->index(row, column).data(Qt::DisplayRole).toString();
+
+            const QModelIndex index = model->index(row, column);
+            // The full value, not the elided line the cell shows: a clipped
+            // value in a file is data loss. Models without a full form answer
+            // the display text here, so nothing is repeated twice.
+            const QVariant full = index.data(QueryModelBase::FullRole);
+            rowCells << (full.isValid() && !full.toString().isEmpty()
+                             ? full.toString()
+                             : index.data(Qt::DisplayRole).toString());
+            const QVariant raw = index.data(QueryModelBase::RawRole);
+            rowRaws << (raw.isValid() ? raw.toString() : QString());
         }
-        rows << cells;
+        cells << rowCells;
+        raws << rowRaws;
     }
 
-    // toCsv() escapes quoting, guards against formula injection and emits
-    // CRLF plus a UTF-8 BOM, which is what makes Excel read it correctly.
-    return SnmpBExport::toCsv(header, rows);
+    // toCsvWithRaw() escapes quoting, guards against formula injection and
+    // emits CRLF plus a UTF-8 BOM, which is what makes Excel read it
+    // correctly. Columns the model carries raw scalars for get a "(raw)"
+    // twin, so a spreadsheet can chart the exact numbers.
+    return SnmpBExport::toCsvWithRaw(header, cells, raws);
 }
 
 void QueryView::exportCsv()

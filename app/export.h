@@ -48,6 +48,20 @@ QString hexBytes(const QByteArray &raw);
 // exported as hex instead.
 bool needsHex(const QByteArray &raw);
 
+// A result grid as CSV, with the raw scalars.
+//
+// `cells` are the visible columns' display values; `raws` is the parallel
+// list of exact scalars (digits, lowercase hex, dotted OID) or empty strings.
+// Every column that has at least one non-empty raw value gets a twin column
+// directly after it, named "<header> (raw)", so a spreadsheet can sort or
+// chart the number the agent answered with while the first column keeps the
+// rendering a human asked for. A "not available" cell has no raw form and
+// stays empty in its twin.
+QByteArray toCsvWithRaw(const QStringList &header,
+                        const QList<QStringList> &cells,
+                        const QList<QStringList> &raws,
+                        bool withBom = true);
+
 } // namespace SnmpBExport
 
 #endif // EXPORT_H

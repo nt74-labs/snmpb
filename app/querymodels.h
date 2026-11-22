@@ -97,8 +97,12 @@ class QueryModelBase : public QAbstractTableModel
 public:
     // ErrorRole lets the filter proxy hide failed rows without knowing which
     // model it is looking at; MonospaceRole lets the view pick the fixed font
-    // for OIDs and values without duplicating the column layout.
-    enum Role { ErrorRole = Qt::UserRole + 1, MonospaceRole };
+    // for OIDs and values without duplicating the column layout. FullRole is
+    // the value before elision (what a copy or an export must carry instead of
+    // the cell's clipped line), RawRole the exact scalar the agent answered
+    // with -- digits, lowercase hex or a dotted OID. Both fall back to the
+    // display text where a model has no better answer.
+    enum Role { ErrorRole = Qt::UserRole + 1, MonospaceRole, FullRole, RawRole };
 
     explicit QueryModelBase(QObject *parent = nullptr);
 
@@ -187,8 +191,11 @@ public:
     // are the column objects in the order they will be read.
     void beginTable(const QString &instanceHeader, const QStringList &columns);
 
-    // Cells shorter than the column list are shown as "not available".
-    void appendRow(const QString &instance, const QStringList &cells);
+    // Cells shorter than the column list are shown as "not available". `raws`
+    // is the parallel list of exact scalars (empty where there is none); the
+    // CSV export emits it as the column's raw twin.
+    void appendRow(const QString &instance, const QStringList &cells,
+                   const QStringList &raws = QStringList());
 
 signals:
     void tableStarted();
@@ -198,6 +205,7 @@ private:
     QStringList m_columns;
     QVector<QString> m_instances;
     QVector<QStringList> m_rows;
+    QVector<QStringList> m_raws;
 };
 
 // Free-text filter over every visible column, plus an option to hide the rows

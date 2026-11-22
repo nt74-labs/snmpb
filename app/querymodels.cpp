@@ -96,6 +96,22 @@ QVariant QueryResultModel::data(const QModelIndex &index, int role) const
             return QVariant();
         }
 
+    case FullRole:
+        // The copy and the CSV carry the value before elision: a clipped line
+        // in a file is data loss.
+        if (index.column() == ValueColumn)
+            return entry.valueFull.isEmpty() ? QVariant(entry.value)
+                                             : QVariant(entry.valueFull);
+        return data(index, Qt::DisplayRole);
+
+    case RawRole:
+        // The exact scalar the agent answered with: digits for numbers and
+        // ticks, lowercase hex for byte strings, a dotted OID otherwise.
+        // Empty where there is no raw form (errors, unresolved objects).
+        if (index.column() == ValueColumn)
+            return entry.valueRaw;
+        return QVariant();
+
     case Qt::UserRole:
     {
         // Sort key. The index sorts numerically, and so does a numeric value:
@@ -248,6 +264,22 @@ QVariant QueryTableModel::data(const QModelIndex &index, int role) const
             return tr("not available");
         return m_rows.at(index.row()).at(cell);
 
+    case FullRole:
+        // A table's cells are already the unelided text; keep the CSV uniform
+        // with the flat results by answering the display text here too.
+        return data(index, Qt::DisplayRole);
+
+    case RawRole:
+        // The instance column is already the raw index; only value cells can
+        // have a raw form that differs from what is displayed.
+        if (index.column() == 0)
+            return QVariant();
+        if (cell >= m_rows.at(index.row()).size())
+            return QVariant();
+        if (cell >= m_raws.at(index.row()).size())
+            return QVariant();
+        return m_raws.at(index.row()).at(cell);
+
     case Qt::ToolTipRole:
         if (index.column() == 0)
             return tr("Index instance %1").arg(instance);
@@ -287,17 +319,20 @@ void QueryTableModel::beginTable(const QString &instanceHeader,
     m_columns = columns;
     m_instances.clear();
     m_rows.clear();
+    m_raws.clear();
     endResetModel();
 
     emit tableStarted();
 }
 
-void QueryTableModel::appendRow(const QString &instance, const QStringList &cells)
+void QueryTableModel::appendRow(const QString &instance, const QStringList &cells,
+                                const QStringList &raws)
 {
     const int row = m_instances.size();
     beginInsertRows(QModelIndex(), row, row);
     m_instances.append(instance);
     m_rows.append(cells);
+    m_raws.append(raws);
     endInsertRows();
 }
 

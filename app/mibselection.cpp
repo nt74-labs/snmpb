@@ -27,6 +27,7 @@
 #include "mibselection.h"
 #include "snmpcompat.h"
 #include "agent.h"
+#include "valueparser.h"
 
 MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _flags)
 {
@@ -220,7 +221,7 @@ void MibSelection::GetSelectedOid(const QString& oid)
     SetSyntax();
 }
 
-// Callback when the user presses the OK button 
+// Callback when the user presses the OK button
 void MibSelection::OKButtonPressed(void)
 {
     // Fill-in pdu and do validation checking
@@ -232,18 +233,53 @@ void MibSelection::OKButtonPressed(void)
         return;
     }
 
+    // The inverse of the value formatter: whatever the user typed in one of
+    // the forms this application renders (enum label, duration, hex blob,
+    // grouped digits) becomes the exact value to encode. The parser owns the
+    // rules; here only the wire objects are built from its answer.
+    SnmpBValueParser::Wire wire = SnmpBValueParser::Wire::Integer32;
+    switch (result_syntax)
+    {
+    case sNMP_SYNTAX_INT32:    wire = SnmpBValueParser::Wire::Integer32; break;
+    case sNMP_SYNTAX_CNTR32:   wire = SnmpBValueParser::Wire::Counter32; break;
+    case sNMP_SYNTAX_GAUGE32:  wire = SnmpBValueParser::Wire::Gauge32; break;
+    case sNMP_SYNTAX_OCTETS:   wire = SnmpBValueParser::Wire::Octets; break;
+    case sNMP_SYNTAX_BITS:     wire = SnmpBValueParser::Wire::Bits; break;
+    case sNMP_SYNTAX_OPAQUE:   wire = SnmpBValueParser::Wire::Opaque; break;
+    case sNMP_SYNTAX_OID:      wire = SnmpBValueParser::Wire::Oid; break;
+    case sNMP_SYNTAX_CNTR64:   wire = SnmpBValueParser::Wire::Counter64; break;
+    case sNMP_SYNTAX_TIMETICKS: wire = SnmpBValueParser::Wire::TimeTicks; break;
+    case sNMP_SYNTAX_IPADDR:   wire = SnmpBValueParser::Wire::IpAddress; break;
+    default:
+        dprompt->accept();
+        return;
+    }
+
+    const SnmpBValueParser::Result parsed =
+        SnmpBValueParser::Parse(wire, result_string, type);
+
+    if (!parsed.error.isEmpty())
+    {
+        QMessageBox::critical(nullptr, tr("MIB Operation"),
+                              parsed.error, QMessageBox::Ok);
+        return;
+    }
+
     switch (result_syntax)
     {
         case sNMP_SYNTAX_INT32:
             {
-                SnmpInt32 v(result_string.toLong());
+                SnmpInt32 v(parsed.form == SnmpBValueParser::Result::Form::Empty
+                                ? 0 : parsed.integer);
                 vb.set_value(v);
                 syntax = "INTEGER32";
                 break;
             }
         case sNMP_SYNTAX_CNTR32:
             {
-                Counter32 v(result_string.toULong());
+                Counter32 v(parsed.form == SnmpBValueParser::Result::Form::Empty
+                                ? 0
+                                : static_cast<unsigned long>(parsed.unsigned_));
                 vb.set_value(v);
                 syntax = "COUNTER32";
                 break;
@@ -251,7 +287,9 @@ void MibSelection::OKButtonPressed(void)
         /*case sNMP_SYNTAX_UINT32:*/
         case sNMP_SYNTAX_GAUGE32:
             {
-                Gauge32 v(result_string.toULong());
+                Gauge32 v(parsed.form == SnmpBValueParser::Result::Form::Empty
+                              ? 0
+                              : static_cast<unsigned long>(parsed.unsigned_));
                 vb.set_value(v);
                 syntax = "GAUGE32";
                 break;
@@ -263,81 +301,72 @@ void MibSelection::OKButtonPressed(void)
                     syntax = "OCTET STRING";
                 else
                     syntax = "BITS";
- 
-                OctetStr octetstr(result_string.toLatin1().data());
-                if (octetstr.valid() || result_string.isEmpty())
-                    vb.set_value(octetstr);
-                else
-                {
-                    QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid Octet String value"),
-                            QMessageBox::Ok);
-                    return;
-                } 
+
+                const QByteArray bytes = parsed.bytes;
+                OctetStr octetstr(
+                    reinterpret_cast<const unsigned char*>(
+                        bytes.constData()),
+                    static_cast<unsigned int>(bytes.size()));
+                vb.set_value(octetstr);
                 break;
             }
         case sNMP_SYNTAX_OPAQUE:
             {
                 syntax = "OPAQUE";
-                OpaqueStr opaquestr(result_string.toLatin1().data());
-                if (opaquestr.valid() || result_string.isEmpty())
-                    vb.set_value(opaquestr);
-                else
-                {
-                    QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid Opaque value"),
-                            QMessageBox::Ok);
-                    return;
-                } 
+                const QByteArray bytes = parsed.bytes;
+                OpaqueStr opaquestr(
+                    reinterpret_cast<const unsigned char*>(
+                        bytes.constData()),
+                    static_cast<unsigned int>(bytes.size()));
+                vb.set_value(opaquestr);
                 break;
             }
         case sNMP_SYNTAX_OID:
             {
                 syntax = "OBJECT IDENTIFIER";
-                Oid oid(result_string.toLatin1().data());
-                if (oid.valid() || result_string.isEmpty())
-                    vb.set_value(oid.valid()?oid:"0");
-                else
-                {
-                    QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid OBJECT IDENTIFIER value"),
-                            QMessageBox::Ok);
-                    return;
-                }
+                Oid oid(parsed.text.toLatin1().data());
+                vb.set_value(oid.valid() ? oid : "0");
                 break;
             }
         case sNMP_SYNTAX_CNTR64:
             syntax = "COUNTER64";
-            vb.set_value(snmpb::ULLToCounter64<Counter64>(result_string.toULongLong()));
+            vb.set_value(snmpb::ULLToCounter64<Counter64>(
+                parsed.form == SnmpBValueParser::Result::Form::Empty
+                    ? 0
+                    : parsed.unsigned_));
             break;
         case sNMP_SYNTAX_TIMETICKS:
             {
                 syntax = "TIMETICKS";
-                TimeTicks timeticks(result_string.toUInt());
-                if (timeticks.valid() || result_string.isEmpty())
-                    vb.set_value(timeticks);
-                else
-                {
-                    QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid TimeTicks value"),
-                            QMessageBox::Ok);
-                    return;
-                }
+                TimeTicks timeticks(
+                    parsed.form == SnmpBValueParser::Result::Form::Empty
+                        ? 0
+                        : static_cast<unsigned long>(parsed.unsigned_));
+                vb.set_value(timeticks);
                 break;
             }
         case sNMP_SYNTAX_IPADDR:
             {
                 syntax = "IP ADDRESS";
-                IpAddress ipaddress(result_string.toLatin1().data());
-                if (ipaddress.valid() || result_string.isEmpty())
-                    vb.set_value( ipaddress);
+                if (parsed.form == SnmpBValueParser::Result::Form::Text)
+                {
+                    IpAddress ipaddress(parsed.text.toLatin1().data());
+                    vb.set_value(ipaddress);
+                }
                 else
                 {
-                    QMessageBox::critical(nullptr, tr("MIB Operation"),
-                            tr("Invalid IpAddress value"),
-                            QMessageBox::Ok);
-                    return;
-                } 
+                    // A four-byte hex form: rebuild the dotted quad the
+                    // library constructs from. The parser rejects any other
+                    // length, so this cast is always in range.
+                    const QByteArray bytes = parsed.bytes;
+                    const QString quad = QStringLiteral("%1.%2.%3.%4")
+                                             .arg(quint8(bytes.at(0)))
+                                             .arg(quint8(bytes.at(1)))
+                                             .arg(quint8(bytes.at(2)))
+                                             .arg(quint8(bytes.at(3)));
+                    IpAddress ipaddress(quad.toLatin1().constData());
+                    vb.set_value(ipaddress);
+                }
                 break;
             }
         default:
