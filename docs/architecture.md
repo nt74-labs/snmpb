@@ -114,6 +114,37 @@ Two rules keep it from fighting itself:
 Fusion is the base because it renders identically on every platform; a
 modernisation that depends on the host theme is a lottery, not a design.
 
+### Dialog buttons: the platform decides the order
+
+Every dialog uses `QDialogButtonBox` (or a hand-built row that renders the
+same order). Qt picks the layout from the platform theme, and the layouts
+disagree: Windows/KDE put the affirmative left, GNOME and macOS put it
+rightmost. Measured on the deployment target (gtk3 platform theme): the box
+renders `Cancel | OK` — **affirmative rightmost**. The hand-built editor
+dialogs (find, replace, go-to-line) used to put the affirmative left of the
+dismissive button; they are reordered to match. Never hand-place a pair in a
+new dialog: use `QDialogButtonBox` and let the platform decide. (For
+reference, iReasoning puts OK left in its modal dialogs and right in its find
+dialog — internally inconsistent; we follow the platform instead.)
+
+### Semantic colours are theme-picked, never constants
+
+Error red, warning amber and the "no problems" green each have a dark and a
+light variant (`DetailStyle::Error/Warning/OkText`), because one red that
+reads on white measures ~2:1 on Adwaita's dark base. The same rule covers the
+MIB editor's lint bars (`markerwidget`), the import-log and library error
+rows, and the lint status link. Focus borders and the selected-tab underline
+use `DetailStyle::FocusLine`: the accent itself measures ~1.7:1 against the
+dark base, so on dark it is pulled toward the text colour (~3.8:1) and light
+keeps the accent. `Muted` and `Faint` are blends tuned so every text pair
+clears WCAG AA (4.5:1) on both themes — quiet values are still content, so
+the wash cannot go deeper. `tst_detailstyle::deployedPalettesPassAccessibility`
+pins the whole table (text pairs at 4.5, non-text at 3.0) against the two
+palettes the deployment actually renders with, measured from the platform
+themes. Colour never carries meaning alone: the tree glyphs encode access in
+shape (filled vs hollow), error rows carry their message as text, and status
+pills pair colour with words.
+
 ### Dark mode on Linux
 
 The palette follows the desktop colour scheme, and the platform theme is what

@@ -176,16 +176,7 @@
        </property>
       </spacer>
      </item>
-     <item>
-      <widget class="QPushButton" name="buttonFindNext">
-       <property name="text">
-        <string>&amp;Find Next</string>
-       </property>
-       <property name="default">
-        <bool>true</bool>
-       </property>
-      </widget>
-     </item>
+     
      <item>
       <widget class="QPushButton" name="buttonClose">
        <property name="text">
@@ -196,6 +187,15 @@
     <bool>false</bool>
    </property>
   </widget>
+     </item><item>
+      <widget class="QPushButton" name="buttonFindNext">
+       <property name="text">
+        <string>&amp;Find Next</string>
+       </property>
+       <property name="default">
+        <bool>true</bool>
+       </property>
+      </widget>
      </item>
     </layout>
    </item>
@@ -207,8 +207,8 @@
   <tabstop>checkWords</tabstop>
   <tabstop>checkCase</tabstop>
   <tabstop>checkBackward</tabstop>
-  <tabstop>buttonFindNext</tabstop>
   <tabstop>buttonClose</tabstop>
+  <tabstop>buttonFindNext</tabstop>
  </tabstops>
  <resources/>
  <connections>

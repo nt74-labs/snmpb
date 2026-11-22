@@ -67,7 +67,7 @@ public:
 
         if (index.data(QueryModelBase::ErrorRole).toBool() &&
             !(opt.state & QStyle::State_Selected))
-            opt.palette.setColor(QPalette::Text, errorColour(opt.palette));
+            opt.palette.setColor(QPalette::Text, DetailStyle::Error(opt.palette));
 
         // The row tint is painted by the application style (appstyle.h), which
         // keeps the normal text colour; without this the platform would draw
@@ -99,14 +99,6 @@ public:
     }
 
 private:
-    static QColor errorColour(const QPalette &palette)
-    {
-        // One red is unreadable on one of the two themes; pick by background.
-        return (palette.color(QPalette::Base).lightness() < 128)
-                   ? QColor(0xff, 0x8a, 0x80)
-                   : QColor(0xa4, 0x00, 0x22);
-    }
-
     QFont m_fixed;
 };
 

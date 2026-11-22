@@ -222,6 +222,11 @@ QString AccentSheet(const QPalette &palette)
     return DetailStyle::Rgba(DetailStyle::Accent(palette));
 }
 
+QString FocusSheet(const QPalette &palette)
+{
+    return DetailStyle::Rgba(DetailStyle::FocusLine(palette));
+}
+
 QString AccentTextSheet(const QPalette &palette)
 {
     return DetailStyle::Rgba(DetailStyle::SelectionText(
@@ -252,21 +257,24 @@ QString BuildStyleSheet(const QPalette &palette)
         "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }"
         "QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }"
 
-        // Document-mode tabs: text and a thin accent underline, no card.
+        // Document-mode tabs: text and a thin accent underline, no card. The
+        // underline colour is the theme-checked FocusLine, not the raw
+        // accent: on a dark GTK base the accent is below 3:1.
         "QTabWidget::pane { border: none; border-top: 1px solid %LINE%; top: -1px; }"
         "QTabBar { qproperty-drawBase: 0; }"
         "QTabBar::tab { background: transparent; color: %MUTED%; padding: 5px 12px 4px; margin-right: 2px; border: none; border-bottom: 2px solid transparent; }"
         "QTabBar::tab:hover { color: %ACCENT_TEXT%; }"
-        "QTabBar::tab:selected { color: %TEXT%; border-bottom: 2px solid %ACCENT%; }"
+        "QTabBar::tab:selected { color: %TEXT%; border-bottom: 2px solid %FOCUS%; }"
 
         // Group boxes become quiet cards: hairline, rounded, and a title that
         // does not shout.
         "QGroupBox { border: 1px solid %LINE%; border-radius: 6px; margin-top: 8px; padding: 10px 6px 4px 6px; background: transparent; font-weight: 600; }"
         "QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 8px; padding: 0 4px; color: %MUTED%; background: transparent; }"
 
-        // Inputs: hairline, rounded, accent focus ring.
+        // Inputs: hairline, rounded, focus ring that clears 3:1 on both
+        // themes (FocusLine, not the raw accent).
         "QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox { border: 1px solid %LINE%; border-radius: 4px; padding: 2px 6px; background: %BASE%; selection-background-color: %ACCENT%; selection-color: %ACCENT_TEXT%; }"
-        "QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: %ACCENT%; }"
+        "QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: %FOCUS%; }"
 
         // Buttons: quiet rectangles; the default button gets the accent.
         "QPushButton { background: %BUTTON%; border: 1px solid %LINE%; border-radius: 4px; padding: 3px 12px; }"
@@ -304,6 +312,7 @@ QString BuildStyleSheet(const QPalette &palette)
         .replace(QStringLiteral("%LINE%"), line)
         .replace(QStringLiteral("%MUTED%"), muted)
         .replace(QStringLiteral("%ACCENT%"), accent)
+        .replace(QStringLiteral("%FOCUS%"), FocusSheet(palette))
         .replace(QStringLiteral("%ACCENT_TEXT%"), accentText)
         .replace(QStringLiteral("%TEXT%"),
                  DetailStyle::Rgba(palette.color(QPalette::Active, QPalette::Text)))

@@ -177,17 +177,8 @@
      </item>
      <item>
       <layout class="QGridLayout">
+       
        <item row="0" column="0">
-        <widget class="QPushButton" name="buttonReplace">
-         <property name="text">
-          <string>&amp;Replace</string>
-         </property>
-         <property name="default">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item row="0" column="1">
         <widget class="QPushButton" name="buttonFindNext">
          <property name="text">
           <string>Find &amp;Next</string>
@@ -197,22 +188,31 @@
     <bool>false</bool>
    </property>
   </widget>
-       </item>
-       <item row="1" column="0">
-        <widget class="QPushButton" name="buttonReplaceAll">
+       </item><item row="0" column="1">
+        <widget class="QPushButton" name="buttonReplace">
          <property name="text">
-          <string>Replace &amp;All</string>
+          <string>&amp;Replace</string>
+         </property>
+         <property name="default">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       
+       <item row="1" column="0">
+        <widget class="QPushButton" name="buttonClose">
+         <property name="text">
+          <string>&amp;Close</string>
          </property>
         
    <property name="autoDefault">
     <bool>false</bool>
    </property>
   </widget>
-       </item>
-       <item row="1" column="1">
-        <widget class="QPushButton" name="buttonClose">
+       </item><item row="1" column="1">
+        <widget class="QPushButton" name="buttonReplaceAll">
          <property name="text">
-          <string>&amp;Close</string>
+          <string>Replace &amp;All</string>
          </property>
         
    <property name="autoDefault">
@@ -233,10 +233,10 @@
   <tabstop>checkWords</tabstop>
   <tabstop>checkCase</tabstop>
   <tabstop>checkBackward</tabstop>
-  <tabstop>buttonReplace</tabstop>
   <tabstop>buttonFindNext</tabstop>
-  <tabstop>buttonReplaceAll</tabstop>
+  <tabstop>buttonReplace</tabstop>
   <tabstop>buttonClose</tabstop>
+  <tabstop>buttonReplaceAll</tabstop>
  </tabstops>
  <resources/>
  <connections>

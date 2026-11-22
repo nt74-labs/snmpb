@@ -33,6 +33,7 @@
 #include <qpainter.h>
 #include "mibeditor.h"
 #include "apppaths.h"
+#include "detailstyle.h"
 #include "mibbackend.h"
 #include "mibindex.h"
 #include "miblint.h"
@@ -999,8 +1000,10 @@ void MibEditor::UpdateSyntaxStatus(void)
 
     if (visible == 0)
     {
-        lsyntax->setText(QStringLiteral("<span style='color:#1a7f37;'>%1</span>")
-                             .arg(tr("Lint: no problems")));
+        lsyntax->setText(QStringLiteral("<span style='color:%1;'>%2</span>")
+                             .arg(DetailStyle::Rgba(
+                                      DetailStyle::OkText(lsyntax->palette())),
+                                  tr("Lint: no problems")));
         lsyntax->setToolTip(tr("Structural checks: braces, strings, IMPORTS, "
                                "OID parents, keyword values. \"Verify MIB\" runs "
                                "the real compiler on the saved file.") +
@@ -1013,8 +1016,9 @@ void MibEditor::UpdateSyntaxStatus(void)
     }
 
     const QString label = tr("Lint: %n problem(s)", "", visible);
-    const QString color = errors > 0 ? QStringLiteral("#c62828")
-                                     : QStringLiteral("#b26a00");
+    const QString color = DetailStyle::Rgba(
+        errors > 0 ? DetailStyle::Error(lsyntax->palette())
+                   : DetailStyle::Warning(lsyntax->palette()));
 
     lsyntax->setText(QStringLiteral("<a href='#first' style='color:%1;"
                                     "text-decoration:none;'>%2</a>")
