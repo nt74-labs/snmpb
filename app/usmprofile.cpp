@@ -23,6 +23,14 @@
 #include "dialogdraft.h"
 #include "agent.h"
 
+USMProfileManager::~USMProfileManager()
+{
+    // Same ownership shape as the agent profiles: plain heap objects owned
+    // by the manager, deleted while the dialog (and its tree) is still alive.
+    qDeleteAll(users);
+    users.clear();
+}
+
 USMProfileManager::USMProfileManager(Snmpb *snmpb)
 {
     s = snmpb;

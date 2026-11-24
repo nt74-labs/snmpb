@@ -44,6 +44,16 @@ namespace {
 
 } // namespace
 
+AgentProfileManager::~AgentProfileManager()
+{
+    // The profiles are plain heap objects (no Qt parent): the manager owns
+    // them. This runs in the destructor body, i.e. before the `apw` dialog
+    // member is destroyed -- the rows the profiles hold live in that
+    // dialog's tree, and ~AgentProfile() must not touch a deleted tree.
+    qDeleteAll(agents);
+    agents.clear();
+}
+
 AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
 {
     s = snmpb;

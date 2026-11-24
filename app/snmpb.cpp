@@ -22,6 +22,7 @@
 #include <functional>
 #include <cerrno>
 #include <cstring>
+#include <QElapsedTimer>
 #include <QtGui>
 #include <QDockWidget>
 #include <QLabel>
@@ -47,11 +48,16 @@
 #include "mibeditor.h"
 #include "discovery.h"
 #include "watchpanel.h"
+#include "pollpanel.h"
 #include "bookmarks.h"
 
 #include "agentprofile.h"
 #include "usmprofile.h"
 #include "preferences.h"
+
+// The snmp++ log singleton owns our AgentLog subclass and has an SDK-mandated
+// release call, run from the destructor.
+#include "snmp_pp/snmp_pp.h"
 
 // These are needed to get the libraries version strings for the about box
 #include <openssl/opensslv.h>
@@ -66,6 +72,24 @@
 #define AGENTS_CONFIG_FILE       "agents.ini"
 #define LOG_CONFIG_FILE          "log.ini"
 
+
+Snmpb::~Snmpb()
+{
+    // Tear down in dependency order rather than Qt's child order, which is
+    // unspecified between these: the discovery thread holds its own snmp++
+    // session and must be stopped (and waited for) first; the Agent owns the
+    // main session and the notification sockets, and snmp++'s ~Snmp closes
+    // the sessions' transport sockets itself. Finally the log singleton,
+    // which owns the AgentLog subclass created in LogSnmpb -- snmp++
+    // documents that DefaultLog::cleanup() must run before the application
+    // exits.
+    delete discovery;
+    delete agent;
+    // ~Agent already ran DefaultLog::cleanup() (it must precede the session
+    // teardown there); this call is the SDK-documented obligation itself and
+    // a no-op by now.
+    DefaultLog::cleanup();
+}
 
 Snmpb::Snmpb(void)
 {
@@ -143,10 +167,14 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // main window existed; keep the same sentence in the Log tab so it is not
     // lost with a dismissed dialog.
     if (!startup_warning.isEmpty())
-        w.LogOutput->append(startup_warning);
+        w.LogOutput->appendPlainText(startup_warning);
 
     connect(&loader, SIGNAL ( LogError(QString) ),
-            w.LogOutput, SLOT ( append (QString) ));
+            w.LogOutput, SLOT ( appendPlainText(QString) ));
+
+    // Where each MIB load spent its time; see MibViewLoader::Load.
+    connect(&loader, SIGNAL ( Timing(QString) ),
+            w.LogOutput, SLOT ( appendPlainText(QString) ));
 
     // Creation order is VERY important here
     logsnmpb = new LogSnmpb(this);
@@ -165,8 +193,10 @@ void Snmpb::BindToGUI(QMainWindow* mw)
 
     // The watch panel asks the agent for values and the bookmark manager
     // asks the tree and the profile list for restore targets, so both need
-    // to exist before the wiring below.
+    // to exist before the wiring below. The poll panel is a monitor of its
+    // own: it reads the profile list, the address bar and the agent.
     watchpanel = new WatchPanel(this);
+    pollpanel = new PollPanel(this);
     bookmarks = new BookmarkManager(this);
     bookmarks->Load();
 
@@ -251,6 +281,13 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect( w.actionViewTraps, SIGNAL( triggered() ), this, SLOT( ShowTrapsTab() ) );
     connect( w.actionViewLog, SIGNAL( triggered() ), this, SLOT( ShowLogTab() ) );
     connect( w.actionViewWatches, SIGNAL( triggered() ), this, SLOT( ShowWatchesTab() ) );
+    connect( w.actionViewPolls, SIGNAL( triggered() ), this, SLOT( ShowPollsTab() ) );
+
+    // Polls. The Polls menu's two entries: create opens the dialog, manage
+    // raises the page that is the managed list. Nothing else to route: the
+    // panel owns its timers.
+    connect( w.actionCreatePoll, SIGNAL( triggered() ), this, SLOT( CreatePoll() ) );
+    connect( w.actionManagePolls, SIGNAL( triggered() ), this, SLOT( ShowPollsTab() ) );
 
     // Bookmarks. The menu's stored list is rebuilt by the manager on every
     // show; the two fixed entries route here.
@@ -258,9 +295,12 @@ void Snmpb::BindToGUI(QMainWindow* mw)
 
     // The watch list's Object labels resolve against the loaded modules;
     // until the asynchronous load finishes they would come back as the
-    // "iso." skeleton walk, so they are re-resolved once it lands.
+    // "iso." skeleton walk, so they are re-resolved once it lands. The poll
+    // chart's series labels follow the same rule.
     connect(&loader, &MibViewLoader::LoadFinished,
-            watchpanel, &WatchPanel::resolveLabels);    connect( w.actionBookmarkThisOid, SIGNAL( triggered() ), this,
+            watchpanel, &WatchPanel::resolveLabels);
+    connect(&loader, &MibViewLoader::LoadFinished,
+            pollpanel, &PollPanel::updateDetails);    connect( w.actionBookmarkThisOid, SIGNAL( triggered() ), this,
              SLOT( BookmarkCurrentOid() ) );
     connect( w.actionManageBookmarks, SIGNAL( triggered() ),
              bookmarks, SLOT( Manage() ) );
@@ -327,12 +367,20 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // window is on screen and interactive while the MIBs compile, and the
     // tree fills in as soon as they are parsed.
     QTimer::singleShot(0, this, [this] {
+        QElapsedTimer startup;
+        startup.start();
+
         modules->Refresh();
 
         // A rebuild replaces every item, so the tree comes back fully
         // collapsed and looks like it lost everything. Open the first levels
         // again -- the same thing ReloadMibs() does on the slow path.
         w.MIBTree->expandToDepth(2);
+
+        w.LogOutput->appendPlainText(tr(
+            "Startup MIB load finished in %1 ms. The Log tab reports where "
+            "each load spent its time (compilation vs tree build).")
+            .arg(startup.elapsed()));
     });
 }
 
@@ -412,6 +460,7 @@ void Snmpb::BuildWorkspace(QMainWindow *mw)
     workspace->setMovable(true);
     workspace->addTab(w.QueryLayout,  tr("Query Results"));
     workspace->addTab(watchpanel,     tr("Watches"));
+    workspace->addTab(pollpanel,      tr("Polls"));
     workspace->addTab(w.TrapsTab,     tr("Trap Receiver"));
     workspace->addTab(w.LogTab,       tr("Log"));
     workspace->addTab(w.DiscoveryTab, tr("Discovery"));
@@ -607,6 +656,12 @@ void Snmpb::ShowDiscoveryTab(void) { workspace->setCurrentIndex(DiscoveryPage); 
 void Snmpb::ShowTrapsTab(void)     { workspace->setCurrentIndex(TrapPage); }
 void Snmpb::ShowLogTab(void)       { workspace->setCurrentIndex(LogPage); }
 void Snmpb::ShowWatchesTab(void)   { workspace->setCurrentIndex(WatchPage); }
+void Snmpb::ShowPollsTab(void)     { workspace->setCurrentIndex(PollPage); }
+
+QString Snmpb::OperationBarOid(void) const
+{
+    return operations->currentOid();
+}
 
 void Snmpb::RestoreBookmark(const QString &oid, const QString &profile)
 {
@@ -620,7 +675,7 @@ void Snmpb::RestoreBookmark(const QString &oid, const QString &profile)
         {
             // Cause plus remedy, in the log where it is not lost with a
             // dismissed dialog.
-            w.LogOutput->append(
+            w.LogOutput->appendPlainText(
                 tr("The bookmark's agent \"%1\" no longer exists; the "
                    "currently selected agent stays in use. Re-add the "
                    "profile or edit the bookmark.").arg(profile));
@@ -636,7 +691,7 @@ void Snmpb::RestoreBookmark(const QString &oid, const QString &profile)
     const MibNodeInfo *node = MibNodeForOid(oid);
     if (!node)
     {
-        w.LogOutput->append(
+        w.LogOutput->appendPlainText(
             tr("The bookmarked OID %1 does not resolve to an object in "
                "the loaded MIB modules. Load its module, or check the "
                "bookmark.").arg(oid));
@@ -708,6 +763,11 @@ void Snmpb::Find(void)
 void Snmpb::BookmarkCurrentOid(void)
 {
     bookmarks->PromptNew(operations->currentOid());
+}
+
+void Snmpb::CreatePoll(void)
+{
+    pollpanel->createPoll();
 }
 
 void Snmpb::FindNext(void)

@@ -77,6 +77,12 @@ set(GUI_SOURCES
     bookmarkstore.h
     bookmarks.cpp
     bookmarks.h
+    pollpanel.cpp
+    pollpanel.h
+    pollstore.cpp
+    pollstore.h
+    timeserieschart.cpp
+    timeserieschart.h
     viewdelegate.cpp
     viewdelegate.h
     watchmodel.cpp
@@ -157,6 +163,14 @@ target_link_libraries(snmpb_watchbookmarks PUBLIC
 target_include_directories(snmpb_watchbookmarks PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR})
 
+# The poll store: named polls with interval, agents, variables and the
+# capped samples. Same rules: Qt::Core only, unit tested without an agent
+# or a screen. The chart widget is GUI-only and stays in the main target.
+add_library(snmpb_polls STATIC pollstore.cpp pollstore.h)
+target_link_libraries(snmpb_polls PUBLIC
+    Qt6::Core SnmpB::warnings)
+target_include_directories(snmpb_polls PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 qt_add_executable(snmpb ${GUI_SOURCES})
 
 # qt_standard_project_setup() enables AUTOMOC and AUTOUIC but not AUTORCC
@@ -173,6 +187,7 @@ target_link_libraries(snmpb PRIVATE
     snmpb_query
     snmpb_trapreceiver
     snmpb_watchbookmarks
+    snmpb_polls
     SnmpB::deps
     SnmpB::warnings
     OpenSSL::SSL

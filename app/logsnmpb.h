@@ -23,6 +23,8 @@
 #define LOGSNMPB_H
 
 #include <qsettings.h>
+#include <qplaintextedit.h>
+#include <QScrollBar>
 
 #include "snmpb.h"
 #include "snmp_pp/snmp_pp.h"
@@ -53,10 +55,9 @@ class SnmpbAgentLog: public QObject, public AgentLog
     Q_OBJECT
 
 public:
-    SnmpbAgentLog(QTextEdit *out)
+    SnmpbAgentLog(QPlainTextEdit *out)
+        : out(out)
     {
-        connect(this, SIGNAL ( SendLog(QString) ), 
-                out, SLOT ( append (QString) ));
     }
 
     ~SnmpbAgentLog() {}
@@ -68,12 +69,30 @@ public:
 
     AgentLog& operator+=(const LogEntry *log)
     {
-        emit SendLog(log->get_value());
+        // appendPlainText scrolls the view to the appended line. While debug
+        // output streams in, that yanks the reader back to the tail on every
+        // line, which makes the older entries unreadable. Follow the tail
+        // only when the view is already at it; otherwise keep the reading
+        // position exactly where the user left it.
+        QScrollBar *bar = out->verticalScrollBar();
+        const bool at_tail = bar->value() >= bar->maximum() - 1;
+        const int position = bar->value();
+
+        out->appendPlainText(log->get_value());
+
+        if (!at_tail)
+            bar->setValue(position);
         return *this;
     }
 
-signals:
-    void SendLog(QString str);
+private:
+    // Plain text with a bounded document, not a rich QTextEdit: a debugger
+    // session can produce hundreds of thousands of lines, a QTextEdit lays
+    // them out lazily and the cost lands as a multi-second freeze the moment
+    // the Log tab is painted, plus memory that grows for as long as the
+    // application runs. appendPlainText + maximumBlockCount keep the cost of
+    // one line constant and drop the oldest lines beyond the cap.
+    QPlainTextEdit *out;
 };
 
 #endif /* LOGSNMPB_H */

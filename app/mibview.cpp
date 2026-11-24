@@ -28,6 +28,7 @@
 #include <qcursor.h>
 #include <QContextMenuEvent>
 #include <QDesktopServices>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QUrl>
 #include <qtreewidget.h>
@@ -879,6 +880,14 @@ void MibViewLoader::Load(QStringList &modules)
 {
     QString module;
 
+    // The startup load was observed to run for minutes while net-snmp
+    // compiles the whole IETF collection in well under a second (measured
+    // with snmptranslate -m ALL: 0.36 s). The report below says where the
+    // time actually goes, per load, in the Log tab, so a slow start can be
+    // attributed instead of guessed at.
+    QElapsedTimer timer;
+    timer.start();
+
     for (int j=0; j < views.count(); j++)
     {
         views[j]->SetDirty();
@@ -934,8 +943,17 @@ void MibViewLoader::Load(QStringList &modules)
     // makes "load this module" visible immediately; without it the tree stays
     // empty until something else happens to populate it, which is how a
     // library operation used to look like it had deleted everything.
+    const qint64 compile_ms = timer.elapsed();
     for (int j = 0; j < views.count(); j++)
+    {
+        const qint64 view_start = timer.elapsed();
         views[j]->Populate();
+        emit Timing(tr("Tree view rebuilt in %1 ms (%2 modules compiled in "
+                       "%3 ms).")
+                        .arg(timer.elapsed() - view_start)
+                        .arg(modules.count())
+                        .arg(compile_ms));
+    }
 
     // The modules are in: OID-to-name resolution now answers with the real
     // objects, not with the skeleton the tree started from.

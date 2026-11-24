@@ -178,6 +178,7 @@ void Discovery::AgentProfileListChange(void)
 DiscoveryThread::DiscoveryThread(QObject *parent):QThread(parent)
 {
     s = (Snmpb*)parent;
+    snmp = nullptr;
 
     // Create our SNMP session object
     bool v4 = s->PreferencesObj()->GetEnableIPv4();
@@ -192,8 +193,18 @@ DiscoveryThread::DiscoveryThread(QObject *parent):QThread(parent)
     else
         status = SNMP_CLASS_ERROR;
 
-    snmp->aborting = false;
+    // Without a transport the object above does not exist; touching it
+    // dereferenced an uninitialised pointer (found in the Phase 7 audit).
+    if (snmp)
+        snmp->aborting = false;
 };
+
+// The discovery thread's snmp++ session is ours alone (no parent, no other
+// owner); it is the EventListHolder graph the leak inventory pointed at.
+DiscoveryThread::~DiscoveryThread()
+{
+    delete snmp;
+}
 
 void DiscoveryThread::SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v)
 {
@@ -650,6 +661,19 @@ void Discovery::AddAgentToProfiles(void)
     }
 }
 
+
+Discovery::~Discovery()
+{
+    // A scan in flight must be stopped and joined before its session object
+    // is freed: deleting a running QThread is undefined, and the session
+    // behind it is touched from run().
+    if (dt->isRunning())
+    {
+        dt->Abort();
+        dt->wait();
+    }
+    delete dt;
+}
 
 void Discovery::Discover(void)
 {

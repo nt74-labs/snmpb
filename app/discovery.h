@@ -49,6 +49,7 @@ class DiscoveryThread: public QThread
 
 public:
     DiscoveryThread(QObject *parent);
+    ~DiscoveryThread();
     void run();
     void SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v);
     void Progress(void);
@@ -77,6 +78,7 @@ class Discovery: public QObject
     
 public:
     Discovery(Snmpb *snmpb);
+    ~Discovery();
 
 protected slots:
     void Discover(void);

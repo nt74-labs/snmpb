@@ -39,6 +39,7 @@ class Preferences;
 class MibLibrary;
 class OperationBar;
 class WatchPanel;
+class PollPanel;
 class BookmarkManager;
 
 class QDockWidget;
@@ -52,10 +53,14 @@ class Snmpb: public QObject
     
 public:
     Snmpb(void);
+    ~Snmpb();
     void BindToGUI(QMainWindow *mw);
     Ui_MainW* MainUI(void);
     QWidget* MainWindow(void);
     Agent* AgentObj(void);
+    // The address bar's current OID, trimmed and without a leading dot; the
+    // poll dialog's "Add Current" button takes it as its candidate.
+    QString OperationBarOid(void) const;
     Trap* TrapObj(void);
     MibViewLoader* MibLoaderObj(void);
     MibModule* MibModuleObj(void);
@@ -79,8 +84,11 @@ public slots:
     void ShowTrapsTab(void);
     void ShowLogTab(void);
     void ShowWatchesTab(void);
+    void ShowPollsTab(void);
     // "Bookmark This OID…" for whatever the address bar currently holds.
     void BookmarkCurrentOid(void);
+    // Opens the Create Poll dialog.
+    void CreatePoll(void);
     // A bookmark's restore: selects its agent profile (when it still exists)
     // and reveals its object in the MIB tree, which fills the address bar.
     void RestoreBookmark(const QString &oid, const QString &profile);
@@ -114,6 +122,7 @@ private:
     {
         QueryPage = 0,
         WatchPage,
+        PollPage,
         TrapPage,
         LogPage,
         DiscoveryPage,
@@ -126,6 +135,7 @@ private:
     OperationBar *operations;
     MibLibrary *library;
     WatchPanel *watchpanel;
+    PollPanel *pollpanel;
     BookmarkManager *bookmarks;
 
 private:

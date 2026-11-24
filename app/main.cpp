@@ -23,6 +23,7 @@
 #include <qmainwindow.h>
 #include <QCommandLineParser>
 #include <QDir>
+#include <QTimer>
 #include <QTranslator>
 #include <QLibraryInfo>
 #include <csignal>
@@ -142,6 +143,21 @@ int main( int argc, char ** argv )
         snmpb.BindToGUI(&mw);
         mw.show();
         app.connect(&app, SIGNAL( lastWindowClosed() ), &app, SLOT( quit() ));
+
+        // Automated-run hook (Phase 7 resource measurements, sanitizer leak
+        // checks). SNMPB_AUTO_QUIT_MS=<milliseconds> quits through the normal
+        // exit path -- destructors, snmp++/net-snmp finalisation, LeakSanitizer
+        // -- after the delay, instead of waiting for a window close that a
+        // headless harness cannot always deliver. Inert unless the variable
+        // is set; the same pattern as SNMPB_FOCUS_TRACE.
+        const QString auto_quit = qEnvironmentVariable("SNMPB_AUTO_QUIT_MS");
+        if (!auto_quit.isEmpty())
+        {
+            bool ok = false;
+            const int msec = auto_quit.toInt(&ok);
+            if (ok && msec >= 0)
+                QTimer::singleShot(msec, &app, &QCoreApplication::quit);
+        }
 
         // Load a file specified as argument (or by Finder) in the Mib Editor
         if (!file_to_open.isEmpty())

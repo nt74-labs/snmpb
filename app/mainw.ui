@@ -1276,15 +1276,12 @@
          </layout>
         </item>
         <item>
-         <widget class="QTextEdit" name="LogOutput">
+         <widget class="QPlainTextEdit" name="LogOutput">
           <property name="enabled">
            <bool>false</bool>
           </property>
           <property name="readOnly">
            <bool>true</bool>
-          </property>
-          <property name="acceptRichText">
-           <bool>false</bool>
           </property>
          </widget>
         </item>
@@ -1329,6 +1326,8 @@
      <string>&amp;View</string>
     </property>
     <addaction name="actionViewTree"/>
+    <addaction name="actionViewWatches"/>
+    <addaction name="actionViewPolls"/>
     <addaction name="actionViewModules"/>
     <addaction name="actionViewEditor"/>
     <addaction name="actionViewDiscovery"/>
@@ -1360,6 +1359,13 @@
     </property>
     <addaction name="actionBookmarkThisOid"/>
     <addaction name="actionManageBookmarks"/>
+   </widget>
+   <widget class="QMenu" name="menuPolls">
+    <property name="title">
+     <string>Po&amp;lls</string>
+    </property>
+    <addaction name="actionCreatePoll"/>
+    <addaction name="actionManagePolls"/>
    </widget>
    <widget class="QMenu" name="mibMenu">
     <property name="title">
@@ -1395,6 +1401,7 @@
    <addaction name="menuOperations"/>
    <addaction name="menuTools"/>
    <addaction name="menuBookmarks"/>
+   <addaction name="menuPolls"/>
    <addaction name="mibMenu"/>
    <addaction name="helpMenu"/>
   </widget>
@@ -1662,6 +1669,27 @@
   <action name="actionManageBookmarks">
    <property name="text">
     <string>&amp;Manage Bookmarks…</string>
+   </property>
+  </action>
+  <action name="actionViewPolls">
+   <property name="text">
+    <string>Po&amp;lls</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+8</string>
+   </property>
+  </action>
+  <action name="actionCreatePoll">
+   <property name="text">
+    <string>&amp;Create Poll…</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Shift+P</string>
+   </property>
+  </action>
+  <action name="actionManagePolls">
+   <property name="text">
+    <string>&amp;Manage Polls…</string>
    </property>
   </action>
   <action name="actionExpandAll">

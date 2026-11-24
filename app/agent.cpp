@@ -85,6 +85,7 @@ Agent::Agent(Snmpb *snmpb)
 
     tls_configured = false;
     traps = nullptr;
+    v3mp = nullptr;
     trapcount = 1;
 
     Snmp::socket_startup();  // Initialize socket subsystem
@@ -102,7 +103,10 @@ Agent::Agent(Snmpb *snmpb)
         if (status != SNMP_CLASS_SUCCESS)
         {
             status2 = status;
-            // Try dropping IPv6
+            // Try dropping IPv6. A construction that reported failure has
+            // still allocated its object; reassigning the pointer without
+            // deleting it used to leak it (the ASan exit-time inventory).
+            delete snmp;
             snmp = new SnmpbSession(status, UdpAddress("0.0.0.0"));
             if (status != SNMP_CLASS_SUCCESS)
             {
@@ -111,6 +115,7 @@ Agent::Agent(Snmpb *snmpb)
                 // Disable IPv4, for the current run only
                 s->PreferencesObj()->SetEnableIPv4(false);
                 // Try dropping IPv4
+                delete snmp;
                 snmp = new SnmpbSession(status, UdpAddress("::"));
                 if (status != SNMP_CLASS_SUCCESS)
                 {
@@ -169,6 +174,29 @@ Agent::Agent(Snmpb *snmpb)
     QString traperr;
     if (!StartTrapReceiver(&traperr))
         trap_error = traperr;
+}
+
+Agent::~Agent()
+{
+    // First: release the log singleton. The session objects log while they
+    // are destroyed (USM/AuthPriv announce their protocols going away), and
+    // our AgentLog subclass writes to the Log tab -- which is already gone
+    // when these destructors run (the main window outlives nothing here).
+    // After cleanup(), DefaultLog::log() falls back to a stdout logger, so
+    // teardown logging stays visible and harmless. The later cleanup() call
+    // in ~Snmpb is then a no-op.
+    DefaultLog::cleanup();
+
+    // The notification sockets first (they use the session), then the
+    // session -- the snmp++ graph behind it (transport mappings, which close
+    // their sockets, the event list, the notify queues) goes with it -- then
+    // the v3 message processor, which owns the USM and the security models.
+    // The varbinds form's Ui struct is ours (the dialog itself is parented
+    // to the tree and goes with the window).
+    delete traps;
+    delete snmp;
+    delete v3mp;
+    delete vbui;
 }
 
 bool Agent::GetStartupResult(QString &err)
@@ -427,7 +455,7 @@ void Agent::Init(void)
                                "relearned.")
                                 .arg(s->GetBootCounterConfigFile(),
                                      BootCounterProblem(status));
-        s->MainUI()->LogOutput->append(err);
+        s->MainUI()->LogOutput->appendPlainText(err);
         QMessageBox::warning ( NULL, tr("SnmpB"), err,
                                QMessageBox::Ok, Qt::NoButton);
     }
@@ -447,7 +475,7 @@ void Agent::Init(void)
                                "requests as replays after a restart.")
                                 .arg(s->GetBootCounterConfigFile(),
                                      BootCounterProblem(status));
-        s->MainUI()->LogOutput->append(err);
+        s->MainUI()->LogOutput->appendPlainText(err);
         QMessageBox::warning ( NULL, tr("SnmpB"), err,
                                QMessageBox::Ok, Qt::NoButton);
     }
@@ -461,7 +489,7 @@ void Agent::Init(void)
                                "SNMPv1 and v2c are unaffected; SNMPv3 requests "
                                "will fail until this is fixed.")
                                 .arg(Snmp::error_msg(status));
-        s->MainUI()->LogOutput->append(err);
+        s->MainUI()->LogOutput->appendPlainText(err);
         QMessageBox::warning ( NULL, tr("SnmpB"), err,
                                QMessageBox::Ok, Qt::NoButton);
     }
@@ -594,7 +622,7 @@ void Agent::SelectAgentProfile(QString *prefprofile, int prefproto)
 }
 
 int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
-{    
+{
     if (!snmp)
         return -1;
 
@@ -602,7 +630,42 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
                         (s->MainUI()->AgentProfile->currentText());
     if (!ap)
         return -1;
-    
+
+    // The protocol the radio buttons select; the profile only records what
+    // the agent supports.
+    int proto = version1;
+    if (s->MainUI()->AgentProtoV3->isChecked())
+        proto = version3;
+    else if (s->MainUI()->AgentProtoV2->isChecked())
+        proto = version2c;
+
+    QString error;
+    const bool ok = SetupForProfile(ap, proto, oid, t, p, usevblist, &error);
+    if (!ok && !error.isEmpty())
+    {
+        // The interactive paths keep the modal report the user just asked
+        // for; background callers (the polls) read `error` instead.
+        QMessageBox::warning(NULL, tr("SnmpB"), error,
+                             QMessageBox::Ok, Qt::NoButton);
+    }
+    return ok ? 0 : -1;
+}
+
+// The UI-free core of every request setup: one profile, one protocol
+// version, one OID. Everything that can go wrong lands in `error` as a
+// cause-first sentence -- no dialogs, because the caller may be a timer
+// driven poll that must never block the GUI on a dead agent.
+bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
+                            SnmpTarget **t, Pdu **p, bool usevblist,
+                            QString *error)
+{
+    if (!snmp)
+    {
+        *error = tr("The SNMP session is not ready. Check the startup "
+                    "message in the Log tab.");
+        return false;
+    }
+
     // Create an address object from the entered values. The address type
     // selects the snmp++ transport mapping: UdpAddress picks the datagram
     // mapping, TcpAddress the RFC 3430 client mapping (ADR 0006). Nothing
@@ -620,14 +683,11 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
         // TLSTM carries SNMPv3 with the Transport Security Model (RFC 5591).
         // A v1/v2c TLS request is not a thing the protocol defines, so say so
         // instead of sending a message the agent will discard.
-        if (!s->MainUI()->AgentProtoV3->isChecked())
+        if (proto != version3)
         {
-            QMessageBox::warning(
-                NULL, tr("SnmpB"),
-                tr("The TLS profile \"%1\" requires SNMPv3 (TSM).\n"
-                   "Select SNMPv3 for this agent.").arg(ap->GetName()),
-                QMessageBox::Ok, Qt::NoButton);
-            return -1;
+            *error = tr("The TLS profile \"%1\" requires SNMPv3 (TSM). "
+                        "Select SNMPv3 for this agent.").arg(ap->GetName());
+            return false;
         }
         tls_address = TlsAddress(address_bytes.constData());
         address = &tls_address;
@@ -648,24 +708,18 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
     // is done by the address object.
     if (!address->valid())
     {
-        QString err = tr("Invalid Address or DNS Name: %1\n")
-                              .arg(ap->GetAddress());
-        QMessageBox::warning ( NULL, "SnmpB", err, 
-                               QMessageBox::Ok, Qt::NoButton);
-        return -1;
+        *error = tr("Invalid address or DNS name: %1").arg(ap->GetAddress());
+        return false;
     }
 
     if (ap->UsesTls())
     {
-        QString error;
-        if (!ConfigureTls(ap, &error))
+        QString tls_error;
+        if (!ConfigureTls(ap, &tls_error))
         {
-            QMessageBox::warning(
-                NULL, tr("SnmpB"),
-                tr("The TLS settings of profile \"%1\" cannot be used:\n\n%2")
-                    .arg(ap->GetName(), error),
-                QMessageBox::Ok, Qt::NoButton);
-            return -1;
+            *error = tr("The TLS settings of profile \"%1\" cannot be "
+                        "used: %2").arg(ap->GetName(), tls_error);
+            return false;
         }
     }
 
@@ -673,7 +727,7 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
 
     Pdu *pdu = new Pdu();
 
-    if (s->MainUI()->AgentProtoV3->isChecked())
+    if (proto == version3)
     {
         // For SNMPv3 we need a UTarget object
         UTarget *utarget = new UTarget(*address);
@@ -687,7 +741,7 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
         // For SNMPv1/v2c we need a CTarget
         CTarget *ctarget = new CTarget(*address);
 
-        if (s->MainUI()->AgentProtoV2->isChecked())
+        if (proto == version2c)
         {
             ConfigTargetFromSettings(version2c, ctarget, ap);
             theoid = ConfigPduFromSettings(version2c, oid, pdu, ap, usevblist);
@@ -703,22 +757,19 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
 
     if (ap->UsesTls())
     {
-        QString error;
-        if (!EnsureTlsContext(ap, *address, pdu, &error))
+        QString tls_error;
+        if (!EnsureTlsContext(ap, *address, pdu, &tls_error))
         {
-            QMessageBox::warning(
-                NULL, tr("SnmpB"),
-                tr("Could not establish the TLS context of profile \"%1\":\n\n%2")
-                    .arg(ap->GetName(), error),
-                QMessageBox::Ok, Qt::NoButton);
+            *error = tr("Could not establish the TLS context of profile "
+                        "\"%1\": %2").arg(ap->GetName(), tls_error);
             delete pdu;
-            return -1;
+            return false;
         }
     }
 
     *p = pdu;
-    
-    return 0;
+
+    return true;
 }
 
 bool Agent::TlsProfileSelected(void) const
@@ -1319,6 +1370,59 @@ Agent::SingleResult Agent::GetSingleValue(const QString &oid,
         return SingleResult::RequestFailed;
     }
 
+    return SingleGet(target, pdu, view, error);
+}
+
+// One synchronous GET against a *named* agent profile, independent of what
+// the Remote SNMP Agent box currently shows. This is what a poll is: an
+// autonomous monitor that keeps asking its own agents while the user works
+// somewhere else, so the profile comes from the poll's definition and the
+// protocol from what the profile itself supports (v3, then v2c, then v1).
+// No dialogs -- a timer driven caller reports failures in its status cells.
+Agent::SingleResult Agent::GetSingleValueForProfile(const QString &profile,
+                                                    const QString &oid,
+                                                    ValueFormatting::View *view,
+                                                    QString *error)
+{
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;
+
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile(profile);
+    if (!ap)
+    {
+        *error = tr("The agent profile \"%1\" no longer exists. Re-add it "
+                    "or remove this series from the poll.").arg(profile);
+        return SingleResult::RequestFailed;
+    }
+
+    // The profile's own protocol support, most secure first — but v3 only
+    // when the profile can actually name a USM user: a v3 request without a
+    // security name is noise the engine rejects ("Unknown SecurityName"),
+    // which is exactly what a profile with the v3 box ticked and no user
+    // configured would otherwise produce every tick.
+    bool v1 = false, v2 = false, v3 = false;
+    ap->GetSupportedProtocol(&v1, &v2, &v3);
+    if (v3 && ap->GetSecName().trimmed().isEmpty())
+        v3 = false;
+    const int proto = v3 ? version3 : (v2 ? version2c : version1);
+
+    if (!SetupForProfile(ap, proto, oid, &target, &pdu, false, error))
+    {
+        delete target;
+        delete pdu;
+        return SingleResult::RequestFailed;
+    }
+
+    return SingleGet(target, pdu, view, error);
+}
+
+// The request/response half shared by both single-GET paths above: send,
+// classify the failure, render the answer through the formatter the result
+// table uses. Takes ownership of target and pdu.
+Agent::SingleResult Agent::SingleGet(SnmpTarget *target, Pdu *pdu,
+                                     ValueFormatting::View *view,
+                                     QString *error)
+{
     const int status = snmp->get(*pdu, *target);
     const int pdu_error = (status == SNMP_CLASS_SUCCESS)
                               ? pdu->get_error_status()

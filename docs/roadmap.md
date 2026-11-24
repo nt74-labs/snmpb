@@ -531,12 +531,53 @@ Measured scenarios, same script on the lab box, app on `re-01`:
 | profile dialog open/close x100 | dialog objects, FDs, RSS |
 | 50 TLS reconnects + 10 agent restarts | socket leak, engine-ID cache growth |
 
-Known items to fix here: `TrapItem` keeps a `new Vb(...)` per binding and never
-frees it (deferred from Phase 2); the trap list has no cap; nothing bounds the
-MIB editor's undo history. The engine-ID cache is already bounded by the
-library, so that one is a configuration line rather than new code:
-`v3MP::set_cache_size_limit` and `USM::set_max_discovered_engine_ids` (api audit
-§4.8) — record the values chosen here in the manual's troubleshooting page.
+Progress (2026-11-23): the exit-time leak inventory is **gone**. Every class
+the first sanitizer run named now destroys what it owns, verified by running
+the real application under ASan+LSan with an automated clean exit:
+
+- `Agent` owns the session graph (`SnmpbSession`, `TrapReceiver`, `v3MP`,
+  the varbinds `Ui`), and releases the snmp++ log singleton *before* the
+  session teardown — the sessions log while they die (`USM::~USM`), and the
+  Log widget is already gone at that point (found as a SEGV under ASan;
+  after `DefaultLog::cleanup()` snmp++ falls back to its stdout logger).
+- `Discovery` stops and joins its `DiscoveryThread` before the thread's
+  session object is freed; `DiscoveryThread` deletes its own session and
+  no longer dereferences an uninitialised pointer when no transport is
+  enabled.
+- `AgentProfileManager`/`USMProfileManager` delete their profiles in the
+  destructor body — deliberately *before* the member dialog dies, whose
+  tree owns the profile rows.
+- `Preferences` deletes its form `Ui`; `Snmpb` tears down in dependency
+  order (discovery thread, then Agent) and runs the SDK-mandated
+  `DefaultLog::cleanup()`. snmp++ 4.0.2 has no global socket shutdown —
+  `~Snmp` closes the transport sockets per session — so none is faked.
+- `TrapItem` frees the `Vb` copies it made at arrival time; the trap log
+  keeps the newest 10 000 notifications and drops the oldest.
+- `main()` gained an `SNMPB_AUTO_QUIT_MS` hook (same pattern as
+  `SNMPB_FOCUS_TRACE`): an automated run can exit through the normal path,
+  which is what makes the leak check reproducible headlessly.
+
+Measured with the final ASan binary: exit report = **0 direct leaks**; the
+residual 1 214 B in 12 allocations are indirect, reachable only through the
+suppressed net-snmp process-lifetime state (Qt runtime internals). 18/18
+suites pass under ASan+LSan.
+
+Resource table so far (lab box, debug build, polls + debug logging on):
+
+| Scenario | Result |
+|---|---|
+| idle ~5 min, polls on, debug on | RSS flat ~97.7 MB (+12 kB/min tail), CPU 0.7–0.9 %, threads/FDs constant |
+| 1 000 v2c traps at ~50/s | RSS +1.5 MB during, flat 30 s after; FDs constant; Recv-Q drained |
+| MIB library reload x10 (F5) | plateau ~109.7 MB after warm-up, +4 kB over the last five, ~1.1 s per reload, FDs constant |
+
+Remaining rows: walk of `1.3.6.1.2.1` twice (needs a scripted walk), profile
+dialog x100 and 50 TLS reconnects (need the Phase 4 TLS bed). The MIB
+editor's unbounded undo history is the one known item still open here; the
+editor is a `QTextEdit`, and the choice to record is clear-on-save versus a
+documented depth. `TrapItem`'s binding copies and the uncapped trap list are
+fixed above; the engine-ID cache limits (`v3MP::set_cache_size_limit`,
+`USM::set_max_discovered_engine_ids`) are configuration lines still to
+record in the manual's troubleshooting page.
 Snmp++'s OpenSSL legacy provider is now unloaded in `main()` after the sessions
 are destroyed; keep it in the sanitizer run's scope so a reintroduced leak shows
 up there.
