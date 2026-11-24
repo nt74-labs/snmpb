@@ -7,6 +7,24 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **A code-audit remediation phase in the roadmap, ordered before the manual.**
+  A full audit of the 2.0 codebase (strict rebuild, two automated sweeps, every
+  claim hand-verified) is written up as Phase 7A in `docs/roadmap.md`, between
+  the finished Phase 7 and the manual — the manual stays the last roadmap point,
+  because a troubleshooting page must not document behaviour the audit found
+  unsafe. The phase carries the six memory/threading defects the audit confirmed
+  (a stack buffer overflow and a null dereference in the discovery path, a
+  `UTarget` leak on failed TLS setups, GUI access from the discovery worker
+  thread, uninitialised target/PDU pointers, and signal connections that
+  accumulate on every OID pick), the two Windows 11 build blockers that mean
+  that deliverable has never been attempted (net-snmp only discoverable through
+  pkg-config, and POSIX-only headers in the TLS support), the Qt 6.12
+  deprecation set with the three `-Wno-error=` lines that would let CI pass
+  green with them present, the polling request path that the trap receiver
+  already replaces with `QSocketNotifier`, the dead code (38 of 44 resource
+  entries, nine dead members, two flags gating five dead branches), and the
+  CI matrix that would have caught most of it. Full detail with reproduction
+  commands: `~/projects/agent-reports/2026-11-24-snmpb-code-audit.md`.
 - **An error catalogue and a keyboard-only audit, in `docs/`.** Phase 6's two
   text deliverables are written down where the next person will find them:
   `docs/error-catalogue.md` lists every failure the application can show — exact

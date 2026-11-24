@@ -626,10 +626,170 @@ up there.
 swap, idle CPU), RSS is flat after warm-up within ±5 %, no descriptor grows over
 a run, swap stays at zero, and the leak path is gone rather than documented.
 
+### Phase 7A — code-audit remediation: memory safety, Windows 11, CI (2026-11-24)
+
+Source: `~/projects/agent-reports/2026-11-24-snmpb-code-audit.md`. Method, so
+the numbers below are reproducible: a strict rebuild (0 errors, 12 deprecation
++ 30 extra-strict warnings), two automated sweeps, then hand verification of
+every claim — three sweep claims did not survive verification and are marked
+do-not-action in the report. The audit was commissioned against the goal the
+release set itself: industry-standard code on Windows 11, Linux and macOS.
+It found the application above average for a Qt desktop application and not
+yet at that bar, for three reasons: six memory/threading defects, two Windows
+build blockers, and a warning gate that would pass CI green with the
+deprecations still present (and no CI to pass in the first place).
+
+The ordering rule for this phase: **Phase 8 is written last and must not
+document behaviour the code cannot guarantee.** The discovery path carries
+three of the six defects and has no test at all; it is fixed first.
+
+#### A. Memory safety and threading — lands before Phase 8
+
+| # | Defect | Location | Fix | Verified by |
+|---|---|---|---|---|
+| A1 | Stack buffer overflow: `strcpy` of an unbounded, agent-supplied `sysAddress` into `char buf[52]`, then `strtok` three times against the same buffer | `discovery.cpp:646-652` | split on `/` with `QString::split`; `strcpy`/`strtok` gone | new `tst_discovery` feeds a 200-character address row, run under ASan |
+| A2 | Null dereference: `snmp->aborting` with `snmp` null when both IP families are disabled — `~Discovery` calls `Abort()` before `wait()` | `discovery.cpp:277-280` | guard on `snmp` and on the session status | exit with both families disabled and a scan in flight |
+| A3 | `UTarget` leak: `*t` assigned before the TLS-context check, only `pdu` deleted on failure; the seven interactive callers `return` bare, the poll path already frees correctly | `agent.cpp:776` (delete at 780), callers at 2224/2323/2378/2433/2492/2591/3126 | free the target in the failing branch — then superseded by A5, which makes the leak class impossible | new `tst_agent_tls` counts allocations across a failed TLS setup under LSan |
+| A4 | GUI widgets and the profile manager read from the `DiscoveryThread::run()` worker thread (Qt rule: UB); the snmp++ session is built on the GUI thread and used on the worker; `aborting` is an unguarded `bool` | `discovery.cpp:487-590` | read every GUI value before `start()`, build the session inside `run()`, `std::atomic<bool>` for `aborting`; the signals stay queued | TSan run of a scan |
+| A5 | Seven uninitialised `SnmpTarget *target; Pdu *pdu;` pairs, ~40 manual `new`/`delete` sites — any future early `return` is a leak | `agent.cpp` ×7 sites | an RAII holder (`std::unique_ptr<SnmpTarget>` / `<Pdu>`) produced by `Setup`; snmp++ types are not QObjects, so `deleteLater`/parenting do not apply | 18/18 suite plus the walk and table rows of the Phase 7 lab run unchanged |
+| A6 | Signal connections accumulate: `SetValueWidget()` re-connects `GetValueLe` on every OID pick (and `GetValueCb` per enum re-select); after N picks the slot fires N times — the one defect that gets worse with use | `mibselection.cpp:458,491` | `Qt::UniqueConnection` (one word) or move the connects to the constructor; the manually-deleted validators become `std::unique_ptr` | new `tst_mibselection`: five syntax changes, one invocation |
+
+#### B. Windows 11 — the deliverable has never been attempted
+
+Two independent hard blockers, both found at configure/compile time, so
+nothing further in the Windows path has ever been exercised:
+
+| # | Blocker | Location | Fix |
+|---|---|---|---|
+| B1 | net-snmp discovered only through pkg-config; MSVC has no pkg-config, so configure fails before a single file compiles | `cmake/SnmpBDependencies.cmake:89` | `cmake/FindNetSNMP.cmake` (CONFIG package → pkg-config → manual), plus a `vcpkg.json` manifest so `vcpkg install && cmake --preset windows-release` is one documented command |
+| B2 | `<arpa/inet.h>` included unconditionally, `inet_ntop` at 142/147 — `netaddress.cpp` and `trapreceiver.cpp` already do this correctly | `tlssupport.cpp:17` | the same `_WIN32` include block, placed before the Qt includes (`winsock2.h` must precede `windows.h`) |
+
+Hygiene in the same commit: `/utf-8` (26 sources carry non-ASCII em dashes;
+MSVC without it decodes them with the system codepage — mojibake or `C4819`),
+`/permissive-`, `WIN32_LEAN_AND_MEAN`, `NOMINMAX`; a `windows-msi` CPack
+preset and a WiX project (`packaging/windows/` currently holds one file);
+the INI key casing documented (Qt: INI keys are case-insensitive on Windows,
+case-sensitive on Unix — a hand-edited `ReadComm=` works there and silently
+loses the community here; the manual states the exact key names).
+
+**Verified by:** `cmake --preset windows-release` configures, builds and runs
+`ctest` on a Windows 11 VM — the first time anything has.
+
+#### C. Qt 6.12 currency and the warning gate
+
+- The 12 live deprecations: the old `QMessageBox::warning/critical` overload
+  ×5 (`agent.cpp:459,479,493,663,2924`), `invalidateFilter()` ×2
+  (`querymodels.cpp:354,363`), `QLibraryInfo::location()` (`main.cpp:108`),
+  and three **OpenSSL 4.x removals** (`X509_cmp_current_time`,
+  `ASN1_STRING_length`, `X509_NAME_get_text_by_NID` in `tlssupport.cpp`) —
+  these compile against OpenSSL 3 (the declared minimum) and are gone in 4.
+- Qt5's `foreach` macro, three sites (`mibhighlighter.cpp:103,147,182`):
+  deprecated in Qt 6, removed in Qt 7, and it copies every element. The
+  compiler is silent because Qt gates the deprecation behind
+  `QT_DISABLE_DEPRECATED_BEFORE`.
+- `SnmpBWarnings.cmake:36-38` adds `-Wno-error=deprecated-declarations`,
+  `-Wno-error=unused-result` and `-Wno-error=unused-but-set-variable`, so the
+  `ci-*` presets (which set `SNMPB_WARNINGS_AS_ERRORS=ON`) would be green
+  with all of the above present; the comment names a "roadmap (M2 clean-up)"
+  that no longer exists under that name. Fix the deprecations, delete the
+  three lines, and add `-DQT_DISABLE_DEPRECATED_BEFORE=0x060000` to the CI
+  presets so the next deprecation cannot slip in silently.
+- 185 string-based `SIGNAL()`/`SLOT()` connects across 16 files, mixed with
+  the new-style syntax inside the same files. Converted mechanically, a
+  mistyped signature becomes a compile error instead of a runtime warning.
+- Two editing accidents en route: two `connect()` calls on one physical line
+  (`snmpb.cpp:303-304`) and a string literal cast to `char*` handed to
+  `getBootCounter` (`agent.cpp:443`).
+
+#### D. Efficiency: the request path polls, the trap path does not
+
+`Agent::TimerExpired()` calls `SNMPProcessPendingEvents()` from a QTimer that
+is **never stopped** — `StopTimer()` has one caller, and it re-arms at 100 ms
+rather than stopping. Ten wake-ups per second forever, two hundred during a
+request; this is the measured "CPU 0.7–0.9 % at idle" row in the Phase 7 table
+and a 5 ms latency floor on every response. `trapreceiver.cpp:372` already
+drives its sockets from a `QSocketNotifier`; the request path takes the same
+shape, and `ASYNC_TIMER_MSEC`/`TRAP_TIMER_MSEC` disappear. The architecture
+note already names this as the target model; Phase 8's troubleshooting page
+must be written against the event-driven path, not the polled one.
+
+Smaller items in the same phase: `TableViewFrom`'s `/* TODO: make it async */`
+(`agent.cpp:2587`) moves here with its reason written down (the table model
+needs the full column list before `beginTable`); the `setuid` failure report
+goes to the Log tab instead of `printf` (`snmpb.cpp:120`); the first
+`setuid()`'s return value is checked (`snmpb.cpp:111`).
+
+#### E. Dead code and slop — bounded, no behaviour change
+
+- 38 of 44 `snmpb.qrc` entries are dead: the 2.0 asset set superseded by the
+  painted glyphs (`mibicons.h:8` says so explicitly). Only six files are
+  referenced anywhere. ~250 KB out of the binary and the tree.
+- Nine dead members. One hides a live bug: `MibModule::SendLogError` is never
+  called, and the direct `emit LogError(...)` sites it was meant to replace do
+  not set `ErrorWhileLoading`, which is read at `mibmodule.cpp:80`. Delete the
+  wrapper, set the flag at the emit sites.
+- Two permanently-false flags (`ignoreconformance`, `ignoreleafs`,
+  `mibview.cpp:875-876`) gate five dead branches in `PruneSubTree`: the
+  net-snmp `--tree-no-*` command-line flags are gone, the pruning logic
+  stayed.
+- Four dead build inputs: `app/defaults.list`, `app/snmpb.xml` (superseded by
+  `org.snmpb.SnmpB.mime.xml`, which *is* installed), `app/snmpb.rc` (never
+  compiled; packaging uses the `.ico` directly), `app/icons/feathericons/`
+  (a licence file and zero assets).
+- Three write-only fields, of which `MibIndexEntry::identityName` is also
+  serialised into the JSON cache on every write; the `identityRe` lazy
+  `[\\s\\S]*?` can bind the wrong OID on a file with several
+  MODULE-IDENTITY mentions and has no test.
+- Eleven duplication groups. The largest is 45 lines byte-identical
+  (`AsyncCallback` vs `AsyncCallbackSet`, `agent.cpp:1924-1978` against
+  `:2122-2173`); the 13 "Could not send the X request" literals collapse
+  into one `ReportSendFailure()` helper.
+- ~70 of 687 translation messages no longer match the source. `lupdate`
+  runs before Phase 8's l10n sweep, so translators diff against reality.
+- Two renames that remove a readability trap: `GetSyntaxName()` →
+  `GetSyntaxLabel()` and `GetSyntax()` → `GetSyntaxCode()`
+  (`mibselection.h:142-146`) — a `QString` and an `int` sharing a name
+  prefix.
+
+#### F. CI: the presets exist, nothing runs them
+
+No `.github/`. The `ci-linux`, `ci-macos` and `ci-linux-asan` presets are
+referenced by `BUILDING.md` and have never executed anywhere. A matrix is
+added: linux, macos, linux-asan (with `tests/lsan.supp`), **windows** (the
+need for which B1/B2 prove), plus the two gates that already pass locally and
+would have caught A1, A6 and several deprecations — `tools/audit-ui.py`
+static and `tools/keyboard-audit.py` under Xvfb.
+
+#### G. Security, one decision
+
+`agents.ini` is created with the process umask (measured on the lab:
+`-rw-r--r--`, world-readable) and holds the write community and the TLS key
+passphrase. After the first write, set owner-only permissions; on Windows the
+manual documents the file's DACL instead. TLS verification-on-by-default
+already meets the bar; this is the last plaintext at rest.
+
+#### Order and done
+
+A first (A1, A2, A6 are hours; A3–A5 one session), then B, then C, D and E in
+any order, F once B lands — CI needs the Windows preset to exist before it can
+run it. Phase 8 starts after A and B: the manual documents behaviour, and
+those are the two that change it.
+
+**Done when:** ASan/LSan and TSan are clean on the discovery and TLS paths;
+the six defect rows have regression tests; `cmake --preset windows-release`
+builds and passes `ctest` on Windows 11; a CI matrix runs the presets,
+`audit-ui.py` and `keyboard-audit.py` green; the strict build is at zero
+deprecations and the three `-Wno-error=` lines are gone; the request path is
+`QSocketNotifier`-driven and the idle row of the Phase 7 resource table is
+re-measured at zero wake-ups; everything in E is deleted, not deferred.
+
 ### Phase 8 — built-in manual (F1) for users
 
 The manual is currently a placeholder. This phase makes it the thing a new user
-reads first, and the thing an experienced user presses F1 for.
+reads first, and the thing an experienced user presses F1 for. It is written
+after Phase 7A: the manual documents behaviour, and 7A is the phase that fixes
+the behaviour the audit found unsafe — a troubleshooting page that explains a
+crash the fix removes would be a page written for the wrong binary.
 
 - context help: F1 opens the page for the focused dialog or panel, not a generic
   index;
@@ -710,9 +870,14 @@ None of the four phases adds a dependency:
 - TLS adds no Qt module;
 - certificates are files the user picks, so there is nothing to install.
 
-The installers keep their current shape. The only packaging-adjacent decision is
-whether the profile dialog offers "system trust store" as a trust-store choice;
-2.1 says no, PEM file or directory only.
+The installers keep their current shape, with one addition that Phase 7A
+makes explicit: the Windows deliverable stops being aspirational. `vcpkg.json`
+plus a `windows-msi` CPack preset turn `packaging/windows/` (currently one
+`license.rtf`) into a real installer; net-snmp, OpenSSL and snmp++ were already
+Windows-capable dependencies, so this adds no new library — only the discovery
+and packaging that the audit found missing. The only other packaging-adjacent
+decision is whether the profile dialog offers "system trust store" as a
+trust-store choice; 2.1 says no, PEM file or directory only.
 
 ## 9. Risks
 
@@ -724,6 +889,8 @@ whether the profile dialog offers "system trust store" as a trust-store choice;
 | Trap fix turns into the M4/M5 session refactor | release slips | Phase 2 keeps the timer; the refactor stays a separate item |
 | Scope creep from "traps like iReasoning" | 2.1 becomes a workflow release | filtering/severity/persistence explicitly listed as out |
 | DTLS demand appears | cannot be met by configuration | stated up front: not in the library |
+| OpenSSL 4.x removes `X509_cmp_current_time`, `ASN1_STRING_length`, `X509_NAME_get_text_by_NID` (deprecated already, measured against 4.1.0) | a Homebrew/deployment upgrade silently breaks the TLS build | Phase 7A migrates the three call sites; until then OpenSSL 3 stays the pinned minimum |
+| The `QSocketNotifier` request path regresses a transport | timeouts or missed responses where the poll never missed one | the Phase 7 walk and TLS rows re-run as the acceptance test; the timer is kept behind a build flag for one release |
 
 ## 10. Definition of done for 2.1
 
@@ -741,6 +908,12 @@ whether the profile dialog offers "system trust store" as a trust-store choice;
   dialog operable keyboard-only, one error catalogue.
 - Phase 7's baseline table exists for every scenario, with a flat RSS and no
   descriptor growth.
+- Phase 7A passes: the six audit defect rows are fixed with regression tests,
+  sanitizer-clean on the discovery and TLS paths; `cmake --preset
+  windows-release` builds and passes `ctest` on Windows 11; a CI matrix runs
+  the presets and both UI gates green; zero deprecations under
+  `-DQT_DISABLE_DEPRECATED_BEFORE=0x060000`; the request path is
+  event-driven and the Phase 7 idle row is re-measured.
 - Phase 8's manual covers every dialog and menu action, F1 is contextual, and
   the screenshots regenerate with one command.
 
