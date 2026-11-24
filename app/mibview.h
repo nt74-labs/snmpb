@@ -28,6 +28,7 @@
 #include <qtimer.h>
 #include <qpixmap.h>
 #include <QContextMenuEvent>
+#include <QPointer>
 #include <qtreewidget.h>
 #include <qheaderview.h>
 #include "ui_find.h"
@@ -231,7 +232,10 @@ private:
     int ignoreconformance;
     int ignoreleafs;
     
-    QList<BasicMibView*> views;
+    // Registered views, not owned: a view can be destroyed at any time (the
+    // SET/GET dialog's tree is stack-scoped), so hold QPointers and skip the
+    // dead ones instead of dereferencing freed widgets (audit A7).
+    QList<QPointer<BasicMibView>> views;
 };
 
 #endif /* MIBVIEW_H */

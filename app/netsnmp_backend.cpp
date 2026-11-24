@@ -91,7 +91,12 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
-#include <syslog.h>
+#ifndef _WIN32
+#include <syslog.h>   // LOG_ERR / LOG_WARNING
+#endif
+// On Windows net-snmp's own <net-snmp/library/snmp_logging.h>, included
+// above, defines the LOG_* priority constants syslog.h carries on Unix;
+// only the constants are used here, never syslog() itself.
 
 namespace
 {

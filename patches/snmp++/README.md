@@ -5,8 +5,22 @@ the release tarball before building it, and each one is an upstream candidate
 with a defect report next to it.
 
 Apply order is the file-name order; all are `-p1` against the extracted
-`snmp++-<version>/` tree. `tools/snmppp-build.sh` downloads the pinned release,
-verifies its SHA-256, applies everything here and installs a static build.
+`snmp++-<version>/` tree. `tools/snmppp-build.sh` (Unix) and
+`tools/snmppp-build.cmd` (Windows/MSVC) download the pinned release, verify
+its SHA-256, apply everything here and install a static build.
+
+## 0006-msvc-transport-includes.patch (4.0.2)
+
+The three transport files include `<arpa/inet.h>` unconditionally, so the
+MSVC build of the library failed before a single object compiled
+(`error C1083`, measured 2026-11-24 on the Windows 11 lab VM against the VS
+2022 toolset). The include is redundant on every platform — `libsnmp.h`, which
+each of these files already includes first, pulls `winsock2.h` on Windows and
+`arpa/inet.h` on Unix — but it is fatal on MSVC, which has no such header.
+The patch wraps it in the `WIN32` guard the same files already use for
+`fcntl.h`, `unistd.h` and `sys/select.h`, which upstream (or our earlier
+patches) had guarded already. A no-op on Unix; it is what makes the Windows
+link of snmp++ the same code the lab tests.
 
 ## 0001-tcp-client-reconnect.patch (4.0.2)
 

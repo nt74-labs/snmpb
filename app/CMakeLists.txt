@@ -143,6 +143,11 @@ target_include_directories(snmpb_export PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 add_library(snmpb_trapreceiver STATIC trapreceiver.cpp trapreceiver.h)
 target_link_libraries(snmpb_trapreceiver PUBLIC Qt6::Core SnmpB::snmp++)
 target_link_libraries(snmpb_trapreceiver PRIVATE SnmpB::warnings)
+# The receiver opens sockets itself; on Windows those calls live in ws2_32
+# and the consumers of this library need it on their link line too.
+if(WIN32)
+    target_link_libraries(snmpb_trapreceiver PUBLIC ws2_32)
+endif()
 target_include_directories(snmpb_trapreceiver PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Query result models. Same reasoning: they hold finished strings, depend on
@@ -193,6 +198,11 @@ target_link_libraries(snmpb PRIVATE
     OpenSSL::SSL
     OpenSSL::Crypto
     )
+# netaddress.cpp / tlssupport.cpp call Winsock directly (getaddrinfo,
+# inet_pton, inet_ntop); on Unix the same calls are in libc.
+if(WIN32)
+    target_link_libraries(snmpb PRIVATE ws2_32)
+endif()
 
 target_include_directories(snmpb PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}

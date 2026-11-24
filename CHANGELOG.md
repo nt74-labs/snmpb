@@ -7,6 +7,34 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Windows 11 as a buildable platform.** `cmake --preset windows-release`
+  configures, builds and links `snmpb.exe` with MSVC 19.44, passes
+  **18/18** CTest suites, and the application runs — a headless
+  (`QT_QPA_PLATFORM=offscreen`) launch with the existing
+  `SNMPB_AUTO_QUIT_MS` hook starts the window, loads the MIB tree and exits
+  through the normal teardown path with exit code 0. Getting there took:
+  `cmake/FindNetSNMP.cmake` (net-snmp discovered via a config package,
+  pkg-config, or a manual `NETSNMP_ROOT` search with the version gate parsed
+  from the generated `net-snmp-config.h` — vcpkg has **no net-snmp port**
+  and upstream ships no Windows binaries since 5.7.0, so `tools/netsnmp-build.cmd`
+  builds the win32 tree from the same tarball the lab tests, as DLLs so its
+  CRT matches the process-wide one); `tools/snmppp-build.cmd` (the Windows
+  twin of the .sh, same SHA-pinned tarball and patches); `vcpkg.json`
+  (OpenSSL, the one dependency vcpkg serves); `ws2_32` linked for the app,
+  the trap receiver and the net-address test on Windows; and MSVC hygiene in
+  `SnmpBWarnings.cmake` (`/W4 /utf-8 /permissive-`, `WIN32_LEAN_AND_MEAN`,
+  `NOMINMAX`). The Unix discovery paths are byte-for-byte unchanged — the
+  macOS and test-host suites pass through the new module.
+- **Two upstreamable dependency patches.** `patches/snmp++/0006-msvc-transport-includes.patch`
+  guards the three unconditional `<arpa/inet.h>` includes in snmp++'s
+  transport files (MinGW supplies the header, MSVC does not — this is what
+  kept the library unbuildable on MSVC; a no-op on Unix). And a new patch
+  series `patches/net-snmp/0001-win32-missing-exports.patch` adds the
+  missing `NETSNMP_IMPORT` to `netsnmp_init_mib_internals`, `which_module`
+  and `snprint_octet_string` — without it the win32 DLL simply does not
+  export functions the MIB backend calls (Unix exports every symbol by
+  default, so only the MSVC link noticed: `LNK2019` ×3, exports 649 → 652
+  after the patch).
 - **A code-audit remediation phase in the roadmap, ordered before the manual.**
   A full audit of the 2.0 codebase (strict rebuild, two automated sweeps, every
   claim hand-verified) is written up as Phase 7A in `docs/roadmap.md`, between
@@ -233,6 +261,25 @@ versioning follows [Semantic Versioning](https://semver.org/).
   at twenty lines.
 
 ### Fixed
+- **Seven memory-safety and lifetime defects the code audit confirmed**
+  (Phase 7A rows A1–A3, A5's pointer half, A6, A7 and A9, all fixed and
+  lab-verified the same day): a stack buffer overflow in the discovery
+  "add agent to profiles" path (an agent-supplied `sysAddress` copied into a
+  52-byte buffer with `strcpy`, plus a null-pointer crash on any row without
+  a "/"); a null dereference in `DiscoveryThread::Abort()` when both IP
+  families are disabled; a leaked `UTarget` on every failed interactive TLS
+  setup (proven by an ASan A/B run: the leak reappears without the fix at
+  `Agent::SetupForProfile`, and the report returns to the exact 1210-byte
+  indirect baseline with it); seven uninitialised `SnmpTarget *target; Pdu
+  *pdu;` pairs; signal connections in the SET dialog that accumulated on
+  every OID pick (the one defect that got worse with use — now
+  `Qt::UniqueConnection`); a use-after-free in the MIB loader registry
+  (`MibSelection` deleted its view without deregistering, so the next MIB
+  reload walked freed memory — the registry now holds `QPointer`s); and a
+  heap over-read in the table-instance scan when an agent answers an OID
+  equal to the table root (the hand-rolled string scan read past the
+  allocation; it now walks the numeric arcs). The new binary is deployed on
+  the lab and its GETs verified on the wire.
 - **A walk that could not walk anything said nothing useful.** Walking a
   scalar's instance (`sysName.0`) or one table cell (`ifDescr.1`) produced an
   empty table: GETNEXT leaves such a subtree on the first response, so the walk

@@ -276,7 +276,12 @@ void DiscoveryThread::Progress(void)
 
 void DiscoveryThread::Abort(void)
 {
-    snmp->aborting = true;
+    // Both address families disabled leaves this thread with no session at
+    // all (see the constructor), and the destructor calls Abort() on the
+    // way out -- dereferencing that null is how closing the application
+    // with a scan in flight crashed (audit A2).
+    if (snmp)
+        snmp->aborting = true;
 }
 
 DiscoverySnmp::DiscoverySnmp(int &status, const UdpAddress &addr)
@@ -638,25 +643,33 @@ void Discovery::ContextMenu ( const QPoint &pos )
 
 void Discovery::AddAgentToProfiles(void)
 {
-    QList<QTreeWidgetItem *> item_list = 
+    const QList<QTreeWidgetItem *> item_list =
                              s->MainUI()->DiscoveryOutput->selectedItems();
-    char buf[52]; // for IPv6 addr/port = 45+/+5+NULL
 
     for (int i = 0; i < item_list.size(); i++)
     {
-        strcpy(buf, item_list[i]->text(1).toLatin1().data());
-        QString address(strtok(buf, "/"));
+        // Column 1 is "address/port", filled from what the agent answered.
+        // The 2.0 code copied it into a 52-byte stack buffer with strcpy and
+        // strtok, so an agent answering with a long sysAddress overflowed the
+        // stack (audit A1); a row without a "/" even handed strstr's NULL+1
+        // to a QString constructor. One indexOf/mid pair keeps the exact
+        // semantics -- address before the first slash, port everything after
+        // it -- with no ceiling and no null arithmetic.
+        const QString endpoint = item_list[i]->text(1);
+        const int slash = endpoint.indexOf(QLatin1Char('/'));
+        const QString address = (slash >= 0) ? endpoint.left(slash)
+                                             : endpoint;
+        const QString port = (slash >= 0) ? endpoint.mid(slash + 1)
+                                          : QString();
+        const QString protocols = item_list[i]->text(2);
 
         s->APManagerObj()->Add(item_list[i]->text(0).isEmpty()?
-                               address:item_list[i]->text(0), 
-                               address, 
-                               QString(strstr(item_list[i]->text(1).toLatin1().data(), "/") + 1), 
-                               strstr(item_list[i]->text(2).toLatin1().data(), 
-                                      DISC_SNMP_V1)?true:false, 
-                               strstr(item_list[i]->text(2).toLatin1().data(), 
-                                      DISC_SNMP_V2C)?true:false, 
-                               strstr(item_list[i]->text(2).toLatin1().data(), 
-                                      DISC_SNMP_V3)?true:false, 
+                               address:item_list[i]->text(0),
+                               address,
+                               port,
+                               protocols.contains(QLatin1String(DISC_SNMP_V1)),
+                               protocols.contains(QLatin1String(DISC_SNMP_V2C)),
+                               protocols.contains(QLatin1String(DISC_SNMP_V3)),
                                s->MainUI()->DiscoveryAgentProfile->currentText());
     }
 }

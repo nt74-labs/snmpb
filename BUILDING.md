@@ -87,16 +87,36 @@ net-snmp, wipe the build directory before reconfiguring.
 
 Two supported toolchains:
 
-- **MSYS2 / MinGW-w64 (recommended, matches the shipped build):**
+- **MSVC (the toolchain the audit brought up and `tools/` scripts target):**
+  install Visual Studio 2022 Build Tools with the `VCTools` workload and
+  `Component.VC.CMake.Project`, Qt 6.8+ (MSVC edition), and vcpkg; then, from
+  a VS command prompt:
+
+  ```bat
+  vcpkg install                 &rem OpenSSL, from the vcpkg.json manifest
+  set OPENSSL_ROOT_DIR=<vcpkg>\installed\x64-windows
+  tools\netsnmp-build.cmd       &rem net-snmp from source, under c:\netsnmp
+  tools\snmppp-build.cmd        &rem snmp++ 4.0.2 from the pinned tarball
+  cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp -DCMAKE_PREFIX_PATH=c:/snmpb-deps;C:/Qt/6.12.1/msvc2022_64
+  cmake --build --preset windows-release
+  ```
+  Why the two `tools/` steps: net-snmp has shipped no official Windows
+  binaries since 5.7.0 and has no vcpkg port, and snmp++ is built from the
+  same SHA-pinned tarball with the same patches as the Unix builds — so
+  Windows links the same code the lab tests. net-snmp is built without
+  OpenSSL on purpose (snmpb uses it as the MIB compiler; USM crypto belongs
+  to snmp++) and as DLLs, so its CRT matches the process-wide one.
+- **MSYS2 / MinGW-w64:**
   ```bash
   pacman -S mingw-w64-x86_64-{cmake,ninja,gcc,qt6-base,qt6-svg,openssl,pkgconf}
   cmake --preset windows-release
   ```
-- **MSVC:** install Qt 6.8+ with `vcpkg`-provided OpenSSL, then use
-  `-G "Visual Studio 17 2022"` in a custom preset.
 
 Deployment is handled by `qt_generate_deploy_app_script()` at install time; no
-manual `windeployqt` invocation is required.
+manual `windeployqt` invocation is required. The net-snmp DLLs under
+`c:\netsnmp\bin` are not Qt plugins and must be copied beside `snmpb.exe`
+manually (or by the installer) — `qt_generate_deploy_app_script` does not
+know about them.
 
 ## Packaging
 
