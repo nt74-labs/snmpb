@@ -705,6 +705,17 @@ void MibEditor::AfterSave(void)
 {
     SetCurrentFileName(LoadedFile);
 
+    // The undo history is bounded by this, not by a depth limit: QTextEdit
+    // keeps every edit of the session, and a MIB file edited all afternoon
+    // grows an unbounded stack (Phase 7: "no list grows over a run"). A
+    // document that was just saved matches the file on disk; undoing past
+    // that point reaches states that no longer correspond to anything, so
+    // the stack starts fresh at every save. Redo of pre-save edits goes with
+    // it -- that is the accepted trade of clear-on-save. (QTextDocument has
+    // no maximum-depth setting; emulating one would mean reimplementing the
+    // stack for no gain over this.)
+    s->MainUI()->MIBFile->document()->clearUndoRedoStacks();
+
     // Order matters. Verify first: it parses the file with full diagnostics
     // and reports them in this window. Re-indexing afterwards rebuilds the
     // tree, and a rebuild would hide the fact that the parse just failed.
