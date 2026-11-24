@@ -890,8 +890,11 @@ void MibViewLoader::Load(QStringList &modules)
 
     for (int j=0; j < views.count(); j++)
     {
-        views[j]->SetDirty();
-        views[j]->clear();
+        if (views[j])
+        {
+            views[j]->SetDirty();
+            views[j]->clear();
+        }
     }
 
     loaded.clear();
@@ -946,6 +949,8 @@ void MibViewLoader::Load(QStringList &modules)
     const qint64 compile_ms = timer.elapsed();
     for (int j = 0; j < views.count(); j++)
     {
+        if (!views[j])
+            continue;
         const qint64 view_start = timer.elapsed();
         views[j]->Populate();
         emit Timing(tr("Tree view rebuilt in %1 ms (%2 modules compiled in "

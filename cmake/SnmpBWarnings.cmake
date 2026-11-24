@@ -17,7 +17,23 @@ option(SNMPB_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 option(SNMPB_SANITIZER "Enable sanitizer: address, undefined, thread or OFF" OFF)
 
 if(MSVC)
-    target_compile_options(snmpb_warnings INTERFACE /W4)
+    target_compile_options(snmpb_warnings INTERFACE
+        /W4
+        # 26 source files carry non-ASCII characters (em dashes in user
+        # strings): without /utf-8 MSVC decodes them with the system
+        # codepage, which is mojibake or C4819-as-error on a non-Western
+        # install (audit B).
+        /utf-8
+        # Conformance mode: the default accepts pre-C++11 MSVCExtensions the
+        # snmp++ headers do not exercise; turning it on now keeps the port
+        # honest.
+        /permissive-)
+    target_compile_definitions(snmpb_warnings INTERFACE
+        # <windows.h> drags in winsock1 and the min/max macros; snmp++ and
+        # tlssupport include winsock2.h themselves, and <algorithm>'s
+        # std::min/max must not be eaten by a macro.
+        WIN32_LEAN_AND_MEAN
+        NOMINMAX)
     if(SNMPB_WARNINGS_AS_ERRORS)
         target_compile_options(snmpb_warnings INTERFACE /WX)
     endif()

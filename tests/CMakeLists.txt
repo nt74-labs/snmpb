@@ -80,6 +80,10 @@ target_include_directories(tst_netaddress PRIVATE ../app)
 target_link_libraries(tst_netaddress PRIVATE
     Qt6::Test
     SnmpB::warnings)
+# netaddress.cpp calls getaddrinfo/inet_pton, which live in ws2_32 on Windows.
+if(WIN32)
+    target_link_libraries(tst_netaddress PRIVATE ws2_32)
+endif()
 add_test(NAME unit-netaddress COMMAND tst_netaddress)
 
 # Value presentation: the octet-string text/hex decision, durations, enums and

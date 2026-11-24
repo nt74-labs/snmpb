@@ -85,22 +85,18 @@ message(STATUS "snmp++ ..................... ${snmp++_VERSION} (${_snmpb_snmpxx_
 #
 # The library is also used for value rendering (sprint_realloc_*), so it is a
 # hard link dependency of the application, not just of the MIB subsystem.
+#
+# Discovery is in cmake/FindNetSNMP.cmake: pkg-config on the Unixes (the
+# historical path, unchanged), an installed config package or a manual
+# NETSNMP_ROOT search on Windows, where there is no pkg-config and upstream
+# has shipped no binaries since 5.7.0 -- tools/netsnmp-build.cmd builds and
+# installs the win32 tree locally. The result is always the SnmpB::netsnmp
+# target.
 # ---------------------------------------------------------------------------
-pkg_check_modules(NETSNMP QUIET IMPORTED_TARGET "netsnmp>=5.9")
-if(NOT NETSNMP_FOUND)
-    message(FATAL_ERROR
-        "net-snmp >= 5.9 not found through pkg-config.\n"
-        "  Debian/Ubuntu: sudo apt install libsnmp-dev\n"
-        "  Fedora/RHEL:   sudo dnf install net-snmp-devel\n"
-        "  macOS:         brew install net-snmp   (keg-only: also add\n"
-        "                 $(brew --prefix net-snmp)/lib/pkgconfig to PKG_CONFIG_PATH)")
-endif()
+list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+find_package(NetSNMP 5.9 REQUIRED)
 
-add_library(SnmpB::netsnmp INTERFACE IMPORTED)
-set_target_properties(SnmpB::netsnmp PROPERTIES
-    INTERFACE_LINK_LIBRARIES PkgConfig::NETSNMP)
-
-message(STATUS "net-snmp ................... ${NETSNMP_VERSION} (pkg-config)")
+message(STATUS "net-snmp ................... ${NETSNMP_VERSION} (${_snmpb_netsnmp_kind})")
 
 # ---------------------------------------------------------------------------
 # Aggregate target: everything the application links.

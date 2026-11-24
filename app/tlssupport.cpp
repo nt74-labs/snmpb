@@ -1,5 +1,17 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
+
+// Platform socket headers, before anything that can pull in <windows.h>:
+// winsock2.h must come first on Windows or the build dies on redefined
+// struct sockaddr (audit B2; the same guard netaddress.cpp and
+// trapreceiver.cpp already carry).
+#ifdef _WIN32
+#  include <winsock2.h>
+#  include <ws2tcpip.h>
+#else
+#  include <arpa/inet.h>
+#endif
+
 #include "tlssupport.h"
 
 #include "agentprofile.h"
@@ -14,7 +26,6 @@
 #include <openssl/x509_vfy.h>
 #include <openssl/x509v3.h>
 
-#include <arpa/inet.h>
 #include <cstring>
 
 #include <snmp_pp/eventlistholder.h>

@@ -1,0 +1,48 @@
+diff --git a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
+index dd291df..6147a79 100644
+--- a/src/tcp_transport_mapping.cpp
++++ b/src/tcp_transport_mapping.cpp
+@@ -29,7 +29,9 @@
+ #include "snmp_pp/log.h"
+ #include "snmp_pp/snmperrs.h"
+ 
++#ifndef WIN32
+ #include <arpa/inet.h>
++#endif
+ #include <string.h>
+ #ifndef WIN32
+ #include <fcntl.h>
+diff --git a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
+index 1573f93..bd7e4a1 100644
+--- a/src/tls_transport_mapping.cpp
++++ b/src/tls_transport_mapping.cpp
+@@ -39,11 +39,13 @@
+ #include <openssl/x509.h>
+ #include <openssl/x509v3.h>   // X509_CHECK_FLAG_* for the identity check
+ 
++#ifndef WIN32
+ #include <arpa/inet.h>
+-#include <errno.h>
+ #include <fcntl.h>
+-#include <string.h>
+ #include <unistd.h>
++#endif
++#include <errno.h>
++#include <string.h>
+ #ifndef WIN32
+ #include <sys/select.h>
+ #endif
+diff --git a/src/udp_transport_mapping.cpp b/src/udp_transport_mapping.cpp
+index ba789ef..3eed821 100644
+--- a/src/udp_transport_mapping.cpp
++++ b/src/udp_transport_mapping.cpp
+@@ -29,7 +29,9 @@
+ #include "snmp_pp/log.h"
+ #include "snmp_pp/snmperrs.h"
+ #include <string.h>
++#ifndef WIN32
+ #include <arpa/inet.h>
++#endif
+ 
+ #ifdef SNMP_PP_NAMESPACE
+ namespace Snmp_pp {

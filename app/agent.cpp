@@ -777,6 +777,13 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
         {
             *error = tr("Could not establish the TLS context of profile "
                         "\"%1\": %2").arg(ap->GetName(), tls_error);
+            // The target was already handed to the caller above, and the
+            // interactive paths return straight out of Setup() without
+            // freeing what they were given -- every failed TLS setup leaked
+            // one UTarget (audit A3). The poll path frees what it got, so
+            // leave it a defined null as well.
+            delete *t;
+            *t = nullptr;
             delete pdu;
             return false;
         }
@@ -2221,8 +2228,8 @@ void Agent::WalkFrom(const QString& oid)
     int status;
     
     // Initialize agent & pdu objects
-    SnmpTarget *target;
-    Pdu *pdu;
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;
     if (Setup(oid, &target, &pdu) < 0)
         return;
     
@@ -2320,8 +2327,8 @@ void Agent::Get(const QString& oid, bool usevblist)
     int status;
     
     // Initialize agent & pdu objects
-    SnmpTarget *target;
-    Pdu *pdu;
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;
     if (Setup(oid, &target, &pdu, usevblist) < 0)
         return;
     
@@ -2375,8 +2382,8 @@ void Agent::GetNext(const QString& oid, bool usevblist)
     int status;
     
     // Initialize agent & pdu objects
-    SnmpTarget *target;
-    Pdu *pdu;    
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;    
     if (Setup(oid, &target, &pdu, usevblist) < 0)
         return;
         
@@ -2430,8 +2437,8 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
     int status;
     
     // Initialize agent & pdu objects
-    SnmpTarget *target;
-    Pdu *pdu;    
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;    
     if (Setup(oid, &target, &pdu, usevblist) < 0)
         return;
         
@@ -2489,8 +2496,8 @@ void Agent::Set(const QString& oid, bool usevblist)
     int status;
 
     // Initialize agent & pdu objects
-    SnmpTarget *target;
-    Pdu *pdu;    
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;    
     if (Setup(oid, &target, &pdu, usevblist) < 0)
         return;
 
@@ -2588,8 +2595,8 @@ void Agent::Stop(void)
 void Agent::TableViewFrom(const QString& oid)
 {
     // Initialize agent & pdu objects
-    SnmpTarget *target;
-    Pdu *pdu;
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;
     Vb tvb;
     Oid toid;
     int rows = 0;
@@ -3123,8 +3130,8 @@ void Agent::VarbindsSelected(void)
 int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
 {
     // Initialize agent & pdu objects
-    SnmpTarget *target;
-    Pdu *pdu;
+    SnmpTarget *target = nullptr;
+    Pdu *pdu = nullptr;
     Vb tvb;
     Oid toid;
     int res = 0;
@@ -3184,15 +3191,25 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
         if (toid.nCompare(roid.len(), roid))
             break;
 
-        /* Get & print the instance part */
-        char *b = (char*)roid.get_printable();
-        char *f = (char*)tvb.get_printable_oid();
-        while ((*b++ == *f++) && (*b != '\0') && (*f != '\0')) ;
-        /* f is now the remaining part */
-        if (*++f != '\0')
-            ilist.addItem(f);
+        /* Get & print the instance part. The 2.0 code hand-scanned the
+         * dotted strings with raw pointers, which read one byte past the
+         * allocation when an agent answered an OID equal to the table
+         * root (both terminating NULs compared as equal and the loop
+         * condition then dereferenced past them -- audit A9). Walking the
+         * arcs numerically cannot leave the buffer: the equal case simply
+         * yields an empty suffix and adds no row, which is correct, since
+         * the root itself is not an instance. */
+        QString suffix;
+        for (unsigned long i = roid.len(); i < toid.len(); i++)
+        {
+            if (!suffix.isEmpty())
+                suffix += QLatin1Char('.');
+            suffix += QString::number(toid[i]);
+        }
+        if (!suffix.isEmpty())
+            ilist.addItem(suffix);
         // Next get_next ...
-        pdu->set_vblist(&tvb, 1);   
+        pdu->set_vblist(&tvb, 1);
     }
 
     // Wait for the result

@@ -455,8 +455,12 @@ void MibSelection::SetValueWidget(void)
         for (const MibNamedNumber &nn : values)
             val_cb->addItem(QString("%1 (%2)").arg(nn.name).arg(nn.value), 
                             QVariant((unsigned int)nn.value));
+        // SetValueWidget runs on every syntax change, so a plain connect()
+        // stacked one more connection per pick: after N picks the slot fired
+        // N times (audit A6). UniqueConnection makes the first one stick and
+        // every later call a no-op.
         connect(val_cb, SIGNAL(currentIndexChanged(int)), 
-                this, SLOT(GetValueCb(int)));
+                this, SLOT(GetValueCb(int)), Qt::UniqueConnection);
     }
 
     switch (result_syntax)
@@ -470,26 +474,32 @@ void MibSelection::SetValueWidget(void)
             val_le->setValidator(NULL);
             break;
         case sNMP_SYNTAX_INT32:
-            if (validator)
-                delete validator;
+            // Detach before deleting: QLineEdit keeps its own pointer to the
+            // validator, and the manual delete of a QObject that the widget
+            // also parents left that pointer dangling until the setValidator
+            // two lines below (audit A6, second half).
+            val_le->setValidator(NULL);
+            delete validator;
             validator = new IntValidator(false, val_le);
             val_le->setValidator(validator);
             break;
         case sNMP_SYNTAX_CNTR64:
-            if (validator64)
-                delete validator64;
+            val_le->setValidator(NULL);
+            delete validator64;
             validator64 = new UInt64Validator(val_le);
             val_le->setValidator(validator64);
             break;
         default:
-            if (validator)
-                delete validator;
+            val_le->setValidator(NULL);
+            delete validator;
             validator = new IntValidator(true, val_le);
             val_le->setValidator(validator);
     }
 
+    // Same rule as the val_cb connect above: one connection for the
+    // lifetime, not one per syntax change.
     connect(val_le, SIGNAL(editingFinished(void)), 
-            this, SLOT(GetValueLe(void)));
+            this, SLOT(GetValueLe(void)), Qt::UniqueConnection);
 }
 
 void MibSelection::SetSyntax(int st)

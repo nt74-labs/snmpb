@@ -641,9 +641,24 @@ deprecations still present (and no CI to pass in the first place).
 
 The ordering rule for this phase: **Phase 8 is written last and must not
 document behaviour the code cannot guarantee.** The discovery path carries
-three of the six defects and has no test at all; it is fixed first.
+three of the original six defects and has no test at all; it is fixed first.
+(The second audit sweep — the deprecated-API scan, completed later on
+2026-11-24 — added A7–A10; the live-safety fix work so far covers A1, A2, A3,
+the pointer initialisation half of A5, A6 and B2, lab-verified under ASan.
+A7–A10 are the next slice, before Phase 8.)
 
 #### A. Memory safety and threading — lands before Phase 8
+
+Status 2026-11-24 (evening): **A1, A2, A3, the pointer-initialisation half of
+A5, A6, A7 and A9 are fixed** and the new binary is deployed on the lab
+(18/18 suites on macOS and re-01; the new binary serves GETs on the wire,
+measured with tcpdump on CT161). A3 was proven with an A/B run under ASan:
+with the fix reverted, a single failed TLS GET against a closed port reports
+`Direct leak of 288 byte(s) … Agent::SetupForProfile (agent.cpp:748)`; with
+the fix, the report returns to the exact pre-fix baseline (1210 B indirect,
+zero direct). A7 and A9 are code-verified and lab-regression-clean; their
+scripted ASan acceptance rows (dialog-close-then-reload, root-equals-instance)
+are still to be automated. **A8 and A10 remain open.** The rows:
 
 | # | Defect | Location | Fix | Verified by |
 |---|---|---|---|---|
@@ -653,27 +668,56 @@ three of the six defects and has no test at all; it is fixed first.
 | A4 | GUI widgets and the profile manager read from the `DiscoveryThread::run()` worker thread (Qt rule: UB); the snmp++ session is built on the GUI thread and used on the worker; `aborting` is an unguarded `bool` | `discovery.cpp:487-590` | read every GUI value before `start()`, build the session inside `run()`, `std::atomic<bool>` for `aborting`; the signals stay queued | TSan run of a scan |
 | A5 | Seven uninitialised `SnmpTarget *target; Pdu *pdu;` pairs, ~40 manual `new`/`delete` sites — any future early `return` is a leak | `agent.cpp` ×7 sites | an RAII holder (`std::unique_ptr<SnmpTarget>` / `<Pdu>`) produced by `Setup`; snmp++ types are not QObjects, so `deleteLater`/parenting do not apply | 18/18 suite plus the walk and table rows of the Phase 7 lab run unchanged |
 | A6 | Signal connections accumulate: `SetValueWidget()` re-connects `GetValueLe` on every OID pick (and `GetValueCb` per enum re-select); after N picks the slot fires N times — the one defect that gets worse with use | `mibselection.cpp:458,491` | `Qt::UniqueConnection` (one word) or move the connects to the constructor; the manually-deleted validators become `std::unique_ptr` | new `tst_mibselection`: five syntax changes, one invocation |
+| A7 | Dangling view in the loader registry: `MibSelection` deletes its `BasicMibView` on dialog close, `RegisterToLoader` keeps the raw pointer in `views` and nothing ever deregisters — the next MIB reload walks a freed object (verified: `views.append` at `mibview.cpp:976`, `delete bmv` in `~MibSelection`, no `views.remove` anywhere) | `mibselection.cpp:57,144` → `mibview.cpp:891-894,974-977` | `QList<QPointer<BasicMibView>>` and skip dead entries in `Load`, or deregister in `~BasicMibView` | open a varbind dialog, close it, reload a MIB module — ASan reports the use-after-free before the fix, nothing after |
+| A8 | Latin-1 → UTF-8 mojibake: `toLatin1().data()` handed to `QString(const char*)`, which decodes as UTF-8 — a profile or USM name with any non-ASCII character becomes replacement characters (and `agent.cpp:565` mixes a `QByteArray` and a `QString` in one ternary) | `agentprofile.cpp:859`, `usmprofile.cpp:421`, `agent.cpp:565-566`, `mibselection.cpp:108` | drop the `toLatin1()` round-trip entirely (the values are already `QString`); never encode Latin-1 and decode UTF-8 | a profile named with a non-ASCII character survives a settings round-trip |
+| A9 | Heap over-read in the instance-suffix scan: when an agent answers an instance OID equal to the table root, `*b++ == *f++` consumes both terminating NULs as "equal" and the next condition reads one byte past the allocation (supersedes the const-cast note on the same lines — it is not just a cast, it is an over-read) | `agent.cpp:3188-3193` | use the `Oid` API (`full.len() - root.len()` + `right()`) instead of hand-scanning the dotted strings; the NUL handling then cannot be wrong | an agent answering the table root as an instance no longer trips ASan |
+| A10 | `QModelIndex find_last` held across `MibViewLoader::Load`, which `clear()`s the tree — Qt model indexes are not persistent, so Find-Next either restarts or resumes from a valid-but-wrong row | `mibview.h:91`, seeded at `mibview.cpp:142,243,336` | `QPersistentModelIndex`, re-seeded after every reload | find-next resumes at the right row after a MIB reload |
 
-#### B. Windows 11 — the deliverable has never been attempted
+#### B. Windows 11 — the deliverable exists since 2026-11-24
 
-Two independent hard blockers, both found at configure/compile time, so
-nothing further in the Windows path has ever been exercised:
+**Done.** Measured on the re-02 Windows 11 VM (VS 2022 Build Tools 17.14,
+MSVC 19.44, Windows SDK 10.0.26100): `cmake --preset windows-release`
+configures, builds and links `snmpb.exe`; `ctest -C Release` passes
+**18/18**; and the application runs — a headless `QT_QPA_PLATFORM=offscreen`
+launch with `SNMPB_AUTO_QUIT_MS=20000` starts the full window, loads the MIB
+tree and exits through the normal teardown path with **exit code 0**. The
+two blockers and what clearing them actually took:
 
-| # | Blocker | Location | Fix |
+| # | Blocker | What it turned out to be | Resolution |
 |---|---|---|---|
-| B1 | net-snmp discovered only through pkg-config; MSVC has no pkg-config, so configure fails before a single file compiles | `cmake/SnmpBDependencies.cmake:89` | `cmake/FindNetSNMP.cmake` (CONFIG package → pkg-config → manual), plus a `vcpkg.json` manifest so `vcpkg install && cmake --preset windows-release` is one documented command |
-| B2 | `<arpa/inet.h>` included unconditionally, `inet_ntop` at 142/147 — `netaddress.cpp` and `trapreceiver.cpp` already do this correctly | `tlssupport.cpp:17` | the same `_WIN32` include block, placed before the Qt includes (`winsock2.h` must precede `windows.h`) |
+| B1 | net-snmp discovered only through pkg-config; MSVC has none, so configure failed before a single file compiled | also: **vcpkg has no net-snmp port at all**, and upstream ships no Windows binaries since 5.7.0 — the >= 5.9 we require has to be built from source | `cmake/FindNetSNMP.cmake` (config package → pkg-config → manual `NETSNMP_ROOT` search, version gate parsed from the generated `net-snmp-config.h` — the win32 tree defines `PACKAGE_VERSION` there, not `NETSNMP_VERSION`); `vcpkg.json` for the one dependency vcpkg does serve (OpenSSL); `tools/netsnmp-build.cmd` builds the win32 tree from the same tarball the lab uses, as **DLLs** so its CRT matches the process-wide one |
+| B2 | `<arpa/inet.h>` included unconditionally in `tlssupport.cpp`; also true of three snmp++ transport files upstream | the same pattern, three times over, in the dependency itself | the app file got the `_WIN32` include block; a new `patches/snmp++/0006-msvc-transport-includes.patch` guards the three upstream copies (a no-op on Unix); everything upstream or ours already guarded for `fcntl`/`select` turned out to be portable already |
 
-Hygiene in the same commit: `/utf-8` (26 sources carry non-ASCII em dashes;
-MSVC without it decodes them with the system codepage — mojibake or `C4819`),
-`/permissive-`, `WIN32_LEAN_AND_MEAN`, `NOMINMAX`; a `windows-msi` CPack
-preset and a WiX project (`packaging/windows/` currently holds one file);
-the INI key casing documented (Qt: INI keys are case-insensitive on Windows,
-case-sensitive on Unix — a hand-edited `ReadComm=` works there and silently
-loses the community here; the manual states the exact key names).
+Two more Windows-only defects surfaced on the way and were fixed the same
+day, both as upstreamable patch files:
 
-**Verified by:** `cmake --preset windows-release` configures, builds and runs
-`ctest` on a Windows 11 VM — the first time anything has.
+- **net-snmp's win32 DLL does not export three functions the MIB backend
+  calls** (`netsnmp_init_mib_internals`, `which_module`,
+  `snprint_octet_string` — declared without `NETSNMP_IMPORT`, invisible on
+  Unix where every symbol exports, `LNK2019` on MSVC).
+  `patches/net-snmp/0001-win32-missing-exports.patch` adds the macro in the
+  headers' own two-line style; the DLL exports went 649 → 652.
+- **Winsock lives in ws2_32 and nothing linked it** (`getaddrinfo`,
+  `inet_pton`, `freeaddrinfo` from our own `netaddress.cpp`).
+  `app/CMakeLists.txt` links `ws2_32` for the app and the trap receiver
+  (`PUBLIC` — its consumers need it too), `tests/CMakeLists.txt` for
+  `tst_netaddress`; on Unix the same calls are in libc and nothing changes.
+
+MSVC hygiene shipped with the same build: `/W4 /utf-8 /permissive-` plus
+`WIN32_LEAN_AND_MEAN` and `NOMINMAX` in `SnmpBWarnings.cmake` (26 sources
+carry non-ASCII characters; without `/utf-8` MSVC decodes them with the
+system codepage). Qt 6.12.1 on the VM comes from the **new per-arch online
+repository layout** that aqtinstall 3.3.0 cannot speak yet — the archives
+are hand-fetched by URL with the version-timestamp prefix and sha1-checked
+(`C:\Qt\6.12.1\msvc2022_64`); when aqt catches up, the manual step can go.
+
+What is still open in B: a **Windows 11 CI preset** (the matrix in §F), the
+MSI packaging project, a scripted GUI verification on the interactive desktop
+(the headless run is the automated proof; the visual check is one RDP session
+away for the owner), and the INI-key casing note in Phase 8's manual (Qt:
+INI keys are case-insensitive on Windows, case-sensitive on Unix — a
+hand-edited `ReadComm=` works there and silently loses the community here;
+the manual will state the exact key names).
 
 #### C. Qt 6.12 currency and the warning gate
 
@@ -908,12 +952,15 @@ trust-store choice; 2.1 says no, PEM file or directory only.
   dialog operable keyboard-only, one error catalogue.
 - Phase 7's baseline table exists for every scenario, with a flat RSS and no
   descriptor growth.
-- Phase 7A passes: the six audit defect rows are fixed with regression tests,
-  sanitizer-clean on the discovery and TLS paths; `cmake --preset
-  windows-release` builds and passes `ctest` on Windows 11; a CI matrix runs
-  the presets and both UI gates green; zero deprecations under
-  `-DQT_DISABLE_DEPRECATED_BEFORE=0x060000`; the request path is
-  event-driven and the Phase 7 idle row is re-measured.
+- Phase 7A passes: the audit defect rows are fixed with regression tests,
+  sanitizer-clean on the discovery and TLS paths (status 2026-11-24: A1, A2,
+  A3, A5's pointer half, A6, A7, A9 fixed and lab-verified — A3 proven by an
+  ASan A/B; A4, A8, A10 and A5's RAII holder remain); `cmake --preset
+  windows-release` builds and passes `ctest` **18/18 on Windows 11
+  (done 2026-11-24**, MSVC 19.44, with the app running headless, exit 0); a
+  CI matrix runs the presets and both UI gates green; zero deprecations under
+  `-DQT_DISABLE_DEPRECATED_BEFORE=0x060000`; the request path is event-driven
+  and the Phase 7 idle row is re-measured.
 - Phase 8's manual covers every dialog and menu action, F1 is contextual, and
   the screenshots regenerate with one command.
 

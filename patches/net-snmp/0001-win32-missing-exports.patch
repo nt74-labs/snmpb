@@ -1,0 +1,28 @@
+diff --git a/include/net-snmp/library/mib.h b/include/net-snmp/library/mib.h
+index 4ac2559..ceaceaf 100644
+--- a/include/net-snmp/library/mib.h
++++ b/include/net-snmp/library/mib.h
+@@ -372,6 +372,7 @@ SOFTWARE.
+     int             snprint_asciistring(char *buf, size_t buf_len,
+                                         const u_char * cp, size_t len);
+ 
++    NETSNMP_IMPORT
+     int             snprint_octet_string(char *buf, size_t buf_len,
+                                          const netsnmp_variable_list *,
+                                          const struct enum_list *, const char *,
+diff --git a/include/net-snmp/library/parse.h b/include/net-snmp/library/parse.h
+index 48b7207..8a845af 100644
+--- a/include/net-snmp/library/parse.h
++++ b/include/net-snmp/library/parse.h
+@@ -200,9 +200,11 @@ SOFTWARE.
+ #ifndef NETSNMP_NO_LEGACY_DEFINITIONS
+     int             unload_module(const char *name);
+ #endif
++    NETSNMP_IMPORT
+     void            netsnmp_init_mib_internals(void);
+     void            unload_all_mibs(void);
+     int             add_mibfile(const char*, const char*);
++    NETSNMP_IMPORT
+     int             which_module(const char *);
+     NETSNMP_IMPORT
+     char           *module_name(int, char *);
