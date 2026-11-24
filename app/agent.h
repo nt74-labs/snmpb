@@ -44,6 +44,7 @@ class Agent: public QObject
     
 public:
     Agent(Snmpb *snmpb);
+    ~Agent();
     bool GetStartupResult(QString &Err);
     void StartTrapTimer(void);
     void Init(void);
@@ -80,6 +81,16 @@ public:
     enum class SingleResult { Answered, AgentRefused, RequestFailed };
     SingleResult GetSingleValue(const QString &oid,
                                 ValueFormatting::View *view, QString *error);
+
+    // The same single GET against a *named* agent profile, for the polls:
+    // an autonomous monitor must ask its own agents regardless of what the
+    // Remote SNMP Agent box currently shows, and a timer-driven caller
+    // cannot be shown dialogs, so every failure is a cause-first sentence.
+    // The protocol comes from what the profile itself supports.
+    SingleResult GetSingleValueForProfile(const QString &profile,
+                                          const QString &oid,
+                                          ValueFormatting::View *view,
+                                          QString *error);
     void ConfigTargetFromSettings(snmp_version v,
                                   SnmpTarget *t, AgentProfile *ap);
     Oid ConfigPduFromSettings(snmp_version v, const QString& oid, 
@@ -93,6 +104,19 @@ public:
 
 protected:
     int Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist = false);
+
+    // The UI-free core of Setup(): one explicit profile, one protocol
+    // version, one OID; every failure lands in `error` as a cause-first
+    // sentence with no dialogs. Setup() wraps it with the current UI
+    // selection and a modal report; the polls call it directly.
+    bool SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
+                         SnmpTarget **t, Pdu **p, bool usevblist,
+                         QString *error);
+
+    // The send/classify/render half shared by both single-GET paths.
+    // Takes ownership of target and pdu.
+    SingleResult SingleGet(SnmpTarget *target, Pdu *pdu,
+                           ValueFormatting::View *view, QString *error);
     // Chooses the stream mapping's connect bound for this target, if the
     // profile uses TCP or TLS. A no-op for UDP and for an unpatched snmp++.
     void ConfigureTransport(AgentProfile *ap, const Address &target);

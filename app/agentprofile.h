@@ -215,6 +215,7 @@ class AgentProfileManager: public QObject
 
 public:
     AgentProfileManager(Snmpb *snmpb);
+    ~AgentProfileManager();
     void Execute(void);
     QStringList GetAgentsList(void);
     void SetSelectedAgent(QString a);

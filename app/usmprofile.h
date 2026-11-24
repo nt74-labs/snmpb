@@ -85,6 +85,7 @@ class USMProfileManager: public QObject
 
 public:
     USMProfileManager(Snmpb *snmpb);
+    ~USMProfileManager();
     void Execute(void);
 
     QStringList GetUsersList(void);

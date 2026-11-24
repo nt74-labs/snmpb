@@ -47,6 +47,8 @@ not used — see `adr/0002-no-agentpp.md`.
 | Query results pane (filter, copy, status line) | `app/queryview.cpp` |
 | Watch model and panel (pinned-value list) | `app/watchmodel.cpp`, `app/watchpanel.cpp` |
 | Bookmark store, menu and dialogs | `app/bookmarkstore.cpp`, `app/bookmarks.cpp` |
+| Poll store, panel and time-series chart | `app/pollstore.cpp`, `app/pollpanel.cpp`, `app/timeserieschart.cpp` |
+| Bounded plain-text log (`maximumBlockCount`, tail-follow only at the bottom, per-load timing report) | `app/logsnmpb.cpp`, `app/logsnmpb.h` |
 | CSV/JSON writers (dependency-free, unit tested) | `app/export.cpp` |
 | Discovery (broadcast/multicast probe) | `app/discovery.cpp` |
 
@@ -228,6 +230,64 @@ Duplicate refusal is per (OID, profile) — the same OID on a different agent
 is a different answer. Both lists persist through `QSettings` arrays, and
 the widget-free parts (`app/watchmodel.cpp`, `app/bookmarkstore.cpp`) are
 unit-tested in `tests/unit/tst_watchbookmarks.cpp`.
+
+## Polls
+
+A poll is a named monitor: interval, agent profiles, variables — and at
+runtime the cross product (agent, OID) is what is queried, each cross pair
+being one series with its own samples. Unlike every other operation, a poll
+deliberately ignores the Remote SNMP Agent box: its agents come from its
+definition, which is what makes it autonomous while the user works elsewhere.
+
+- The data half (`app/pollstore.cpp`, widget-free, unit-tested in
+  `tst_polls`) owns the rules: a poll that cannot run is refused with a
+  reason (empty/duplicate name, no agent, no variable, a duplicated
+  (agent, OID) pair), samples are capped at 20 000 per series dropping the
+  oldest, statistics come from the raw scalars the agent sent, an edit keeps
+  the samples of surviving series, and definitions persist through
+  QSettings while the measurements stay session-scoped.
+- The panel (`app/pollpanel.cpp`) runs one heartbeat timer for all polls;
+  a tick queries each series synchronously (the same trade the table walk
+  made), records the value or the cause-first failure, and redraws the
+  chart and the statistics of the selected poll. A failed tick is a gap in
+  the chart plus a status sentence — a monitor expects transient failures
+  and must not block the GUI with dialogs. The first poll is selected when
+  the list is restored, so a restarted monitor shows its chart immediately.
+- The chart (`app/timeserieschart.cpp`) is painted by hand: no charting
+  library, one polyline per series on the Okabe–Ito colour-blind-safe
+  palette, axes sized from the actual labels, UTC clock on x, and a legend
+  that names each series (colour never carries the meaning alone).
+- Protocol choice per series: the most secure protocol the profile supports
+  **and can name** — v3 requires a USM security name, so a profile with the
+  v3 box ticked but no user configured polls with v2c/v1 instead of failing
+  every tick with "Unknown SecurityName" (`Agent::GetSingleValueForProfile`,
+  built on the UI-free `SetupForProfile` core).
+- Export writes the samples in long format (Time, Poll, Agent, OID, Value)
+  through `SnmpBExport::toCsv`: series' ticks never share a millisecond,
+  and pretending otherwise would invent correlations.
+
+## Threading and event loop
+
+## Lifecycle and resource bounds
+
+- Every object the first sanitizer inventory named destroys what it owns
+  (`Agent`, `Discovery`/`DiscoveryThread`, `Preferences`, the two profile
+  managers, `TrapItem`); `Snmpb::~Snmpb` tears the sessions down in
+  dependency order and runs snmp++'s SDK-mandated
+  `DefaultLog::cleanup()`. snmp++ has no global socket shutdown — `~Snmp`
+  closes the transport sockets per session.
+- The log singleton is released *before* the session teardown, because
+  the sessions log while they are destroyed and the Log widget is already
+  gone at that point; after `cleanup()` snmp++ falls back to its stdout
+  logger.
+- Bounded resources: the Log tab keeps the newest 10 000 blocks
+  (`QPlainTextEdit::maximumBlockCount`, the documented log-viewer
+  pattern), the trap log keeps the newest 10 000 notifications, poll
+  series keep the newest 20 000 samples, and the chart/statistics of the
+  Polls page are only rebuilt while that page is visible.
+- `SNMPB_AUTO_QUIT_MS` (inert unless set) quits through the normal exit
+  path for automated runs, which is what makes the sanitizer leak check
+  reproducible headlessly.
 
 ## Threading and event loop
 

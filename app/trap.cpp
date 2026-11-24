@@ -41,6 +41,12 @@
 #include <QMenu>
 #include <QMessageBox>
 
+namespace
+{
+// The trap log keeps the newest 10 000 notifications; see Trap::Add.
+constexpr int kMaxTrapLog = 10000;
+}
+
 TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
                    QString community, QString seclevel, 
                    QString ctxname, QString ctxid, QString msgid, bool expand,
@@ -57,6 +63,15 @@ TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
     _error = error;
 
     _expand = expand;
+}
+
+// The bindings were copied as Vb objects at arrival time (the PDU's Vbs do
+// not outlive the callback); they are ours, and the tree item's tree does
+// not know about them.
+TrapItem::~TrapItem()
+{
+    qDeleteAll(content);
+    content.clear();
 }
 
 void TrapItem::PrintProperties(QString& text)
@@ -242,6 +257,13 @@ TrapItem* Trap::Add(Oid &id, const QStringList &values,
                     QString &ctxname, QString &ctxid, QString &msgid,
                     const QString &error)
 {
+    // The log keeps the newest 10 000 notifications and drops the oldest:
+    // a receiver that stays on during a storm or a misconfigured emitter
+    // must not grow a widget without bound (Phase 7: "no list grows over a
+    // run"). Each row drops its bindings with it.
+    while (s->MainUI()->TrapLog->topLevelItemCount() >= kMaxTrapLog)
+        delete s->MainUI()->TrapLog->takeTopLevelItem(0);
+
     // Create the trap item
     TrapItem *ti = new TrapItem(id, s->MainUI()->TrapLog, 
                                 values, community, seclevel, 

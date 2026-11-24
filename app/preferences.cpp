@@ -79,6 +79,13 @@ Preferences::Preferences(Snmpb *snmpb)
     trapport6 = settings.value("trapport6", 162).toInt();
 }
 
+// The preferences form's Ui struct is allocated in Init(); nothing else
+// owns it. The dialog itself is parented to the main window and goes with it.
+Preferences::~Preferences()
+{
+    delete p;
+}
+
 void Preferences::Init(void)
 {
     p = new Ui_Preferences();

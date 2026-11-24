@@ -40,7 +40,7 @@ MibModule::MibModule(Snmpb *snmpb)
 {
     // Must be connected before the first compile ...
     connect(this, SIGNAL ( LogError(QString) ),
-            s->MainUI()->LogOutput, SLOT ( append (QString) ));
+            s->MainUI()->LogOutput, SLOT ( appendPlainText(QString) ));
     connect(this, SIGNAL( StopAgentTimer() ),
             s->AgentObj(), SLOT( StopTimer() ));
 

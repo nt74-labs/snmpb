@@ -211,6 +211,11 @@ public:
 signals:
     void LogError(const QString& text);
 
+    // Where a Load() spent its time, for the Log tab: module compilation and
+    // tree building are separate costs, and the difference decides what is
+    // worth optimising.
+    void Timing(const QString& text);
+
     // The views were rebuilt after a Load(): the tree, and anything that
     // resolves OIDs against the loaded modules, can now re-run what it had
     // to defer while the compilation was still running.

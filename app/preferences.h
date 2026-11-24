@@ -49,6 +49,7 @@ class Preferences: public QObject
     
 public:
     Preferences(Snmpb *snmpb);
+    ~Preferences();
     void Init(void);
     void Execute(void);
     bool Save();

@@ -44,6 +44,7 @@ public:
              QString community, QString seclevel,
              QString ctxname, QString ctxid, QString msgid, bool expand,
              const QString &error = QString());
+    ~TrapItem() override;
 
     void PrintProperties(QString& text);
     void PrintContent(QTreeWidget* TrapContent);

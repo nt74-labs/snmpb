@@ -176,6 +176,17 @@ add_test(NAME unit-watchbookmarks COMMAND tst_watchbookmarks)
 set_tests_properties(unit-watchbookmarks PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The poll store: polls that cannot run are refused with reasons, samples
+# are capped, statistics come from the raw scalars, edits keep the samples
+# of surviving series, and the definitions round-trip through QSettings
+# while the measurements stay out of them.
+add_executable(tst_polls unit/tst_polls.cpp)
+target_link_libraries(tst_polls PRIVATE
+    Qt6::Test
+    snmpb_polls
+    SnmpB::warnings)
+add_test(NAME unit-polls COMMAND tst_polls)
+
 # Search-path lifecycle, i.e. the sequence the GUI actually performs.
 add_executable(tst_mibbackend_paths unit/tst_mibbackend_paths.cpp)
 target_link_libraries(tst_mibbackend_paths PRIVATE
