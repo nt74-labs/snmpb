@@ -517,7 +517,7 @@ sentence; `ifTable` unchanged at 44 objects. A v1 walk needs no special case —
 measured at 45 requests for 44 objects, because the library degrades GETBULK to
 GETNEXT for a v1 target.
 
-### Phase 7 — resource and lifecycle audit
+### Phase 7 — resource and lifecycle audit — **done 2026-11-24**
 
 Correctness under load is a different question from correctness of a request.
 Measured scenarios, same script on the lab box, app on `re-01`:
@@ -562,22 +562,62 @@ residual 1 214 B in 12 allocations are indirect, reachable only through the
 suppressed net-snmp process-lifetime state (Qt runtime internals). 18/18
 suites pass under ASan+LSan.
 
-Resource table so far (lab box, debug build, polls + debug logging on):
+Resource table (lab box, debug build; debug logging on where noted):
 
 | Scenario | Result |
 |---|---|
 | idle ~5 min, polls on, debug on | RSS flat ~97.7 MB (+12 kB/min tail), CPU 0.7–0.9 %, threads/FDs constant |
 | 1 000 v2c traps at ~50/s | RSS +1.5 MB during, flat 30 s after; FDs constant; Recv-Q drained |
 | MIB library reload x10 (F5) | plateau ~109.7 MB after warm-up, +4 kB over the last five, ~1.1 s per reload, FDs constant |
+| walk of `1.3.6.1.2.1` x2 (v1) | 2 908 request(s)/2 907 object(s) each, matching `snmpwalk -v1` (2 908 rows); RSS 113.1 → 114.3 MB between the walks; after clearing (1-row GET) the model frees and RSS settles ~113.3 MB — ~15 MB above idle is the allocator retaining the freed pages plus the name caches the walk filled, not a leak; FDs constant |
+| agent-profile dialog open/close x100 | RSS flat (±4 kB per 50 cycles); FDs +4 and threads +4 once, at first use — Qt's global thread pool spinning up, parked and constant for the remaining 75 cycles; no per-dialog growth |
+| 50 TLS reconnects (connection killed client-side before each GET) | FDs constant (24), threads constant (4); with debug logging off RSS is exactly flat over 20 further cycles — the ~15 kB/cycle drift seen with debug on is the Log tab's block churn, not the reconnect path |
+| 10 agent restarts (snmpd-tls restarted, client GETs between) | every restart recovered: connection re-established, v3 time window resynchronised (engine boots increments); RSS flat (+40 kB over 10 restarts), FDs constant |
 
-Remaining rows: walk of `1.3.6.1.2.1` twice (needs a scripted walk), profile
-dialog x100 and 50 TLS reconnects (need the Phase 4 TLS bed). The MIB
-editor's unbounded undo history is the one known item still open here; the
-editor is a `QTextEdit`, and the choice to record is clear-on-save versus a
-documented depth. `TrapItem`'s binding copies and the uncapped trap list are
-fixed above; the engine-ID cache limits (`v3MP::set_cache_size_limit`,
-`USM::set_max_discovered_engine_ids`) are configuration lines still to
-record in the manual's troubleshooting page.
+**The TLS row found and fixed a real defect.** snmp++ keeps a failed stream
+connection in its transport mapping: one dropped TLS connection ended TLS for
+the rest of the session (every later GET failed with the same named error,
+and re-selecting the profile did not help because `ConfigureTls`
+short-circuits on unchanged settings). The fix (`Agent::NoteTransportFailure`,
+called at every send/response transport-failure site): drop the dead TLS
+mappings and clear `tls_configured`, so the *next* request rebuilds them and
+reconnects. Behaviour now: the GET that discovers the dead connection reports
+the cause ("Could not send the GET request: SNMP++: Transport operation
+failed — TLS write failed: …Software caused connection abort"), the next GET
+reconnects on a new TCP connection and succeeds. Verified live for the
+50-reconnect and 10-restart rows.
+
+One interplay worth recording: when the connection is killed abruptly from
+the client side (`ss -K`, RST), the *first* reconnect attempt can also fail
+with the named transport error and the one after that succeeds — a perfect
+alternation in the measurement. Agent restarts (clean close by the peer)
+recover within one GET pair. The remaining suspect is the lab agent's TLS
+accept path right after an RST; nothing in the client blocks recovery, so
+this is recorded rather than chased further.
+
+Also recorded (config lines, manual troubleshooting page when Phase 8 lands):
+
+- `USM::set_max_discovered_engine_ids(1024)` — the USM time table's entries
+  created by *unauthenticated* engine discovery are capped at 1 024 instead
+  of the library default 50 000 (CWE-770; entries of engines that sent an
+  authenticated message are never evicted). 
+- The v3MP engine-ID table has the same kind of knob
+  (`v3MP::EngineIdTable::set_cache_size_limit`), but in snmp++ 4.0.2 its
+  member is private and only `add_to_engine_id_table()` is exposed, so the
+  app cannot set it — the 50 000 default stands; upstream note, not
+  app-fixable.
+- The MIB editor's undo history is bounded by **clear-on-save**:
+  `AfterSave()` calls `QTextDocument::clearUndoRedoStacks()`, so the stack
+  covers exactly the edits since the last save and cannot grow with session
+  age. QTextDocument has no depth setting; redo of pre-save edits is the
+  accepted trade.
+
+One walk anomaly was seen once and not again: a walk stopped "cleanly"
+(`Finished: 349 request(s), 348 object(s)`) mid-tree while the GUI session
+was recovering from the input wedge and polls were running; two consecutive
+full walks afterwards completed 2 907/2 907 objects each. Not reproducible;
+if it reappears, the suspect is a poll response interleaving with the walk's
+async reissue chain on the shared session.
 Snmp++'s OpenSSL legacy provider is now unloaded in `main()` after the sessions
 are destroyed; keep it in the sanitizer run's scope so a reintroduced leak shows
 up there.

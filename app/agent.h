@@ -127,6 +127,9 @@ protected:
 
     // Snmp::error_msg() plus the TLS transport's own reason when there is one.
     QString ErrorText(int status) const;
+    // A stream transport that failed is dead forever in snmp++; called at
+    // every send/response failure site so the next request can reconnect.
+    void NoteTransportFailure(int status);
 
     // The last reason TLSTM recorded (handshake, certificate, socket).
     QString TlsLastError(void) const;

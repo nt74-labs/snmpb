@@ -284,7 +284,16 @@ definition, which is what makes it autonomous while the user works elsewhere.
   (`QPlainTextEdit::maximumBlockCount`, the documented log-viewer
   pattern), the trap log keeps the newest 10 000 notifications, poll
   series keep the newest 20 000 samples, and the chart/statistics of the
-  Polls page are only rebuilt while that page is visible.
+  Polls page are only rebuilt while that page is visible. The MIB editor's
+  undo stack starts fresh at every save (clear-on-save), so it covers the
+  edits since the last save rather than the session age. The USM time
+  table's unauthenticated-discovery entries are capped at 1 024
+  (`USM::set_max_discovered_engine_ids`); the v3MP engine-ID table's limit
+  is library-private in snmp++ 4.0.2 and keeps its 50 000 default.
+- A dropped TLS connection is not permanent: a transport failure drops the
+  dead TLS mappings (`Agent::NoteTransportFailure`), and the next request
+  rebuilds them and reconnects. The GET that discovers the drop reports the
+  cause first.
 - `SNMPB_AUTO_QUIT_MS` (inert unless set) quits through the normal exit
   path for automated runs, which is what makes the sanitizer leak check
   reproducible headlessly.

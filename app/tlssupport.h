@@ -88,10 +88,12 @@ public:
     using Snmp::Snmp;
 
     void ReplaceTlsMappings(const std::vector<TransportMapping *> &mappings);
-    TLSTM *LastTlsMapping() const;
-
-private:
+    // Drops every TLS mapping (closes nothing the OS has not already closed
+    // when the peer went away, but takes the dead socket out of the session's
+    // event list). Called after a transport failure so the next request
+    // re-establishes the connection.
     void RemoveTlsMappings();
+    TLSTM *LastTlsMapping() const;
 };
 
 #endif // TLSSUPPORT_H

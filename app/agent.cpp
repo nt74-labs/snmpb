@@ -505,6 +505,21 @@ void Agent::Init(void)
     
     // Load the USM users from a file, if any
     usm->load_users(s->GetUsmUsersConfigFile().toLatin1().data());
+
+    // Bound the engine-ID discovery cache explicitly instead of living with
+    // the library default (50 000 entries): a GUI debugger talks to a handful
+    // of agents, not a fleet. The USM time table holds entries that
+    // *unauthenticated* received messages create during engine discovery, and
+    // the limit is what stops an unauthenticated peer from growing it without
+    // bound (the library's own header cites CWE-770). Entries for engines
+    // that sent an authenticated message are never evicted by the limit, so
+    // tightening it cannot break an agent we actually talk to. The v3MP
+    // engine-ID table (the other growth surface, for RESPONSE/REPORT engine
+    // IDs) has the same kind of knob, but its member is private in this
+    // snmp++ version and only add_to_engine_id_table() is exposed, so its
+    // default of 50 000 stands -- an upstream note, not app-fixable. Both
+    // knobs: api audit, table entry 8. Values recorded in docs/roadmap.md.
+    usm->set_max_discovered_engine_ids(1024);
 }
 
 void Agent::ShowAgentSettings(void)
@@ -779,6 +794,34 @@ bool Agent::TlsProfileSelected(void) const
     return ap && ap->UsesTls();
 }
 
+void Agent::NoteTransportFailure(int status)
+{
+    // snmp++ keeps a failed stream connection in its transport mapping: the
+    // TLSTM object holds the dead socket and every later request writes into
+    // it again, so one dropped TLS connection used to end TLS for the rest of
+    // the session (measured in the Phase 7 resource run: a socket killed on
+    // the client side made every following GET fail with the same named
+    // error, and re-selecting the profile did not help because ConfigureTls
+    // short-circuits on unchanged settings). Dropping the mappings here makes
+    // the NEXT request rebuild them (tls_configured = false) and reconnect.
+    // Only stream transports are affected; UDP has no connection to lose.
+    switch (status)
+    {
+    case SNMP_CLASS_TL_FAILED:
+    case SNMP_CLASS_TL_UNSUPPORTED:
+    case SNMP_CLASS_TL_IN_USE:
+    case SNMP_CLASS_TL_ACCESS_DENIED:
+        break;
+    default:
+        return;
+    }
+    if (!snmp || !TlsProfileSelected())
+        return;
+    snmp->RemoveTlsMappings();
+    tls_configured = false;
+    tls_engine_ids.clear();
+}
+
 bool Agent::WalkIsSingleObject(const QString &oid)
 {
     // A scalar's instance and a table cell are leaves: the agent's next object
@@ -826,6 +869,7 @@ void Agent::WalkTls(const QString &oid)
         }
         else
         {
+            NoteTransportFailure(status);
             results->setStatus(tr("Could not send the GET request: %1")
                                    .arg(ErrorText(status)), true);
         }
@@ -853,6 +897,7 @@ void Agent::WalkTls(const QString &oid)
             ap ? ap->GetMaxRepetitions() : 10);
         if (status != SNMP_CLASS_SUCCESS)
         {
+            NoteTransportFailure(status);
             results->setStatus(tr("Could not send the next GETBULK request: %1")
                                    .arg(ErrorText(status)), true);
             break;
@@ -1891,7 +1936,9 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     case SNMP_CLASS_TL_ACCESS_DENIED:
         // A TCP connection that cannot be opened or that the peer closed.
         // Saying "no response received" here would blame the agent's protocol
-        // handling for what is a transport failure.
+        // handling for what is a transport failure. The dead TLS mapping is
+        // dropped, so the next request reconnects (NoteTransportFailure).
+        NoteTransportFailure(reason);
         results->setStatus(tr("Transport error: %1")
                                .arg(ErrorText(reason)), true);
         goto cleanup;
@@ -2006,6 +2053,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
             return;
         }
 
+        NoteTransportFailure(status);
         results->setStatus(tr("Could not send the next GETBULK request: %1")
                                .arg(ErrorText(status)), true);
         goto cleanup;
@@ -2086,7 +2134,9 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
     case SNMP_CLASS_TL_ACCESS_DENIED:
         // A TCP connection that cannot be opened or that the peer closed.
         // Saying "no response received" here would blame the agent's protocol
-        // handling for what is a transport failure.
+        // handling for what is a transport failure. The dead TLS mapping is
+        // dropped, so the next request reconnects (NoteTransportFailure).
+        NoteTransportFailure(reason);
         results->setStatus(tr("Transport error: %1")
                                .arg(ErrorText(reason)), true);
         goto cleanup;
@@ -2198,6 +2248,7 @@ void Agent::WalkFrom(const QString& oid)
         }
         else
         {
+            NoteTransportFailure(status);
             s->MainUI()->Query->results()->setStatus(
                 tr("Could not send the GET request: %1").arg(ErrorText(status)),
                 true);
@@ -2236,6 +2287,7 @@ void Agent::WalkFrom(const QString& oid)
     }
     else
     {
+        NoteTransportFailure(status);
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the GETBULK request: %1")
                 .arg(ErrorText(status)), true);
@@ -2288,9 +2340,12 @@ void Agent::Get(const QString& oid, bool usevblist)
         if (status == SNMP_CLASS_SUCCESS)
             AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
         else
+        {
+            NoteTransportFailure(status);
             s->MainUI()->Query->results()->setStatus(
                 tr("Could not send the GET request: %1").arg(ErrorText(status)),
                 true);
+        }
         delete target;
         delete pdu;
         return;
@@ -2339,9 +2394,12 @@ void Agent::GetNext(const QString& oid, bool usevblist)
         if (status == SNMP_CLASS_SUCCESS)
             AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
         else
+        {
+            NoteTransportFailure(status);
             s->MainUI()->Query->results()->setStatus(
                 tr("Could not send the GETNEXT request: %1")
                     .arg(ErrorText(status)), true);
+        }
         delete target;
         delete pdu;
         return;
@@ -2357,6 +2415,7 @@ void Agent::GetNext(const QString& oid, bool usevblist)
     }
     else
     {
+        NoteTransportFailure(status);
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the GETNEXT request: %1")
                 .arg(ErrorText(status)), true);
@@ -2394,9 +2453,12 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
         if (status == SNMP_CLASS_SUCCESS)
             AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
         else
+        {
+            NoteTransportFailure(status);
             s->MainUI()->Query->results()->setStatus(
                 tr("Could not send the GETBULK request: %1")
                     .arg(ErrorText(status)), true);
+        }
         delete target;
         delete pdu;
         return;
@@ -2412,6 +2474,7 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
     }
     else
     {
+        NoteTransportFailure(status);
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the GETBULK request: %1")
                 .arg(ErrorText(status)), true);
@@ -2445,9 +2508,12 @@ void Agent::Set(const QString& oid, bool usevblist)
         if (status == SNMP_CLASS_SUCCESS)
             AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target);
         else
+        {
+            NoteTransportFailure(status);
             s->MainUI()->Query->results()->setStatus(
                 tr("Could not send the SET request: %1").arg(ErrorText(status)),
                 true);
+        }
         delete target;
         delete pdu;
         return;
@@ -2463,6 +2529,7 @@ void Agent::Set(const QString& oid, bool usevblist)
     }
     else
     {
+        NoteTransportFailure(status);
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send the SET request: %1")
                 .arg(ErrorText(status)), true);
