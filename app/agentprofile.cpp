@@ -856,7 +856,10 @@ AgentProfile::AgentProfile(Ui_AgentProfile *uiap, QString *n)
 
     if (n)
     {
-        general->setText(0, n->toLatin1().data());
+        // The name is already a QString: setText(0, n->toLatin1().data())
+        // encoded it Latin-1 and decoded the bytes as UTF-8, so every
+        // non-ASCII character in a profile name became mojibake.
+        general->setText(0, *n);
         SetName(*n);
     }
     else

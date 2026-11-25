@@ -564,8 +564,12 @@ void Agent::SelectAgentProto(void)
 
 void Agent::SelectAgentProfile(QString *prefprofile, int prefproto)
 {
+    // GetAgentProfile takes the QString name as-is. The old
+    // prefprofile->toLatin1() encoded it Latin-1, which QString then
+    // decoded as UTF-8, and it mixed QByteArray and QString in one
+    // ternary.
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile
-                        (prefprofile?prefprofile->toLatin1():
+                        (prefprofile?*prefprofile:
                          s->MainUI()->AgentProfile->currentText());
     if (ap)
     {
@@ -617,7 +621,7 @@ void Agent::SelectAgentProfile(QString *prefprofile, int prefproto)
         {
             // The agent profile is loaded from the preference file, 
             // update the combobox
-            int index = s->MainUI()->AgentProfile->findText(prefprofile->toLatin1());
+            int index = s->MainUI()->AgentProfile->findText(*prefprofile);
             s->MainUI()->AgentProfile->setCurrentIndex(index);
             s->PreferencesObj()->SaveCurrentProfile(*prefprofile, prefproto);
         }

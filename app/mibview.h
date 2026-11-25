@@ -29,6 +29,7 @@
 #include <qpixmap.h>
 #include <QContextMenuEvent>
 #include <QPointer>
+#include <QPersistentModelIndex>
 #include <qtreewidget.h>
 #include <qheaderview.h>
 #include "ui_find.h"
@@ -89,7 +90,11 @@ private:
     bool find_back;
     bool find_cs;
     bool find_word;
-    QModelIndex find_last;
+    // Held across MIB reloads, which clear() the tree: a plain QModelIndex
+    // is then dangling and Find-Next resumes at a valid-but-wrong row. The
+    // persistent flavour is invalidated by the model instead, and
+    // Populate() re-seeds it after every rebuild.
+    QPersistentModelIndex find_last;
 
     Ui_FindDialog find_uid;
     QStringList find_strings;

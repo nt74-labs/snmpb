@@ -177,6 +177,12 @@ void BasicMibView::Populate(void)
             if (root)
                 addTopLevelItem(root);
         }
+
+        // The tree was rebuilt: the old find_last died with it. It is
+        // persistent, so it is invalid now rather than dangling; re-seed it
+        // so Find-Next (F3) starts from the top of the new tree instead of
+        // resuming at whatever row inherited the old index (audit A10).
+        find_last = model()->index(0, 0, QModelIndex());
     }
 }
 

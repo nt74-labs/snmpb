@@ -418,7 +418,9 @@ USMProfile::USMProfile(Ui_USMProfile *uiup, QString *n)
 
     if (n)
     {
-        user->setText(0, n->toLatin1().data());
+        // Same rule as AgentProfile: a QString goes to setText directly;
+        // the toLatin1().data() round trip mojibaked non-ASCII names.
+        user->setText(0, *n);
         SetName(*n);
     }
     else
