@@ -22,6 +22,7 @@
 #include <qapplication.h>
 #include <qmainwindow.h>
 #include <QCommandLineParser>
+#include <QDebug>
 #include <QDir>
 #include <QTimer>
 #include <QTranslator>
@@ -102,15 +103,21 @@ int main( int argc, char ** argv )
     if (!positional.isEmpty())
         file_to_open = positional.first();
 
-    // Qt translations
+    // Qt translations. load() is [[nodiscard]]: a missing catalog is normal
+    // on minimal installs, but it stays observable at debug level instead of
+    // being swallowed.
     QTranslator l10n_qt;
-    l10n_qt.load("qt_" + QLocale::system().name(),
-                 QLibraryInfo::location(QLibraryInfo::TranslationsPath));
+    if (!l10n_qt.load("qt_" + QLocale::system().name(),
+                      QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+        qDebug() << "SnmpB: no Qt translation catalog for"
+                 << QLocale::system().name();
     app.installTranslator(&l10n_qt);
 
     // SnmpB translations
     QTranslator l10n_app;
-    l10n_app.load(":/i18n/snmpb." + QLocale::system().name());
+    if (!l10n_app.load(":/i18n/snmpb." + QLocale::system().name()))
+        qDebug() << "SnmpB: no SnmpB translation catalog for"
+                 << QLocale::system().name();
     app.installTranslator(&l10n_app);
 
     // Keyboard audit hook (Phase 6). With SNMPB_FOCUS_TRACE=1 every focus stop

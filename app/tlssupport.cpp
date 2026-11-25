@@ -16,9 +16,11 @@
 
 #include "agentprofile.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QTimeZone>
 
 #include <openssl/err.h>
 #include <openssl/evp.h>
@@ -27,6 +29,24 @@
 #include <openssl/x509v3.h>
 
 #include <cstring>
+
+// OpenSSL 4.1 renames ASN1_STRING_length() to ASN1_STRING_get_length()
+// (returning size_t) and marks the old name deprecated. The new name has
+// not reached every OpenSSL 3.5.x this project builds against -- Debian
+// 13 ships 3.5.9 without it -- so the old name stays, inside a region
+// that silences exactly that deprecation on the toolchains that raise
+// it. The regions and the old calls are deleted together when the
+// OpenSSL floor passes the rename.
+#if defined(_MSC_VER)
+#  define SNMPB_OSSL_DEPRECATED_BEGIN __pragma(warning(push))
+#  define SNMPB_OSSL_DEPRECATED_END   __pragma(warning(pop))
+#else
+#  define SNMPB_OSSL_DEPRECATED_BEGIN \
+    _Pragma("GCC diagnostic push") \
+    _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"")
+#  define SNMPB_OSSL_DEPRECATED_END \
+    _Pragma("GCC diagnostic pop")
+#endif
 
 #include <snmp_pp/eventlistholder.h>
 #include <snmp_pp/msgqueue.h>
@@ -147,7 +167,9 @@ QString Asn1Text(ASN1_STRING *value)
 QString IpAddressText(ASN1_OCTET_STRING *value)
 {
     char buffer[INET6_ADDRSTRLEN] = { 0 };
+    SNMPB_OSSL_DEPRECATED_BEGIN
     const int length = ASN1_STRING_length(value);
+    SNMPB_OSSL_DEPRECATED_END
     if (length == 4)
     {
         inet_ntop(AF_INET, ASN1_STRING_get0_data(value), buffer,
@@ -217,6 +239,24 @@ bool TlsSettings::operator==(const TlsSettings &other) const
            minVersion == other.minVersion;
 }
 
+// X509_cmp_current_time() -- and the whole X509_cmp_time* family it comes
+// from -- is marked for removal in OpenSSL 4 (x509.h deprecates all three
+// overloads). ASN1_TIME_to_tm() is the supported read of a certificate
+// bound, and QDateTime supplies the current UTC time portably.
+static int CompareCertTimeToNow(const ASN1_TIME *bound)
+{
+    struct tm when;
+    if (ASN1_TIME_to_tm(bound, &when) != 1)
+        return 0;    // unreadable bound: the old API also answered "equal"
+
+    const QDateTime bound_time(
+        QDate(when.tm_year + 1900, when.tm_mon + 1, when.tm_mday),
+        QTime(when.tm_hour, when.tm_min, when.tm_sec), QTimeZone::UTC);
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+
+    return bound_time < now ? -1 : (bound_time > now ? 1 : 0);
+}
+
 bool TlsSettings::Validate(QString *error) const
 {
     QString unused;
@@ -275,14 +315,14 @@ bool TlsSettings::Validate(QString *error) const
         return false;
     }
 
-    if (X509_cmp_current_time(X509_get0_notBefore(certificate)) > 0)
+    if (CompareCertTimeToNow(X509_get0_notBefore(certificate)) > 0)
     {
         *error = QStringLiteral("The client certificate is not valid yet: %1")
                      .arg(certFile);
         X509_free(certificate);
         return false;
     }
-    if (X509_cmp_current_time(X509_get0_notAfter(certificate)) < 0)
+    if (CompareCertTimeToNow(X509_get0_notAfter(certificate)) < 0)
     {
         *error = QStringLiteral("The client certificate has expired: %1")
                      .arg(certFile);
@@ -364,12 +404,26 @@ OctetStr TlsSecurityCallback::get_security_name(STACK_OF(X509) *peer_chain)
 
     if (name.isEmpty())
     {
+        // X509_NAME_get_text_by_NID() is deprecated for OpenSSL 4; the
+        // supported form is the index/entry/data walk. An absent or empty
+        // commonName leaves name empty, exactly as before.
         const X509_NAME *subject = X509_get_subject_name(leaf);
-        char commonName[256] = { 0 };
-        if (subject &&
-            X509_NAME_get_text_by_NID(subject, NID_commonName, commonName,
-                                      sizeof(commonName)) > 0)
-            name = QString::fromUtf8(commonName);
+        if (subject)
+        {
+            const int cn = X509_NAME_get_index_by_NID(subject, NID_commonName,
+                                                      -1);
+            if (cn >= 0)
+            {
+                const ASN1_STRING *data =
+                    X509_NAME_ENTRY_get_data(X509_NAME_get_entry(subject, cn));
+                SNMPB_OSSL_DEPRECATED_BEGIN
+                const int cn_length = ASN1_STRING_length(data);
+                SNMPB_OSSL_DEPRECATED_END
+                name = QString::fromUtf8(
+                    reinterpret_cast<const char *>(ASN1_STRING_get0_data(data)),
+                    cn_length);
+            }
+        }
     }
 
     if (name.isEmpty())

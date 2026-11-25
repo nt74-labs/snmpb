@@ -171,6 +171,34 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Changed
+- **The strict build gates for real: the last live deprecations are fixed and
+  the `-Wno-error=` downgrades are gone.** The five old
+  `QMessageBox::warning/critical` overloads, both `invalidateFilter()`
+  calls (now the documented `beginFilterChange()`/`endFilterChange()`
+  pair, version-guarded because the replacements shipped in Qt
+  6.9/6.10 while the declared floor stays Qt 6.8), `QLibraryInfo::location()`,
+  and the three OpenSSL-4 removals in `tlssupport.cpp`: the
+  certificate-bound checks read `ASN1_TIME_to_tm()` and compare against
+  `QDateTime` in UTC (the whole `X509_cmp_time*` family is deprecated
+  for OpenSSL 4, including the replacement the audit first proposed),
+  and the commonName extraction uses the supported index/entry/data
+  walk. `ASN1_STRING_length` keeps its name inside a region that
+  silences exactly that deprecation: the 4.1 rename
+  (`ASN1_STRING_get_length`) does not exist in Debian 13's OpenSSL
+  3.5.9, the oldest platform this builds against. Qt5's `foreach`
+  (three copies-per-element loops) is range-for now; the two ignored
+  `QTranslator::load()` results log at debug level instead of
+  vanishing; the RFC extractor's never-read line counter, the
+  string-literal-to-`char*` engine ID and the
+  two-connects-on-one-line editing accident are gone.
+  `SnmpBWarnings.cmake` no longer downgrades `deprecated-declarations`,
+  `unused-result` or `unused-but-set-variable`, and every
+  `SNMPB_WARNINGS_AS_ERRORS` build (all `ci-*` presets) also defines
+  `QT_DISABLE_DEPRECATED_BEFORE=0x060000`, hiding the pre-Qt-6 API
+  surface outright. Zero warnings on Qt 6.12 and on the lab's Qt 6.8;
+  18/18 CTest on both; the four scripted acceptance rows re-run CLEAN;
+  a TLS GET through the rewritten validation answered `sysName.0` over
+  RFC 6353, ASan clean.
 - **The audit's nine dead members are deleted, and the strict build is green.**
   `Snmpb::LibraryObj`, `MibModule::UnloadAll`, `MibModule::SendLogError`,
   `MibIndex::Clear`, the never-emitted `GetTableInstancesFromOid` signal,

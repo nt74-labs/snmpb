@@ -1129,7 +1129,7 @@ void MibEditor::ExtractMIBfromRFC(void)
     QStringList modules;
 
     QString dir = NULL, filename = NULL;
-    int skipmibfile = 0, skip = 0, skipped = 0, macro = 0, n = 0;
+    int skipmibfile = 0, skip = 0, skipped = 0, macro = 0;
 
     // Open RFC file
     filename = QFileDialog::getOpenFileName(s->MainUI()->MIBFile,
@@ -1188,7 +1188,6 @@ void MibEditor::ExtractMIBfromRFC(void)
             skip = 9;
             skipped = -1;
             macro = 0;
-            n = 0;
 
             // Create temporary output file
             file_tmpout.setFileName(QDir::tempPath()+"/"+module+".tmp");
@@ -1282,10 +1281,7 @@ void MibEditor::ExtractMIBfromRFC(void)
 
         // So, if we are not skipping and inside a module, remember the line.
         if ((skipped == -1) && (module.length() > 0))
-        {
-            n++;
             tmpout << line << Qt::endl;
-        }
 
         // Remember when we enter a macro definition
         if (macro_regexp.match(line).hasMatch())

@@ -100,7 +100,7 @@ MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent
         << "\\bVARIATION\\b"
         << "\\bWRITE-SYNTAX\\b";
 
-    foreach (QString pattern, reserved_words)
+    for (const QString &pattern : reserved_words)
     {
         rule.pattern = QRegularExpression(pattern);
         rule.format = reserved_word;
@@ -144,7 +144,7 @@ MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent
         << "\\bInteger64\\b"
         << "\\bUnsigned64\\b";
 
-    foreach (QString pattern, keywords)
+    for (const QString &pattern : keywords)
     {
         rule.pattern = QRegularExpression(pattern);
         rule.format = keyword;
@@ -179,7 +179,7 @@ MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent
 
 void MibHighlighter::highlightBlock(const QString &text)
 {
-    foreach (MibHighlightingRule rule, rules)
+    for (const MibHighlightingRule &rule : rules)
     {
         const QRegularExpression &expression = rule.pattern;
         QRegularExpressionMatch m = expression.match(text);
