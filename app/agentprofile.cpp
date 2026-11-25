@@ -534,49 +534,47 @@ void AgentProfileManager::SetTlsVerifyIdentity(void)
         currentprofile->SetTlsVerifyIdentity();
 }
 
-void AgentProfileManager::BrowseTlsCert(void)
+// The three TLS material fields share one browse dialog: it starts in the
+// current value's directory, writes the chosen path into the field and
+// stores it on the profile.
+void AgentProfileManager::BrowseTlsFile(
+    QLineEdit *field, QString (AgentProfile::*get)() const,
+    void (AgentProfile::*set)(), const QString &title, const QString &filter)
 {
-    const QString start = currentprofile ? currentprofile->GetTlsCert()
-                                         : QString();
+    const QString start = currentprofile ? (currentprofile->*get)() : QString();
     const QString file = QFileDialog::getOpenFileName(
-        &apw, tr("Select the TLS client certificate"),
+        &apw, title,
         start.isEmpty() ? QDir::homePath() : QFileInfo(start).absolutePath(),
-        tr("PEM files (*.pem *.crt *.cer);;All files (*)"));
+        filter);
     if (file.isEmpty())
         return;
-    ap.TlsCert->setText(file);
+    field->setText(file);
     if (currentprofile)
-        currentprofile->SetTlsCert();
+        (currentprofile->*set)();
+}
+
+void AgentProfileManager::BrowseTlsCert(void)
+{
+    BrowseTlsFile(ap.TlsCert, &AgentProfile::GetTlsCert,
+                  &AgentProfile::SetTlsCert,
+                  tr("Select the TLS client certificate"),
+                  tr("PEM files (*.pem *.crt *.cer);;All files (*)"));
 }
 
 void AgentProfileManager::BrowseTlsKey(void)
 {
-    const QString start = currentprofile ? currentprofile->GetTlsKey()
-                                         : QString();
-    const QString file = QFileDialog::getOpenFileName(
-        &apw, tr("Select the TLS client private key"),
-        start.isEmpty() ? QDir::homePath() : QFileInfo(start).absolutePath(),
-        tr("PEM files (*.pem *.key);;All files (*)"));
-    if (file.isEmpty())
-        return;
-    ap.TlsKey->setText(file);
-    if (currentprofile)
-        currentprofile->SetTlsKey();
+    BrowseTlsFile(ap.TlsKey, &AgentProfile::GetTlsKey,
+                  &AgentProfile::SetTlsKey,
+                  tr("Select the TLS client private key"),
+                  tr("PEM files (*.pem *.key);;All files (*)"));
 }
 
 void AgentProfileManager::BrowseTlsCa(void)
 {
-    const QString start = currentprofile ? currentprofile->GetTlsCa()
-                                         : QString();
-    const QString file = QFileDialog::getOpenFileName(
-        &apw, tr("Select the TLS trust store (a CA file, or type a directory)"),
-        start.isEmpty() ? QDir::homePath() : QFileInfo(start).absolutePath(),
-        tr("PEM files (*.pem *.crt);;All files (*)"));
-    if (file.isEmpty())
-        return;
-    ap.TlsCa->setText(file);
-    if (currentprofile)
-        currentprofile->SetTlsCa();
+    BrowseTlsFile(ap.TlsCa, &AgentProfile::GetTlsCa,
+                  &AgentProfile::SetTlsCa,
+                  tr("Select the TLS trust store (a CA file, or type a directory)"),
+                  tr("PEM files (*.pem *.crt);;All files (*)"));
 }
 
 void AgentProfileManager::ContextMenu ( const QPoint &pos )

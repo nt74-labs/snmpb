@@ -401,9 +401,6 @@ QString MibEditor::SuggestedFileName(void) const
 {
     // Vendors name the file after the module often enough that the module
     // name in the document is the best guess available.
-    static const QRegularExpression defs(
-        QStringLiteral("\\b([A-Za-z][A-Za-z0-9_-]*)\\s+(?:PIB-)?DEFINITIONS\\s*"
-                       "(?:AUTOMATIC\\s+TAGS\\s*)?::=\\s*BEGIN"));
 
     // Editing a bundled module keeps the name the vendor gave the file: the
     // copy in the collection shadows it by module name, not by file name, so
@@ -414,7 +411,7 @@ QString MibEditor::SuggestedFileName(void) const
     QString base = QStringLiteral("UNTITLED-MIB");
 
     const QRegularExpressionMatch match =
-        defs.match(s->MainUI()->MIBFile->toPlainText());
+        MibDefinitionsRegex().match(s->MainUI()->MIBFile->toPlainText());
     if (match.hasMatch())
         base = match.captured(1);
 
@@ -1107,6 +1104,8 @@ void MibEditor::JumpToFirstProblem(void)
 
 void MibEditor::ExtractMIBfromRFC(void)
 {
+    // Not MibDefinitionsRegex(): this strips RFC page furniture around a
+    // module, where "::= BEGIN" can sit on the following line.
     QRegularExpression module_regexp("^[ \t]*([A-Za-z0-9-]*) *(PIB-)?DEFINITIONS *(::=)? *(BEGIN)? *$");
     QRegularExpression page_regexp("\\[[pP]age [iv0-9]*\\] *");
     QRegularExpression macro_regexp("^[ \t]*[A-Za-z0-9-]* *MACRO *::=");

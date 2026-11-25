@@ -23,6 +23,7 @@
 #include "snmpcompat.h"
 #include "trap.h"
 #include "agent.h"
+#include "syntaxnames.h"
 #include "preferences.h"
 #include "export.h"
 #include "uimetrics.h"
@@ -297,28 +298,6 @@ void Trap::SelectedTrap(QTreeWidgetItem * item, QTreeWidgetItem *)
 namespace
 {
 
-// SNMP wire type of a binding, by its (well-defined) SMI name.
-QString syntaxName(SmiUINT32 syntax)
-{
-    switch (syntax)
-    {
-    case sNMP_SYNTAX_INT32:          return QStringLiteral("INTEGER");
-    case sNMP_SYNTAX_OCTETS:         return QStringLiteral("OCTET STRING");
-    case sNMP_SYNTAX_OID:            return QStringLiteral("OBJECT IDENTIFIER");
-    case sNMP_SYNTAX_NULL:           return QStringLiteral("NULL");
-    case sNMP_SYNTAX_IPADDR:         return QStringLiteral("IpAddress");
-    case sNMP_SYNTAX_CNTR32:         return QStringLiteral("Counter32");
-    case sNMP_SYNTAX_GAUGE32:        return QStringLiteral("Gauge32");
-    case sNMP_SYNTAX_TIMETICKS:      return QStringLiteral("TimeTicks");
-    case sNMP_SYNTAX_OPAQUE:         return QStringLiteral("Opaque");
-    case sNMP_SYNTAX_CNTR64:         return QStringLiteral("Counter64");
-    case sNMP_SYNTAX_NOSUCHOBJECT:   return QStringLiteral("noSuchObject");
-    case sNMP_SYNTAX_NOSUCHINSTANCE: return QStringLiteral("noSuchInstance");
-    case sNMP_SYNTAX_ENDOFMIBVIEW:   return QStringLiteral("endOfMibView");
-    default:                         return QStringLiteral("Unknown");
-    }
-}
-
 // The exact value, independent of how the UI renders it: decimal digits for
 // numbers (Counter64 keeps all 64 bits, never a double), hex for byte strings
 // that are not safe to write as text.
@@ -410,7 +389,7 @@ QList<QStringList> extractBindings(const QList<Vb *> &content)
         binding << QString::number(i)
                 << QString(id.get_printable())
                 << bindingName(node, id)
-                << syntaxName(vb->get_syntax())
+                << SyntaxNames::CsvField(vb->get_syntax())
                 << rendered
                 << rawValue(vb);
 

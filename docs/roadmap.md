@@ -1018,6 +1018,42 @@ zero-warning on Qt 6.12 (macOS) and the lab's 6.8 (ASan), 19/19 CTest on
 both. Still open in this phase: the duplication groups (S1–S11), the two
 renames, and `lupdate` (deferred to Phase 8 by design).
 
+**Status 2026-11-25 (slice E3): the duplication groups and the renames are
+done.** `ReportSendFailure(results, request, status)` replaces the 13
+"Could not send the X request" literals — and caught a real omission on the
+way in: the async GET path had lost its `NoteTransportFailure` call, so a
+failed send there did not drop a dead TLS mapping. The 45-byte-identical
+prologue of `AsyncCallback`/`AsyncCallbackSet` (reason switch → REPORT
+rejection → agent error status → empty-Pdu guard) is one `GateResponse()`
+returning a `ResponseGate` { Proceed, Cleanup, End } plus the start-index and
+error-index the per-varbind loop needs. The four single-request send paths
+(GET/GETNEXT/GETBULK/SET) collapse into `SendRequest()` plus per-op
+`SendBlocking()`/`SendAsync()`/`RequestNoun()` switches — the per-op switch
+is the irreducible part, the 25-line shape around it now exists once. The
+nine `Get*FromNode*` tree slots are three, parameterised by the op code,
+with the op bound at the action. The two byte-identical `DEFINITIONS ::=
+BEGIN` regexes are one `MibDefinitionsRegex()` in `miblint.h`; the linter's
+deliberately looser one and the RFC extractor's line-anchored one stay, each
+with a comment saying why. The well-known-root names are one
+`MibLint::WellKnownRootOids()` map (now carrying the OIDs, and resolving
+ccitt/joint-iso-ccitt where the old separate tables did not); the builtin and
+type-only module lists are one table behind `IsBuiltinModule()`/
+`IsTypeOnlyModule()`. The QSettings string-array blocks (4 read + 4 write in
+mibmodule, the never-shrinks comment ×3) are `ReadStringArray()`/
+`WriteStringArray()` in the new header-only `qsettingsarray.h`; the bookmark
+and poll stores keep their structured multi-key arrays. The three TLS
+material browses are one `BrowseTlsFile()`. The syntax→name switches moved
+to the new `syntaxnames.h` as `SyntaxNames::Label()` (results table) and
+`SyntaxNames::CsvField()` (trap log), with the header comment saying why the
+spellings differ ("OID" vs "OBJECT IDENTIFIER", "No Such Object" vs
+"noSuchObject" — the CSV is machine-read). Renames: `GetSyntaxName()`→
+`GetSyntaxLabel()`, `GetSyntax()`→`GetSyntaxCode()`. Not actioned (audit
+corrections): `num_error/num_warning/num_info`, `CurrentKind()` and
+`GetWantedModules()` are live. Verified: strict zero-warning on Qt 6.12
+(macOS) and Debian 6.8 ASan, 19/19 both, acceptance rows CLEAN with the A8
+render hash unchanged, and the v2c GET and TLS GET drives answer through the
+rewritten send paths.
+
 #### F. CI: the presets exist, nothing runs them
 
 No `.github/`. The `ci-linux`, `ci-macos` and `ci-linux-asan` presets are
@@ -1035,12 +1071,51 @@ passphrase. After the first write, set owner-only permissions; on Windows the
 manual documents the file's DACL instead. TLS verification-on-by-default
 already meets the bar; this is the last plaintext at rest.
 
+#### H. Comment hygiene — the final rewrite pass (after A–G, before Phase 8)
+
+Every fix so far carried a comment explaining the defect it removed, the
+measurement that justified it, or a reference to this roadmap and the audit
+report. That is useful while the work is in flight and wrong to ship: a
+professional tree's comments say what the code does and why, in the voice of
+the code — not "this used to leak before the 2026-11 fix" (git history says
+that), not "see roadmap §E" (the roadmap is a planning document, not source),
+not status narration ("the strict build is zero-warning now").
+
+The pass, after all A–G fixes are in and before Phase 8 (Phase 8 documents
+behaviour from the final comments; writing it earlier would freeze the
+narration):
+
+1. **Remove defect narration.** Comments that describe a bug that no longer
+   exists ("was a leak", "ASan caught", "this TODO is now a written reason"
+   phrasings), keep only the invariant the code must maintain.
+2. **Remove process references.** No roadmap sections, audit-report rows,
+   commit hashes, dates of fixes, "as of 2026-11", slice names (A/D/E2) in
+   source comments.
+3. **Rewrite comments that argue instead of state.** Where a comment justifies
+   a choice by contrasting it with a removed alternative, keep one sentence of
+   *why this design* and drop the comparison with what used to be there —
+   unless the discarded alternative is a plausible future regression someone
+   might "fix" back (then keep it, phrased as a rule, not as history).
+4. **Unify voice.** `//` prose for explanations, no banners, no ownership
+   lines, no emoji; sentence case; existing style of the surrounding file.
+5. **Preserve the technical content.** Every measured number or
+   spec/RFC citation that is load-bearing stays — only its framing changes.
+   Docstring-style comments on public headers are the baseline, not the
+   casualty.
+
+Verification: the strict builds and all CTest suites re-run unchanged (comment
+edits cannot move code — if anything moves, the pass is wrong); grep finds no
+roadmap/audit references in `app/`, `tests/`, `cmake/`; spot-read of three
+files by someone who has not seen this plan, asking "does this read like a
+human engineer's tree?".
+
 #### Order and done
 
 A first (A1, A2, A6 are hours; A3–A5 one session), then B, then C, D and E in
 any order, F once B lands — CI needs the Windows preset to exist before it can
-run it. Phase 8 starts after A and B: the manual documents behaviour, and
-those are the two that change it.
+run it. H last before Phase 8: it rewrites the comments A–G leave behind, and
+Phase 8 reads the final state. Phase 8 starts after A and B: the manual
+documents behaviour, and those are the two that change it.
 
 **Done when:** ASan/LSan and TSan are clean on the discovery and TLS paths;
 the six defect rows have regression tests; `cmake --preset windows-release`
@@ -1048,7 +1123,9 @@ builds and passes `ctest` on Windows 11; a CI matrix runs the presets,
 `audit-ui.py` and `keyboard-audit.py` green; the strict build is at zero
 deprecations and the three `-Wno-error=` lines are gone; the request path is
 `QSocketNotifier`-driven and the idle row of the Phase 7 resource table is
-re-measured at zero wake-ups; everything in E is deleted, not deferred.
+re-measured at zero wake-ups; everything in E is deleted, not deferred; every
+source comment reads as written by the engineers who own the code — no
+defect narration, no roadmap/audit cross-references, uniform voice (H).
 
 ### Phase 8 — built-in manual (F1) for users
 

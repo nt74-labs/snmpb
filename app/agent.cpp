@@ -28,6 +28,7 @@
 #include <algorithm>
 #include "agent.h"
 #include "valueformatter.h"
+#include "syntaxnames.h"
 #include "mibbackend.h"
 #include "mibmodule.h"
 #include <snmp_pp/tcp_transport_mapping.h>
@@ -851,6 +852,14 @@ void Agent::NoteTransportFailure(int status)
     tls_engine_ids.clear();
 }
 
+void Agent::ReportSendFailure(QueryResultModel *results, const char *request,
+                              int status)
+{
+    NoteTransportFailure(status);
+    results->setStatus(tr("Could not send the %1 request: %2")
+                           .arg(QLatin1String(request), ErrorText(status)), true);
+}
+
 bool Agent::WalkIsSingleObject(const QString &oid)
 {
     // A scalar's instance and a table cell are leaves: the agent's next object
@@ -897,9 +906,7 @@ void Agent::WalkTls(const QString &oid)
         }
         else
         {
-            NoteTransportFailure(status);
-            results->setStatus(tr("Could not send the GET request: %1")
-                                   .arg(ErrorText(status)), true);
+            ReportSendFailure(results, "GET", status);
         }
         return;
     }
@@ -923,9 +930,7 @@ void Agent::WalkTls(const QString &oid)
             ap ? ap->GetMaxRepetitions() : 10);
         if (status != SNMP_CLASS_SUCCESS)
         {
-            NoteTransportFailure(status);
-            results->setStatus(tr("Could not send the next GETBULK request: %1")
-                                   .arg(ErrorText(status)), true);
+            ReportSendFailure(results, "next GETBULK", status);
             break;
         }
 
@@ -1808,33 +1813,6 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
     trapcount++;
 }
 
-namespace {
-
-// Type label for the results table. snmp++ reports the wire syntax for every
-// varbind, so a column always has a type -- even for an OID no MIB describes.
-QString SyntaxName(int syntax)
-{
-    switch (syntax)
-    {
-    case sNMP_SYNTAX_INT:            return QStringLiteral("INTEGER");
-    case sNMP_SYNTAX_BITS:           return QStringLiteral("BITS");
-    case sNMP_SYNTAX_OCTETS:         return QStringLiteral("OCTET STRING");
-    case sNMP_SYNTAX_OID:            return QStringLiteral("OID");
-    case sNMP_SYNTAX_IPADDR:         return QStringLiteral("IpAddress");
-    case sNMP_SYNTAX_CNTR32:         return QStringLiteral("Counter32");
-    case sNMP_SYNTAX_GAUGE32:        return QStringLiteral("Gauge32");
-    case sNMP_SYNTAX_TIMETICKS:      return QStringLiteral("TimeTicks");
-    case sNMP_SYNTAX_OPAQUE:         return QStringLiteral("Opaque");
-    case sNMP_SYNTAX_CNTR64:         return QStringLiteral("Counter64");
-    case sNMP_SYNTAX_NOSUCHOBJECT:   return QStringLiteral("No Such Object");
-    case sNMP_SYNTAX_NOSUCHINSTANCE: return QStringLiteral("No Such Instance");
-    case sNMP_SYNTAX_ENDOFMIBVIEW:   return QStringLiteral("End of MIB View");
-    default:                         return QString();
-    }
-}
-
-} // namespace
-
 // Turns one varbind into a result row. The MIB work (finding the defining
 // module, loading it when this OID came from a subtree that was not loaded
 // yet, naming the type) stays here: the models hold finished strings and know
@@ -1878,7 +1856,7 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
         return entry;
     }
 
-    entry.type = SyntaxName(vb.get_syntax());
+    entry.type = SyntaxNames::Label(vb.get_syntax());
     entry.wireType = entry.type;
     entry.syntax = vb.get_syntax();
 
@@ -2024,22 +2002,10 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
     return entry;
 }
 
-void Agent::AsyncCallback(int reason, Pdu &pdu,
-                          SnmpTarget &target, int iswalk)
+Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
+                                        int reason, int iswalk)
 {
-    if (shutting_down)
-        return;
-    QueryResultModel *results = s->MainUI()->Query->results();
-    int pdu_error;
-    int vb_error = 0;
-    int pdu_index = 0;
-    int start_index = 0;
-    int status;
-    Vb vb;   // empty Vb
-    int z = 0;
-    // Set when a walk's first response leaves the subtree: names what the
-    // agent does have and fills the "0 object(s)" summary (see the end label).
-    QString walk_empty_note;
+    ResponseGate gate;
 
     switch(reason)
     {
@@ -2049,7 +2015,8 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         break;
     case SNMP_CLASS_TIMEOUT:
         results->setStatus(tr("Timeout: no response from the agent"), true);
-        goto cleanup;
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
     case SNMP_CLASS_TL_FAILED:
     case SNMP_CLASS_TL_UNSUPPORTED:
     case SNMP_CLASS_TL_IN_USE:
@@ -2061,31 +2028,40 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         NoteTransportFailure(reason);
         results->setStatus(tr("Transport error: %1")
                                .arg(ErrorText(reason)), true);
-        goto cleanup;
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
     default:
         results->setStatus(tr("No response received: (%1) %2")
                                .arg(reason).arg(ErrorText(reason)), true);
-        goto cleanup;
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
     }
 
     if (RejectReportPdu(pdu, results))
-        goto cleanup;
+    {
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
+    }
 
     // Look at the error status of the Pdu
-    pdu_error = pdu.get_error_status();
+    gate.pdu_error = pdu.get_error_status();
 
-    if (pdu_error)
+    if (gate.pdu_error)
     {
-        if (iswalk && (pdu_error == SNMP_ERROR_NO_SUCH_NAME))
-            goto end;
+        if (iswalk && (gate.pdu_error == SNMP_ERROR_NO_SUCH_NAME))
+        {
+            gate.exit = ResponseGate::End;
+            return gate;
+        }
 
-        pdu_index = pdu.get_error_index();
-        if (pdu_index > 0)
-            start_index = objects = pdu_index-1;
+        gate.pdu_index = pdu.get_error_index();
+        if (gate.pdu_index > 0)
+            gate.start_index = objects = gate.pdu_index - 1;
         else
         {
-            results->setStatus(Snmp::error_msg(pdu_error), true);
-            goto cleanup;
+            results->setStatus(Snmp::error_msg(gate.pdu_error), true);
+            gate.exit = ResponseGate::Cleanup;
+            return gate;
         }
     }
 
@@ -2094,8 +2070,38 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     {
         results->setStatus(tr("The response contained no variable bindings"),
                            true);
-        goto cleanup;
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
     }
+
+    return gate;
+}
+
+void Agent::AsyncCallback(int reason, Pdu &pdu,
+                          SnmpTarget &target, int iswalk)
+{
+    if (shutting_down)
+        return;
+    QueryResultModel *results = s->MainUI()->Query->results();
+    int vb_error = 0;
+    int status;
+    Vb vb;   // empty Vb
+    int z = 0;
+    // Set when a walk's first response leaves the subtree: names what the
+    // agent does have and fills the "0 object(s)" summary (see the end label).
+    QString walk_empty_note;
+
+    int start_index = 0;
+    int pdu_error = 0;
+    int pdu_index = 0;
+    const ResponseGate gate = GateResponse(pdu, results, reason, iswalk);
+    if (gate.exit == ResponseGate::End)
+        goto end;
+    if (gate.exit != ResponseGate::Proceed)
+        goto cleanup;
+    start_index = gate.start_index;
+    pdu_error = gate.pdu_error;
+    pdu_index = gate.pdu_index;
 
     requests++;
 
@@ -2173,9 +2179,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
             return;
         }
 
-        NoteTransportFailure(status);
-        results->setStatus(tr("Could not send the next GETBULK request: %1")
-                               .arg(ErrorText(status)), true);
+        ReportSendFailure(results, "next GETBULK", status);
         goto cleanup;
     }
 
@@ -2234,67 +2238,22 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
     if (shutting_down)
         return;
     QueryResultModel *results = s->MainUI()->Query->results();
-    int pdu_error;
     int vb_error = 0;
-    int pdu_index = 0;
-    int start_index = 0;
     int z = 0;
     QString last_error;
     Vb vb;   // empty Vb
     (void)target;
 
-    switch(reason)
-    {
-    case SNMP_CLASS_NOTIFICATION:
-    case SNMP_CLASS_ASYNC_RESPONSE:
-    case SNMP_CLASS_SESSION_DESTROYED:
-        break;
-    case SNMP_CLASS_TIMEOUT:
-        results->setStatus(tr("Timeout: no response from the agent"), true);
+    int start_index = 0;
+    int pdu_error = 0;
+    int pdu_index = 0;
+    // iswalk is 0, so the gate cannot answer End.
+    const ResponseGate gate = GateResponse(pdu, results, reason, 0);
+    if (gate.exit != ResponseGate::Proceed)
         goto cleanup;
-    case SNMP_CLASS_TL_FAILED:
-    case SNMP_CLASS_TL_UNSUPPORTED:
-    case SNMP_CLASS_TL_IN_USE:
-    case SNMP_CLASS_TL_ACCESS_DENIED:
-        // A TCP connection that cannot be opened or that the peer closed.
-        // Saying "no response received" here would blame the agent's protocol
-        // handling for what is a transport failure. The dead TLS mapping is
-        // dropped, so the next request reconnects (NoteTransportFailure).
-        NoteTransportFailure(reason);
-        results->setStatus(tr("Transport error: %1")
-                               .arg(ErrorText(reason)), true);
-        goto cleanup;
-    default:
-        results->setStatus(tr("No response received: (%1) %2")
-                               .arg(reason).arg(ErrorText(reason)), true);
-        goto cleanup;
-    }
-
-    if (RejectReportPdu(pdu, results))
-        goto cleanup;
-
-    // Look at the error status of the Pdu
-    pdu_error = pdu.get_error_status();
-
-    if (pdu_error)
-    {
-        pdu_index = pdu.get_error_index();
-        if (pdu_index > 0)
-            start_index = objects = pdu_index-1;
-        else
-        {
-            results->setStatus(Snmp::error_msg(pdu_error), true);
-            goto cleanup;
-        }
-    }
-
-    // The Pdu must contain at least one Vb
-    if (pdu.get_vb_count() == 0)
-    {
-        results->setStatus(tr("The response contained no variable bindings"),
-                           true);
-        goto cleanup;
-    }
+    start_index = gate.start_index;
+    pdu_error = gate.pdu_error;
+    pdu_index = gate.pdu_index;
 
     for ( z=start_index; z < pdu.get_vb_count(); z++)
     {
@@ -2373,10 +2332,7 @@ void Agent::WalkFrom(const QString& oid)
         }
         else
         {
-            NoteTransportFailure(status);
-            s->MainUI()->Query->results()->setStatus(
-                tr("Could not send the GET request: %1").arg(ErrorText(status)),
-                true);
+            ReportSendFailure(s->MainUI()->Query->results(), "GET", status);
         }
         return;
     }
@@ -2410,10 +2366,7 @@ void Agent::WalkFrom(const QString& oid)
     }
     else
     {
-        NoteTransportFailure(status);
-        s->MainUI()->Query->results()->setStatus(
-            tr("Could not send the GETBULK request: %1")
-                .arg(ErrorText(status)), true);
+        ReportSendFailure(s->MainUI()->Query->results(), "GETBULK", status);
     }
 }
 
@@ -2435,204 +2388,118 @@ void Agent::GetFrom(const QString& oid, int op)
     }
 }
 
-void Agent::Get(const QString& oid, bool usevblist)
+int Agent::SendBlocking(Request &req, SnmpOp op)
 {
-    int status;
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
+                        (s->MainUI()->AgentProfile->currentText());
 
+    switch(op)
+    {
+    case SnmpOp::Get:
+        return snmp->get(*req.pdu, *req.target);
+    case SnmpOp::GetNext:
+        return snmp->get_next(*req.pdu, *req.target);
+    case SnmpOp::GetBulk:
+        return snmp->get_bulk(*req.pdu, *req.target,
+                              ap ? ap->GetNonRepeaters() : 0,
+                              ap ? ap->GetMaxRepetitions() : 10);
+    case SnmpOp::Set:
+        return snmp->set(*req.pdu, *req.target);
+    }
+    return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
+}
+
+int Agent::SendAsync(Request &req, SnmpOp op)
+{
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
+                        (s->MainUI()->AgentProfile->currentText());
+    const snmp_callback cb = (op == SnmpOp::Set) ? callback_set : callback;
+
+    switch(op)
+    {
+    case SnmpOp::Get:
+        return snmp->get(*req.pdu, *req.target, cb, this);
+    case SnmpOp::GetNext:
+        return snmp->get_next(*req.pdu, *req.target, cb, this);
+    case SnmpOp::GetBulk:
+        return snmp->get_bulk(*req.pdu, *req.target,
+                              ap ? ap->GetNonRepeaters() : 0,
+                              ap ? ap->GetMaxRepetitions() : 10, cb, this);
+    case SnmpOp::Set:
+        return snmp->set(*req.pdu, *req.target, cb, this);
+    }
+    return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
+}
+
+const char *Agent::RequestNoun(SnmpOp op) const
+{
+    switch(op)
+    {
+    case SnmpOp::Get:     return "GET";
+    case SnmpOp::GetNext: return "GETNEXT";
+    case SnmpOp::GetBulk: return "GETBULK";
+    case SnmpOp::Set:     return "SET";
+    }
+    return "";
+}
+
+void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
+{
     // Initialize agent & pdu objects
     Request req;
     if (Setup(oid, &req, usevblist) < 0)
         return;
 
     // Start a new result set ...
-    s->MainUI()->Query->results()->beginRun(tr("Query started"));
+    s->MainUI()->Query->results()->beginRun(op == SnmpOp::Set
+        ? tr("Set started") : tr("Query started"));
 
     // Clear some global vars
     requests = 0;
     objects  = 0;
     stop = false;
 
-    // TLS/TSM: blocking call, then the normal response renderer.
-    if (TlsProfileSelected())
+    const bool tls = TlsProfileSelected();
+    const int status = tls ? SendBlocking(req, op) : SendAsync(req, op);
+
+    if (status != SNMP_CLASS_SUCCESS)
     {
-        status = snmp->get(*req.pdu, *req.target);
-        if (status == SNMP_CLASS_SUCCESS)
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
-        else
-        {
-            NoteTransportFailure(status);
-            s->MainUI()->Query->results()->setStatus(
-                tr("Could not send the GET request: %1").arg(ErrorText(status)),
-                true);
-        }
+        ReportSendFailure(s->MainUI()->Query->results(), RequestNoun(op),
+                          status);
         return;
     }
 
-    // Now do an async get
-    status = snmp->get(*req.pdu, *req.target, callback, this);
-
-    // Could we send it?
-    if (status == SNMP_CLASS_SUCCESS)
+    // TLS/TSM answered synchronously: render the response now. The async
+    // paths arm the pump and wait for the callback.
+    if (tls)
     {
-        RearmPump();
+        if (op == SnmpOp::Set)
+            AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target);
+        else
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
     }
     else
-    {
-        s->MainUI()->Query->results()->setStatus(
-            tr("Could not send the GET request: %1")
-                .arg(ErrorText(status)), true);
-    }
+        RearmPump();
+}
+
+void Agent::Get(const QString& oid, bool usevblist)
+{
+    SendRequest(oid, usevblist, SnmpOp::Get);
 }
 
 void Agent::GetNext(const QString& oid, bool usevblist)
 {
-    int status;
-
-    // Initialize agent & pdu objects
-    Request req;
-    if (Setup(oid, &req, usevblist) < 0)
-        return;
-
-    // Start a new result set ...
-    s->MainUI()->Query->results()->beginRun(tr("Query started"));
-
-    // Clear some global vars
-    requests = 0;
-    objects  = 0;
-    stop = false;
-
-    if (TlsProfileSelected())
-    {
-        status = snmp->get_next(*req.pdu, *req.target);
-        if (status == SNMP_CLASS_SUCCESS)
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
-        else
-        {
-            NoteTransportFailure(status);
-            s->MainUI()->Query->results()->setStatus(
-                tr("Could not send the GETNEXT request: %1")
-                    .arg(ErrorText(status)), true);
-        }
-        return;
-    }
-
-    // Now do an async get_next
-    status = snmp->get_next(*req.pdu, *req.target, callback, this);
-
-    // Could we send it?
-    if (status == SNMP_CLASS_SUCCESS)
-    {
-        RearmPump();
-    }
-    else
-    {
-        NoteTransportFailure(status);
-        s->MainUI()->Query->results()->setStatus(
-            tr("Could not send the GETNEXT request: %1")
-                .arg(ErrorText(status)), true);
-    }
+    SendRequest(oid, usevblist, SnmpOp::GetNext);
 }
 
 void Agent::GetBulk(const QString& oid, bool usevblist)
 {
-    int status;
-
-    // Initialize agent & pdu objects
-    Request req;
-    if (Setup(oid, &req, usevblist) < 0)
-        return;
-
-    // Start a new result set ...
-    s->MainUI()->Query->results()->beginRun(tr("Query started"));
-
-    // Clear some global vars
-    requests = 0;
-    objects  = 0;
-    stop = false;
-
-    // Now do an async get_bulk
-    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
-                        (s->MainUI()->AgentProfile->currentText());
-    if (TlsProfileSelected())
-    {
-        status = snmp->get_bulk(*req.pdu, *req.target, ap?ap->GetNonRepeaters():0,
-                                ap?ap->GetMaxRepetitions():10);
-        if (status == SNMP_CLASS_SUCCESS)
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
-        else
-        {
-            NoteTransportFailure(status);
-            s->MainUI()->Query->results()->setStatus(
-                tr("Could not send the GETBULK request: %1")
-                    .arg(ErrorText(status)), true);
-        }
-        return;
-    }
-    status = snmp->get_bulk(*req.pdu, *req.target, ap?ap->GetNonRepeaters():0,
-                            ap?ap->GetMaxRepetitions():10,
-                            callback, this);
-
-    // Could we send it?
-    if (status == SNMP_CLASS_SUCCESS)
-    {
-        RearmPump();
-    }
-    else
-    {
-        NoteTransportFailure(status);
-        s->MainUI()->Query->results()->setStatus(
-            tr("Could not send the GETBULK request: %1")
-                .arg(ErrorText(status)), true);
-    }
+    SendRequest(oid, usevblist, SnmpOp::GetBulk);
 }
 
 void Agent::Set(const QString& oid, bool usevblist)
 {
-    int status;
-
-    // Initialize agent & pdu objects
-    Request req;
-    if (Setup(oid, &req, usevblist) < 0)
-        return;
-
-    // Start a new result set ...
-    s->MainUI()->Query->results()->beginRun(tr("Set started"));
-
-    // Clear some global vars
-    requests = 0;
-    objects = 0;
-    stop = false;
-
-    if (TlsProfileSelected())
-    {
-        status = snmp->set(*req.pdu, *req.target);
-        if (status == SNMP_CLASS_SUCCESS)
-            AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target);
-        else
-        {
-            NoteTransportFailure(status);
-            s->MainUI()->Query->results()->setStatus(
-                tr("Could not send the SET request: %1").arg(ErrorText(status)),
-                true);
-        }
-        return;
-    }
-
-    // Now do an async set
-    status = snmp->set(*req.pdu, *req.target, callback_set, this);
-
-    // Could we send it?
-    if (status == SNMP_CLASS_SUCCESS)
-    {
-        RearmPump();
-    }
-    else
-    {
-        NoteTransportFailure(status);
-        s->MainUI()->Query->results()->setStatus(
-            tr("Could not send the SET request: %1")
-                .arg(ErrorText(status)), true);
-    }
+    SendRequest(oid, usevblist, SnmpOp::Set);
 }
 
 void Agent::SetFrom(const QString& oid)
@@ -2917,12 +2784,12 @@ QString Agent::GetValueString(MibSelection &ms, Vb* vb)
         const MibTypeInfo *type = ms.GetNode() ? ms.GetNode()->Type() : nullptr;
 
         if (type && (type->BaseType() == MibBaseType::Enum) && 
-            (ms.GetSyntax() == sNMP_SYNTAX_INT32))
+            (ms.GetSyntaxCode() == sNMP_SYNTAX_INT32))
         {
             return GetPrintableValue(ms.GetNode(), vb);
         }
         else
-            if (ms.GetSyntax() == sNMP_SYNTAX_CNTR64)
+            if (ms.GetSyntaxCode() == sNMP_SYNTAX_CNTR64)
             {    
                 Counter64 cntr64;
                 if (vb->get_value(cntr64) == SNMP_CLASS_SUCCESS)
@@ -2958,11 +2825,11 @@ void Agent::VarbindsFrom(const QString& oid)
     {
         QStringList sl;
         sl << ms.GetName() << ms.GetOid() 
-           << ms.GetSyntaxName() << GetValueString(ms, vb);
+           << ms.GetSyntaxLabel() << GetValueString(ms, vb);
 
         vb_data data;
         data.vb = *vb;
-        data.syntax = ms.GetSyntax();
+        data.syntax = ms.GetSyntaxCode();
         data.val = ms.GetValue();
         QTreeWidgetItem *qtwi = new QTreeWidgetItem(sl);
         QVariant qv;
@@ -2991,11 +2858,11 @@ void Agent::VarbindsNew(void)
         {
             QStringList sl;
             sl << ms.GetName() << ms.GetOid() 
-               << ms.GetSyntaxName() << GetValueString(ms, vb);
+               << ms.GetSyntaxLabel() << GetValueString(ms, vb);
 
             vb_data data;
             data.vb = *vb;
-            data.syntax = ms.GetSyntax();
+            data.syntax = ms.GetSyntaxCode();
             data.val = ms.GetValue();
             QTreeWidgetItem *qtwi = new QTreeWidgetItem(sl);
             QVariant qv;
@@ -3032,11 +2899,11 @@ void Agent::VarbindsEdit(void)
         {
             items[0]->setText(0, ms.GetName());
             items[0]->setText(1, ms.GetOid());
-            items[0]->setText(2, ms.GetSyntaxName());
+            items[0]->setText(2, ms.GetSyntaxLabel());
             items[0]->setText(3, GetValueString(ms, vb));
  
             data.vb = *vb;
-            data.syntax = ms.GetSyntax();
+            data.syntax = ms.GetSyntaxCode();
             data.val = ms.GetValue();
             QVariant qv;
             qv.setValue(data);

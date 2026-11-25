@@ -30,6 +30,8 @@
 
 #include "mibmodule.h"
 #include "agent.h"
+#include "miblint.h"
+#include "qsettingsarray.h"
 #include "preferences.h"
 #include "apppaths.h"
 
@@ -87,17 +89,13 @@ void MibModule::ReadMibPaths()
     QStringList stored;     // verbatim, so a heal can be detected
 
     QSettings settings;
-    const int size = settings.beginReadArray("mibpaths");
-    for (int i = 0; i < size; ++i) {
-        settings.setArrayIndex(i);
-        const QString value = settings.value("dir").toString();
-        if (value.isEmpty())
-            continue;
+    const QStringList values = ReadStringArray(settings, "mibpaths", "dir");
 
-        // Normalise on the way in. A configuration written before the paths
-        // were cleaned holds "/opt/snmpb/bin/../share/snmpb/mibs/ietf", and
-        // nothing rewrote it: every restart reloaded the same string and the
-        // Preferences list kept showing it.
+    // Normalise on the way in. A configuration written before the paths
+    // were cleaned holds "/opt/snmpb/bin/../share/snmpb/mibs/ietf", and
+    // nothing rewrote it: every restart reloaded the same string and the
+    // Preferences list kept showing it.
+    for (const QString &value : values) {
         const QString dir = AppPaths::NormalizeDir(value);
 
         if (!stored.contains(value))
@@ -105,7 +103,6 @@ void MibModule::ReadMibPaths()
         if (!dir.isEmpty() && !paths.contains(dir))
             paths << dir;
     }
-    settings.endArray();
 
     // Nothing usable stored: this is either a first run or a configuration
     // whose directories were deleted. Fall back to the packs shipped next to
@@ -149,16 +146,7 @@ void MibModule::WriteMibPaths(const QStringList &paths)
 
     QSettings settings;
 
-    // Same reason as the preload array: an array written over a longer one
-    // keeps the old tail.
-    settings.remove(QStringLiteral("mibpaths"));
-
-    settings.beginWriteArray("mibpaths");
-    for (int i = 0; i < ordered.size(); ++i) {
-        settings.setArrayIndex(i);
-        settings.setValue("dir", ordered[i]);
-    }
-    settings.endArray();
+    WriteStringArray(settings, "mibpaths", "dir", ordered);
 
     // SetSearchPaths() writes and then rescans, and the rescan re-reads this
     // array; syncing keeps the two passes from disagreeing about what is on
@@ -201,17 +189,8 @@ void MibModule::AddSearchPaths(const QStringList &dirs)
 
 void MibModule::ReadMibPreloads()
 {
-    QStringList stored;
-
     QSettings settings;
-    const int size = settings.beginReadArray("mibpreloads");
-    for (int i = 0; i < size; ++i) {
-        settings.setArrayIndex(i);
-        const QString value = settings.value("mib").toString();
-        if (!value.isEmpty())
-            stored << value;
-    }
-    settings.endArray();
+    const QStringList stored = ReadStringArray(settings, "mibpreloads", "mib");
 
     // 2.0 stored file names here. Translate once: the whole point of the index
     // is that a preload follows the module, not the name of the file it came
@@ -228,42 +207,17 @@ void MibModule::SaveMibPreloads(void)
 {
     QSettings settings;
 
-    // A settings array never shrinks on its own: writing two entries over a
-    // five-entry list leaves the last three in place. Unloading a module would
-    // then come back after the next start-up.
-    settings.remove(QStringLiteral("mibpreloads"));
-
-    settings.beginWriteArray("mibpreloads");
-    for (int i = 0; i < Wanted.size(); ++i) {
-        settings.setArrayIndex(i);
-        settings.setValue("mib", Wanted[i]);
-    }
-    settings.endArray();
+    WriteStringArray(settings, "mibpreloads", "mib", Wanted);
 }
 
 void MibModule::ReadMibFirstLoads(void)
 {
     QSettings settings;
 
-    QStringList storedFirst;
-    const int first = settings.beginReadArray("mibfirst");
-    for (int i = 0; i < first; ++i) {
-        settings.setArrayIndex(i);
-        const QString value = settings.value("mib").toString();
-        if (!value.isEmpty())
-            storedFirst << value;
-    }
-    settings.endArray();
-
-    QStringList storedStuck;
-    const int stuck = settings.beginReadArray("mibstuck");
-    for (int i = 0; i < stuck; ++i) {
-        settings.setArrayIndex(i);
-        const QString value = settings.value("mib").toString();
-        if (!value.isEmpty())
-            storedStuck << value;
-    }
-    settings.endArray();
+    const QStringList storedFirst =
+        ReadStringArray(settings, "mibfirst", "mib");
+    const QStringList storedStuck =
+        ReadStringArray(settings, "mibstuck", "mib");
 
     // Only a module that is still preloaded has any business holding a slot in
     // either set: unloading a module must not leave a phantom entry behind.
@@ -285,23 +239,8 @@ void MibModule::SaveMibFirstLoads(void)
 {
     QSettings settings;
 
-    // Same reason as SaveMibPreloads: a QSettings array never shrinks on its
-    // own, so an emptied key would keep its old entries alive.
-    settings.remove(QStringLiteral("mibfirst"));
-    settings.beginWriteArray("mibfirst");
-    for (int i = 0; i < FirstLoad.size(); ++i) {
-        settings.setArrayIndex(i);
-        settings.setValue("mib", FirstLoad[i]);
-    }
-    settings.endArray();
-
-    settings.remove(QStringLiteral("mibstuck"));
-    settings.beginWriteArray("mibstuck");
-    for (int i = 0; i < Stuck.size(); ++i) {
-        settings.setArrayIndex(i);
-        settings.setValue("mib", Stuck[i]);
-    }
-    settings.endArray();
+    WriteStringArray(settings, "mibfirst", "mib", FirstLoad);
+    WriteStringArray(settings, "mibstuck", "mib", Stuck);
 }
 
 QString MibModule::ResolveModuleName(const QString &nameOrFile) const
@@ -348,15 +287,7 @@ bool MibModule::IsLoaded(const QString &module) const
     if (!Mib()->ModuleNodes(info).isEmpty())
         return true;
 
-    static const QStringList typeOnly = {
-        QStringLiteral("SNMPv2-TC"),
-        QStringLiteral("SNMPv2-CONF"),
-        QStringLiteral("RFC-1212"),
-        QStringLiteral("RFC-1215"),
-        QStringLiteral("IPV6-TC"),
-    };
-
-    return typeOnly.contains(module);
+    return MibLint::IsTypeOnlyModule(module);
 }
 
 bool MibModule::IsPreloaded(const QString &module) const
@@ -679,27 +610,10 @@ void MibModule::RebuildRoots(void)
     MibBackend *mib = Mib();
 
     // The handful of names every MODULE-IDENTITY hangs off, resolved without
-    // asking the compiler. Most modules point at one of these; the rest point
-    // at a symbol inside a sibling module, which needs that module loaded and
-    // simply yields no root until it is.
-    static const QHash<QString, QString> wellKnown = {
-        {QStringLiteral("iso"), QStringLiteral("1")},
-        {QStringLiteral("org"), QStringLiteral("1.3")},
-        {QStringLiteral("dod"), QStringLiteral("1.3.6")},
-        {QStringLiteral("internet"), QStringLiteral("1.3.6.1")},
-        {QStringLiteral("directory"), QStringLiteral("1.3.6.1.1")},
-        {QStringLiteral("mgmt"), QStringLiteral("1.3.6.1.2")},
-        {QStringLiteral("mib-2"), QStringLiteral("1.3.6.1.2.1")},
-        {QStringLiteral("transmission"), QStringLiteral("1.3.6.1.2.1.10")},
-        {QStringLiteral("experimental"), QStringLiteral("1.3.6.1.3")},
-        {QStringLiteral("private"), QStringLiteral("1.3.6.1.4")},
-        {QStringLiteral("enterprises"), QStringLiteral("1.3.6.1.4.1")},
-        {QStringLiteral("security"), QStringLiteral("1.3.6.1.5")},
-        {QStringLiteral("snmpV2"), QStringLiteral("1.3.6.1.6")},
-        {QStringLiteral("snmpDomains"), QStringLiteral("1.3.6.1.6.1")},
-        {QStringLiteral("snmpProxys"), QStringLiteral("1.3.6.1.6.2")},
-        {QStringLiteral("snmpModules"), QStringLiteral("1.3.6.1.6.3")},
-    };
+    // asking the compiler (the table the linter shares). Most modules point
+    // at one of these; the rest point at a symbol inside a sibling module,
+    // which needs that module loaded and simply yields no root until it is.
+    const QHash<QString, QString> &wellKnown = MibLint::WellKnownRootOids();
 
     for (const MibIndexEntry &entry : index.Entries()) {
         if (!entry.isValid() || entry.identityParent.isEmpty() ||

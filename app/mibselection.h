@@ -139,8 +139,8 @@ public:
     void bgrun(const QString& oid);
 
     Vb *GetVarbind(void);
-    QString GetSyntaxName(void);
-    int GetSyntax(void);
+    QString GetSyntaxLabel(void);
+    int GetSyntaxCode(void);
     QString GetOid(void);
     QString GetValue(void);
     QString GetName(void);

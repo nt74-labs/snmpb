@@ -117,11 +117,7 @@ MibIndexEntry MibIndex::Probe(const QString &path)
     // (UTF-8 descriptions) still decodes well enough for the regexes below.
     const QString text = WithoutComments(QString::fromLatin1(raw));
 
-    static const QRegularExpression defs(
-        QStringLiteral("\\b([A-Za-z][A-Za-z0-9_-]*)\\s+(?:PIB-)?DEFINITIONS\\s*"
-                       "(?:AUTOMATIC\\s+TAGS\\s*)?::=\\s*BEGIN"));
-
-    const QRegularExpressionMatch defsMatch = defs.match(text);
+    const QRegularExpressionMatch defsMatch = MibDefinitionsRegex().match(text);
     if (!defsMatch.hasMatch())
     {
         entry.problem = raw.size() < 512

@@ -27,6 +27,7 @@
 #include <qdialog.h>
 #include <qtreewidget.h>
 #include <qlist.h>
+#include <qlineedit.h>
 #include <qsettings.h>
 #include <QVector>
 
@@ -269,6 +270,12 @@ protected slots:
 private:
     void ReadConfigFile(void);
     void WriteConfigFile(void);
+
+    // The browse dialog behind the three TLS material fields; takes the
+    // field, the profile's getter and setter, and the dialog texts.
+    void BrowseTlsFile(QLineEdit *field, QString (AgentProfile::*get)() const,
+                       void (AgentProfile::*set)(), const QString &title,
+                       const QString &filter);
 
     // The dialog edits the live profile objects, because every widget is wired
     // to a setter on one. That is fine while it is open -- it is modal -- but

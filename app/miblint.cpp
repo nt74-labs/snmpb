@@ -205,61 +205,94 @@ Imports ParseImports(const QStringList &code)
 
 } // namespace
 
+const QHash<QString, QString> &MibLint::WellKnownRootOids(void)
+{
+    // The handful of names every MODULE-IDENTITY hangs off, and the OID each
+    // resolves to without asking the compiler. The two exceptions a MIB may
+    // reference unimported (ccitt, joint-iso-ccitt) resolve like the rest:
+    // a root under them now indexes where it used to yield nothing.
+    static const QHash<QString, QString> roots = {
+        {QStringLiteral("iso"),              QStringLiteral("1")},
+        {QStringLiteral("ccitt"),            QStringLiteral("0")},
+        {QStringLiteral("joint-iso-ccitt"),  QStringLiteral("2")},
+        {QStringLiteral("org"),              QStringLiteral("1.3")},
+        {QStringLiteral("dod"),              QStringLiteral("1.3.6")},
+        {QStringLiteral("internet"),         QStringLiteral("1.3.6.1")},
+        {QStringLiteral("directory"),        QStringLiteral("1.3.6.1.1")},
+        {QStringLiteral("mgmt"),             QStringLiteral("1.3.6.1.2")},
+        {QStringLiteral("mib-2"),            QStringLiteral("1.3.6.1.2.1")},
+        {QStringLiteral("transmission"),     QStringLiteral("1.3.6.1.2.1.10")},
+        {QStringLiteral("experimental"),     QStringLiteral("1.3.6.1.3")},
+        {QStringLiteral("private"),          QStringLiteral("1.3.6.1.4")},
+        {QStringLiteral("enterprises"),      QStringLiteral("1.3.6.1.4.1")},
+        {QStringLiteral("security"),         QStringLiteral("1.3.6.1.5")},
+        {QStringLiteral("snmpV2"),           QStringLiteral("1.3.6.1.6")},
+        {QStringLiteral("snmpDomains"),      QStringLiteral("1.3.6.1.6.1")},
+        {QStringLiteral("snmpProxys"),       QStringLiteral("1.3.6.1.6.2")},
+        {QStringLiteral("snmpModules"),      QStringLiteral("1.3.6.1.6.3")},
+    };
+    return roots;
+}
+
 bool MibLint::IsWellKnownRoot(const QString &name)
 {
-    static const QSet<QString> roots = {
-        QStringLiteral("iso"),
-        QStringLiteral("ccitt"),
-        QStringLiteral("joint-iso-ccitt"),
-        QStringLiteral("org"),
-        QStringLiteral("dod"),
-        QStringLiteral("internet"),
-        QStringLiteral("directory"),
-        QStringLiteral("mgmt"),
-        QStringLiteral("mib-2"),
-        QStringLiteral("transmission"),
-        QStringLiteral("experimental"),
-        QStringLiteral("private"),
-        QStringLiteral("enterprises"),
-        QStringLiteral("security"),
-        QStringLiteral("snmpV2"),
-        QStringLiteral("snmpDomains"),
-        QStringLiteral("snmpProxys"),
-        QStringLiteral("snmpModules"),
-    };
-
-    return roots.contains(name);
+    return WellKnownRootOids().contains(name);
 }
 
 bool MibLint::IsBuiltinModule(const QString &name)
 {
-    // Modules net-snmp carries inside the binary (or always ships next to it).
-    // Importing any of them never needs a file in the library.
-    static const QSet<QString> builtins = {
-        QStringLiteral("SNMPv2-SMI"),
-        QStringLiteral("SNMPv2-TC"),
-        QStringLiteral("SNMPv2-CONF"),
-        QStringLiteral("SNMPv2-MIB"),
-        QStringLiteral("SNMPv2-TM"),
-        QStringLiteral("SNMPv2-USEC-MIB"),
-        QStringLiteral("SNMPv2-PARTY-MIB"),
-        QStringLiteral("SNMPv2-PROXY-MIB"),
-        QStringLiteral("RFC1155-SMI"),
-        QStringLiteral("RFC1158-MIB"),
-        QStringLiteral("RFC1213-MIB"),
-        QStringLiteral("RFC-1212"),
-        QStringLiteral("RFC-1215"),
-        QStringLiteral("RFC1065-SMI"),
-        QStringLiteral("RFC1066-MIB"),
-        QStringLiteral("SNMP-FRAMEWORK-MIB"),
-        QStringLiteral("SNMP-TARGET-MIB"),
-        QStringLiteral("SNMP-NOTIFICATION-MIB"),
-        QStringLiteral("SNMP-USER-BASED-SM-MIB"),
-        QStringLiteral("SNMP-VIEW-BASED-ACM-MIB"),
-        QStringLiteral("SNMP-MPD-MIB"),
+    return IsBuiltin(name).has_value();
+}
+
+bool MibLint::IsTypeOnlyModule(const QString &name)
+{
+    const std::optional<bool> builtin = IsBuiltin(name);
+    return builtin.has_value() && builtin.value();
+}
+
+std::optional<bool> MibLint::IsBuiltin(const QString &name)
+{
+    // Modules net-snmp carries inside the binary (or always ships next to
+    // it); importing any of them never needs a file in the library. The flag
+    // marks the type-only ones, whose whole content is macro and type
+    // definitions: they have no nodes by nature. One table feeds both
+    // predicates so the linter ("does this import need a file?") and the
+    // library ("is an empty tree for this module expected?") cannot drift.
+    static const std::vector<std::pair<const char *, bool>> builtins = {
+        {"SNMPv2-SMI", false},
+        {"SNMPv2-TC", true},
+        {"SNMPv2-CONF", true},
+        {"SNMPv2-MIB", false},
+        {"SNMPv2-TM", false},
+        {"SNMPv2-USEC-MIB", false},
+        {"SNMPv2-PARTY-MIB", false},
+        {"SNMPv2-PROXY-MIB", false},
+        {"RFC1155-SMI", false},
+        {"RFC1158-MIB", false},
+        {"RFC1213-MIB", false},
+        {"RFC-1212", true},
+        {"RFC-1215", true},
+        {"RFC1065-SMI", false},
+        {"RFC1066-MIB", false},
+        {"SNMP-FRAMEWORK-MIB", false},
+        {"SNMP-TARGET-MIB", false},
+        {"SNMP-NOTIFICATION-MIB", false},
+        {"SNMP-USER-BASED-SM-MIB", false},
+        {"SNMP-VIEW-BASED-ACM-MIB", false},
+        {"SNMP-MPD-MIB", false},
+        {"IPV6-TC", true},
     };
 
-    return builtins.contains(name) || name.startsWith(QLatin1String("SNMPv2-"));
+    for (const auto &builtin : builtins)
+        if (name == QLatin1String(builtin.first))
+            return builtin.second;
+
+    // The SNMPv2-* family predates the v2-MIB split; net-snmp answers for
+    // every member of it.
+    if (name.startsWith(QLatin1String("SNMPv2-")))
+        return false;
+
+    return std::nullopt;
 }
 
 QString MibLint::SeverityName(MibLintIssue::Severity severity)
@@ -287,6 +320,9 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
     const QStringList &raw = masked.raw;
 
     // ---- 1. the module wrapper -------------------------------------------
+    // Deliberately looser than MibDefinitionsRegex(): the linter has to
+    // recognise a DEFINITIONS clause whose BEGIN is missing -- that absence
+    // is one of the errors it reports.
     static const QRegularExpression definitionsRe(
         QStringLiteral("\\b([A-Za-z][A-Za-z0-9_-]*)\\s+(?:PIB-)?DEFINITIONS\\b"));
     static const QRegularExpression endRe(QStringLiteral("^\\s*END\\s*$"));
