@@ -280,6 +280,23 @@ versioning follows [Semantic Versioning](https://semver.org/).
   equal to the table root (the hand-rolled string scan read past the
   allocation; it now walks the numeric arcs). The new binary is deployed on
   the lab and its GETs verified on the wire.
+- **The discovery worker thread ran GUI code and shared unsynchronised
+  state (Phase 7A row A4).** `DiscoveryThread::run()` read profile-manager
+  and widget state from the worker thread — undefined behaviour under Qt's
+  threading rules — the snmp++ session was constructed on the GUI thread
+  and used on the worker, and the abort flag was an unguarded `bool`,
+  written by the GUI thread while the worker polled it. The GUI thread now
+  snapshots every value into the thread object before `start()`, the
+  session is constructed and destroyed inside `run()`, and the flag is a
+  `std::atomic<bool>`; the signals stay queued. Proven by a ThreadSanitizer
+  A/B run on Linux, driven by a script that starts a scan and clicks Abort
+  mid-scan: the pre-fix build reports the data race (worker read in
+  `DiscoverySnmp::discover()` against the GUI-thread write in
+  `DiscoveryThread::Abort()`), and the fixed build, driven through the same
+  clicks, reports none — the warnings that remain in both runs are the
+  app-independent Qt-DBus teardown family that appears at plain exit. The
+  fixed binary passes 18/18 suites on macOS, Linux and Windows 11, and its
+  GET path is verified on the wire against the lab agent.
 - **A walk that could not walk anything said nothing useful.** Walking a
   scalar's instance (`sysName.0`) or one table cell (`ifDescr.1`) produced an
   empty table: GETNEXT leaves such a subtree on the first response, so the walk

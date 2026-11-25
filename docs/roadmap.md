@@ -658,14 +658,31 @@ with the fix reverted, a single failed TLS GET against a closed port reports
 the fix, the report returns to the exact pre-fix baseline (1210 B indirect,
 zero direct). A7 and A9 are code-verified and lab-regression-clean; their
 scripted ASan acceptance rows (dialog-close-then-reload, root-equals-instance)
-are still to be automated. **A8 and A10 remain open.** The rows:
+are still to be automated. **A8 and A10 remain open.**
+
+Update 2026-11-25: **A4 is fixed and verified.** The discovery thread now
+touches nothing but its own snapshot: every widget and profile value is read
+on the GUI thread before `start()`, the snmp++ session is constructed and
+destroyed inside `run()`, and `aborting` is a `std::atomic<bool>`; the
+signals stay queued. Acceptance was a TSan A/B drive on test-host — the same
+scripted scan with a mid-scan Abort click, no suppressions: the pre-A4
+build reports the race (read of the 1-byte flag by the worker in
+`DiscoverySnmp::discover()`, `discovery.cpp:470`, against the GUI-thread
+write in `DiscoveryThread::Abort()`, `discovery.cpp:284`; 35 warnings, the
+other 34 the app-independent Qt-DBus teardown family), and the A4 build,
+driven through the identical clicks, reports **zero discovery-code frames**
+(34 warnings, DBus family only). The A4 binary is deployed on the lab
+(`/opt/snmpb-test/bin`, md5 `408fff1624e2b8e4e3a12faed0808280`, 18/18
+suites) and its GET path re-verified on the wire: `GetRequest
+.1.3.6.1.2.1.1.5.0` answered `GetResponse …="snmp-test-01"` by test-host,
+request and response both captured. The rows:
 
 | # | Defect | Location | Fix | Verified by |
 |---|---|---|---|---|
 | A1 | Stack buffer overflow: `strcpy` of an unbounded, agent-supplied `sysAddress` into `char buf[52]`, then `strtok` three times against the same buffer | `discovery.cpp:646-652` | split on `/` with `QString::split`; `strcpy`/`strtok` gone | new `tst_discovery` feeds a 200-character address row, run under ASan |
 | A2 | Null dereference: `snmp->aborting` with `snmp` null when both IP families are disabled — `~Discovery` calls `Abort()` before `wait()` | `discovery.cpp:277-280` | guard on `snmp` and on the session status | exit with both families disabled and a scan in flight |
 | A3 | `UTarget` leak: `*t` assigned before the TLS-context check, only `pdu` deleted on failure; the seven interactive callers `return` bare, the poll path already frees correctly | `agent.cpp:776` (delete at 780), callers at 2224/2323/2378/2433/2492/2591/3126 | free the target in the failing branch — then superseded by A5, which makes the leak class impossible | new `tst_agent_tls` counts allocations across a failed TLS setup under LSan |
-| A4 | GUI widgets and the profile manager read from the `DiscoveryThread::run()` worker thread (Qt rule: UB); the snmp++ session is built on the GUI thread and used on the worker; `aborting` is an unguarded `bool` | `discovery.cpp:487-590` | read every GUI value before `start()`, build the session inside `run()`, `std::atomic<bool>` for `aborting`; the signals stay queued | TSan run of a scan |
+| A4 | GUI widgets and the profile manager read from the `DiscoveryThread::run()` worker thread (Qt rule: UB); the snmp++ session is built on the GUI thread and used on the worker; `aborting` is an unguarded `bool` | `discovery.cpp:487-590` | read every GUI value before `start()`, build the session inside `run()`, `std::atomic<bool>` for `aborting`; the signals stay queued | TSan A/B drive (2026-11-25): the pre-A4 build reports the race — worker read at `discovery.cpp:470` vs GUI write in `DiscoveryThread::Abort()` (`:284`) — and the A4 build, same clicks, reports none; both catalogs otherwise Qt-DBus teardown noise only |
 | A5 | Seven uninitialised `SnmpTarget *target; Pdu *pdu;` pairs, ~40 manual `new`/`delete` sites — any future early `return` is a leak | `agent.cpp` ×7 sites | an RAII holder (`std::unique_ptr<SnmpTarget>` / `<Pdu>`) produced by `Setup`; snmp++ types are not QObjects, so `deleteLater`/parenting do not apply | 18/18 suite plus the walk and table rows of the Phase 7 lab run unchanged |
 | A6 | Signal connections accumulate: `SetValueWidget()` re-connects `GetValueLe` on every OID pick (and `GetValueCb` per enum re-select); after N picks the slot fires N times — the one defect that gets worse with use | `mibselection.cpp:458,491` | `Qt::UniqueConnection` (one word) or move the connects to the constructor; the manually-deleted validators become `std::unique_ptr` | new `tst_mibselection`: five syntax changes, one invocation |
 | A7 | Dangling view in the loader registry: `MibSelection` deletes its `BasicMibView` on dialog close, `RegisterToLoader` keeps the raw pointer in `views` and nothing ever deregisters — the next MIB reload walks a freed object (verified: `views.append` at `mibview.cpp:976`, `delete bmv` in `~MibSelection`, no `views.remove` anywhere) | `mibselection.cpp:57,144` → `mibview.cpp:891-894,974-977` | `QList<QPointer<BasicMibView>>` and skip dead entries in `Load`, or deregister in `~BasicMibView` | open a varbind dialog, close it, reload a MIB module — ASan reports the use-after-free before the fix, nothing after |
