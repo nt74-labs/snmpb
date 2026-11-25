@@ -76,8 +76,6 @@ public:
     bool CacheLoad(void);
     void CacheSave(void) const;
 
-    void Clear(void);
-
     const QList<MibIndexEntry> &Entries() const { return entries; }
 
     const MibIndexEntry *Entry(const QString &module) const;

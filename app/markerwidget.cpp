@@ -100,15 +100,6 @@ void MarkerWidget::setDiagnostics(const QHash<int, int> &lines)
     doRepaint();
 }
 
-void MarkerWidget::clearDiagnostics(void)
-{
-    if (m_diagnostics.isEmpty())
-        return;
-
-    m_diagnostics.clear();
-    doRepaint();
-}
-
 int MarkerWidget::LineAt(int y) const
 {
     if (!m_editor)

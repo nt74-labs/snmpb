@@ -83,7 +83,6 @@ public:
                bool editMode, QWidget *parent)
         : QDialog(parent)
         , m_existing(existingForValidation)
-        , m_editMode(editMode)
     {
         setWindowTitle(editMode ? QObject::tr("Edit Poll")
                                 : QObject::tr("Create Poll"));
@@ -281,7 +280,6 @@ private:
     QCheckBox *m_start;
     QLabel *m_status;
     QVector<Poll> m_existing;
-    bool m_editMode;
 };
 
 } // namespace

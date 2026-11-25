@@ -43,8 +43,6 @@ struct TlsSettings
     static TlsSettings FromProfile(const AgentProfile *profile);
 
     bool operator==(const TlsSettings &other) const;
-    bool operator!=(const TlsSettings &other) const
-        { return !(*this == other); }
 
     // Check the local material before a request: absolute paths, readable
     // files, PEM that parses, a key that belongs to the certificate and a
@@ -93,7 +91,6 @@ public:
     // event list). Called after a transport failure so the next request
     // re-establishes the connection.
     void RemoveTlsMappings();
-    TLSTM *LastTlsMapping() const;
 };
 
 #endif // TLSSUPPORT_H

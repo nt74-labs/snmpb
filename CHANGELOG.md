@@ -171,6 +171,23 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Changed
+- **The audit's nine dead members are deleted, and the strict build is green.**
+  `Snmpb::LibraryObj`, `MibModule::UnloadAll`, `MibModule::SendLogError`,
+  `MibIndex::Clear`, the never-emitted `GetTableInstancesFromOid` signal,
+  `MibTextEdit::ClearDiagnostics`, `MarkerWidget::clearDiagnostics`,
+  `TlsSettings::operator!=` and `SnmpbSession::LastTlsMapping` are gone, plus
+  the polls dialog's write-only `m_editMode` — the `-Wunused-private-field`
+  row that had kept `cmake --build build/macos-werror` red; it now builds at
+  zero warnings. `SendLogError`'s hidden bug resolved differently than the
+  roadmap first sketched: `ErrorWhileLoading` has no reader anywhere (its
+  2009 consumer vanished in the MIB library rework; the `LoadErrors` and
+  `LoadProblems` maps answer the same question today), so the flag went with
+  the wrapper instead of gaining new writers — dead state is deleted, not
+  dutifully written. `Agent::SelectTableInstance` now guards
+  `GetNodeFromOid()`'s null answer like every other call site. Verified:
+  18/18 CTest on macOS and on the lab ASan build, and all four scripted
+  acceptance rows re-run CLEAN against the patched binary
+  (the A9 row drives the same `SelectTableInstance`).
 - **Query results are a table, not a log.** The `QTextEdit` that received
   pre-formatted HTML from `Agent::AsyncCallback()` is gone. Results are one row
   per varbind — number, object name with instance, numeric OID, type, status,

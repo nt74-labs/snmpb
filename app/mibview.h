@@ -162,7 +162,6 @@ signals:
     void SetFromOid(const QString& oid);
     void Stop(void);
     void TableViewFromOid(const QString& oid);
-    void GetTableInstancesFromOid(const QString& oid);
     void VarbindsFromOid(const QString& oid);
 
 protected:
