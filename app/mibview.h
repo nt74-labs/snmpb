@@ -201,7 +201,6 @@ class MibViewLoader: public QObject
     Q_OBJECT
 
 public:
-    MibViewLoader();
     void Load (QStringList &);
 
     // The entries of the last Load() call that did not end up in the tree, in
@@ -238,9 +237,7 @@ private:
     
     QList<const MibModuleInfo*> loaded;
     QStringList failed;
-    int ignoreconformance;
-    int ignoreleafs;
-    
+
     // Registered views, not owned: a view can be destroyed at any time (the
     // SET/GET dialog's tree is stack-scoped), so hold QPointers and skip the
     // dead ones instead of dereferencing freed widgets (audit A7).

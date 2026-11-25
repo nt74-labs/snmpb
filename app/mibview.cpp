@@ -880,12 +880,6 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
 //
 //
 
-MibViewLoader::MibViewLoader ()
-{    
-    ignoreconformance = 0;
-    ignoreleafs = 0;
-}
-
 void MibViewLoader::Load(QStringList &modules)
 {
     QString module;
@@ -1005,109 +999,34 @@ int MibViewLoader::IsPartOfLoadedModules(const MibNodeInfo *node)
     return 0;
 }
 
-// Node kinds that make up a MIB's conformance section, i.e. the parts a
-// browsing user usually wants out of the way.
-static bool IsConformanceKind(MibKind kind)
-{
-    return (kind == MibKind::Group) ||
-           (kind == MibKind::NotificationGroup) ||
-           (kind == MibKind::Compliance);
-}
-
-static bool IsLeafKind(MibKind kind)
-{
-    return IsConformanceKind(kind) ||
-           (kind == MibKind::Column) ||
-           (kind == MibKind::Scalar) ||
-           (kind == MibKind::Row) ||
-           (kind == MibKind::Notification);
-}
-
-/*
- * The following function pruneSubTree() is tricky. There are some
- * interactions between the supported options. See the detailed
- * comments below. Good examples to test the implemented behaviour
- * are:
- *
- * smidump -u -f tree --tree-no-leaf IF-MIB ETHER-CHIPSET-MIB
- *
- * (And the example above does _not_ work in combination with
- * --tree-no-conformance so the code below is still broken.)
- */
-
+// The tree keeps only what the loaded set needs: a node that belongs to a
+// loaded module, or an ancestor of one, so the path to every loaded node
+// stays navigable. (The 2.0 code had two further prunings here, driven by
+// net-snmp's smidump --tree-no-leaf / --tree-no-conformance command-line
+// flags; the Qt6 port dropped the flags, and every branch they gated was
+// permanently false until they were removed.)
 int MibViewLoader::PruneSubTree(const MibNodeInfo *smiNode)
 {
     if (! smiNode) {
         return 1;
     }
-    
-    /*
-     * First, prune all nodes which the user has told us to ignore.
-     * In the case of ignoreleafs, we have to special case nodes with
-     * an unknown status (which actually represent OBJECT-IDENTITY
-     * definitions). More special case code is needed to exclude
-     * module identity nodes.
-     */
-    
-    if (ignoreconformance && IsConformanceKind(smiNode->Kind())) {
-        return 1;
-    }
-    
-    if (ignoreleafs) {
-        if (IsLeafKind(smiNode->Kind())) {
-            return 1;
-        }
-        if (smiNode->Kind() == MibKind::Node
-            && smiNode->Status() != MibStatus::Unknown) {
-            const MibModuleInfo *module = smiNode->Module();
-            if (module && smiNode != module->Identity()) {
-                return 1;
-            }
-        }
-    }
-    
-    /*
-      * Next, generally do not prune nodes that belong to the set of
-      * modules we are looking at.
-      */
-    
+
+    // Nodes that belong to the set of modules we are looking at stay.
     if (IsPartOfLoadedModules(smiNode)) {
-        if (!ignoreconformance || !Mib()->Child(smiNode)) {
-            return 0;
-        }
+        return 0;
     }
-    
-    /*
-     * Finally, prune all nodes where all child nodes are pruned.
-     */
-    
+
+    // Prune every node whose child nodes are all pruned: an ancestor of a
+    // kept node stays (the recursion keeps it), an ancestor whose last kept
+    // child went away goes too.
     for (const MibNodeInfo *childNode = Mib()->Child(smiNode);
          childNode;
          childNode = Mib()->Sibling(childNode)) {
-        
-        /*
-         * In the case of ignoreleafs, we have to peek at the child
-         * nodes. Otherwise, we would prune too much. we still want to
-         * see the path to the leafs we have pruned away. This also
-         * interact with the semantics of ignoreconformance since we
-         * still want in combination with ignoreleafs to see the path
-         * to the pruned conformance leafs.
-         */
-        
-        if (ignoreleafs && IsLeafKind(childNode->Kind())) {
-            if (IsPartOfLoadedModules(childNode)) {
-                if (ignoreconformance && IsConformanceKind(childNode->Kind())) {
-                    return 1;
-                }
-                return 0;
-            }
-        }
-        
         if (! PruneSubTree(childNode)) {
             return 0;
         }
     }
-    
+
     return 1;
 }
 

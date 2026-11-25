@@ -372,6 +372,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   at twenty lines.
 
 ### Fixed
+- **The MIB index could bind the wrong OID as a module's root.** The header
+  probe's regex for the MODULE-IDENTITY clause anchored on the first
+  occurrence of the keyword anywhere in the file. In the common layout where
+  `MODULE-IDENTITY` is imported from SNMPv2-SMI (so it is mentioned in the
+  IMPORTS list) and another node is assigned before the root, the lazy gap
+  bound that other node's OID — the OID the automatic MIB loader acts on.
+  The regex now anchors on the definition shape (`symbol MODULE-IDENTITY
+  LAST-UPDATED`); a new 19th CTest suite, `tst_mibindex`, pins the case and
+  reproduces the wrong binding on the old pattern.
 - **Quitting with an SNMP request in flight no longer writes into freed
   memory.** `~Snmp` answers every still-outstanding request with a
   `SNMP_CLASS_SESSION_DESTROYED` callback, and the callbacks touch the
@@ -755,6 +764,28 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - `USE_BUNDLED_*` options and their `ExternalProject` downloads at configure time.
 - Legacy top-level `Makefile` (qmake-era) and `readme.txt` / `install.txt`
   (superseded by `README.md` / `BUILDING.md`).
+- **The 2.0 asset set: 44 files and ~250 KB out of the binary.** 38 of the 44
+  `snmpb.qrc` entries were dead — the tree glyphs are painted procedurally by
+  `mibicons.cpp` and only six resource files are referenced anywhere (the
+  window icon, the cog and verify action icons, the three editor glyphs).
+  Also deleted: `app/defaults.list` (a macOS bundle-definition file with zero
+  references), `app/snmpb.xml` (superseded by the installed
+  `org.snmpb.SnmpB.mime.xml`), `app/snmpb.rc` (never compiled; packaging uses
+  the `.ico` directly) and `app/icons/feathericons/` (a licence file and zero
+  assets). The licence files of the icon sets still shipped stay put.
+- **The `--tree-no-leaf` pruning logic.** The two flags
+  (`MibViewLoader::ignoreconformance`/`ignoreleafs`) were permanently false
+  since the Qt6 port dropped the net-snmp command-line that fed them, so
+  five branches in `PruneSubTree` never ran; the function is now the
+  loaded-set check plus the all-children-pruned recursion, which is all that
+  ever executed. The `IsConformanceKind`/`IsLeafKind` helpers went with it.
+- **Write-only fields that recorded decisions nobody makes.**
+  `MibLintIssue::rule` ("stable id, for a future *ignore this rule*" — the
+  future never arrived; field, helper parameter and 23 call sites deleted)
+  and `MibIndexEntry::identityName` (never read; it was also serialised into
+  the JSON cache on every write — and it never held what its comment
+  claimed: it was assigned the module name, not the MODULE-IDENTITY
+  symbol).
 
 ### Security
 - libsmi 0.5.0, unmaintained since 2013 and affected by CVE-2026-111137 (an

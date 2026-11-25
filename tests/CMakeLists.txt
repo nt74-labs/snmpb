@@ -39,6 +39,20 @@ add_test(NAME unit-mibdescribe COMMAND tst_mibdescribe)
 set_tests_properties(unit-mibdescribe PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The header index: which module a file declares, what it imports, and the
+# MODULE-IDENTITY root OID the automatic loader acts on. No compiler, no GUI.
+# mibindex.cpp and miblint.cpp are compiled in directly: neither is in
+# snmpb_mib (the backend library), and both are Qt-Core-only.
+add_executable(tst_mibindex unit/tst_mibindex.cpp
+    ../app/mibindex.cpp ../app/miblint.cpp)
+target_include_directories(tst_mibindex PRIVATE ../app)
+target_link_libraries(tst_mibindex PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-mibindex COMMAND tst_mibindex)
+set_tests_properties(unit-mibindex PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # The tree glyph vocabulary: every kind renders in both palettes, and the ink
 # follows the theme (dark ink on light, light ink on dark).
 add_executable(tst_mibicons unit/tst_mibicons.cpp ../app/mibicons.cpp)
