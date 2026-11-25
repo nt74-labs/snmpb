@@ -34,9 +34,9 @@
 #include "querymodels.h"
 #include "preferences.h"
 #include "mibselection.h"
-
-#define ASYNC_TIMER_MSEC 5
-#define TRAP_TIMER_MSEC 100
+#include <QSet>
+#include <QSocketNotifier>
+#include <climits>
 
 typedef struct
 {
@@ -193,6 +193,12 @@ Agent::~Agent()
     // the v3 message processor, which owns the USM and the security models.
     // The varbinds form's Ui struct is ours (the dialog itself is parented
     // to the tree and goes with the window).
+    //
+    // Before the session dies: ~Snmp answers every still-outstanding
+    // request with a SESSION_DESTROYED callback, and the callbacks touch
+    // the query view -- already freed, because the main window is gone by
+    // the time ~Snmpb runs. Responses have no reader left; drop them.
+    shutting_down = true;
     delete traps;
     delete snmp;
     delete v3mp;
@@ -325,14 +331,22 @@ void Agent::AddRejectedTrap(int status, const UdpAddress &from)
 
 void Agent::StartTrapTimer(void)
 {
-    // Start the timer
-    timer.start(TRAP_TIMER_MSEC);
+    // Legacy name from the polled design: notification reception does not go
+    // through the session pump at all (see the comment at the top of
+    // app/trapreceiver.h), so there is nothing periodic to start. The trap
+    // receiver changed its ports just now; re-derive the pump's wake-up
+    // sources in case the change touched the session's fd set.
+    RearmPump();
 }
 
 void Agent::StopTimer(void)
 {
-    // Stop the timer
-    timer.stop();
+    // Suspends the deadline timer while a modal dialog is up (the automatic
+    // MIB-loading prompt emits StopAgentTimer for this). The socket
+    // notifiers stay enabled on purpose: a response arriving during the
+    // dialog is processed by the next pump instead of waiting for the
+    // dialog to close.
+    deadline_timer.stop();
 }
 
 // The snmp++ boot-counter functions answer with one of half a dozen negative
@@ -439,7 +453,7 @@ void Agent::Init(void)
     connect(vbui->VarbindsList, &QTreeWidget::itemDoubleClicked,
             this, &Agent::VarbindsEdit);
 
-    connect(&timer, &QTimer::timeout, this, &Agent::TimerExpired);
+    connect(&deadline_timer, &QTimer::timeout, this, &Agent::PumpEvents);
     
     // get the Boot counter (you may use any own method for this)
     char engineId[] = "SnmpB_engine";
@@ -829,7 +843,10 @@ void Agent::NoteTransportFailure(int status)
     }
     if (!snmp || !TlsProfileSelected())
         return;
+    // The dead TLS socket was watched by a notifier; drop it now (this is a
+    // failure path -- no send follows that would re-derive the fd set).
     snmp->RemoveTlsMappings();
+    RearmPump();
     tls_configured = false;
     tls_engine_ids.clear();
 }
@@ -1041,6 +1058,10 @@ bool Agent::ConfigureTls(AgentProfile *ap, QString *error)
     }
 
     snmp->ReplaceTlsMappings(mappings);
+    // The new connection's socket joins the session's fd set; the next send
+    // would arm it anyway, but a TLS reconfiguration without an immediate
+    // send is possible and the old fd must not linger.
+    RearmPump();
     tls_settings = wanted;
     tls_configured = true;
     return true;
@@ -1268,12 +1289,108 @@ Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
     return oidobj;
 }
 
-void Agent::TimerExpired(void)
+// The event-driven pump. snmp++ keeps every outstanding request on its
+// message queue and documents that an application driving it from an event
+// loop must call SNMPProcessPendingEvents() while waiting for responses.
+// Until now that call came from a QTimer polled ten times a second forever
+// (five times a second while a request was out) -- the measured 0.7-0.9 %
+// idle CPU in the Phase 7 table, and a 5 ms floor under every response.
+// Now a QSocketNotifier per session socket wakes the pump when a response
+// arrives, and a QTimer armed from snmp++'s own next-timeout answer fires
+// only when a retry or timeout is actually pending. With nothing
+// outstanding, neither exists.
+void Agent::PumpEvents(void)
 {
-  // When using async requests or if we are waiting for traps or
-  // informs, we must call this member function periodically, as
-  // snmp++ does not use an internal thread.
-  snmp->get_eventListHolder()->SNMPProcessPendingEvents();
+    // snmp++ holds pevents_mutex across the whole pump, so a nested call
+    // would deadlock inside the library rather than merely re-enter here:
+    // a modal dialog's event loop can run while a callback is on the
+    // stack, and the old poll timer happily fired inside it.
+    if (pumping)
+        return;
+    pumping = true;
+    snmp->get_eventListHolder()->SNMPProcessPendingEvents();
+    pumping = false;
+
+    // The message queue just changed (responses consumed, retries
+    // re-armed, possibly a walk's next request sent from a callback):
+    // re-derive both wake-up sources from snmp++'s state.
+    RearmPump();
+}
+
+void Agent::RearmPump(void)
+{
+    SyncNotifiers();
+    ArmDeadline();
+}
+
+void Agent::SyncNotifiers(void)
+{
+    fd_set readfds, writefds, exceptfds;
+    int maxfds = 0;
+    FD_ZERO(&readfds);
+    FD_ZERO(&writefds);
+    FD_ZERO(&exceptfds);
+    snmp->get_eventListHolder()->SNMPGetFdSets(maxfds, readfds, writefds,
+                                              exceptfds);
+
+    // snmp++'s message queue fills readfds only (its write/except sets are
+    // ignored), and lists a socket only while messages for it are
+    // outstanding -- so with an empty queue the app has no snmp wake-ups
+    // at all. The numeric iteration mirrors snmp++'s own HandleEvents(),
+    // which walks the same range.
+    QSet<int> wanted;
+    for (int fd = 0; fd < maxfds; ++fd)
+        if (FD_ISSET(fd, &readfds))
+            wanted.insert(fd);
+
+    for (int fd : wanted)
+    {
+        if (read_notifiers.contains(fd))
+            continue;
+        QSocketNotifier *notifier =
+            new QSocketNotifier(fd, QSocketNotifier::Read, this);
+        connect(notifier, &QSocketNotifier::activated,
+                this, &Agent::PumpEvents);
+        read_notifiers.insert(fd, notifier);
+    }
+
+    for (auto it = read_notifiers.begin(); it != read_notifiers.end();)
+    {
+        if (!wanted.contains(it.key()))
+        {
+            // deleteLater, not delete: a sync can run from the tail of a
+            // pump that an activation of the very notifier being removed
+            // started.
+            it.value()->setEnabled(false);
+            it.value()->deleteLater();
+            it = read_notifiers.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}
+
+void Agent::ArmDeadline(void)
+{
+    // snmp++ answers in hundredths of seconds (an old units accident: the
+    // target-class timeouts are centiseconds), with UINT_MAX for "nothing
+    // pending" and 0 for "already due". The pump processes everything due
+    // right before this runs, so 0 can only be a rounding artifact; one
+    // more tick is the cheapest safe answer.
+    const unsigned long centisecs =
+        snmp->get_eventListHolder()->SNMPGetNextTimeout();
+    if (centisecs == UINT_MAX)
+    {
+        deadline_timer.stop();
+        return;
+    }
+
+    qint64 msecs = static_cast<qint64>(centisecs) * 10;
+    if (msecs < 1)
+        msecs = 1;
+    deadline_timer.start(static_cast<int>(qMin<qint64>(msecs, INT_MAX)));
 }
 
 ValueFormatting::View Agent::GetValueView(const MibNodeInfo *node, Vb *vb)
@@ -1910,6 +2027,8 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
 void Agent::AsyncCallback(int reason, Pdu &pdu,
                           SnmpTarget &target, int iswalk)
 {
+    if (shutting_down)
+        return;
     QueryResultModel *results = s->MainUI()->Query->results();
     int pdu_error;
     int vb_error = 0;
@@ -2050,7 +2169,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         // Could we send it?
         if (status == SNMP_CLASS_SUCCESS)
         {
-            timer.start(ASYNC_TIMER_MSEC);
+            RearmPump();
             return;
         }
 
@@ -2093,8 +2212,10 @@ end:
         results->setStatus(summary);
     }
 cleanup:
-    // Dont stop the timer, but put it back to the lower-rate trap timer value
-    timer.start(TRAP_TIMER_MSEC);
+    // The pump re-derives its wake-up sources after every pump; a completed
+    // request just means the next re-derivation finds nothing pending and
+    // the app goes silent until the user asks for more.
+    RearmPump();
 
     // A walk disabled automatic MIB loading for its own duration; put the
     // configured policy back. Other operations still discard the "Yes to All"
@@ -2110,6 +2231,8 @@ cleanup:
 
 void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
 {
+    if (shutting_down)
+        return;
     QueryResultModel *results = s->MainUI()->Query->results();
     int pdu_error;
     int vb_error = 0;
@@ -2207,8 +2330,10 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
         results->setStatus(tr("Set failed: %1").arg(last_error), true);
 
 cleanup:
-    // Dont stop the timer, but put it back to the lower-rate trap timer value
-    timer.start(TRAP_TIMER_MSEC);
+    // The pump re-derives its wake-up sources after every pump; a completed
+    // request just means the next re-derivation finds nothing pending and
+    // the app goes silent until the user asks for more.
+    RearmPump();
 }
 
 void Agent::WalkFrom(const QString& oid)
@@ -2281,7 +2406,7 @@ void Agent::WalkFrom(const QString& oid)
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
     {
-        timer.start(ASYNC_TIMER_MSEC);
+        RearmPump();
     }
     else
     {
@@ -2349,7 +2474,7 @@ void Agent::Get(const QString& oid, bool usevblist)
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
     {
-        timer.start(ASYNC_TIMER_MSEC);
+        RearmPump();
     }
     else
     {
@@ -2397,7 +2522,7 @@ void Agent::GetNext(const QString& oid, bool usevblist)
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
     {
-        timer.start(ASYNC_TIMER_MSEC);
+        RearmPump();
     }
     else
     {
@@ -2450,7 +2575,7 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
     {
-        timer.start(ASYNC_TIMER_MSEC);
+        RearmPump();
     }
     else
     {
@@ -2499,7 +2624,7 @@ void Agent::Set(const QString& oid, bool usevblist)
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
     {
-        timer.start(ASYNC_TIMER_MSEC);
+        RearmPump();
     }
     else
     {
@@ -2554,7 +2679,14 @@ void Agent::Stop(void)
     stop = true;
 }
 
-/* TODO: make it async */
+// Deliberately synchronous rather than async: the query table needs the
+// complete column list up front (beginTable() lays the model out before the
+// first row arrives), and one function holding the whole walk keeps the
+// header, the row loop and the status line from drifting apart. The cost is
+// that the UI does not repaint while a table walk runs; an async version
+// would need a staged request machine that buffers rows between callbacks.
+// Revisit if long table walks over slow TLS agents become a reported
+// problem.
 void Agent::TableViewFrom(const QString& oid)
 {
     // Initialize agent & pdu objects

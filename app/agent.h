@@ -40,6 +40,8 @@
 #include "trapreceiver.h"
 #include "tlssupport.h"
 
+class QSocketNotifier;
+
 class Agent: public QObject
 {
     Q_OBJECT
@@ -223,7 +225,11 @@ public slots:
     void StopTimer(void);
 
 protected slots:
-    void TimerExpired(void);    
+    // The event-driven pump: called when a session socket turns readable
+    // (QSocketNotifier) or when snmp++'s next retry/timeout deadline is due
+    // (a QTimer armed from SNMPGetNextTimeout). With nothing outstanding
+    // neither exists, so an idle app has no snmp wake-ups at all.
+    void PumpEvents(void);
     void ShowAgentSettings(void);
     void SelectAgentProfile(QString *prefprofile = NULL, int prefproto = -1);
     void SelectAgentProto(void);
@@ -266,7 +272,34 @@ private:
     // instead of copied per entry. Cleared when the compiler's module set
     // changes (ModulesChanged), because a reload can change every answer.
     QHash<QString, MibObjectDetails> object_details;
-    QTimer timer;
+
+    // Event-driven request path. The session sockets are watched with
+    // QSocketNotifiers (one per fd snmp++ currently selects on), and
+    // deadline_timer fires only when a request retry or timeout is
+    // pending -- replacing the never-stopped 100 ms/5 ms poll timer that
+    // burned 0.7-0.9 % CPU at idle and put a 5 ms floor under every
+    // response. pumping guards against re-entrancy: snmp++ holds
+    // pevents_mutex across a whole pump, so a nested pump (from a modal
+    // dialog's event loop inside a callback) would deadlock in the
+    // library rather than merely re-enter here.
+    QHash<int, QSocketNotifier *> read_notifiers;
+    QTimer deadline_timer;
+    bool pumping = false;
+
+    // Set in ~Agent, before the session goes away: at that point the main
+    // window is already destroyed (main declares the window before Snmpb,
+    // so it dies first) and an outstanding request's SESSION_DESTROYED
+    // callback would touch the freed query view. Exposed as a real
+    // heap-use-after-free by quitting with a request in flight.
+    bool shutting_down = false;
+
+    // Re-derives both wake-up sources from snmp++'s current state: the
+    // notifier set from SNMPGetFdSets (a socket is listed only while
+    // messages for it are outstanding) and the deadline from
+    // SNMPGetNextTimeout. Runs after every pump and after every send.
+    void SyncNotifiers(void);
+    void ArmDeadline(void);
+    void RearmPump(void);
 
     // Notification reception, and why it is off when it is off.
     TrapReceiver *traps;
