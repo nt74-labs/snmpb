@@ -53,7 +53,6 @@ public:
     void SetVocabulary(const QStringList &words);
 
     void SetDiagnostics(const QVector<EditorDiagnostic> &list);
-    void ClearDiagnostics(void);
 
     bool canInsertFromMimeData( const QMimeData *source ) const override;
     void insertFromMimeData( const QMimeData *source ) override;

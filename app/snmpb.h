@@ -65,7 +65,6 @@ public:
     MibViewLoader* MibLoaderObj(void);
     MibModule* MibModuleObj(void);
     MibEditor* MibEditorObj(void);
-    MibLibrary* LibraryObj(void);
     AgentProfileManager* APManagerObj(void);
     USMProfileManager* UPManagerObj(void);
     Preferences* PreferencesObj(void);

@@ -36,7 +36,6 @@
 MibModule::MibModule(Snmpb *snmpb)
     : s(snmpb)
     , Policy(MIBLOAD_DEFAULT)
-    , ErrorWhileLoading(false)
 {
     // Must be connected before the first compile ...
     connect(this, SIGNAL ( LogError(QString) ),
@@ -77,7 +76,6 @@ void MibModule::CompilerError(const MibError &error)
                               : error.message);
     }
 
-    ErrorWhileLoading = true;
     emit LogError(tr("ERROR(%1) loading %2: %3")
                       .arg(error.severity)
                       .arg(error.path, error.message));
@@ -420,16 +418,6 @@ void MibModule::UnloadModules(const QStringList &modules)
     Refresh();
 }
 
-void MibModule::UnloadAll(void)
-{
-    if (Wanted.isEmpty())
-        return;
-
-    Wanted.clear();
-    SaveMibPreloads();
-    Refresh();
-}
-
 void MibModule::ModuleFileChanged(const QString &path)
 {
     // A file outside every search path is not part of the library. Editing a
@@ -472,7 +460,6 @@ void MibModule::Refresh()
     Mib()->SetErrorLevel(MibErrorLevel::Errors);
 
     LoadErrors.clear();
-    ErrorWhileLoading = false;
 
     // Restart: the preload set may have changed, and a module that failed to
     // compile last time must get another chance. net-snmp never unloads a

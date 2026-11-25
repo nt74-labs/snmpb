@@ -195,14 +195,6 @@ MibIndexEntry MibIndex::Probe(const QString &path)
     return entry;
 }
 
-void MibIndex::Clear(void)
-{
-    entries.clear();
-    byModule.clear();
-    byPath.clear();
-    searchDirs.clear();
-}
-
 void MibIndex::Scan(const QStringList &directories)
 {
     QHash<QString, MibIndexEntry> cached;

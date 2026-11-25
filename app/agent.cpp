@@ -3098,7 +3098,12 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     /* Set the oid & node */
     Oid roid(oid.toLatin1().data());
     const MibNodeInfo *pnode = GetNodeFromOid(roid);
-    
+
+    /* No compiled node covers this OID (GetNodeFromOid answers null);
+       every other call site guards, this one must too. */
+    if (!pnode)
+        return res;
+
     /* Make sure the node is a column entry ... */
     if (pnode->Kind() != MibKind::Column)
         return res;

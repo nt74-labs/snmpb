@@ -162,15 +162,6 @@ void MibTextEdit::SetDiagnostics(const QVector<EditorDiagnostic> &list)
     UpdateHighlights();
 }
 
-void MibTextEdit::ClearDiagnostics(void)
-{
-    if (diagnostics.isEmpty())
-        return;
-
-    diagnostics.clear();
-    UpdateHighlights();
-}
-
 const EditorDiagnostic *MibTextEdit::DiagnosticAt(int line) const
 {
     for (const EditorDiagnostic &diagnostic : diagnostics)

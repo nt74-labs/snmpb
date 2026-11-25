@@ -49,7 +49,6 @@ public:
 
     // line number -> severity (0 error, 1 warning, 2 info)
     void setDiagnostics(const QHash<int, int> &lines);
-    void clearDiagnostics(void);
 
 public slots:
     void doRepaint() { repaint(); }

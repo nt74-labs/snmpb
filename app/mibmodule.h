@@ -49,8 +49,6 @@ public:
 
     MibModule(Snmpb *snmpb);
 
-    void SendLogError(const QString& text){ErrorWhileLoading=true; emit LogError(text);}
-
     // Called when a response names an OID nothing has defined yet: find the
     // module whose root covers it and compile that module in.
     QString LoadBestModule(QString oid);
@@ -73,7 +71,6 @@ public:
     // one rebuild, so importing twenty files compiles once, not twenty times.
     void LoadModules(const QStringList &modules);
     void UnloadModules(const QStringList &modules);
-    void UnloadAll(void);
 
     // Adds directories to the end of the search path (used by "import in
     // place") and re-indexes. The user collection stays first.
@@ -128,7 +125,6 @@ private:
     QHash<QString, QString> LoadProblems;
 
     enum AutomaticLoadingPolicy Policy;
-    bool ErrorWhileLoading;
 };
 
 #endif /* MIBMODULE_H */

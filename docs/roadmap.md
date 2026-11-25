@@ -852,8 +852,22 @@ goes to the Log tab instead of `printf` (`snmpb.cpp:120`); the first
   referenced anywhere. ~250 KB out of the binary and the tree.
 - Nine dead members. One hides a live bug: `MibModule::SendLogError` is never
   called, and the direct `emit LogError(...)` sites it was meant to replace do
-  not set `ErrorWhileLoading`, which is read at `mibmodule.cpp:80`. Delete the
-  wrapper, set the flag at the emit sites.
+  not set `ErrorWhileLoading`. **Done 2026-11-25**, with one deviation from
+  the instruction "set the flag at the emit sites": the flag itself has no
+  reader left — the consumer it was written for (2009) vanished in the
+  library rework, and the `LoadErrors`/`LoadProblems` maps that
+  `mibmodule.cpp:382`/`:648` answer today supersede it. Writing to a field
+  nothing reads would preserve dead state, so the wrapper, the flag and
+  its three touch sites are all deleted. The other eight
+  (`LibraryObj`, `UnloadAll`, `MibIndex::Clear`, the never-emitted
+  `GetTableInstancesFromOid` signal, both diagnostics clearers,
+  `TlsSettings::operator!=`, `LastTlsMapping`) plus the polls dialog's
+  write-only `m_editMode` — the row that kept `macos-werror` red — are
+  gone; the strict build is green at zero warnings, 18/18 on macOS and
+  the lab ASan build, and all four scripted acceptance rows re-run
+  CLEAN on the patched binary (the A9 row exercises the same
+  `SelectTableInstance`, which also gained the null guard its sibling
+  call sites already had).
 - Two permanently-false flags (`ignoreconformance`, `ignoreleafs`,
   `mibview.cpp:875-876`) gate five dead branches in `PruneSubTree`: the
   net-snmp `--tree-no-*` command-line flags are gone, the pruning logic

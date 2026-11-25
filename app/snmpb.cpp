@@ -523,11 +523,6 @@ MibModule* Snmpb::MibModuleObj(void)
     return (modules);
 }
 
-MibLibrary* Snmpb::LibraryObj(void)
-{
-    return library;
-}
-
 MibEditor* Snmpb::MibEditorObj(void)
 {
     return (editor);

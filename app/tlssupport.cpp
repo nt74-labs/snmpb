@@ -424,15 +424,3 @@ void SnmpbSession::ReplaceTlsMappings(
     for (TransportMapping *mapping : mappings)
         add_transport_mapping(mapping);
 }
-
-TLSTM *SnmpbSession::LastTlsMapping() const
-{
-    for (std::vector<TransportMapping *>::const_reverse_iterator it =
-             transport_mappings.rbegin();
-         it != transport_mappings.rend(); ++it)
-    {
-        if (*it && (*it)->get_addr_type() == Address::type_tls)
-            return dynamic_cast<TLSTM *>(*it);
-    }
-    return nullptr;
-}

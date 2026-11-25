@@ -3,7 +3,11 @@
 #
 # LeakSanitizer suppressions for the sanitizer build.
 #
-#     LSAN_OPTIONS=suppressions=tests/lsan.supp ctest --test-dir build/linux-asan
+#     LSAN_OPTIONS=suppressions="$PWD/tests/lsan.supp" ctest --test-dir build/linux-asan
+#
+# The path must be absolute (or $PWD-qualified): ctest changes into the build
+# directory before running each test, so a relative "tests/lsan.supp" does not
+# resolve there and the suppressions are silently not loaded.
 #
 # Only third-party process-lifetime allocations are listed here. Everything the
 # application allocates is still reported: the point of the run is to find our
