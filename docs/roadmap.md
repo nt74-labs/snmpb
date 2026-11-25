@@ -643,9 +643,9 @@ The ordering rule for this phase: **Phase 8 is written last and must not
 document behaviour the code cannot guarantee.** The discovery path carries
 three of the original six defects and has no test at all; it is fixed first.
 (The second audit sweep — the deprecated-API scan, completed later on
-2026-11-24 — added A7–A10. The live-safety fixes now cover A1 through A10
-and B2 in full, A5's RAII holder included; only the scripted acceptance
-rows remain before Phase 8.)
+2026-11-24 — added A7–A10. The live-safety fixes cover A1 through A10
+and B2 in full, and since 2026-11-25 the scripted acceptance rows are
+automated and green against the audit baseline — Phase 7A is closed.)
 
 #### A. Memory safety and threading — lands before Phase 8
 
@@ -710,6 +710,36 @@ tier — and the request path re-proven on the wire with the new binary
 `GetRequest .1.3.6.1.2.1.1.5.0` answered `GetResponse …="snmp-test-01"`
 by test-host, one request out, one response in.
 
+**The scripted acceptance rows are automated the same day — Phase 7A is
+closed.** `tests/tools/` carries the four drivers plus an A/B runner
+(`acceptance-run-all.sh <baseline> <head>`): every row is driven
+vision-free against the audit baseline `fb835f4` (built with
+`-fsanitize=address` at `/root/snmpb-base`) and against HEAD (the
+`ci-linux-asan` build), and each must behave as expected on both sides.
+Measured 2026-11-25, all rows green. **A7**: baseline dies on the
+reload with `heap-use-after-free WRITE` in `BasicMibView::SetDirty()`
+(the loader walking the dialog's freed view; the free stack names
+`~MibSelection`), HEAD survives. **A9**: a stateful echo responder
+(`snmp-echo-responder.py`, 127.0.0.1:1161) answers the instance walk's
+first GETNEXT with the table root itself; baseline dies with
+`heap-buffer-overflow READ` at `agent.cpp:3193` (the audit's exact
+line), HEAD walks through with the designed two-request exchange.
+**A10**: baseline SEGVs on the first F3 after a reload inside
+`BasicMibView::Find` (the stale `QModelIndex` deref), HEAD re-finds
+the same first match across three reload+F3 cycles (pixel-hash
+identical). **A8**: a GUI-created fixture profile `Agént-Ω` round-trips
+through the settings (the ini carries the clean name); the pre-fix
+manager renders it as replacement glyphs — the runner localizes the
+render difference to exactly the non-ASCII row's band and OCR reads
+the baseline band as `Ag@nt-?` against the head's true glyphs — every
+ASCII row is pixel-identical between builds. The oracle lessons are
+baked into the scripts: window-relative clicks go through xwininfo
+(xdotool's geometry reports the WM frame), context menus need one more
+Down than their item count (nothing is pre-highlighted, disabled items
+are skipped), keyboard-opened menubar menus pre-highlight their first
+entry, and pixel hashes must be raw RGB (ImageMagick stamps PNG
+metadata with a creation time — file hashes never stabilize).
+
 The rows:
 
 | # | Defect | Location | Fix | Verified by |
@@ -720,10 +750,10 @@ The rows:
 | A4 | GUI widgets and the profile manager read from the `DiscoveryThread::run()` worker thread (Qt rule: UB); the snmp++ session is built on the GUI thread and used on the worker; `aborting` is an unguarded `bool` | `discovery.cpp:487-590` | read every GUI value before `start()`, build the session inside `run()`, `std::atomic<bool>` for `aborting`; the signals stay queued | TSan A/B drive (2026-11-25): the pre-A4 build reports the race — worker read at `discovery.cpp:470` vs GUI write in `DiscoveryThread::Abort()` (`:284`) — and the A4 build, same clicks, reports none; both catalogs otherwise Qt-DBus teardown noise only |
 | A5 | Seven uninitialised `SnmpTarget *target; Pdu *pdu;` pairs, ~40 manual `new`/`delete` sites — any future early `return` is a leak | `agent.cpp` ×7 sites | fixed 2026-11-25 — `Agent::Request` (`std::unique_ptr<SnmpTarget>`/`<Pdu>`) filled by `Setup`/`SetupForProfile`; locals own until success, `SingleGet` takes it by value; all ten owning sites converted, the manual deletes gone (−41 lines) | 18/18 on macOS and test-host, `agent.cpp` clean under `-Werror`, and the A5 binary's GET re-proven on the wire (`GetRequest`/`GetResponse` vs test-host, both directions captured); the Phase 7 walk/table lab rows re-run at the cross-OS sweep |
 | A6 | Signal connections accumulate: `SetValueWidget()` re-connects `GetValueLe` on every OID pick (and `GetValueCb` per enum re-select); after N picks the slot fires N times — the one defect that gets worse with use | `mibselection.cpp:458,491` | `Qt::UniqueConnection` (one word) or move the connects to the constructor; the manually-deleted validators become `std::unique_ptr` | new `tst_mibselection`: five syntax changes, one invocation |
-| A7 | Dangling view in the loader registry: `MibSelection` deletes its `BasicMibView` on dialog close, `RegisterToLoader` keeps the raw pointer in `views` and nothing ever deregisters — the next MIB reload walks a freed object (verified: `views.append` at `mibview.cpp:976`, `delete bmv` in `~MibSelection`, no `views.remove` anywhere) | `mibselection.cpp:57,144` → `mibview.cpp:891-894,974-977` | `QList<QPointer<BasicMibView>>` and skip dead entries in `Load`, or deregister in `~BasicMibView` | open a varbind dialog, close it, reload a MIB module — ASan reports the use-after-free before the fix, nothing after |
-| A8 | Latin-1 → UTF-8 mojibake: `toLatin1().data()` handed to `QString(const char*)`, which decodes as UTF-8 — a profile or USM name with any non-ASCII character becomes replacement characters (and `agent.cpp:565` mixes a `QByteArray` and a `QString` in one ternary) | `agentprofile.cpp:859`, `usmprofile.cpp:421`, `agent.cpp:565-566`, `mibselection.cpp:108` | drop the `toLatin1()` round-trip entirely (the values are already `QString`); never encode Latin-1 and decode UTF-8 | fixed 2026-11-25 — the `QString` passes through at all five sites; 18/18 on macOS and test-host; the scripted non-ASCII round-trip joins the A7/A9 acceptance automation |
-| A9 | Heap over-read in the instance-suffix scan: when an agent answers an instance OID equal to the table root, `*b++ == *f++` consumes both terminating NULs as "equal" and the next condition reads one byte past the allocation (supersedes the const-cast note on the same lines — it is not just a cast, it is an over-read) | `agent.cpp:3188-3193` | use the `Oid` API (`full.len() - root.len()` + `right()`) instead of hand-scanning the dotted strings; the NUL handling then cannot be wrong | an agent answering the table root as an instance no longer trips ASan |
-| A10 | `QModelIndex find_last` held across `MibViewLoader::Load`, which `clear()`s the tree — Qt model indexes are not persistent, so Find-Next either restarts or resumes from a valid-but-wrong row | `mibview.h:91`, seeded at `mibview.cpp:142,243,336` | `QPersistentModelIndex`, re-seeded after every reload | fixed 2026-11-25 — the seed is persistent and `Populate()` re-seeds it per rebuild; 18/18 on macOS and test-host; the reload-resume scripted row joins the acceptance automation |
+| A7 | Dangling view in the loader registry: `MibSelection` deletes its `BasicMibView` on dialog close, `RegisterToLoader` keeps the raw pointer in `views` and nothing ever deregisters — the next MIB reload walks a freed object (verified: `views.append` at `mibview.cpp:976`, `delete bmv` in `~MibSelection`, no `views.remove` anywhere) | `mibselection.cpp:57,144` → `mibview.cpp:891-894,974-977` | `QList<QPointer<BasicMibView>>` and skip dead entries in `Load`, or deregister in `~BasicMibView` | automated 2026-11-25 (`tests/tools/accept-a7-dialog-reload.sh`, A/B vs fb835f4): baseline `heap-use-after-free WRITE` in `SetDirty` with `~MibSelection` in the free stack, HEAD clean |
+| A8 | Latin-1 → UTF-8 mojibake: `toLatin1().data()` handed to `QString(const char*)`, which decodes as UTF-8 — a profile or USM name with any non-ASCII character becomes replacement characters (and `agent.cpp:565` mixes a `QByteArray` and a `QString` in one ternary) | `agentprofile.cpp:859`, `usmprofile.cpp:421`, `agent.cpp:565-566`, `mibselection.cpp:108` | drop the `toLatin1()` round-trip entirely (the values are already `QString`); never encode Latin-1 and decode UTF-8 | fixed 2026-11-25 — the `QString` passes through at all five sites; 18/18 on macOS and test-host; automated the same day (`tests/tools/accept-a8-nonascii-roundtrip.sh`, A/B vs fb835f4): the settings carry the clean name, the baseline manager renders replacement glyphs and HEAD the true ones, all ASCII rows pixel-identical |
+| A9 | Heap over-read in the instance-suffix scan: when an agent answers an instance OID equal to the table root, `*b++ == *f++` consumes both terminating NULs as "equal" and the next condition reads one byte past the allocation (supersedes the const-cast note on the same lines — it is not just a cast, it is an over-read) | `agent.cpp:3188-3193` | use the `Oid` API (`full.len() - root.len()` + `right()`) instead of hand-scanning the dotted strings; the NUL handling then cannot be wrong | automated 2026-11-25 (`tests/tools/accept-a9-root-equals-instance.sh` + `snmp-echo-responder.py`, A/B vs fb835f4): baseline `heap-buffer-overflow READ` at `agent.cpp:3193`, HEAD completes the designed two-request walk |
+| A10 | `QModelIndex find_last` held across `MibViewLoader::Load`, which `clear()`s the tree — Qt model indexes are not persistent, so Find-Next either restarts or resumes from a valid-but-wrong row | `mibview.h:91`, seeded at `mibview.cpp:142,243,336` | `QPersistentModelIndex`, re-seeded after every reload | fixed 2026-11-25 — the seed is persistent and `Populate()` re-seeds it per rebuild; 18/18 on macOS and test-host; automated the same day (`tests/tools/accept-a10-reload-findnext.sh`, A/B vs fb835f4): baseline SEGVs in `Find` via the stale index, HEAD re-selects the same first match across three reload+F3 cycles |
 
 #### B. Windows 11 — the deliverable exists since 2026-11-24
 
@@ -1005,11 +1035,13 @@ trust-store choice; 2.1 says no, PEM file or directory only.
 - Phase 7's baseline table exists for every scenario, with a flat RSS and no
   descriptor growth.
 - Phase 7A passes: the audit defect rows are fixed with regression tests,
-  sanitizer-clean on the discovery and TLS paths (status 2026-11-25: A1
-  through A10 fixed in full — the pointer half and the RAII holder of A5
-  both landed — A3 proven by an ASan A/B, A4 by a TSan A/B drive, A5's
-  request path re-proven on the wire; only the scripted acceptance rows
-  remain); `cmake --preset
+  sanitizer-clean on the discovery and TLS paths (status 2026-11-25:
+  A1 through A10 fixed in full — the pointer half and the RAII holder of
+  A5 both landed — A3 proven by an ASan A/B, A4 by a TSan A/B drive,
+  A5's request path re-proven on the wire; the scripted acceptance rows
+  are automated and green — `tests/tools/acceptance-run-all.sh` drives
+  A7/A9/A8/A10 against the `fb835f4` baseline and HEAD, every row
+  defect-fires there and is clean here); `cmake --preset
   windows-release` builds and passes `ctest` **18/18 on Windows 11
   (done 2026-11-24**, MSVC 19.44, with the app running headless, exit 0); a
   CI matrix runs the presets and both UI gates green; zero deprecations under
