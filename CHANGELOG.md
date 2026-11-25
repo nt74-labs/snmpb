@@ -171,6 +171,29 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Changed
+- **No string-based `SIGNAL()`/`SLOT()` connect remains: all 212 are
+  pointer-to-member, plus the one string-based disconnect.** A mistyped
+  signature or a wrong receiver class is now a compile error instead of a
+  runtime warning. The conversion surfaced and settled the places the
+  string form was hiding structure: overloaded slots are resolved
+  explicitly (`MibEditor::MibFileOpen`, `MibEditor::Replace`,
+  `AgentProfileManager::Add`); the agent-profile combo's
+  `SelectAgentProfile()` call goes through a lambda, because moc
+  registers the slot's default-argument elisions while a pointer-to-member
+  can only reference the full signature; `WireOperations` is a template
+  now, since the operation bar and the query pane declare the same six
+  request signals without sharing a base class; the two audit-A6
+  `Qt::UniqueConnection` connects (a string-based-only feature) are made
+  once at widget construction instead; `Trap::ExportAllTraps` and
+  `MibView::SetWalkInProgress` moved to public slots, which is what
+  being invoked from other classes always meant; and the log checkboxes
+  connect through an availability probe for `checkStateChanged`,
+  because Debian 13 backports that signal into its "6.8.2" while a
+  stock upstream 6.8 LTS has neither it nor the deprecation marker.
+  Verified: strict zero-warning builds on Qt 6.12 and the lab's 6.8,
+  18/18 CTest on both, all four scripted acceptance rows CLEAN, and a
+  GUI drive that switched profiles through the combo and answered
+  `sysName.0` over v2c, ASan clean.
 - **The strict build gates for real: the last live deprecations are fixed and
   the `-Wno-error=` downgrades are gone.** The five old
   `QMessageBox::warning/critical` overloads, both `invalidateFilter()`

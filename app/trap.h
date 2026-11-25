@@ -91,7 +91,14 @@ public:
 protected slots:
     void SelectedTrap( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void TrapContextMenu(const QPoint &pos);
+
+public slots:
+    // Fired from Snmpb's File menu, across classes: a pointer-to-member
+    // connect cannot reach a protected slot, and this one is genuine
+    // public interface.
     void ExportAllTraps(void);
+
+protected slots:
     void ExportSelectedTraps(void);
     
 signals:

@@ -59,35 +59,35 @@ MibEditor::MibEditor(Snmpb *snmpb)
     window = nullptr;
 
     // Menu items
-    connect( s->MainUI()->fileNewAction, SIGNAL( triggered() ),
-             this, SLOT( MibFileNew() ) );
-    connect( s->MainUI()->fileOpenAction, SIGNAL( triggered() ),
-             this, SLOT( MibFileOpen() ) );
-    connect( s->MainUI()->fileSaveAction, SIGNAL( triggered() ),
-             this, SLOT( MibFileSave() ) );
-    connect( s->MainUI()->fileSaveAsAction, SIGNAL( triggered() ),
-             this, SLOT( MibFileSaveAs() ) );
-    connect( s->MainUI()->actionVerifyMIB, SIGNAL( triggered() ),
-             this, SLOT( VerifyMIB() ) );
-    connect( s->MainUI()->actionExtractMIBfromRFC, SIGNAL( triggered() ),
-             this, SLOT( ExtractMIBfromRFC() ) );
-    connect( s->MainUI()->actionCheckMibSyntax, SIGNAL( triggered() ),
-             this, SLOT( CheckSyntax() ) );
-    connect( s->MainUI()->actionFormatMib, SIGNAL( triggered() ),
-             s->MainUI()->MIBFile, SLOT( FormatDocument() ) );
-    connect( s->MainUI()->MIBLog, SIGNAL ( itemDoubleClicked ( QListWidgetItem* ) ),
-             this, SLOT( SelectedLogEntry ( QListWidgetItem* ) ) );
-    connect( s->MainUI()->MIBFile->document(), SIGNAL(modificationChanged(bool)),
-             this, SLOT( MibFileModified(bool) ));
-    connect( s->MainUI()->MIBFile, SIGNAL( FileLoaded( const QString& ) ),
-             this, SLOT( SetCurrentFileName( const QString& ) ));
-    connect( s->MainUI()->actionGotoLine, SIGNAL( triggered() ),
-             this, SLOT( GotoLine() ) );
+    connect(s->MainUI()->fileNewAction, &QAction::triggered,
+            this, &MibEditor::MibFileNew);
+    connect(s->MainUI()->fileOpenAction, &QAction::triggered,
+            this, qOverload<>(&MibEditor::MibFileOpen));
+    connect(s->MainUI()->fileSaveAction, &QAction::triggered,
+            this, &MibEditor::MibFileSave);
+    connect(s->MainUI()->fileSaveAsAction, &QAction::triggered,
+            this, &MibEditor::MibFileSaveAs);
+    connect(s->MainUI()->actionVerifyMIB, &QAction::triggered,
+            this, &MibEditor::VerifyMIB);
+    connect(s->MainUI()->actionExtractMIBfromRFC, &QAction::triggered,
+            this, &MibEditor::ExtractMIBfromRFC);
+    connect(s->MainUI()->actionCheckMibSyntax, &QAction::triggered,
+            this, &MibEditor::CheckSyntax);
+    connect(s->MainUI()->actionFormatMib, &QAction::triggered,
+            s->MainUI()->MIBFile, &MibTextEdit::FormatDocument);
+    connect(s->MainUI()->MIBLog, &QListWidget::itemDoubleClicked,
+            this, &MibEditor::SelectedLogEntry);
+    connect(s->MainUI()->MIBFile->document(), &QTextDocument::modificationChanged,
+            this, &MibEditor::MibFileModified);
+    connect(s->MainUI()->MIBFile, &MibTextEdit::FileLoaded,
+            this, &MibEditor::SetCurrentFileName);
+    connect(s->MainUI()->actionGotoLine, &QAction::triggered,
+            this, &MibEditor::GotoLine);
     // Find and Find-next are routed by Snmpb::Find()/FindNext(), which decide
     // between the tree and this editor from the active window. Connecting them
     // here as well would make both fire on every trigger.
-    connect( s->MainUI()->actionReplace, SIGNAL( triggered() ),
-             this, SLOT( Replace() ) );
+    connect(s->MainUI()->actionReplace, &QAction::triggered,
+            this, qOverload<>(&MibEditor::Replace));
 
     // Syntax highlighter
     highlighter = new MibHighlighter(s->MainUI()->MIBFile->document());
@@ -115,8 +115,8 @@ MibEditor::MibEditor(Snmpb *snmpb)
 
     SetCurrentFileName("");
 
-    connect( s->MainUI()->MIBFile, SIGNAL( cursorPositionChanged() ),
-             this, SLOT( SetLineNumStatus() ) );
+    connect(s->MainUI()->MIBFile, &QTextEdit::cursorPositionChanged,
+            this, &MibEditor::SetLineNumStatus);
 
     SetLineNumStatus();
 
@@ -456,10 +456,9 @@ void MibEditor::GotoLine(void)
     QDialog d(s->MainUI()->MIBFile);
 
     goto_uid.setupUi(&d);
-    connect( goto_uid.buttonGoTo, SIGNAL( clicked() ), 
-             this, SLOT( ExecuteGotoLine() ));
-    connect( goto_uid.buttonGoTo, SIGNAL( clicked() ), 
-             &d, SLOT( accept() ));
+    connect(goto_uid.buttonGoTo, &QPushButton::clicked,
+            this, &MibEditor::ExecuteGotoLine);
+    connect(goto_uid.buttonGoTo, &QPushButton::clicked, &d, &QDialog::accept);
     goto_uid.spinLine->setFocus(Qt::TabFocusReason);
     d.exec();
 }
@@ -513,8 +512,8 @@ void MibEditor::Find(void)
     QDialog d(s->MainUI()->MIBFile);
 
     find_uid.setupUi(&d);
-    connect( find_uid.buttonFindNext, SIGNAL( clicked() ), 
-             this, SLOT( ExecuteFind() ));
+    connect(find_uid.buttonFindNext, &QPushButton::clicked,
+            this, &MibEditor::ExecuteFind);
     find_uid.comboFind->setFocus(Qt::TabFocusReason);
 
     find_uid.comboFind->addItems(find_strings);
@@ -569,12 +568,12 @@ void MibEditor::Replace(void)
     QDialog d(s->MainUI()->MIBFile);
 
     replace_uid.setupUi(&d);
-    connect( replace_uid.buttonReplace, SIGNAL( clicked() ), 
-             this, SLOT( ExecuteReplace() ));
-    connect( replace_uid.buttonFindNext, SIGNAL( clicked() ), 
-             this, SLOT( ExecuteFindNextReplace() ));
-    connect( replace_uid.buttonReplaceAll, SIGNAL( clicked() ), 
-             this, SLOT( ExecuteReplaceAll() ));
+    connect(replace_uid.buttonReplace, &QPushButton::clicked,
+            this, &MibEditor::ExecuteReplace);
+    connect(replace_uid.buttonFindNext, &QPushButton::clicked,
+            this, &MibEditor::ExecuteFindNextReplace);
+    connect(replace_uid.buttonReplaceAll, &QPushButton::clicked,
+            this, &MibEditor::ExecuteReplaceAll);
     replace_uid.comboFind->setFocus(Qt::TabFocusReason);
 
     replace_uid.comboFind->addItems(find_strings);

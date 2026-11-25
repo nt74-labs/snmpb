@@ -205,12 +205,12 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // window takes ownership of its page), but before anything reads TabW.
     BuildWorkspace(mw);
     // Connect some signals
-    connect( w.actionManageAgentProfiles, SIGNAL( triggered(bool) ),
-             this, SLOT( ManageAgentProfiles(bool) ) );
-    connect( w.actionManageUSMProfiles, SIGNAL( triggered(bool) ),
-             this, SLOT( ManageUSMProfiles(bool) ) );
-    connect( w.actionPreferences, SIGNAL( triggered(bool) ),
-             this, SLOT( ManagePreferences(bool) ) );
+    connect(w.actionManageAgentProfiles, &QAction::triggered,
+            this, &Snmpb::ManageAgentProfiles);
+    connect(w.actionManageUSMProfiles, &QAction::triggered,
+            this, &Snmpb::ManageUSMProfiles);
+    connect(w.actionPreferences, &QAction::triggered,
+            this, &Snmpb::ManagePreferences);
 
     // Tools -> Trap Receiver: releases or re-opens the notification ports
     // without quitting, which is what a user needs when another tool wants
@@ -230,30 +230,29 @@ void Snmpb::BindToGUI(QMainWindow* mw)
         if (trap)
             trap->SetListenStatus();
     } );
-    connect( w.helpAboutAction, SIGNAL( triggered(bool) ),
-             this, SLOT( AboutBox(bool) ) );
-    connect( w.fileExportTrapsAction, SIGNAL( triggered(bool) ),
-             trap, SLOT( ExportAllTraps() ) );
+    connect(w.helpAboutAction, &QAction::triggered, this, &Snmpb::AboutBox);
+    connect(w.fileExportTrapsAction, &QAction::triggered,
+            trap, &Trap::ExportAllTraps);
 
     // The query pane owns its own export and filter, because it is the only
     // widget that knows which rows are visible.
-    connect( w.fileExportResultsAction, SIGNAL( triggered(bool) ),
-             w.Query, SLOT( exportCsv() ) );
-    connect( w.actionFindInResults, SIGNAL( triggered(bool) ),
-             w.Query, SLOT( focusFilter() ) );
+    connect(w.fileExportResultsAction, &QAction::triggered,
+            w.Query, &QueryView::exportCsv);
+    connect(w.actionFindInResults, &QAction::triggered,
+            w.Query, &QueryView::focusFilter);
 
     // Operations started from the result pane: the global OID bar, a row's
     // detail window and its context menu all go through the same Agent slots
     // the tree menu uses, so there is one implementation of GET, WALK and SET,
     // not three.
-    connect( w.Query, SIGNAL( resultsActivated() ),
-             this, SLOT( ShowQueryResults() ) );
+    connect(w.Query, &QueryView::resultsActivated,
+            this, &Snmpb::ShowQueryResults);
     WireOperations(w.Query);
     WireOperations(operations);
-    connect( operations, SIGNAL( setRequested(QString) ),
-             agent, SLOT( SetFrom(QString) ) );
-    connect( w.Query, SIGNAL( setValueRequested(QString,int,QString) ),
-             agent, SLOT( SetFromValue(QString,int,QString) ) );
+    connect(operations, &OperationBar::setRequested,
+            agent, &Agent::SetFrom);
+    connect(w.Query, &QueryView::setValueRequested,
+            agent, &Agent::SetFromValue);
 
     // Selecting a node fills the OID field with the address a GET can use: a
     // scalar gets its .0 instance. iReasoning does the same, and it is what
@@ -274,20 +273,20 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     w.menuOperations->addAction(w.actionMultipleVarbinds);
     w.menuOperations->addAction(w.actionStop);
 
-    connect( w.actionViewTree, SIGNAL( triggered() ), this, SLOT( ShowTreeTab() ) );
-    connect( w.actionViewModules, SIGNAL( triggered() ), this, SLOT( ShowModulesTab() ) );
-    connect( w.actionViewEditor, SIGNAL( triggered() ), this, SLOT( ShowEditorTab() ) );
-    connect( w.actionViewDiscovery, SIGNAL( triggered() ), this, SLOT( ShowDiscoveryTab() ) );
-    connect( w.actionViewTraps, SIGNAL( triggered() ), this, SLOT( ShowTrapsTab() ) );
-    connect( w.actionViewLog, SIGNAL( triggered() ), this, SLOT( ShowLogTab() ) );
-    connect( w.actionViewWatches, SIGNAL( triggered() ), this, SLOT( ShowWatchesTab() ) );
-    connect( w.actionViewPolls, SIGNAL( triggered() ), this, SLOT( ShowPollsTab() ) );
+    connect(w.actionViewTree, &QAction::triggered, this, &Snmpb::ShowTreeTab);
+    connect(w.actionViewModules, &QAction::triggered, this, &Snmpb::ShowModulesTab);
+    connect(w.actionViewEditor, &QAction::triggered, this, &Snmpb::ShowEditorTab);
+    connect(w.actionViewDiscovery, &QAction::triggered, this, &Snmpb::ShowDiscoveryTab);
+    connect(w.actionViewTraps, &QAction::triggered, this, &Snmpb::ShowTrapsTab);
+    connect(w.actionViewLog, &QAction::triggered, this, &Snmpb::ShowLogTab);
+    connect(w.actionViewWatches, &QAction::triggered, this, &Snmpb::ShowWatchesTab);
+    connect(w.actionViewPolls, &QAction::triggered, this, &Snmpb::ShowPollsTab);
 
     // Polls. The Polls menu's two entries: create opens the dialog, manage
     // raises the page that is the managed list. Nothing else to route: the
     // panel owns its timers.
-    connect( w.actionCreatePoll, SIGNAL( triggered() ), this, SLOT( CreatePoll() ) );
-    connect( w.actionManagePolls, SIGNAL( triggered() ), this, SLOT( ShowPollsTab() ) );
+    connect(w.actionCreatePoll, &QAction::triggered, this, &Snmpb::CreatePoll);
+    connect(w.actionManagePolls, &QAction::triggered, this, &Snmpb::ShowPollsTab);
 
     // Bookmarks. The menu's stored list is rebuilt by the manager on every
     // show; the two fixed entries route here.
@@ -303,8 +302,8 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             pollpanel, &PollPanel::updateDetails);
     connect(w.actionBookmarkThisOid, &QAction::triggered,
             this, &Snmpb::BookmarkCurrentOid);
-    connect( w.actionManageBookmarks, SIGNAL( triggered() ),
-             bookmarks, SLOT( Manage() ) );
+    connect(w.actionManageBookmarks, &QAction::triggered,
+            bookmarks, &BookmarkManager::Manage);
     connect( bookmarks, &BookmarkManager::restoreRequested,
              this, &Snmpb::RestoreBookmark );
     // Bookmarking needs something to name: the action follows the address
@@ -332,27 +331,26 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // Find is routed by focus: the MIB tree when the main window is active,
     // the editor when its window is. The 2.0 code re-wired these on every tab
     // change, which is why they could end up pointing at an invisible widget.
-    connect( w.actionFind, SIGNAL( triggered() ), this, SLOT( Find() ) );
-    connect( w.actionFindNext, SIGNAL( triggered() ), this, SLOT( FindNext() ) );
-    connect( w.actionReloadMibs, SIGNAL( triggered() ), this, SLOT( ReloadMibs() ) );
-    connect( w.actionImportMibs, SIGNAL( triggered() ), library, SLOT( Import() ) );
-    connect( w.actionMibLibrary, SIGNAL( triggered() ), this, SLOT( ShowModulesTab() ) );
+    connect(w.actionFind, &QAction::triggered, this, &Snmpb::Find);
+    connect(w.actionFindNext, &QAction::triggered, this, &Snmpb::FindNext);
+    connect(w.actionReloadMibs, &QAction::triggered, this, &Snmpb::ReloadMibs);
+    connect(w.actionImportMibs, &QAction::triggered, library, &MibLibrary::Import);
+    connect(w.actionMibLibrary, &QAction::triggered, this, &Snmpb::ShowModulesTab);
 
     // Editing a module always goes through the library: it is the only place
     // that knows which file a module name belongs to.
-    connect( library, SIGNAL( EditRequested(QString) ),
-             editor, SLOT( MibFileOpen(QString) ) );
-    connect( w.MIBTree, SIGNAL( EditMibFile(QString) ),
-             editor, SLOT( MibFileOpen(QString) ) );
+    connect(library, &MibLibrary::EditRequested,
+            editor, qOverload<QString>(&MibEditor::MibFileOpen));
+    connect(w.MIBTree, &MibView::EditMibFile,
+            editor, qOverload<QString>(&MibEditor::MibFileOpen));
 
-    connect( w.actionExpandAll, SIGNAL( triggered() ),
-             w.MIBTree, SLOT( expandAll() ) );
-    connect( w.actionCollapseAll, SIGNAL( triggered() ),
-             w.MIBTree, SLOT( collapseAll() ) );
-    connect( w.actionHelpShortcuts, SIGNAL( triggered(bool) ),
-             this, SLOT( HelpShortcuts(bool) ) );
-    connect( w.actionAboutQt, SIGNAL( triggered() ),
-             qApp, SLOT( aboutQt() ) );
+    connect(w.actionExpandAll, &QAction::triggered,
+            w.MIBTree, &QTreeWidget::expandAll);
+    connect(w.actionCollapseAll, &QAction::triggered,
+            w.MIBTree, &QTreeWidget::collapseAll);
+    connect(w.actionHelpShortcuts, &QAction::triggered,
+            this, &Snmpb::HelpShortcuts);
+    connect(w.actionAboutQt, &QAction::triggered, qApp, &QApplication::aboutQt);
 
     // Register every MIB tree to the MIB loader object
     w.MIBTree->RegisterToLoader(&loader);
@@ -700,20 +698,17 @@ void Snmpb::RestoreBookmark(const QString &oid, const QString &profile)
 
 // Both the OID bar and a result row's detail window describe an operation with
 // the same signal names. One routing table keeps them from drifting apart.
-void Snmpb::WireOperations(QObject *source)
+// The template parameter is what makes pointer-to-member connects possible
+// here: OperationBar and QueryView share the signal names but no base class.
+template<typename Source>
+void Snmpb::WireOperations(Source *source)
 {
-    connect(source, SIGNAL( getRequested(QString) ),
-            agent, SLOT( GetOid(QString) ));
-    connect(source, SIGNAL( getNextRequested(QString) ),
-            agent, SLOT( GetNextOid(QString) ));
-    connect(source, SIGNAL( getBulkRequested(QString) ),
-            agent, SLOT( GetBulkOid(QString) ));
-    connect(source, SIGNAL( walkRequested(QString) ),
-            agent, SLOT( WalkFrom(QString) ));
-    connect(source, SIGNAL( tableRequested(QString) ),
-            agent, SLOT( TableViewFrom(QString) ));
-    connect(source, SIGNAL( stopRequested() ),
-            agent, SLOT( Stop() ));
+    connect(source, &Source::getRequested, agent, &Agent::GetOid);
+    connect(source, &Source::getNextRequested, agent, &Agent::GetNextOid);
+    connect(source, &Source::getBulkRequested, agent, &Agent::GetBulkOid);
+    connect(source, &Source::walkRequested, agent, &Agent::WalkFrom);
+    connect(source, &Source::tableRequested, agent, &Agent::TableViewFrom);
+    connect(source, &Source::stopRequested, agent, &Agent::Stop);
     // SET is the one operation whose two sources differ: the bar has no value
     // to offer, the row inspector does. Each is wired where it is created.
 }

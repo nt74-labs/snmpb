@@ -117,11 +117,11 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
     bottom->addWidget(import);
     outer->addLayout(bottom);
 
-    connect(addFiles, SIGNAL( clicked() ), this, SLOT( AddFiles() ));
-    connect(addFolder, SIGNAL( clicked() ), this, SLOT( AddFolder() ));
-    connect(remove, SIGNAL( clicked() ), this, SLOT( RemoveSelected() ));
-    connect(import, SIGNAL( clicked() ), this, SLOT( DoImport() ));
-    connect(cancel, SIGNAL( clicked() ), this, SLOT( reject() ));
+    connect(addFiles, &QPushButton::clicked, this, &MibImportDialog::AddFiles);
+    connect(addFolder, &QPushButton::clicked, this, &MibImportDialog::AddFolder);
+    connect(remove, &QPushButton::clicked, this, &MibImportDialog::RemoveSelected);
+    connect(import, &QPushButton::clicked, this, &MibImportDialog::DoImport);
+    connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
 
     RefreshSummary();
 }

@@ -38,10 +38,10 @@ MibModule::MibModule(Snmpb *snmpb)
     , Policy(MIBLOAD_DEFAULT)
 {
     // Must be connected before the first compile ...
-    connect(this, SIGNAL ( LogError(QString) ),
-            s->MainUI()->LogOutput, SLOT ( appendPlainText(QString) ));
-    connect(this, SIGNAL( StopAgentTimer() ),
-            s->AgentObj(), SLOT( StopTimer() ));
+    connect(this, &MibModule::LogError,
+            s->MainUI()->LogOutput, &QPlainTextEdit::appendPlainText);
+    connect(this, &MibModule::StopAgentTimer,
+            s->AgentObj(), &Agent::StopTimer);
 
     InitLib(0);
     // The index only: this constructor runs before the main window is shown,

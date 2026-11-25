@@ -30,6 +30,8 @@
 #include "snmp_pp/snmp_pp.h"
 #include "snmp_pp/log.h"
 
+class QCheckBox;
+
 class LogSnmpb: public QObject
 {
     Q_OBJECT
@@ -46,6 +48,15 @@ protected slots:
     void SetDebugLevelState ( int state );
 
 private:
+    // QCheckBox::stateChanged(int) is deprecated from Qt 6.9 in favour of
+    // checkStateChanged(Qt::CheckState); Debian 13 backports both into
+    // its "6.8.2", a stock upstream 6.8 LTS has neither. The helper probes
+    // availability and keeps the six call sites single-line; the
+    // CheckState converts to the int these slots have always taken
+    // (same numerics: Unchecked=0, Checked=2).
+    template<typename Slot>
+    void ConnectStateCheck(QCheckBox *box, Slot slot);
+
     Snmpb *s;
     QSettings *settings;
 };

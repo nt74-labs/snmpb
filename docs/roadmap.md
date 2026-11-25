@@ -857,6 +857,37 @@ GET against test-host (two-hop SSH tunnel past its localhost-only TLSTM
 listener) answered `sysName.0 = "tls-test"` through the rewritten
 cert-bounds and SAN/CN-extraction code, ASan clean.
 
+**Status 2026-11-25 (slice C2): the mechanical sweep is done — all 212
+string-based connects (the audit's 185 was the pre-E1 `SLOT(` count;
+212 `SIGNAL(` sites plus one string-based disconnect is the real
+inventory) are pointer-to-member now, and `grep SIGNAL(` over the
+sources returns nothing.** The interesting sites, each caught by the
+compiler where the string form would have stayed silent: overloaded
+slots resolved explicitly with `qOverload` (`MibEditor::MibFileOpen`,
+`MibEditor::Replace`, `AgentProfileManager::Add`); the profile combo's
+`SLOT(SelectAgentProfile())` reaches a default-argument elision that moc
+registers but a pointer-to-member cannot express, so it goes through a
+lambda that reproduces the nullary call; `WireOperations(QObject*)`
+became a template, because the operation bar and the query pane declare
+the same six request signals without sharing a base class; the two
+audit-A6 `Qt::UniqueConnection` connects (unique connections are
+string-based-only) connect once at construction instead, which is what
+their own comments always described; `Trap::ExportAllTraps` and
+`MibView::SetWalkInProgress` are public slots now — both are invoked
+from other classes, which the string form permitted and pointer-to-member
+forbids; and the six log checkboxes connect through an availability
+probe for `QCheckBox::checkStateChanged`, because Debian 13's "6.8.2"
+backports that signal (and its deprecation marker) into a header that
+calls itself 6.8, while a stock upstream 6.8 LTS has neither — the probe
+takes the modern signal wherever it exists and the old name parses only
+inside a pragma region, the same shape as the OpenSSL deprecation
+regions in tlssupport.cpp. Verified: strict zero-warning builds on Qt
+6.12 and the lab's 6.8, 18/18 CTest on both, all four scripted
+acceptance rows CLEAN on the lab ASan binary, and a GUI drive that
+switched profiles through the combo (localhost → lab-snmpd, exercising
+the lambda and the template) and answered `sysName.0 = "snmp-test-01"`
+over v2c, ASan clean.
+
 #### D. Efficiency: the request path polls, the trap path does not
 
 `Agent::TimerExpired()` calls `SNMPProcessPendingEvents()` from a QTimer that

@@ -74,30 +74,28 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
 
     // Create context menu actions
     ap.ProfileTree->setContextMenuPolicy (Qt::CustomContextMenu);
-    connect( ap.ProfileTree, 
-             SIGNAL( customContextMenuRequested ( const QPoint & ) ),
-             this, SLOT( ContextMenu ( const QPoint & ) ) );
+    connect(ap.ProfileTree, &QTreeWidget::customContextMenuRequested,
+            this, &AgentProfileManager::ContextMenu);
     addAct = new QAction(tr("&New agent profile"), this);
-    connect(addAct, SIGNAL(triggered()), this, SLOT(Add()));
+    connect(addAct, &QAction::triggered, this,
+            qOverload<>(&AgentProfileManager::Add));
     deleteAct = new QAction(tr("&Delete agent profile"), this);
-    connect(deleteAct, SIGNAL(triggered()), this, SLOT(Delete()));
+    connect(deleteAct, &QAction::triggered, this, &AgentProfileManager::Delete);
 
-    connect( ap.ProfileTree, 
-             SIGNAL( currentItemChanged( QTreeWidgetItem *, QTreeWidgetItem * ) ),
-             this, SLOT( SelectedAgentProfile( QTreeWidgetItem *, QTreeWidgetItem * ) ) );
-    connect( ap.ProfileTree, 
-             SIGNAL( itemChanged( QTreeWidgetItem *, int ) ),
-             this, SLOT( AgentProfileNameChange( QTreeWidgetItem *, int ) ) );
-    connect( ap.V1, SIGNAL( toggled(bool) ),
-             this, SLOT( ProtocolV1Support(bool) ) );
-    connect( ap.V2, SIGNAL( toggled(bool) ),
-             this, SLOT( ProtocolV2Support(bool) ) );
-    connect( ap.V3, SIGNAL( toggled(bool) ),
-             this, SLOT( ProtocolV3Support(bool) ) );
-    connect( ap.ProfileName, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetProfileName() ) );
-    connect( ap.Address, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetAddress() ) );
+    connect(ap.ProfileTree, &QTreeWidget::currentItemChanged,
+            this, &AgentProfileManager::SelectedAgentProfile);
+    connect(ap.ProfileTree, &QTreeWidget::itemChanged,
+            this, &AgentProfileManager::AgentProfileNameChange);
+    connect(ap.V1, &QCheckBox::toggled,
+            this, &AgentProfileManager::ProtocolV1Support);
+    connect(ap.V2, &QCheckBox::toggled,
+            this, &AgentProfileManager::ProtocolV2Support);
+    connect(ap.V3, &QCheckBox::toggled,
+            this, &AgentProfileManager::ProtocolV3Support);
+    connect(ap.ProfileName, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetProfileName);
+    connect(ap.Address, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetAddress);
 
     // An agent is addressed by an IP literal or a DNS name, so the field
     // accepts the characters either can contain and nothing else. A space, a
@@ -110,54 +108,54 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     ap.Address->setToolTip(
         tr("IP address, IPv6 literal ([::1]), or DNS name "
            "(switch-01.example.net)"));
-    connect( ap.Port, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetPortNumber() ) );
-    connect( ap.Transport, SIGNAL( currentIndexChanged( int ) ),
-             this, SLOT ( SetTransport() ) );
-    connect( ap.Retries, SIGNAL( valueChanged( int ) ),
-             this, SLOT ( SetRetries() ) );
-    connect( ap.Timeout, SIGNAL( valueChanged( int ) ), 
-             this, SLOT ( SetTimeout() ) );
-    connect( ap.ReadComm, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetReadComm() ) );
-    connect( ap.WriteComm, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetWriteComm() ) );
-    connect( ap.MaxRepetitions, SIGNAL( valueChanged( int ) ), 
-             this, SLOT ( SetMaxRepetitions() ) );
-    connect( ap.NonRepeaters, SIGNAL( valueChanged( int ) ), 
-             this, SLOT ( SetNonRepeaters() ) );
-    connect( ap.SecName, SIGNAL( currentIndexChanged( int ) ), 
-             this, SLOT ( SetSecName() ) );
-    connect( ap.SecLevel, SIGNAL( currentIndexChanged( int ) ), 
-             this, SLOT ( SetSecLevel() ) );
-    connect( ap.ContextName, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetContextName() ) );
-    connect( ap.ContextEngineID, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetContextEngineID() ) );
-    connect( ap.TlsCert, SIGNAL( editingFinished() ),
-             this, SLOT ( SetTlsCert() ) );
-    connect( ap.TlsKey, SIGNAL( editingFinished() ),
-             this, SLOT ( SetTlsKey() ) );
-    connect( ap.TlsKeyPass, SIGNAL( editingFinished() ),
-             this, SLOT ( SetTlsKeyPass() ) );
-    connect( ap.TlsCa, SIGNAL( editingFinished() ),
-             this, SLOT ( SetTlsCa() ) );
-    connect( ap.TlsSecName, SIGNAL( editingFinished() ),
-             this, SLOT ( SetTlsSecName() ) );
-    connect( ap.TlsIdentity, SIGNAL( editingFinished() ),
-             this, SLOT ( SetTlsIdentity() ) );
-    connect( ap.TlsPin, SIGNAL( editingFinished() ),
-             this, SLOT ( SetTlsPin() ) );
-    connect( ap.TlsMinVersion, SIGNAL( currentIndexChanged( int ) ),
-             this, SLOT ( SetTlsMinVersion() ) );
-    connect( ap.TlsVerify, SIGNAL( toggled( bool ) ),
-             this, SLOT ( SetTlsVerifyIdentity() ) );
-    connect( ap.TlsCertBrowse, SIGNAL( clicked() ),
-             this, SLOT ( BrowseTlsCert() ) );
-    connect( ap.TlsKeyBrowse, SIGNAL( clicked() ),
-             this, SLOT ( BrowseTlsKey() ) );
-    connect( ap.TlsCaBrowse, SIGNAL( clicked() ),
-             this, SLOT ( BrowseTlsCa() ) );
+    connect(ap.Port, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetPortNumber);
+    connect(ap.Transport, &QComboBox::currentIndexChanged,
+            this, &AgentProfileManager::SetTransport);
+    connect(ap.Retries, &QSpinBox::valueChanged,
+            this, &AgentProfileManager::SetRetries);
+    connect(ap.Timeout, &QSpinBox::valueChanged,
+            this, &AgentProfileManager::SetTimeout);
+    connect(ap.ReadComm, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetReadComm);
+    connect(ap.WriteComm, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetWriteComm);
+    connect(ap.MaxRepetitions, &QSpinBox::valueChanged,
+            this, &AgentProfileManager::SetMaxRepetitions);
+    connect(ap.NonRepeaters, &QSpinBox::valueChanged,
+            this, &AgentProfileManager::SetNonRepeaters);
+    connect(ap.SecName, &QComboBox::currentIndexChanged,
+            this, &AgentProfileManager::SetSecName);
+    connect(ap.SecLevel, &QComboBox::currentIndexChanged,
+            this, &AgentProfileManager::SetSecLevel);
+    connect(ap.ContextName, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetContextName);
+    connect(ap.ContextEngineID, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetContextEngineID);
+    connect(ap.TlsCert, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetTlsCert);
+    connect(ap.TlsKey, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetTlsKey);
+    connect(ap.TlsKeyPass, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetTlsKeyPass);
+    connect(ap.TlsCa, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetTlsCa);
+    connect(ap.TlsSecName, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetTlsSecName);
+    connect(ap.TlsIdentity, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetTlsIdentity);
+    connect(ap.TlsPin, &QLineEdit::editingFinished,
+            this, &AgentProfileManager::SetTlsPin);
+    connect(ap.TlsMinVersion, &QComboBox::currentIndexChanged,
+            this, &AgentProfileManager::SetTlsMinVersion);
+    connect(ap.TlsVerify, &QCheckBox::toggled,
+            this, &AgentProfileManager::SetTlsVerifyIdentity);
+    connect(ap.TlsCertBrowse, &QToolButton::clicked,
+            this, &AgentProfileManager::BrowseTlsCert);
+    connect(ap.TlsKeyBrowse, &QToolButton::clicked,
+            this, &AgentProfileManager::BrowseTlsKey);
+    connect(ap.TlsCaBrowse, &QToolButton::clicked,
+            this, &AgentProfileManager::BrowseTlsCa);
 
     // First time the app is started, populate with a minimum config of localhost
     if (!QFile::exists(s->GetAgentsConfigFile()))

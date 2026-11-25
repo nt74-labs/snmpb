@@ -149,7 +149,8 @@ int main( int argc, char ** argv )
         QMainWindow mw;
         snmpb.BindToGUI(&mw);
         mw.show();
-        app.connect(&app, SIGNAL( lastWindowClosed() ), &app, SLOT( quit() ));
+        app.connect(&app, &QApplication::lastWindowClosed, &app,
+                    &QCoreApplication::quit);
 
         // Automated-run hook (Phase 7 resource measurements, sanitizer leak
         // checks). SNMPB_AUTO_QUIT_MS=<milliseconds> quits through the normal

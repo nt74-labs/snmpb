@@ -113,7 +113,11 @@ private:
     // Two widgets emit the same operation signals -- the global bar and a
     // result row's detail window. Both end in the same Agent slots; this is
     // that one routing table.
-    void WireOperations(QObject *source);
+    // Both the operation bar and the query pane declare the same request
+    // signals without sharing a base class; the template keeps one routing
+    // table over pointer-to-member connects.
+    template<typename Source>
+    void WireOperations(Source *source);
 
     // The six peer tabs of 2.0 became one result area; the editor became a
     // window of its own. These are its pages, in this order.

@@ -20,6 +20,44 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "logsnmpb.h"
+#include <type_traits>
+
+namespace {
+// QCheckBox::stateChanged(int) is deprecated from Qt 6.9 in favour of
+// checkStateChanged(Qt::CheckState). Debian 13 backports both the new
+// signal and the deprecation marker into its "6.8.2", while a stock
+// upstream 6.8 LTS has neither: availability is probed, not assumed
+// from the version number.
+template<typename, typename = void>
+struct HasCheckStateChanged : std::false_type {};
+
+template<typename T>
+struct HasCheckStateChanged<T, std::void_t<decltype(&T::checkStateChanged)>>
+    : std::true_type {};
+}
+
+// One helper keeps the six call sites single-line. The CheckState converts
+// to the int these slots have always taken, with the same numerics
+// (Unchecked=0, Checked=2). The helper is a template and the probe picks
+// the branch at compile time, so no supported platform ever runs the
+// stateChanged connect: current upstream (>= 6.9) and Debian's backported
+// "6.8.2" both provide checkStateChanged. The old name still has to parse
+// for a stock upstream 6.8 LTS, and parsing it in headers that deprecate
+// it warns -- hence the pragma around exactly that one line, the same
+// shape as the OpenSSL deprecation regions in tlssupport.cpp.
+template<typename Slot>
+void LogSnmpb::ConnectStateCheck(QCheckBox *box, Slot slot)
+{
+    if constexpr (HasCheckStateChanged<QCheckBox>::value)
+        connect(box, &QCheckBox::checkStateChanged, this, slot);
+    else
+    {
+        QT_WARNING_PUSH
+        QT_WARNING_DISABLE_DEPRECATED
+        connect(box, &QCheckBox::stateChanged, this, slot);
+        QT_WARNING_POP
+    }
+}
 
 LogSnmpb::LogSnmpb(Snmpb *snmpb)
 {
@@ -27,24 +65,13 @@ LogSnmpb::LogSnmpb(Snmpb *snmpb)
 
     settings = new QSettings(s->GetLogConfigFile(), QSettings::IniFormat, this);
  
-    connect( s->MainUI()->LogEnable, 
-             SIGNAL( stateChanged( int ) ),
-             this, SLOT( SetLoggingState ( int ) ));
-    connect( s->MainUI()->LogError, 
-             SIGNAL( stateChanged( int ) ),
-             this, SLOT( SetErrorLevelState ( int ) ));
-    connect( s->MainUI()->LogWarning, 
-             SIGNAL( stateChanged( int ) ),
-             this, SLOT( SetWarningLevelState ( int ) ));
-    connect( s->MainUI()->LogEvent, 
-             SIGNAL( stateChanged( int ) ),
-             this, SLOT( SetEventLevelState ( int ) ));
-    connect( s->MainUI()->LogInfo, 
-             SIGNAL( stateChanged( int ) ),
-             this, SLOT( SetInfoLevelState ( int ) ));
-    connect( s->MainUI()->LogDebug, 
-             SIGNAL( stateChanged( int ) ),
-             this, SLOT( SetDebugLevelState ( int ) ));
+    ConnectStateCheck(s->MainUI()->LogEnable, &LogSnmpb::SetLoggingState);
+    ConnectStateCheck(s->MainUI()->LogError, &LogSnmpb::SetErrorLevelState);
+    ConnectStateCheck(s->MainUI()->LogWarning,
+                      &LogSnmpb::SetWarningLevelState);
+    ConnectStateCheck(s->MainUI()->LogEvent, &LogSnmpb::SetEventLevelState);
+    ConnectStateCheck(s->MainUI()->LogInfo, &LogSnmpb::SetInfoLevelState);
+    ConnectStateCheck(s->MainUI()->LogDebug, &LogSnmpb::SetDebugLevelState);
 
     // Initialize SNMP++ logging system
     DefaultLog::init(new SnmpbAgentLog(s->MainUI()->LogOutput));

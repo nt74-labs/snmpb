@@ -231,17 +231,15 @@ Trap::Trap(Snmpb *snmpb)
                     s->MainUI()->TrapLog->header()->saveState());
             });
 
-    connect( s->MainUI()->TrapLog, 
-             SIGNAL( currentItemChanged( QTreeWidgetItem *, QTreeWidgetItem * ) ),
-             this, SLOT( SelectedTrap( QTreeWidgetItem *, QTreeWidgetItem * ) ) );
-    connect( this, SIGNAL(TrapProperties(const QString&)),
-             (QObject*)s->MainUI()->TrapInfo, SLOT(setHtml(const QString&)) );
+    connect(s->MainUI()->TrapLog, &QTreeWidget::currentItemChanged,
+            this, &Trap::SelectedTrap);
+    connect(this, &Trap::TrapProperties,
+            s->MainUI()->TrapInfo, &QTextEdit::setHtml);
 
     // Right-click on the log to export all notifications or just the selection.
     s->MainUI()->TrapLog->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect( s->MainUI()->TrapLog, 
-             SIGNAL( customContextMenuRequested(const QPoint &) ),
-             this, SLOT( TrapContextMenu(const QPoint &) ) );
+    connect(s->MainUI()->TrapLog, &QTreeWidget::customContextMenuRequested,
+            this, &Trap::TrapContextMenu);
 
     SetListenStatus();
 }
