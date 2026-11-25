@@ -50,8 +50,7 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _fl
     gl->addWidget(oidlabel, 1, 0, 1, 1);
 
     oid_le = new QLineEdit("", dprompt);
-    connect(oid_le, SIGNAL(editingFinished(void)), 
-            this, SLOT(GetOidLe(void)));
+    connect(oid_le, &QLineEdit::editingFinished, this, &MibSelection::GetOidLe);
     gl->addWidget(oid_le, 2, 0, 1, 1);
 
     bmv = new BasicMibView(dprompt);
@@ -76,11 +75,17 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _fl
     syntax_cb->addItem("IP address", QVariant(sNMP_SYNTAX_IPADDR));
     syntax_cb->addItem("Opaque", QVariant(sNMP_SYNTAX_OPAQUE));
 
-    connect(syntax_cb, SIGNAL(currentIndexChanged(int)), 
-            this, SLOT(GetSyntaxCb(int)));
+    connect(syntax_cb, &QComboBox::currentIndexChanged, this, &MibSelection::GetSyntaxCb);
 
     val_cb = new QComboBox(dprompt);
     val_cb->setVisible(false);
+    // Connected once, here: SetValueWidget runs on every syntax change, and
+    // the old per-call connect stacked one more connection per pick (audit
+    // A6). Pointer-to-member syntax cannot express Qt::UniqueConnection
+    // (string-based connects only), so the connection is made where the
+    // widget is created and nothing is wired per syntax change.
+    connect(val_cb, &QComboBox::currentIndexChanged, this,
+            &MibSelection::GetValueCb);
     gl->addWidget(val_cb, 8, 0, 1, 1);
 
     if (flags & MIBSELECTION_VALUE)
@@ -89,6 +94,10 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _fl
         gl->addWidget(vallabel, 6, 0, 1, 1);
 
         val_le = new QLineEdit(dprompt);
+        // Same rule as the val_cb connect above: one connection for the
+        // lifetime, made where the widget is created.
+        connect(val_le, &QLineEdit::editingFinished, this,
+                &MibSelection::GetValueLe);
         gl->addWidget(val_le, 7, 0, 1, 1);
     }
     else
@@ -112,8 +121,8 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _fl
     box = new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel, 
                                Qt::Horizontal, dprompt);
     gl->addWidget(box, 10, 0, 1, 1);
-    connect(box, SIGNAL(accepted()), this, SLOT(OKButtonPressed()));
-    connect(box, SIGNAL(rejected()), dprompt, SLOT(reject()));
+    connect(box, &QDialogButtonBox::accepted, this, &MibSelection::OKButtonPressed);
+    connect(box, &QDialogButtonBox::rejected, dprompt, &QDialog::reject);
     QMetaObject::connectSlotsByName(dprompt);
 }
 
@@ -458,12 +467,8 @@ void MibSelection::SetValueWidget(void)
         for (const MibNamedNumber &nn : values)
             val_cb->addItem(QString("%1 (%2)").arg(nn.name).arg(nn.value), 
                             QVariant((unsigned int)nn.value));
-        // SetValueWidget runs on every syntax change, so a plain connect()
-        // stacked one more connection per pick: after N picks the slot fired
-        // N times (audit A6). UniqueConnection makes the first one stick and
-        // every later call a no-op.
-        connect(val_cb, SIGNAL(currentIndexChanged(int)), 
-                this, SLOT(GetValueCb(int)), Qt::UniqueConnection);
+        // val_cb's connection was made once at construction (audit A6);
+        // nothing is wired per syntax change.
     }
 
     switch (result_syntax)
@@ -499,10 +504,8 @@ void MibSelection::SetValueWidget(void)
             val_le->setValidator(validator);
     }
 
-    // Same rule as the val_cb connect above: one connection for the
-    // lifetime, not one per syntax change.
-    connect(val_le, SIGNAL(editingFinished(void)), 
-            this, SLOT(GetValueLe(void)), Qt::UniqueConnection);
+    // val_le's connection was made once at construction (audit A6);
+    // nothing is wired per syntax change.
 }
 
 void MibSelection::SetSyntax(int st)
@@ -596,8 +599,7 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
 
     bmv->SelectFromOid(init_oid);
 
-    connect( bmv, SIGNAL( SelectedOid(const QString&) ), 
-             this, SLOT( GetSelectedOid(const QString&) ));
+    connect(bmv, &BasicMibView::SelectedOid, this, &MibSelection::GetSelectedOid);
 
     SetOidInfoType(init_oid); 
     SetSyntax(init_syntax);
@@ -635,7 +637,10 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
         status = true;
     }
 
-    disconnect( bmv, SIGNAL( SelectedOid(const QString&) ), 0, 0);
+    // Precise form of the old "disconnect all": run() above made exactly
+    // this one connection, so disconnecting it is equivalent.
+    disconnect(bmv, &BasicMibView::SelectedOid, this,
+               &MibSelection::GetSelectedOid);
     bmv->clearSelection();
 
     return status;

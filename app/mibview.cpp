@@ -120,20 +120,18 @@ BasicMibView::BasicMibView (QWidget * parent) : QTreeWidget(parent)
     // Create context menu actions
     expandAct = new QAction(tr("Expand"), this);
     expandAct->setIcon(QIcon(":/icon/expand"));
-    connect(expandAct, SIGNAL(triggered()), this, SLOT(ExpandFromNode()));
+    connect(expandAct, &QAction::triggered, this, &BasicMibView::ExpandFromNode);
     collapseAct = new QAction(tr("Collapse"), this);
     collapseAct->setIcon(QIcon(":/icon/collapse"));
-    connect(collapseAct, SIGNAL(triggered()), this, SLOT(CollapseFromNode()));
+    connect(collapseAct, &QAction::triggered, this, &BasicMibView::CollapseFromNode);
     findAct = new QAction(tr("Find"), this);
-    connect(findAct, SIGNAL(triggered()), this, SLOT(FindFromNode()));
+    connect(findAct, &QAction::triggered, this, &BasicMibView::FindFromNode);
     
     // Connect some signals
-    connect( this, SIGNAL( itemExpanded( QTreeWidgetItem * ) ),
-             this, SLOT( ExpandNode( QTreeWidgetItem * ) ) );
-    connect( this, SIGNAL( itemCollapsed( QTreeWidgetItem * ) ),
-             this, SLOT( CollapseNode( QTreeWidgetItem * ) ) );
-    connect( this, SIGNAL( currentItemChanged( QTreeWidgetItem *, QTreeWidgetItem * ) ),
-             this, SLOT( SelectedNode( QTreeWidgetItem *, QTreeWidgetItem * ) ) );
+    connect(this, &QTreeWidget::itemExpanded, this, &BasicMibView::ExpandNode);
+    connect(this, &QTreeWidget::itemCollapsed, this, &BasicMibView::CollapseNode);
+    connect(this, &QTreeWidget::currentItemChanged,
+            this, &BasicMibView::SelectedNode);
 
     // Force initial refresh
     isdirty = 1;
@@ -239,8 +237,8 @@ void BasicMibView::FindFromNode(void)
     QDialog d(this);
 
     find_uid.setupUi(&d);
-    connect( find_uid.buttonFindNext, SIGNAL( clicked() ), 
-             this, SLOT( ExecuteFind() ));
+    connect(find_uid.buttonFindNext, &QPushButton::clicked,
+            this, &BasicMibView::ExecuteFind);
     find_uid.comboFind->setFocus(Qt::TabFocusReason);
 
     find_uid.comboFind->addItems(find_strings);
@@ -456,39 +454,46 @@ MibView::MibView (QWidget * parent) : BasicMibView(parent)
 {
     // Create context menu actions
     walkAct = new QAction(tr("Walk"), this);
-    connect(walkAct, SIGNAL(triggered()), this, SLOT(WalkFromNode()));
+    connect(walkAct, &QAction::triggered, this, &MibView::WalkFromNode);
 
     getAct = new QAction(tr("Get"), this);
-    connect(getAct, SIGNAL(triggered()), this, SLOT(GetFromNode()));
+    connect(getAct, &QAction::triggered, this, &MibView::GetFromNode);
     getPromptAct = new QAction(tr("Prompt for Instance…"), this);
-    connect(getPromptAct, SIGNAL(triggered()), this, SLOT(GetFromNodePromptInstance()));
+    connect(getPromptAct, &QAction::triggered,
+            this, &MibView::GetFromNodePromptInstance);
     getSelectAct = new QAction(tr("Select Instance"), this);
-    connect(getSelectAct, SIGNAL(triggered()), this, SLOT(GetFromNodeSelectInstance()));
+    connect(getSelectAct, &QAction::triggered,
+            this, &MibView::GetFromNodeSelectInstance);
 
     getnextAct = new QAction(tr("Get Next"), this);
-    connect(getnextAct, SIGNAL(triggered()), this, SLOT(GetNextFromNode()));
+    connect(getnextAct, &QAction::triggered, this, &MibView::GetNextFromNode);
     getnextPromptAct = new QAction(tr("Prompt for Instance…"), this);
-    connect(getnextPromptAct, SIGNAL(triggered()), this, SLOT(GetNextFromNodePromptInstance()));
+    connect(getnextPromptAct, &QAction::triggered,
+            this, &MibView::GetNextFromNodePromptInstance);
     getnextSelectAct = new QAction(tr("Select Instance"), this);
-    connect(getnextSelectAct, SIGNAL(triggered()), this, SLOT(GetNextFromNodeSelectInstance()));
+    connect(getnextSelectAct, &QAction::triggered,
+            this, &MibView::GetNextFromNodeSelectInstance);
 
     getbulkAct = new QAction(tr("GETBULK"), this);
-    connect(getbulkAct, SIGNAL(triggered()), this, SLOT(GetBulkFromNode()));
+    connect(getbulkAct, &QAction::triggered, this, &MibView::GetBulkFromNode);
     getbulkPromptAct = new QAction(tr("Prompt for Instance…"), this);
-    connect(getbulkPromptAct, SIGNAL(triggered()), this, SLOT(GetBulkFromNodePromptInstance()));
+    connect(getbulkPromptAct, &QAction::triggered,
+            this, &MibView::GetBulkFromNodePromptInstance);
     getbulkSelectAct = new QAction(tr("Select Instance"), this);
-    connect(getbulkSelectAct, SIGNAL(triggered()), this, SLOT(GetBulkFromNodeSelectInstance()));
+    connect(getbulkSelectAct, &QAction::triggered,
+            this, &MibView::GetBulkFromNodeSelectInstance);
 
     setAct = new QAction(tr("Set…"), this);
-    connect(setAct, SIGNAL(triggered()), this, SLOT(SetFromNode()));
+    connect(setAct, &QAction::triggered, this, &MibView::SetFromNode);
     stopAct = new QAction(tr("Stop"), this);
-    connect(stopAct, SIGNAL(triggered()), this, SLOT(StopNode()));
+    connect(stopAct, &QAction::triggered, this, &MibView::StopNode);
     tableviewAct = new QAction(tr("Table View"), this);
-    connect(tableviewAct, SIGNAL(triggered()), this, SLOT(TableViewFromNode()));
+    connect(tableviewAct, &QAction::triggered,
+            this, &MibView::TableViewFromNode);
     varbindsAct = new QAction(tr("Multiple Varbinds…"), this);
-    connect(varbindsAct, SIGNAL(triggered()), this, SLOT(VarbindsFromNode()));
+    connect(varbindsAct, &QAction::triggered, this, &MibView::VarbindsFromNode);
     watchAct = new QAction(tr("Add to Watches"), this);
-    connect(watchAct, SIGNAL(triggered()), this, SLOT(WatchFromNode()));
+    connect(watchAct, &QAction::triggered, this, &MibView::WatchFromNode);
     // A scalar is what a watch can read in one GET; anything else either
     // needs an instance the tree cannot express, or a subtree the Polls
     // feature will walk on a timer. The tooltip says what the action pins.
@@ -500,8 +505,7 @@ MibView::MibView (QWidget * parent) : BasicMibView(parent)
     // the disclosure arrow and the keyboard, so navigating the tree and
     // querying the agent stop competing for the same gesture.
     setExpandsOnDoubleClick(false);
-    connect(this, SIGNAL(itemActivated(QTreeWidgetItem*,int)),
-            this, SLOT(NodeActivated(QTreeWidgetItem*)));
+    connect(this, &QTreeWidget::itemActivated, this, &MibView::NodeActivated);
 
     walkinprogress = false;
     agentisv1 = true; 

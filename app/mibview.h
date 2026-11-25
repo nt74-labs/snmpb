@@ -143,6 +143,11 @@ protected slots:
     void TableViewFromNode(void);
     void VarbindsFromNode(void);
     void WatchFromNode(void);
+
+public slots:
+    // Agent drives the walk-in-progress flag from outside this class: a
+    // pointer-to-member connect cannot reach a protected slot, and this
+    // one is cross-class interface.
     void SetWalkInProgress(bool value)
     {
         walkinprogress = value;

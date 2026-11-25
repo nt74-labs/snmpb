@@ -49,30 +49,27 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
 
     // Create context menu actions
     up.ProfileTree->setContextMenuPolicy (Qt::CustomContextMenu);
-    connect( up.ProfileTree, 
-             SIGNAL( customContextMenuRequested ( const QPoint & ) ),
-             this, SLOT( ContextMenu ( const QPoint & ) ) );
+    connect(up.ProfileTree, &QTreeWidget::customContextMenuRequested,
+            this, &USMProfileManager::ContextMenu);
     addAct = new QAction(tr("&New USM profile"), this);
-    connect(addAct, SIGNAL(triggered()), this, SLOT(Add()));
+    connect(addAct, &QAction::triggered, this, &USMProfileManager::Add);
     deleteAct = new QAction(tr("&Delete USM profile"), this);
-    connect(deleteAct, SIGNAL(triggered()), this, SLOT(Delete()));
+    connect(deleteAct, &QAction::triggered, this, &USMProfileManager::Delete);
 
-    connect( up.ProfileTree, 
-             SIGNAL( currentItemChanged( QTreeWidgetItem *, QTreeWidgetItem * ) ),
-             this, SLOT( SelectedUSMProfile( QTreeWidgetItem *, QTreeWidgetItem * ) ) );
-    connect( up.ProfileTree, 
-             SIGNAL( itemChanged( QTreeWidgetItem *, int ) ),
-             this, SLOT( USMSecNameChange( QTreeWidgetItem *, int ) ) );
-    connect( up.SecName, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetSecName() ) );
-    connect( up.AuthProtocol, SIGNAL( currentIndexChanged( int ) ), 
-             this, SLOT ( SetAuthProto() ) );
-    connect( up.AuthPass, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetAuthPass() ) );
-    connect( up.PrivProtocol, SIGNAL( currentIndexChanged( int ) ), 
-             this, SLOT ( SetPrivProto() ) );
-    connect( up.PrivPass, SIGNAL( editingFinished() ), 
-             this, SLOT ( SetPrivPass() ) );
+    connect(up.ProfileTree, &QTreeWidget::currentItemChanged,
+            this, &USMProfileManager::SelectedUSMProfile);
+    connect(up.ProfileTree, &QTreeWidget::itemChanged,
+            this, &USMProfileManager::USMSecNameChange);
+    connect(up.SecName, &QLineEdit::editingFinished,
+            this, &USMProfileManager::SetSecName);
+    connect(up.AuthProtocol, &QComboBox::currentIndexChanged,
+            this, &USMProfileManager::SetAuthProto);
+    connect(up.AuthPass, &QLineEdit::editingFinished,
+            this, &USMProfileManager::SetAuthPass);
+    connect(up.PrivProtocol, &QComboBox::currentIndexChanged,
+            this, &USMProfileManager::SetPrivProto);
+    connect(up.PrivPass, &QLineEdit::editingFinished,
+            this, &USMProfileManager::SetPrivPass);
 
     // Loop & load all stored USM profiles
     currentprofile = NULL;

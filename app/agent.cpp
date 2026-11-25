@@ -366,38 +366,36 @@ void Agent::Init(void)
     int status;
 
     // Connect some signals
-    connect( s->MainUI()->MIBTree, SIGNAL( WalkFromOid(const QString&) ),
-             this, SLOT( WalkFrom(const QString&) ) );
-    connect( s->MainUI()->MIBTree, SIGNAL( GetFromOid(const QString&, int) ),
-             this, SLOT( GetFrom(const QString&, int) ) );
-    connect( s->MainUI()->MIBTree, SIGNAL( GetFromOidPromptInstance(const QString&, int) ),
-             this, SLOT( GetFromPromptInstance(const QString&, int) ) );
-    connect( s->MainUI()->MIBTree, SIGNAL( GetFromOidSelectInstance(const QString&, int) ),
-             this, SLOT( GetFromSelectInstance(const QString&, int) ) );
-    connect( s->MainUI()->MIBTree, SIGNAL( SetFromOid(const QString&) ),
-             this, SLOT( SetFrom(const QString&) ) );
-    connect( s->MainUI()->MIBTree, SIGNAL( Stop() ),
-             this, SLOT( Stop() ));
-    connect( s->MainUI()->MIBTree, SIGNAL( TableViewFromOid(const QString&) ),
-             this, SLOT( TableViewFrom(const QString&) ) );
-    connect( s->MainUI()->MIBTree, SIGNAL( VarbindsFromOid(const QString&) ),
-             this, SLOT( VarbindsFrom(const QString&) ) );
-    connect( s->MainUI()->AgentSettings, 
-             SIGNAL( clicked() ), this, SLOT( ShowAgentSettings() ));
-    connect( s->APManagerObj(), SIGNAL( AgentProfileListChanged() ), 
-             this, SLOT ( AgentProfileListChange() ) );
+    connect(s->MainUI()->MIBTree, &MibView::WalkFromOid,
+            this, &Agent::WalkFrom);
+    connect(s->MainUI()->MIBTree, &MibView::GetFromOid,
+            this, &Agent::GetFrom);
+    connect(s->MainUI()->MIBTree, &MibView::GetFromOidPromptInstance,
+            this, &Agent::GetFromPromptInstance);
+    connect(s->MainUI()->MIBTree, &MibView::GetFromOidSelectInstance,
+            this, &Agent::GetFromSelectInstance);
+    connect(s->MainUI()->MIBTree, &MibView::SetFromOid,
+            this, &Agent::SetFrom);
+    connect(s->MainUI()->MIBTree, &MibView::Stop, this, &Agent::Stop);
+    connect(s->MainUI()->MIBTree, &MibView::TableViewFromOid,
+            this, &Agent::TableViewFrom);
+    connect(s->MainUI()->MIBTree, &MibView::VarbindsFromOid,
+            this, &Agent::VarbindsFrom);
+    connect(s->MainUI()->AgentSettings, &QPushButton::clicked,
+            this, &Agent::ShowAgentSettings);
+    connect(s->APManagerObj(), &AgentProfileManager::AgentProfileListChanged,
+            this, &Agent::AgentProfileListChange);
 
     // A reload can redefine any object: its syntax, access, description and
     // even its OID. The descriptions already handed to the result model are
     // snapshots, but the cache must not answer with a pre-reload copy.
     connect(s->MibModuleObj(), &MibModule::ModulesChanged, this,
             [this]() { object_details.clear(); });
-    connect( this, SIGNAL( StartWalk(bool) ), 
-             s->MainUI()->MIBTree, SLOT ( SetWalkInProgress(bool) ) );
-    connect( s->MainUI()->actionStop, SIGNAL( triggered() ),
-             this, SLOT( Stop() ) );
-    connect( s->MainUI()->actionMultipleVarbinds, SIGNAL( triggered() ),
-             this, SLOT( Varbinds() ) );
+    connect(this, &Agent::StartWalk,
+            s->MainUI()->MIBTree, &MibView::SetWalkInProgress);
+    connect(s->MainUI()->actionStop, &QAction::triggered, this, &Agent::Stop);
+    connect(s->MainUI()->actionMultipleVarbinds, &QAction::triggered,
+            this, &Agent::Varbinds);
 
     // Select the default profile from preferences
     QString cp;
@@ -409,35 +407,39 @@ void Agent::Init(void)
         s->MainUI()->AgentProtoV1->isChecked()?true:false);
 
     // then connect the signals (order is important)
-    connect( s->MainUI()->AgentProfile, SIGNAL( currentIndexChanged( int ) ), 
-             this, SLOT ( SelectAgentProfile() ) );
-    connect( s->MainUI()->AgentProtoV1, SIGNAL( toggled(bool) ),
-             this, SLOT( SelectAgentProto() ) );
-    connect( s->MainUI()->AgentProtoV2, SIGNAL( toggled(bool) ),
-             this, SLOT( SelectAgentProto() ) );
-    connect( s->MainUI()->AgentProtoV3, SIGNAL( toggled(bool) ),
-             this, SLOT( SelectAgentProto() ) );
+    // SelectAgentProfile takes (QString*, int) with defaults; the string
+    // form reached the nullary elision moc registers, which a plain
+    // pointer-to-member cannot express. The lambda reproduces it: drop the
+    // combo index, apply the selected profile.
+    connect(s->MainUI()->AgentProfile, &QComboBox::currentIndexChanged,
+            this, [this](int) { SelectAgentProfile(); });
+    connect(s->MainUI()->AgentProtoV1, &QCheckBox::toggled,
+            this, &Agent::SelectAgentProto);
+    connect(s->MainUI()->AgentProtoV2, &QCheckBox::toggled,
+            this, &Agent::SelectAgentProto);
+    connect(s->MainUI()->AgentProtoV3, &QCheckBox::toggled,
+            this, &Agent::SelectAgentProto);
 
     vbui = new Ui_Varbinds();
     vbd = new QDialog(s->MainUI()->MIBTree); 
     vbui->setupUi(vbd);
-    connect( vbui->NewOp, SIGNAL( clicked() ), this, SLOT( VarbindsNew() ));
-    connect( vbui->EditOp, SIGNAL( clicked() ), this, SLOT( VarbindsEdit() ));
-    connect( vbui->DeleteOp, SIGNAL( clicked() ), this, SLOT( VarbindsDelete() ));
-    connect( vbui->DeleteAllOp, SIGNAL( clicked() ), this, SLOT( VarbindsDeleteAll() ));
-    connect( vbui->MoveUpOp, SIGNAL( clicked() ), this, SLOT( VarbindsMoveUp() ));
-    connect( vbui->MoveDownOp, SIGNAL( clicked() ), this, SLOT( VarbindsMoveDown() ));
-    connect( vbui->QuitOp, SIGNAL( clicked() ), this, SLOT( VarbindsQuit() ));
-    connect( vbui->GetOp, SIGNAL( clicked() ), this, SLOT( VarbindsGet() ));
-    connect( vbui->GetNextOp, SIGNAL( clicked() ), this, SLOT( VarbindsGetNext() ));
-    connect( vbui->GetBulkOp, SIGNAL( clicked() ), this, SLOT( VarbindsGetBulk() ));
-    connect( vbui->SetOp, SIGNAL( clicked() ), this, SLOT( VarbindsSet() ));
-    connect( vbui->VarbindsList, SIGNAL( itemSelectionChanged() ), 
-             this, SLOT( VarbindsSelected() ));
-    connect( vbui->VarbindsList, SIGNAL( itemDoubleClicked(QTreeWidgetItem*, int) ), 
-             this, SLOT( VarbindsEdit() ));
+    connect(vbui->NewOp, &QPushButton::clicked, this, &Agent::VarbindsNew);
+    connect(vbui->EditOp, &QPushButton::clicked, this, &Agent::VarbindsEdit);
+    connect(vbui->DeleteOp, &QPushButton::clicked, this, &Agent::VarbindsDelete);
+    connect(vbui->DeleteAllOp, &QPushButton::clicked, this, &Agent::VarbindsDeleteAll);
+    connect(vbui->MoveUpOp, &QPushButton::clicked, this, &Agent::VarbindsMoveUp);
+    connect(vbui->MoveDownOp, &QPushButton::clicked, this, &Agent::VarbindsMoveDown);
+    connect(vbui->QuitOp, &QPushButton::clicked, this, &Agent::VarbindsQuit);
+    connect(vbui->GetOp, &QPushButton::clicked, this, &Agent::VarbindsGet);
+    connect(vbui->GetNextOp, &QPushButton::clicked, this, &Agent::VarbindsGetNext);
+    connect(vbui->GetBulkOp, &QPushButton::clicked, this, &Agent::VarbindsGetBulk);
+    connect(vbui->SetOp, &QPushButton::clicked, this, &Agent::VarbindsSet);
+    connect(vbui->VarbindsList, &QTreeWidget::itemSelectionChanged,
+            this, &Agent::VarbindsSelected);
+    connect(vbui->VarbindsList, &QTreeWidget::itemDoubleClicked,
+            this, &Agent::VarbindsEdit);
 
-    connect(&timer, SIGNAL(timeout()), this, SLOT(TimerExpired()));
+    connect(&timer, &QTimer::timeout, this, &Agent::TimerExpired);
     
     // get the Boot counter (you may use any own method for this)
     char engineId[] = "SnmpB_engine";
@@ -3121,9 +3123,8 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     gl1.addLayout(&gl2, 0, 0, 1, 1);
     dlist.setWindowTitle(tr("Select Instance"));
     QMetaObject::connectSlotsByName(&dlist);
-    connect(&ilist, SIGNAL(itemDoubleClicked(QListWidgetItem *)), 
-            &dlist, SLOT(accept()));
-    connect(&box, SIGNAL(accepted()), &dlist, SLOT(accept()));
+    connect(&ilist, &QListWidget::itemDoubleClicked, &dlist, &QDialog::accept);
+    connect(&box, &QDialogButtonBox::accepted, &dlist, &QDialog::accept);
     dlist.setModal(true);
     dlist.show();
     dlist.raise();
@@ -3227,10 +3228,10 @@ void Agent::GetFromPromptInstance(const QString& oid, int op)
     le->setFocus(Qt::OtherFocusReason);
     gl.addWidget(le, 1, 0, 1, 1);
     dprompt.setWindowTitle(tr("Type an Instance"));
-    QObject::connect(&box, SIGNAL(accepted()), &dprompt, SLOT(accept()));
+    QObject::connect(&box, &QDialogButtonBox::accepted, &dprompt, &QDialog::accept);
     QMetaObject::connectSlotsByName(&dprompt);
-    connect(le, SIGNAL(editingFinished(void)), 
-            this, SLOT(GetTypedTableInstance(void)));
+    connect(le, &QLineEdit::editingFinished,
+            this, &Agent::GetTypedTableInstance);
 
     // Wait for the result and then query the proper instance
     res = dprompt.exec();

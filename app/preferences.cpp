@@ -111,35 +111,34 @@ void Preferences::Init(void)
     traps = new QTreeWidgetItem(p->PreferencesTree);
     traps->setText(0, tr("Traps"));
 
-    connect( p->PreferencesTree, 
-             SIGNAL( currentItemChanged( QTreeWidgetItem *, QTreeWidgetItem * ) ),
-             this, SLOT( SelectedPreferences( QTreeWidgetItem *, QTreeWidgetItem * ) ) );
-    connect( p->HorizontalSplit, SIGNAL( toggled(bool) ),
-             this, SLOT( SetHorizontalSplit(bool) ) );
-    connect( p->TrapPort, SIGNAL( valueChanged( int ) ), 
-             this, SLOT ( SetTrapPort() ) );
-    connect( p->TrapPort6, SIGNAL( valueChanged( int ) ), 
-             this, SLOT ( SetTrapPort6() ) );
-    connect( p->EnableIPv4, SIGNAL( toggled(bool) ),
-             this, SLOT( SetEnableIPv4(bool) ) );
-    connect( p->EnableIPv6, SIGNAL( toggled(bool) ),
-             this, SLOT( SetEnableIPv6(bool) ) );
-    connect( p->ExpandTrapBinding, SIGNAL( toggled(bool) ),
-             this, SLOT( SetExpandTrapBinding(bool) ) );
-    connect( p->MibLoadingEnable, SIGNAL( toggled(bool) ),
-             this, SLOT( SelectAutomaticLoading() ) );
-    connect( p->MibLoadingEnablePrompt, SIGNAL( toggled(bool) ),
-             this, SLOT( SelectAutomaticLoading() ) );
-    connect( p->MibLoadingDisable, SIGNAL( toggled(bool) ),
-             this, SLOT( SelectAutomaticLoading() ) );
-    connect( p->ShowAgentName, SIGNAL( toggled(bool) ),
-             this, SLOT( SetShowAgentName(bool) ) );
-    connect( p->ModulePathsReset, 
-             SIGNAL( clicked() ), this, SLOT( MibPathReset() ));
-    connect( p->ModulePathsAdd, 
-             SIGNAL( clicked() ), this, SLOT( MibPathAdd() ));
-    connect( p->ModulePathsDelete, 
-             SIGNAL( clicked() ), this, SLOT( MibPathDelete() ));
+    connect(p->PreferencesTree, &QTreeWidget::currentItemChanged,
+            this, &Preferences::SelectedPreferences);
+    connect(p->HorizontalSplit, &QCheckBox::toggled,
+            this, &Preferences::SetHorizontalSplit);
+    connect(p->TrapPort, &QSpinBox::valueChanged,
+            this, &Preferences::SetTrapPort);
+    connect(p->TrapPort6, &QSpinBox::valueChanged,
+            this, &Preferences::SetTrapPort6);
+    connect(p->EnableIPv4, &QCheckBox::toggled,
+            this, &Preferences::SetEnableIPv4);
+    connect(p->EnableIPv6, &QCheckBox::toggled,
+            this, &Preferences::SetEnableIPv6);
+    connect(p->ExpandTrapBinding, &QCheckBox::toggled,
+            this, &Preferences::SetExpandTrapBinding);
+    connect(p->MibLoadingEnable, &QCheckBox::toggled,
+            this, &Preferences::SelectAutomaticLoading);
+    connect(p->MibLoadingEnablePrompt, &QCheckBox::toggled,
+            this, &Preferences::SelectAutomaticLoading);
+    connect(p->MibLoadingDisable, &QCheckBox::toggled,
+            this, &Preferences::SelectAutomaticLoading);
+    connect(p->ShowAgentName, &QCheckBox::toggled,
+            this, &Preferences::SetShowAgentName);
+    connect(p->ModulePathsReset, &QPushButton::clicked,
+            this, &Preferences::MibPathReset);
+    connect(p->ModulePathsAdd, &QPushButton::clicked,
+            this, &Preferences::MibPathAdd);
+    connect(p->ModulePathsDelete, &QPushButton::clicked,
+            this, &Preferences::MibPathDelete);
 
     // Load preferences from the user-scope INI file
     QSettings settings;

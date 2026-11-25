@@ -46,8 +46,8 @@ MibLibrary::MibLibrary(Snmpb *snmpb, QWidget *parent)
 {
     BuildUi();
 
-    connect(s->MibModuleObj(), SIGNAL( ModulesChanged() ),
-            this, SLOT( Refresh() ));
+    connect(s->MibModuleObj(), &MibModule::ModulesChanged,
+            this, &MibLibrary::Refresh);
 
     Refresh();
 }
@@ -140,18 +140,19 @@ void MibLibrary::BuildUi(void)
     status->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     outer->addWidget(status);
 
-    connect(search, SIGNAL( textChanged(const QString &) ), this, SLOT( ApplyFilter() ));
-    connect(loadedOnly, SIGNAL( toggled(bool) ), this, SLOT( ApplyFilter() ));
-    connect(modules, SIGNAL( itemSelectionChanged() ), this, SLOT( SelectionChanged() ));
-    connect(modules, SIGNAL( itemDoubleClicked(QTreeWidgetItem*, int) ),
-            this, SLOT( EditSelected() ));
+    connect(search, &QLineEdit::textChanged, this, &MibLibrary::ApplyFilter);
+    connect(loadedOnly, &QCheckBox::toggled, this, &MibLibrary::ApplyFilter);
+    connect(modules, &QTreeWidget::itemSelectionChanged,
+            this, &MibLibrary::SelectionChanged);
+    connect(modules, &QTreeWidget::itemDoubleClicked,
+            this, &MibLibrary::EditSelected);
 
-    connect(importButton, SIGNAL( clicked() ), this, SLOT( Import() ));
-    connect(loadButton, SIGNAL( clicked() ), this, SLOT( LoadSelected() ));
-    connect(unloadButton, SIGNAL( clicked() ), this, SLOT( UnloadSelected() ));
-    connect(editButton, SIGNAL( clicked() ), this, SLOT( EditSelected() ));
-    connect(revealButton, SIGNAL( clicked() ), this, SLOT( RevealSelected() ));
-    connect(deleteButton, SIGNAL( clicked() ), this, SLOT( DeleteSelected() ));
+    connect(importButton, &QPushButton::clicked, this, &MibLibrary::Import);
+    connect(loadButton, &QPushButton::clicked, this, &MibLibrary::LoadSelected);
+    connect(unloadButton, &QPushButton::clicked, this, &MibLibrary::UnloadSelected);
+    connect(editButton, &QPushButton::clicked, this, &MibLibrary::EditSelected);
+    connect(revealButton, &QPushButton::clicked, this, &MibLibrary::RevealSelected);
+    connect(deleteButton, &QPushButton::clicked, this, &MibLibrary::DeleteSelected);
 
     SelectionChanged();
 }

@@ -63,14 +63,13 @@ void MarkerWidget::setTextEditor(QTextEdit* editor)
 {
     m_editor = editor;
 
-    connect( m_editor->verticalScrollBar(), SIGNAL( valueChanged( int ) ),
-             this, SLOT( doRepaint() ) );
-    connect( m_editor, SIGNAL( textChanged() ),
-             this, SLOT( doRepaint() ) );
-    connect( m_editor, SIGNAL( cursorPositionChanged() ),
-             this, SLOT( doRepaint() ) );
-    connect( m_editor->document(), SIGNAL( blockCountChanged( int ) ),
-             this, SLOT( updateWidth() ) );
+    connect(m_editor->verticalScrollBar(), &QAbstractSlider::valueChanged,
+            this, &MarkerWidget::doRepaint);
+    connect(m_editor, &QTextEdit::textChanged, this, &MarkerWidget::doRepaint);
+    connect(m_editor, &QTextEdit::cursorPositionChanged,
+            this, &MarkerWidget::doRepaint);
+    connect(m_editor->document(), &QTextDocument::blockCountChanged,
+            this, &MarkerWidget::updateWidth);
 
     updateWidth();
     doRepaint();
