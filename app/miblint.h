@@ -36,7 +36,6 @@ struct MibLintIssue
     int length = 0;     // characters to underline; 0 means to end of line
     Severity severity = Error;
     QString message;
-    QString rule;       // stable id, for a future "ignore this rule"
 };
 
 class MibLint

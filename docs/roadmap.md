@@ -991,6 +991,33 @@ any more.
   (`mibselection.h:142-146`) — a `QString` and an `int` sharing a name
   prefix.
 
+**Status 2026-11-25 (slice E2): the deletions and the index fix are done.**
+Removed: all 38 dead `snmpb.qrc` entries plus the other dead build inputs
+(`defaults.list`, `snmpb.xml`, `snmpb.rc`, `icons/feathericons/`) — 44 files
+and the 2.0 asset set, ~250 KB of PNG and 22 SVG files out of the binary;
+the six referenced assets stay, with their licence files
+(`ionicons/LICENSE.txt`, `open-iconic/LICENSE.txt`). Removed the two
+permanently-false prune flags and the five branches (and now-dead helpers)
+they gated in `PruneSubTree`; the function is the loaded-set check plus the
+all-children-pruned recursion, which is what always ran. Removed the
+write-only `MibLintIssue::rule` (field, helper parameter and all 23 call
+sites) and `MibIndexEntry::identityName` (field and its JSON cache round
+trip — it never held what its comment claimed: it was assigned the module
+name, not the MODULE-IDENTITY symbol). Fixed the `identityRe` anchoring,
+with a regression test (`tst_mibindex`, the 19th suite): the old regex
+started the match at the first mention of the keyword and could bind the
+next assignment's OID as the module root. Two anchors were tried; both were
+caught by the new test binding `111` instead of `8072` — the final one
+requires `symbol MODULE-IDENTITY LAST-UPDATED`, because the `IMPORTS`
+keyword is itself shaped like a symbol and MODULE-IDENTITY is commonly the
+first symbol imported from SNMPv2-SMI, so `IMPORTS MODULE-IDENTITY` defeats
+the symbol-keyword pair alone. One audit correction: `vb_data::val` is
+**not** write-only — `VarbindsEdit()` reads it back to prefill the value
+editor (`mibselection.cpp:613-616`), so it stays. Verified: strict
+zero-warning on Qt 6.12 (macOS) and the lab's 6.8 (ASan), 19/19 CTest on
+both. Still open in this phase: the duplication groups (S1–S11), the two
+renames, and `lupdate` (deferred to Phase 8 by design).
+
 #### F. CI: the presets exist, nothing runs them
 
 No `.github/`. The `ci-linux`, `ci-macos` and `ci-linux-asan` presets are

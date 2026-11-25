@@ -36,8 +36,7 @@ struct MibIndexEntry
     QString file;           // base name, e.g. PAN-PRODUCT-MIB.my
     QString language;       // SMIv1 / SMIv2 / SPPI
     QString revision;       // last REVISION, as 2008-05-15
-    QString identityName;   // MODULE-IDENTITY symbol
-    QString identityParent; // its parent, unresolved
+    QString identityParent; // the root's parent, unresolved
     quint32 identitySubid = 0;
 
     QStringList imports;    // distinct module names in the IMPORTS clause

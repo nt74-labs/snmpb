@@ -1,0 +1,153 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The MIB index's header probes, without a MIB compiler or a GUI.
+//
+// The module-root OID (the MODULE-IDENTITY's own assignment) is the one OID
+// known without compiling, and the automatic-loading decision in mibmodule
+// acts on it -- so the index probe must bind the root's OID, not the OID of
+// whatever assignment happens to follow the first mention of the keyword.
+
+#include <QtTest>
+
+#include <QTemporaryDir>
+#include <QFile>
+
+#include "mibindex.h"
+
+namespace
+{
+
+// Probe() reads a real file; the header read is capped well above these
+// sizes, and a probe result only counts when no problem was reported.
+void ProbeText(const QByteArray &text, MibIndexEntry *entry)
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("TST-MIB.my"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write(text) == text.size());
+    file.close();
+
+    *entry = MibIndex::Probe(path);
+    QVERIFY2(entry->problem.isEmpty(), qPrintable(entry->problem));
+}
+
+// A SMIv2 module with the root defined the usual way: the IMPORTS list
+// mentions MODULE-IDENTITY, so the file exercises the anchor even before
+// the distractor file below does.
+const char *simpleModule =
+    "TST-MIB DEFINITIONS ::= BEGIN\n"
+    "\n"
+    "IMPORTS\n"
+    "    MODULE-IDENTITY, OBJECT-TYPE, Integer32\n"
+    "    FROM SNMPv2-SMI;\n"
+    "\n"
+    "testModule MODULE-IDENTITY\n"
+    "    LAST-UPDATED \"202611250000Z\"\n"
+    "    ORGANIZATION \"SnmpB tests\"\n"
+    "    CONTACT-INFO \"nobody\"\n"
+    "    DESCRIPTION \"A plain module whose root OID the index must find. \"\n"
+    "        \"The clause body is padded so the file passes the size check. \"\n"
+    "        \"More padding follows to be safe about the header window.\"\n"
+    "    REVISION \"202611250000Z\"\n"
+    "    DESCRIPTION \"Initial version.\"\n"
+    "::= { tstRoot 8072 }\n"
+    "\n"
+    "tstRoot OBJECT IDENTIFIER ::= { enterprises 42 }\n"
+    "\n"
+    "END\n";
+
+// The case the pre-2026-11 regex got wrong: MODULE-IDENTITY is mentioned in
+// the IMPORTS list, and another node with an OID assignment is defined
+// before the real root. The lazy gap from the first mention bound
+// notTheRoot's OID (111), not the module root's (8072).
+const char *mentionBeforeDefinition =
+    "TST-MIB DEFINITIONS ::= BEGIN\n"
+    "\n"
+    "IMPORTS\n"
+    "    MODULE-IDENTITY, OBJECT-TYPE, Integer32\n"
+    "    FROM SNMPv2-SMI;\n"
+    "\n"
+    "notTheRoot OBJECT-TYPE\n"
+    "    SYNTAX Integer32\n"
+    "    MAX-ACCESS read-only\n"
+    "    STATUS current\n"
+    "    DESCRIPTION \"A node that merely talks about MODULE-IDENTITY \"\n"
+    "        \"clauses in its description, and owns an OID of its own. \"\n"
+    "        \"The index must not take this OID for the module root.\"\n"
+    "::= { tstRoot 111 }\n"
+    "\n"
+    "testModule MODULE-IDENTITY\n"
+    "    LAST-UPDATED \"202611250000Z\"\n"
+    "    ORGANIZATION \"SnmpB tests\"\n"
+    "    CONTACT-INFO \"nobody\"\n"
+    "    DESCRIPTION \"The real module root. Padded for the size check. \"\n"
+    "        \"More padding follows.\"\n"
+    "    REVISION \"202611250000Z\"\n"
+    "    DESCRIPTION \"Initial version.\"\n"
+    "::= { tstRoot 8072 }\n"
+    "\n"
+    "END\n";
+
+} // namespace
+
+class TestMibIndex: public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void bindsTheModuleRootOid();
+    void smiv1FileHasNoRoot();
+    void oldRegexWouldHaveBoundTheWrongOid();
+};
+
+void TestMibIndex::bindsTheModuleRootOid()
+{
+    MibIndexEntry entry;
+    ProbeText(simpleModule, &entry);
+    QCOMPARE(entry.module, QStringLiteral("TST-MIB"));
+    QCOMPARE(entry.language, QStringLiteral("SMIv2"));
+    QCOMPARE(entry.identityParent, QStringLiteral("tstRoot"));
+    QCOMPARE(entry.identitySubid, 8072u);
+}
+
+void TestMibIndex::smiv1FileHasNoRoot()
+{
+    const QByteArray smiv1 =
+        "TST-MIB DEFINITIONS ::= BEGIN\n"
+        "\n"
+        "IMPORTS\n"
+        "    DisplayString\n"
+        "    FROM RFC1213-MIB;\n"
+        "\n"
+        "-- No MODULE-IDENTITY clause: SMIv1 modules have none, and the\n"
+        "-- index must leave the root unset rather than bind something.\n"
+        "tstRoot OBJECT IDENTIFIER ::= { enterprises 42 }\n"
+        "\n"
+        "END\n";
+    MibIndexEntry entry;
+    ProbeText(smiv1, &entry);
+    // Also proves clause mentions inside "--" comments are stripped before
+    // the language check: a non-stripped mention would report SMIv2.
+    QCOMPARE(entry.language, QStringLiteral("SMIv1"));
+    QVERIFY(entry.identityParent.isEmpty());
+    QCOMPARE(entry.identitySubid, 0u);
+}
+
+void TestMibIndex::oldRegexWouldHaveBoundTheWrongOid()
+{
+    // With the definition anchor, the mention + earlier assignment cannot
+    // divert the binding. (Before the anchor existed, this file bound
+    // identitySubid == 111: the first MODULE-IDENTITY mention was in the
+    // IMPORTS list, and the lazy gap then swallowed notTheRoot's
+    // "::= { tstRoot 111 }".)
+    MibIndexEntry entry;
+    ProbeText(mentionBeforeDefinition, &entry);
+    QCOMPARE(entry.identityParent, QStringLiteral("tstRoot"));
+    QCOMPARE(entry.identitySubid, 8072u);
+}
+
+QTEST_MAIN(TestMibIndex)
+#include "tst_mibindex.moc"

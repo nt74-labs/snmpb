@@ -101,13 +101,12 @@ struct Imports
 };
 
 MibLintIssue Issue(int line, int column, MibLintIssue::Severity severity,
-                   const QString &rule, const QString &message, int length = 0)
+                   const QString &message, int length = 0)
 {
     MibLintIssue issue;
     issue.line = qMax(1, line);
     issue.column = qMax(1, column);
     issue.severity = severity;
-    issue.rule = rule;
     issue.message = message;
     issue.length = length;
     return issue;
@@ -305,7 +304,7 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
 
     if (!haveDefinitions)
     {
-        issues << Issue(1, 1, MibLintIssue::Error, QStringLiteral("definitions"),
+        issues << Issue(1, 1, MibLintIssue::Error,
                         QObject::tr("\"%1 DEFINITIONS ::= BEGIN\" is missing: "
                                     "this is not a MIB module.")
                             .arg(QObject::tr("MODULE-NAME")));
@@ -314,7 +313,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
     if (!haveEnd)
     {
         issues << Issue(raw.size(), 1, MibLintIssue::Error,
-                        QStringLiteral("end"),
                         QObject::tr("The module is not terminated: \"END\" is "
                                     "missing at the end of the file."));
     }
@@ -322,7 +320,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
     if (masked.unterminatedStringLine > 0)
     {
         issues << Issue(masked.unterminatedStringLine, 1, MibLintIssue::Error,
-                        QStringLiteral("string"),
                         QObject::tr("A quoted string is never closed. Everything "
                                     "after it is parsed as text."));
     }
@@ -355,7 +352,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
                 if (braces.isEmpty())
                 {
                     issues << Issue(i + 1, j + 1, MibLintIssue::Error,
-                                    QStringLiteral("braces"),
                                     QObject::tr("Unmatched \"}\": no brace is "
                                                 "open here."));
                 }
@@ -367,7 +363,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
                 if (parens.isEmpty())
                 {
                     issues << Issue(i + 1, j + 1, MibLintIssue::Error,
-                                    QStringLiteral("braces"),
                                     QObject::tr("Unmatched \")\": no parenthesis "
                                                 "is open here."));
                 }
@@ -380,7 +375,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
     for (const Open &open : braces)
     {
         issues << Issue(open.line, open.column, MibLintIssue::Error,
-                        QStringLiteral("braces"),
                         QObject::tr("This \"{\" is never closed. The usual cause "
                                     "is a missing OID assignment or a stray brace "
                                     "in a DESCRIPTION."));
@@ -389,7 +383,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
     for (const Open &open : parens)
     {
         issues << Issue(open.line, open.column, MibLintIssue::Error,
-                        QStringLiteral("braces"),
                         QObject::tr("This \"(\" is never closed."));
     }
 
@@ -399,7 +392,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
     if (!imports.terminated)
     {
         issues << Issue(imports.line, 1, MibLintIssue::Error,
-                        QStringLiteral("imports"),
                         QObject::tr("The IMPORTS clause has no terminating \";\"."));
     }
 
@@ -411,7 +403,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
                 continue;
 
             issues << Issue(imports.line, 1, MibLintIssue::Warning,
-                            QStringLiteral("missing-import"),
                             QObject::tr("Imports from \"%1\", which is not in the "
                                         "MIB library. Import it, or the module "
                                         "cannot compile.")
@@ -444,7 +435,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
                 // whether it actually breaks.
                 issues << Issue(def.line, m.capturedStart(2) + 1,
                                 MibLintIssue::Info,
-                                QStringLiteral("duplicate"),
                                 QObject::tr("\"%1\" is already defined on line %2.")
                                     .arg(def.name)
                                     .arg(definitions.value(def.name).line),
@@ -461,7 +451,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
                 {
                     issues << Issue(def.line, m.capturedStart(2) + 1,
                                     MibLintIssue::Info,
-                                    QStringLiteral("naming"),
                                     QObject::tr("Object names start with a "
                                                 "lowercase letter by convention."),
                                     def.name.size());
@@ -482,7 +471,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
             {
                 issues << Issue(def.line, m.capturedStart(2) + 1,
                                 MibLintIssue::Error,
-                                QStringLiteral("duplicate"),
                                 QObject::tr("\"%1\" is already defined on line %2.")
                                     .arg(def.name)
                                     .arg(definitions.value(def.name).line),
@@ -502,7 +490,7 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
 
     if (identityCount > 1)
     {
-        issues << Issue(1, 1, MibLintIssue::Warning, QStringLiteral("identity"),
+        issues << Issue(1, 1, MibLintIssue::Warning,
                         QObject::tr("This file declares %1 MODULE-IDENTITY "
                                     "clauses; a module must have exactly one.")
                             .arg(identityCount));
@@ -526,7 +514,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
             !imports.symbols.contains(parent) && !IsWellKnownRoot(parent))
         {
             issues << Issue(i + 1, m.capturedStart(1) + 1, MibLintIssue::Warning,
-                            QStringLiteral("unknown-parent"),
                             QObject::tr("\"%1\" is not defined in this module and "
                                         "not imported. Add it to the IMPORTS "
                                         "clause, or the OID cannot be resolved.")
@@ -538,7 +525,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
         if (oidOwner.contains(key))
         {
             issues << Issue(i + 1, 1, MibLintIssue::Warning,
-                            QStringLiteral("duplicate-oid"),
                             QObject::tr("This OID ({%1 %2}) is already assigned "
                                         "on line %3.")
                                 .arg(parent, subid)
@@ -582,7 +568,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
         if (!haveSyntax)
         {
             issues << Issue(def.line, 1, MibLintIssue::Warning,
-                            QStringLiteral("object-type"),
                             QObject::tr("OBJECT-TYPE \"%1\" has no SYNTAX clause.")
                                 .arg(def.name));
         }
@@ -590,7 +575,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
         if (!haveStatus)
         {
             issues << Issue(def.line, 1, MibLintIssue::Warning,
-                            QStringLiteral("object-type"),
                             QObject::tr("OBJECT-TYPE \"%1\" has no STATUS clause.")
                                 .arg(def.name));
         }
@@ -598,7 +582,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
         if (!haveAccess)
         {
             issues << Issue(def.line, 1, MibLintIssue::Info,
-                            QStringLiteral("object-type"),
                             QObject::tr("OBJECT-TYPE \"%1\" has no access clause "
                                         "(MAX-ACCESS in SMIv2, ACCESS in SMIv1).")
                                 .arg(def.name));
@@ -637,7 +620,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
         if (m.hasMatch() && !accessValues.contains(m.captured(1)))
         {
             issues << Issue(i + 1, m.capturedStart(1) + 1, MibLintIssue::Error,
-                            QStringLiteral("access"),
                             QObject::tr("\"%1\" is not an access value. Use one of "
                                         "not-accessible, accessible-for-notify, "
                                         "read-only, read-write, read-create.")
@@ -649,7 +631,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
         if (m.hasMatch() && !statusValues.contains(m.captured(1)))
         {
             issues << Issue(i + 1, m.capturedStart(1) + 1, MibLintIssue::Error,
-                            QStringLiteral("status"),
                             QObject::tr("\"%1\" is not a STATUS value. Use "
                                         "current, deprecated or obsolete.")
                                 .arg(m.captured(1)),
@@ -664,7 +645,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
         if (comma.hasMatch())
         {
             issues << Issue(i + 1, comma.capturedStart() + 1, MibLintIssue::Error,
-                            QStringLiteral("trailing-comma"),
                             QObject::tr("Trailing comma before \"}\"."));
         }
     }
@@ -682,7 +662,6 @@ QList<MibLintIssue> MibLint::Check(const QString &text,
             if (!endRe.match(raw.at(i)).hasMatch())
             {
                 issues << Issue(i + 1, 1, MibLintIssue::Warning,
-                                QStringLiteral("end"),
                                 QObject::tr("Text after \"END\". Everything here is "
                                             "ignored by the compiler."));
             }

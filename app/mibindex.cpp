@@ -161,19 +161,33 @@ MibIndexEntry MibIndex::Probe(const QString &path)
 
     // MODULE-IDENTITY's own OID, i.e. the module's root. Used for automatic
     // module loading: it is the one OID we can know without compiling.
-    // PCRE2 caps a bounded repeat at 65535, so the gap between MODULE-IDENTITY
-    // and its own OID is unbounded-lazy rather than {0,65536}: a repeat limit
-    // one over the cap makes the whole pattern invalid, and an invalid pattern
-    // fails silently -- hasMatch() is just false.
+    // The anchor is the definition shape -- a symbol followed by the keyword
+    // AND by LAST-UPDATED, the clause that must follow the header. Two
+    // weaker anchors were tried and both bound the wrong OID: a bare
+    // keyword anchor matches at the first mention (the IMPORTS list, or a
+    // DESCRIPTION); the symbol-keyword pair alone matches "IMPORTS
+    // MODULE-IDENTITY", because the IMPORTS keyword is itself shaped like
+    // a symbol and MODULE-IDENTITY is commonly the first symbol imported
+    // from SNMPv2-SMI -- from there the lazy gap bound the next
+    // assignment's OID instead of the module root's. A file that omits
+    // LAST-UPDATED simply gets no root indexed (the loader degrades
+    // gracefully), as SMIv1 files already do. PCRE2 caps a bounded repeat
+    // at 65535, so the gap between the header and its own OID is
+    // unbounded-lazy rather than {0,65536}: a repeat limit one over the
+    // cap makes the whole pattern invalid, and an invalid pattern fails
+    // silently -- hasMatch() is just false. (Only a "::= { parent n }"
+    // quoted inside the body's own DESCRIPTION can still fool the gap;
+    // nothing else in a well-formed MODULE-IDENTITY body matches the
+    // tail.)
     static const QRegularExpression identityRe(
-        QStringLiteral("\\bMODULE-IDENTITY\\b[\\s\\S]*?::=\\s*\\{\\s*"
+        QStringLiteral("\\b[A-Za-z][A-Za-z0-9_-]*\\s+MODULE-IDENTITY\\s+"
+                       "LAST-UPDATED\\b[\\s\\S]*?::=\\s*\\{\\s*"
                        "([A-Za-z][A-Za-z0-9_-]*)\\s*(?:\\(\\s*\\d+\\s*\\))?\\s+"
                        "(\\d+)\\s*\\}"));
 
     const QRegularExpressionMatch identityMatch = identityRe.match(text);
     if (identityMatch.hasMatch())
     {
-        entry.identityName = entry.module;
         entry.identityParent = identityMatch.captured(1);
         entry.identitySubid = identityMatch.captured(2).toUInt();
     }
@@ -416,7 +430,6 @@ bool MibIndex::CacheLoad(void)
         entry.module = object.value(QStringLiteral("module")).toString();
         entry.language = object.value(QStringLiteral("language")).toString();
         entry.revision = object.value(QStringLiteral("revision")).toString();
-        entry.identityName = object.value(QStringLiteral("identityName")).toString();
         entry.identityParent = object.value(QStringLiteral("identityParent")).toString();
         entry.identitySubid =
             static_cast<quint32>(object.value(QStringLiteral("identitySubid")).toDouble());
@@ -452,7 +465,6 @@ void MibIndex::CacheSave(void) const
         object.insert(QStringLiteral("module"), entry.module);
         object.insert(QStringLiteral("language"), entry.language);
         object.insert(QStringLiteral("revision"), entry.revision);
-        object.insert(QStringLiteral("identityName"), entry.identityName);
         object.insert(QStringLiteral("identityParent"), entry.identityParent);
         object.insert(QStringLiteral("identitySubid"),
                       static_cast<double>(entry.identitySubid));
