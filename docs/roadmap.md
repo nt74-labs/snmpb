@@ -643,9 +643,9 @@ The ordering rule for this phase: **Phase 8 is written last and must not
 document behaviour the code cannot guarantee.** The discovery path carries
 three of the original six defects and has no test at all; it is fixed first.
 (The second audit sweep — the deprecated-API scan, completed later on
-2026-11-24 — added A7–A10. The live-safety fixes now cover A1, A2, A3, A4,
-A6, A7, A8, A9, A10 and B2; A5's full RAII holder and the scripted
-acceptance rows are what remain before Phase 8.)
+2026-11-24 — added A7–A10. The live-safety fixes now cover A1 through A10
+and B2 in full, A5's RAII holder included; only the scripted acceptance
+rows remain before Phase 8.)
 
 #### A. Memory safety and threading — lands before Phase 8
 
@@ -691,8 +691,26 @@ instead of resuming from a dangling index. Both verified by rebuild —
 under the `-Werror` audit tier (that tier stays red on its own
 pre-existing finding, `pollpanel.cpp:284`'s dead `m_editMode` — dead-code
 work, not this slice). The scripted acceptance rows (a non-ASCII profile
-round-trip, reload-then-Find-Next) join the A7/A9 automation queue. The
-rows:
+round-trip, reload-then-Find-Next) join the A7/A9 automation queue.
+
+**A5 is closed the same day — the ownership half.** `Setup()` and
+`SetupForProfile()` no longer write through raw `SnmpTarget**`/`Pdu**`
+out-parameters: they fill an `Agent::Request` holder whose two members are
+`std::unique_ptr`s (snmp++ types are not QObjects — no `deleteLater`, no
+parenting). Inside `SetupForProfile` the locals own both objects until
+success and move them into the caller's handle at the end, so every
+failure path — including the old TLS-context branch that once leaked a
+`UTarget` (A3's defect) — frees by construction, and `SingleGet` takes the
+request as a by-value sink. All ten owning call sites (the seven the audit
+listed plus the two poll paths and `WalkTls`) are converted; the ~20
+paired manual deletes are gone, net −41 lines. Verified by rebuild —
+18/18 suites on macOS and re-01, `agent.cpp` clean under the `-Werror`
+tier — and the request path re-proven on the wire with the new binary
+(`/opt/snmpb-test/bin`, md5 `29dd837776ed22c9f9117b8aff3ffbec`):
+`GetRequest .1.3.6.1.2.1.1.5.0` answered `GetResponse …="snmp-test-01"`
+by CT161, one request out, one response in.
+
+The rows:
 
 | # | Defect | Location | Fix | Verified by |
 |---|---|---|---|---|
@@ -700,7 +718,7 @@ rows:
 | A2 | Null dereference: `snmp->aborting` with `snmp` null when both IP families are disabled — `~Discovery` calls `Abort()` before `wait()` | `discovery.cpp:277-280` | guard on `snmp` and on the session status | exit with both families disabled and a scan in flight |
 | A3 | `UTarget` leak: `*t` assigned before the TLS-context check, only `pdu` deleted on failure; the seven interactive callers `return` bare, the poll path already frees correctly | `agent.cpp:776` (delete at 780), callers at 2224/2323/2378/2433/2492/2591/3126 | free the target in the failing branch — then superseded by A5, which makes the leak class impossible | new `tst_agent_tls` counts allocations across a failed TLS setup under LSan |
 | A4 | GUI widgets and the profile manager read from the `DiscoveryThread::run()` worker thread (Qt rule: UB); the snmp++ session is built on the GUI thread and used on the worker; `aborting` is an unguarded `bool` | `discovery.cpp:487-590` | read every GUI value before `start()`, build the session inside `run()`, `std::atomic<bool>` for `aborting`; the signals stay queued | TSan A/B drive (2026-11-25): the pre-A4 build reports the race — worker read at `discovery.cpp:470` vs GUI write in `DiscoveryThread::Abort()` (`:284`) — and the A4 build, same clicks, reports none; both catalogs otherwise Qt-DBus teardown noise only |
-| A5 | Seven uninitialised `SnmpTarget *target; Pdu *pdu;` pairs, ~40 manual `new`/`delete` sites — any future early `return` is a leak | `agent.cpp` ×7 sites | an RAII holder (`std::unique_ptr<SnmpTarget>` / `<Pdu>`) produced by `Setup`; snmp++ types are not QObjects, so `deleteLater`/parenting do not apply | 18/18 suite plus the walk and table rows of the Phase 7 lab run unchanged |
+| A5 | Seven uninitialised `SnmpTarget *target; Pdu *pdu;` pairs, ~40 manual `new`/`delete` sites — any future early `return` is a leak | `agent.cpp` ×7 sites | fixed 2026-11-25 — `Agent::Request` (`std::unique_ptr<SnmpTarget>`/`<Pdu>`) filled by `Setup`/`SetupForProfile`; locals own until success, `SingleGet` takes it by value; all ten owning sites converted, the manual deletes gone (−41 lines) | 18/18 on macOS and re-01, `agent.cpp` clean under `-Werror`, and the A5 binary's GET re-proven on the wire (`GetRequest`/`GetResponse` vs CT161, both directions captured); the Phase 7 walk/table lab rows re-run at the cross-OS sweep |
 | A6 | Signal connections accumulate: `SetValueWidget()` re-connects `GetValueLe` on every OID pick (and `GetValueCb` per enum re-select); after N picks the slot fires N times — the one defect that gets worse with use | `mibselection.cpp:458,491` | `Qt::UniqueConnection` (one word) or move the connects to the constructor; the manually-deleted validators become `std::unique_ptr` | new `tst_mibselection`: five syntax changes, one invocation |
 | A7 | Dangling view in the loader registry: `MibSelection` deletes its `BasicMibView` on dialog close, `RegisterToLoader` keeps the raw pointer in `views` and nothing ever deregisters — the next MIB reload walks a freed object (verified: `views.append` at `mibview.cpp:976`, `delete bmv` in `~MibSelection`, no `views.remove` anywhere) | `mibselection.cpp:57,144` → `mibview.cpp:891-894,974-977` | `QList<QPointer<BasicMibView>>` and skip dead entries in `Load`, or deregister in `~BasicMibView` | open a varbind dialog, close it, reload a MIB module — ASan reports the use-after-free before the fix, nothing after |
 | A8 | Latin-1 → UTF-8 mojibake: `toLatin1().data()` handed to `QString(const char*)`, which decodes as UTF-8 — a profile or USM name with any non-ASCII character becomes replacement characters (and `agent.cpp:565` mixes a `QByteArray` and a `QString` in one ternary) | `agentprofile.cpp:859`, `usmprofile.cpp:421`, `agent.cpp:565-566`, `mibselection.cpp:108` | drop the `toLatin1()` round-trip entirely (the values are already `QString`); never encode Latin-1 and decode UTF-8 | fixed 2026-11-25 — the `QString` passes through at all five sites; 18/18 on macOS and re-01; the scripted non-ASCII round-trip joins the A7/A9 acceptance automation |
@@ -987,10 +1005,11 @@ trust-store choice; 2.1 says no, PEM file or directory only.
 - Phase 7's baseline table exists for every scenario, with a flat RSS and no
   descriptor growth.
 - Phase 7A passes: the audit defect rows are fixed with regression tests,
-  sanitizer-clean on the discovery and TLS paths (status 2026-11-25: A1,
-  A2, A3, A4, A5's pointer half, A6, A7, A8, A9 and A10 fixed and
-  lab-verified — A3 proven by an ASan A/B, A4 by a TSan A/B drive; A5's
-  RAII holder and the scripted acceptance rows remain); `cmake --preset
+  sanitizer-clean on the discovery and TLS paths (status 2026-11-25: A1
+  through A10 fixed in full — the pointer half and the RAII holder of A5
+  both landed — A3 proven by an ASan A/B, A4 by a TSan A/B drive, A5's
+  request path re-proven on the wire; only the scripted acceptance rows
+  remain); `cmake --preset
   windows-release` builds and passes `ctest` **18/18 on Windows 11
   (done 2026-11-24**, MSVC 19.44, with the app running headless, exit 0); a
   CI matrix runs the presets and both UI gates green; zero deprecations under
