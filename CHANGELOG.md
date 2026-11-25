@@ -171,6 +171,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Changed
+- **One shape per repeated code pattern.** The four single-request send
+  paths (GET/GETNEXT/GETBULK/SET) are one `SendRequest()` with the
+  operation-specific snmp++ call isolated per op; the 45 lines the query and
+  SET response callbacks duplicated (reason classification, REPORT-PDU
+  rejection, agent error status, empty-Pdu guard) are one `GateResponse()`;
+  the 13 "Could not send the X request" literals are one
+  `ReportSendFailure()`; the nine tree "Get …" slots are three parameterised
+  by the operation; the two byte-identical `DEFINITIONS ::= BEGIN` regexes,
+  the well-known-root names, the builtin/type-only module lists, the QSettings
+  string-array blocks (with the never-shrinks rule stated once instead of
+  three times), the three TLS file-browse dialogs and the two syntax→name
+  spellings (results table vs trap-log CSV, kept separate on purpose and now
+  documented) each live in exactly one place. Renamed the confusable
+  `MibSelection::GetSyntax()`/`GetSyntaxName()` to `GetSyntaxCode()`/
+  `GetSyntaxLabel()`.
 - **The SNMP request path is event-driven; the app is silent when idle.**
   `Agent` pumped snmp++'s event loop from a `QTimer` that never stopped:
   ten wake-ups a second forever, five times that during a request — the
@@ -372,6 +387,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
   at twenty lines.
 
 ### Fixed
+- **A failed async GET no longer skips the dead-TLS-mapping cleanup.** The
+  send-failure path of the (non-TLS) GET query had lost its
+  `NoteTransportFailure` call — every other request path made it — so after
+  one failed send over a dead TLS connection, every following GET kept
+  failing until the profile was re-selected. It goes through the same
+  `ReportSendFailure()` helper as the rest now.
 - **The MIB index could bind the wrong OID as a module's root.** The header
   probe's regex for the MODULE-IDENTITY clause anchored on the first
   occurrence of the keyword anywhere in the file. In the common layout where

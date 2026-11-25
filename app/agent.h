@@ -147,6 +147,27 @@ protected:
     // every send/response failure site so the next request can reconnect.
     void NoteTransportFailure(int status);
 
+    // A send that snmp++ refused: the transport note, then the status line
+    // of the query results. @p request is the request noun ("GET",
+    // "next GETBULK"); @p status the snmp++ error code.
+    void ReportSendFailure(QueryResultModel *results, const char *request,
+                           int status);
+
+    // The four query operations. Their snmp++ method, async callback and
+    // response renderer differ per op; everything else in the send path is
+    // one shared shape (SendRequest).
+    enum class SnmpOp { Get, GetNext, GetBulk, Set };
+    void SendRequest(const QString &oid, bool usevblist, SnmpOp op);
+
+    // The snmp++ call of one query operation. The blocking overloads serve
+    // the TLS/TSM path, the callback-carrying overloads the async path whose
+    // responses arrive through the pump.
+    int SendBlocking(Request &req, SnmpOp op);
+    int SendAsync(Request &req, SnmpOp op);
+
+    // The noun ReportSendFailure names in the status line ("GET", "GETBULK").
+    const char *RequestNoun(SnmpOp op) const;
+
     // The last reason TLSTM recorded (handshake, certificate, socket).
     QString TlsLastError(void) const;
 
@@ -183,6 +204,24 @@ private:
     // usmStats* counter as the only varbind. Returns true (after setting the
     // rejection status) if @p pdu is one, so both query paths behave alike.
     bool RejectReportPdu(Pdu &pdu, QueryResultModel *results);
+
+    // The prologue AsyncCallback and AsyncCallbackSet share: both must first
+    // classify the callback reason, reject a REPORT PDU (an agent's error
+    // report, not an answer) and read the agent's error status before any
+    // varbind is touched. Proceed keeps going; Cleanup (the status line is
+    // already set) and End (a walk that legitimately left the subtree) are
+    // the caller's exits.
+    struct ResponseGate
+    {
+        enum Exit { Proceed, Cleanup, End };
+
+        Exit exit = Proceed;
+        int start_index = 0; // first varbind to take from the Pdu
+        int pdu_error = 0;   // the agent's error status, 0 when none
+        int pdu_index = 0;   // 1-based varbind the error status refers to
+    };
+    ResponseGate GateResponse(Pdu &pdu, QueryResultModel *results, int reason,
+                              int iswalk);
 
     // The sentence RejectReportPdu puts in the status line, for the paths that
     // have no QueryResultModel (the table view has its own model).

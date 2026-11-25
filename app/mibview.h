@@ -129,15 +129,12 @@ protected slots:
     void SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void NodeActivated( QTreeWidgetItem * item);
     void WalkFromNode(void);
-    void GetFromNode(void);
-    void GetFromNodePromptInstance(void);
-    void GetFromNodeSelectInstance(void);
-    void GetNextFromNode(void);
-    void GetNextFromNodePromptInstance(void);
-    void GetNextFromNodeSelectInstance(void);
-    void GetBulkFromNode(void);
-    void GetBulkFromNodePromptInstance(void);
-    void GetBulkFromNodeSelectInstance(void);
+    // The three GET variants: the plain operation (appends the ".0" scalar
+    // instance), the prompt-instance dialog and the select-instance dialog.
+    // @p op is the Agent operation code: 0 GET, 1 GETNEXT, 2 GETBULK.
+    void GetFromNode(int op);
+    void GetFromNodePromptInstance(int op);
+    void GetFromNodeSelectInstance(int op);
     void SetFromNode(void);
     void StopNode(void);
     void TableViewFromNode(void);

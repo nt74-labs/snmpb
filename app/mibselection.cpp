@@ -163,12 +163,12 @@ Vb *MibSelection::GetVarbind(void)
     return &vb;
 }
 
-QString MibSelection::GetSyntaxName(void)
+QString MibSelection::GetSyntaxLabel(void)
 {
     return syntax;
 }
 
-int MibSelection::GetSyntax(void)
+int MibSelection::GetSyntaxCode(void)
 {
     return result_syntax;
 }

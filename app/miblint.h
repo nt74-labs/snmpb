@@ -23,9 +23,27 @@
 #ifndef MIBLINT_H
 #define MIBLINT_H
 
+#include <QHash>
 #include <QList>
+#include <QRegularExpression>
 #include <QString>
 #include <QStringList>
+
+#include <optional>
+#include <utility>
+#include <vector>
+
+// The module header of a SMIv2/SMIv1 MIB file, "MODULE-NAME DEFINITIONS ::=
+// BEGIN", with the module name as captured group 1. The MIB index probe and
+// the editor's file-name suggestion parse the same header, so they use the
+// same pattern; a change here is a change to what both recognise as a MIB.
+inline const QRegularExpression &MibDefinitionsRegex(void)
+{
+    static const QRegularExpression re(
+        QStringLiteral("\\b([A-Za-z][A-Za-z0-9_-]*)\\s+(?:PIB-)?DEFINITIONS\\s*"
+                       "(?:AUTOMATIC\\s+TAGS\\s*)?::=\\s*BEGIN"));
+    return re;
+}
 
 struct MibLintIssue
 {
@@ -54,12 +72,25 @@ public:
     static QString Format(const QString &text);
 
     static QString SeverityName(MibLintIssue::Severity severity);
-
-    // The roots every MIB may reference without importing anything.
+    // The roots every MIB may reference without importing anything, with
+    // the OID of the root's parent arc. WellKnownRootOids() is the one table:
+    // IsWellKnownRoot() answers the linter's question ("this name needs no
+    // import"), and the module library resolves an unresolvable parent
+    // symbol through it, so the two uses cannot drift apart.
     static bool IsWellKnownRoot(const QString &name);
+    static const QHash<QString, QString> &WellKnownRootOids(void);
 
-    // The modules net-snmp always has, whether or not a file exists.
+    // Modules net-snmp answers for by itself (inside the binary, or always
+    // shipped next to it): importing one never needs a file in the library.
+    // IsTypeOnlyModule marks the ones whose whole content is macro and type
+    // definitions: they have no nodes by nature, so the library accepts an
+    // empty tree for them. One table behind both answers (IsBuiltin).
     static bool IsBuiltinModule(const QString &name);
+    static bool IsTypeOnlyModule(const QString &name);
+
+    // The shared builtin table: name, and whether it is type-only. Empty for
+    // a name that is neither.
+    static std::optional<bool> IsBuiltin(const QString &name);
 };
 
 #endif // MIBLINT_H

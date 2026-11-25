@@ -456,32 +456,34 @@ MibView::MibView (QWidget * parent) : BasicMibView(parent)
     walkAct = new QAction(tr("Walk"), this);
     connect(walkAct, &QAction::triggered, this, &MibView::WalkFromNode);
 
+    // The three operations share the three instance variants; the op code
+    // (0 GET, 1 GETNEXT, 2 GETBULK) is the only difference, bound here.
     getAct = new QAction(tr("Get"), this);
-    connect(getAct, &QAction::triggered, this, &MibView::GetFromNode);
+    connect(getAct, &QAction::triggered, this, [this] { GetFromNode(0); });
     getPromptAct = new QAction(tr("Prompt for Instance…"), this);
     connect(getPromptAct, &QAction::triggered,
-            this, &MibView::GetFromNodePromptInstance);
+            this, [this] { GetFromNodePromptInstance(0); });
     getSelectAct = new QAction(tr("Select Instance"), this);
     connect(getSelectAct, &QAction::triggered,
-            this, &MibView::GetFromNodeSelectInstance);
+            this, [this] { GetFromNodeSelectInstance(0); });
 
     getnextAct = new QAction(tr("Get Next"), this);
-    connect(getnextAct, &QAction::triggered, this, &MibView::GetNextFromNode);
+    connect(getnextAct, &QAction::triggered, this, [this] { GetFromNode(1); });
     getnextPromptAct = new QAction(tr("Prompt for Instance…"), this);
     connect(getnextPromptAct, &QAction::triggered,
-            this, &MibView::GetNextFromNodePromptInstance);
+            this, [this] { GetFromNodePromptInstance(1); });
     getnextSelectAct = new QAction(tr("Select Instance"), this);
     connect(getnextSelectAct, &QAction::triggered,
-            this, &MibView::GetNextFromNodeSelectInstance);
+            this, [this] { GetFromNodeSelectInstance(1); });
 
     getbulkAct = new QAction(tr("GETBULK"), this);
-    connect(getbulkAct, &QAction::triggered, this, &MibView::GetBulkFromNode);
+    connect(getbulkAct, &QAction::triggered, this, [this] { GetFromNode(2); });
     getbulkPromptAct = new QAction(tr("Prompt for Instance…"), this);
     connect(getbulkPromptAct, &QAction::triggered,
-            this, &MibView::GetBulkFromNodePromptInstance);
+            this, [this] { GetFromNodePromptInstance(2); });
     getbulkSelectAct = new QAction(tr("Select Instance"), this);
     connect(getbulkSelectAct, &QAction::triggered,
-            this, &MibView::GetBulkFromNodeSelectInstance);
+            this, [this] { GetFromNodeSelectInstance(2); });
 
     setAct = new QAction(tr("Set…"), this);
     connect(setAct, &QAction::triggered, this, &MibView::SetFromNode);
@@ -548,114 +550,35 @@ void MibView::WalkFromNode(void)
     emit WalkFromOid(((MibNode*)start)->GetOid());
 }
 
-void MibView::GetFromNode(void)
+void MibView::GetFromNode(int op)
 {
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    QTreeWidgetItem *start = currentItem();
+    if (start == NULL)
         return;
+
     QString oid(((MibNode*)start)->GetOid());
     oid += ".0";
-    emit GetFromOid(oid, 0);
+    emit GetFromOid(oid, op);
 }
 
-void MibView::GetFromNodePromptInstance(void)
+void MibView::GetFromNodePromptInstance(int op)
 {
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    QTreeWidgetItem *start = currentItem();
+    if (start == NULL)
         return;
 
     QString oid(((MibNode*)start)->GetOid());
-    emit GetFromOidPromptInstance(oid, 0);
+    emit GetFromOidPromptInstance(oid, op);
 }
 
-void MibView::GetFromNodeSelectInstance(void)
+void MibView::GetFromNodeSelectInstance(int op)
 {
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    QTreeWidgetItem *start = currentItem();
+    if (start == NULL)
         return;
 
     QString oid(((MibNode*)start)->GetOid());
-    emit GetFromOidSelectInstance(oid, 0);
-}
-
-void MibView::GetNextFromNode(void)
-{
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
-        return;
-   
-    QString oid(((MibNode*)start)->GetOid());
-    oid += ".0";
-    emit GetFromOid(oid, 1);
-}
-
-void MibView::GetNextFromNodePromptInstance(void)
-{
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
-        return;
-   
-    QString oid(((MibNode*)start)->GetOid());
-    emit GetFromOidPromptInstance(oid, 1);
-}
-
-void MibView::GetNextFromNodeSelectInstance(void)
-{
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
-        return;
-   
-    QString oid(((MibNode*)start)->GetOid());
-    emit GetFromOidSelectInstance(oid, 1);
-}
-
-void MibView::GetBulkFromNode(void)
-{
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
-        return;
-   
-    QString oid(((MibNode*)start)->GetOid());
-    oid += ".0";
-    emit GetFromOid(oid, 2);
-}
-
-void MibView::GetBulkFromNodePromptInstance(void)
-{
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
-        return;
-   
-    QString oid(((MibNode*)start)->GetOid());
-    emit GetFromOidPromptInstance(oid, 2);
-}
-
-void MibView::GetBulkFromNodeSelectInstance(void)
-{
-    QTreeWidgetItem *start = NULL;
-    
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
-        return;
-   
-    QString oid(((MibNode*)start)->GetOid());
-    emit GetFromOidSelectInstance(oid, 2);
+    emit GetFromOidSelectInstance(oid, op);
 }
 
 void MibView::SetFromNode(void)
