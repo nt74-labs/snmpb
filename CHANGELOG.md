@@ -297,6 +297,23 @@ versioning follows [Semantic Versioning](https://semver.org/).
   app-independent Qt-DBus teardown family that appears at plain exit. The
   fixed binary passes 18/18 suites on macOS, Linux and Windows 11, and its
   GET path is verified on the wire against the lab agent.
+- **A profile name with a non-ASCII character became mojibake (Phase 7A row
+  A8).** Four sites routed a `QString` through `toLatin1().data()` and back
+  into a `QString` constructor, which decodes UTF-8 — the agent and USM
+  profile trees showed garbage for any name with an accent or umlaut, the
+  profile lookup missed the saved name, and the varbind dialog's title
+  made the same round trip (through `tr()` on a runtime string, which
+  never translates anything either). The names are already `QString`s;
+  they now pass through unchanged — including the agent-profile combobox
+  lookup that carried the same bug.
+- **Find-Next in the MIB tree could resume from a dead row (Phase 7A row
+  A10).** The search kept a `QModelIndex` across MIB reloads, but a model
+  index is only valid until its model changes: after a module load rebuilt
+  the tree, Find-Next resumed from a valid-looking index into the *new*
+  tree — an arbitrary row — or silently restarted. The seed is now a
+  `QPersistentModelIndex`, which the model invalidates instead of
+  corrupting, and every rebuild re-seeds it, so a reload makes Find-Next
+  start from the top deterministically.
 - **A walk that could not walk anything said nothing useful.** Walking a
   scalar's instance (`sysName.0`) or one table cell (`ifDescr.1`) produced an
   empty table: GETNEXT leaves such a subtree on the first response, so the walk

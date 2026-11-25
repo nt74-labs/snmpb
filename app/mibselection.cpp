@@ -105,7 +105,10 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _fl
     else
         infolabel = NULL;
 
-    dprompt->setWindowTitle(tr(title.toLatin1().data()));
+    // The callers pass translated QStrings; tr() around a runtime string
+    // never looks anything up, and the toLatin1().data() round trip
+    // mojibaked non-ASCII titles.
+    dprompt->setWindowTitle(title);
     box = new QDialogButtonBox(QDialogButtonBox::Ok|QDialogButtonBox::Cancel, 
                                Qt::Horizontal, dprompt);
     gl->addWidget(box, 10, 0, 1, 1);
