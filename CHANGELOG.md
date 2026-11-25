@@ -171,6 +171,34 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Changed
+- **The SNMP request path is event-driven; the app is silent when idle.**
+  `Agent` pumped snmp++'s event loop from a `QTimer` that never stopped:
+  ten wake-ups a second forever, five times that during a request — the
+  measured 0.7–0.9 % idle CPU in the Phase 7 table and a 5 ms floor under
+  every response. Now a `QSocketNotifier` per session socket wakes the
+  pump when a response arrives, and a deadline `QTimer` armed from
+  snmp++'s own `SNMPGetNextTimeout` fires only when a retry or timeout is
+  pending — a socket enters snmp++'s fd set only while messages for it
+  are outstanding, so with nothing in flight neither wake-up source
+  exists. Measured on the lab ASan build, same day: **idle CPU 0.00 %**
+  against 0.25 % for the polled pump on the identical conditions. The
+  conversion surfaced a units accident (`SNMPGetNextTimeout` answers in
+  hundredths of seconds, `UINT_MAX` = idle — handled and documented where
+  it is handled), a latent deadlock (snmp++ holds `pevents_mutex` across a
+  whole pump, so a modal dialog's event loop re-entering the pump from a
+  callback would have frozen the app — the old poll timer fired in
+  exactly that nested loop; a re-entrancy guard now prevents it), and the
+  TLS mapping lifecycle (a replaced or removed TLSTM socket must leave the
+  notifier set — the pump re-derivation runs at both sites). The
+  `TableViewFrom` TODO is replaced by its written reason (synchronous
+  walk; `beginTable` needs the whole column set; an async version is a
+  staged request machine for a freeze that lasts one table walk), and the
+  `setuid` failures are checked, collected before any window exists, and
+  reported in the Log tab instead of `printf`. Verified: strict
+  zero-warning builds on Qt 6.12 (macOS), Debian's 6.8 (ASan) and MSVC
+  (Windows 11, Qt 6.12.1), 18/18 CTest on all three, all four acceptance
+  rows CLEAN with the A8 render hash unchanged, and v2c plus TLS/TLSTM
+  GETs answered through the notifier path on the wire.
 - **No string-based `SIGNAL()`/`SLOT()` connect remains: all 212 are
   pointer-to-member, plus the one string-based disconnect.** A mistyped
   signature or a wrong receiver class is now a compile error instead of a
@@ -344,6 +372,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   at twenty lines.
 
 ### Fixed
+- **Quitting with an SNMP request in flight no longer writes into freed
+  memory.** `~Snmp` answers every still-outstanding request with a
+  `SNMP_CLASS_SESSION_DESTROYED` callback, and the callbacks touch the
+  query results view — which is already destroyed when `~Snmpb` runs,
+  because `main` declares the window before the `Snmpb` object, so the
+  window dies first. ASan caught it as a heap-use-after-free the first
+  time a request was outstanding at shutdown; `~Agent` now sets a
+  `shutting_down` flag and the response callbacks drop their work when it
+  is set (a response at that point has no reader left).
 - **Seven memory-safety and lifetime defects the code audit confirmed**
   (Phase 7A rows A1–A3, A5's pointer half, A6, A7 and A9, all fixed and
   lab-verified the same day): a stack buffer overflow in the discovery

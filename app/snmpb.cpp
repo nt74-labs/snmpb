@@ -108,7 +108,11 @@ Snmpb::Snmpb(void)
     // Allows to bind on privileged ports only if it is the standard trap port...
     if (! (prefs->ShouldListenStdTrapPort4() || prefs->ShouldListenStdTrapPort6()))
     {
-        setuid(getuid());
+        // The report cannot go to the Log tab yet (the window does not
+        // exist); BindToGUI() drains these into it first thing.
+        if (setuid(getuid()) < 0)
+            startup_warnings << tr("Unable to drop root privileges: %1")
+                .arg(QString::fromLatin1(std::strerror(errno)));
     }
 #endif
     agent = new Agent(this);
@@ -117,7 +121,8 @@ Snmpb::Snmpb(void)
     // Drop root privileges
     if (setuid(getuid()) < 0)
     {
-        printf("Unable to drop root privileges: %s\n", std::strerror(errno));
+        startup_warnings << tr("Unable to drop root privileges: %1")
+            .arg(QString::fromLatin1(std::strerror(errno)));
     }
 #endif
     // Note: beware as anything BEFORE this point is run as root on UNIX ... 
@@ -168,6 +173,10 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // lost with a dismissed dialog.
     if (!startup_warning.isEmpty())
         w.LogOutput->appendPlainText(startup_warning);
+    // The setuid() failures from the constructor (no window existed yet).
+    for (const QString &warning : std::as_const(startup_warnings))
+        w.LogOutput->appendPlainText(warning);
+    startup_warnings.clear();
 
     connect(&loader, SIGNAL ( LogError(QString) ),
             w.LogOutput, SLOT ( appendPlainText(QString) ));

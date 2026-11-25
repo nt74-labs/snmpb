@@ -159,6 +159,9 @@ private:
     // Set by CheckForConfigFiles() when the settings cannot be saved; shown as
     // a modal there and copied into the Log tab by BindToGUI().
     QString startup_warning;
+    // Collected in the constructor (the setuid failures happen before any
+    // window exists) and drained into the Log tab by BindToGUI().
+    QStringList startup_warnings;
     bool start_issuccess;
 };
 

@@ -906,6 +906,45 @@ needs the full column list before `beginTable`); the `setuid` failure report
 goes to the Log tab instead of `printf` (`snmpb.cpp:120`); the first
 `setuid()`'s return value is checked (`snmpb.cpp:111`).
 
+**Status 2026-11-25 (slice D): the request path is event-driven.** The pump
+is a `QSocketNotifier` per session socket, rebuilt from snmp++'s own
+`SNMPGetFdSets` after every pump and every send, plus a deadline `QTimer`
+armed from `SNMPGetNextTimeout` for retries and timeouts — a socket is in
+snmp++'s fd set only while messages for it are outstanding, so with nothing
+in flight the app has **no snmp wake-ups at all**. `ASYNC_TIMER_MSEC` and
+`TRAP_TIMER_MSEC` are gone; the 10-per-second poll that cost the measured
+0.7–0.9 % idle CPU and put a 5 ms floor under every response is gone with
+them. Measured on the lab, same day, same ASan binary shape: **idle CPU
+0.00 %** (60 s, 0 jiffies) against **0.25 %** for the polled pump — and a
+v2c GET and a TLS/TLSTM GET both answered through the notifier path.
+Things the conversion surfaced: `SNMPGetNextTimeout` answers in
+*hundredths of seconds* (`UINT_MAX` = idle), a units accident documented
+where it is handled; the pump needs a re-entrancy guard, because snmp++
+holds `pevents_mutex` across a whole pump and a modal dialog's event loop
+running a callback would deadlock the library (the old poll timer could
+fire in exactly that nested loop); `~Snmp` answers still-outstanding
+requests with `SNMP_CLASS_SESSION_DESTROYED` callbacks that touch the
+query view, which is already destroyed when `~Snmpb` runs — a
+pre-existing heap-use-after-free on quit-with-request-in-flight, now
+guarded by `shutting_down`; TLS mappings are replaced between requests
+(their sockets leave and join the fd set — `RearmPump` runs at both
+sites); and `StopTimer`/`StartTrapTimer` keep their callers but shed their
+old meaning — notification reception never went through the session pump
+(see the comment atop `app/trapreceiver.h`), so the timer suspend for the
+modal MIB-loading prompt now suspends only the deadline, and
+`StartTrapTimer` is a pump kick. The small items are in: the
+`TableViewFrom` TODO is a written reason (synchronous walk; `beginTable`
+needs the whole column set up front; an async version is a staged
+request machine for a freeze that lasts one table walk), and the
+`setuid` failures are checked, collected before any window exists, and
+drained into the Log tab by `BindToGUI` instead of `printf`. Verified:
+strict zero-warning on Qt 6.12 (macOS) and the lab's 6.8 (ASan), 18/18
+CTest on both, **18/18 on MSVC/Windows 11 (Qt 6.12.1, re-02)**, all four
+acceptance rows CLEAN with the A8 render hash unchanged, the two GET
+drives on the wire, idle CPU as above. The Phase 8 troubleshooting page
+must be written against this path — there is no poll timer to describe
+any more.
+
 #### E. Dead code and slop — bounded, no behaviour change
 
 - 38 of 44 `snmpb.qrc` entries are dead: the 2.0 asset set superseded by the
