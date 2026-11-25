@@ -23,6 +23,8 @@
 #define DISCOVERY_H
 
 #include <qthread.h>
+#include <atomic>
+
 #include "snmpb.h"
 
 #include "snmp_pp/snmp_pp.h"
@@ -38,9 +40,33 @@ public:
                   const int timeout_sec, const snmp_version version,
                   QString readcomm, QString secname, int seclevel, 
                   QString cxtname, QString ctxengineid, bool use_snmpv3_probe,
-                  DiscoveryThread* thread);
+                  const std::atomic<bool> &aborting, DiscoveryThread* thread);
+};
 
-    bool aborting;
+/* Everything a scan needs, copied out of the GUI on the thread that owns
+   the widgets and the profile manager (audit A4: the worker used to read
+   both directly from run(), which Qt's threading rules make undefined).
+   Discovery::Discover fills this in and calls SetScan() before start();
+   QThread::start() publishes those writes to the worker. run() reads this
+   struct and nothing else. */
+struct DiscoveryScan
+{
+    bool local_broadcast = true;
+    QString from_address;
+    QString port;
+    QString read_comm;
+    QString sec_name;
+    int sec_level = 0;
+    QString context_name;
+    QString context_engine_id;
+    bool use_v1 = false;
+    bool use_v2c = false;
+    bool use_v3 = false;
+    bool use_v3_probe = false;
+    bool ipv4_enabled = true;
+    bool ipv6_enabled = false;
+    int wait_time = 1;
+    unsigned long long num_addresses = 1;
 };
 
 class DiscoveryThread: public QThread
@@ -49,16 +75,25 @@ class DiscoveryThread: public QThread
 
 public:
     DiscoveryThread(QObject *parent);
-    ~DiscoveryThread();
-    void run();
-    void SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v);
-    void Progress(void);
+    ~DiscoveryThread() override = default;
+
+    // GUI thread only, before start().
+    void SetScan(const DiscoveryScan &scan)
+    {
+        params = scan;
+        // Authoritative reset: the worker never writes the flag, so an
+        // abort click from a previous scan cannot leak into this one.
+        aborting = false;
+    }
+
+    // GUI thread, while the scan runs: one atomic store; see the
+    // definition in discovery.cpp for why this is the only shared state.
     void Abort(void);
 
-public:
-    int num_proto;
-    unsigned long long num_addresses;
-    int wait_time;
+    // Both are called from discover() on the worker thread; they emit
+    // queued signals to the GUI.
+    void SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v);
+    void Progress(void);
 
 signals:
     void SendAgent(QStringList agent_info);
@@ -66,10 +101,12 @@ signals:
     void SignalProgress(int value);
 
 protected:
-    Snmpb *s;
-    DiscoverySnmp *snmp;
-    int status;
-    int current_progress;
+    void run() override;
+
+private:
+    DiscoveryScan params;    // written before start(), read only in run()
+    std::atomic<bool> aborting{false};
+    int current_progress = 0;
 };
 
 class Discovery: public QObject
@@ -98,4 +135,3 @@ private:
 };
 
 #endif /* DISCOVERY_H */
-

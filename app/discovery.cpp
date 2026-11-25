@@ -21,6 +21,7 @@
 */
 #include <qmessagebox.h>
 #include <QContextMenuEvent>
+#include <memory>
 
 #include "discovery.h"
 #include "preferences.h"
@@ -113,34 +114,37 @@ Discovery::Discovery(Snmpb *snmpb)
     s = snmpb;
 
     connect( s->MainUI()->DiscoveryButton,
-             SIGNAL( clicked() ), this, SLOT( Discover() ));
-    connect( s->MainUI()->DiscoveryAbortButton, 
-             SIGNAL( clicked() ), this, SLOT( Abort() ));
-    connect( s->MainUI()->DiscoveryAgentSettings, 
-             SIGNAL( clicked() ), this, SLOT( ShowAgentSettings() ));
-    connect( s->APManagerObj(), SIGNAL( AgentProfileListChanged() ), 
-             this, SLOT ( AgentProfileListChange() ) );
+             &QPushButton::clicked, this, &Discovery::Discover );
+    connect( s->MainUI()->DiscoveryAbortButton,
+             &QPushButton::clicked, this, &Discovery::Abort );
+    connect( s->MainUI()->DiscoveryAgentSettings,
+             &QPushButton::clicked, this, &Discovery::ShowAgentSettings );
+    connect( s->APManagerObj(), &AgentProfileManager::AgentProfileListChanged,
+             this, &Discovery::AgentProfileListChange );
 
     // Fill-in the list of agent profiles from profiles manager
     AgentProfileListChange();
 
-    // Create the discovery thread (not started)
-    dt = new DiscoveryThread(s);
+    // Create the discovery thread (not started). Its emits come from the
+    // worker while its slots run here, and the receiver lives on the GUI
+    // thread, so the connections deliver queued: no GUI state is ever
+    // touched from the worker.
+    dt = new DiscoveryThread(this);
 
-    connect( dt, SIGNAL( SendAgent(QStringList) ), 
-             this, SLOT( DisplayAgent(QStringList) ));
-    connect( dt, SIGNAL( SignalStartStop(int) ), 
-             this, SLOT( StartStop(int) ));
-    connect( dt, SIGNAL( SignalProgress(int) ), 
-             this, SLOT( DisplayProgress(int) ));
+    connect( dt, &DiscoveryThread::SendAgent,
+             this, &Discovery::DisplayAgent );
+    connect( dt, &DiscoveryThread::SignalStartStop,
+             this, &Discovery::StartStop );
+    connect( dt, &DiscoveryThread::SignalProgress,
+             this, &Discovery::DisplayProgress );
 
     // Create context menu actions
     s->MainUI()->DiscoveryOutput->setContextMenuPolicy (Qt::CustomContextMenu);
-    connect( s->MainUI()->DiscoveryOutput, 
-             SIGNAL( customContextMenuRequested ( const QPoint & ) ),
-             this, SLOT( ContextMenu ( const QPoint & ) ) );
+    connect( s->MainUI()->DiscoveryOutput,
+             &QWidget::customContextMenuRequested,
+             this, &Discovery::ContextMenu );
     addAgentAct = new QAction(tr("&Add agent(s) to profile list"), this);
-    connect(addAgentAct, SIGNAL(triggered()), this, SLOT(AddAgentToProfiles()));
+    connect( addAgentAct, &QAction::triggered, this, &Discovery::AddAgentToProfiles );
 
     // Same grid rule as the query and trap tables: measured short columns, the
     // system description elastic. A discovered name and address are useless
@@ -175,35 +179,13 @@ void Discovery::AgentProfileListChange(void)
     }
 }
 
+// The snmp++ session is deliberately NOT built here. run() creates it on
+// the thread that uses it and destroys it before returning, so no snmp++
+// object ever crosses a thread boundary in either direction -- and the two
+// UDP sockets exist only while a scan is in flight, not for the whole
+// application lifetime.
 DiscoveryThread::DiscoveryThread(QObject *parent):QThread(parent)
 {
-    s = (Snmpb*)parent;
-    snmp = nullptr;
-
-    // Create our SNMP session object
-    bool v4 = s->PreferencesObj()->GetEnableIPv4();
-    bool v6 = s->PreferencesObj()->GetEnableIPv6();
-
-    if (v4 && v6)
-        snmp = new DiscoverySnmp(status, UdpAddress("0.0.0.0"), UdpAddress("::"));
-    else if (v4)
-        snmp = new DiscoverySnmp(status, UdpAddress("0.0.0.0"));
-    else if (v6)
-        snmp = new DiscoverySnmp(status, UdpAddress("::"));
-    else
-        status = SNMP_CLASS_ERROR;
-
-    // Without a transport the object above does not exist; touching it
-    // dereferenced an uninitialised pointer (found in the Phase 7 audit).
-    if (snmp)
-        snmp->aborting = false;
-};
-
-// The discovery thread's snmp++ session is ours alone (no parent, no other
-// owner); it is the EventListHolder graph the leak inventory pointed at.
-DiscoveryThread::~DiscoveryThread()
-{
-    delete snmp;
 }
 
 void DiscoveryThread::SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v)
@@ -274,14 +256,14 @@ void DiscoveryThread::Progress(void)
     emit SignalProgress(++current_progress);
 }
 
+// GUI thread only, while the scan runs. This is the one piece of state
+// shared with the worker, and the atomic is what keeps the click race-free
+// (audit A4: it used to be a plain bool written here while run() polled
+// it). The worker never clears it, so one click ends every remaining
+// protocol and transport pass.
 void DiscoveryThread::Abort(void)
 {
-    // Both address families disabled leaves this thread with no session at
-    // all (see the constructor), and the destructor calls Abort() on the
-    // way out -- dereferencing that null is how closing the application
-    // with a scan in flight crashed (audit A2).
-    if (snmp)
-        snmp->aborting = true;
+    aborting = true;
 }
 
 DiscoverySnmp::DiscoverySnmp(int &status, const UdpAddress &addr)
@@ -298,7 +280,9 @@ void DiscoverySnmp::discover(const UdpAddress &start_addr, unsigned long long nu
                              const int timeout_sec, const snmp_version version,
                              QString readcomm, QString secname, int seclevel, 
                              QString ctxname, QString ctxengineid, 
-                             bool use_snmpv3_probe, DiscoveryThread* thread)
+                             bool use_snmpv3_probe,
+                             const std::atomic<bool> &aborting,
+                             DiscoveryThread* thread)
 {
     unsigned char *message = NULL;
     int message_length = 0;
@@ -491,20 +475,33 @@ new_loop:
 
 void DiscoveryThread::run(void)
 {
-    snmp_version cur_version  = version1;
-    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
-                        (s->MainUI()->DiscoveryAgentProfile->currentText());
+    // Only the snapshot is touched here: the widgets and the profile
+    // manager belong to the GUI thread, and reading them from the worker
+    // was undefined behaviour under Qt's threading rules (audit A4).
+    const DiscoveryScan &sp = params;
 
-    if (!ap)
-        return;
+    // The session is built on the thread that will use it and dies with
+    // the scope. snmp++ is internally thread-safe, but an object created
+    // on one thread and used on another has a lifetime spanning both, so
+    // it does not get one.
+    int status = SNMP_CLASS_SUCCESS;
+    std::unique_ptr<DiscoverySnmp> snmp;
 
-    if (status != SNMP_CLASS_SUCCESS)
+    if (sp.ipv4_enabled && sp.ipv6_enabled)
+        snmp = std::make_unique<DiscoverySnmp>(status, UdpAddress("0.0.0.0"),
+                                               UdpAddress("::"));
+    else if (sp.ipv4_enabled)
+        snmp = std::make_unique<DiscoverySnmp>(status, UdpAddress("0.0.0.0"));
+    else if (sp.ipv6_enabled)
+        snmp = std::make_unique<DiscoverySnmp>(status, UdpAddress("::"));
+
+    // Without a usable session there is nothing to report and no
+    // StartStop is emitted: the GUI stays in its idle state, so the user
+    // can fix the transport preferences and try again.
+    if (!snmp || (status != SNMP_CLASS_SUCCESS))
         return;
 
     emit SignalStartStop(1);
-
-    bool v4 = s->PreferencesObj()->GetEnableIPv4();
-    bool v6 = s->PreferencesObj()->GetEnableIPv6();
 
     current_progress = 0;
 
@@ -512,24 +509,24 @@ void DiscoveryThread::run(void)
     {
         QString address_str;
 
-        if (s->MainUI()->DiscoveryLocal->isChecked())
+        if (sp.local_broadcast)
         {
-            if ((t == 0) && (v4 == true))
+            if ((t == 0) && (sp.ipv4_enabled == true))
                 address_str = "255.255.255.255/";
-            else if ((t == 1) && (v6 == true))
+            else if ((t == 1) && (sp.ipv6_enabled == true))
                 address_str = "ff02::1/";
             else 
                 continue;
-            address_str += ap->GetPort();
+            address_str += sp.port;
         }
         else
         {
-            address_str = s->MainUI()->DiscoveryFrom->text() + "/" + ap->GetPort();
+            address_str = sp.from_address + "/" + sp.port;
 
             Address::version_type v = 
                 UdpAddress(address_str.toLatin1().data()).get_ip_version(); 
-            if (!(((t == 0) && (v == Address::version_ipv4) && (v4 == true)) ||
-                  ((t == 1) && (v == Address::version_ipv6) && (v6 == true))))
+            if (!(((t == 0) && (v == Address::version_ipv4) && (sp.ipv4_enabled == true)) ||
+                  ((t == 1) && (v == Address::version_ipv6) && (sp.ipv6_enabled == true))))
                 continue;
         }
 
@@ -537,43 +534,35 @@ void DiscoveryThread::run(void)
 
         for (int i = 0; i < 3; i++) // For all SNMP protocols
         {
+            snmp_version cur_version = version1;
+
             switch(i)
             {
                 case 0:
-                    if (s->MainUI()->DiscoveryV1->isChecked())
-                    {
-                        cur_version  = version1;
-                        break;
-                    }
-                    else
+                    if (sp.use_v1 == false)
                         continue;
+                    cur_version  = version1;
+                    break;
                 case 1:
-                    if (s->MainUI()->DiscoveryV2c->isChecked())
-                    {
-                        cur_version  = version2c;
-                        break;
-                    }
-                    else
+                    if (sp.use_v2c == false)
                         continue;
+                    cur_version  = version2c;
+                    break;
                 case 2:
-                    if (s->MainUI()->DiscoveryV3->isChecked())
-                    {
-                        cur_version  = version3;
-                        break;
-                    }
-                    else
+                    if (sp.use_v3 == false)
                         continue;
+                    cur_version  = version3;
+                    break;
                 default:
                     break;
             }
 
-            snmp->aborting = false;
-            snmp->discover(start_address, num_addresses, 
-                    wait_time, cur_version, ap->GetReadComm(), 
-                    ap->GetSecName(), ap->GetSecLevel(), 
-                    ap->GetContextName(), ap->GetContextEngineID(), 
-                    s->MainUI()->DiscoverySNMPv3Probe->isChecked(), this);
-            if (snmp->aborting == true) goto discover_end;
+            snmp->discover(start_address, sp.num_addresses, 
+                    sp.wait_time, cur_version, sp.read_comm, 
+                    sp.sec_name, sp.sec_level, 
+                    sp.context_name, sp.context_engine_id, 
+                    sp.use_v3_probe, aborting, this);
+            if (aborting == true) goto discover_end;
         }
     }
 
@@ -691,30 +680,58 @@ Discovery::~Discovery()
 void Discovery::Discover(void)
 {
     int num_transport = 0;
-    dt->num_proto = 0;
-    dt->num_addresses = 0;
 
-    if (s->MainUI()->DiscoveryV1->isChecked()) dt->num_proto++;
-    if (s->MainUI()->DiscoveryV2c->isChecked()) dt->num_proto++;
-    if (s->MainUI()->DiscoveryV3->isChecked()) dt->num_proto++;
+    // Everything the worker needs is read here, on the thread that owns the
+    // widgets and the profile manager, and handed over as a value snapshot:
+    // run() must not reach into either from the worker thread (audit A4).
+    DiscoveryScan scan;
 
-    if (dt->num_proto < 1)
+    scan.use_v1  = s->MainUI()->DiscoveryV1->isChecked();
+    scan.use_v2c = s->MainUI()->DiscoveryV2c->isChecked();
+    scan.use_v3  = s->MainUI()->DiscoveryV3->isChecked();
+    scan.use_v3_probe = s->MainUI()->DiscoverySNMPv3Probe->isChecked();
+    scan.ipv4_enabled = s->PreferencesObj()->GetEnableIPv4();
+    scan.ipv6_enabled = s->PreferencesObj()->GetEnableIPv6();
+    scan.wait_time = s->MainUI()->DiscoveryWaitTime->value();
+    scan.local_broadcast = s->MainUI()->DiscoveryLocal->isChecked();
+    scan.from_address = s->MainUI()->DiscoveryFrom->text();
+
+    if (!scan.use_v1 && !scan.use_v2c && !scan.use_v3)
         return;
 
-    dt->wait_time = s->MainUI()->DiscoveryWaitTime->value();
+    // The profile lookup used to happen inside run(), on the worker.
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
+        s->MainUI()->DiscoveryAgentProfile->currentText());
+
+    if (!ap)
+    {
+        QMessageBox::critical(nullptr,
+                              tr("Agent profile"),
+                              tr("Select a valid agent profile before "
+                                 "starting a discovery"),
+                              QMessageBox::Ok);
+        return;
+    }
+
+    scan.port = ap->GetPort();
+    scan.read_comm = ap->GetReadComm();
+    scan.sec_name = ap->GetSecName();
+    scan.sec_level = ap->GetSecLevel();
+    scan.context_name = ap->GetContextName();
+    scan.context_engine_id = ap->GetContextEngineID();
 
     s->MainUI()->DiscoveryProgress->reset();
     s->MainUI()->DiscoveryOutput->clear();
 
-    if (s->MainUI()->DiscoveryLocal->isChecked())
+    if (scan.local_broadcast)
     {
-        if (s->PreferencesObj()->GetEnableIPv4()) num_transport++;
-        if (s->PreferencesObj()->GetEnableIPv6()) num_transport++;
-        dt->num_addresses = 1;
+        if (scan.ipv4_enabled) num_transport++;
+        if (scan.ipv6_enabled) num_transport++;
+        scan.num_addresses = 1;
     }
     else
     {
-        IpAddress addr_from(s->MainUI()->DiscoveryFrom->text().toLatin1().data());
+        IpAddress addr_from(scan.from_address.toLatin1().data());
         IpAddress addr_to(s->MainUI()->DiscoveryTo->text().toLatin1().data());
 
         // From must be a valid IP address
@@ -759,7 +776,7 @@ void Discovery::Discover(void)
         {
             unsigned int from = 0, to = 0;
 
-            if (s->PreferencesObj()->GetEnableIPv4() == false)
+            if (scan.ipv4_enabled == false)
             {
                 QMessageBox::critical(nullptr,
                                       tr("IP transport"),
@@ -773,7 +790,7 @@ void Discovery::Discover(void)
             IPV4_FROM_UCHAR(addr_to, to);
 
             if (from <= to)
-                dt->num_addresses = to - from + 1;
+                scan.num_addresses = to - from + 1;
             else
             {
                 QMessageBox::critical(nullptr,
@@ -788,7 +805,7 @@ void Discovery::Discover(void)
         {
             unsigned long long lofrom = 0, hifrom = 0, loto = 0, hito = 0;
 
-            if (s->PreferencesObj()->GetEnableIPv6() == false)
+            if (scan.ipv6_enabled == false)
             {
                 QMessageBox::critical(nullptr,
                                       tr("IP transport"),
@@ -802,9 +819,9 @@ void Discovery::Discover(void)
             IPV6_FROM_UCHAR(addr_to, hito, loto);
 
             if (((hito - hifrom) == 0) && (lofrom <= loto))
-                dt->num_addresses = loto - lofrom + 1;
+                scan.num_addresses = loto - lofrom + 1;
             else if (((hito - hifrom) == 1) && (lofrom > loto))
-                dt->num_addresses = ~lofrom + loto + 1;
+                scan.num_addresses = ~lofrom + loto + 1;
             else
             {
                 QMessageBox::critical(nullptr,
@@ -827,9 +844,15 @@ void Discovery::Discover(void)
         num_transport = 1;
     }
 
-    s->MainUI()->DiscoveryProgress->setRange(0, 
-        num_transport*dt->num_proto*dt->wait_time);
+    // Progress ticks arrive once per second of the wait phase, for every
+    // enabled protocol on every enabled transport: the range counts those
+    // protocol passes, not the number of addresses probed.
+    const int num_proto = (scan.use_v1?1:0)+(scan.use_v2c?1:0)+(scan.use_v3?1:0);
 
+    s->MainUI()->DiscoveryProgress->setRange(0, 
+        num_transport*num_proto*scan.wait_time);
+
+    dt->SetScan(scan);
     dt->start();
 }
 
