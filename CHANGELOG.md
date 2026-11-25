@@ -53,6 +53,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
   entries, nine dead members, two flags gating five dead branches), and the
   CI matrix that would have caught most of it. Full detail with reproduction
   commands: `~/projects/agent-reports/2026-11-24-snmpb-code-audit.md`.
+- **The audit's acceptance rows are scripted and re-runnable
+  (`tests/tools/`).** Four vision-free GUI drivers cover the defects that
+  need a running app to fire — A7 (dialog-close-then-reload),
+  A9 (an agent answering the table root as an instance, driven by a
+  stateful echo responder), A8 (a non-ASCII profile name round-tripped
+  through the settings and read back by render comparison + OCR), and
+  A10 (reload-then-Find-Next, pixel-hash determinism) — plus
+  `acceptance-run-all.sh`, which drives each row against the audit
+  baseline and HEAD and asserts the expected verdict pair: every defect
+  fires under ASan on the baseline and is clean on HEAD (measured
+  2026-11-25, all rows green). The scripts carry their own lab lessons:
+  window clicks go through `xwininfo` (xdotool reports the WM frame),
+  context menus need one more Down than the item count, and pixel
+  hashes are raw RGB because ImageMagick stamps PNG metadata with a
+  creation time.
 - **An error catalogue and a keyboard-only audit, in `docs/`.** Phase 6's two
   text deliverables are written down where the next person will find them:
   `docs/error-catalogue.md` lists every failure the application can show — exact
