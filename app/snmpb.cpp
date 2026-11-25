@@ -300,8 +300,9 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect(&loader, &MibViewLoader::LoadFinished,
             watchpanel, &WatchPanel::resolveLabels);
     connect(&loader, &MibViewLoader::LoadFinished,
-            pollpanel, &PollPanel::updateDetails);    connect( w.actionBookmarkThisOid, SIGNAL( triggered() ), this,
-             SLOT( BookmarkCurrentOid() ) );
+            pollpanel, &PollPanel::updateDetails);
+    connect(w.actionBookmarkThisOid, &QAction::triggered,
+            this, &Snmpb::BookmarkCurrentOid);
     connect( w.actionManageBookmarks, SIGNAL( triggered() ),
              bookmarks, SLOT( Manage() ) );
     connect( bookmarks, &BookmarkManager::restoreRequested,

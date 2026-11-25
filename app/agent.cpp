@@ -440,7 +440,7 @@ void Agent::Init(void)
     connect(&timer, SIGNAL(timeout()), this, SLOT(TimerExpired()));
     
     // get the Boot counter (you may use any own method for this)
-    char *engineId = (char*)"SnmpB_engine";
+    char engineId[] = "SnmpB_engine";
     unsigned int snmpEngineBoots = 0;
 
     status = getBootCounter(s->GetBootCounterConfigFile().toLatin1().data(), 
@@ -456,8 +456,7 @@ void Agent::Init(void)
                                 .arg(s->GetBootCounterConfigFile(),
                                      BootCounterProblem(status));
         s->MainUI()->LogOutput->appendPlainText(err);
-        QMessageBox::warning ( NULL, tr("SnmpB"), err,
-                               QMessageBox::Ok, Qt::NoButton);
+        QMessageBox::warning(NULL, tr("SnmpB"), err, QMessageBox::Ok);
     }
     
     // increase the boot counter
@@ -476,8 +475,7 @@ void Agent::Init(void)
                                 .arg(s->GetBootCounterConfigFile(),
                                      BootCounterProblem(status));
         s->MainUI()->LogOutput->appendPlainText(err);
-        QMessageBox::warning ( NULL, tr("SnmpB"), err,
-                               QMessageBox::Ok, Qt::NoButton);
+        QMessageBox::warning(NULL, tr("SnmpB"), err, QMessageBox::Ok);
     }
     
     // If _SNMPv3 is enabled we MUST create ONE v3MP object!
@@ -490,8 +488,7 @@ void Agent::Init(void)
                                "will fail until this is fixed.")
                                 .arg(Snmp::error_msg(status));
         s->MainUI()->LogOutput->appendPlainText(err);
-        QMessageBox::warning ( NULL, tr("SnmpB"), err,
-                               QMessageBox::Ok, Qt::NoButton);
+        QMessageBox::warning(NULL, tr("SnmpB"), err, QMessageBox::Ok);
     }
     
     // Snmp was constructed in the Agent constructor, before this engine
@@ -664,8 +661,7 @@ int Agent::Setup(const QString& oid, Request *req, bool usevblist)
     {
         // The interactive paths keep the modal report the user just asked
         // for; background callers (the polls) read `error` instead.
-        QMessageBox::warning(NULL, tr("SnmpB"), error,
-                             QMessageBox::Ok, Qt::NoButton);
+        QMessageBox::warning(NULL, tr("SnmpB"), error, QMessageBox::Ok);
     }
     return ok ? 0 : -1;
 }
@@ -1615,7 +1611,7 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
         break;
     }
     
-    char *add = (char*)agent.get_printable();
+    const char *add = agent.get_printable();
     const char *name;
 
     if ((s->PreferencesObj()->GetShowAgentName() == true) &&
@@ -2886,8 +2882,7 @@ void Agent::VarbindsEdit(void)
     if (items.size() != 1)
     {
         QMessageBox::critical( NULL, tr("Edit VarBind"),
-                tr("Select a single variable binding"),
-                QMessageBox::Ok, Qt::NoButton);
+                tr("Select a single variable binding"), QMessageBox::Ok);
         return;
     }
 

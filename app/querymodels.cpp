@@ -345,13 +345,39 @@ QueryFilterProxy::QueryFilterProxy(QObject *parent)
 {
 }
 
+// Qt 6.13 deprecates invalidateFilter() in favour of begin/endFilter
+// Change(); the replacements shipped in 6.9/6.10 while the project's
+// declared minimum remains Qt 6.8, which only has invalidateFilter().
+// The version guards keep this one file buildable across that range.
+void QueryFilterProxy::beginRowsFilterChange()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+    beginFilterChange();
+#else
+    // Nothing to announce on 6.8: the change is published by the
+    // invalidateFilter() call in endRowsFilterChange().
+#endif
+}
+
+void QueryFilterProxy::endRowsFilterChange()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+#elif QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+    endFilterChange();
+#else
+    invalidateFilter();
+#endif
+}
+
 void QueryFilterProxy::setFilterText(const QString &text)
 {
     if (text == m_text)
         return;
 
+    beginRowsFilterChange();
     m_text = text;
-    invalidateFilter();
+    endRowsFilterChange();
 }
 
 void QueryFilterProxy::setHideErrors(bool hide)
@@ -359,8 +385,9 @@ void QueryFilterProxy::setHideErrors(bool hide)
     if (hide == m_hide_errors)
         return;
 
+    beginRowsFilterChange();
     m_hide_errors = hide;
-    invalidateFilter();
+    endRowsFilterChange();
 }
 
 bool QueryFilterProxy::filterAcceptsRow(int sourceRow,

@@ -774,7 +774,7 @@ QString MibModule::LoadBestModule(QString oid)
         {
             case QMessageBox::NoToAll:
                 Policy = MIBLOAD_NONE;
-                // fallthrough
+                [[fallthrough]];
             case QMessageBox::No:
                 return "";
             case QMessageBox::YesToAll:

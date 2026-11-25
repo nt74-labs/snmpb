@@ -827,6 +827,36 @@ the manual will state the exact key names).
   (`snmpb.cpp:303-304`) and a string literal cast to `char*` handed to
   `getBootCounter` (`agent.cpp:443`).
 
+**Status 2026-11-25 (slice C1): everything above is done except the 185
+string-based connections, which stay a separate mechanical sweep (C2).**
+The strict build is at zero warnings on both ends of the supported
+window — Qt 6.12 (macOS) and Qt 6.8 (the lab ASan build, also
+`-Werror`) — the three `-Wno-error=` lines are gone, and
+`QT_DISABLE_DEPRECATED_BEFORE=0x060000` is defined whenever
+`SNMPB_WARNINGS_AS_ERRORS` is set, so every `ci-*` preset hides the
+pre-Qt-6 API surface outright. Two corrections to the audit came out of
+the work: `ASN1_STRING_length` really is deprecated (the marker line
+sits above the declaration the header grep read), and the audit's
+proposed `X509_cmp_time` replacement is itself `OSSL_DEPRECATEDIN_4_0`
+— the certificate-bound checks now read the bound via
+`ASN1_TIME_to_tm()` and compare against `QDateTime::currentDateTimeUtc()`.
+The `ASN1_STRING_get_length()` rename could not be taken verbatim (the
+name does not exist in Debian 13's OpenSSL 3.5.9, the floor platform),
+so the two call sites keep the old name inside a deprecation-silencing
+region that names its own removal condition. `invalidateFilter()`
+needed the version ladder — replacement shipped in 6.9/6.10,
+deprecation is 6.13, floor is 6.8 — in the exact shape the Qt docs'
+own example shows. Also in: the `QTranslator::load()` results log at
+debug level, the RFC extractor's write-only line counter is gone, the
+`agent.cpp:443` literal is a real buffer, the
+two-connects-on-one-line accident is split (and that one connection
+converted), and the `mibmodule.cpp` `// fallthrough` comment is
+`[[fallthrough]]`. Verified: 18/18 CTest on macOS and the lab, all four
+scripted acceptance rows re-run CLEAN on the patched binary, and a TLS
+GET against test-host (two-hop SSH tunnel past its localhost-only TLSTM
+listener) answered `sysName.0 = "tls-test"` through the rewritten
+cert-bounds and SAN/CN-extraction code, ASan clean.
+
 #### D. Efficiency: the request path polls, the trap path does not
 
 `Agent::TimerExpired()` calls `SNMPProcessPendingEvents()` from a QTimer that

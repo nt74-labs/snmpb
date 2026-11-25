@@ -228,6 +228,14 @@ protected:
                           const QModelIndex &sourceParent) const override;
 
 private:
+    // invalidateFilter() is deprecated from Qt 6.13 ("use begin/endFilter
+    // Change() instead"). The replacements shipped in Qt 6.9 (plain
+    // endFilterChange) and 6.10 (the Direction overload); the declared
+    // minimum here is Qt 6.8, which has neither -- hence the guards, not
+    // an unconditional call.
+    void beginRowsFilterChange();
+    void endRowsFilterChange();
+
     bool rowMatches(int sourceRow, const QModelIndex &sourceParent) const;
 
     QString m_text;

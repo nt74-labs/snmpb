@@ -47,14 +47,16 @@ else()
         -Wno-unused-parameter)   # Qt slot signatures carry unused parameters
     if(SNMPB_WARNINGS_AS_ERRORS)
         target_compile_options(snmpb_warnings INTERFACE -Werror)
-        # TODO(2.0.0): the Qt 6 port still carries a handful of Qt5-era
-        # deprecations and two ignored return values.  They are tracked in the
-        # roadmap (M2 clean-up); until then CI must not fail on them.
-        target_compile_options(snmpb_warnings INTERFACE
-            -Wno-error=deprecated-declarations
-            -Wno-error=unused-result
-            -Wno-error=unused-but-set-variable)
     endif()
+endif()
+
+if(SNMPB_WARNINGS_AS_ERRORS)
+    # The strict presets gate for real: the last live deprecation warnings
+    # were fixed in the C slice (2026-11-25) and the -Wno-error= downgrades
+    # that used to mask them are gone. Hiding the pre-Qt-6 API surface
+    # outright means the next deprecation cannot compile silently here.
+    target_compile_definitions(snmpb_warnings INTERFACE
+        QT_DISABLE_DEPRECATED_BEFORE=0x060000)
 endif()
 
 if(SNMPB_SANITIZER)
