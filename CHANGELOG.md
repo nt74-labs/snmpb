@@ -297,6 +297,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   app-independent Qt-DBus teardown family that appears at plain exit. The
   fixed binary passes 18/18 suites on macOS, Linux and Windows 11, and its
   GET path is verified on the wire against the lab agent.
+- **A request that failed partway through setup leaked its target
+  (Phase 7A row A5, ownership half).** Every operation built its
+  `SnmpTarget`/`Pdu` pair through raw out-parameters and freed them with
+  ~20 paired manual `delete`s — one per exit path, so any early return
+  added later was a leak waiting to happen (the TLS path had already had
+  exactly that). Both objects are now produced into an RAII handle
+  (`std::unique_ptr` — snmp++ types are not QObjects, so there is no
+  `deleteLater` and no parenting) that every caller holds for its scope:
+  setup failures free by construction, and the manual deletes are gone
+  from all ten owning sites. The request path is byte-for-byte the same
+  protocol behaviour — re-proven on the wire against the lab agent after
+  the change.
 - **A profile name with a non-ASCII character became mojibake (Phase 7A row
   A8).** Four sites routed a `QString` through `toLatin1().data()` and back
   into a `QString` constructor, which decodes UTF-8 — the agent and USM

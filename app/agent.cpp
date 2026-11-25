@@ -640,7 +640,7 @@ void Agent::SelectAgentProfile(QString *prefprofile, int prefproto)
     }
 }
 
-int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
+int Agent::Setup(const QString& oid, Request *req, bool usevblist)
 {
     if (!snmp)
         return -1;
@@ -659,7 +659,7 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
         proto = version2c;
 
     QString error;
-    const bool ok = SetupForProfile(ap, proto, oid, t, p, usevblist, &error);
+    const bool ok = SetupForProfile(ap, proto, oid, req, usevblist, &error);
     if (!ok && !error.isEmpty())
     {
         // The interactive paths keep the modal report the user just asked
@@ -675,7 +675,7 @@ int Agent::Setup(const QString& oid, SnmpTarget **t, Pdu **p, bool usevblist)
 // cause-first sentence -- no dialogs, because the caller may be a timer
 // driven poll that must never block the GUI on a dead agent.
 bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
-                            SnmpTarget **t, Pdu **p, bool usevblist,
+                            Request *req, bool usevblist,
                             QString *error)
 {
     if (!snmp)
@@ -744,56 +744,59 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
 
     ConfigureTransport(ap, *address);
 
-    Pdu *pdu = new Pdu();
+    Pdu *raw_pdu = new Pdu();
+    std::unique_ptr<Pdu> pdu(raw_pdu);
+
+    // The target type follows the protocol version: v3 speaks USM to a
+    // UTarget, v1/v2c community to a CTarget. Both flavours are held
+    // through the base, so any failure below frees whichever was built.
+    std::unique_ptr<SnmpTarget> target;
 
     if (proto == version3)
     {
         // For SNMPv3 we need a UTarget object
-        UTarget *utarget = new UTarget(*address);
+        target.reset(new UTarget(*address));
 
-        ConfigTargetFromSettings(version3, utarget, ap);
-        theoid = ConfigPduFromSettings(version3, oid, pdu, ap, usevblist);
-        *t = utarget;
+        ConfigTargetFromSettings(version3, target.get(), ap);
+        theoid = ConfigPduFromSettings(version3, oid, raw_pdu, ap, usevblist);
     }
     else
     {
         // For SNMPv1/v2c we need a CTarget
-        CTarget *ctarget = new CTarget(*address);
+        target.reset(new CTarget(*address));
 
         if (proto == version2c)
         {
-            ConfigTargetFromSettings(version2c, ctarget, ap);
-            theoid = ConfigPduFromSettings(version2c, oid, pdu, ap, usevblist);
+            ConfigTargetFromSettings(version2c, target.get(), ap);
+            theoid = ConfigPduFromSettings(version2c, oid, raw_pdu, ap,
+                                           usevblist);
         }
         else
         {
-            ConfigTargetFromSettings(version1, ctarget, ap);
-            theoid = ConfigPduFromSettings(version1, oid, pdu, ap, usevblist);
+            ConfigTargetFromSettings(version1, target.get(), ap);
+            theoid = ConfigPduFromSettings(version1, oid, raw_pdu, ap,
+                                           usevblist);
         }
-
-        *t = ctarget;
     }
 
     if (ap->UsesTls())
     {
         QString tls_error;
-        if (!EnsureTlsContext(ap, *address, pdu, &tls_error))
+        if (!EnsureTlsContext(ap, *address, raw_pdu, &tls_error))
         {
             *error = tr("Could not establish the TLS context of profile "
                         "\"%1\": %2").arg(ap->GetName(), tls_error);
-            // The target was already handed to the caller above, and the
-            // interactive paths return straight out of Setup() without
-            // freeing what they were given -- every failed TLS setup leaked
-            // one UTarget (audit A3). The poll path frees what it got, so
-            // leave it a defined null as well.
-            delete *t;
-            *t = nullptr;
-            delete pdu;
+            // Nothing has been handed to the caller: the locals above own
+            // both objects, so failing here frees them by construction --
+            // the leak this path once had (audit A3) cannot come back.
             return false;
         }
     }
 
-    *p = pdu;
+    // Success: transfer ownership to the caller's handle. Every failure
+    // above returned without writing `req`, so its members stayed null.
+    req->target = std::move(target);
+    req->pdu = std::move(pdu);
 
     return true;
 }
@@ -857,9 +860,8 @@ bool Agent::WalkIsSingleObject(const QString &oid)
 
 void Agent::WalkTls(const QString &oid)
 {
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;
-    if (Setup(oid, &target, &pdu) < 0)
+    Request req;
+    if (Setup(oid, &req) < 0)
         return;
 
     QueryResultModel *results = s->MainUI()->Query->results();
@@ -867,10 +869,10 @@ void Agent::WalkTls(const QString &oid)
 
     if (WalkIsSingleObject(oid))
     {
-        const int status = snmp->get(*pdu, *target);
+        const int status = snmp->get(*req.pdu, *req.target);
         if (status == SNMP_CLASS_SUCCESS)
         {
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
             // The callback may have found a real failure (a REPORT, an empty
             // response); do not paper over it with the explanation.
             if (!results->statusIsError())
@@ -884,8 +886,6 @@ void Agent::WalkTls(const QString &oid)
             results->setStatus(tr("Could not send the GET request: %1")
                                    .arg(ErrorText(status)), true);
         }
-        delete target;
-        delete pdu;
         return;
     }
 
@@ -904,7 +904,7 @@ void Agent::WalkTls(const QString &oid)
     while (!stop && !finished)
     {
         const int status = snmp->get_bulk(
-            *pdu, *target, ap ? ap->GetNonRepeaters() : 0,
+            *req.pdu, *req.target, ap ? ap->GetNonRepeaters() : 0,
             ap ? ap->GetMaxRepetitions() : 10);
         if (status != SNMP_CLASS_SUCCESS)
         {
@@ -914,12 +914,12 @@ void Agent::WalkTls(const QString &oid)
             break;
         }
 
-        if (pdu->get_error_status())
+        if (req.pdu->get_error_status())
         {
-            results->setStatus(Snmp::error_msg(pdu->get_error_status()), true);
+            results->setStatus(Snmp::error_msg(req.pdu->get_error_status()), true);
             break;
         }
-        const int count = pdu->get_vb_count();
+        const int count = req.pdu->get_vb_count();
         if (count == 0)
         {
             results->setStatus(tr("The response contained no variable bindings"),
@@ -931,7 +931,7 @@ void Agent::WalkTls(const QString &oid)
         for (int i = 0; i < count; i++)
         {
             Vb vb;
-            pdu->get_vb(vb, i);
+            req.pdu->get_vb(vb, i);
             if (vb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW)
             {
                 finished = true;
@@ -954,9 +954,9 @@ void Agent::WalkTls(const QString &oid)
         requests++;
         objects += count;
         // Render this page through the same callback the async path uses.
-        AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+        AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
 
-        pdu->set_vblist(&last, 1);
+        req.pdu->set_vblist(&last, 1);
     }
 
     const QString summary = stop
@@ -968,8 +968,6 @@ void Agent::WalkTls(const QString &oid)
 
     s->MibModuleObj()->SetLoadingPolicy(policy);
     emit StartWalk(false);
-    delete target;
-    delete pdu;
 }
 
 void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
@@ -1414,10 +1412,9 @@ Agent::SingleResult Agent::GetSingleValue(const QString &oid,
                                           ValueFormatting::View *view,
                                           QString *error)
 {
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;
+    Request req;
 
-    if (Setup(oid, &target, &pdu) < 0)
+    if (Setup(oid, &req) < 0)
     {
         // Setup() reported the concrete cause (address, TLS material) in its
         // own dialog; the row still needs a status naming what did not happen.
@@ -1426,7 +1423,7 @@ Agent::SingleResult Agent::GetSingleValue(const QString &oid,
         return SingleResult::RequestFailed;
     }
 
-    return SingleGet(target, pdu, view, error);
+    return SingleGet(std::move(req), view, error);
 }
 
 // One synchronous GET against a *named* agent profile, independent of what
@@ -1440,8 +1437,7 @@ Agent::SingleResult Agent::GetSingleValueForProfile(const QString &profile,
                                                     ValueFormatting::View *view,
                                                     QString *error)
 {
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;
+    Request req;
 
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile(profile);
     if (!ap)
@@ -1462,32 +1458,28 @@ Agent::SingleResult Agent::GetSingleValueForProfile(const QString &profile,
         v3 = false;
     const int proto = v3 ? version3 : (v2 ? version2c : version1);
 
-    if (!SetupForProfile(ap, proto, oid, &target, &pdu, false, error))
-    {
-        delete target;
-        delete pdu;
+    // On failure `req` is untouched -- SetupForProfile's locals owned and
+    // freed both objects -- so there is nothing to clean up here.
+    if (!SetupForProfile(ap, proto, oid, &req, false, error))
         return SingleResult::RequestFailed;
-    }
 
-    return SingleGet(target, pdu, view, error);
+    return SingleGet(std::move(req), view, error);
 }
 
 // The request/response half shared by both single-GET paths above: send,
 // classify the failure, render the answer through the formatter the result
-// table uses. Takes ownership of target and pdu.
-Agent::SingleResult Agent::SingleGet(SnmpTarget *target, Pdu *pdu,
+// table uses. Takes ownership of the request; it lives until the return.
+Agent::SingleResult Agent::SingleGet(Request req,
                                      ValueFormatting::View *view,
                                      QString *error)
 {
-    const int status = snmp->get(*pdu, *target);
+    const int status = snmp->get(*req.pdu, *req.target);
     const int pdu_error = (status == SNMP_CLASS_SUCCESS)
-                              ? pdu->get_error_status()
+                              ? req.pdu->get_error_status()
                               : SNMP_ERROR_SUCCESS;
     Vb vb;
     if (status == SNMP_CLASS_SUCCESS)
-        pdu->get_vb(vb, 0);
-    delete target;
-    delete pdu;
+        req.pdu->get_vb(vb, 0);
 
     if (status != SNMP_CLASS_SUCCESS)
     {
@@ -2230,13 +2222,12 @@ void Agent::WalkFrom(const QString& oid)
     }
 
     int status;
-    
+
     // Initialize agent & pdu objects
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;
-    if (Setup(oid, &target, &pdu) < 0)
+    Request req;
+    if (Setup(oid, &req) < 0)
         return;
-    
+
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
 
@@ -2245,10 +2236,10 @@ void Agent::WalkFrom(const QString& oid)
     // say why. See WalkIsSingleObject().
     if (WalkIsSingleObject(oid))
     {
-        const int status = snmp->get(*pdu, *target);
+        const int status = snmp->get(*req.pdu, *req.target);
         if (status == SNMP_CLASS_SUCCESS)
         {
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
             // The callback may have found a real failure (a REPORT, an empty
             // response); do not paper over it with the explanation.
             QueryResultModel *results = s->MainUI()->Query->results();
@@ -2264,8 +2255,6 @@ void Agent::WalkFrom(const QString& oid)
                 tr("Could not send the GET request: %1").arg(ErrorText(status)),
                 true);
         }
-        delete target;
-        delete pdu;
         return;
     }
     walk_policy = s->MibModuleObj()->LoadingPolicy();
@@ -2287,8 +2276,8 @@ void Agent::WalkFrom(const QString& oid)
     // Now do an async get_bulk
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile
                         (s->MainUI()->AgentProfile->currentText());
-    status = snmp->get_bulk(*pdu, *target, ap?ap->GetNonRepeaters():0, 
-                            ap?ap->GetMaxRepetitions():10, 
+    status = snmp->get_bulk(*req.pdu, *req.target, ap?ap->GetNonRepeaters():0,
+                            ap?ap->GetMaxRepetitions():10,
                             callback_walk, this);
 
     // Could we send it?
@@ -2303,9 +2292,6 @@ void Agent::WalkFrom(const QString& oid)
             tr("Could not send the GETBULK request: %1")
                 .arg(ErrorText(status)), true);
     }
-    
-    delete target;
-    delete pdu;
 }
 
 void Agent::GetFrom(const QString& oid, int op)
@@ -2329,16 +2315,15 @@ void Agent::GetFrom(const QString& oid, int op)
 void Agent::Get(const QString& oid, bool usevblist)
 {
     int status;
-    
+
     // Initialize agent & pdu objects
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;
-    if (Setup(oid, &target, &pdu, usevblist) < 0)
+    Request req;
+    if (Setup(oid, &req, usevblist) < 0)
         return;
-    
+
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
-    
+
     // Clear some global vars
     requests = 0;
     objects  = 0;
@@ -2347,9 +2332,9 @@ void Agent::Get(const QString& oid, bool usevblist)
     // TLS/TSM: blocking call, then the normal response renderer.
     if (TlsProfileSelected())
     {
-        status = snmp->get(*pdu, *target);
+        status = snmp->get(*req.pdu, *req.target);
         if (status == SNMP_CLASS_SUCCESS)
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
         else
         {
             NoteTransportFailure(status);
@@ -2357,13 +2342,11 @@ void Agent::Get(const QString& oid, bool usevblist)
                 tr("Could not send the GET request: %1").arg(ErrorText(status)),
                 true);
         }
-        delete target;
-        delete pdu;
         return;
     }
 
     // Now do an async get
-    status = snmp->get(*pdu, *target, callback, this);
+    status = snmp->get(*req.pdu, *req.target, callback, this);
 
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
@@ -2376,34 +2359,30 @@ void Agent::Get(const QString& oid, bool usevblist)
             tr("Could not send the GET request: %1")
                 .arg(ErrorText(status)), true);
     }
-    
-    delete target;
-    delete pdu;
 }
 
 void Agent::GetNext(const QString& oid, bool usevblist)
 {
     int status;
-    
+
     // Initialize agent & pdu objects
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;    
-    if (Setup(oid, &target, &pdu, usevblist) < 0)
+    Request req;
+    if (Setup(oid, &req, usevblist) < 0)
         return;
-        
+
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
-    
+
     // Clear some global vars
     requests = 0;
     objects  = 0;
     stop = false;
- 
+
     if (TlsProfileSelected())
     {
-        status = snmp->get_next(*pdu, *target);
+        status = snmp->get_next(*req.pdu, *req.target);
         if (status == SNMP_CLASS_SUCCESS)
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
         else
         {
             NoteTransportFailure(status);
@@ -2411,13 +2390,11 @@ void Agent::GetNext(const QString& oid, bool usevblist)
                 tr("Could not send the GETNEXT request: %1")
                     .arg(ErrorText(status)), true);
         }
-        delete target;
-        delete pdu;
         return;
     }
 
     // Now do an async get_next
-    status = snmp->get_next(*pdu, *target, callback, this);
+    status = snmp->get_next(*req.pdu, *req.target, callback, this);
 
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
@@ -2431,38 +2408,34 @@ void Agent::GetNext(const QString& oid, bool usevblist)
             tr("Could not send the GETNEXT request: %1")
                 .arg(ErrorText(status)), true);
     }
-    
-    delete target;
-    delete pdu;
 }
 
 void Agent::GetBulk(const QString& oid, bool usevblist)
 {
     int status;
-    
+
     // Initialize agent & pdu objects
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;    
-    if (Setup(oid, &target, &pdu, usevblist) < 0)
+    Request req;
+    if (Setup(oid, &req, usevblist) < 0)
         return;
-        
+
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
-    
+
     // Clear some global vars
     requests = 0;
     objects  = 0;
     stop = false;
- 
+
     // Now do an async get_bulk
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile
                         (s->MainUI()->AgentProfile->currentText());
     if (TlsProfileSelected())
     {
-        status = snmp->get_bulk(*pdu, *target, ap?ap->GetNonRepeaters():0,
+        status = snmp->get_bulk(*req.pdu, *req.target, ap?ap->GetNonRepeaters():0,
                                 ap?ap->GetMaxRepetitions():10);
         if (status == SNMP_CLASS_SUCCESS)
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target, 0);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
         else
         {
             NoteTransportFailure(status);
@@ -2470,12 +2443,10 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
                 tr("Could not send the GETBULK request: %1")
                     .arg(ErrorText(status)), true);
         }
-        delete target;
-        delete pdu;
         return;
     }
-    status = snmp->get_bulk(*pdu, *target, ap?ap->GetNonRepeaters():0, 
-                            ap?ap->GetMaxRepetitions():10, 
+    status = snmp->get_bulk(*req.pdu, *req.target, ap?ap->GetNonRepeaters():0,
+                            ap?ap->GetMaxRepetitions():10,
                             callback, this);
 
     // Could we send it?
@@ -2490,9 +2461,6 @@ void Agent::GetBulk(const QString& oid, bool usevblist)
             tr("Could not send the GETBULK request: %1")
                 .arg(ErrorText(status)), true);
     }
-    
-    delete target;
-    delete pdu;
 }
 
 void Agent::Set(const QString& oid, bool usevblist)
@@ -2500,9 +2468,8 @@ void Agent::Set(const QString& oid, bool usevblist)
     int status;
 
     // Initialize agent & pdu objects
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;    
-    if (Setup(oid, &target, &pdu, usevblist) < 0)
+    Request req;
+    if (Setup(oid, &req, usevblist) < 0)
         return;
 
     // Start a new result set ...
@@ -2515,9 +2482,9 @@ void Agent::Set(const QString& oid, bool usevblist)
 
     if (TlsProfileSelected())
     {
-        status = snmp->set(*pdu, *target);
+        status = snmp->set(*req.pdu, *req.target);
         if (status == SNMP_CLASS_SUCCESS)
-            AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *pdu, *target);
+            AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target);
         else
         {
             NoteTransportFailure(status);
@@ -2525,13 +2492,11 @@ void Agent::Set(const QString& oid, bool usevblist)
                 tr("Could not send the SET request: %1").arg(ErrorText(status)),
                 true);
         }
-        delete target;
-        delete pdu;
         return;
     }
 
-    // Now do an async set 
-    status = snmp->set(*pdu, *target, callback_set, this);
+    // Now do an async set
+    status = snmp->set(*req.pdu, *req.target, callback_set, this);
 
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
@@ -2545,10 +2510,6 @@ void Agent::Set(const QString& oid, bool usevblist)
             tr("Could not send the SET request: %1")
                 .arg(ErrorText(status)), true);
     }
-
-
-    delete target;
-    delete pdu;
 }
 
 void Agent::SetFrom(const QString& oid)
@@ -2599,13 +2560,12 @@ void Agent::Stop(void)
 void Agent::TableViewFrom(const QString& oid)
 {
     // Initialize agent & pdu objects
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;
+    Request req;
     Vb tvb;
     Oid toid;
     int rows = 0;
 
-    if (Setup(oid, &target, &pdu) < 0)
+    if (Setup(oid, &req) < 0)
         return;
 
     QueryTableModel *table = s->MainUI()->Query->table();
@@ -2624,8 +2584,6 @@ void Agent::TableViewFrom(const QString& oid)
         ((pnode->Kind() != MibKind::Row) &&
          (pnode->Kind() != MibKind::Table)))
     {
-        delete target;
-        delete pdu;
         table->setStatus(tr("Aborting: the selection is not a table or a row"), true);
         return;
     }
@@ -2636,8 +2594,6 @@ void Agent::TableViewFrom(const QString& oid)
         pnode = mib->Child(pnode);
         if (!pnode)
         {
-            delete target;
-            delete pdu;
             table->setStatus(tr("Aborting: the table has no row"), true);
             return;
         }
@@ -2662,7 +2618,7 @@ void Agent::TableViewFrom(const QString& oid)
 
     /* Get next on the parent to get the first entry ... */
     tvb.set_oid(poid);
-    pdu->set_vblist(&tvb, 1);
+    req.pdu->set_vblist(&tvb, 1);
 
     Oid roid(poid);
     int first = 1;
@@ -2672,16 +2628,16 @@ void Agent::TableViewFrom(const QString& oid)
     // report "Finished: 0 row(s)", which reads like an empty table instead of
     // a failure -- the one place the deferred REPORT gap was visible.
     QString stop_reason;
-    int next_status = snmp->get_next(*pdu, *target);
+    int next_status = snmp->get_next(*req.pdu, *req.target);
     while (next_status == SNMP_CLASS_SUCCESS)
     {
-        if (pdu->get_type() == sNMP_PDU_REPORT)
+        if (req.pdu->get_type() == sNMP_PDU_REPORT)
         {
-            stop_reason = ReportReason(*pdu);
+            stop_reason = ReportReason(*req.pdu);
             break;
         }
 
-        pdu->get_vb(tvb, 0);
+        req.pdu->get_vb(tvb, 0);
         toid = tvb.get_oid();
 
         if (first) /* Get the column id we'll iterate on */
@@ -2721,19 +2677,19 @@ void Agent::TableViewFrom(const QString& oid)
             row_vbs[i].set_oid(toid);
         }
 
-        pdu->set_vblist(row_vbs.data(), row_vbs.size());
-        int status = snmp->get(*pdu, *target);
+        req.pdu->set_vblist(row_vbs.data(), row_vbs.size());
+        int status = snmp->get(*req.pdu, *req.target);
 
-        if (pdu->get_type() == sNMP_PDU_REPORT)
+        if (req.pdu->get_type() == sNMP_PDU_REPORT)
         {
-            stop_reason = ReportReason(*pdu);
+            stop_reason = ReportReason(*req.pdu);
             break;
         }
 
-        const int error = pdu->get_error_status();
+        const int error = req.pdu->get_error_status();
 
         if (status == SNMP_CLASS_SUCCESS)
-            pdu->get_vblist(row_vbs.data(), row_vbs.size());
+            req.pdu->get_vblist(row_vbs.data(), row_vbs.size());
 
         const bool row_failed = (status != SNMP_CLASS_SUCCESS) ||
                                 ((error != SNMP_ERROR_SUCCESS) &&
@@ -2751,12 +2707,12 @@ void Agent::TableViewFrom(const QString& oid)
                 toid = Oid (column_nodes[i]->OidString().toLatin1().data());
                 toid += instance.toLatin1().data();
                 svb.set_oid(toid);
-                pdu->set_vblist(&svb, 1);
+                req.pdu->set_vblist(&svb, 1);
 
-                const int cell_status = snmp->get(*pdu, *target);
-                pdu->get_vb(svb, 0);
+                const int cell_status = snmp->get(*req.pdu, *req.target);
+                req.pdu->get_vb(svb, 0);
 
-                if ((pdu->get_error_status() == SNMP_ERROR_NO_SUCH_NAME) ||
+                if ((req.pdu->get_error_status() == SNMP_ERROR_NO_SUCH_NAME) ||
                     (svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
                     (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
                     (cell_status != SNMP_CLASS_SUCCESS))
@@ -2810,8 +2766,8 @@ void Agent::TableViewFrom(const QString& oid)
         rows++;
 
         // Next get_next ...
-        pdu->set_vblist(&tvb, 1);
-        next_status = snmp->get_next(*pdu, *target);
+        req.pdu->set_vblist(&tvb, 1);
+        next_status = snmp->get_next(*req.pdu, *req.target);
     }
 
     if (!stop_reason.isEmpty())
@@ -2821,9 +2777,6 @@ void Agent::TableViewFrom(const QString& oid)
                              .arg(ErrorText(next_status)), true);
     else
         table->setStatus(tr("Finished: %1 row(s)").arg(rows));
-
-    delete target;
-    delete pdu;
 }
 
 QString Agent::GetValueString(MibSelection &ms, Vb* vb)
@@ -3134,13 +3087,12 @@ void Agent::VarbindsSelected(void)
 int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
 {
     // Initialize agent & pdu objects
-    SnmpTarget *target = nullptr;
-    Pdu *pdu = nullptr;
+    Request req;
     Vb tvb;
     Oid toid;
     int res = 0;
 
-    if (Setup(oid, &target, &pdu) < 0)
+    if (Setup(oid, &req) < 0)
         return res;
 
     /* Set the oid & node */
@@ -3149,15 +3101,11 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     
     /* Make sure the node is a column entry ... */
     if (pnode->Kind() != MibKind::Column)
-    {
-        delete target;
-        delete pdu;
         return res;
-    }
 
     /* Get next on the parent to get the first entry ... */
     tvb.set_oid(roid);
-    pdu->set_vblist(&tvb, 1);
+    req.pdu->set_vblist(&tvb, 1);
 
     // Build the instance selection dialog and show it ...
     QDialog dlist(s->MainUI()->MIBTree, Qt::WindowTitleHint);
@@ -3182,9 +3130,9 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     dlist.activateWindow();
 
     // Now do a sync get_next
-    while (snmp->get_next(*pdu, *target) == SNMP_CLASS_SUCCESS)
+    while (snmp->get_next(*req.pdu, *req.target) == SNMP_CLASS_SUCCESS)
     {
-        pdu->get_vb(tvb, 0);
+        req.pdu->get_vb(tvb, 0);
         toid = tvb.get_oid();
 
         // look for var bind exception, applies to v2 only   
@@ -3213,7 +3161,7 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
         if (!suffix.isEmpty())
             ilist.addItem(suffix);
         // Next get_next ...
-        pdu->set_vblist(&tvb, 1);
+        req.pdu->set_vblist(&tvb, 1);
     }
 
     // Wait for the result
@@ -3229,9 +3177,6 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
         outinstance = "";
         res = 0;
     }
-
-    delete target;
-    delete pdu;
 
     return res;
 }
