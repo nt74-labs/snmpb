@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "manualhelp.h"
 
+#include "detailstyle.h"
+
 #include <QApplication>
 #include <QEvent>
 #include <QFile>
@@ -13,6 +15,7 @@
 #include <QPointer>
 #include <QRegularExpression>
 #include <QSplitter>
+#include <QStyle>
 #include <QTextBrowser>
 #include <QTextDocument>
 #include <QToolBar>
@@ -199,7 +202,12 @@ ManualBrowser::ManualBrowser(QWidget *parent)
     auto *back = new QToolButton(this);
     back->setObjectName(QStringLiteral("ManualBack"));
     back->setText(tr("Back"));
-    back->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    back->setIcon(style()->standardIcon(QStyle::SP_ArrowBack));
+    back->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    // The small-control font the style hands a tool button would make the
+    // bar a size nobody else in the window uses; the manual is one document,
+    // so its chrome carries the application font.
+    back->setFont(font());
     back->setToolTip(tr("Go back one page"));
     connect(back, &QToolButton::clicked, page_, &QTextBrowser::backward);
     connect(page_, &QTextBrowser::backwardAvailable, back, &QToolButton::setEnabled);
@@ -207,7 +215,9 @@ ManualBrowser::ManualBrowser(QWidget *parent)
     auto *forward = new QToolButton(this);
     forward->setObjectName(QStringLiteral("ManualForward"));
     forward->setText(tr("Forward"));
-    forward->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    forward->setIcon(style()->standardIcon(QStyle::SP_ArrowForward));
+    forward->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    forward->setFont(font());
     forward->setToolTip(tr("Go forward one page"));
     connect(forward, &QToolButton::clicked, page_, &QTextBrowser::forward);
     connect(page_, &QTextBrowser::forwardAvailable, forward, &QToolButton::setEnabled);
@@ -219,7 +229,10 @@ ManualBrowser::ManualBrowser(QWidget *parent)
     // height and the page takes the rest.
     bar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     auto *barLayout = new QHBoxLayout(bar);
-    barLayout->setContentsMargins(4, 4, 4, 4);
+    // Generous left/right breathing room: a button's text must never touch
+    // the window edge (ISO 9241-112 affordance).
+    barLayout->setContentsMargins(8, 4, 8, 4);
+    barLayout->setSpacing(4);
     barLayout->addWidget(back);
     barLayout->addWidget(forward);
     barLayout->addStretch(1);
@@ -304,16 +317,36 @@ void ManualBrowser::changeEvent(QEvent *event)
 
 void ManualBrowser::ApplyStyles()
 {
-    // Colour follows the running palette; links are underlined so the
-    // affordance never depends on colour alone (ISO 9241-12).
+    // Colour follows the running palette; no literal in it is fixed, and no
+    // selector borrows a role that one theme renders invisible. The roles,
+    // deliberately (ISO 9241-12: presentation adapts to the user's display
+    // settings):
+    //
+    //   purpose — the shared label ink (DetailStyle::Muted, pinned at WCAG
+    //             AA for both themes by tst_detailstyle), italic to mark it
+    //             as a lede rather than body text;
+    //   code    — the normal text colour on a faint tint of the base, so a
+    //             key or a quoted message reads as a key cap in a light and
+    //             a dark theme alike, at one step under the body size so a
+    //             long key stays inside its table column;
+    //   links   — the palette's Link colour, underlined so the affordance
+    //             never depends on colour alone.
     const QPalette &pal = palette();
+    const qreal body =
+        page_->document()->defaultFont().pointSizeF() > 0
+            ? page_->document()->defaultFont().pointSizeF()
+            : qreal(10);
     page_->document()->setDefaultStyleSheet(
         QStringLiteral(
-            "p.purpose { color: %1; }\n"
-            "code { color: %2; font-family: '%3'; }\n"
-            "a { color: %4; text-decoration: underline; }\n")
-            .arg(pal.color(QPalette::Disabled, QPalette::Text).name())
-            .arg(pal.color(QPalette::Mid).name())
+            "p.purpose { color: %1; font-style: italic; }\n"
+            "code { color: %2; background-color: %3; "
+            "font-family: '%4'; font-size: %5pt; }\n"
+            "a { color: %6; text-decoration: underline; }\n")
+            .arg(DetailStyle::Rgba(DetailStyle::Muted(pal)))
+            .arg(DetailStyle::Rgba(pal.color(QPalette::Text)))
+            .arg(DetailStyle::Rgba(DetailStyle::Blend(
+                pal.color(QPalette::Base), pal.color(QPalette::Text), 0.12)))
             .arg(QFontDatabase::systemFont(QFontDatabase::FixedFont).family())
-            .arg(pal.color(QPalette::Link).name()));
+            .arg(QString::number(body * 0.88, 'f', 1))
+            .arg(DetailStyle::Rgba(pal.color(QPalette::Link))));
 }

@@ -51,6 +51,8 @@ private slots:
     void focusMapTargetsShip();
     void focusResolutionWalksLeafFirst();
     void browserNavigatesAndSelects();
+    void stylesheetAdaptsToThePalette();
+    void noTopicHardCodesColours();
 
     // The full registry, for the tests that walk it.
     QStringList TopicIds() const
@@ -210,6 +212,49 @@ void TestManual::browserNavigatesAndSelects()
                  .toString(), QStringLiteral("usm"));
     QVERIFY2(page->toPlainText().contains(
                  QStringLiteral("USM")), "the usm page is what is rendered");
+}
+
+void TestManual::stylesheetAdaptsToThePalette()
+{
+    // ISO 9241-12: presentation adapts to the user's display settings. The
+    // browser's page style therefore carries no fixed colour — every rule
+    // is filled from the running palette at ApplyStyles time — and the
+    // selectors the topics rely on all exist: the lede, the key-cap code
+    // spans (text colour on a faint tint, never a role one theme renders
+    // invisible), and underlined links.
+    ManualBrowser browser;
+    auto *page = browser.findChild<QTextBrowser *>(
+        QStringLiteral("ManualPage"));
+    QVERIFY(page);
+    const QString css = page->document()->defaultStyleSheet();
+
+    QVERIFY2(css.contains(QStringLiteral("p.purpose")), "lede rule");
+    QVERIFY2(css.contains(QStringLiteral("font-style: italic")),
+             "lede is italic, not colour-coded");
+    QVERIFY2(css.contains(QStringLiteral("code")), "code rule");
+    QVERIFY2(css.contains(QStringLiteral("background-color")),
+             "key caps carry a tint so they read on both themes");
+    QVERIFY2(css.contains(QStringLiteral("font-family")), "monospace keys");
+    QVERIFY2(css.contains(QStringLiteral("font-size")), "keys step under body");
+    QVERIFY2(css.contains(QStringLiteral("a {")), "link rule");
+    QVERIFY2(css.contains(QStringLiteral("text-decoration: underline")),
+             "link affordance does not depend on colour alone");
+}
+
+void TestManual::noTopicHardCodesColours()
+{
+    // A colour literal in a topic would freeze it to one theme (the defect
+    // this suite exists to keep out): every colour decision belongs to the
+    // browser's palette-derived stylesheet, never to the pages.
+    static const QRegularExpression offender(
+        QStringLiteral("<font\\b|\\bstyle=|\\bbgcolor=|\\bcolor="));
+    for (const QString &id : TopicIds())
+    {
+        const QString html = ReadTopic(id);
+        QVERIFY2(!offender.match(html).hasMatch(),
+                 qPrintable(QStringLiteral("hard-coded colour on: %1")
+                            .arg(id)));
+    }
 }
 
 QTEST_MAIN(TestManual)

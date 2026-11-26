@@ -10,11 +10,18 @@
 # the application runs headless and walks its own dialogs and panels
 # through the SNMPB_SHOTS hook, and the PNGs land in app/manual/images/.
 #
+# The run happens on a virtual X server (Xvfb) at a desktop-size screen:
+# the offscreen platform has no usable screen size, which squeezed the
+# main window to 926x720 and clipped the operation bar, the radios and
+# the toolbars in every main-window capture. On a 1600x1000 screen the
+# fixture window geometry (1200x820) applies, and the panels lay out the
+# way a reader's machine lays them out.
+#
 # Usage:
 #   tools/help-shots.sh [path-to-snmpb-binary]
-# The binary defaults to build/linux-debug/app/snmpb. Needs the offscreen
-# platform (any POSIX machine with a Qt build works); rerun it after any
-# dialog change so the manual stays a picture of the shipping UI.
+# The binary defaults to build/linux-debug/app/snmpb. Needs Xvfb (any POSIX
+# machine with a Qt build works); rerun it after any dialog change so the
+# manual stays a picture of the shipping UI.
 
 set -eu
 
@@ -94,10 +101,19 @@ CONF="$SCRATCH/.config/SnmpB/SnmpB.conf"
 mkdir -p "$(dirname "$CONF")"
 {
     printf '[mainwindow]\n'
-    printf 'size=@Size(1200 820)\n'
+    printf 'size=@Size(1366 860)\n'
 } > "$CONF"
 
-HOME="$SCRATCH" SNMPB_SHOTS="$SCRATCH/shots" QT_QPA_PLATFORM=offscreen:size=1440x900 DISPLAY= \
+# A locked-down run: the virtual server sees only this one client, and
+# there is nothing to connect to from outside it.
+XVFB_LOG="$SCRATCH/xvfb.log"
+Xvfb :97 -screen 0 1600x1000x24 -nolisten tcp \
+    >"$XVFB_LOG" 2>&1 &
+XVFB_PID=$!
+trap 'kill "$XVFB_PID" 2>/dev/null; rm -rf "$SCRATCH"' EXIT
+sleep 1
+
+HOME="$SCRATCH" SNMPB_SHOTS="$SCRATCH/shots" DISPLAY=:97 \
     "$BIN"
 
 for png in "$SCRATCH"/shots/*.png; do
