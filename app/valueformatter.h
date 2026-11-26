@@ -15,10 +15,10 @@
 //   .1.3.6.1.4.1.99999.1.2 = Hex-STRING: 4D C3 BC 6E 63 68 65 6E ...
 //
 // snmpget at least prefixes Hex-STRING: so a reader knows what they are looking
-// at. A table cell has no room for a label, so the bytes arrived looking like a
-// garbled value rather than a hex encoding of a good one. That is the defect
-// this module fixes: the decision is made once, from the bytes, and the raw
-// scalar is kept beside the pretty one.
+// at. A table cell has no room for a label, so the bytes would arrive looking
+// like a garbled value rather than a hex encoding of a good one. Here the
+// decision is made once, from the bytes, and the raw scalar is kept beside the
+// pretty one.
 //
 // Design constraints:
 //

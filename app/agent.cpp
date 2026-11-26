@@ -109,7 +109,7 @@ Agent::Agent(Snmpb *snmpb)
             status2 = status;
             // Try dropping IPv6. A construction that reported failure has
             // still allocated its object; reassigning the pointer without
-            // deleting it used to leak it (the ASan exit-time inventory).
+            // deleting it would leak it.
             delete snmp;
             snmp = new SnmpbSession(status, UdpAddress("0.0.0.0"));
             if (status != SNMP_CLASS_SUCCESS)
@@ -562,8 +562,7 @@ void Agent::Init(void)
     // engine-ID table (the other growth surface, for RESPONSE/REPORT engine
     // IDs) has the same kind of knob, but its member is private in this
     // snmp++ version and only add_to_engine_id_table() is exposed, so its
-    // default of 50 000 stands -- an upstream note, not app-fixable. Both
-    // knobs: api audit, table entry 8. Values recorded in docs/roadmap.md.
+    // default of 50 000 stands -- an upstream note, not app-fixable.
     usm->set_max_discovered_engine_ids(1024);
 }
 
@@ -831,8 +830,7 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
             *error = tr("Could not establish the TLS context of profile "
                         "\"%1\": %2").arg(ap->GetName(), tls_error);
             // Nothing has been handed to the caller: the locals above own
-            // both objects, so failing here frees them by construction --
-            // the leak this path once had (audit A3) cannot come back.
+            // both objects, so failing here frees them by construction.
             return false;
         }
     }
@@ -856,12 +854,11 @@ void Agent::NoteTransportFailure(int status)
 {
     // snmp++ keeps a failed stream connection in its transport mapping: the
     // TLSTM object holds the dead socket and every later request writes into
-    // it again, so one dropped TLS connection used to end TLS for the rest of
-    // the session (measured in the Phase 7 resource run: a socket killed on
-    // the client side made every following GET fail with the same named
-    // error, and re-selecting the profile did not help because ConfigureTls
-    // short-circuits on unchanged settings). Dropping the mappings here makes
-    // the NEXT request rebuild them (tls_configured = false) and reconnect.
+    // it again, so one dropped TLS connection would otherwise end TLS for
+    // the rest of the session -- and re-selecting the profile would not
+    // help, because ConfigureTls short-circuits on unchanged settings.
+    // Dropping the mappings here makes the NEXT request rebuild them
+    // (tls_configured = false) and reconnect.
     // Only stream transports are affected; UDP has no connection to lose.
     switch (status)
     {
@@ -1029,7 +1026,7 @@ void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
     // The session owns one stream mapping per bound address family. Give the
     // one this target uses a connect bound no longer than the profile's
     // timeout: without it a filtered port holds the GUI thread for the
-    // kernel's SYN timeout (75 s measured on the lab LAN), with it the
+    // kernel's SYN timeout, with it the
     // request fails with a transport error inside the user's own timeout.
     const unsigned int milliseconds =
         static_cast<unsigned int>(qMax(1, ap->GetTimeout())) * 1000u;
@@ -1328,13 +1325,11 @@ Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
 // The event-driven pump. snmp++ keeps every outstanding request on its
 // message queue and documents that an application driving it from an event
 // loop must call SNMPProcessPendingEvents() while waiting for responses.
-// Until now that call came from a QTimer polled ten times a second forever
-// (five times a second while a request was out) -- the measured 0.7-0.9 %
-// idle CPU in the Phase 7 table, and a 5 ms floor under every response.
-// Now a QSocketNotifier per session socket wakes the pump when a response
-// arrives, and a QTimer armed from snmp++'s own next-timeout answer fires
-// only when a retry or timeout is actually pending. With nothing
-// outstanding, neither exists.
+// A poll timer burning idle CPU and putting a fixed floor under every
+// response is the wrong shape; instead a QSocketNotifier per session socket
+// wakes the pump when a response arrives, and a QTimer armed from snmp++'s
+// own next-timeout answer fires only when a retry or timeout is actually
+// pending. With nothing outstanding, neither exists.
 void Agent::PumpEvents(void)
 {
     // snmp++ holds pevents_mutex across the whole pump, so a nested call
@@ -2652,9 +2647,9 @@ void Agent::TableViewFrom(const QString& oid)
     int first = 1;
 
     // Now do a sync get_next. Keep its status: a table request that fails at
-    // the transport (or is rejected by v3) used to end the loop silently and
+    // the transport (or is rejected by v3) must not end the loop silently and
     // report "Finished: 0 row(s)", which reads like an empty table instead of
-    // a failure -- the one place the deferred REPORT gap was visible.
+    // a failure.
     QString stop_reason;
     int next_status = snmp->get_next(*req.pdu, *req.target);
     while (next_status == SNMP_CLASS_SUCCESS)
@@ -3174,11 +3169,7 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
         if (toid.nCompare(roid.len(), roid))
             break;
 
-        /* Get & print the instance part. The 2.0 code hand-scanned the
-         * dotted strings with raw pointers, which read one byte past the
-         * allocation when an agent answered an OID equal to the table
-         * root (both terminating NULs compared as equal and the loop
-         * condition then dereferenced past them -- audit A9). Walking the
+        /* Get & print the instance part. Walking the
          * arcs numerically cannot leave the buffer: the equal case simply
          * yields an empty suffix and adds no row, which is correct, since
          * the root itself is not an instance. */

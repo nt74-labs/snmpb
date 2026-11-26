@@ -103,7 +103,7 @@ public:
         m_agents->addItems(profiles);
         // The lists are the dialog's main content: without a floor the
         // layout minimum collapses to a sliver and the dialog opens
-        // unusably narrow (measured live at 330 px). The floor is in font
+        // unusably narrow. The floor is in font
         // units so a raised system font widens the dialog with it.
         const QFontMetrics fm(font());
         const int list_min_w = fm.horizontalAdvance(

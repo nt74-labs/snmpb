@@ -703,7 +703,7 @@ void MibEditor::AfterSave(void)
 
     // The undo history is bounded by this, not by a depth limit: QTextEdit
     // keeps every edit of the session, and a MIB file edited all afternoon
-    // grows an unbounded stack (Phase 7: "no list grows over a run"). A
+    // grows an unbounded stack. A
     // document that was just saved matches the file on disk; undoing past
     // that point reaches states that no longer correspond to anything, so
     // the stack starts fresh at every save. Redo of pre-save edits goes with

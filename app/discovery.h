@@ -44,11 +44,11 @@ public:
 };
 
 /* Everything a scan needs, copied out of the GUI on the thread that owns
-   the widgets and the profile manager (audit A4: the worker used to read
-   both directly from run(), which Qt's threading rules make undefined).
-   Discovery::Discover fills this in and calls SetScan() before start();
-   QThread::start() publishes those writes to the worker. run() reads this
-   struct and nothing else. */
+   the widgets and the profile manager. Discovery::Discover fills this in
+   and calls SetScan() before start(); QThread::start() publishes those
+   writes to the worker. run() reads this struct and nothing else: touching
+   GUI-owned state from the worker thread is undefined under Qt's threading
+   rules. */
 struct DiscoveryScan
 {
     bool local_broadcast = true;

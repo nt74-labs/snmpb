@@ -112,9 +112,9 @@ void TestDetailStyle::brokenThemeFallsBackToContrastingText()
 
 void TestDetailStyle::deployedPalettesPassAccessibility()
 {
-    // The palettes the deployed app actually renders with, measured on the
-    // test host: light is the generic palette a bare session falls back to,
-    // dark is what the gtk3 platform theme hands over under Adwaita-dark.
+    // The palettes the deployed app actually renders with: light is the
+    // generic palette a bare session falls back to, dark is what the gtk3
+    // platform theme hands over under Adwaita-dark.
     QPalette light;
     light.setColor(QPalette::Active, QPalette::Base, QColor(0xff, 0xff, 0xff));
     light.setColor(QPalette::Active, QPalette::Window, QColor(0xef, 0xef, 0xef));

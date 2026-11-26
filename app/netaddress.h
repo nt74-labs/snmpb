@@ -3,15 +3,9 @@
 //
 // What a user may type into "address" and "port".
 //
-// The profile dialog used to accept any string at all. A stray "c" became the
-// address of the selected profile, and the failure surfaced much later as
-// "Invalid Address or DNS Name: c" -- a message that names neither the profile
-// nor the field that was edited, and arrives at query time instead of at the
-// moment of the typo.
-//
 // SNMP is carried over UDP/TCP/TLS, so an agent is addressed by an IP literal
-// or by a DNS name. Both are legal and useful: an IP is what a lab box has, a
-// name is what a managed fleet has. The check therefore has two halves:
+// or by a DNS name. Both are legal and useful: an IP is what a single box
+// has, a name is what a managed fleet has. The check therefore has two halves:
 //
 //   * syntax -- does this string look like an IPv4/IPv6 literal or an RFC 1123
 //     host name? Cheap, deterministic, and usable while typing.

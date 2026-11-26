@@ -36,7 +36,8 @@
 #define MIBSELECTION_VALUE  0x2
 #define MIBSELECTION_TYPE   0x4
 
-// Class used to validate set operations on Counter32/Unsigned32/Gauge32/Integer...
+// Validates the integer forms a SET operation may carry: signed Integer32,
+// and the unsigned Counter32/Unsigned32/Gauge32 when @p is_unsigned is set.
 class IntValidator: public QValidator
 {
 public:
@@ -91,7 +92,7 @@ private:
     bool is_uint;
 };
 
-// Class used to validate set operations on Counter64
+// Validates Counter64, the one value that does not fit the 32-bit validator.
 class UInt64Validator: public QValidator
 {
 public:

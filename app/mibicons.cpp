@@ -338,9 +338,9 @@ QPixmap Render(MibKind kind, MibAccess access, const QPalette &palette, int size
 }
 
 // The glyph choice, kept apart from the cache in ForNode(): a namespace node
-// draws the folder rather than nothing (a private-MIB subtree used to render
-// as bare text, and the eye could not tell "objects below" from "the label of
-// a leaf"), but it is structural -- never writable, since a folder tinted
+// draws the folder rather than nothing (the eye could not otherwise tell
+// "objects below" from "the label of a leaf"), but it is structural -- never
+// writable, since a folder tinted
 // "writable" would claim the user can edit the OID tree.
 QIcon RenderIcon(MibKind kind, MibAccess access, const QPalette &palette,
                  int size)

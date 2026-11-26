@@ -8,9 +8,8 @@
 //   preferences   QSettings with its native format, so each platform does what
 //                 it expects -- ~/Library/Preferences/org.snmpb.SnmpB.plist on
 //                 macOS, HKCU\Software\SnmpB\SnmpB on Windows, ~/.config on
-//                 Linux. SnmpB used to force IniFormat everywhere, which is
-//                 why a macOS install ended up with a Linux-style ~/.config
-//                 tree that `defaults` and the platform backup tools ignore.
+//                 Linux -- the identifier `defaults` and the platform backup
+//                 tools recognise.
 //
 //   data files    agents.ini, usm_users.dat, boot_counter.dat and log.ini
 //                 (the .conf names are the pre-2.0 spellings and are migrated

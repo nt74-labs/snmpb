@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The notification receiver is the part of the application that used to freeze
-// the process (snmp++ 4.0.x never reads the socket its own notify queue binds),
-// so it is tested by doing what a real sender does: put a datagram on a socket
-// and check what comes out the other side. No agent, no MIB tree, no GUI.
+// The notification receiver is exercised by doing what a real sender does:
+// put a datagram on a socket and check what comes out the other side. No
+// agent, no MIB tree, no GUI. (Why the receiver needs its own sockets:
+// see app/trapreceiver.h.)
 //
 // What is *not* covered here, on purpose: v3 authentication and privacy. Those
 // live in snmp++ and are measured end to end against a real agent (see the

@@ -107,7 +107,7 @@ void USMProfileManager::Execute (void)
     // The page must match the highlighted row. setCurrentItem() alone does not
     // deliver currentItemChanged for a tree that has never been shown, so the
     // dialog could open with one user highlighted and another user's name and
-    // passwords in the fields (measured before this was added).
+    // passwords in the fields.
     QTreeWidgetItem *item = up.ProfileTree->currentItem();
     if (!item && up.ProfileTree->topLevelItemCount() > 0)
         item = up.ProfileTree->topLevelItem(0);

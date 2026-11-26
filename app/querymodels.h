@@ -3,15 +3,10 @@
 //
 // Models behind the query results pane.
 //
-// The query pane used to be a QTextEdit that received pre-formatted HTML from
-// Agent::AsyncCallback(). That made results unreadable as data: no sorting, no
-// filtering, no copying a column, no way to tell a Counter64 from a Gauge32
-// without reading the colour, and every walk rebuilt the whole document.
-//
-// The models here hold one row per varbind, already rendered to strings, so
-// they depend on Qt::Core only and can be tested without an agent, a MIB tree
-// or a GUI. Agent::AsyncCallback() does the SNMP and MIB work and hands the
-// finished strings over.
+// One row per varbind, already rendered to strings, so the models depend on
+// Qt::Core only and can be tested without an agent, a MIB tree or a GUI.
+// Agent::AsyncCallback() does the SNMP and MIB work and hands the finished
+// strings over.
 
 #ifndef QUERYMODELS_H
 #define QUERYMODELS_H

@@ -80,8 +80,8 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _fl
     val_cb = new QComboBox(dprompt);
     val_cb->setVisible(false);
     // Connected once, here: SetValueWidget runs on every syntax change, and
-    // the old per-call connect stacked one more connection per pick (audit
-    // A6). Pointer-to-member syntax cannot express Qt::UniqueConnection
+    // a per-call connect would stack one more connection per pick. Pointer-
+    // to-member syntax cannot express Qt::UniqueConnection
     // (string-based connects only), so the connection is made where the
     // widget is created and nothing is wired per syntax change.
     connect(val_cb, &QComboBox::currentIndexChanged, this,
@@ -467,7 +467,7 @@ void MibSelection::SetValueWidget(void)
         for (const MibNamedNumber &nn : values)
             val_cb->addItem(QString("%1 (%2)").arg(nn.name).arg(nn.value), 
                             QVariant((unsigned int)nn.value));
-        // val_cb's connection was made once at construction (audit A6);
+        // val_cb's connection was made once at construction;
         // nothing is wired per syntax change.
     }
 
@@ -483,9 +483,9 @@ void MibSelection::SetValueWidget(void)
             break;
         case sNMP_SYNTAX_INT32:
             // Detach before deleting: QLineEdit keeps its own pointer to the
-            // validator, and the manual delete of a QObject that the widget
-            // also parents left that pointer dangling until the setValidator
-            // two lines below (audit A6, second half).
+            // validator, and deleting a QObject that the widget also parents
+            // leaves that pointer dangling until the setValidator two lines
+            // below.
             val_le->setValidator(NULL);
             delete validator;
             validator = new IntValidator(false, val_le);
@@ -504,7 +504,7 @@ void MibSelection::SetValueWidget(void)
             val_le->setValidator(validator);
     }
 
-    // val_le's connection was made once at construction (audit A6);
+    // val_le's connection was made once at construction;
     // nothing is wired per syntax change.
 }
 

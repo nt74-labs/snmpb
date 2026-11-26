@@ -4,11 +4,11 @@
 // tcp-probe -- prove RFC 3430 TCP works through snmp++ under the event loop
 // this application uses.
 //
-// Why this exists (roadmap Phase 3): SnmpB pins SNMP_PP_NO_POLL_SYSCALL
+// Why this exists: SnmpB pins SNMP_PP_NO_POLL_SYSCALL
 // (ADR 0004), while snmp++ 4.x's TCP transport has only been described in
 // terms of the poll() loop. If select() does not watch the TCP socket, every
-// asynchronous request would time out and Phase 3 would have to start by
-// revisiting ADR 0004. This tool answers that with a measurement instead of
+// asynchronous request times out and the TCP transport is unusable under
+// this event loop. This tool answers that with a measurement instead of
 // an assumption: it drives GET, GETNEXT, GETBULK, WALK and SET over TCP using
 // the same async + SNMPProcessPendingEvents() shape as Agent::TimerExpired(),
 // then checks that a refused connection fails with an error instead of
@@ -313,8 +313,8 @@ int main(int argc, char **argv)
     // A TCP write to a peer that has closed the connection raises SIGPIPE,
     // whose default action kills the process. A GUI must not die because an
     // agent rebooted; the socket call then returns EPIPE and the library
-    // reports a transport error. Phase 3 requires this in the application,
-    // not only in this probe.
+    // reports a transport error. The application needs this, not only
+    // this probe.
     std::signal(SIGPIPE, SIG_IGN);
     std::setvbuf(stdout, nullptr, _IOLBF, 0);
 

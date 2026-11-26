@@ -3,14 +3,12 @@
 //
 // MIB backend interface.
 //
-// SnmpB used to call libsmi directly from a dozen places: every widget reached
-// into SmiNode/SmiType/SmiModule structs and called smi* functions. That made
-// the MIB compiler impossible to replace and kept the project tied to a library
-// with no upstream since 2013 (see docs/adr/0001-net-snmp-mib-backend.md).
+// The seam between the application and the MIB compiler. Callers ask
+// questions ("what are the children of this node?", "what does this value
+// look like?") and never see a compiler structure, so the compiler stays
+// replaceable (docs/adr/0001-net-snmp-mib-backend.md).
 //
-// This header is the seam. Callers ask questions ("what are the children of
-// this node?", "what does this value look like?") and never see a compiler
-// structure. net-snmp's `struct tree` plus sprint_realloc_* sit behind it, in
+// net-snmp's `struct tree` plus sprint_realloc_* sit behind it, in
 // app/netsnmp_backend.cpp, and nothing else in the tree may include parse.h.
 //
 // Design notes:

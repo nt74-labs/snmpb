@@ -398,8 +398,8 @@ void TestMibBackend::syntaxOfObjectTypes()
 void TestMibBackend::tablesAndRowsCarryTheirSequenceType()
 {
     // A table's SYNTAX is "SEQUENCE OF <entry type>"; a row's is the entry
-    // type itself. Both used to be blank, because net-snmp discards SEQUENCE
-    // declarations and the old renderer did not derive them.
+    // type itself. net-snmp discards SEQUENCE declarations, so the renderer
+    // derives both rather than reading them back.
     const MibNodeInfo *table = mib->NodeByName(QStringLiteral("ifTable"));
     QVERIFY(table);
     QCOMPARE(DescribeNode(table, mib).syntax,

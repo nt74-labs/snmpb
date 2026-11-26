@@ -66,8 +66,7 @@ Preferences::Preferences(Snmpb *snmpb)
     // The application identity is set once in main.cpp: name "SnmpB" and domain
     // "snmpb.org", which Qt turns into ~/Library/Preferences/org.snmpb.SnmpB.plist
     // on macOS -- the same identifier as the bundle, so `defaults` and MDM see
-    // it. This constructor used to override the domain and force IniFormat,
-    // which is why every platform wrote a Linux-style ~/.config tree.
+    // it.
     AppPaths::MigrateLegacyConfig();
 
     // read early settings necessary to decide when to drop root
@@ -205,9 +204,7 @@ void Preferences::Execute (void)
         // - the transport flags decide how the SNMP session itself was created,
         //   so those still need a restart.
         //
-        // The keys are read with the same names Save() writes. They used to be
-        // compared against "trapport"/"enableipv4", which no code ever writes,
-        // so any port other than 162 looked like a change.
+        // The keys are read with the same names Save() writes.
         const bool portsChanged =
             trapport4 != settings.value("network/trapport4", 162).toInt() ||
             trapport6 != settings.value("network/trapport6", 162).toInt();

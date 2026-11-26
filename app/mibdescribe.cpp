@@ -67,8 +67,8 @@ QString BaseTypeName(MibBaseType type)
 }
 
 // The access word, in SMI terms. A column is read-create only when the row it
-// belongs to can actually be created; calling every RW column read-create --
-// which the details pane used to do -- promises a SET the agent will refuse.
+// belongs to can actually be created; calling every RW column read-create
+// promises a SET the agent will refuse.
 QString AccessName(const MibNodeInfo *node, const MibBackend *mib)
 {
     if (node->Access() == MibAccess::ReadWrite ||

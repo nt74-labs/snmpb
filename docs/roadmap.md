@@ -1215,6 +1215,22 @@ roadmap/audit references in `app/`, `tests/`, `cmake/`; spot-read of three
 files by someone who has not seen this plan, asking "does this read like a
 human engineer's tree?".
 
+**Status 2026-11-26: done.** Every source comment now states the contract,
+the non-obvious why, or a platform fact: audit rows, roadmap and slice
+references, fix dates and lab measurements are gone from `app/`, `tests/`,
+`cmake/`, the workflow and the tool scripts; defect narration ("this used to
+leak") is deleted, not reworded, with the invariant kept in its place. The
+one-shot A/B acceptance harness (`tests/tools/accept-a7/a8/a9/a10*.sh`,
+`acceptance-run-all.sh`, `acceptance-lib.sh`, `prepare-a8-fixture.sh`) was
+removed by owner decision: it existed to re-run the audit rows against the
+pre-fix baseline binary, which only exists by checking out history, and its
+identity was audit-row naming; the behaviours it guarded stay pinned by the
+unit suites. `snmp-echo-responder.py` stays — it is a usable pathological-
+agent simulator — with its purpose restated as behaviour, not provenance.
+Verification held: strict warnings-as-errors builds at zero warnings and
+22/22 suites on macOS (Qt 6.12) and Debian (Qt 6.8), and the diff contains
+comment lines only.
+
 #### Order and done
 
 A first (A1, A2, A6 are hours; A3–A5 one session), then B, then C, D and E in

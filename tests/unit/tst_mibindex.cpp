@@ -59,10 +59,9 @@ const char *simpleModule =
     "\n"
     "END\n";
 
-// The case the pre-2026-11 regex got wrong: MODULE-IDENTITY is mentioned in
-// the IMPORTS list, and another node with an OID assignment is defined
-// before the real root. The lazy gap from the first mention bound
-// notTheRoot's OID (111), not the module root's (8072).
+// A MODULE-IDENTITY mentioned in the IMPORTS list, with another node's OID
+// assignment defined before the real root: the lazy gap from the first
+// mention binds notTheRoot's OID (111), not the module root's (8072).
 const char *mentionBeforeDefinition =
     "TST-MIB DEFINITIONS ::= BEGIN\n"
     "\n"

@@ -7,7 +7,7 @@
 // The tests adapt to the machine they run on. Where the OS secret store is
 // available (Windows DPAPI, macOS Keychain, a Linux desktop session), the
 // published file is an envelope and the round trip goes through it. Where
-// it is not (a headless Linux CI or lab box), the published file is the
+// it is not (a headless machine), the published file is the
 // plaintext, restricted to the owner, and the store stays out of the way.
 // Both behaviours are the contract; neither is a failure state.
 

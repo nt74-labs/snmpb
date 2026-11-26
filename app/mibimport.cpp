@@ -213,7 +213,7 @@ void MibImportDialog::RefreshSummary(void)
     QString text = tr("%n file(s) selected", "", files->count());
     // QStringLiteral, not QLatin1String: the separator is an em dash, and
     // Latin-1 would turn its three UTF-8 bytes into three characters
-    // ("â€”"), which is exactly what the import dialog used to show.
+    // ("â€”").
     if (invalid > 0)
         text += QStringLiteral(" — ") + tr("%n file(s) will be skipped (not a MIB)", "", invalid);
     if (valid > 0)
