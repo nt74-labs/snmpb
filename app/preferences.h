@@ -5,9 +5,9 @@
 
 #include "snmpb.h"
 #include "ui_preferences.h"
-#include <qdialog.h>
-#include <qtreewidget.h>
-#include <qsettings.h>
+#include <QDialog>
+#include <QTreeWidget>
+#include <QSettings>
 
 // Everything the preferences dialog can change in memory. The search path is
 // deliberately not here: it is applied by Save() through the module layer, and
@@ -31,8 +31,8 @@ class Preferences: public QObject
 public:
     Preferences(Snmpb *snmpb);
     ~Preferences();
-    void Init(void);
-    void Execute(void);
+    void Init();
+    void Execute();
     bool Save();
     int GetTrapPort4();
     int GetTrapPort6();
@@ -40,9 +40,9 @@ public:
     bool GetEnableIPv6();
     bool ShouldListenStdTrapPort4();
     bool ShouldListenStdTrapPort6();
-    bool GetExpandTrapBinding(void);
-    bool GetShowAgentName(void);
-    int GetAutomaticLoading(void);
+    bool GetExpandTrapBinding();
+    bool GetShowAgentName();
+    int GetAutomaticLoading();
     void SaveCurrentProfile(QString &name, int proto);
     int GetCurrentProfile(QString &name);
 
@@ -69,14 +69,14 @@ protected slots:
 
 private:
     // True when at least one configured MIB directory still exists on disk.
-    bool MibPathsUsable(void) const;
+    bool MibPathsUsable() const;
 
     // Fills the path list from `paths`; used by both the live refresh and the
     // dialog-local "Reset to defaults", which must not touch the loader until
     // the user accepts.
     void ShowSearchPaths(const QStringList &paths);
 
-    PreferencesState Snapshot(void) const;
+    PreferencesState Snapshot() const;
     void Restore(const PreferencesState &state);
 
     Snmpb *s;

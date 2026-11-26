@@ -199,7 +199,7 @@ public:
     // The poll the form describes, with one series per (agent, variable)
     // cross product. Invalid forms are refused at accept() with the same
     // sentence the store would give, so nothing invalid is ever published.
-    Poll poll(void) const
+    Poll poll() const
     {
         Poll out;
         out.name = m_name->text().trimmed();
@@ -228,10 +228,10 @@ public:
         return out;
     }
 
-    bool startImmediately(void) const { return m_start->isChecked(); }
+    bool startImmediately() const { return m_start->isChecked(); }
 
 protected:
-    void accept(void) override
+    void accept() override
     {
         const QString error = PollStore::validate(poll(), m_existing);
         if (!error.isEmpty())
@@ -450,20 +450,20 @@ void PollPanel::showEvent(QShowEvent *event)
     }
 }
 
-int PollPanel::selectedRow(void) const
+int PollPanel::selectedRow() const
 {
     const QList<QTreeWidgetItem *> selected = m_list->selectedItems();
     return selected.isEmpty() ? -1 : m_list->indexOfTopLevelItem(
                                          selected.first());
 }
 
-void PollPanel::selectionChanged(void)
+void PollPanel::selectionChanged()
 {
     updateButtons();
     updateDetails();
 }
 
-void PollPanel::updateButtons(void)
+void PollPanel::updateButtons()
 {
     const bool selected = selectedRow() >= 0;
     m_edit->setEnabled(selected);
@@ -482,7 +482,7 @@ void PollPanel::updateButtons(void)
     }
 }
 
-void PollPanel::rebuildList(void)
+void PollPanel::rebuildList()
 {
     const int keep = selectedRow();
     m_list->clear();
@@ -512,7 +512,7 @@ void PollPanel::selectRow(int row)
     m_list->setCurrentItem(m_list->topLevelItem(row));
 }
 
-void PollPanel::createPoll(void)
+void PollPanel::createPoll()
 {
     QStringList profiles = s->APManagerObj()->GetAgentsList();
     if (profiles.isEmpty())
@@ -555,7 +555,7 @@ void PollPanel::createPoll(void)
                   .arg(candidate.series.size()));
 }
 
-void PollPanel::editSelected(void)
+void PollPanel::editSelected()
 {
     const int row = selectedRow();
     if (row < 0)
@@ -598,7 +598,7 @@ void PollPanel::editSelected(void)
     setStatus(tr("Saved poll %1.").arg(candidate.name));
 }
 
-void PollPanel::toggleRunning(void)
+void PollPanel::toggleRunning()
 {
     const int row = selectedRow();
     if (row < 0)
@@ -626,7 +626,7 @@ void PollPanel::toggleRunning(void)
     updateDetails();
 }
 
-void PollPanel::removeSelected(void)
+void PollPanel::removeSelected()
 {
     const int row = selectedRow();
     if (row < 0)
@@ -645,7 +645,7 @@ void PollPanel::removeSelected(void)
     setStatus(tr("Removed poll %1.").arg(poll.name));
 }
 
-void PollPanel::tick(void)
+void PollPanel::tick()
 {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
 
@@ -731,7 +731,7 @@ void PollPanel::refreshPoll(Poll *poll, qint64)
     }
 }
 
-void PollPanel::updateDetails(void)
+void PollPanel::updateDetails()
 {
     // An invisible page is not re-rendered: a poll that ticks every second
     // while the user reads the Query Results must not pay for a chart
@@ -845,7 +845,7 @@ void PollPanel::updateDetails(void)
     }
 }
 
-void PollPanel::exportSelected(void)
+void PollPanel::exportSelected()
 {
     const int row = selectedRow();
     if (row < 0)
@@ -922,7 +922,7 @@ void PollPanel::setStatus(const QString &text, bool error)
         : QString());
 }
 
-void PollPanel::save(void)
+void PollPanel::save()
 {
     QSettings settings;
     m_store.save(settings);

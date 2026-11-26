@@ -233,7 +233,7 @@ void StylePill(QLabel *pill, Pill kind, const QPalette &palette)
     }
 }
 
-QString EmDash(void)
+QString EmDash()
 {
     return QString::fromUtf8("\xE2\x80\x94");
 }

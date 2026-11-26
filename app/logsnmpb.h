@@ -3,8 +3,8 @@
 #ifndef LOGSNMPB_H
 #define LOGSNMPB_H
 
-#include <qsettings.h>
-#include <qplaintextedit.h>
+#include <QSettings>
+#include <QPlainTextEdit>
 #include <QScrollBar>
 
 #include "snmpb.h"

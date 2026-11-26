@@ -48,32 +48,32 @@ public:
 public slots:
     // Opens the Create Poll dialog. On accept the poll is stored, persisted
     // and, when the dialog said so, started.
-    void createPoll(void);
+    void createPoll();
 
-    void editSelected(void);
-    void removeSelected(void);
-    void toggleRunning(void);
-    void exportSelected(void);
+    void editSelected();
+    void removeSelected();
+    void toggleRunning();
+    void exportSelected();
 
     // Re-renders the chart and the statistics for the selected poll. Called
     // after every refresh tick, on selection changes, and when the MIB
     // modules finish loading (the series labels resolve then).
-    void updateDetails(void);
+    void updateDetails();
 
 private slots:
-    void tick(void);
-    void selectionChanged(void);
+    void tick();
+    void selectionChanged();
 
 protected:
     void showEvent(QShowEvent *event) override;
 
 private:
-    int selectedRow(void) const;
+    int selectedRow() const;
     void refreshPoll(Poll *poll, qint64 now_msec);
-    void rebuildList(void);
-    void updateButtons(void);
+    void rebuildList();
+    void updateButtons();
     void setStatus(const QString &text, bool error = false);
-    void save(void);
+    void save();
     void selectRow(int row);
 
     Snmpb *s;

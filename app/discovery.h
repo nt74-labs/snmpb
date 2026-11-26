@@ -3,7 +3,7 @@
 #ifndef DISCOVERY_H
 #define DISCOVERY_H
 
-#include <qthread.h>
+#include <QThread>
 #include <atomic>
 
 #include "snmpb.h"
@@ -69,12 +69,12 @@ public:
 
     // GUI thread, while the scan runs: one atomic store; see the
     // definition in discovery.cpp for why this is the only shared state.
-    void Abort(void);
+    void Abort();
 
     // Both are called from discover() on the worker thread; they emit
     // queued signals to the GUI.
     void SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v);
-    void Progress(void);
+    void Progress();
 
 signals:
     void SendAgent(QStringList agent_info);
@@ -99,15 +99,15 @@ public:
     ~Discovery();
 
 protected slots:
-    void Discover(void);
-    void Abort(void);
+    void Discover();
+    void Abort();
     void DisplayAgent(QStringList agent_info);
     void StartStop(int isstart);
     void DisplayProgress(int value);
-    void ShowAgentSettings(void);
-    void AgentProfileListChange(void);
+    void ShowAgentSettings();
+    void AgentProfileListChange();
     void ContextMenu ( const QPoint &pos );
-    void AddAgentToProfiles(void);
+    void AddAgentToProfiles();
 
 private:
     Snmpb *s;

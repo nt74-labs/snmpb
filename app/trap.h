@@ -37,9 +37,9 @@ public:
 
     // Export support. One CSV row per binding (spreadsheet friendly); one JSON
     // object per notification with its bindings nested.
-    QString NotificationOid(void);
+    QString NotificationOid();
     void AppendCsvRows(QList<QStringList> &rows);
-    QJsonObject ToJson(void);
+    QJsonObject ToJson();
     
 private:
     Oid oid;
@@ -63,7 +63,7 @@ public:
     Trap(Snmpb *snmpb);
     // Puts the receiver state in the panel heading: where notifications are
     // arriving, or why they are not.
-    void SetListenStatus(void);
+    void SetListenStatus();
     TrapItem* Add(Oid &id, const QStringList &values, 
                   QString &community, QString &seclevel,
                   QString &ctxname, QString &ctxid, QString &msgid,
@@ -77,10 +77,10 @@ public slots:
     // Fired from Snmpb's File menu, across classes: a pointer-to-member
     // connect cannot reach a protected slot, and this one is genuine
     // public interface.
-    void ExportAllTraps(void);
+    void ExportAllTraps();
 
 protected slots:
-    void ExportSelectedTraps(void);
+    void ExportSelectedTraps();
     
 signals:
     void TrapProperties(const QString& text);

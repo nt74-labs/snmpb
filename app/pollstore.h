@@ -77,8 +77,8 @@ public:
     // without bound and drops the oldest samples first.
     static constexpr int kMaxSamples = 20000;
 
-    const QVector<Poll> &polls(void) const { return m_polls; }
-    QVector<Poll> &polls(void) { return m_polls; }
+    const QVector<Poll> &polls() const { return m_polls; }
+    QVector<Poll> &polls() { return m_polls; }
 
     // The poll with this name, or nullptr. Names are unique — validate()
     // refuses duplicates — so a poll is addressed by name wherever the

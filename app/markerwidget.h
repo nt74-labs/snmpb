@@ -4,9 +4,9 @@
 #ifndef MARKERWIDGET_H
 #define MARKERWIDGET_H
 
-#include <qhash.h>
-#include <qpixmap.h>
-#include <qwidget.h>
+#include <QHash>
+#include <QPixmap>
+#include <QWidget>
 
 class QTextEdit;
 
@@ -20,7 +20,7 @@ class MarkerWidget: public QWidget
 {
     Q_OBJECT
 public:
-    MarkerWidget(QWidget* = 0);
+    MarkerWidget(QWidget* = nullptr);
     virtual ~MarkerWidget();
 
     void setTextEditor(QTextEdit*);

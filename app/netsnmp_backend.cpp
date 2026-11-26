@@ -643,7 +643,7 @@ private:
     // ORGANIZATION, CONTACT-INFO and REVISION entirely. They are three simple
     // clauses in the module header, so they are read back from the file rather
     // than left blank in the Modules tab.
-    void ReadHeader(void)
+    void ReadHeader()
     {
         QFile file(path_);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
@@ -797,7 +797,7 @@ public:
         // exactly what Preferences configured.
         netsnmp_init_mib_internals();
 
-        // Without this every DESCRIPTION comes back NULL, and the properties
+        // Without this every DESCRIPTION comes back null, and the properties
         // panel and the Modules tab would both be empty.
         snmp_set_save_descriptions(1);
 
@@ -1210,7 +1210,7 @@ private:
         }
     }
 
-    void ApplyErrorLevel(void)
+    void ApplyErrorLevel()
     {
         if (!initialised_)
             return;

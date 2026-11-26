@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include <qmessagebox.h>
+#include <QMessageBox>
 #include <QContextMenuEvent>
 #include <memory>
 
@@ -142,13 +142,13 @@ Discovery::Discovery(Snmpb *snmpb)
                            discoveries, 6);
 }
 
-void Discovery::ShowAgentSettings(void)
+void Discovery::ShowAgentSettings()
 {
      s->APManagerObj()->SetSelectedAgent(s->MainUI()->DiscoveryAgentProfile->currentText()); 
      s->APManagerObj()->Execute();
 }
 
-void Discovery::AgentProfileListChange(void)
+void Discovery::AgentProfileListChange()
 {
     QString cap = s->MainUI()->DiscoveryAgentProfile->currentText();
     s->MainUI()->DiscoveryAgentProfile->clear();
@@ -232,7 +232,7 @@ void DiscoveryThread::SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v)
     emit SendAgent(agent_info);
 }
 
-void DiscoveryThread::Progress(void)
+void DiscoveryThread::Progress()
 {
     emit SignalProgress(++current_progress);
 }
@@ -241,7 +241,7 @@ void DiscoveryThread::Progress(void)
 // shared with the worker, and the atomic is what keeps the click race-free
 // against run() polling it. The worker never clears it, so one click ends
 // every remaining protocol and transport pass.
-void DiscoveryThread::Abort(void)
+void DiscoveryThread::Abort()
 {
     aborting = true;
 }
@@ -264,10 +264,10 @@ void DiscoverySnmp::discover(const UdpAddress &start_addr, unsigned long long nu
                              const std::atomic<bool> &aborting,
                              DiscoveryThread* thread)
 {
-    unsigned char *message = NULL;
+    unsigned char *message = nullptr;
     int message_length = 0;
     unsigned int sock;
-    SnmpMessage *snmpmsg = NULL;
+    SnmpMessage *snmpmsg = nullptr;
     Pdu pdu;
     OctetStr get_community;
     unsigned long long hicuraddr = 0, locuraddr = 0;
@@ -373,7 +373,7 @@ next_addr:
         if (snmpmsg)
         {
             delete snmpmsg;
-            snmpmsg = NULL;
+            snmpmsg = nullptr;
         }
 
         // Increment the address according to transport protocol version
@@ -413,7 +413,8 @@ new_loop:
 
         end_time.GetDeltaFromNow(fd_timeout);
 
-        nfound = select((int)(sock + 1), &readfds, NULL, NULL, &fd_timeout);
+        nfound = select(static_cast<int>(sock) + 1, &readfds, nullptr,
+                        nullptr, &fd_timeout);
 
         if ((nfound > 0) && (FD_ISSET(sock, &readfds)))
         {
@@ -453,7 +454,7 @@ new_loop:
     unlock();
 }
 
-void DiscoveryThread::run(void)
+void DiscoveryThread::run()
 {
     // Only the snapshot is touched here: the widgets and the profile
     // manager belong to the GUI thread, and reading them from the worker
@@ -596,7 +597,7 @@ void Discovery::DisplayProgress(int value)
     s->MainUI()->DiscoveryProgress->setValue(value);
 }
 
-void Discovery::Abort(void)
+void Discovery::Abort()
 {
     dt->Abort();
 }
@@ -610,7 +611,7 @@ void Discovery::ContextMenu ( const QPoint &pos )
     menu.exec(s->MainUI()->DiscoveryOutput->mapToGlobal(pos));
 }
 
-void Discovery::AddAgentToProfiles(void)
+void Discovery::AddAgentToProfiles()
 {
     const QList<QTreeWidgetItem *> item_list =
                              s->MainUI()->DiscoveryOutput->selectedItems();
@@ -654,7 +655,7 @@ Discovery::~Discovery()
     delete dt;
 }
 
-void Discovery::Discover(void)
+void Discovery::Discover()
 {
     int num_transport = 0;
 

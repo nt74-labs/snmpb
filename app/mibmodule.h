@@ -26,7 +26,7 @@ class MibModule: public QObject
     Q_OBJECT
 
 public:
-    enum AutomaticLoadingPolicy {MIBLOAD_ALL, MIBLOAD_DEFAULT, MIBLOAD_NONE};
+    enum class AutomaticLoadingPolicy { All, Default, None };
 
     MibModule(Snmpb *snmpb);
 
@@ -34,19 +34,19 @@ public:
     // module whose root covers it and compile that module in.
     QString LoadBestModule(QString oid);
 
-    void SetLoadingPolicy(enum AutomaticLoadingPolicy p) {Policy = p;}
-    enum AutomaticLoadingPolicy LoadingPolicy(void) const { return Policy; }
+    void SetLoadingPolicy(AutomaticLoadingPolicy p) { Policy = p; }
+    enum AutomaticLoadingPolicy LoadingPolicy() const { return Policy; }
 
     void ReadMibPaths();
     void ReadMibPreloads();
     QStringList GetWantedModules() { return Wanted; }
 
-    MibIndex *Index(void) { return &index; }
-    QStringList SearchPaths(void) const { return Mib()->SearchPaths(); }
+    MibIndex *Index() { return &index; }
+    QStringList SearchPaths() const { return Mib()->SearchPaths(); }
 
     bool IsLoaded(const QString &module) const;
     bool IsPreloaded(const QString &module) const;
-    QStringList LoadedModules(void) const;
+    QStringList LoadedModules() const;
 
     // Library operations. Load/Unload are idempotent and each ends in exactly
     // one rebuild, so importing twenty files compiles once, not twenty times.
@@ -84,12 +84,12 @@ public slots:
 
 private:
     void InitLib(int restart);
-    void RebuildRoots(void);
-    void RecordLoadProblems(void);
+    void RebuildRoots();
+    void RecordLoadProblems();
     QString ModuleForEntry(const QString &entry) const;
-    void SaveMibPreloads(void);
-    void ReadMibFirstLoads(void);
-    void SaveMibFirstLoads(void);
+    void SaveMibPreloads();
+    void ReadMibFirstLoads();
+    void SaveMibFirstLoads();
     void WriteMibPaths(const QStringList &paths);
     void CompilerError(const MibError &error);
     QString ResolveModuleName(const QString &nameOrFile) const;
@@ -105,7 +105,7 @@ private:
     QHash<QString, QString> LoadErrors;
     QHash<QString, QString> LoadProblems;
 
-    enum AutomaticLoadingPolicy Policy;
+    AutomaticLoadingPolicy Policy;
 };
 
 #endif /* MIBMODULE_H */

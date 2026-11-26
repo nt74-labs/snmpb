@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include <qmessagebox.h>
+#include <QMessageBox>
 #include <QDate>
 #include <QDialog>
 #include <QValidator>
@@ -10,17 +10,18 @@
 #include "agent.h"
 #include "valueparser.h"
 
-MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _flags)
+MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title,
+                           MibSelectionFlags _flags)
 {
     s = snmpb;
 
-    validator = NULL;
-    validator64 = NULL;
-    val_cb = NULL;
-    val_le = NULL;
+    validator = nullptr;
+    validator64 = nullptr;
+    val_cb = nullptr;
+    val_le = nullptr;
 
-    type = NULL;
-    node = NULL;
+    type = nullptr;
+    node = nullptr;
     flags = _flags;
 
     dprompt = new QDialog(parent, Qt::WindowTitleHint);
@@ -69,7 +70,7 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _fl
             &MibSelection::GetValueCb);
     gl->addWidget(val_cb, 8, 0, 1, 1);
 
-    if (flags & MIBSELECTION_VALUE)
+    if (flags & MibSelectionFlag::Value)
     {
         vallabel = new QLabel(tr("<b>Value:</b>"), dprompt);
         gl->addWidget(vallabel, 6, 0, 1, 1);
@@ -83,17 +84,17 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _fl
     }
     else
     {
-        vallabel = NULL;
-        val_le = NULL;
+        vallabel = nullptr;
+        val_le = nullptr;
     }
 
-    if (flags & (MIBSELECTION_SET|MIBSELECTION_TYPE))
+    if (flags & (MibSelectionFlag::Set | MibSelectionFlag::Type))
     {
         infolabel = new QLabel("");
         gl->addWidget(infolabel, 9, 0, 1, 1);
     }
     else
-        infolabel = NULL;
+        infolabel = nullptr;
 
     // The callers pass translated QStrings; tr() around a runtime string
     // never looks anything up, and the toLatin1().data() round trip
@@ -139,32 +140,32 @@ MibSelection::~MibSelection()
         delete dprompt;
 }
 
-Vb *MibSelection::GetVarbind(void)
+Vb *MibSelection::GetVarbind()
 {
     return &vb;
 }
 
-QString MibSelection::GetSyntaxLabel(void)
+QString MibSelection::GetSyntaxLabel()
 {
     return syntax;
 }
 
-int MibSelection::GetSyntaxCode(void)
+int MibSelection::GetSyntaxCode()
 {
     return result_syntax;
 }
 
-QString MibSelection::GetOid(void)
+QString MibSelection::GetOid()
 {
     return result_oid;
 }
 
-QString MibSelection::GetValue(void)
+QString MibSelection::GetValue()
 {
     return result_string;
 }
 
-QString MibSelection::GetName(void)
+QString MibSelection::GetName()
 {
     if (node)
         return MibNameWithInstance(node, result_oid);
@@ -172,7 +173,7 @@ QString MibSelection::GetName(void)
         return result_oid;
 }
 
-const MibNodeInfo *MibSelection::GetNode(void)
+const MibNodeInfo *MibSelection::GetNode()
 {
     return node;
 }
@@ -185,13 +186,13 @@ void MibSelection::GetValueCb(int index)
 }
 
 // Callback when the value linedit edition is finished
-void MibSelection::GetValueLe(void)
+void MibSelection::GetValueLe()
 {
     result_string = val_le->text();
 }
 
 // Callback when the OID linedit edition is finished
-void MibSelection::GetOidLe(void)
+void MibSelection::GetOidLe()
 {
     result_oid = oid_le->text();
 }
@@ -200,7 +201,7 @@ void MibSelection::GetOidLe(void)
 void MibSelection::GetSyntaxCb(int index)
 {
     result_syntax = syntax_cb->itemData(index).toInt();
-    if (flags & MIBSELECTION_VALUE)
+    if (flags & MibSelectionFlag::Value)
     {
         val_le->clear();
         SetValueWidget();
@@ -215,7 +216,7 @@ void MibSelection::GetSelectedOid(const QString& oid)
 }
 
 // Callback when the user presses the OK button
-void MibSelection::OKButtonPressed(void)
+void MibSelection::OKButtonPressed()
 {
     // Fill-in pdu and do validation checking
     if (result_oid.isEmpty())
@@ -377,8 +378,8 @@ void MibSelection::SetOidInfoType(const QString& oid)
     QString outinfo = "";
     const MibNodeInfo *thenode;
     const MibTypeInfo *thetype;
-    type = NULL;
-    node = NULL;
+    type = nullptr;
+    node = nullptr;
 
     if (poid.valid() == true)
     {
@@ -420,7 +421,7 @@ void MibSelection::SetOidInfoType(const QString& oid)
 
             const MibAccess access = thenode->Access();
             if ((access != MibAccess::ReadWrite) && 
-                (access != MibAccess::ReadCreate) && (flags & MIBSELECTION_SET))
+                (access != MibAccess::ReadCreate) && (flags & MibSelectionFlag::Set))
                 outinfo += tr("<br><b><font color=red>WARNING: object is not writable!</font></b>");
 
             type = thetype;
@@ -430,11 +431,11 @@ void MibSelection::SetOidInfoType(const QString& oid)
     oid_le->setText(outoid);
     result_oid = oid_le->text();
 
-    if (flags & (MIBSELECTION_SET|MIBSELECTION_TYPE))
+    if (flags & (MibSelectionFlag::Set | MibSelectionFlag::Type))
         infolabel->setText(outinfo);
 }
 
-void MibSelection::SetValueWidget(void)
+void MibSelection::SetValueWidget()
 {
     val_cb->clear();
     val_cb->setVisible(false);
@@ -460,26 +461,26 @@ void MibSelection::SetValueWidget(void)
         case sNMP_SYNTAX_OID:
         case sNMP_SYNTAX_IPADDR:
             val_le->setMaxLength(65535);
-            val_le->setValidator(NULL);
+            val_le->setValidator(nullptr);
             break;
         case sNMP_SYNTAX_INT32:
             // Detach before deleting: QLineEdit keeps its own pointer to the
             // validator, and deleting a QObject that the widget also parents
             // leaves that pointer dangling until the setValidator two lines
             // below.
-            val_le->setValidator(NULL);
+            val_le->setValidator(nullptr);
             delete validator;
             validator = new IntValidator(false, val_le);
             val_le->setValidator(validator);
             break;
         case sNMP_SYNTAX_CNTR64:
-            val_le->setValidator(NULL);
+            val_le->setValidator(nullptr);
             delete validator64;
             validator64 = new UInt64Validator(val_le);
             val_le->setValidator(validator64);
             break;
         default:
-            val_le->setValidator(NULL);
+            val_le->setValidator(nullptr);
             delete validator;
             validator = new IntValidator(true, val_le);
             val_le->setValidator(validator);
@@ -586,7 +587,7 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
     SetSyntax(init_syntax);
 
     // Do we draw the value box ?
-    if (flags & MIBSELECTION_VALUE)
+    if (flags & MibSelectionFlag::Value)
     {
         val_le->setFocus(Qt::OtherFocusReason);
 

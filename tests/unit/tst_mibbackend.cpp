@@ -25,7 +25,7 @@ namespace
 
 // The shipped tree, as Preferences configures it: one directory per MIB
 // family, because that is how the files are laid out.
-QStringList MibSearchPaths(void)
+QStringList MibSearchPaths()
 {
     QStringList paths;
     QDir root(QStringLiteral(SNMPB_TEST_MIB_DIR));

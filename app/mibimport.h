@@ -31,14 +31,14 @@ public:
     explicit MibImportDialog(Snmpb *snmpb, QWidget *parent = nullptr);
 
 private slots:
-    void AddFiles(void);
-    void AddFolder(void);
-    void RemoveSelected(void);
-    void DoImport(void);
+    void AddFiles();
+    void AddFolder();
+    void RemoveSelected();
+    void DoImport();
 
 private:
     void AddPaths(const QStringList &paths);
-    void RefreshSummary(void);
+    void RefreshSummary();
 
     // Returns the number of files that ended up in the library. `outcomes`
     // carries one human-readable line per source path, which is what the

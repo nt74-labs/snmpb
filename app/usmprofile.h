@@ -5,9 +5,9 @@
 
 #include "snmpb.h"
 #include "ui_usmprofile.h"
-#include <qdialog.h>
-#include <qtreewidget.h>
-#include <qlist.h>
+#include <QDialog>
+#include <QTreeWidget>
+#include <QList>
 #include <QVector>
 
 class USMProfile: public QObject
@@ -15,25 +15,25 @@ class USMProfile: public QObject
     Q_OBJECT
     
 public:
-    USMProfile(Ui_USMProfile *uiup, QString *n = NULL);
+    USMProfile(Ui_USMProfile *uiup, QString *n = nullptr);
     ~USMProfile();
 
     int IsPartOfUSMProfile(QTreeWidgetItem *item);
     int SelectUSMProfile(QTreeWidgetItem * item);
-    QTreeWidgetItem *GetUserWidgetItem(void);
+    QTreeWidgetItem *GetUserWidgetItem();
 
     void SetName(QString n);
-    QString GetName(void);
-    void SetSecName(void);
+    QString GetName();
+    void SetSecName();
 
-    void SetAuthProto(void);
-    int GetAuthProto(void);
-    void SetAuthPass(void);
-    QString GetAuthPass(void);
-    void SetPrivProto(void);
-    int GetPrivProto(void);
-    void SetPrivPass(void);
-    QString GetPrivPass(void);
+    void SetAuthProto();
+    int GetAuthProto();
+    void SetAuthPass();
+    QString GetAuthPass();
+    void SetPrivProto();
+    int GetPrivProto();
+    void SetPrivPass();
+    QString GetPrivPass();
     void SetSecurity(int aprot, QString apass, int pprot, QString ppass);
 
 protected:
@@ -67,24 +67,24 @@ class USMProfileManager: public QObject
 public:
     USMProfileManager(Snmpb *snmpb);
     ~USMProfileManager();
-    void Execute(void);
+    void Execute();
 
-    QStringList GetUsersList(void);
+    QStringList GetUsersList();
 
 protected:
     QAction *addAct;
     QAction *deleteAct;
 
 protected slots:
-    void SetSecName(void);
-    void SetAuthProto(void);
-    void SetAuthPass(void);
-    void SetPrivProto(void);
-    void SetPrivPass(void);
+    void SetSecName();
+    void SetAuthProto();
+    void SetAuthPass();
+    void SetPrivProto();
+    void SetPrivPass();
     void SelectedUSMProfile( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void USMSecNameChange(QTreeWidgetItem * item, int column);
-    void Add(void);
-    void Delete(void);
+    void Add();
+    void Delete();
     void ContextMenu ( const QPoint & );
 
     // Convertion utilities
@@ -97,7 +97,7 @@ private:
     // USM profiles are edited in place by the dialog's setters, exactly like
     // agent profiles. Cancel restores these, so a rejected passphrase change
     // never reaches the running USM table.
-    QVector<USMProfileState> SnapshotUsers(void) const;
+    QVector<USMProfileState> SnapshotUsers() const;
     void RestoreUsers(const QVector<USMProfileState> &states,
                       const QString &selectName);
 

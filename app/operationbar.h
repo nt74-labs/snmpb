@@ -52,7 +52,7 @@ signals:
 public:
     // The OID the operations above would act on right now: the field's text,
     // trimmed and without a leading dot. Empty when the field is empty.
-    QString currentOid(void) const { return targetOid(); }
+    QString currentOid() const { return targetOid(); }
 
 private slots:
     void oidChanged();

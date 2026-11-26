@@ -115,7 +115,7 @@ MibLintIssue Issue(int line, int column, MibLintIssue::Severity severity,
 // Every identifier at the left margin that starts a definition. Macros are
 // listed because those are the definitions whose "::=" only appears many lines
 // later, and they are exactly the ones a duplicate-name check must see.
-const QRegularExpression &DefinitionRegex(void)
+const QRegularExpression &DefinitionRegex()
 {
     static const QRegularExpression re(
         QStringLiteral("^(\\s*)([A-Za-z][A-Za-z0-9_-]*)\\s+"
@@ -126,14 +126,14 @@ const QRegularExpression &DefinitionRegex(void)
     return re;
 }
 
-const QRegularExpression &AssignmentRegex(void)
+const QRegularExpression &AssignmentRegex()
 {
     static const QRegularExpression re(
         QStringLiteral("^(\\s*)([A-Za-z][A-Za-z0-9_-]*)\\s*::=\\s*(.*)$"));
     return re;
 }
 
-const QRegularExpression &OidAssignmentRegex(void)
+const QRegularExpression &OidAssignmentRegex()
 {
     static const QRegularExpression re(
         QStringLiteral("^\\s*(?:[A-Za-z][A-Za-z0-9_-]*)\\s*::=\\s*\\{\\s*"
@@ -205,7 +205,7 @@ Imports ParseImports(const QStringList &code)
 
 } // namespace
 
-const QHash<QString, QString> &MibLint::WellKnownRootOids(void)
+const QHash<QString, QString> &MibLint::WellKnownRootOids()
 {
     // The handful of names every MODULE-IDENTITY hangs off, and the OID each
     // resolves to without asking the compiler. The two exceptions a MIB may

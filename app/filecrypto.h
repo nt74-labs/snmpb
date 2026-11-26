@@ -31,7 +31,7 @@
 namespace FileCrypto
 {
 // A fresh 256-bit key from OpenSSL's CSPRNG. Empty on internal error.
-QByteArray NewKey(void);
+QByteArray NewKey();
 
 // True when @p bytes carry the envelope magic and version this build reads.
 bool IsEnvelope(const QByteArray &bytes);

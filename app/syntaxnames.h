@@ -61,7 +61,7 @@ inline QString CsvField(int syntax)
     case sNMP_SYNTAX_INT32:          return QStringLiteral("INTEGER");
     case sNMP_SYNTAX_OCTETS:         return QStringLiteral("OCTET STRING");
     case sNMP_SYNTAX_OID:            return QStringLiteral("OBJECT IDENTIFIER");
-    case sNMP_SYNTAX_NULL:           return QStringLiteral("NULL");
+    case sNMP_SYNTAX_NULL:           return QStringLiteral("nullptr");
     case sNMP_SYNTAX_IPADDR:         return QStringLiteral("IpAddress");
     case sNMP_SYNTAX_CNTR32:         return QStringLiteral("Counter32");
     case sNMP_SYNTAX_GAUGE32:        return QStringLiteral("Gauge32");

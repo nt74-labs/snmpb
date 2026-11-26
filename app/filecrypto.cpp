@@ -30,7 +30,7 @@ QByteArray AuthenticatedData(const QByteArray &purpose)
 
 namespace FileCrypto
 {
-QByteArray NewKey(void)
+QByteArray NewKey()
 {
     QByteArray key(KeySize, Qt::Uninitialized);
     if (RAND_bytes(reinterpret_cast<unsigned char *>(key.data()), KeySize) != 1)

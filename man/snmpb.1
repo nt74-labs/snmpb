@@ -33,7 +33,11 @@ Standard Qt platform selection, e.g.\fIoffscreen\fR for headless smoke tests.
 .SH FILES
 .TP
 .I ~/.config/SnmpB/
-User preferences, agent profiles, USM users and log settings.
+User preferences (the Qt native settings store).
+.TP
+.I ~/.local/share/SnmpB/
+Agent profiles (agents.ini), USM users (usm_users.dat), the boot counter,
+log settings and imported MIB packs.
 .TP
 .I share/snmpb/mibs/
 MIB modules installed with the application.

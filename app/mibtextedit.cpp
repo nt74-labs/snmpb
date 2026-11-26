@@ -10,8 +10,8 @@
 #include <QSet>
 #include <QStringListModel>
 #include <QToolTip>
-#include <qfileinfo.h>
-#include <qmessagebox.h>
+#include <QFileInfo>
+#include <QMessageBox>
 
 #include <algorithm>
 
@@ -114,7 +114,7 @@ void MibTextEdit::insertFromMimeData( const QMimeData *source )
             }
             else
             {
-                QMessageBox::critical(NULL, tr("SnmpB: Open MIB File"),
+                QMessageBox::critical(nullptr, tr("SnmpB: Open MIB File"),
                         tr("Cannot open file %1: %2.\n")
                         .arg(file.fileName())
                         .arg(file.errorString()));
@@ -154,7 +154,7 @@ const EditorDiagnostic *MibTextEdit::DiagnosticAt(int line) const
     return nullptr;
 }
 
-void MibTextEdit::UpdateHighlights(void)
+void MibTextEdit::UpdateHighlights()
 {
     QList<QTextEdit::ExtraSelection> selections;
 
@@ -440,7 +440,7 @@ void MibTextEdit::keyPressEvent(QKeyEvent *event)
     }
 }
 
-QString MibTextEdit::CurrentWordPrefix(void) const
+QString MibTextEdit::CurrentWordPrefix() const
 {
     QTextCursor cursor = textCursor();
     const QString line = cursor.block().text();
@@ -453,7 +453,7 @@ QString MibTextEdit::CurrentWordPrefix(void) const
     return line.mid(start, column - start);
 }
 
-void MibTextEdit::RefreshCompletionModel(void)
+void MibTextEdit::RefreshCompletionModel()
 {
     if (wordsDirty)
     {
@@ -488,7 +488,7 @@ void MibTextEdit::RefreshCompletionModel(void)
         model->setStringList(sorted);
 }
 
-void MibTextEdit::ShowCompletions(void)
+void MibTextEdit::ShowCompletions()
 {
     if (textCursor().hasSelection())
         return;
@@ -523,7 +523,7 @@ void MibTextEdit::InsertCompletion(const QString &word)
     setTextCursor(cursor);
 }
 
-void MibTextEdit::IndentSelection(void)
+void MibTextEdit::IndentSelection()
 {
     QTextCursor cursor = textCursor();
 
@@ -549,7 +549,7 @@ void MibTextEdit::IndentSelection(void)
     edit.endEditBlock();
 }
 
-void MibTextEdit::UnindentSelection(void)
+void MibTextEdit::UnindentSelection()
 {
     QTextCursor cursor = textCursor();
 
@@ -627,17 +627,17 @@ void MibTextEdit::MoveLine(int delta)
     ensureCursorVisible();
 }
 
-void MibTextEdit::MoveLineUp(void)
+void MibTextEdit::MoveLineUp()
 {
     MoveLine(-1);
 }
 
-void MibTextEdit::MoveLineDown(void)
+void MibTextEdit::MoveLineDown()
 {
     MoveLine(1);
 }
 
-void MibTextEdit::DuplicateLine(void)
+void MibTextEdit::DuplicateLine()
 {
     const QTextCursor cursor = textCursor();
     const int number = cursor.blockNumber();
@@ -655,7 +655,7 @@ void MibTextEdit::DuplicateLine(void)
     setTextCursor(placed);
 }
 
-void MibTextEdit::DeleteLine(void)
+void MibTextEdit::DeleteLine()
 {
     const QTextBlock block = textCursor().block();
 
@@ -676,7 +676,7 @@ void MibTextEdit::DeleteLine(void)
     cursor.removeSelectedText();
 }
 
-void MibTextEdit::ToggleComment(void)
+void MibTextEdit::ToggleComment()
 {
     QTextCursor cursor = textCursor();
 
@@ -748,7 +748,7 @@ void MibTextEdit::ToggleComment(void)
     edit.endEditBlock();
 }
 
-void MibTextEdit::ZoomIn(void)
+void MibTextEdit::ZoomIn()
 {
     QFont current = document()->defaultFont();
     const int size = qMin(32, qMax(6, current.pointSize() + 1));
@@ -756,7 +756,7 @@ void MibTextEdit::ZoomIn(void)
     document()->setDefaultFont(current);
 }
 
-void MibTextEdit::ZoomOut(void)
+void MibTextEdit::ZoomOut()
 {
     QFont current = document()->defaultFont();
     const int size = qMax(6, current.pointSize() - 1);
@@ -764,21 +764,21 @@ void MibTextEdit::ZoomOut(void)
     document()->setDefaultFont(current);
 }
 
-void MibTextEdit::ZoomReset(void)
+void MibTextEdit::ZoomReset()
 {
     QFont current = document()->defaultFont();
     current.setPointSize(basePointSize);
     document()->setDefaultFont(current);
 }
 
-void MibTextEdit::ToggleWordWrap(void)
+void MibTextEdit::ToggleWordWrap()
 {
     setLineWrapMode(lineWrapMode() == QTextEdit::WidgetWidth
                         ? QTextEdit::NoWrap
                         : QTextEdit::WidgetWidth);
 }
 
-void MibTextEdit::FormatDocument(void)
+void MibTextEdit::FormatDocument()
 {
     const QString before = toPlainText();
     const QString after = MibLint::Format(before);

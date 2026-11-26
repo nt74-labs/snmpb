@@ -33,52 +33,52 @@ class Snmpb: public QObject
     Q_OBJECT
     
 public:
-    Snmpb(void);
+    Snmpb();
     ~Snmpb();
     void BindToGUI(QMainWindow *mw);
-    Ui_MainW* MainUI(void);
-    QWidget* MainWindow(void);
-    Agent* AgentObj(void);
+    Ui_MainW* MainUI();
+    QWidget* MainWindow();
+    Agent* AgentObj();
     // The address bar's current OID, trimmed and without a leading dot; the
     // poll dialog's "Add Current" button takes it as its candidate.
-    QString OperationBarOid(void) const;
-    Trap* TrapObj(void);
-    MibViewLoader* MibLoaderObj(void);
-    MibModule* MibModuleObj(void);
-    MibEditor* MibEditorObj(void);
-    AgentProfileManager* APManagerObj(void);
-    USMProfileManager* UPManagerObj(void);
-    Preferences* PreferencesObj(void);
+    QString OperationBarOid() const;
+    Trap* TrapObj();
+    MibViewLoader* MibLoaderObj();
+    MibModule* MibModuleObj();
+    MibEditor* MibEditorObj();
+    AgentProfileManager* APManagerObj();
+    USMProfileManager* UPManagerObj();
+    Preferences* PreferencesObj();
 
-    void CheckForConfigFiles(void);
-    QString GetBootCounterConfigFile(void);
-    QString GetUsmUsersConfigFile(void);
-    QString GetAgentsConfigFile(void);
-    QString GetLogConfigFile(void);
+    void CheckForConfigFiles();
+    QString GetBootCounterConfigFile();
+    QString GetUsmUsersConfigFile();
+    QString GetAgentsConfigFile();
+    QString GetLogConfigFile();
 
 public slots:
-    void ShowTreeTab(void);
-    void ShowModulesTab(void);
-    void ShowEditorTab(void);
-    void ShowDiscoveryTab(void);
-    void ShowTrapsTab(void);
-    void ShowLogTab(void);
-    void ShowWatchesTab(void);
-    void ShowPollsTab(void);
+    void ShowTreeTab();
+    void ShowModulesTab();
+    void ShowEditorTab();
+    void ShowDiscoveryTab();
+    void ShowTrapsTab();
+    void ShowLogTab();
+    void ShowWatchesTab();
+    void ShowPollsTab();
     // "Bookmark This OID…" for whatever the address bar currently holds.
-    void BookmarkCurrentOid(void);
+    void BookmarkCurrentOid();
     // Opens the Create Poll dialog.
-    void CreatePoll(void);
+    void CreatePoll();
     // A bookmark's restore: selects its agent profile (when it still exists)
     // and reveals its object in the MIB tree, which fills the address bar.
     void RestoreBookmark(const QString &oid, const QString &profile);
     // Raises the Query Results page and gives it the keyboard. Every operation
     // (walk, get, set, table view) lands there, so it is what the user asked
     // for, not wherever the focus happened to be.
-    void ShowQueryResults(void);
-    void Find(void);
-    void FindNext(void);
-    void ReloadMibs(void);
+    void ShowQueryResults();
+    void Find();
+    void FindNext();
+    void ReloadMibs();
     void ManageAgentProfiles(bool);
     void ManageUSMProfiles(bool);
     void ManagePreferences(bool);

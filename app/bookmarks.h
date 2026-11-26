@@ -38,13 +38,13 @@ public:
     explicit BookmarkManager(Snmpb *snmpb);
 
     // Loads the stored list. Called once at startup.
-    void Load(void);
+    void Load();
 
     // The Bookmarks menu, as built by mainw.ui: the two fixed entries stay,
     // the stored list appears between them and is rebuilt on every show.
     void AttachMenu(QMenu *menu);
 
-    BookmarkStore &store(void) { return m_store; }
+    BookmarkStore &store() { return m_store; }
 
 public slots:
     // Opens the "Bookmark This OID…" dialog for `oid`. Refusals (empty OID,
@@ -53,7 +53,7 @@ public slots:
     void PromptNew(const QString &oid);
 
     // Opens the manage dialog; edits are published on accept only.
-    void Manage(void);
+    void Manage();
 
     // Selects the bookmark's profile and OID in the main window.
     void Restore(int row);
@@ -64,10 +64,10 @@ signals:
     void restoreRequested(const QString &oid, const QString &profile);
 
 private slots:
-    void RebuildList(void);
+    void RebuildList();
 
 private:
-    void Save(void);
+    void Save();
 
     Snmpb *s;
     BookmarkStore m_store;

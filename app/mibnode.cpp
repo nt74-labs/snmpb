@@ -6,7 +6,7 @@
 
 #include "mibdescribe.h"
 
-MibNode::MibNode(enum MibType mibtype, const MibNodeInfo *node,
+MibNode::MibNode(MibType mibtype, const MibNodeInfo *node,
                  MibNode *parent, MibNode *sibling)
     : QTreeWidgetItem(parent, sibling)
     , Type(mibtype)
@@ -31,14 +31,14 @@ MibNode::MibNode(enum MibType mibtype, const MibNodeInfo *node,
 
 MibNode::MibNode(QString label, QTreeWidget* parent)
     : QTreeWidgetItem(parent)
-    , Type(MIBNODE_NODE)
+    , Type(MibType::Node)
     , Node(nullptr)
 {
     setText(0, label);
     UpdateIcon();
 }
 
-void MibNode::UpdateIcon(void)
+void MibNode::UpdateIcon()
 {
     const QPalette palette =
         treeWidget() ? treeWidget()->palette() : QApplication::palette();
@@ -46,8 +46,8 @@ void MibNode::UpdateIcon(void)
     setIcon(0, MibIcons::ForNode(Node, palette));
 }
 
-QString MibNode::GetOid(void)
+QString MibNode::GetOid()
 {
-    // If the Node is NULL, this is the root node, return the iso OID ...
+    // A null node means the root: the walk starts at the iso OID.
     return (Node ? Node->OidString() : QStringLiteral("1"));
 }

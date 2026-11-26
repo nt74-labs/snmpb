@@ -3,9 +3,9 @@
 #ifndef MIBEDITOR_H
 #define MIBEDITOR_H
 
-#include <qwidget.h>
-#include <qlabel.h>
-#include <qtextedit.h>
+#include <QWidget>
+#include <QLabel>
+#include <QTextEdit>
 
 #include <QHash>
 #include <QTimer>
@@ -34,43 +34,43 @@ public:
     // hands it the page built by the .ui file, so all of the existing widget
     // wiring (marker, status bar, verification log) keeps working unchanged.
     void AttachWindow(QWidget *page);
-    void ShowWindow(void);
-    void CloseWindow(void);
-    bool IsWindowActive(void) const;
+    void ShowWindow();
+    void CloseWindow();
+    bool IsWindowActive() const;
 
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
 
 public slots:
-    void MibFileNew(void);
-    void MibFileOpen(void);
+    void MibFileNew();
+    void MibFileOpen();
     void MibFileOpen(QString fileName);
-    void MibFileSave(void);
-    void MibFileSaveAs(void);
-    void VerifyMIB(void);
-    void ExtractMIBfromRFC(void);
+    void MibFileSave();
+    void MibFileSaveAs();
+    void VerifyMIB();
+    void ExtractMIBfromRFC();
     void SelectedLogEntry(QListWidgetItem *item);
-    void SetLineNumStatus(void); 
+    void SetLineNumStatus(); 
     void MibFileModified(bool modified);
-    void GotoLine(void);
-    void Find(void);
-    void Replace(void);
-    void ExecuteGotoLine(void);
-    void ExecuteFind(void);
-    void ExecuteFindNext(void);
-    void ExecuteReplace(void);
-    void ExecuteFindNextReplace(void);
-    void ExecuteReplaceAll(void);
+    void GotoLine();
+    void Find();
+    void Replace();
+    void ExecuteGotoLine();
+    void ExecuteFind();
+    void ExecuteFindNext();
+    void ExecuteReplace();
+    void ExecuteFindNextReplace();
+    void ExecuteReplaceAll();
     void SetCurrentFileName(const QString &FileName);
 
     // Runs the structural checks and repaints the squiggles. Debounced while
     // typing, so it is cheap enough to run on every change.
-    void RunLint(void);
+    void RunLint();
 
     // MIB -> Check Syntax: the same checks, listed in the log so every finding
     // is one double-click away from its line.
-    void CheckSyntax(void);
-    void JumpToFirstProblem(void);
+    void CheckSyntax();
+    void JumpToFirstProblem();
 
 private:
     void Find(bool reevaluate);
@@ -79,16 +79,16 @@ private:
     // A save is not finished when the bytes are on disk: the module has to be
     // re-parsed, re-indexed and, when it is loaded, put back into the tree.
     bool WriteFile(const QString &path, QString *error);
-    void AfterSave(void);
-    bool MaybeSave(void);
-    void UpdateWindowTitle(void);
-    QString SuggestedFileName(void) const;
+    void AfterSave();
+    bool MaybeSave();
+    void UpdateWindowTitle();
+    QString SuggestedFileName() const;
 
     // A menu bar of its own: the window is separate, so a File menu that only
     // exists in the main window is a File menu the user cannot find.
     void BuildMenuBar(QWidget *window, QVBoxLayout *layout);
-    void UpdateSyntaxStatus(void);
-    void RefreshVocabulary(void);
+    void UpdateSyntaxStatus();
+    void RefreshVocabulary();
 
 private:
     Snmpb *s;

@@ -82,8 +82,10 @@ inline void SetConnectTimeout(T *mapping, unsigned int milliseconds)
     if constexpr (has_connect_timeout<T>::value)
         mapping->set_connect_timeout(milliseconds);
     else
-        (void) mapping;
-    (void) milliseconds;
+    {
+        (void)mapping;      // no timeout setter on this transport: nothing to tune
+        (void)milliseconds;
+    }
 }
 
 } // namespace snmpb

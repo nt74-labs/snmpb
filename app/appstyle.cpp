@@ -344,7 +344,7 @@ public:
         return QObject::eventFilter(watched, event);
     }
 
-    static void Apply(void)
+    static void Apply()
     {
         qApp->setStyleSheet(BuildStyleSheet(qApp->palette()));
     }

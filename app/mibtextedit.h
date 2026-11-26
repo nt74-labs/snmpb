@@ -26,7 +26,7 @@ class MibTextEdit: public QTextEdit
     Q_OBJECT
 
 public:
-    MibTextEdit(QWidget *parent = 0);
+    MibTextEdit(QWidget *parent = nullptr);
 
     // Extra words offered by completion on top of the document's own
     // identifiers: the MIB keywords, the base types, the module names the
@@ -42,31 +42,31 @@ signals:
     void FileLoaded( const QString& fileName );
 
 public slots:
-    void ToggleComment(void);
-    void DuplicateLine(void);
-    void DeleteLine(void);
-    void MoveLineUp(void);
-    void MoveLineDown(void);
-    void IndentSelection(void);
-    void UnindentSelection(void);
-    void ZoomIn(void);
-    void ZoomOut(void);
-    void ZoomReset(void);
-    void ToggleWordWrap(void);
-    void FormatDocument(void);
-    void ShowCompletions(void);
+    void ToggleComment();
+    void DuplicateLine();
+    void DeleteLine();
+    void MoveLineUp();
+    void MoveLineDown();
+    void IndentSelection();
+    void UnindentSelection();
+    void ZoomIn();
+    void ZoomOut();
+    void ZoomReset();
+    void ToggleWordWrap();
+    void FormatDocument();
+    void ShowCompletions();
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
     bool event(QEvent *event) override;
 
 private:
-    void UpdateHighlights(void);
+    void UpdateHighlights();
     void MoveLine(int delta);
     void ReplaceBlockText(int blockNumber, const QString &text);
     void InsertCompletion(const QString &word);
-    QString CurrentWordPrefix(void) const;
-    void RefreshCompletionModel(void);
+    QString CurrentWordPrefix() const;
+    void RefreshCompletionModel();
     const EditorDiagnostic *DiagnosticAt(int line) const;
     int MatchingBracket(int position) const;
 

@@ -133,12 +133,14 @@ public:
 
         SocketAddrType socket_address;
         SocketLengthType socket_address_len = sizeof(socket_address);
-        if (!address.get_socket_address((struct sockaddr *)&socket_address,
-                                        &socket_address_len))
+        if (!address.get_socket_address(
+                reinterpret_cast<struct sockaddr *>(&socket_address),
+                &socket_address_len))
             return SNMP_CLASS_TL_FAILED;
 
-        if (::sendto(fd_, (const char *)message, (int)length, 0,
-                     (struct sockaddr *)&socket_address, socket_address_len) < 0)
+        if (::sendto(fd_, message, static_cast<int>(length), 0,
+                     reinterpret_cast<struct sockaddr *>(&socket_address),
+                     socket_address_len) < 0)
             return SNMP_CLASS_TL_FAILED;
 
         return SNMP_CLASS_SUCCESS;
@@ -152,8 +154,11 @@ public:
 
         SocketAddrType from;
         SocketLengthType from_len = sizeof(from);
-        const int received = ::recvfrom(fd_, (char *)message, (int)max_length, 0,
-                                        (struct sockaddr *)&from, &from_len);
+        const int received = ::recvfrom(fd_, message,
+                                        static_cast<int>(max_length), 0,
+                                        reinterpret_cast<struct sockaddr *>(
+                                            &from),
+                                        &from_len);
         if (received < 0) {
             if (!WouldBlock(SocketError()))
                 fatal_ = true;             // a read error the loop cannot fix
@@ -428,13 +433,14 @@ int TrapReceiver::Reply(SnmpSocket fd, Pdu &pdu, SnmpTarget &target)
         OctetStr security_name;
         long security_model = SNMP_SECURITY_MODEL_USM;
         if (target.get_type() == SnmpTarget::type_utarget) {
-            UTarget &utarget = (UTarget &)target;
+            UTarget &utarget = static_cast<UTarget &>(target);
             utarget.get_security_name(security_name);
             security_model = utarget.get_security_model();
         }
 
         if (message.loadv3(session_->get_mpv3(), pdu, engine_id, security_name,
-                           (int)security_model, version3) != SNMP_CLASS_SUCCESS)
+                           static_cast<int>(security_model),
+                           version3) != SNMP_CLASS_SUCCESS)
             return SNMP_CLASS_ERROR;
     } else {
         OctetStr community;

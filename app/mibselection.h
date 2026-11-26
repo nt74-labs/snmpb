@@ -12,17 +12,26 @@
 #include "mibbackend.h"
 #include "snmp_pp/snmp_pp.h"
 
-#define MIBSELECTION_NONE   0x0
-#define MIBSELECTION_SET    0x1
-#define MIBSELECTION_VALUE  0x2
-#define MIBSELECTION_TYPE   0x4
+// Which controls the caller needs for its operation: the SET button
+// (operations that send to an agent), the value editor, and/or the type
+// picker. Combinations are built with the | operator.
+enum class MibSelectionFlag
+{
+    None  = 0x0,
+    Set   = 0x1,
+    Value = 0x2,
+    Type  = 0x4,
+};
+
+Q_DECLARE_FLAGS(MibSelectionFlags, MibSelectionFlag)
+Q_DECLARE_OPERATORS_FOR_FLAGS(MibSelectionFlags)
 
 // Validates the integer forms a SET operation may carry: signed Integer32,
 // and the unsigned Counter32/Unsigned32/Gauge32 when @p is_unsigned is set.
 class IntValidator: public QValidator
 {
 public:
-    IntValidator(bool is_unsigned, QObject *parent = 0): QValidator(parent)
+    IntValidator(bool is_unsigned, QObject *parent = nullptr): QValidator(parent)
     {
         is_uint = is_unsigned;
     }
@@ -77,7 +86,7 @@ private:
 class UInt64Validator: public QValidator
 {
 public:
-    UInt64Validator(QObject *parent = 0): QValidator(parent) {}
+    UInt64Validator(QObject *parent = nullptr): QValidator(parent) {}
 
     State validate (QString& input, int& pos) const
     {
@@ -113,32 +122,33 @@ class MibSelection: public QObject
     Q_OBJECT
     
 public:
-    MibSelection(Snmpb *snmpb, QWidget *parent, QString title, int _flags);
+    MibSelection(Snmpb *snmpb, QWidget *parent, QString title,
+                 MibSelectionFlags _flags);
     ~MibSelection();
 
     bool run(const QString& init_oid = "", 
              int init_syntax = -1, const QString& init_val = "");
     void bgrun(const QString& oid);
 
-    Vb *GetVarbind(void);
-    QString GetSyntaxLabel(void);
-    int GetSyntaxCode(void);
-    QString GetOid(void);
-    QString GetValue(void);
-    QString GetName(void);
-    const MibNodeInfo *GetNode(void);
+    Vb *GetVarbind();
+    QString GetSyntaxLabel();
+    int GetSyntaxCode();
+    QString GetOid();
+    QString GetValue();
+    QString GetName();
+    const MibNodeInfo *GetNode();
 
 public slots:
     void GetValueCb(int index);
-    void GetValueLe(void);
-    void GetOidLe(void);
+    void GetValueLe();
+    void GetOidLe();
     void GetSelectedOid(const QString& oid);
     void GetSyntaxCb(int index);
-    void OKButtonPressed(void);
+    void OKButtonPressed();
 
 protected:
     void SetOidInfoType(const QString& oid);
-    void SetValueWidget(void);
+    void SetValueWidget();
     void SetSyntax(int st = -1);
 
 private:
@@ -166,7 +176,7 @@ private:
     QString result_oid;
     int     result_syntax;
 
-    int flags;
+    MibSelectionFlags flags;
 
     IntValidator *validator;
     UInt64Validator *validator64;
