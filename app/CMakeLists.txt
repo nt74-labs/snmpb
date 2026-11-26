@@ -225,6 +225,26 @@ qt_add_executable(snmpb ${GUI_SOURCES})
 # compiled and every MIB tree icon is missing at runtime.
 set_target_properties(snmpb PROPERTIES AUTORCC ON)
 
+if(WIN32)
+    # GUI subsystem.  Without WIN32_EXECUTABLE the linker marks snmpb.exe as
+    # a console application and every launch allocates a terminal window
+    # beside the main window.  Qt6 links its entry-point shim
+    # (Qt6::EntryPointImplementation, WinMain -> main) automatically once
+    # this property is set, so main() stays the entry point.
+    set_target_properties(snmpb PROPERTIES WIN32_EXECUTABLE TRUE)
+
+    # The embedded resources make snmpb.exe a native Windows binary: the
+    # icon Explorer, the Start Menu, the taskbar and the installer shortcut
+    # display, and the version fields of the Properties/Details page.  The
+    # template is generated rather than checked in so the .ico reference can
+    # be absolute (the resource compiler resolves paths from its working
+    # directory, which differs per generator).
+    enable_language(RC)
+    set(SNMPB_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/images/snmpb.ico")
+    configure_file(snmpb.rc.in snmpb.rc @ONLY)
+    target_sources(snmpb PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/snmpb.rc")
+endif()
+
 target_link_libraries(snmpb PRIVATE
     Qt6::Widgets
     snmpb_mib
