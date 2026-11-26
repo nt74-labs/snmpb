@@ -31,8 +31,9 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
+#include <QTemporaryFile>
 
-#include "secureconfig.h"
+#include "protectedstore.h"
 
 namespace {
 
@@ -54,13 +55,66 @@ AgentProfileManager::~AgentProfileManager()
     // dialog's tree, and ~AgentProfile() must not touch a deleted tree.
     qDeleteAll(agents);
     agents.clear();
+
+    // Explicit order, not member-destruction order: QSettings must flush
+    // (a no-op, every save already synced) while the working file still
+    // exists, and the working file's autoRemove must run after that. As
+    // parented QObjects both would die after the members, in the wrong
+    // order.
+    delete settings;
+    settings = nullptr;
+    delete working;
+    working = nullptr;
 }
 
 AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
 {
     s = snmpb;
 
-    settings = new QSettings(s->GetAgentsConfigFile(), QSettings::IniFormat, this);
+    // The settings live on a plaintext working file (QTemporaryFile: 0600,
+    // removed with the manager); agents.ini on disk is its encrypted
+    // envelope. Anything the stored file holds -- an envelope from a
+    // previous run, or plaintext from a build before this existed -- is
+    // materialized into the working file first, so QSettings neither sees
+    // nor writes the stored form.
+    working = new QTemporaryFile;
+    if (!working->open())
+    {
+        qWarning("SnmpB: could not create the temporary working file for "
+                 "the agent profiles");
+        delete working;
+        working = nullptr;
+        return;
+    }
+    QString plainPath;
+    switch (ProtectedStore::MaterializeForRead(s->GetAgentsConfigFile(),
+                                               AgentsCredentialPurpose,
+                                               working, &plainPath))
+    {
+    case ProtectedStore::Read::TempPath:
+    case ProtectedStore::Read::Undecryptable:
+        // Undecryptable was moved aside and warned about; start empty.
+        break;
+    case ProtectedStore::Read::PlainPath:
+        if (QFile::exists(plainPath))
+        {
+            QFile stored(plainPath);
+            if (stored.open(QIODevice::ReadOnly))
+            {
+                working->write(stored.readAll());
+                working->flush();
+            }
+            // A pre-envelope file (an older build wrote it) upgrades on
+            // this start, before the first profile edit; on a machine
+            // without an OS store Publish stores the same plaintext,
+            // owner-only, which is the correct form there.
+            ProtectedStore::Publish(working->fileName(),
+                                    s->GetAgentsConfigFile(),
+                                    AgentsCredentialPurpose);
+        }
+        break;
+    }
+    settings = new QSettings(working->fileName(), QSettings::IniFormat);
 
     ap.setupUi(&apw);
 
@@ -271,13 +325,23 @@ void AgentProfileManager::WriteConfigFile (void)
     }
     settings->endArray();
 
-    // The file carries the communities and the TLS key passphrase, and the
-    // write above re-created it with umask permissions; flush and restrict.
+    // Flush to the working file, then publish it as the protected form of
+    // agents.ini (encrypted envelope, or plaintext owner-only where the OS
+    // has no credential store -- Publish reports which and warns once).
     settings->sync();
-    if (!RestrictToOwner(s->GetAgentsConfigFile()))
-        qWarning("SnmpB: could not restrict %s to its owner; the agent "
-                 "profiles stay readable by every user of this machine",
+    switch (ProtectedStore::Publish(working->fileName(),
+                                    s->GetAgentsConfigFile(),
+                                    AgentsCredentialPurpose))
+    {
+    case ProtectedStore::PublishResult::Encrypted:
+    case ProtectedStore::PublishResult::PlainFallback:
+        break;
+    case ProtectedStore::PublishResult::Failed:
+        qWarning("SnmpB: could not update %s; the last profile change "
+                 "exists in this session only",
                  qPrintable(s->GetAgentsConfigFile()));
+        break;
+    }
 }
 
 void AgentProfileManager::Execute (void)

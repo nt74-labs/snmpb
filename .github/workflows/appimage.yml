@@ -58,6 +58,7 @@ jobs:
             libarchive-tools curl python3 ca-certificates git \
             libgl1 libegl1 libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 \
             libxcb-cursor0 libglib2.0-0 libdbus-1-3 libdrm2 \
+            libsecret-1-0 libsecret-1-dev \
             xvfb
 
       - name: snmp++ 4.0.2 (pinned tarball, patches)

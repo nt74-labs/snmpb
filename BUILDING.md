@@ -23,6 +23,7 @@ Available presets: `linux-debug`, `linux-release`, `macos-debug`,
 | OpenSSL | 3.0 | SNMPv3 USM crypto |
 | snmp++ | 4.0 | built with OpenSSL, `SNMP_PP_NO_POLL_SYSCALL` |
 | net-snmp | 5.9 | MIB compiler and value renderer (ADR 0001); headers and libs |
+| libsecret-1 (Linux, optional) | 0.20 | the Secret Service client behind the credential files; without it they fall back to plaintext, owner-only |
 
 SnmpB has no vendored copies of these libraries. If a dependency is not in a
 system location, point CMake at a prefix.

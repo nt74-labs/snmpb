@@ -1142,6 +1142,41 @@ the same on the lab (Debian 13, system Qt 6.8), where a first start with
 fresh data dirs created `agents.ini` at 0600 while the non-credential
 files stayed at 644.
 
+#### G2. The credential files, encrypted at rest (owner decision, 2026-11-26)
+
+G made the files owner-only; the owner then asked for encryption done the
+way professional applications do it. Decision: AES-256-GCM envelopes
+(OpenSSL EVP — the library SNMPv3 and TLS already use; no home-grown
+cipher) under a 256-bit file key held by the operating system's own
+credential store — Keychain on macOS, DPAPI on Windows, libsecret on
+Linux — with a plaintext, owner-only fallback where no store exists
+(headless Linux), said once in the log. The threat model is recorded so
+nobody oversells it later: at rest, this protects backups, synced and
+shared homes, and permissions that got stripped in transit; a process
+running as the same user still wins, but such a process could also just
+launch SnmpB. The envelope is versioned and the purpose string
+authenticated, so a blob cannot travel between the two files;
+`usm_users.dat` persistence moved behind the same envelope (snmp++'s
+save_users/load_users still do the plaintext work, on a temporary file the
+policy module publishes over the stored form — the bridge is documented in
+`app/protectedstore.h`).
+
+**Status 2026-11-26: done.** Three new modules (`app/filecrypto.*`,
+`app/secretstore.*`, `app/protectedstore.*`), the two writers and the
+`Agent` load path rewired, two new suites (`unit-filecrypto`,
+`unit-protectedstore`; 19 → 22). Verified end to end on the lab with a
+real headless Secret Service (gnome-keyring under dbus-run-session): a
+first start with a working keyring writes `agents.ini` as an envelope at
+0600; the next start reads it back with no warning; a fresh keyring — the
+key is gone — moves the file to `agents.ini.undecryptable`, warns with both
+paths, and recreates the default profiles. The no-store case (no dbus
+session) keeps plaintext at 0600 after the one-time warning. On macOS the
+suites run against the real Keychain (`org.snmpb.SnmpB` /
+`config-file-key` in the login keychain); DPAPI compiles in CI and gets
+its first real run with the Windows job. Strict warnings-as-errors build
+and 22/22 suites on macOS and on the lab (Debian 13, libsecret compiled
+in, runtime falling back).
+
 #### H. Comment hygiene — the final rewrite pass (after A–G, before Phase 8)
 
 Every fix so far carried a comment explaining the defect it removed, the

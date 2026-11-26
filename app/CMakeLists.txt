@@ -99,6 +99,44 @@ set(GUI_SOURCES
     varbinds.ui
     )
 
+# The credential-file protection: the AES-GCM envelope (filecrypto), the OS
+# secret store (Keychain on macOS, DPAPI on Windows, libsecret on Linux) and
+# the policy bridging them to the plaintext-path readers and writers
+# (protectedstore). A library of its own so the unit tests carry the same
+# platform dependencies.
+add_library(snmpb_credentials STATIC
+    filecrypto.cpp filecrypto.h
+    secretstore.cpp secretstore.h
+    protectedstore.cpp protectedstore.h
+    secureconfig.h)
+target_link_libraries(snmpb_credentials PUBLIC
+    Qt6::Core
+    OpenSSL::Crypto
+    SnmpB::warnings)
+target_include_directories(snmpb_credentials PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR})
+if(APPLE)
+    find_library(SECURITY_FRAMEWORK Security REQUIRED)
+    find_library(COREFOUNDATION_FRAMEWORK CoreFoundation REQUIRED)
+    target_link_libraries(snmpb_credentials PUBLIC
+        ${SECURITY_FRAMEWORK} ${COREFOUNDATION_FRAMEWORK})
+elseif(WIN32)
+    # CryptProtectData / CryptUnprotectData (DPAPI) live in crypt32.
+    target_link_libraries(snmpb_credentials PUBLIC crypt32)
+else()
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(LIBSECRET IMPORTED_TARGET libsecret-1)
+    endif()
+    if(LIBSECRET_FOUND)
+        target_compile_definitions(snmpb_credentials PUBLIC
+            SNMPB_HAVE_LIBSECRET)
+        target_link_libraries(snmpb_credentials PUBLIC PkgConfig::LIBSECRET)
+    endif()
+    # Without libsecret the store reports "unavailable" and the files fall
+    # back to plaintext, restricted to the owner (protectedstore.h).
+endif()
+
 # The MIB backend is a library of its own so that the unit tests can drive it
 # without a GUI.
 set(SNMPB_MIB_SOURCES
@@ -187,6 +225,7 @@ set_target_properties(snmpb PROPERTIES AUTORCC ON)
 target_link_libraries(snmpb PRIVATE
     Qt6::Widgets
     snmpb_mib
+    snmpb_credentials
     snmpb_value
     snmpb_export
     snmpb_query

@@ -7,19 +7,29 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Security
-- **The credential files are owner-only.** `agents.ini` holds the read and
-  write communities and the TLS key passphrase, and `usm_users.dat` holds the
-  USM authentication and privacy passwords in plaintext (snmp++'s storage
-  format). Both used to be created with the process umask — world-readable on
-  default Linux setups — and both are re-created on every save (QSettings
-  commits through QSaveFile, snmp++'s `save_users` opens the file directly),
-  so a one-time restriction would be undone by the next profile edit. Every
-  writer now flushes and restricts the file to its owner (`app/secureconfig.h`,
-  `RestrictToOwner`), a failed restriction is warned about, and a regression
-  suite (`unit-secureconfig`) pins the contract: a permissive file ends
-  owner-only, an already restricted one stays that way, a missing file is
-  reported. Windows enforces nothing in code because the data directory lives
-  under `%APPDATA%`, whose inherited ACL grants only the user and the
+- **The credential files are owner-only and encrypted at rest.** `agents.ini`
+  holds the read and write communities and the TLS key passphrase, and
+  `usm_users.dat` holds the USM authentication and privacy passwords in
+  plaintext (snmp++'s storage format). Both are now stored as AES-256-GCM
+  envelopes (OpenSSL EVP, no home-grown cipher), under a 256-bit file key
+  that lives in the operating system's own credential store — the Keychain
+  on macOS, DPAPI on Windows, libsecret's Secret Service on Linux — so the
+  files a user backs up or syncs carry neither secrets nor the key next to
+  them. Where no OS store exists (a headless Linux machine), the files stay
+  plaintext, restricted to the owner, and a one-time warning says so; that
+  downgrade is deliberate, not a failure. The envelope format is versioned,
+  and the purpose string is authenticated data, so a blob copied from one
+  file into the other fails authentication rather than decrypting into
+  plausible garbage; a file that cannot be decrypted — the key was lost,
+  the homes were copied to another machine or user — is set aside as
+  `<name>.undecryptable` instead of destroyed, with a warning naming both
+  paths. Three suites pin the contract: `unit-filecrypto` (pure crypto:
+  round trip, wrong key, wrong purpose, tampered byte, truncation),
+  `unit-protectedstore` (the publish/read-back bridge between the
+  plaintext-path libraries and the envelopes, exercising whichever branch
+  the machine supports), and `unit-secureconfig` (the owner-only
+  restriction). Windows needs nothing extra in code: the data directory
+  lives under `%APPDATA%`, whose inherited ACL grants only the user and the
   administrators; the manual documents that.
 
 ### Added

@@ -22,7 +22,9 @@
 #include "usmprofile.h"
 #include "dialogdraft.h"
 #include "agent.h"
-#include "secureconfig.h"
+#include "protectedstore.h"
+
+#include <QTemporaryFile>
 
 USMProfileManager::~USMProfileManager()
 {
@@ -151,16 +153,34 @@ void USMProfileManager::Execute (void)
                                        users[i]->GetPrivPass().toLatin1().length()));
         }
 
-        // ... then save it to file.
-        usm->save_users(s->GetUsmUsersConfigFile().toLatin1().data());
-
-        // save_users stores the authentication and privacy passwords in
-        // plaintext (snmp++'s format) and created the file with umask
-        // permissions; the credentials stay the owner's.
-        if (!RestrictToOwner(s->GetUsmUsersConfigFile()))
-            qWarning("SnmpB: could not restrict %s to its owner; the USM "
-                     "passwords stay readable by every user of this "
-                     "machine", qPrintable(s->GetUsmUsersConfigFile()));
+        // ... then save it to file. save_users only writes a plaintext
+        // path, so it writes the temporary file and the protected form is
+        // published over usm_users.dat from there (an encrypted envelope,
+        // or plaintext owner-only where the OS has no credential store).
+        QTemporaryFile plain;
+        if (plain.open())
+        {
+            usm->save_users(plain.fileName().toLatin1().data());
+            switch (ProtectedStore::Publish(plain.fileName(),
+                                            s->GetUsmUsersConfigFile(),
+                                            UsmCredentialPurpose))
+            {
+            case ProtectedStore::PublishResult::Encrypted:
+            case ProtectedStore::PublishResult::PlainFallback:
+                break;
+            case ProtectedStore::PublishResult::Failed:
+                qWarning("SnmpB: could not update %s; the last USM "
+                         "change exists in this session only",
+                         qPrintable(s->GetUsmUsersConfigFile()));
+                break;
+            }
+        }
+        else
+        {
+            qWarning("SnmpB: could not create the temporary file for "
+                     "storing the USM users; the change exists in this "
+                     "session only");
+        }
 
         draft.commit();
     }

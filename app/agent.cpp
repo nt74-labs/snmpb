@@ -25,6 +25,9 @@
 
 #include "mibview.h"
 #include "snmpcompat.h"
+#include "protectedstore.h"
+#include <QFile>
+#include <QTemporaryFile>
 #include <algorithm>
 #include "agent.h"
 #include "valueformatter.h"
@@ -517,8 +520,36 @@ void Agent::Init(void)
     // The v3MP creates a USM object, get the pointer to it
     USM *usm = v3mp->get_usm();
     
-    // Load the USM users from a file, if any
-    usm->load_users(s->GetUsmUsersConfigFile().toLatin1().data());
+    // Load the USM users from a file, if any. The stored file may be an
+    // encrypted envelope, which load_users cannot read: materialize it into
+    // a temporary plaintext file first (protectedstore.h).
+    {
+        QTemporaryFile plain;
+        QString plainPath;
+        switch (ProtectedStore::MaterializeForRead(
+                    s->GetUsmUsersConfigFile(), UsmCredentialPurpose,
+                    &plain, &plainPath))
+        {
+        case ProtectedStore::Read::PlainPath:
+            if (QFile::exists(plainPath))
+            {
+                usm->load_users(plainPath.toLatin1().data());
+                // A pre-envelope plaintext file upgrades on this start
+                // (see the agent-profile loader for the same rule).
+                ProtectedStore::Publish(plainPath,
+                                        s->GetUsmUsersConfigFile(),
+                                        UsmCredentialPurpose);
+            }
+            break;
+        case ProtectedStore::Read::TempPath:
+            usm->load_users(plainPath.toLatin1().data());
+            break;
+        case ProtectedStore::Read::Undecryptable:
+            // Moved aside and warned about by MaterializeForRead; start
+            // with no USM users, like a fresh install.
+            break;
+        }
+    }
 
     // Bound the engine-ID discovery cache explicitly instead of living with
     // the library default (50 000 entries): a GUI debugger talks to a handful
