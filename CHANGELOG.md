@@ -6,6 +6,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- **The credential files are owner-only.** `agents.ini` holds the read and
+  write communities and the TLS key passphrase, and `usm_users.dat` holds the
+  USM authentication and privacy passwords in plaintext (snmp++'s storage
+  format). Both used to be created with the process umask — world-readable on
+  default Linux setups — and both are re-created on every save (QSettings
+  commits through QSaveFile, snmp++'s `save_users` opens the file directly),
+  so a one-time restriction would be undone by the next profile edit. Every
+  writer now flushes and restricts the file to its owner (`app/secureconfig.h`,
+  `RestrictToOwner`), a failed restriction is warned about, and a regression
+  suite (`unit-secureconfig`) pins the contract: a permissive file ends
+  owner-only, an already restricted one stays that way, a missing file is
+  reported. Windows enforces nothing in code because the data directory lives
+  under `%APPDATA%`, whose inherited ACL grants only the user and the
+  administrators; the manual documents that.
+
 ### Added
 - **Windows 11 as a buildable platform.** `cmake --preset windows-release`
   configures, builds and links `snmpb.exe` with MSVC 19.44, passes

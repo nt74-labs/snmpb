@@ -100,6 +100,19 @@ if(WIN32)
 endif()
 add_test(NAME unit-netaddress COMMAND tst_netaddress)
 
+# The permission contract of the credential-bearing data files (agents.ini,
+# usm_users.dat): RestrictToOwner tightens a permissive file, is a no-op on
+# an already restricted one, and reports a missing file. Header-only; the
+# Windows cases skip because the enforcement there is the inherited ACL.
+add_executable(tst_secureconfig unit/tst_secureconfig.cpp)
+target_include_directories(tst_secureconfig PRIVATE ../app)
+target_link_libraries(tst_secureconfig PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-secureconfig COMMAND tst_secureconfig)
+set_tests_properties(unit-secureconfig PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # Value presentation: the octet-string text/hex decision, durations, enums and
 # the raw scalar. No agent and no MIB tree involved.
 add_executable(tst_value unit/tst_value.cpp)

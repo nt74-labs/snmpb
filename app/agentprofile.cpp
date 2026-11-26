@@ -32,6 +32,8 @@
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 
+#include "secureconfig.h"
+
 namespace {
 
 // Populating a page is not an edit, so the widgets whose set*() emits a
@@ -268,6 +270,14 @@ void AgentProfileManager::WriteConfigFile (void)
         settings->setValue("tlsverify", agents[i]->GetTlsVerifyIdentity());
     }
     settings->endArray();
+
+    // The file carries the communities and the TLS key passphrase, and the
+    // write above re-created it with umask permissions; flush and restrict.
+    settings->sync();
+    if (!RestrictToOwner(s->GetAgentsConfigFile()))
+        qWarning("SnmpB: could not restrict %s to its owner; the agent "
+                 "profiles stay readable by every user of this machine",
+                 qPrintable(s->GetAgentsConfigFile()));
 }
 
 void AgentProfileManager::Execute (void)
