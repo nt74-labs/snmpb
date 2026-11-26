@@ -1063,6 +1063,47 @@ need for which B1/B2 prove), plus the two gates that already pass locally and
 would have caught A1, A6 and several deprecations — `tools/audit-ui.py`
 static and `tools/keyboard-audit.py` under Xvfb.
 
+**Status 2026-11-26: done.** Two workflows, both pushed with the owner's
+next push and proven green by the lab before that:
+
+- `.github/workflows/ci.yml` — five jobs: `linux` (ci-linux preset, Qt
+  6.12, keyboard audit under Xvfb), `linux-asan` (ci-linux-asan with
+  `tests/lsan.supp`), `macos` (ci-macos, Homebrew Qt), `windows`
+  (windows-release preset on `windows-2022`, net-snmp and snmp++ built by
+  the `tools/*.cmd` scripts, `qoffscreen.dll` copied beside the tests —
+  the test-host recipe, now scripted), and `audit-ui`.
+- `.github/workflows/appimage.yml` — the AppImage job, in a **Debian 12
+  container** (the oldest supported glibc, so the artifact's loader floor is
+  the release floor). net-snmp from Debian apt, snmp++ from the pinned
+  tarball, Qt 6.12.1 from the desktop archive, linuxdeploy/appimagetool at
+  pinned release tags, and a headless boot of the finished artifact
+  (`--version`, then `SNMPB_AUTO_QUIT_MS`) proving the bundle carries Qt,
+  ICU, OpenSSL and net-snmp before it is uploaded.
+
+The Qt 6.12 install is `tools/qt-archive-install.sh` everywhere except
+macOS: the desktop archives moved to the per-arch online-repository layout
+aqtinstall cannot speak (the test-host hand-fetch), and the archive names carry
+a rebuild timestamp, so the script resolves them from `Updates.xml`,
+verifies each against the `.sha1` published beside it, and extracts with
+bsdtar — 7-Zip's POSIX port refuses the versioned-library link chain
+("dangerous link", exit 2) and replaces it with an empty file on a second
+pass, which was caught and priced on the lab, not by a red CI run. The
+Linux desktop archive is a RHEL 9 build whose glibc requirement is older
+than Debian 12's, which is what makes the container combination work;
+Debian 12's own Qt is 6.4, below the 6.8 floor.
+
+Verified on the lab (Debian 13, standing in for the container mechanics):
+the whole appimage job ran green — archive Qt installed and linked
+(warnings-as-errors, 160/160 targets), installed into an AppDir, bundled by
+linuxdeploy, `SnmpB-2.0.0-x86_64.AppImage` produced with `SHA256SUMS`, and
+the artifact booted headless on its bundled Qt and exited cleanly through
+the teardown path. The bundle was checked to carry libQt6*, ICU 73,
+OpenSSL 3 and libnetsnmp.so.40; the remaining host dependencies are the
+X11/GL/fontconfig set an AppImage may assume. `audit-ui.py` is green
+locally. What only the first real CI run can prove: the runner-specific
+steps (vcpkg's perl for the net-snmp build, the Windows paths, brew's qt
+version on the runner image).
+
 #### G. Security, one decision
 
 `agents.ini` is created with the process umask (measured on the lab:

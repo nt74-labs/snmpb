@@ -1,0 +1,200 @@
+# The CMake presets are the single source of build truth; this matrix runs
+# them where no developer machine can: a fresh Linux container, macOS without
+# the lab's local state, and Windows 11 (the deliverable the B slice proved
+# buildable but that no routine job exercised). The two UI gates run as their
+# own steps because both already pass locally and several of the defects the
+# audit tabled (A1, A6, the deprecation rows) would have been caught here.
+#
+# Qt 6.12 comes from tools/qt-archive-install.sh everywhere except macOS
+# (Homebrew's qt formula); see the script's header for why the online
+# repository layout needs its own installer.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux (Qt 6.12, warnings-as-errors)
+    runs-on: ubuntu-24.04
+    env:
+      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
+      # The archive Qt ships its own ICU (libicu*.so.73) with no rpath; the
+      # build tools in Qt's libexec/ and the linked app need it on the
+      # loader path for as long as they run against this Qt.
+      LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libsnmp-dev libssl-dev zlib1g-dev \
+            libarchive-tools curl python3 \
+            xvfb xdotool x11-utils
+
+      - name: snmp++ 4.0.2 (pinned tarball, patches)
+        run: |
+          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
+            tools/snmppp-build.sh
+
+      - name: Qt 6.12.1 (desktop archive)
+        run: |
+          tools/qt-archive-install.sh \
+            linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+            qtbase qtsvg icu --prefix "$PWD/qt-6.12.1"
+
+      - name: Configure, build, test
+        run: |
+          cmake --preset ci-linux \
+            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++" \
+            -DCMAKE_PREFIX_PATH="$PWD/qt-6.12.1"
+          cmake --build --preset ci-linux --parallel "$(nproc)"
+          ctest --preset ci-linux --output-on-failure
+
+      - name: Keyboard audit (Xvfb)
+        run: |
+          Xvfb :99 -screen 0 1280x1024x24 &
+          sleep 3
+          DISPLAY=:99 SNMPB_BIN="$PWD/build/ci-linux/app/snmpb" \
+            tools/keyboard-audit.py
+
+  linux-asan:
+    name: linux-asan (ASan/LSan, warnings-as-errors)
+    runs-on: ubuntu-24.04
+    env:
+      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
+      LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libsnmp-dev libssl-dev zlib1g-dev \
+            libarchive-tools curl python3
+
+      - name: snmp++ 4.0.2 (pinned tarball, patches)
+        run: |
+          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
+            tools/snmppp-build.sh
+
+      - name: Qt 6.12.1 (desktop archive)
+        run: |
+          tools/qt-archive-install.sh \
+            linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+            qtbase qtsvg icu --prefix "$PWD/qt-6.12.1"
+
+      - name: Configure, build, test
+        env:
+          # The path must be absolute: ctest runs each test from the build
+          # directory, so a relative suppressions path is silently not loaded.
+          LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
+        run: |
+          cmake --preset ci-linux-asan \
+            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++" \
+            -DCMAKE_PREFIX_PATH="$PWD/qt-6.12.1"
+          cmake --build --preset ci-linux-asan --parallel "$(nproc)"
+          ctest --preset ci-linux-asan --output-on-failure
+
+  macos:
+    name: macos (Homebrew Qt 6.12, warnings-as-errors)
+    runs-on: macos-latest
+    env:
+      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
+      # macos-base builds CMAKE_PREFIX_PATH from this; Homebrew's qt is
+      # keg-only, so without it find_package(Qt6) fails on a fresh runner.
+      HOMEBREW_PREFIX: /opt/homebrew
+      PKG_CONFIG_PATH: /opt/homebrew/opt/net-snmp/lib/pkgconfig
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Homebrew dependencies
+        run: |
+          brew install cmake ninja pkg-config qt net-snmp openssl@3
+
+      - name: snmp++ 4.0.2 (pinned tarball, patches)
+        run: |
+          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(sysctl -n hw.ncpu)" \
+            tools/snmppp-build.sh
+
+      - name: Configure, build, test
+        run: |
+          cmake --preset ci-macos \
+            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++"
+          cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
+          ctest --preset ci-macos --output-on-failure
+
+  windows:
+    name: windows-11 (MSVC 2022, Qt 6.12, warnings-as-errors)
+    runs-on: windows-2022
+    env:
+      SNMPB_DEPS_PREFIX: C:/snmpb-deps
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: MSVC environment (vcvars64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Qt 6.12.1 (desktop archive, msvc2022_64)
+        shell: bash
+        run: |
+          tools/qt-archive-install.sh \
+            windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64 \
+            qtbase qtsvg --prefix /c/Qt/6.12.1/msvc2022_64
+
+      - name: OpenSSL (vcpkg manifest)
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows
+          Add-Content $env:GITHUB_ENV "OPENSSL_ROOT_DIR=$PWD\vcpkg_installed\x64-windows"
+          # netsnmp-build.cmd drives the win32 tree with perl; vcpkg fetched
+          # one for the OpenSSL port, and its directory goes on PATH.
+          $perl = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT\downloads\tools\perl" -Recurse -Filter perl.exe |
+            Select-Object -First 1
+          if ($perl) {
+            Add-Content $env:GITHUB_ENV "VCPKG_PERL=$(Split-Path -Parent $perl.FullName)"
+          }
+
+      - name: net-snmp 5.9 (win32 DLLs, from source)
+        shell: cmd
+        run: |
+          set "PATH=%VCPKG_PERL%;%PATH%"
+          tools\netsnmp-build.cmd
+
+      - name: snmp++ 4.0.2 (pinned tarball, patches)
+        shell: cmd
+        run: tools\snmppp-build.cmd
+
+      - name: Configure, build, test
+        shell: cmd
+        run: |
+          cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=c:/snmpb-deps;C:/Qt/6.12.1/msvc2022_64"
+          cmake --build --preset windows-release --parallel
+          if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
+          copy "C:\Qt\6.12.1\msvc2022_64\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\"
+          set "PATH=C:\Qt\6.12.1\msvc2022_64\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
+          ctest --test-dir build\windows-release -C Release --output-on-failure
+
+  audit-ui:
+    name: UI standards audit (static)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/audit-ui.py

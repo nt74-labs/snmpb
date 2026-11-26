@@ -171,6 +171,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Changed
+- **The project is built and gated by CI on every push.** `.github/workflows/ci.yml`
+  runs the CMake presets where no developer machine can — Linux (Qt 6.12,
+  warnings-as-errors, then the keyboard audit under Xvfb), Linux ASan with the
+  LeakSanitizer suppressions, macOS against Homebrew Qt, and Windows 11 with
+  MSVC, with net-snmp and snmp++ built by the same pinned `tools/` scripts the
+  test-host setup used by hand — plus the static `tools/audit-ui.py` gate.
+  `.github/workflows/appimage.yml` builds the Linux artefact in a Debian 12
+  container, the oldest supported glibc, so the AppImage's loader requirement
+  is the release floor; it installs net-snmp from apt, snmp++ from the pinned
+  tarball, Qt 6.12 from the desktop archive (new `tools/qt-archive-install.sh`,
+  which resolves the per-arch online-repository layout aqtinstall cannot
+  speak, verifies every archive against its published `.sha1`, and extracts
+  with bsdtar because 7-Zip's POSIX port corrupts the versioned-library link
+  chain), bundles with pinned linuxdeploy/appimagetool, and boots the finished
+  AppImage headless before uploading it.
 - **One shape per repeated code pattern.** The four single-request send
   paths (GET/GETNEXT/GETBULK/SET) are one `SendRequest()` with the
   operation-specific snmp++ call isolated per op; the 45 lines the query and

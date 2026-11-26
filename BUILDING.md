@@ -80,7 +80,8 @@ export PKG_CONFIG_PATH=$SNMPB_DEPS_PREFIX/lib/pkgconfig:$(brew --prefix net-snmp
 `pkg_check_modules` caches its result: if you configured before installing
 net-snmp, wipe the build directory before reconfiguring.
 
-`snmp++` 4.0.2 is built from unpatched upstream source and installed into
+`snmp++` 4.0.2 is built from the pinned tarball with the patches in
+`patches/snmp++/` (use `tools/snmppp-build.sh`) and installed into
 `$SNMPB_DEPS_PREFIX`.
 
 ## Windows
@@ -165,6 +166,46 @@ ctest --preset linux-release --output-on-failure
 other things, that the **Qt SVG image-format plugin** is available — the MIB tree
 icons are extension-less `QIcon(":/icon/...")` resources, so a missing plugin
 makes every icon vanish without an error.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs the presets on every push to `main`:
+
+| Job | Runner | What it proves |
+|---|---|---|
+| `linux` | ubuntu-24.04 | `ci-linux` preset: Qt 6.12, warnings-as-errors, CTest, then `tools/keyboard-audit.py` under Xvfb |
+| `linux-asan` | ubuntu-24.04 | `ci-linux-asan` preset with `tests/lsan.supp` |
+| `macos` | macos-latest | `ci-macos` preset against Homebrew Qt |
+| `windows` | windows-2022 | `windows-release` preset: MSVC, net-snmp + snmp++ built by the `tools/*.cmd` scripts, offscreen CTest |
+| `audit-ui` | ubuntu-24.04 | `tools/audit-ui.py`, static |
+
+`.github/workflows/appimage.yml` builds `SnmpB-<version>-<arch>.AppImage` and
+uploads it. The job runs in a **Debian 12 container** — the oldest glibc the
+release supports — so the artifact's loader requirement is the release's floor
+and not whatever the build host had. Everything the binary links is built or
+installed in that container:
+
+* net-snmp from Debian 12 apt (5.9.3, meets the floor);
+* snmp++ from the pinned tarball (`tools/snmppp-build.sh`);
+* Qt 6.12 from the desktop archive, installed by `tools/qt-archive-install.sh`
+  (Debian 12's own Qt is 6.4; the archive build is a RHEL 9 binary whose glibc
+  requirement is older than Debian 12's, so it links and runs there);
+* linuxdeploy, its Qt plugin and appimagetool at the release tags pinned in
+  the workflow.
+
+The job finishes by booting the artifact headless under Xvfb — `--version`,
+then a full start with `SNMPB_AUTO_QUIT_MS` — proving the bundle is
+self-contained (no host Qt, no host net-snmp) before it is uploaded.
+
+`tools/qt-archive-install.sh` is also the script to use on a machine that
+needs Qt 6.8+ outside a package manager (the Windows hand-setup did the same
+two steps by URL before it existed):
+
+```bash
+tools/qt-archive-install.sh \
+  linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+  qtbase qtsvg icu --prefix /opt/qt-6.12.1
+```
 
 ## Troubleshooting
 
