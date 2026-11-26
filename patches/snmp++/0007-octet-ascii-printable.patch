@@ -1,0 +1,19 @@
+diff --git a/src/octet.cpp b/src/octet.cpp
+--- a/src/octet.cpp
++++ b/src/octet.cpp
+@@ -649,8 +649,13 @@
+             snprintf(line_ptr, (size_t)(buffer_end - line_ptr), "%2.2X ", *bytes);
+ 
+             line_ptr += 3; /* the display of a byte always 3 chars long */
+-            if (isprint(*bytes))
+-                *buf_ptr++ = *bytes;
++            /* The ASCII column is a debugging aid inside a log line that
++             * travels as UTF-8: only true ASCII is printable there. A
++             * locale isprint() can claim bytes >= 0x80, which then emit
++             * invalid UTF-8 and render as '?' -- differently per platform
++             * and per locale. The range check is deterministic. */
++            if ((*bytes >= 0x20) && (*bytes <= 0x7E))
++                *buf_ptr++ = (char) *bytes;
+             else
+                 *buf_ptr++ = nonprintable_char;
+             ++bytes;

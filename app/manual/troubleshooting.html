@@ -31,7 +31,7 @@ line</em> means it was sent and this is what came back.</p>
 
 <h2>Reaching the agent</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>You see</th><th>Meaning and remedy</th></tr>
+    <tr><th width="46%">You see</th><th width="54%">Meaning and remedy</th></tr>
     <tr><td><code>Timeout: no response from the agent</code></td><td>
     nothing answered within timeout × (retries + 1): agent down, wrong
     address or port, UDP filtered — or a wrong v1/v2c community, which is
@@ -53,7 +53,7 @@ the target cannot be reached at query time.</p>
 <p>The status line says <code>The agent rejected the request: ⟨name of
 what failed⟩</code> — the agent's own REPORT, never rendered as data:</p>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>Shown as</th><th>Meaning and remedy</th></tr>
+    <tr><th width="46%">Shown as</th><th width="54%">Meaning and remedy</th></tr>
     <tr><td><code>SNMPv3: USM: Authentication failure</code></td><td>
     authentication passphrase or protocol does not match the agent's
     key</td></tr>
@@ -99,7 +99,7 @@ failed:</p>
 
 <h2>MIB files</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>You see</th><th>Meaning and remedy</th></tr>
+    <tr><th width="46%">You see</th><th width="54%">Meaning and remedy</th></tr>
     <tr><td><code>Error (level 0), line ⟨n⟩: …</code> in the MIB
     Log</td><td>a compiler diagnostic; the line number is the
     compiler's. Verify compiles the saved copy, not the buffer.</td></tr>
@@ -121,7 +121,7 @@ failed:</p>
 
 <h2>Local state and startup</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>You see</th><th>Meaning and remedy</th></tr>
+    <tr><th width="46%">You see</th><th width="54%">Meaning and remedy</th></tr>
     <tr><td><code>Settings cannot be saved: ⟨dir⟩ is not
     writable.</code></td><td>fix the permissions of the configuration
     directory (see <a href="files.html">Where SnmpB keeps files</a>)</td></tr>
@@ -139,7 +139,7 @@ failed:</p>
 
 <h2>Notifications</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>You see (trap tab title)</th><th>Meaning and remedy</th></tr>
+    <tr><th width="46%">You see (trap tab title)</th><th width="54%">Meaning and remedy</th></tr>
     <tr><td><code>… Cannot listen on udp:162: the port is already in use
     by another process</code></td><td>another listener holds the port
     (snmptrapd, a second SnmpB); stop it or change the port in

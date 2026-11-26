@@ -22,6 +22,12 @@ same security code the request engine uses.</p>
     <li>The trap port is set in <a href="preferences.html">Preferences</a>
     (separate IPv4 and IPv6 ports). Ports below 1024 need a privilege on
     some operating systems.</li>
+    <li>For SNMPv3 INFORMs: the sending agent must know this
+    application's engine ID. Agents that support RFC 5343 discovery
+    obtain it automatically — the receiver answers a discovery request;
+    others must be configured with it (see Notes below). Traps need no
+    engine-ID configuration: the sender is the authoritative engine and
+    identifies itself in every message.</li>
 </ul>
 
 <h2>Procedure</h2>
@@ -31,7 +37,8 @@ same security code the request engine uses.</p>
     <li>Let the notifications arrive. Each one is appended to the trap
     log with source, protocol version, uptime and name; selecting a trap
     shows its variable bindings below the log.</li>
-    <li>Export what you have with <em>File → Export Traps…</em>.</li>
+    <li>Export what you have with <em>File → Export Traps…</em>, or
+    right-click the log to export the selection or clear it.</li>
 </ol>
 
 <h2>Result</h2>
@@ -48,6 +55,14 @@ with the reason logged; the log line names the counter.</p>
     module that defines the notification makes the log show its name and
     defined bindings — see <a href="mib-library.html">The MIB
     library</a>.</li>
+    <li>This application is its own SNMPv3 engine. Its engine ID is the
+    ASCII bytes of the string <code>SnmpB_engine</code> —
+    <code>53 6E 6D 70 42 5F 65 6E 67 69 6E 65</code>. An engine boots
+    once per start; the counter lives in <code>boot_counter.dat</code>
+    (see <a href="files.html">Where configuration and data live</a>) and
+    must move with any copy of the data folder, or agents that remember
+    this engine answer <em>Message not in TimeWindow</em> until they
+    relearn it.</li>
     <li>The receiver binds UDP only; TCP and TLS notification listeners
     are not part of this release.</li>
 </ul>

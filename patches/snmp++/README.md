@@ -9,6 +9,30 @@ Apply order is the file-name order; all are `-p1` against the extracted
 `tools/snmppp-build.cmd` (Windows/MSVC) download the pinned release, verify
 its SHA-256, apply everything here and install a static build.
 
+## 0008-log-level-decimal.patch (4.0.2)
+
+**The log level printed as hex.** `AgentLog`'s entry prefix formats the
+level with `(%X)`, so level 11 rendered `(B)INFO` between `(3)INFO` and
+`(9)INFO` lines — read as a stray letter in the Log tab (measured in the
+macOS app log, 2026-11-26). Levels are plain numbers in every other
+respect; the patch prints them with `%d`.
+
+## 0007-octet-ascii-printable.patch (4.0.2)
+
+**The hex-dump ASCII column emitted invalid UTF-8.** `OctetStr::
+get_printable_hex()` decides the ASCII column with the locale's
+`isprint()`. Under a UTF-8 locale on macOS, `isprint()` accepts bytes
+≥ 0x80, so an engine-ID dump sent the raw byte (e.g. 0xD9) into a log
+line that everything downstream treats as UTF-8; the byte is invalid
+UTF-8 there and rendered as `?` in the Log tab (measured 2026-11-26 in
+the macOS app log, `USMTimeTable: Adding entry` — the same engine ID
+dumped cleanly on the Debian lab, differently per locale). The patch
+replaces the locale call with the fixed ASCII range 0x20–0x7E, which is
+what a hexdump's ASCII column means; `nonprintable_char` ('.') already
+covers everything else. Verified 2026-11-26: a v3 walk against
+10.23.23.19:161 logs the engine ID as hex + dots only, on both the macOS
+locale and the lab's `C.UTF-8`.
+
 ## 0006-msvc-transport-includes.patch (4.0.2)
 
 The three transport files include `<arpa/inet.h>` unconditionally, so the

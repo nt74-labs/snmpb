@@ -90,7 +90,7 @@ set_tests_properties(unit-detailstyle PROPERTIES
 # system, every link resolves, the contents page lists them all, and the
 # F1 map names only existing pages. Widgets run offscreen.
 add_executable(tst_manual unit/tst_manual.cpp ../app/manualhelp.cpp
-    ../app/manual/manual.qrc)
+    ../app/detailstyle.cpp ../app/manual/manual.qrc)
 set_target_properties(tst_manual PROPERTIES AUTORCC ON)
 target_include_directories(tst_manual PRIVATE ../app)
 target_link_libraries(tst_manual PRIVATE

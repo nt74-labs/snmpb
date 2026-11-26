@@ -522,6 +522,9 @@ void Trap::TrapContextMenu(const QPoint &pos)
     QAction *all = menu.addAction(tr("Export All Traps…"));
     QAction *selected = menu.addAction(tr("Export Selected Traps…"));
     selected->setEnabled(!s->MainUI()->TrapLog->selectedItems().isEmpty());
+    menu.addSeparator();
+    QAction *clear = menu.addAction(tr("Clear Log"));
+    clear->setEnabled(!s->MainUI()->TrapLog->topLevelItemCount());
 
     QAction *chosen = menu.exec(s->MainUI()->TrapLog->viewport()->mapToGlobal(pos));
 
@@ -529,6 +532,17 @@ void Trap::TrapContextMenu(const QPoint &pos)
         ExportAllTraps();
     else if (chosen == selected)
         ExportSelectedTraps();
+    else if (chosen == clear)
+        ClearLog();
+}
+
+void Trap::ClearLog()
+{
+    // Removing the rows also drops each row's stored bindings; the content
+    // pane would otherwise keep showing bindings whose row is gone.
+    s->MainUI()->TrapLog->clear();
+    s->MainUI()->TrapInfo->clear();
+    s->MainUI()->TrapContent->clear();
 }
 
 void Trap::Export(const QList<TrapItem *> &traps)

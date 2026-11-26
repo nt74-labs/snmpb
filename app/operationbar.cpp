@@ -42,6 +42,16 @@ OperationBar::OperationBar(QWidget *parent)
     auto *label = new QLabel(tr("OID"), this);
     label->setBuddy(m_oid);
 
+    // A push button may legally shrink below its size hint, and its text
+    // then clips at both ends — unreadable before it is ugly. This bar is
+    // the one row every request starts from, so its buttons keep the width
+    // their text needs and the OID field absorbs the squeeze down to a
+    // width that still shows a typed OID.
+    m_oid->setMinimumWidth(160);
+    for (QPushButton *button : {m_get, m_get_next, m_get_bulk, m_walk, m_set,
+                                m_table, m_stop})
+        button->setMinimumWidth(button->sizeHint().width());
+
     auto *layout = new QHBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 4);
     layout->setSpacing(6);
