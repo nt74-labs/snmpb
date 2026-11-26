@@ -48,6 +48,10 @@ interactively.
 
 - installs into a clean VM / container (no pre-existing Qt),
 - launches with the platform's normal mechanism (no env vars),
+- on Windows launches **without a terminal window** beside the app
+  (GUI subsystem — `dumpbin /headers` must show subsystem 2),
+- the executable carries its icon and version info (Explorer, taskbar,
+  Properties/Details) on Windows,
 - MIB tree icons render (Qt SVG plugin present),
 - MIBs are found at the installed path,
 - `--version` prints the tagged version,

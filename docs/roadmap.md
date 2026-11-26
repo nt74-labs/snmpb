@@ -823,6 +823,20 @@ computed as `bin/mibs` while the installer puts the pack at the install
 root (`apppaths.cpp`, fixed to `../mibs`). The CI windows job now installs
 WiX and uploads the MSI as an artifact.
 
+The first real desktop launch of the installed app surfaced two more gaps,
+fixed the same day: `snmpb.exe` was a **console-subsystem** binary — every
+launch allocated a terminal window beside the main window — so the target
+now sets `WIN32_EXECUTABLE` (Qt6 links its entry-point shim automatically,
+`main()` stays), and the exe carried **no embedded icon or version info**,
+so Explorer, the Start Menu, the taskbar and the installer shortcut showed
+the generic icon. A configure-time `snmpb.rc` embeds `images/snmpb.ico`
+plus VERSIONINFO from the project version (Properties/Details now matches
+the MSI metadata), and `main.cpp` sets the window icon for the taskbar.
+Measured on re-02: `dumpbin /headers` reports subsystem 2 (Windows GUI),
+`ExtractAssociatedIcon` returns the 32x32 icon from the installed exe, and
+the headless boot proof still exits 0 with the MIB index filling from the
+shipped pack.
+
 #### C. Qt 6.12 currency and the warning gate
 
 - The 12 live deprecations: the old `QMessageBox::warning/critical` overload

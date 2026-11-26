@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <QApplication>
+#include <QIcon>
 #include <QMainWindow>
 #include <QCommandLineParser>
 #include <QDebug>
@@ -70,6 +71,12 @@ int main( int argc, char ** argv )
     // Matches org.snmpb.SnmpB.desktop so that Wayland/GNOME associate the
     // window with the installed .desktop entry and its icon.
     app.setDesktopFileName("org.snmpb.SnmpB");
+
+    // Default icon for every top-level window (the MIB editor sets the same
+    // one on its own).  On Windows the taskbar otherwise falls back to the
+    // first icon resource of the executable, so this setting and the
+    // snmpb.rc.in resource back each other up.
+    app.setWindowIcon(QIcon(QStringLiteral(":/images/snmpb.png")));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(

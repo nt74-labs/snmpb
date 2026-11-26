@@ -14,4 +14,7 @@ Categories=Network;Utility;
 Keywords=SNMP;MIB;agent;trap;OID;
 MimeType=text/x-mib;text/x-pib;text/x-smi;
 StartupNotify=true
-StartupWMClass=snmpb
+# Matches the WM_CLASS instance Qt reports (QApplication name "SnmpB"), for
+# both the system install (class "snmpb") and the AppImage (class
+# "SnmpB.AppImage").
+StartupWMClass=SnmpB

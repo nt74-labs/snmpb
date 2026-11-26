@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// snmpb.rc.in -- Windows resources of the snmpb executable, filled in by
+// configure_file.  The icon path is generated as an absolute path because the
+// resource compiler resolves references from its working directory, which
+// differs between generators; the version fields come from the project's
+// VERSION so the Properties/Details page and the MSI metadata agree.
+
+IDI_ICON1 ICON "@SNMPB_ICON_PATH@"
+
+1 VERSIONINFO
+FILEVERSION    @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName",      "SnmpB"
+      VALUE "FileDescription",  "@PROJECT_DESCRIPTION@"
+      VALUE "FileVersion",      "@PROJECT_VERSION@"
+      VALUE "InternalName",     "snmpb"
+      VALUE "LegalCopyright",   "SnmpB contributors, GPL-2.0-or-later"
+      VALUE "OriginalFilename", "snmpb.exe"
+      VALUE "ProductName",      "SnmpB"
+      VALUE "ProductVersion",   "@PROJECT_VERSION@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 0x04B0
+  END
+END
