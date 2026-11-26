@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Multiple variable bindings</title>
+</head>
+<body>
+<h1>Multiple variable bindings</h1>
+<p class="purpose">Build one request out of several OIDs, each with its own
+value, and send it as a Get, Get Next, GETBULK or Set. A single SET can
+touch several objects atomically — the agent applies all bindings of a SET
+or none of them.</p>
+<p><img src="images/Varbinds.png" alt="The multiple variable bindings dialog"></p>
+
+<h2>Prerequisites</h2>
+<p>An agent profile; for a SET, write access to the objects and the right
+credentials — see <a href="profiles.html">Agent profiles and
+transports</a>.</p>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open the dialog with <em>Operations → Multiple Variable
+    Bindings…</em>.</li>
+    <li>Press <em>New</em> to add a binding: pick the OID from the MIB
+    tree (the picker marks the controls you need), and for a SET enter
+    the value to write.</li>
+    <li>Repeat for every OID. <em>Edit</em>, <em>Delete</em>, <em>Delete
+    All</em>, <em>Move Up</em> and <em>Move Down</em> arrange the
+    list.</li>
+    <li>Press <em>Get</em>, <em>Get Next</em>, <em>GETBULK</em> or
+    <em>Set</em>. The request carries the bindings in exactly the order
+    shown.</li>
+</ol>
+
+<h2>Result</h2>
+<p>The answer appears in the result view, one row per binding. A SET
+answers with the applied values; if the agent refuses the SET, the
+status line reports the error and no value changed.</p>
+
+<h2>Notes</h2>
+<ul>
+    <li>GETBULK applies to v2c and v3 only; the non-repeaters and
+    max-repetitions settings of the profile control its behaviour.</li>
+    <li>Values you type are parsed per the object's syntax — the picker's
+    value field states the expected form, and a value that cannot be
+    parsed for the syntax is refused before anything is sent.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="first-get.html">Your first GET</a></li>
+    <li><a href="tables-and-walks.html">Tables and walks</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+</body>
+</html>

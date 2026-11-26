@@ -1287,7 +1287,53 @@ re-measured at zero wake-ups; everything in E is deleted, not deferred; every
 source comment reads as written by the engineers who own the code — no
 defect narration, no roadmap/audit cross-references, uniform voice (H).
 
-### Phase 8 — built-in manual (F1) for users
+### Phase 8 — built-in manual (F1) for users — **done 2026-11-26**
+
+This phase made the manual the thing a new user reads first, and the thing
+an experienced user presses F1 for. It was written after Phase 7A: the
+manual documents behaviour, and 7A is the phase that fixes the behaviour
+the audit found unsafe — a troubleshooting page that explains a crash the
+fix removes would be a page written for the wrong binary.
+
+Delivered (ADR 0009):
+
+- context help: F1 opens the page for the focused dialog or panel, not a
+  generic index — resolved from the focus path (inner panel outranks its
+  tab), anything unmapped opens the contents;
+- topics: first GET; profiles and transports (UDP, TCP, TLS with
+  certificate material); USM and the SHA-2/AES matrix; MIB import,
+  library and editor; tables and walks; trap receiver and INFORM;
+  discovery; watches; bookmarks; preferences; the troubleshooting table
+  built from the error catalogue's exact strings; keyboard shortcuts;
+  how requests travel (the event-driven pump, no poll timer); where
+  configuration and logs live on each OS; how credentials are stored
+  (envelope format, OS store, no-store fallback); glossary;
+- the manual follows ISO/IEC/IEEE 26514: one task per topic, fixed
+  template (purpose, prerequisites, numbered procedure, result,
+  see-also), ordering by user goal, one name per concept (glossary), and
+  ISO 9241-12 presentation rules — warnings before the step they guard,
+  reference data in tables;
+- screenshots produced by `tools/help-shots.sh` (the `SNMPB_SHOTS` hook
+  walks the real dialogs against a fixture home), so they are
+  regenerated rather than hand-edited, and are our own work, not vendor
+  artwork;
+- shipped inside the binary as resources, readable offline; the same HTML
+  is the README's source where the content overlaps;
+- the deferred l10n work landed here: `lupdate` run over the whole tree
+  (911 strings, 177 new), the obsolete entries gone, the translator
+  files in step with the code;
+- the keyboard shortcut set was redesigned to 13 keys (from 24) in the
+  same pass: platform-standard keys plus Import and Verify only; the
+  numbered pane keys and one-off domain keys are gone; `audit-ui.py`
+  now also gates that every dialog has an F1 topic.
+
+**Done:** every menu action and every dialog has a topic, F1 works from
+each of them (the map is unit-tested against the shipped pages), the
+screenshot set is reproducible by one command, and the troubleshooting
+table lists the exact strings the application prints. 23/23 suites on
+macOS (Qt 6.12) and Debian (Qt 6.8).
+
+### Phase 8 — original spec, kept for reference
 
 The manual is currently a placeholder. This phase makes it the thing a new user
 reads first, and the thing an experienced user presses F1 for. It is written

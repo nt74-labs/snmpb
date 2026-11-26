@@ -18,6 +18,9 @@ set(GUI_SOURCES
     appstyle.h
     detailstyle.cpp
     detailstyle.h
+    manualhelp.cpp
+    manualhelp.h
+    manual/manual.qrc
     dialogdraft.h
     discovery.cpp
     discovery.h

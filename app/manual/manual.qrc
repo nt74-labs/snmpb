@@ -1,0 +1,42 @@
+<!DOCTYPE RCC>
+<!--
+ SPDX-FileCopyrightText: 2026 SnmpB contributors
+ SPDX-License-Identifier: GPL-2.0-or-later
+ The built-in manual (ADR 0009): topic pages and their images are part of
+ the binary, so the manual reads offline with nothing installed alongside.
+-->
+<RCC version="1.0">
+    <qresource prefix="/manual">
+        <file>index.html</file>
+        <file>first-get.html</file>
+        <file>mib-explorer.html</file>
+        <file>profiles.html</file>
+        <file>usm.html</file>
+        <file>tables-and-walks.html</file>
+        <file>varbinds.html</file>
+        <file>mib-library.html</file>
+        <file>mib-editor.html</file>
+        <file>traps.html</file>
+        <file>discovery.html</file>
+        <file>watches.html</file>
+        <file>bookmarks.html</file>
+        <file>preferences.html</file>
+        <file>networking.html</file>
+        <file>files.html</file>
+        <file>credentials.html</file>
+        <file>shortcuts.html</file>
+        <file>troubleshooting.html</file>
+        <file>glossary.html</file>
+        <file>images/AgentProfile.png</file>
+        <file>images/DiscoveryTab.png</file>
+        <file>images/MainW.png</file>
+        <file>images/ManualBrowser.png</file>
+        <file>images/MibEditorWindow.png</file>
+        <file>images/MibImportDialog.png</file>
+        <file>images/MibLibrary.png</file>
+        <file>images/Preferences.png</file>
+        <file>images/TrapsTab.png</file>
+        <file>images/USMProfile.png</file>
+        <file>images/Varbinds.png</file>
+    </qresource>
+</RCC>

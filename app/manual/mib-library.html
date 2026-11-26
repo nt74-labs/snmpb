@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The MIB library</title>
+</head>
+<body>
+<h1>The MIB library</h1>
+<p class="purpose">Import MIB files, manage which modules are compiled and
+loaded, and control how much the application loads by itself. The tree and
+the name→OID index only know what the library holds.</p>
+<p><img src="images/MibLibrary.png" alt="The MIB library page with the module list"></p>
+
+<h2>Prerequisites</h2>
+<p>MIB files in SMIv1 or SMIv2 syntax (`.mib`, `.txt`, `.my`, `.mib.txt`
+and similar), from an agent vendor or a standards body.</p>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open the MIB Modules tab (<em>View → MIB Modules</em>). The module list shows every
+    file in the library with its state (loaded or not), language,
+    revision and path.</li>
+    <li>Press <em>Import…</em> (Ctrl/Cmd+I) to add files. Choose to
+    copy them into the collection — the library's own folder, so they
+    survive outside changes — or to use them in place. The import report
+    lists, per file, what compiled and what failed.</li>
+    <li>Select a module and press <em>Load</em> to compile it into the
+    tree and have it reloaded at every start; <em>Unload</em> removes it
+    from the loaded set (the file stays in the library).</li>
+    <li>Press <em>Edit</em> to open the module's file in the MIB editor —
+    see <a href="mib-editor.html">The MIB editor</a>.</li>
+    <li>Use the filter field to find a module by name, file or path, and
+    <em>Loaded only</em> to restrict the list.</li>
+</ol>
+
+<h2>Automatic loading</h2>
+<p>Three policies decide what loads without you pressing <em>Load</em>,
+set in <a href="preferences.html">Preferences</a>:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Policy</th><th>What loads at start</th></tr>
+    <tr><td>All</td><td>every module in the library</td></tr>
+    <tr><td>Default</td><td>the modules you loaded explicitly; a module
+    whose root covers an OID an answer names but nothing defines is also
+    compiled in on demand</td></tr>
+    <tr><td>None</td><td>nothing automatic: only the modules you load by
+    hand</td></tr>
+</table>
+<p>Under <em>Default</em>, when a response names an OID nothing defines,
+the application finds the module in the library whose root covers that
+OID and compiles it in, so the tree can name the objects the agent
+returned.</p>
+
+<h2>Result</h2>
+<p>Loaded modules appear in the MIB tree; their objects resolve by name
+everywhere (address bar, varbind picker, row inspector). F5 reloads the
+index and the tree after you have changed files outside the
+application.</p>
+
+<h2>Troubleshooting</h2>
+<ul>
+    <li>Import reports tell you which file failed and why — compiler
+    diagnostics name the module and the line. A file with a missing
+    dependency imports only if the dependency is in the library or the
+    same folder.</li>
+    <li>Where the library lives on your operating system:
+    <a href="files.html">Where SnmpB keeps files</a>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="mib-explorer.html">Browsing the MIB tree</a></li>
+    <li><a href="mib-editor.html">The MIB editor</a></li>
+    <li><a href="preferences.html">Preferences</a></li>
+</ul>
+</body>
+</html>

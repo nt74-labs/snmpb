@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Troubleshooting</title>
+</head>
+<body>
+<h1>Troubleshooting</h1>
+<p class="purpose">Every message the application can put in front of you:
+what it means and what to do about it. The strings are quoted exactly as
+the application renders them; ⟨…⟩ marks a part that depends on your
+data.</p>
+
+<h2>Where a message appears</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Surface</th><th>Used for</th></tr>
+    <tr><td>Modal warning</td><td>startup state, profile validation, a
+    request that cannot even be attempted</td></tr>
+    <tr><td>Status line under the results</td><td>an operation that was
+    attempted and failed</td></tr>
+    <tr><td>Status line under the table view</td><td>a table read that
+    failed</td></tr>
+    <tr><td>Trap tab title</td><td>whether the notification socket is
+    listening</td></tr>
+    <tr><td>MIB Log</td><td>compiler and import diagnostics</td></tr>
+    <tr><td>Log tab</td><td>startup findings and the SNMP stack
+    log</td></tr>
+</table>
+<p>Rule of thumb: a <em>modal</em> means nothing was sent; a <em>status
+line</em> means it was sent and this is what came back.</p>
+
+<h2>Reaching the agent</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>You see</th><th>Meaning and remedy</th></tr>
+    <tr><td><code>Timeout: no response from the agent</code></td><td>
+    nothing answered within timeout × (retries + 1): agent down, wrong
+    address or port, UDP filtered — or a wrong v1/v2c community, which is
+    indistinguishable from a dead agent by protocol design. Check the
+    community, or switch to SNMPv3, where the agent names the fault.</td></tr>
+    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
+    out</code></td><td>the same failures, on a table read; the header is
+    from the MIB, the rows are not there</td></tr>
+    <tr><td><code>Transport error: SNMP++: Transport operation failed —
+    connect failed: Connection refused</code></td><td>the profile is on
+    TCP or TLS but the agent only serves UDP there, or the port is
+    wrong</td></tr>
+</table>
+<p>Profile dialogs refuse an unusable address or port when you press OK,
+with a message naming the field; the request above is what happens when
+the target cannot be reached at query time.</p>
+
+<h2>SNMPv3 rejections</h2>
+<p>The status line says <code>The agent rejected the request: ⟨name of
+what failed⟩</code> — the agent's own REPORT, never rendered as data:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Shown as</th><th>Meaning and remedy</th></tr>
+    <tr><td><code>SNMPv3: USM: Authentication failure</code></td><td>
+    authentication passphrase or protocol does not match the agent's
+    key</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown SecurityName</code></td><td>no
+    such user on the agent; the name is case-sensitive</td></tr>
+    <tr><td><code>SNMPv3: USM: Message not in TimeWindow</code></td><td>
+    engine boots/time disagree — typically after an agent restart with a
+    lost boot counter; retry once, then check the agent's
+    <code>snmpEngineBoots</code></td></tr>
+    <tr><td><code>SNMPv3: USM: Unsupported SecurityLevel</code></td><td>
+    the profile asks authPriv but the user on the agent has no privacy
+    protocol (or the reverse)</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>stale
+    cache after an agent rebuild</td></tr>
+    <tr><td><code>SNMPv3: USM: Decryption error</code></td><td>wrong
+    privacy passphrase, or a different privacy protocol — the agent
+    cannot say which</td></tr>
+    <tr><td><code>SNMPv3: Unavailable Context</code> /
+    <code>SNMPv3: Unknown Context</code></td><td>the profile's context
+    name does not exist on the agent</td></tr>
+</table>
+
+<h2>TLS</h2>
+<p>Local material is validated before a connection is attempted; the
+message names the profile and the file (<code>⟨field⟩ does not exist:
+⟨path⟩</code>, <code>The private key does not belong to the certificate
+⟨path⟩</code>, <code>The trust store does not contain usable CA
+certificates: ⟨path⟩</code>, …). At run time the message says which stage
+failed:</p>
+<ul>
+    <li><code>The TLS connection to ⟨host⟩:⟨port⟩ failed before the
+    engine ID exchange</code> — the connection never came up: agent
+    accepts TLS on that port? agent trusts this client certificate?</li>
+    <li><code>The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343
+    engine-ID request</code> — the transport came up but the engine-ID
+    discovery did not: the agent may not answer <code>snmpEngineID.0</code>;
+    enter the engine ID manually in the profile.</li>
+    <li>Server certificate problems are named:
+    <code>self-signed certificate in certificate chain</code> (issuer not
+    in your trust store), <code>hostname mismatch</code>, <code>the
+    server certificate does not match the pinned fingerprint</code>.</li>
+</ul>
+
+<h2>MIB files</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>You see</th><th>Meaning and remedy</th></tr>
+    <tr><td><code>Error (level 0), line ⟨n⟩: …</code> in the MIB
+    Log</td><td>a compiler diagnostic; the line number is the
+    compiler's. Verify compiles the saved copy, not the buffer.</td></tr>
+    <tr><td><code>Lint: ⟨n⟩ problem(s)</code></td><td>a structural check
+    (braces, strings, IMPORTS, OID parents) found something before
+    compiling; run <em>Check Syntax</em> for the list</td></tr>
+    <tr><td><code>The MIB compiler read ⟨path⟩ but produced no module for
+    it.</code></td><td>usually a vendor MIB needing a newer net-snmp; the
+    library retries such files first on later starts</td></tr>
+    <tr><td><code>No file on the MIB search paths declares ⟨module⟩.</code></td>
+    <td>import the file, or remove the module from the preload list</td></tr>
+    <tr><td><code>Not in use: the module is already defined by ⟨path⟩ …
+    (Shadowed)</code></td><td>nothing is broken; the first copy on the
+    search path wins</td></tr>
+    <tr><td><code>These modules are imported but not in the MIB
+    library: …</code></td><td>a module whose imports are missing cannot
+    compile; import the missing ones too, or Locate… them</td></tr>
+</table>
+
+<h2>Local state and startup</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>You see</th><th>Meaning and remedy</th></tr>
+    <tr><td><code>Settings cannot be saved: ⟨dir⟩ is not
+    writable.</code></td><td>fix the permissions of the configuration
+    directory (see <a href="files.html">Where SnmpB keeps files</a>)</td></tr>
+    <tr><td><code>The SNMPv3 engine boot counter could not be read/written
+    to ⟨path⟩ …</code></td><td>the counter guards against replays; fix
+    the directory's permissions, or agents may reject requests after a
+    restart until the counter relearns</td></tr>
+    <tr><td><code>No transport protocol enabled. Aborting.</code></td>
+    <td>the profile in use enables none of v1/v2c/v3; tick at least
+    one</td></tr>
+    <tr><td><code>Could not create IPv4/IPv6 session.</code></td><td>that
+    family is disabled for this run only; the preference is not
+    changed</td></tr>
+</table>
+
+<h2>Notifications</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>You see (trap tab title)</th><th>Meaning and remedy</th></tr>
+    <tr><td><code>… Cannot listen on udp:162: the port is already in use
+    by another process</code></td><td>another listener holds the port
+    (snmptrapd, a second SnmpB); stop it or change the port in
+    Preferences</td></tr>
+    <tr><td><code>… the port needs a privilege this user does not have
+    (ports below 1024)</code></td><td>use a port above 1024, or grant
+    the privilege</td></tr>
+    <tr><td><code>… the address is not an address of this host</code></td>
+    <td>fix the listen address in Preferences</td></tr>
+    <tr><td><code>Notification rejected: ⟨reason⟩</code></td><td>a
+    notification arrived but did not decode; the reason is the same class
+    as the SNMPv3 rejections above</td></tr>
+</table>
+
+<h2>What is deliberately indistinguishable</h2>
+<ul>
+    <li>Wrong v1/v2c community and dead agent: the protocol cannot tell
+    you; SNMPv3 can.</li>
+    <li>Wrong privacy passphrase and wrong privacy protocol both say
+    <code>Decryption error</code>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="profiles.html">Agent profiles and transports</a></li>
+    <li><a href="usm.html">SNMPv3 users and security</a></li>
+    <li><a href="traps.html">Traps and INFORMs</a></li>
+    <li><a href="files.html">Where SnmpB keeps files</a></li>
+</ul>
+</body>
+</html>

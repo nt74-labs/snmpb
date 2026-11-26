@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terminology</title>
+</head>
+<body>
+<h1>Terminology</h1>
+<p class="purpose">One name per concept, for the words this manual (and
+the dialogs) use. The manual never introduces a synonym for an entry
+here.</p>
+
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>Agent</td><td>the device or process that answers SNMP requests
+    and may send notifications</td></tr>
+    <tr><td>Profile</td><td>a saved agent setting: address, port,
+    transport, versions, credentials. Two kinds: agent profile (queries)
+    and USM profile (SNMPv3 user)</td></tr>
+    <tr><td>OID</td><td>object identifier: the dotted number naming an
+    object, e.g. <code>1.3.6.1.2.1.1.5.0</code></td></tr>
+    <tr><td>Instance</td><td>the suffix of an OID selecting a specific
+    value; the instance of a scalar is <code>.0</code></td></tr>
+    <tr><td>Scalar</td><td>an object with a single value, addressed as
+    <code>&lt;OID&gt;.0</code></td></tr>
+    <tr><td>Table / Row / Column</td><td>a conceptual table and its parts;
+    a row exists per agent-relevant entry (e.g. per interface)</td></tr>
+    <tr><td>Walk (Get Subtree)</td><td>reading everything at or below an
+    OID, one answer at a time (or in BULK chunks)</td></tr>
+    <tr><td>Varbind</td><td>variable binding: an OID paired with its value
+    (or with a value to SET)</td></tr>
+    <tr><td>MIB</td><td>Management Information Base: a module of object
+    definitions in SMI syntax; the collection of loaded modules forms the
+    tree</td></tr>
+    <tr><td>Notification</td><td>an unsolicited message from an agent: a
+    trap (unconfirmed) or an INFORM (acknowledged)</td></tr>
+    <tr><td>Community</td><td>the v1/v2c password carried in the clear;
+    one for read, one for write</td></tr>
+    <tr><td>USM</td><td>User-based Security Model (RFC 3414): SNMPv3's
+    users, authentication and privacy</td></tr>
+    <tr><td>Engine ID</td><td>the SNMPv3 engine's identity, discovered on
+    first contact and used for keys and time windows</td></tr>
+    <tr><td>TSM</td><td>Transport Security Model (RFC 5591): SNMPv3 over
+    TLS, where the certificate is the identity</td></tr>
+    <tr><td>Trust store</td><td>the CA certificate(s) a TLS profile checks
+    the agent's certificate against</td></tr>
+    <tr><td>Pinning</td><td>fixing the exact SHA-256 fingerprint the
+    server certificate must have</td></tr>
+    <tr><td>Boot counter</td><td>the SNMPv3 engine's boots value, kept
+    across restarts so an agent can reject replays</td></tr>
+</table>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="index.html">Contents</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SNMPv3 users and security</title>
+</head>
+<body>
+<h1>SNMPv3 users and security</h1>
+<p class="purpose">Define USM (User-based Security Model) users with
+authentication and privacy keys, and use them in SNMPv3 profiles and trap
+sources. An authenticated request proves who sent it; a private one is
+encrypted on the wire.</p>
+<p><img src="images/USMProfile.png" alt="The SNMPv3 USM user dialog"></p>
+
+<h2>Prerequisites</h2>
+<ul>
+    <li>The user's password(s), matching what the agent was configured
+    with.</li>
+    <li>For the authentication and privacy algorithms to interoperate,
+    the agent must support them — the matrix below was verified
+    end-to-end against net-snmp with the SHA-2 (RFC 7860) and
+    Blumenthal-AES options.</li>
+</ul>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open <em>Tools → SNMPv3 USM Profiles</em>.</li>
+    <li>Press <em>New</em> and give the user its security name — the name
+    the agent knows it by.</li>
+    <li>Choose an authentication protocol and enter the authentication
+    passphrase. Choices: MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512.
+    SHA-2 algorithms are the recommended ones.</li>
+    <li>Optionally choose a privacy protocol and enter the privacy
+    passphrase. Choices: none (authNoPriv), DES, 3DES, IDEA, AES-128,
+    AES-192, AES-256. AES-128 and AES-256 are the widely deployed
+    ones.</li>
+    <li>Press OK. The user is saved and can be selected in any SNMPv3
+    agent profile.</li>
+    <li>In the agent profile, set the security level to match: noAuth/
+    noPriv, auth/noPriv, or auth/Priv.</li>
+</ol>
+
+<h2>Result</h2>
+<p>Queries, walks and SETs over SNMPv3 authenticate against the agent's
+USM; engine discovery (engine ID, engine boots) happens on first contact
+and re-synchronises after an agent restart.</p>
+
+<h2>The SHA-2 / AES matrix</h2>
+<p>All thirty-six combinations of SHA-2 authentication (224, 256, 384,
+512) with authNoPriv, AES-128 and AES-256 privacy were verified against a
+net-snmp agent through GET, WALK and SET. Choose your algorithms freely
+from that matrix; the practical guidance:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Strength</th><th>Authentication</th><th>Privacy</th></tr>
+    <tr><td>Common</td><td>SHA-256</td><td>AES-128</td></tr>
+    <tr><td>High</td><td>SHA-384 or SHA-512</td><td>AES-256</td></tr>
+    <tr><td>Legacy interop</td><td>MD5 or SHA-1</td><td>DES</td></tr>
+</table>
+
+<h2>Troubleshooting</h2>
+<ul>
+    <li>A wrong authentication passphrase is reported as an
+    authentication failure naming the counter — see
+    <a href="troubleshooting.html">Troubleshooting</a>, section
+    "Authentication".</li>
+    <li>SNMPv1/v2c has no notion of a wrong community: an unauthenticated
+    request is silently dropped by the agent, so a wrong community looks
+    exactly like a dead agent. Prefer SNMPv3 where the agent names the
+    fault.</li>
+    <li>The user file is stored encrypted at rest — see
+    <a href="credentials.html">How credentials are stored</a>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="profiles.html">Agent profiles and transports</a></li>
+    <li><a href="credentials.html">How credentials are stored</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+</body>
+</html>

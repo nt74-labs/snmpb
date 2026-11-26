@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SnmpB Manual</title>
+</head>
+<body>
+<h1>SnmpB Manual</h1>
+<p class="purpose">SnmpB is a graphical SNMP client: it loads MIB modules,
+sends requests to SNMP agents, displays the answers, and receives
+notifications. This manual is written for the person using the application;
+each topic covers one task and stands alone, so pressing F1 on any dialog
+opens the page that answers it.</p>
+
+<p>SnmpB speaks SNMPv1, SNMPv2c and SNMPv3 (USM), over UDP, TCP and TLS
+transport, and can act as a receiver for traps and INFORMs. The fastest way
+in is <a href="first-get.html">your first GET</a>.</p>
+
+<h2>Getting started</h2>
+<ul>
+    <li><a href="first-get.html">Your first GET</a> — query an agent, walk
+    a subtree, and read the result.</li>
+</ul>
+
+<h2>How to</h2>
+<ul>
+    <li><a href="mib-explorer.html">Browsing the MIB tree</a> — navigate
+    modules, read object details, run the operations menu.</li>
+    <li><a href="profiles.html">Agent profiles and transports</a> — save
+    address, protocol and transport (UDP, TCP, TLS) as a reusable
+    profile.</li>
+    <li><a href="usm.html">SNMPv3 users and security</a> — USM users,
+    authentication and privacy, the SHA-2/AES matrix.</li>
+    <li><a href="tables-and-walks.html">Tables and walks</a> — read SNMP
+    tables, walk subtrees, inspect and export rows.</li>
+    <li><a href="varbinds.html">Multiple variable bindings</a> — build a
+    request with more than one OID.</li>
+    <li><a href="mib-library.html">The MIB library</a> — import modules,
+    manage the collection, automatic loading.</li>
+    <li><a href="mib-editor.html">The MIB editor</a> — read and edit module
+    files, syntax check, find and replace.</li>
+    <li><a href="traps.html">Traps and INFORMs</a> — receive notifications
+    and read them.</li>
+    <li><a href="discovery.html">Discovery</a> — find agents and their
+    protocol version on a network.</li>
+    <li><a href="watches.html">Watches and polling</a> — follow OIDs over
+    time, chart and export the readings.</li>
+    <li><a href="bookmarks.html">Bookmarks</a> — save an OID together with
+    the profile to query it with.</li>
+    <li><a href="preferences.html">Preferences</a> — the settings the
+    application stores.</li>
+</ul>
+
+<h2>Reference</h2>
+<ul>
+    <li><a href="networking.html">How requests travel</a> — transports,
+    sessions, and why an idle SnmpB uses no CPU.</li>
+    <li><a href="files.html">Where SnmpB keeps files</a> — configuration,
+    data and logs on each operating system.</li>
+    <li><a href="credentials.html">How credentials are stored</a> — the
+    encrypted-at-rest envelope, the OS credential store, and the fallback.</li>
+    <li><a href="shortcuts.html">Keyboard shortcuts</a> — every shortcut in
+    one table.</li>
+</ul>
+
+<h2>Troubleshooting</h2>
+<ul>
+    <li><a href="troubleshooting.html">Troubleshooting</a> — every message
+    the application can put in front of you, what it means, what to do.</li>
+</ul>
+
+<h2>Terminology</h2>
+<ul>
+    <li><a href="glossary.html">Terminology</a> — one name per concept, for
+    the words this manual uses.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li>The project README describes installation and packaging.</li>
+    <li>Help → About shows the version and the licences.</li>
+</ul>
+</body>
+</html>

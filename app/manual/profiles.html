@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent profiles and transports</title>
+</head>
+<body>
+<h1>Agent profiles and transports</h1>
+<p class="purpose">Save the address, protocol version and transport of an
+agent as a profile, so every later operation against that agent picks the
+same settings from one box.</p>
+<p><img src="images/AgentProfile.png" alt="The agent profile dialog with three sample profiles"></p>
+
+<h2>Prerequisites</h2>
+<ul>
+    <li>The agent's address and port (SNMP queries normally use port
+    <code>161</code>).</li>
+    <li>For SNMPv1/v2c: the community strings (read, and write if you
+    plan SETs).</li>
+    <li>For SNMPv3: a USM user — see <a href="usm.html">SNMPv3 users and
+    security</a>.</li>
+    <li>For TLS: the certificate files listed below.</li>
+</ul>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open <em>Tools → Agent Profiles</em>.</li>
+    <li>Press <em>New</em> and give the profile a name.</li>
+    <li>Enter the address. Either an IP literal or a DNS name is
+    accepted; the dialog refuses an address it cannot use, keeps your
+    other edits, and says what is wrong.</li>
+    <li>Enter the port, or leave the default.</li>
+    <li>Choose the transport:
+        <table border="1" cellspacing="0" cellpadding="4">
+            <tr><th>Transport</th><th>Use when</th><th>Needs</th></tr>
+            <tr><td>UDP</td><td>the default; every agent serves it</td>
+            <td>nothing beyond address and port</td></tr>
+            <tr><td>TCP</td><td>the agent serves SNMP over TCP
+            (RFC 3430)</td><td>a TCP listener on the agent</td></tr>
+            <tr><td>TLS</td><td>the agent serves SNMP over TLS
+            (RFC 6353)</td><td>SNMPv3 with the Transport Security Model;
+            the USM user fields do not apply</td></tr>
+        </table></li>
+    <li>Tick the protocol versions the agent speaks (v1, v2c, v3). The
+    boxes for the versions it does not speak are then ignored.</li>
+    <li>For TLS, fill the security section:
+        <ul>
+            <li><em>Certificate</em> and <em>Private key</em>: the client
+            identity, PEM files.</li>
+            <li><em>Key password</em>: only if the key file is
+            encrypted.</li>
+            <li><em>CA</em>: the certificate authority the agent's
+            certificate must chain to — a PEM file or directory.</li>
+            <li><em>Security name</em>: the name the agent derives from
+            your certificate and checks access control against (net-snmp
+            names it with <code>certSecName</code>). It cannot be
+            empty.</li>
+            <li><em>Verify server</em>: identity checking stays on; the
+            optional <em>pin</em> fixes the exact certificate the server
+            must present.</li>
+            <li><em>Minimum version</em>: TLS 1.2 or TLS 1.3.</li>
+        </ul></li>
+    <li>Set timeout (seconds per attempt) and retries; the agent is given
+    timeout × (retries + 1) before the request gives up.</li>
+    <li>Press OK. The profile is stored and appears in the profile box of
+    the MIB Explorer.</li>
+</ol>
+
+<h2>Result</h2>
+<p>Selecting the profile in the MIB Explorer aims every Get, Walk, Set and
+table operation at that agent. The settings are saved for the next
+session; where they are kept on your operating system is listed in
+<a href="files.html">Where SnmpB keeps files</a>, and how the credential
+fields are protected in <a href="credentials.html">How credentials are
+stored</a>.</p>
+
+<h2>Troubleshooting</h2>
+<p>A profile whose address or port cannot be used is refused on OK, with a
+message that names the field. A request that is refused later (agent down,
+wrong community, wrong TLS name) is a query-time failure — see
+<a href="troubleshooting.html">Troubleshooting</a>, section "Reaching the
+agent".</p>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="first-get.html">Your first GET</a></li>
+    <li><a href="usm.html">SNMPv3 users and security</a></li>
+    <li><a href="networking.html">How requests travel</a></li>
+    <li><a href="credentials.html">How credentials are stored</a></li>
+</ul>
+</body>
+</html>
