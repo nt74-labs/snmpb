@@ -147,7 +147,9 @@ PYEOF
 
 ARCHIVES=()
 while IFS= read -r line; do
-    ARCHIVES+=("$line")
+    # Windows' Python writes the list with CRLF; a carriage return left in
+    # the name corrupts the download URL (curl: URL rejected: Bad path).
+    ARCHIVES+=("${line%$'\r'}")
 done < archives.txt
 
 for archive in "${ARCHIVES[@]}"; do
