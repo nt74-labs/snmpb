@@ -104,9 +104,7 @@ void TestNetAddress::portMustBeDecimalInRange()
 
 void TestNetAddress::problemNamesTheCause()
 {
-    // The message the old code produced for these was one sentence used for
-    // every case: "Invalid Address or DNS Name: c". Each of these now says
-    // what specifically is wrong.
+    // Each failure mode names its specific cause, not one generic sentence.
     const QString empty = NetAddress::DescribeProblem(QString());
     QVERIFY(empty.contains(QStringLiteral("empty")));
     QVERIFY(empty.contains(QStringLiteral("10.23.23.19")));

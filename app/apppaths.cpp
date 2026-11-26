@@ -196,10 +196,10 @@ void AppPaths::MigrateLegacyConfig()
     const int mib_count = legacy.value(QStringLiteral("mibpaths.size"), 0).toInt();
     for (int i = 1; i <= mib_count; ++i)
     {
-        // The pre-2.0 build stored whatever it had been handed, which on a
-        // development tree was the literal "../mibs" and on an installed copy
-        // was ".../bin/../share/snmpb/mibs". Import both in their canonical
-        // form, or the upgrade would carry the old spelling forward forever.
+        // The legacy value may be a relative spelling ("../mibs" from a
+        // development tree, ".../bin/../share/snmpb/mibs" from an install).
+        // Import it normalized to its canonical form, or the upgrade carries
+        // a path that no longer resolves.
         const QString dir = NormalizeDir(
             legacy.value(QStringLiteral("mibpaths.%1.dir").arg(i)).toString());
 

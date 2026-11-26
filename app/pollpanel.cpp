@@ -107,7 +107,7 @@ public:
         // units so a raised system font widens the dialog with it.
         const QFontMetrics fm(font());
         const int list_min_w = fm.horizontalAdvance(
-            QStringLiteral("lab-v2c-tcp-agent-xx")) + 24;
+            QStringLiteral("agent-with-long-name-xx")) + 24;
         const int list_min_h = 8 * (fm.height() + 4);
         m_agents->setMinimumSize(list_min_w, list_min_h);
         for (const PollSeries &series : initial.series)

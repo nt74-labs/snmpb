@@ -1,24 +1,5 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-/*
-    Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
-
-    This file is part of the SnmpB project 
-    (http://sourceforge.net/projects/snmpb)
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 2 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*/
 #include <functional>
 #include <cerrno>
 #include <cstring>
@@ -338,8 +319,8 @@ void Snmpb::BindToGUI(QMainWindow* mw)
              this, &Snmpb::ShowWatchesTab );
 
     // Find is routed by focus: the MIB tree when the main window is active,
-    // the editor when its window is. The 2.0 code re-wired these on every tab
-    // change, which is why they could end up pointing at an invisible widget.
+    // the editor when its window is -- the actions must never point at an
+    // invisible widget.
     connect(w.actionFind, &QAction::triggered, this, &Snmpb::Find);
     connect(w.actionFindNext, &QAction::triggered, this, &Snmpb::FindNext);
     connect(w.actionReloadMibs, &QAction::triggered, this, &Snmpb::ReloadMibs);

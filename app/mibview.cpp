@@ -1,24 +1,5 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-/*
-    Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
-
-    This file is part of the SnmpB project 
-    (http://sourceforge.net/projects/snmpb)
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 2 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*/
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -920,10 +901,7 @@ int MibViewLoader::IsPartOfLoadedModules(const MibNodeInfo *node)
 
 // The tree keeps only what the loaded set needs: a node that belongs to a
 // loaded module, or an ancestor of one, so the path to every loaded node
-// stays navigable. (The 2.0 code had two further prunings here, driven by
-// net-snmp's smidump --tree-no-leaf / --tree-no-conformance command-line
-// flags; the Qt6 port dropped the flags, and every branch they gated was
-// permanently false until they were removed.)
+// stays navigable.
 int MibViewLoader::PruneSubTree(const MibNodeInfo *smiNode)
 {
     if (! smiNode) {

@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur -->
 <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
-## How to localize SnmpB to your language ##
+# How to localize SnmpB to your language
 
 This project is written using the [Qt][] GUI toolkit, and uses
 [its excellent support][Qt i18n] for internationalization.
@@ -17,12 +17,12 @@ ISO-3166-1 two-letter country code).
 To test: put the translation file under app/l10n, and build project.
 Afterwards, run snmpb with `LANG=aa_BB` environment variable set.
 
-Lastly, send your contribution to the maintainers for inclusion.
-Direct email is fine for that; you can also file a SourceForge ticket.
+Lastly, send your contribution to the maintainers for inclusion
+(see CONTRIBUTING.md at the repository root).
 Feel free to credit yourself as the translator in the About window.
 
 Thanks in advance!
 
 [Qt]: https://www.qt.io
-[Qt i18n]: https://doc.qt.io/qt-5/internationalization.html
-[Qt Linguist]: https://doc.qt.io/qt-5/qtlinguist-index.html
+[Qt i18n]: https://doc.qt.io/qt-6/internationalization.html
+[Qt Linguist]: https://doc.qt.io/qt-6/qtlinguist-index.html
