@@ -99,8 +99,8 @@ public:
         setTabOrder(buttons, m_oid);
     }
 
-    QString bookmarkName(void) const { return m_name->text(); }
-    QString bookmarkProfile(void) const { return m_profile->currentText(); }
+    QString bookmarkName() const { return m_name->text(); }
+    QString bookmarkProfile() const { return m_profile->currentText(); }
 
 private:
     QLineEdit *m_name;
@@ -218,17 +218,17 @@ public:
     }
 
     // -1 when nothing is selected or the list is empty.
-    int selectedRow(void) const
+    int selectedRow() const
     {
         return m_table->currentRow();
     }
 
     // The row the Restore button was pressed on, -1 when Close was.
-    int restoreRow(void) const { return m_restoreRow; }
+    int restoreRow() const { return m_restoreRow; }
 
     // Remaining rows as (stored index, edited name), so the manager can
     // publish renames against the right bookmark after removals.
-    QVector<QPair<int, QString>> editedNames(void) const
+    QVector<QPair<int, QString>> editedNames() const
     {
         QVector<QPair<int, QString>> result;
         for (int row = 0; row < m_table->rowCount(); row++)
@@ -241,7 +241,7 @@ public:
     }
 
     // Stored indices of the rows removed in the dialog.
-    const QVector<int> &removedIndices(void) const { return m_removed; }
+    const QVector<int> &removedIndices() const { return m_removed; }
 
 private:
     QTableWidget *m_table;
@@ -263,7 +263,7 @@ BookmarkManager::BookmarkManager(Snmpb *snmpb)
 {
 }
 
-void BookmarkManager::Load(void)
+void BookmarkManager::Load()
 {
     QSettings settings;
     m_store.load(settings);
@@ -285,7 +285,7 @@ void BookmarkManager::AttachMenu(QMenu *menu)
     });
 }
 
-void BookmarkManager::RebuildList(void)
+void BookmarkManager::RebuildList()
 {
     if (!m_menu)
         return;
@@ -361,7 +361,7 @@ void BookmarkManager::PromptNew(const QString &oid)
     }
 }
 
-void BookmarkManager::Manage(void)
+void BookmarkManager::Manage()
 {
     QWidget *parent = s->MainWindow();
 
@@ -399,7 +399,7 @@ void BookmarkManager::Restore(int row)
     emit restoreRequested(entry.oid, entry.profile);
 }
 
-void BookmarkManager::Save(void)
+void BookmarkManager::Save()
 {
     QSettings settings;
     m_store.save(settings);

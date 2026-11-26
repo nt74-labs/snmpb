@@ -396,7 +396,7 @@ public:
 // tree (net-snmp README.thread), so Init(), Restart(), LoadModule(),
 // SetSearchPaths() and Shutdown() belong to the GUI thread. Once the tree is
 // built, read-only queries may be issued from any thread.
-MibBackend *Mib(void);
+MibBackend *Mib();
 
 // Common name-with-instance formatting, e.g. "ifDescr.2" for
 // ("1.3.6.1.2.1.2.2.1.2", "1.3.6.1.2.1.2.2.1.2.2"). Shared by the trap export,

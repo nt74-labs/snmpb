@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
-#include <qfileinfo.h>
-#include <qdir.h>
-#include <qmessagebox.h>
+#include <QFileInfo>
+#include <QDir>
+#include <QMessageBox>
 #include <QSettings>
 #include <QStringBuilder>
 
@@ -18,7 +18,7 @@
 
 MibModule::MibModule(Snmpb *snmpb)
     : s(snmpb)
-    , Policy(MIBLOAD_DEFAULT)
+    , Policy(AutomaticLoadingPolicy::Default)
 {
     // Must be connected before the first compile ...
     connect(this, &MibModule::LogError,
@@ -184,14 +184,14 @@ void MibModule::ReadMibPreloads()
     }
 }
 
-void MibModule::SaveMibPreloads(void)
+void MibModule::SaveMibPreloads()
 {
     QSettings settings;
 
     WriteStringArray(settings, "mibpreloads", "mib", Wanted);
 }
 
-void MibModule::ReadMibFirstLoads(void)
+void MibModule::ReadMibFirstLoads()
 {
     QSettings settings;
 
@@ -216,7 +216,7 @@ void MibModule::ReadMibFirstLoads(void)
         SaveMibFirstLoads();
 }
 
-void MibModule::SaveMibFirstLoads(void)
+void MibModule::SaveMibFirstLoads()
 {
     QSettings settings;
 
@@ -276,7 +276,7 @@ bool MibModule::IsPreloaded(const QString &module) const
     return Wanted.contains(module);
 }
 
-QStringList MibModule::LoadedModules(void) const
+QStringList MibModule::LoadedModules() const
 {
     QStringList names;
 
@@ -495,7 +495,7 @@ void MibModule::Refresh()
     emit ModulesChanged();
 }
 
-void MibModule::RecordLoadProblems(void)
+void MibModule::RecordLoadProblems()
 {
     // A module can be in the preload list, have a file in the index, be handed
     // to the compiler and still not appear in the tree. Until now that showed
@@ -584,7 +584,7 @@ void MibModule::InitLib(int restart)
  * OID once, then compare prefixes. Nothing is compiled until a response
  * actually needs it.
  */
-void MibModule::RebuildRoots(void)
+void MibModule::RebuildRoots()
 {
     RootOids.clear();
 
@@ -624,7 +624,7 @@ QString MibModule::LoadBestModule(QString oid)
 {
     // If automatic loading is disabled, return
     if ((s->PreferencesObj()->GetAutomaticLoading() == 3) ||
-        (Policy == MIBLOAD_NONE))
+        (Policy == AutomaticLoadingPolicy::None))
         return "";
 
     if (RootOids.isEmpty())
@@ -652,7 +652,7 @@ QString MibModule::LoadBestModule(QString oid)
 
     // If automatic loading prompt is enabled and load policy is not set to all
     if ((s->PreferencesObj()->GetAutomaticLoading() == 2) &&
-        (Policy != MIBLOAD_ALL))
+        (Policy != AutomaticLoadingPolicy::All))
     {
         emit StopAgentTimer();
 
@@ -668,12 +668,12 @@ QString MibModule::LoadBestModule(QString oid)
         switch (ret)
         {
             case QMessageBox::NoToAll:
-                Policy = MIBLOAD_NONE;
+                Policy = AutomaticLoadingPolicy::None;
                 [[fallthrough]];
             case QMessageBox::No:
                 return "";
             case QMessageBox::YesToAll:
-                Policy = MIBLOAD_ALL;
+                Policy = AutomaticLoadingPolicy::All;
                 break;
             case QMessageBox::Yes:
             default:

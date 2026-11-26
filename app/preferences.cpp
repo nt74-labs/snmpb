@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <memory>
-#include <qmessagebox.h> 
-#include <qfileinfo.h>
-#include <qtextstream.h>
+#include <QMessageBox> 
+#include <QFileInfo>
+#include <QTextStream>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileDialog>
@@ -66,7 +66,7 @@ Preferences::~Preferences()
     delete p;
 }
 
-void Preferences::Init(void)
+void Preferences::Init()
 {
     p = new Ui_Preferences();
     pw = new QDialog(s->MainWindow());
@@ -160,7 +160,7 @@ void Preferences::Init(void)
     p->PreferencesTree->setCurrentItem(p->PreferencesTree->topLevelItem(0));
 }
 
-void Preferences::Execute (void)
+void Preferences::Execute ()
 {
     // A preference is a draft until OK. The widgets write into these members
     // as the user types, so a rejected dialog would otherwise leave the process
@@ -200,7 +200,7 @@ void Preferences::Execute (void)
             s->AgentObj()->RestartTrapReceiver();
 
         if (transportChanged)
-            QMessageBox::information(NULL,
+            QMessageBox::information(nullptr,
                                      tr("Restart needed"),
                                      tr("SnmpB transport protocol has changed.\n"
                                         "Please restart SnmpB for the changes to take effect."),
@@ -405,7 +405,7 @@ void Preferences::MibPathDelete()
     // Protection
     if (todel.size() >= total.size() || total.size() - todel.size() < 1)
     {
-        QMessageBox::warning(NULL, tr("SnmpB warning"),
+        QMessageBox::warning(nullptr, tr("SnmpB warning"),
                              tr("At least one MIB directory must remain on the "
                                 "search path. Delete failed."),
                              QMessageBox::Ok);
@@ -451,7 +451,7 @@ void Preferences::ShowSearchPaths(const QStringList &paths)
     }
 }
 
-bool Preferences::MibPathsUsable(void) const
+bool Preferences::MibPathsUsable() const
 {
     QSettings settings;
     const int size = settings.beginReadArray("mibpaths");
@@ -520,7 +520,7 @@ void Preferences::SetEnableIPv4(bool checked)
 {
     if (!checked && !enableipv6)
     {
-        QMessageBox::critical(NULL, tr("SnmpB error"),
+        QMessageBox::critical(nullptr, tr("SnmpB error"),
                               tr("Must enable at least one transport protocol."),
                               QMessageBox::Ok);
         p->EnableIPv4->setCheckState(Qt::Checked);
@@ -534,7 +534,7 @@ void Preferences::SetEnableIPv6(bool checked)
 {
     if (!checked && !enableipv4)
     {
-        QMessageBox::critical(NULL, tr("SnmpB error"),
+        QMessageBox::critical(nullptr, tr("SnmpB error"),
                               tr("Must enable at least one transport protocol."),
                               QMessageBox::Ok);
         p->EnableIPv6->setCheckState(Qt::Checked);
@@ -561,12 +561,12 @@ void Preferences::SelectAutomaticLoading()
     else if (p->MibLoadingDisable->isChecked()) automaticloading = 3;
 }
 
-bool Preferences::GetExpandTrapBinding(void)
+bool Preferences::GetExpandTrapBinding()
 {
     return expandtrapbinding;
 }
 
-bool Preferences::GetShowAgentName(void)
+bool Preferences::GetShowAgentName()
 {
     return showagentname;
 }
@@ -581,17 +581,17 @@ bool Preferences::GetEnableIPv6()
     return enableipv6;
 }
 
-int Preferences::GetAutomaticLoading(void)
+int Preferences::GetAutomaticLoading()
 {
     return automaticloading;
 }
 
-int Preferences::GetTrapPort4(void)
+int Preferences::GetTrapPort4()
 {
     return trapport4;
 }
 
-int Preferences::GetTrapPort6(void)
+int Preferences::GetTrapPort6()
 {
     return trapport6;
 }
@@ -621,7 +621,7 @@ int Preferences::GetCurrentProfile(QString &name)
     return curproto;
 }
 
-PreferencesState Preferences::Snapshot(void) const
+PreferencesState Preferences::Snapshot() const
 {
     PreferencesState state;
     state.horizontalsplit = horizontalsplit;

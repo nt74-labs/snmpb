@@ -34,7 +34,7 @@ namespace SecretStore
 // The key, creating and storing it on first call. nullopt when the OS
 // store is unavailable, refused, or unusable for another reason -- the
 // caller's signal to fall back (protectedstore.h) rather than to fail.
-std::optional<QByteArray> FileKey(void);
+std::optional<QByteArray> FileKey();
 }
 
 #endif // SECRETSTORE_H

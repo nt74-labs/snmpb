@@ -279,7 +279,7 @@ static int RankFor(const QStringList &dirs, const QString &path)
     return index < 0 ? dirs.size() + 1 : index;
 }
 
-void MibIndex::Reindex(void)
+void MibIndex::Reindex()
 {
     std::stable_sort(entries.begin(), entries.end(),
                      [this](const MibIndexEntry &a, const MibIndexEntry &b)
@@ -332,7 +332,7 @@ const MibIndexEntry *MibIndex::EntryForPath(const QString &path) const
     return &entries.at(*it);
 }
 
-QStringList MibIndex::ModuleNames(void) const
+QStringList MibIndex::ModuleNames() const
 {
     QStringList names;
     names.reserve(byModule.size());
@@ -379,7 +379,7 @@ QStringList MibIndex::Dependents(const QString &module) const
     return dependents;
 }
 
-QString MibIndex::CachePath(void)
+QString MibIndex::CachePath()
 {
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
 
@@ -390,7 +390,7 @@ QString MibIndex::CachePath(void)
     return dir + QStringLiteral("/mibindex.json");
 }
 
-bool MibIndex::CacheLoad(void)
+bool MibIndex::CacheLoad()
 {
     const QString path = CachePath();
     if (path.isEmpty())
@@ -446,7 +446,7 @@ bool MibIndex::CacheLoad(void)
     return true;
 }
 
-void MibIndex::CacheSave(void) const
+void MibIndex::CacheSave() const
 {
     const QString path = CachePath();
     if (path.isEmpty())

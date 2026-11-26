@@ -3,16 +3,16 @@
 #ifndef MIBVIEW_H
 #define MIBVIEW_H
 
-#include <qstring.h>
-#include <qfile.h>
-#include <qfileinfo.h>
-#include <qtimer.h>
-#include <qpixmap.h>
+#include <QString>
+#include <QFile>
+#include <QFileInfo>
+#include <QTimer>
+#include <QPixmap>
 #include <QContextMenuEvent>
 #include <QPointer>
 #include <QPersistentModelIndex>
-#include <qtreewidget.h>
-#include <qheaderview.h>
+#include <QTreeWidget>
+#include <QHeaderView>
 #include "ui_find.h"
 #include "mibnode.h"
 #include "mibbackend.h"
@@ -28,16 +28,16 @@ class BasicMibView : public QTreeWidget
     
 public:
     BasicMibView ( QWidget * parent = 0 );
-    void Populate (void);
-    void SetDirty(void);
+    void Populate ();
+    void SetDirty();
     void RegisterToLoader(MibViewLoader *loader); 
     void SelectFromOid(const QString& oid);
 
 public slots:
     // Navigation commands: the menu, the toolbar and the address bar all end
     // up here, so they are public rather than context-menu only.
-    void FindFromNode(void);
-    void ExecuteFindNext(void);
+    void FindFromNode();
+    void ExecuteFindNext();
 
     // SelectFromOid selects the node behind an OID; this variant also
     // expands the path to it, so a restored bookmark becomes visible even
@@ -47,9 +47,9 @@ public slots:
 protected slots:
     void ExpandNode( QTreeWidgetItem * item);
     void CollapseNode( QTreeWidgetItem * item);
-    void ExpandFromNode(void);
-    void CollapseFromNode(void);
-    void ExecuteFind(void);
+    void ExpandFromNode();
+    void CollapseFromNode();
+    void ExecuteFind();
     virtual void SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old);
 
 private:
@@ -109,18 +109,18 @@ signals:
 protected slots:
     void SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void NodeActivated( QTreeWidgetItem * item);
-    void WalkFromNode(void);
+    void WalkFromNode();
     // The three GET variants: the plain operation (appends the ".0" scalar
     // instance), the prompt-instance dialog and the select-instance dialog.
     // @p op is the Agent operation code: 0 GET, 1 GETNEXT, 2 GETBULK.
     void GetFromNode(int op);
     void GetFromNodePromptInstance(int op);
     void GetFromNodeSelectInstance(int op);
-    void SetFromNode(void);
-    void StopNode(void);
-    void TableViewFromNode(void);
-    void VarbindsFromNode(void);
-    void WatchFromNode(void);
+    void SetFromNode();
+    void StopNode();
+    void TableViewFromNode();
+    void VarbindsFromNode();
+    void WatchFromNode();
 
 public slots:
     // Agent drives the walk-in-progress flag from outside this class: a
@@ -143,7 +143,7 @@ signals:
     void GetFromOidPromptInstance(const QString& oid, int op);
     void GetFromOidSelectInstance(const QString& oid, int op);
     void SetFromOid(const QString& oid);
-    void Stop(void);
+    void Stop();
     void TableViewFromOid(const QString& oid);
     void VarbindsFromOid(const QString& oid);
 
@@ -151,8 +151,8 @@ protected:
     void contextMenuEvent ( QContextMenuEvent *event);
 
 private:
-    enum MibNode::MibType CurrentKind(void);
-    void UpdateOperationStates(void);
+    MibNode::MibType CurrentKind();
+    void UpdateOperationStates();
 
     QAction *walkAct;
     QAction *getAct;
@@ -185,7 +185,7 @@ public:
     // the same form they were passed in (a path when the caller had one). The
     // library needs them twice: to show a row's real state instead of
     // "Pending", and to retry them first on a fresh tree.
-    QStringList Failures(void) const { return failed; }
+    QStringList Failures() const { return failed; }
 
     // Module names this loader compiled successfully. The library asks for
     // these instead of re-deriving "loaded" from the backend: net-snmp's
@@ -206,10 +206,10 @@ signals:
     // The views were rebuilt after a Load(): the tree, and anything that
     // resolves OIDs against the loaded modules, can now re-run what it had
     // to defer while the compilation was still running.
-    void LoadFinished(void);
+    void LoadFinished();
     
 private:
-    enum MibNode::MibType KindToMibNodeType(MibKind kind);
+    MibNode::MibType KindToMibNodeType(MibKind kind);
     int PruneSubTree(const MibNodeInfo *smiNode);
     int IsPartOfLoadedModules(const MibNodeInfo *smiNode);
     

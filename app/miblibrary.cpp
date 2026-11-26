@@ -52,7 +52,7 @@ MibLibrary::MibLibrary(Snmpb *snmpb, QWidget *parent)
     Refresh();
 }
 
-void MibLibrary::BuildUi(void)
+void MibLibrary::BuildUi()
 {
     QVBoxLayout *outer = new QVBoxLayout(this);
     outer->setContentsMargins(6, 6, 6, 6);
@@ -157,7 +157,7 @@ void MibLibrary::BuildUi(void)
     SelectionChanged();
 }
 
-void MibLibrary::Refresh(void)
+void MibLibrary::Refresh()
 {
     const QString previous = SelectedModule();
     // Fit the module column to the real names the first time the tree is
@@ -306,7 +306,7 @@ void MibLibrary::Refresh(void)
     SetStatus(footer, detailLines.join(QLatin1Char('\n')));
 }
 
-void MibLibrary::ApplyFilter(void)
+void MibLibrary::ApplyFilter()
 {
     const QString needle = search->text().trimmed();
     const bool only_loaded = loadedOnly->isChecked();
@@ -332,7 +332,7 @@ void MibLibrary::ApplyFilter(void)
     SelectionChanged();
 }
 
-void MibLibrary::SelectionChanged(void)
+void MibLibrary::SelectionChanged()
 {
     QList<QTreeWidgetItem *> selected = modules->selectedItems();
 
@@ -440,7 +440,7 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
     details->setHtml(html);
 }
 
-QString MibLibrary::SelectedModule(void) const
+QString MibLibrary::SelectedModule() const
 {
     const QList<QTreeWidgetItem *> selected = modules->selectedItems();
     if (selected.isEmpty())
@@ -448,7 +448,7 @@ QString MibLibrary::SelectedModule(void) const
     return selected.first()->data(ModuleColumn, Qt::UserRole + 1).toString();
 }
 
-QString MibLibrary::SelectedPath(void) const
+QString MibLibrary::SelectedPath() const
 {
     const QList<QTreeWidgetItem *> selected = modules->selectedItems();
     if (selected.isEmpty())
@@ -456,7 +456,7 @@ QString MibLibrary::SelectedPath(void) const
     return selected.first()->data(ModuleColumn, Qt::UserRole).toString();
 }
 
-void MibLibrary::Import(void)
+void MibLibrary::Import()
 {
     MibImportDialog dialog(s, this);
 
@@ -464,7 +464,7 @@ void MibLibrary::Import(void)
         Refresh();
 }
 
-void MibLibrary::EditSelected(void)
+void MibLibrary::EditSelected()
 {
     const QString path = SelectedPath();
 
@@ -481,7 +481,7 @@ void MibLibrary::EditSelected(void)
     emit EditRequested(path);
 }
 
-void MibLibrary::LoadSelected(void)
+void MibLibrary::LoadSelected()
 {
     QStringList chosen;
 
@@ -515,7 +515,7 @@ void MibLibrary::LoadSelected(void)
     s->MibModuleObj()->LoadModules(chosen);
 }
 
-void MibLibrary::UnloadSelected(void)
+void MibLibrary::UnloadSelected()
 {
     QStringList chosen;
 
@@ -554,7 +554,7 @@ void MibLibrary::UnloadSelected(void)
     s->MibModuleObj()->UnloadModules(chosen);
 }
 
-void MibLibrary::DeleteSelected(void)
+void MibLibrary::DeleteSelected()
 {
     const QList<QTreeWidgetItem *> selected = modules->selectedItems();
     if (selected.isEmpty())
@@ -651,7 +651,7 @@ void MibLibrary::DeleteSelected(void)
                                  .arg(failed.join(QStringLiteral("\n"))));
     }
 }
-void MibLibrary::RevealSelected(void)
+void MibLibrary::RevealSelected()
 {
     const QString path = SelectedPath();
 
@@ -672,7 +672,7 @@ void MibLibrary::SetStatus(const QString &text, const QString &details)
 // path push the whole pane wider. Middle elision keeps both ends readable (the
 // count at the start, the folder name at the end) and the full text is always
 // one hover away.
-void MibLibrary::ApplyStatusText(void)
+void MibLibrary::ApplyStatusText()
 {
     const int available = status->width() > 0 ? status->width() : width() - 24;
     status->setText(status->fontMetrics().elidedText(

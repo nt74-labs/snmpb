@@ -18,7 +18,7 @@
 namespace
 {
 
-QPalette LightPalette(void)
+QPalette LightPalette()
 {
     QPalette palette;
     palette.setColor(QPalette::Active, QPalette::Base, Qt::white);
@@ -28,7 +28,7 @@ QPalette LightPalette(void)
     return palette;
 }
 
-QPalette DarkPalette(void)
+QPalette DarkPalette()
 {
     QPalette palette;
     palette.setColor(QPalette::Active, QPalette::Base, QColor(0x1e, 0x1e, 0x1e));

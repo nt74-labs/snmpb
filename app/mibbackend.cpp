@@ -14,7 +14,7 @@
 
 // Implemented by netsnmp_backend.cpp. Declared here rather than in a header:
 // nothing outside this file is allowed to know it exists.
-MibBackend *CreateNetSnmpBackend(void);
+MibBackend *CreateNetSnmpBackend();
 
 namespace
 {
@@ -23,7 +23,7 @@ std::unique_ptr<MibBackend> backend;
 
 } // namespace
 
-MibBackend *Mib(void)
+MibBackend *Mib()
 {
     if (!backend)
         backend.reset(CreateNetSnmpBackend());

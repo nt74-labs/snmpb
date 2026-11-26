@@ -145,17 +145,17 @@ void SizeColumns(QHeaderView *header, const QStringList &samples,
     }
 }
 
-int ControlHeight(void)
+int ControlHeight()
 {
     return g_control_height;
 }
 
-int DialogMargin(void)
+int DialogMargin()
 {
     return kDialogMargin;
 }
 
-int DialogSpacing(void)
+int DialogSpacing()
 {
     return kDialogSpacing;
 }

@@ -197,7 +197,7 @@ void WatchPanel::addFromOid(const QString &oid)
     updateButtons();
 }
 
-void WatchPanel::refreshAll(void)
+void WatchPanel::refreshAll()
 {
     const QVector<WatchEntry> entries = m_model.entries();
     if (entries.isEmpty())
@@ -274,7 +274,7 @@ void WatchPanel::refreshAll(void)
               failed > 0);
 }
 
-void WatchPanel::resolveLabels(void)
+void WatchPanel::resolveLabels()
 {
     const QVector<WatchEntry> entries = m_model.entries();
     QVector<QString> labels;
@@ -284,7 +284,7 @@ void WatchPanel::resolveLabels(void)
     m_model.setLabels(labels);
 }
 
-void WatchPanel::removeSelected(void)
+void WatchPanel::removeSelected()
 {
     const QModelIndex index = m_view->currentIndex();
     if (!index.isValid())
@@ -302,7 +302,7 @@ void WatchPanel::removeSelected(void)
                   .arg(entry.label.isEmpty() ? entry.oid : entry.label));
 }
 
-void WatchPanel::updateButtons(void)
+void WatchPanel::updateButtons()
 {
     m_remove->setEnabled(m_view->currentIndex().isValid());
     m_refresh->setEnabled(m_model.rowCount() > 0);
@@ -327,7 +327,7 @@ void WatchPanel::resolveLabel(WatchEntry *entry) const
     entry->label = MibLabelForOid(entry->oid);
 }
 
-void WatchPanel::save(void) const
+void WatchPanel::save() const
 {
     QSettings settings;
     settings.remove(QStringLiteral("watches"));

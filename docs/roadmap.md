@@ -1240,6 +1240,35 @@ Verification held: strict warnings-as-errors builds at zero warnings and
 22/22 suites on macOS (Qt 6.12) and Debian (Qt 6.8), and the diff contains
 comment lines only.
 
+#### I. Modern-syntax sweep — the tree reads like the Qt 6 / C++17 code it is (owner direction, 2026-11-26)
+
+After H the owner asked for the same treatment on the code itself: no
+invalid old-project references, and modern syntax per the frameworks in
+use. The deprecation gate (`QT_DISABLE_DEPRECATED_BEFORE=0x060000` under
+warnings-as-errors on three compilers) already ruled out Qt 5-era APIs, so
+the work was what that gate cannot see: 90 `NULL`s and `= 0` pointer
+defaults → `nullptr`; ~680 `(void)` parameter lists → `()` (the two
+cast-to-void suppressions in `snmpcompat.h` and `tls-probe` stay — that is
+a different, valid use); Qt 3-style lowercase includes (`<qmessagebox.h>`)
+→ framework spellings; the unscoped macro-style enums → scoped enums
+(`MibNode::MibType`, `MibSelection`'s control flags as `QFlags` — the
+framework-native flags idiom, `AgentProfile::Transport` with the profile
+state carrying the enum instead of an int, `AutomaticLoadingPolicy`); the
+C-style casts in the raw-socket code (`trapreceiver.cpp`, `discovery.cpp`)
+→ `static_cast`/`reinterpret_cast`; the man page's FILES section corrected
+to the actual 2.x locations (preferences in `~/.config/SnmpB/`, data files
+in `~/.local/share/SnmpB/` — the 1.x-era single-path claim was wrong).
+
+**Status 2026-11-26: done.** No behaviour change: strict
+warnings-as-errors, zero warnings, 22/22 suites on macOS (Qt 6.12) and
+Debian (Qt 6.8); every ADR reference in code resolves to an existing
+document; no dead includes (external/generated); no commented-out code.
+Deliberately not converted: the class-nested unscoped enums that are
+consistently qualified (`MibLintIssue::Severity`, `ResponseGate::Exit`) —
+already namespaced by their class; `enum class FoldState`'s ALL_CAPS
+enumerators — scoped, harmless. `dist/`'s committed macOS bundles are
+stale build artefacts the owner ships manually; untouched by decision.
+
 #### Order and done
 
 A first (A1, A2, A6 are hours; A3–A5 one session), then B, then C, D and E in

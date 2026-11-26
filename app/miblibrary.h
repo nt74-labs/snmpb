@@ -34,29 +34,29 @@ public:
     explicit MibLibrary(Snmpb *snmpb, QWidget *parent = nullptr);
 
 public slots:
-    void Refresh(void);
-    void Import(void);
+    void Refresh();
+    void Import();
 
-    void EditSelected(void);
-    void LoadSelected(void);
-    void UnloadSelected(void);
-    void DeleteSelected(void);
-    void RevealSelected(void);
+    void EditSelected();
+    void LoadSelected();
+    void UnloadSelected();
+    void DeleteSelected();
+    void RevealSelected();
 
 signals:
     void EditRequested(const QString &path);
 
 private slots:
-    void ApplyFilter(void);
-    void SelectionChanged(void);
+    void ApplyFilter();
+    void SelectionChanged();
 
 private:
-    void BuildUi(void);
+    void BuildUi();
     void SetDetails(const MibIndexEntry *entry);
-    void ApplyStatusText(void);
+    void ApplyStatusText();
 
-    QString SelectedModule(void) const;
-    QString SelectedPath(void) const;
+    QString SelectedModule() const;
+    QString SelectedPath() const;
     void SetStatus(const QString &text, const QString &details = QString());
 
 protected:

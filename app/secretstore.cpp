@@ -43,7 +43,7 @@ namespace
 const char KeyAccount[] = "config-file-key";
 #endif
 
-QByteArray GenerateKey(void)
+QByteArray GenerateKey()
 {
     return FileCrypto::NewKey();
 }
@@ -53,13 +53,13 @@ QByteArray GenerateKey(void)
 
 namespace
 {
-QString BlobPath(void)
+QString BlobPath()
 {
     return AppPaths::DataDir() + QStringLiteral("/file-key.blob");
 }
 } // namespace
 
-std::optional<QByteArray> SecretStore::FileKey(void)
+std::optional<QByteArray> SecretStore::FileKey()
 {
     DATA_BLOB in, out;
     QByteArray key;
@@ -116,7 +116,7 @@ const CFStringRef AccountName = CFSTR("config-file-key");
 
 // The one query both the lookup and the create path need: the generic
 // password item of this application, this account.
-CFMutableDictionaryRef ItemAttributes(void)
+CFMutableDictionaryRef ItemAttributes()
 {
     CFMutableDictionaryRef dict =
         CFDictionaryCreateMutable(kCFAllocatorDefault, 0,
@@ -129,7 +129,7 @@ CFMutableDictionaryRef ItemAttributes(void)
 }
 } // namespace
 
-std::optional<QByteArray> SecretStore::FileKey(void)
+std::optional<QByteArray> SecretStore::FileKey()
 {
     // Lookup first: the common case on every start after the first.
     CFMutableDictionaryRef query = ItemAttributes();
@@ -202,7 +202,7 @@ std::optional<QByteArray> SecretStore::FileKey(void)
 
 #else // Linux / other Unix
 
-std::optional<QByteArray> SecretStore::FileKey(void)
+std::optional<QByteArray> SecretStore::FileKey()
 {
 #ifdef SNMPB_HAVE_LIBSECRET
     // Every reserved field, in order: four then three gints and four

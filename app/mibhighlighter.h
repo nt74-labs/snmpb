@@ -15,7 +15,7 @@ class MibHighlighter : public QSyntaxHighlighter
     Q_OBJECT
 
 public:
-    MibHighlighter(QTextDocument *parent = 0);
+    MibHighlighter(QTextDocument *parent = nullptr);
 
 protected:
     void highlightBlock(const QString &text);

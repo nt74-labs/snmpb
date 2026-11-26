@@ -4,15 +4,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <qlabel.h>
-#include <qmenu.h>
-#include <qcursor.h>
+#include <QLabel>
+#include <QMenu>
+#include <QCursor>
 #include <QContextMenuEvent>
 #include <QDesktopServices>
 #include <QElapsedTimer>
 #include <QFileInfo>
 #include <QUrl>
-#include <qtreewidget.h>
+#include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
 #include <QPainter>
 #include <QPainterPath>
@@ -25,6 +25,9 @@
 #include "detailstyle.h"
 #include "mibnode.h"
 #include "mibview.h"
+
+// The node-kind enum lives on MibNode; the file works in kinds throughout.
+using MibType = MibNode::MibType;
 
 
 namespace
@@ -124,7 +127,7 @@ BasicMibView::BasicMibView (QWidget * parent) : QTreeWidget(parent)
     find_word = false;
 }
 
-void BasicMibView::SetDirty(void)
+void BasicMibView::SetDirty()
 {
     isdirty = 1;
 }
@@ -135,7 +138,7 @@ void BasicMibView::RegisterToLoader(MibViewLoader *loader)
     MibLoader->RegisterView(this);
 }
 
-void BasicMibView::Populate(void)
+void BasicMibView::Populate()
 {
     const MibNodeInfo *smiNode;
     
@@ -165,16 +168,15 @@ void BasicMibView::Populate(void)
     }
 }
 
-void BasicMibView::ExpandFromNode(void)
+void BasicMibView::ExpandFromNode()
 {
-    QTreeWidgetItem *start = NULL, *end = NULL;
+    QTreeWidgetItem *start = nullptr, *end = nullptr;
     
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    if ((start = currentItem()) == nullptr)
         return;
 
     // Go back in the tree till we find a sibling to mark the end
-    // If end is NULL, we expanded from the root
+    // If @p end is null, we expanded from the root
     QTreeWidgetItem *ptr = start;
     while (ptr && ptr->parent() && 
            !(end = ptr->parent()->child(ptr->parent()->indexOfChild(ptr) + 1)))
@@ -189,16 +191,15 @@ void BasicMibView::ExpandFromNode(void)
     }
 }
 
-void BasicMibView::CollapseFromNode(void)
+void BasicMibView::CollapseFromNode()
 {
-    QTreeWidgetItem *start = NULL, *end = NULL;
+    QTreeWidgetItem *start = nullptr, *end = nullptr;
     
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    if ((start = currentItem()) == nullptr)
         return;
 
     // Go back in the tree till we find a sibling to mark the end
-    // If end is NULL, we collapsed from the root
+    // If @p end is null, we collapsed from the root
     QTreeWidgetItem *ptr = start;
     while (ptr && ptr->parent() && 
            !(end = ptr->parent()->child(ptr->parent()->indexOfChild(ptr) + 1)))
@@ -213,7 +214,7 @@ void BasicMibView::CollapseFromNode(void)
     }
 }
 
-void BasicMibView::FindFromNode(void)
+void BasicMibView::FindFromNode()
 {
     QDialog d(this);
 
@@ -238,7 +239,7 @@ void BasicMibView::FindFromNode(void)
     setFocus(Qt::ShortcutFocusReason);
 }
 
-void BasicMibView::ExecuteFindNext(void)
+void BasicMibView::ExecuteFindNext()
 {
     Find(false);
 
@@ -250,7 +251,7 @@ void BasicMibView::ExecuteFindNext(void)
     setFocus(Qt::ShortcutFocusReason);
 }
 
-void BasicMibView::ExecuteFind(void)
+void BasicMibView::ExecuteFind()
 {
     Find(true);
 }
@@ -277,7 +278,7 @@ void BasicMibView::Find(bool reevaluate)
             find_back = false;
     }
 
-    QTreeWidgetItem *start = NULL, *begin = NULL, *end = NULL, *cur = NULL;
+    QTreeWidgetItem *start = nullptr, *begin = nullptr, *end = nullptr, *cur = nullptr;
   
     // Determine begin of tree 
     begin = itemFromIndex(model()->index(0, 0, QModelIndex()));
@@ -290,7 +291,7 @@ void BasicMibView::Find(bool reevaluate)
     }
 
     // Determine where we start the find 
-    if ((start = itemFromIndex(find_last)) == NULL)
+    if ((start = itemFromIndex(find_last)) == nullptr)
         start = begin;
 
     // Create iterator
@@ -339,7 +340,7 @@ start_find:
 
 void BasicMibView::SelectFromOid(const QString& oid)
 {
-    QTreeWidgetItem *start = NULL, *cur = NULL;
+    QTreeWidgetItem *start = nullptr, *cur = nullptr;
 
     // Determine begin of tree 
     start = itemFromIndex(model()->index(0, 0, QModelIndex()));
@@ -348,12 +349,12 @@ void BasicMibView::SelectFromOid(const QString& oid)
     QTreeWidgetItemIterator it( start );
 
     // Loop thru tree items and break if item is found
-    while ( (cur = *it++) != NULL)
+    while ( (cur = *it++) != nullptr)
     {
         MibNode* mn = (MibNode*)cur;
         if ((mn->GetOid() == oid) ||
             (oid.startsWith(mn->GetOid()) && 
-             (mn->GetKind() == MibNode::MIBNODE_COLUMN)))
+             (mn->GetKind() == MibType::Column)))
         {
             // Found item
             setCurrentItem(cur);
@@ -502,15 +503,15 @@ void MibView::NodeActivated(QTreeWidgetItem *item)
 
     switch (node->GetKind())
     {
-    case MibNode::MIBNODE_SCALAR:
+    case MibType::Scalar:
         emit GetFromOid(node->GetOid() + QLatin1String(".0"), 0);
         break;
 
     // A subtree read is what the user wants from a table, a row or a column:
     // one instance of a column says little, the whole column is the operation.
-    case MibNode::MIBNODE_TABLE:
-    case MibNode::MIBNODE_ROW:
-    case MibNode::MIBNODE_COLUMN:
+    case MibType::Table:
+    case MibType::Row:
+    case MibType::Column:
         emit WalkFromOid(node->GetOid());
         break;
 
@@ -520,12 +521,11 @@ void MibView::NodeActivated(QTreeWidgetItem *item)
     }
 }
 
-void MibView::WalkFromNode(void)
+void MibView::WalkFromNode()
 {
-    QTreeWidgetItem *start = NULL;
+    QTreeWidgetItem *start = nullptr;
     
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    if ((start = currentItem()) == nullptr)
         return;
 
     emit WalkFromOid(((MibNode*)start)->GetOid());
@@ -534,7 +534,7 @@ void MibView::WalkFromNode(void)
 void MibView::GetFromNode(int op)
 {
     QTreeWidgetItem *start = currentItem();
-    if (start == NULL)
+    if (start == nullptr)
         return;
 
     QString oid(((MibNode*)start)->GetOid());
@@ -545,7 +545,7 @@ void MibView::GetFromNode(int op)
 void MibView::GetFromNodePromptInstance(int op)
 {
     QTreeWidgetItem *start = currentItem();
-    if (start == NULL)
+    if (start == nullptr)
         return;
 
     QString oid(((MibNode*)start)->GetOid());
@@ -555,69 +555,64 @@ void MibView::GetFromNodePromptInstance(int op)
 void MibView::GetFromNodeSelectInstance(int op)
 {
     QTreeWidgetItem *start = currentItem();
-    if (start == NULL)
+    if (start == nullptr)
         return;
 
     QString oid(((MibNode*)start)->GetOid());
     emit GetFromOidSelectInstance(oid, op);
 }
 
-void MibView::SetFromNode(void)
+void MibView::SetFromNode()
 {
-    QTreeWidgetItem *start = NULL;
+    QTreeWidgetItem *start = nullptr;
     
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    if ((start = currentItem()) == nullptr)
         return;
     
     emit SetFromOid(((MibNode*)start)->GetOid());
 }
 
-void MibView::StopNode(void)
+void MibView::StopNode()
 {
-    QTreeWidgetItem *start = NULL;
+    QTreeWidgetItem *start = nullptr;
     
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    if ((start = currentItem()) == nullptr)
         return;
     
     emit Stop();
 }
 
-void MibView::TableViewFromNode(void)
+void MibView::TableViewFromNode()
 {
-    QTreeWidgetItem *start = NULL;
+    QTreeWidgetItem *start = nullptr;
     
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    if ((start = currentItem()) == nullptr)
         return;
     
     emit TableViewFromOid(((MibNode*)start)->GetOid());
 }
 
-void MibView::WatchFromNode(void)
+void MibView::WatchFromNode()
 {
-    QTreeWidgetItem *start = NULL;
+    QTreeWidgetItem *start = nullptr;
 
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    if ((start = currentItem()) == nullptr)
         return;
 
     // A watch is read with a GET, and only an instance answers one: a
     // scalar's is ".0", exactly what the address bar would carry.
     QString oid(((MibNode*)start)->GetOid());
-    if (((MibNode*)start)->GetKind() == MibNode::MIBNODE_SCALAR)
+    if (((MibNode*)start)->GetKind() == MibType::Scalar)
         oid += QLatin1String(".0");
 
     emit WatchFromOid(oid);
 }
 
-void MibView::VarbindsFromNode(void)
+void MibView::VarbindsFromNode()
 {
-    QTreeWidgetItem *start = NULL;
+    QTreeWidgetItem *start = nullptr;
     
-    // Could it be null ?
-    if ((start = currentItem()) == NULL)
+    if ((start = currentItem()) == nullptr)
         return;
     
     QString oid(((MibNode*)start)->GetOid());
@@ -637,7 +632,7 @@ void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old)
         // The OID field wants the instance address for a scalar; the details
         // pane above already has the bare object identifier.
         QString oid(node->GetOid());
-        if (node->GetKind() == MibNode::MIBNODE_SCALAR)
+        if (node->GetKind() == MibType::Scalar)
             oid += QLatin1String(".0");
 
         emit SelectedQueryOid(oid);
@@ -653,30 +648,30 @@ void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old)
     UpdateOperationStates();
 }
 
-enum MibNode::MibType MibView::CurrentKind(void)
+MibType MibView::CurrentKind()
 {
     return currentItem() ? ((MibNode*)currentItem())->GetKind()
-                         : MibNode::MIBNODE_NODE;
+                         : MibType::Node;
 }
 
 // Enabled state is derived from the selected node kind once, here, and used
 // by both the context menu and the menu bar.
-void MibView::UpdateOperationStates(void)
+void MibView::UpdateOperationStates()
 {
-    enum MibNode::MibType kind = CurrentKind();
+    MibType kind = CurrentKind();
     bool selected = (currentItem() != 0);
 
-    getAct->setEnabled(selected && (kind == MibNode::MIBNODE_SCALAR));
+    getAct->setEnabled(selected && (kind == MibType::Scalar));
     getnextAct->setEnabled(selected);
     getbulkAct->setEnabled(selected && !agentisv1);
-    setAct->setEnabled(selected && ((kind == MibNode::MIBNODE_COLUMN) ||
-                                    (kind == MibNode::MIBNODE_SCALAR)));
+    setAct->setEnabled(selected && ((kind == MibType::Column) ||
+                                    (kind == MibType::Scalar)));
     walkAct->setEnabled(selected);
-    tableviewAct->setEnabled(selected && ((kind == MibNode::MIBNODE_TABLE) ||
-                                          (kind == MibNode::MIBNODE_ROW)));
-    varbindsAct->setEnabled(selected && ((kind == MibNode::MIBNODE_COLUMN) ||
-                                         (kind == MibNode::MIBNODE_SCALAR)));
-    watchAct->setEnabled(selected && (kind == MibNode::MIBNODE_SCALAR));
+    tableviewAct->setEnabled(selected && ((kind == MibType::Table) ||
+                                          (kind == MibType::Row)));
+    varbindsAct->setEnabled(selected && ((kind == MibType::Column) ||
+                                         (kind == MibType::Scalar)));
+    watchAct->setEnabled(selected && (kind == MibType::Scalar));
     stopAct->setEnabled(walkinprogress);
 }
 
@@ -696,19 +691,7 @@ void MibView::AddOperationsToMenu(QMenu *menu)
 
 void MibView::contextMenuEvent ( QContextMenuEvent *event)
 {
-    /*
-       Node kinds:
-
-       MIBNODE_NODE,
-       MIBNODE_SCALAR,
-       MIBNODE_TABLE,
-       MIBNODE_ROW,
-       MIBNODE_COLUMN,
-       MIBNODE_NOTIFICATION,
-       MIBNODE_GROUP,
-       MIBNODE_COMPLIANCE,
-    */
-    enum MibNode::MibType kind = CurrentKind();
+    MibType kind = CurrentKind();
     UpdateOperationStates();
 
     QMenu menu(tr("Operations"), this);
@@ -723,7 +706,7 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
 
     // A column has no instance of its own, so the request has to name one:
     // the instance submenu offers the three ways of choosing it.
-    if (kind == MibNode::MIBNODE_COLUMN)
+    if (kind == MibType::Column)
     {
         QMenu *get_menu = menu.addMenu(tr("Get"));
         get_menu->addAction(getSelectAct);
@@ -927,41 +910,41 @@ int MibViewLoader::PruneSubTree(const MibNodeInfo *smiNode)
     return 1;
 }
 
-enum MibNode::MibType MibViewLoader::KindToMibNodeType(MibKind kind)
+MibType MibViewLoader::KindToMibNodeType(MibKind kind)
 {
     switch(kind)
     {
     case MibKind::Node:
     case MibKind::ModuleIdentity:
-        return (MibNode::MIBNODE_NODE);
+        return MibType::Node;
     case MibKind::Scalar:
-        return (MibNode::MIBNODE_SCALAR);
+        return MibType::Scalar;
     case MibKind::Table:
-        return (MibNode::MIBNODE_TABLE);
+        return MibType::Table;
     case MibKind::Row:
-        return (MibNode::MIBNODE_ROW);
+        return MibType::Row;
     case MibKind::Column:
-        return (MibNode::MIBNODE_COLUMN);
+        return MibType::Column;
     case MibKind::Notification:
-        return (MibNode::MIBNODE_NOTIFICATION);
+        return MibType::Notification;
     case MibKind::Group:
     case MibKind::NotificationGroup:
-        return (MibNode::MIBNODE_GROUP);
+        return MibType::Group;
     case MibKind::Compliance:
-        return (MibNode::MIBNODE_COMPLIANCE);
+        return MibType::Compliance;
     case MibKind::Capabilities:
-        return (MibNode::MIBNODE_CAPABILITIES);
+        return MibType::Capabilities;
     case MibKind::Unknown:
     default:
         break;
     }
     
-    return (MibNode::MIBNODE_NODE);
+    return MibType::Node;
 }
 
 MibNode * MibViewLoader::PopulateSubTree (const MibNodeInfo *smiNode, MibNode *parent, MibNode *sibling)
 {
-    MibNode *current = NULL, *prev = NULL;
+    MibNode *current = nullptr, *prev = nullptr;
     
     if (smiNode)
     {

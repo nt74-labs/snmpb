@@ -34,7 +34,7 @@ public:
     QString Units() const override { return QString(); }
 };
 
-FakeType EnumType(void)
+FakeType EnumType()
 {
     FakeType type;
     type.name = QStringLiteral("RowStatus");

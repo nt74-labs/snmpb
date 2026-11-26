@@ -38,7 +38,7 @@ struct WatchEntry
     // What change detection compares: the exact scalar when the syntax has
     // one, the rendering otherwise ("did the value change?" answered on the
     // bytes the agent sent, not on how they were printed).
-    QString comparable(void) const
+    QString comparable() const
     {
         return raw.isEmpty() ? value : raw;
     }
@@ -73,7 +73,7 @@ public:
     bool addWatch(const QString &oid, const QString &label = QString());
     void removeWatch(int row);
     const WatchEntry &entryAt(int row) const { return m_entries.at(row); }
-    const QVector<WatchEntry> &entries(void) const { return m_entries; }
+    const QVector<WatchEntry> &entries() const { return m_entries; }
     void setEntries(const QVector<WatchEntry> &entries);
 
     // Replaces the Object labels (parallel to the rows). Called when the

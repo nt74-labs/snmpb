@@ -40,26 +40,26 @@ public slots:
     void addFromOid(const QString &oid);
 
     // Refreshes every watch, in list order, against the current agent.
-    void refreshAll(void);
+    void refreshAll();
 
-    void removeSelected(void);
+    void removeSelected();
 
     // Re-resolves the Object labels now that the MIB modules have finished
     // loading (the loader's LoadFinished signal). A label asked for during
     // the load came back as the "iso." skeleton walk; this is the honest
     // second chance.
-    void resolveLabels(void);
+    void resolveLabels();
 
 signals:
     // The Add button does not own the address bar: the session routes this
     // to the bar's current OID, the same field every operation reads.
-    void addFromOidRequested(void);
+    void addFromOidRequested();
 
 private:
-    void updateButtons(void);
+    void updateButtons();
     void setStatus(const QString &text, bool error = false);
     void resolveLabel(WatchEntry *entry) const;
-    void save(void) const;
+    void save() const;
 
     Snmpb *s;
     WatchModel m_model;

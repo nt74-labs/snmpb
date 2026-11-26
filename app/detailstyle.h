@@ -94,7 +94,7 @@ enum class Pill
 void StylePill(QLabel *pill, Pill kind, const QPalette &palette);
 
 // The em dash used for "this clause exists and the MIB leaves it empty".
-QString EmDash(void);
+QString EmDash();
 
 }  // namespace DetailStyle
 

@@ -5,7 +5,7 @@
 
 #include <memory>
 
-#include <qtimer.h>
+#include <QTimer>
 
 #include "snmpb.h"
 #include "mibview.h"
@@ -31,8 +31,8 @@ public:
     Agent(Snmpb *snmpb);
     ~Agent();
     bool GetStartupResult(QString &Err);
-    void StartTrapTimer(void);
-    void Init(void);
+    void StartTrapTimer();
+    void Init();
     void AsyncCallback(int reason, Pdu &pdu, 
                        SnmpTarget &target, int iswalk);
     // fd is the socket the notification arrived on, so an INFORM is answered
@@ -42,13 +42,13 @@ public:
     void AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target);
 
     // Re-opens the notification sockets, e.g. after the trap port changed.
-    void RestartTrapReceiver(void);
+    void RestartTrapReceiver();
     // Opens or closes them (Tools -> Trap Receiver). Closing releases the port
     // without quitting, so another tool can take it.
     void SetTrapReceiverEnabled(bool enabled);
-    bool IsTrapReceiverEnabled(void) const;
+    bool IsTrapReceiverEnabled() const;
     // "udp:162, udp6:162", or the reason reception is off.
-    QString GetTrapReceiverStatus(void) const;
+    QString GetTrapReceiverStatus() const;
     
     // The full rendering: pretty text plus the exact scalar, units and
     // a detail block for the inspector.
@@ -81,7 +81,7 @@ public:
     Oid ConfigPduFromSettings(snmp_version v, const QString& oid, 
                               Pdu *p, AgentProfile *ap, bool usevblist = false);
     
-    inline USM *GetUSMObj(void) { return v3mp->get_usm(); }
+    inline USM *GetUSMObj() { return v3mp->get_usm(); }
 
     int SelectTableInstance(const QString& oid, QString& outinstance);
 
@@ -149,13 +149,13 @@ protected:
     const char *RequestNoun(SnmpOp op) const;
 
     // The last reason TLSTM recorded (handshake, certificate, socket).
-    QString TlsLastError(void) const;
+    QString TlsLastError() const;
 
     // TLS/TSM requests run through the blocking engine calls for now. The
     // asynchronous v3 path correlates the response by a msgID that net-snmp's
     // TSM responses do not carry; see tests/tools/tls-probe. The app still
     // renders the reply through the same callback code.
-    bool TlsProfileSelected(void) const;
+    bool TlsProfileSelected() const;
     void WalkTls(const QString &oid);
 
     // True when @p oid names one object with nothing below it: an instance of
@@ -174,7 +174,7 @@ protected:
 
 private:
     QString GetValueString(MibSelection &ms, Vb* vb);
-    void VarbindsBuildList(void);
+    void VarbindsBuildList();
 
     // Renders one response varbind into a row of the results table.
     QueryResultEntry MakeResultEntry(Vb &vb, const QString &errorText);
@@ -236,42 +236,42 @@ public slots:
     // SET with the value editor prefilled. Used by the result row inspector:
     // the value on screen is the one the user is about to change.
     void SetFromValue(const QString& oid, int syntax, const QString& value);
-    void Stop(void);
+    void Stop();
     void TableViewFrom(const QString& oid);
-    void Varbinds(void);
+    void Varbinds();
     void VarbindsFrom(const QString& oid);
-    void GetTypedTableInstance(void);
-    void StopTimer(void);
+    void GetTypedTableInstance();
+    void StopTimer();
 
 protected slots:
     // The event-driven pump: called when a session socket turns readable
     // (QSocketNotifier) or when snmp++'s next retry/timeout deadline is due
     // (a QTimer armed from SNMPGetNextTimeout). With nothing outstanding
     // neither exists, so an idle app has no snmp wake-ups at all.
-    void PumpEvents(void);
-    void ShowAgentSettings(void);
-    void SelectAgentProfile(QString *prefprofile = NULL, int prefproto = -1);
-    void SelectAgentProto(void);
-    void AgentProfileListChange(void);
-    void VarbindsNew(void);
-    void VarbindsEdit(void);
-    void VarbindsDelete(void);
-    void VarbindsDeleteAll(void);
-    void VarbindsMoveUp(void);
-    void VarbindsMoveDown(void);
-    void VarbindsQuit(void);
-    void VarbindsGet(void);
-    void VarbindsGetNext(void);
-    void VarbindsGetBulk(void);
-    void VarbindsSet(void);
-    void VarbindsSelected(void);
+    void PumpEvents();
+    void ShowAgentSettings();
+    void SelectAgentProfile(QString *prefprofile = nullptr, int prefproto = -1);
+    void SelectAgentProto();
+    void AgentProfileListChange();
+    void VarbindsNew();
+    void VarbindsEdit();
+    void VarbindsDelete();
+    void VarbindsDeleteAll();
+    void VarbindsMoveUp();
+    void VarbindsMoveDown();
+    void VarbindsQuit();
+    void VarbindsGet();
+    void VarbindsGetNext();
+    void VarbindsGetBulk();
+    void VarbindsSet();
+    void VarbindsSelected();
 
 signals:
     void StartWalk(bool);
     // The receiver was started, stopped, or failed to start. The menu action
     // and the trap panel heading follow this, so they cannot disagree with the
     // sockets that are actually open.
-    void TrapReceiverChanged(void);
+    void TrapReceiverChanged();
 
 private:
     Snmpb *s;
@@ -316,9 +316,9 @@ private:
     // notifier set from SNMPGetFdSets (a socket is listed only while
     // messages for it are outstanding) and the deadline from
     // SNMPGetNextTimeout. Runs after every pump and after every send.
-    void SyncNotifiers(void);
-    void ArmDeadline(void);
-    void RearmPump(void);
+    void SyncNotifiers();
+    void ArmDeadline();
+    void RearmPump();
 
     // Notification reception, and why it is off when it is off.
     TrapReceiver *traps;

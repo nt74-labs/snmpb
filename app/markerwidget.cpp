@@ -5,7 +5,7 @@
 #include <QScrollBar>
 #include <QTextBlock>
 #include <QTextEdit>
-#include <qpainter.h>
+#include <QPainter>
 #include "markerwidget.h"
 #include "detailstyle.h"
 
@@ -55,7 +55,7 @@ void MarkerWidget::setTextEditor(QTextEdit* editor)
     doRepaint();
 }
 
-void MarkerWidget::updateWidth(void)
+void MarkerWidget::updateWidth()
 {
     if (!m_editor)
         return;

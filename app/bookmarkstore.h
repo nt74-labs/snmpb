@@ -28,7 +28,7 @@ struct Bookmark
 class BookmarkStore
 {
 public:
-    const QVector<Bookmark> &entries(void) const { return m_entries; }
+    const QVector<Bookmark> &entries() const { return m_entries; }
 
     // Adds a bookmark. Returns empty on success, otherwise a cause-first
     // sentence: the same OID on the same agent is already bookmarked, and a

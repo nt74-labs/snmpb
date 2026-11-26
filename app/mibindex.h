@@ -68,15 +68,15 @@ public:
     // the importer and after an editor save.
     void Refresh(const QString &path);
 
-    bool CacheLoad(void);
-    void CacheSave(void) const;
+    bool CacheLoad();
+    void CacheSave() const;
 
     const QList<MibIndexEntry> &Entries() const { return entries; }
 
     const MibIndexEntry *Entry(const QString &module) const;
     const MibIndexEntry *EntryForPath(const QString &path) const;
 
-    QStringList ModuleNames(void) const;
+    QStringList ModuleNames() const;
 
     // Imports of `entry` that no indexed module satisfies.
     QStringList MissingImports(const MibIndexEntry &entry) const;
@@ -89,8 +89,8 @@ public:
     static MibIndexEntry Probe(const QString &path);
 
 private:
-    static QString CachePath(void);
-    void Reindex(void);
+    static QString CachePath();
+    void Reindex();
 
     QList<MibIndexEntry> entries;
     QStringList searchDirs;

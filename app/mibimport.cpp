@@ -40,7 +40,7 @@ QString PathOf(const QListWidgetItem *item)
     return item->data(Qt::UserRole).toString();
 }
 
-QString MibFileFilter(void)
+QString MibFileFilter()
 {
     return QCoreApplication::translate("MibImportDialog",
         "MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)");
@@ -126,7 +126,7 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
     RefreshSummary();
 }
 
-void MibImportDialog::AddFiles(void)
+void MibImportDialog::AddFiles()
 {
     const QStringList chosen = QFileDialog::getOpenFileNames(
         this, tr("Add MIB Files"), QString(), MibFileFilter());
@@ -134,7 +134,7 @@ void MibImportDialog::AddFiles(void)
     AddPaths(chosen);
 }
 
-void MibImportDialog::AddFolder(void)
+void MibImportDialog::AddFolder()
 {
     const QString dir = QFileDialog::getExistingDirectory(
         this, tr("Add MIB Folder"), QString(),
@@ -191,13 +191,13 @@ void MibImportDialog::AddPaths(const QStringList &paths)
     RefreshSummary();
 }
 
-void MibImportDialog::RemoveSelected(void)
+void MibImportDialog::RemoveSelected()
 {
     qDeleteAll(files->selectedItems());
     RefreshSummary();
 }
 
-void MibImportDialog::RefreshSummary(void)
+void MibImportDialog::RefreshSummary()
 {
     int valid = 0;
     int invalid = 0;
@@ -296,7 +296,7 @@ int MibImportDialog::ImportOne(const QString &path, QStringList &imported,
     return 1;
 }
 
-void MibImportDialog::DoImport(void)
+void MibImportDialog::DoImport()
 {
     // Enter is the default action, and an empty list must not silently close
     // the dialog: it reads as "done" when nothing happened at all.

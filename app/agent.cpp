@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include <qmessagebox.h>
+#include <QMessageBox>
 #include <QDate>
 #include <QDialog>
 
@@ -66,7 +66,7 @@ Agent::Agent(Snmpb *snmpb)
 
     int status, status2;
 
-    walk_policy = MibModule::MIBLOAD_DEFAULT;
+    walk_policy = MibModule::AutomaticLoadingPolicy::Default;
 
     tls_configured = false;
     traps = nullptr;
@@ -216,7 +216,7 @@ bool Agent::StartTrapReceiver(QString *error)
     return traps->Start(addresses, error);
 }
 
-void Agent::RestartTrapReceiver(void)
+void Agent::RestartTrapReceiver()
 {
     // Only re-open what was open. Stopping the receiver is how a user hands
     // the port to another tool; changing an unrelated preference afterwards
@@ -252,12 +252,12 @@ void Agent::SetTrapReceiverEnabled(bool enabled)
     emit TrapReceiverChanged();
 }
 
-bool Agent::IsTrapReceiverEnabled(void) const
+bool Agent::IsTrapReceiverEnabled() const
 {
     return traps && traps->IsRunning();
 }
 
-QString Agent::GetTrapReceiverStatus(void) const
+QString Agent::GetTrapReceiverStatus() const
 {
     if (!traps || !traps->IsRunning())
     {
@@ -314,7 +314,7 @@ void Agent::AddRejectedTrap(int status, const UdpAddress &from)
                       tr("Notification rejected: %1").arg(reason));
 }
 
-void Agent::StartTrapTimer(void)
+void Agent::StartTrapTimer()
 {
     // Legacy name from the polled design: notification reception does not go
     // through the session pump at all (see the comment at the top of
@@ -324,7 +324,7 @@ void Agent::StartTrapTimer(void)
     RearmPump();
 }
 
-void Agent::StopTimer(void)
+void Agent::StopTimer()
 {
     // Suspends the deadline timer while a modal dialog is up (the automatic
     // MIB-loading prompt emits StopAgentTimer for this). The socket
@@ -360,7 +360,7 @@ static QString BootCounterProblem(int status)
     }
 }
 
-void Agent::Init(void)
+void Agent::Init()
 {
     int status;
 
@@ -457,7 +457,7 @@ void Agent::Init(void)
                                 .arg(s->GetBootCounterConfigFile(),
                                      BootCounterProblem(status));
         s->MainUI()->LogOutput->appendPlainText(err);
-        QMessageBox::warning(NULL, tr("SnmpB"), err, QMessageBox::Ok);
+        QMessageBox::warning(nullptr, tr("SnmpB"), err, QMessageBox::Ok);
     }
     
     // increase the boot counter
@@ -476,7 +476,7 @@ void Agent::Init(void)
                                 .arg(s->GetBootCounterConfigFile(),
                                      BootCounterProblem(status));
         s->MainUI()->LogOutput->appendPlainText(err);
-        QMessageBox::warning(NULL, tr("SnmpB"), err, QMessageBox::Ok);
+        QMessageBox::warning(nullptr, tr("SnmpB"), err, QMessageBox::Ok);
     }
     
     // If _SNMPv3 is enabled we MUST create ONE v3MP object!
@@ -489,7 +489,7 @@ void Agent::Init(void)
                                "will fail until this is fixed.")
                                 .arg(Snmp::error_msg(status));
         s->MainUI()->LogOutput->appendPlainText(err);
-        QMessageBox::warning(NULL, tr("SnmpB"), err, QMessageBox::Ok);
+        QMessageBox::warning(nullptr, tr("SnmpB"), err, QMessageBox::Ok);
     }
     
     // Snmp was constructed in the Agent constructor, before this engine
@@ -547,13 +547,13 @@ void Agent::Init(void)
     usm->set_max_discovered_engine_ids(1024);
 }
 
-void Agent::ShowAgentSettings(void)
+void Agent::ShowAgentSettings()
 {
      s->APManagerObj()->SetSelectedAgent(s->MainUI()->AgentProfile->currentText()); 
      s->APManagerObj()->Execute();
 }
 
-void Agent::AgentProfileListChange(void)
+void Agent::AgentProfileListChange()
 {
     int prefproto = -1;
     if (s->MainUI()->AgentProtoV1->isChecked()) prefproto = 0;
@@ -572,10 +572,10 @@ void Agent::AgentProfileListChange(void)
     else
         prefproto = -1;
 
-    SelectAgentProfile(NULL, prefproto);
+    SelectAgentProfile(nullptr, prefproto);
 }
 
-void Agent::SelectAgentProto(void)
+void Agent::SelectAgentProto()
 {
     int prefproto = -1;
     if (s->MainUI()->AgentProtoV1->isChecked()) prefproto = 0;
@@ -584,7 +584,7 @@ void Agent::SelectAgentProto(void)
 
     s->MainUI()->MIBTree->SetCurrentAgentIsV1(prefproto==0?true:false);
 
-    SelectAgentProfile(NULL, prefproto);
+    SelectAgentProfile(nullptr, prefproto);
 }
 
 void Agent::SelectAgentProfile(QString *prefprofile, int prefproto)
@@ -689,7 +689,7 @@ int Agent::Setup(const QString& oid, Request *req, bool usevblist)
     {
         // The interactive paths keep the modal report the user just asked
         // for; background callers (the polls) read `error` instead.
-        QMessageBox::warning(NULL, tr("SnmpB"), error, QMessageBox::Ok);
+        QMessageBox::warning(nullptr, tr("SnmpB"), error, QMessageBox::Ok);
     }
     return ok ? 0 : -1;
 }
@@ -824,7 +824,7 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
     return true;
 }
 
-bool Agent::TlsProfileSelected(void) const
+bool Agent::TlsProfileSelected() const
 {
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
         s->MainUI()->AgentProfile->currentText());
@@ -923,7 +923,7 @@ void Agent::WalkTls(const QString &oid)
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
         s->MainUI()->AgentProfile->currentText());
     MibModule::AutomaticLoadingPolicy policy = s->MibModuleObj()->LoadingPolicy();
-    s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_NONE);
+    s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::None);
 
     requests = 0;
     objects = 0;
@@ -1081,7 +1081,7 @@ bool Agent::ConfigureTls(AgentProfile *ap, QString *error)
     return true;
 }
 
-QString Agent::TlsLastError(void) const
+QString Agent::TlsLastError() const
 {
     if (!snmp)
         return QString();
@@ -1311,7 +1311,7 @@ Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
 // wakes the pump when a response arrives, and a QTimer armed from snmp++'s
 // own next-timeout answer fires only when a retry or timeout is actually
 // pending. With nothing outstanding, neither exists.
-void Agent::PumpEvents(void)
+void Agent::PumpEvents()
 {
     // snmp++ holds pevents_mutex across the whole pump, so a nested call
     // would deadlock inside the library rather than merely re-enter here:
@@ -1329,13 +1329,13 @@ void Agent::PumpEvents(void)
     RearmPump();
 }
 
-void Agent::RearmPump(void)
+void Agent::RearmPump()
 {
     SyncNotifiers();
     ArmDeadline();
 }
 
-void Agent::SyncNotifiers(void)
+void Agent::SyncNotifiers()
 {
     fd_set readfds, writefds, exceptfds;
     int maxfds = 0;
@@ -1384,7 +1384,7 @@ void Agent::SyncNotifiers(void)
     }
 }
 
-void Agent::ArmDeadline(void)
+void Agent::ArmDeadline()
 {
     // snmp++ answers in hundredths of seconds (an old units accident: the
     // target-class timeouts are centiseconds), with UINT_MAX for "nothing
@@ -1746,7 +1746,7 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
     const char *name;
 
     if ((s->PreferencesObj()->GetShowAgentName() == true) &&
-        ((name = agent.friendly_name(status)) != NULL) &&
+        ((name = agent.friendly_name(status)) != nullptr) &&
         (strlen(name) != 0))
         agtaddr = QString("%1/%2").arg(name).arg(add);
     else
@@ -2234,7 +2234,7 @@ cleanup:
     if (iswalk)
         s->MibModuleObj()->SetLoadingPolicy(walk_policy);
     else
-        s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_DEFAULT);
+        s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::Default);
 
     emit StartWalk(false);
     s->MainUI()->actionStop->setEnabled(false);
@@ -2344,7 +2344,7 @@ void Agent::WalkFrom(const QString& oid)
         return;
     }
     walk_policy = s->MibModuleObj()->LoadingPolicy();
-    s->MibModuleObj()->SetLoadingPolicy(MibModule::MIBLOAD_NONE);
+    s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::None);
 
     // No mid-walk MIB loading: LoadBestModule() would put a modal question in
     // front of a running walk (once per unknown module) and each accepted
@@ -2512,7 +2512,7 @@ void Agent::Set(const QString& oid, bool usevblist)
 void Agent::SetFrom(const QString& oid)
 {
     // Create and run the mib selection dialog
-    MibSelection ms(s, s->MainUI()->MIBTree, "Set", MIBSELECTION_SET|MIBSELECTION_VALUE);
+    MibSelection ms(s, s->MainUI()->MIBTree, "Set", MibSelectionFlag::Set | MibSelectionFlag::Value);
 
     if (ms.run(oid))
     {
@@ -2528,7 +2528,7 @@ void Agent::SetFrom(const QString& oid)
 
 void Agent::SetFromValue(const QString& oid, int syntax, const QString& value)
 {
-    MibSelection ms(s, s->MainUI()->MIBTree, "Set", MIBSELECTION_SET|MIBSELECTION_VALUE);
+    MibSelection ms(s, s->MainUI()->MIBTree, "Set", MibSelectionFlag::Set | MibSelectionFlag::Value);
 
     // Only text is prefilled. For an enumeration the editor is a combo box
     // keyed on the numeric value, and the rendered form ("up(1)") would be
@@ -2548,7 +2548,7 @@ void Agent::SetFromValue(const QString& oid, int syntax, const QString& value)
     }
 }
 
-void Agent::Stop(void)
+void Agent::Stop()
 {
     stop = true;
 }
@@ -2610,7 +2610,7 @@ void Agent::TableViewFrom(const QString& oid)
        an avoidable cost. */
     QStringList columns;
     QVector<const MibNodeInfo *> column_nodes;
-    for (const MibNodeInfo *node = mib->Child(pnode); node != NULL;
+    for (const MibNodeInfo *node = mib->Child(pnode); node != nullptr;
          node = mib->Sibling(node))
     {
         columns << node->Name();
@@ -2814,7 +2814,7 @@ QString Agent::GetValueString(MibSelection &ms, Vb* vb)
     return "";
 }
 
-void Agent::Varbinds(void)
+void Agent::Varbinds()
 {
     vbui->GetBulkOp->setEnabled(s->MainUI()->AgentProtoV1->isChecked()!=true);
     vbd->exec(); 
@@ -2823,7 +2823,7 @@ void Agent::Varbinds(void)
 void Agent::VarbindsFrom(const QString& oid)
 {
     // Do a background run of the mib selection dialog
-    MibSelection ms(s, vbd, tr("New VarBind"), MIBSELECTION_NONE);
+    MibSelection ms(s, vbd, tr("New VarBind"), MibSelectionFlags());
 
     ms.bgrun(oid);
 
@@ -2853,10 +2853,10 @@ void Agent::VarbindsFrom(const QString& oid)
     vbd->exec(); 
 }
 
-void Agent::VarbindsNew(void)
+void Agent::VarbindsNew()
 {
     // Create and run the mib selection dialog
-    MibSelection ms(s, vbd, tr("New VarBind"), MIBSELECTION_SET|MIBSELECTION_VALUE);
+    MibSelection ms(s, vbd, tr("New VarBind"), MibSelectionFlag::Set | MibSelectionFlag::Value);
 
     if (ms.run())
     {
@@ -2883,19 +2883,19 @@ void Agent::VarbindsNew(void)
     }
 }
 
-void Agent::VarbindsEdit(void)
+void Agent::VarbindsEdit()
 {
     QTreeWidget *vbl = vbui->VarbindsList;
     QList<QTreeWidgetItem *> items = vbl->selectedItems();
     if (items.size() != 1)
     {
-        QMessageBox::critical( NULL, tr("Edit VarBind"),
+        QMessageBox::critical( nullptr, tr("Edit VarBind"),
                 tr("Select a single variable binding"), QMessageBox::Ok);
         return;
     }
 
     // Create and run the mib selection dialog
-    MibSelection ms(s, vbd, tr("Edit VarBind"), MIBSELECTION_SET|MIBSELECTION_VALUE);
+    MibSelection ms(s, vbd, tr("Edit VarBind"), MibSelectionFlag::Set | MibSelectionFlag::Value);
 
     vb_data data = items[0]->data(0, Qt::UserRole).value<vb_data>();
 
@@ -2919,7 +2919,7 @@ void Agent::VarbindsEdit(void)
     }
 }
 
-void Agent::VarbindsDelete(void)
+void Agent::VarbindsDelete()
 {
     QTreeWidget *vbl = vbui->VarbindsList;
     QList<QTreeWidgetItem *> items = vbl->selectedItems();
@@ -2938,7 +2938,7 @@ void Agent::VarbindsDelete(void)
         vbui->SNMPOps->setEnabled(false);
 }
 
-void Agent::VarbindsDeleteAll(void)
+void Agent::VarbindsDeleteAll()
 {
     vbui->VarbindsList->clear();
 
@@ -2953,7 +2953,7 @@ bool CompareItemPositions(QTreeWidgetItem *i1, QTreeWidgetItem *i2)
             i1->treeWidget()->indexOfTopLevelItem(i2));
 }
 
-void Agent::VarbindsMoveUp(void)
+void Agent::VarbindsMoveUp()
 {
     QTreeWidget *vbl = vbui->VarbindsList;
     QList<QTreeWidgetItem *> items = vbl->selectedItems();
@@ -2984,7 +2984,7 @@ void Agent::VarbindsMoveUp(void)
     }
 }
 
-void Agent::VarbindsMoveDown(void)
+void Agent::VarbindsMoveDown()
 {
     QTreeWidget *vbl = vbui->VarbindsList;
     QList<QTreeWidgetItem *> items = vbl->selectedItems();
@@ -3015,12 +3015,12 @@ void Agent::VarbindsMoveDown(void)
     }
 }
 
-void Agent::VarbindsQuit(void)
+void Agent::VarbindsQuit()
 {
     vbd->accept();
 }
 
-void Agent::VarbindsBuildList(void)
+void Agent::VarbindsBuildList()
 {
     QTreeWidget *vbl = vbui->VarbindsList;
 
@@ -3030,7 +3030,7 @@ void Agent::VarbindsBuildList(void)
         vblist += vbl->topLevelItem(i)->data(0, Qt::UserRole).value<vb_data>().vb; 
 }
 
-void Agent::VarbindsGet(void)
+void Agent::VarbindsGet()
 {
     // Build the vblist
     VarbindsBuildList();
@@ -3039,7 +3039,7 @@ void Agent::VarbindsGet(void)
     Get("", true);
 }
 
-void Agent::VarbindsGetNext(void)
+void Agent::VarbindsGetNext()
 {
     // Build the vblist
     VarbindsBuildList();
@@ -3048,7 +3048,7 @@ void Agent::VarbindsGetNext(void)
     GetNext("", true);
 }
 
-void Agent::VarbindsGetBulk(void)
+void Agent::VarbindsGetBulk()
 {
     // Build the vblist
     VarbindsBuildList();
@@ -3057,7 +3057,7 @@ void Agent::VarbindsGetBulk(void)
     GetBulk("", true);
 }
 
-void Agent::VarbindsSet(void)
+void Agent::VarbindsSet()
 {
     // Build the vblist
     VarbindsBuildList();
@@ -3067,7 +3067,7 @@ void Agent::VarbindsSet(void)
 }
 
 // Controls buttons to gray out
-void Agent::VarbindsSelected(void)
+void Agent::VarbindsSelected()
 {
     QList<QTreeWidgetItem *> items = vbui->VarbindsList->selectedItems();
 
@@ -3212,7 +3212,7 @@ void Agent::GetFromSelectInstance(const QString& oid, int op)
 }
 
 // Callback when the linedit edition is finished in the prompt dialog.
-void Agent::GetTypedTableInstance(void)
+void Agent::GetTypedTableInstance()
 {
     tinstresult = le->text();
 }

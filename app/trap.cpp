@@ -226,7 +226,7 @@ Trap::Trap(Snmpb *snmpb)
     SetListenStatus();
 }
 
-void Trap::SetListenStatus(void)
+void Trap::SetListenStatus()
 {
     s->MainUI()->TrapLogL->setText(
         tr("Trap log (%1)").arg(s->AgentObj()->GetTrapReceiverStatus()));
@@ -429,7 +429,7 @@ const char *const bindingKeys[] =
 
 } // namespace
 
-QString TrapItem::NotificationOid(void)
+QString TrapItem::NotificationOid()
 {
     return QString(oid.get_printable());
 }
@@ -456,7 +456,7 @@ void TrapItem::AppendCsvRows(QList<QStringList> &rows)
         rows << (base + binding);
 }
 
-QJsonObject TrapItem::ToJson(void)
+QJsonObject TrapItem::ToJson()
 {
     QJsonObject trap;
 
@@ -492,7 +492,7 @@ QJsonObject TrapItem::ToJson(void)
     return trap;
 }
 
-void Trap::ExportAllTraps(void)
+void Trap::ExportAllTraps()
 {
     QList<TrapItem *> traps;
 
@@ -502,7 +502,7 @@ void Trap::ExportAllTraps(void)
     Export(traps);
 }
 
-void Trap::ExportSelectedTraps(void)
+void Trap::ExportSelectedTraps()
 {
     QList<TrapItem *> traps;
 

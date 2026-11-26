@@ -19,7 +19,7 @@
 namespace
 {
 
-QStringList MibSearchPaths(void)
+QStringList MibSearchPaths()
 {
     QStringList paths;
     QDir root(QStringLiteral(SNMPB_TEST_MIB_DIR));

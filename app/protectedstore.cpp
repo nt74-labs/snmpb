@@ -15,7 +15,7 @@ namespace
 {
 // The fallback changes what is on disk, so it is said once per process,
 // not once per save.
-void WarnNoSecretStore(void)
+void WarnNoSecretStore()
 {
     static bool said = false;
     if (said)

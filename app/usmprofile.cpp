@@ -56,7 +56,7 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
             this, &USMProfileManager::SetPrivPass);
 
     // Loop & load all stored USM profiles
-    currentprofile = NULL;
+    currentprofile = nullptr;
 
     USM* usm = s->AgentObj()->GetUSMObj();
     int numusers = 0;
@@ -83,7 +83,7 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
        up.ProfileTree->setCurrentItem(up.ProfileTree->topLevelItem(0));
 }
 
-void USMProfileManager::Execute (void)
+void USMProfileManager::Execute ()
 {
     // The page must match the highlighted row. setCurrentItem() alone does not
     // deliver currentItemChanged for a tree that has never been shown, so the
@@ -167,7 +167,7 @@ void USMProfileManager::Execute (void)
     }
 }
 
-QVector<USMProfileState> USMProfileManager::SnapshotUsers(void) const
+QVector<USMProfileState> USMProfileManager::SnapshotUsers() const
 {
     QVector<USMProfileState> states;
     states.reserve(users.size());
@@ -225,31 +225,31 @@ void USMProfileManager::RestoreUsers(const QVector<USMProfileState> &states,
     }
 }
 
-void USMProfileManager::SetSecName(void)
+void USMProfileManager::SetSecName()
 {
     if (currentprofile)
         currentprofile->SetSecName();
 }
 
-void USMProfileManager::SetAuthProto(void)
+void USMProfileManager::SetAuthProto()
 {
     if (currentprofile)
         currentprofile->SetAuthProto();
 }
 
-void USMProfileManager::SetAuthPass(void)
+void USMProfileManager::SetAuthPass()
 {
     if (currentprofile)
         currentprofile->SetAuthPass();
 }
 
-void USMProfileManager::SetPrivProto(void)
+void USMProfileManager::SetPrivProto()
 {
     if (currentprofile)
         currentprofile->SetPrivProto();
 }
 
-void USMProfileManager::SetPrivPass(void)
+void USMProfileManager::SetPrivPass()
 {
     if (currentprofile)
         currentprofile->SetPrivPass();
@@ -265,7 +265,7 @@ void USMProfileManager::ContextMenu ( const QPoint &pos )
     menu.exec(up.ProfileTree->mapToGlobal(pos));
 }
 
-void USMProfileManager::Add(void)
+void USMProfileManager::Add()
 {
     USMProfile * newuser = new USMProfile(&up);
     // Set default values
@@ -279,9 +279,9 @@ void USMProfileManager::Add(void)
     up.SecName->selectAll();  
 }
 
-void USMProfileManager::Delete(void)
+void USMProfileManager::Delete()
 {
-    QTreeWidgetItem *p = NULL;
+    QTreeWidgetItem *p = nullptr;
 
     for (int i = 0; i < users.count(); i++) 
     {
@@ -289,9 +289,9 @@ void USMProfileManager::Delete(void)
         {
             // Delete the profile (removes from the list)
             delete users.takeAt(i);
-            currentprofile = NULL;
+            currentprofile = nullptr;
             // Readjust the currentprofile pointer with the new current widget item
-            if ((p = up.ProfileTree->currentItem()) != NULL)
+            if ((p = up.ProfileTree->currentItem()) != nullptr)
             {
                 for (int i = 0; i < users.count(); i++) 
                 {
@@ -407,7 +407,7 @@ int USMProfileManager::LibPrivToUiPriv(int prot)
     return 0;
 }
 
-QStringList USMProfileManager::GetUsersList(void)
+QStringList USMProfileManager::GetUsersList()
 {
     QStringList sl;
 
@@ -466,7 +466,7 @@ int USMProfile::IsPartOfUSMProfile(QTreeWidgetItem * item)
         return 0;
 }
 
-QTreeWidgetItem *USMProfile::GetUserWidgetItem(void)
+QTreeWidgetItem *USMProfile::GetUserWidgetItem()
 {
     return user;
 }
@@ -477,53 +477,53 @@ void USMProfile::SetName(QString n)
     up->SecName->setText(name);  
 }
 
-QString USMProfile::GetName(void)
+QString USMProfile::GetName()
 {
     return name;
 }
 
-void USMProfile::SetSecName(void)
+void USMProfile::SetSecName()
 {
     name = up->SecName->text();
     user->setText(0, name);
 }
 
-void USMProfile::SetAuthProto(void)
+void USMProfile::SetAuthProto()
 {
     authproto = up->AuthProtocol->currentIndex();
 }
 
-int USMProfile::GetAuthProto(void)
+int USMProfile::GetAuthProto()
 {
     return authproto;
 }
 
-void USMProfile::SetAuthPass(void)
+void USMProfile::SetAuthPass()
 {
     authpass = up->AuthPass->text();
 }
 
-QString USMProfile::GetAuthPass(void)
+QString USMProfile::GetAuthPass()
 {
     return authpass;
 }
 
-void USMProfile::SetPrivProto(void)
+void USMProfile::SetPrivProto()
 {
     privproto = up->PrivProtocol->currentIndex();
 }
 
-int USMProfile::GetPrivProto(void)
+int USMProfile::GetPrivProto()
 {
     return privproto;
 }
 
-void USMProfile::SetPrivPass(void)
+void USMProfile::SetPrivPass()
 {
     privpass = up->PrivPass->text();
 }
 
-QString USMProfile::GetPrivPass(void)
+QString USMProfile::GetPrivPass()
 {
     return privpass;
 }

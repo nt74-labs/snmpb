@@ -15,9 +15,9 @@
 #include <QVBoxLayout>
 #include <QEvent>
 #include <QSignalBlocker>
-#include <qfileinfo.h>
-#include <qdir.h>
-#include <qmessagebox.h>
+#include <QFileInfo>
+#include <QDir>
+#include <QMessageBox>
 #include "snmpb.h"
 #include "apppaths.h"
 #include "mibbackend.h"
@@ -72,7 +72,7 @@ Snmpb::~Snmpb()
     DefaultLog::cleanup();
 }
 
-Snmpb::Snmpb(void)
+Snmpb::Snmpb()
 {
     // The trap window is created in BindToGUI(), i.e. after the agent has
     // already opened its notification sockets. A notification can therefore
@@ -373,12 +373,12 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     });
 }
 
-Ui_MainW* Snmpb::MainUI(void)
+Ui_MainW* Snmpb::MainUI()
 {
     return (&w);
 }
 
-QWidget* Snmpb::MainWindow(void)
+QWidget* Snmpb::MainWindow()
 {
     return mainwin;
 }
@@ -492,47 +492,47 @@ bool Snmpb::eventFilter(QObject *obj, QEvent *event)
     return QObject::eventFilter(obj, event);
 }
 
-Agent* Snmpb::AgentObj(void)
+Agent* Snmpb::AgentObj()
 {
     return (agent);
 }
 
-Trap* Snmpb::TrapObj(void)
+Trap* Snmpb::TrapObj()
 {
     return (trap);
 }
 
-MibViewLoader* Snmpb::MibLoaderObj(void)
+MibViewLoader* Snmpb::MibLoaderObj()
 {
     return (&loader);
 }
 
-MibModule* Snmpb::MibModuleObj(void)
+MibModule* Snmpb::MibModuleObj()
 {
     return (modules);
 }
 
-MibEditor* Snmpb::MibEditorObj(void)
+MibEditor* Snmpb::MibEditorObj()
 {
     return (editor);
 }
 
-AgentProfileManager* Snmpb::APManagerObj(void)
+AgentProfileManager* Snmpb::APManagerObj()
 {
     return (apm);
 }
 
-USMProfileManager* Snmpb::UPManagerObj(void)
+USMProfileManager* Snmpb::UPManagerObj()
 {
     return (upm);
 }
 
-Preferences* Snmpb::PreferencesObj(void)
+Preferences* Snmpb::PreferencesObj()
 {
     return (prefs);
 }
 
-void Snmpb::CheckForConfigFiles(void)
+void Snmpb::CheckForConfigFiles()
 {
     QSettings settings;
 
@@ -568,7 +568,7 @@ void Snmpb::CheckForConfigFiles(void)
     QMessageBox::warning(nullptr, tr("SnmpB"), startup_warning, QMessageBox::Ok);
 }
 
-QString Snmpb::GetBootCounterConfigFile(void)
+QString Snmpb::GetBootCounterConfigFile()
 {
     // Data files live in the platform's application-data directory, not next
     // to the settings: on macOS that would be ~/Library/Preferences (a plist
@@ -577,7 +577,7 @@ QString Snmpb::GetBootCounterConfigFile(void)
            + QLatin1String(BOOT_COUNTER_CONFIG_FILE);
 }
 
-QString Snmpb::GetUsmUsersConfigFile(void)
+QString Snmpb::GetUsmUsersConfigFile()
 {
     // Data files live in the platform's application-data directory, not next
     // to the settings: on macOS that would be ~/Library/Preferences (a plist
@@ -586,7 +586,7 @@ QString Snmpb::GetUsmUsersConfigFile(void)
            + QLatin1String(USM_USERS_CONFIG_FILE);
 }
 
-QString Snmpb::GetAgentsConfigFile(void)
+QString Snmpb::GetAgentsConfigFile()
 {
     // Data files live in the platform's application-data directory, not next
     // to the settings: on macOS that would be ~/Library/Preferences (a plist
@@ -595,7 +595,7 @@ QString Snmpb::GetAgentsConfigFile(void)
            + QLatin1String(AGENTS_CONFIG_FILE);
 }
 
-QString Snmpb::GetLogConfigFile(void)
+QString Snmpb::GetLogConfigFile()
 {
     // Data files live in the platform's application-data directory, not next
     // to the settings: on macOS that would be ~/Library/Preferences (a plist
@@ -627,22 +627,22 @@ void Snmpb::ManagePreferences(bool)
  * Navigation. Each menu entry now names a place, not a tab index: the tree is
  * a dock, the editor is a window, the rest are pages of the result area.
  */
-void Snmpb::ShowTreeTab(void)
+void Snmpb::ShowTreeTab()
 {
     explorerDock->show();
     explorerDock->raise();
     w.MIBTree->setFocus();
 }
 
-void Snmpb::ShowModulesTab(void)   { workspace->setCurrentIndex(ModulesPage); }
-void Snmpb::ShowEditorTab(void)    { editor->ShowWindow(); }
-void Snmpb::ShowDiscoveryTab(void) { workspace->setCurrentIndex(DiscoveryPage); }
-void Snmpb::ShowTrapsTab(void)     { workspace->setCurrentIndex(TrapPage); }
-void Snmpb::ShowLogTab(void)       { workspace->setCurrentIndex(LogPage); }
-void Snmpb::ShowWatchesTab(void)   { workspace->setCurrentIndex(WatchPage); }
-void Snmpb::ShowPollsTab(void)     { workspace->setCurrentIndex(PollPage); }
+void Snmpb::ShowModulesTab()   { workspace->setCurrentIndex(ModulesPage); }
+void Snmpb::ShowEditorTab()    { editor->ShowWindow(); }
+void Snmpb::ShowDiscoveryTab() { workspace->setCurrentIndex(DiscoveryPage); }
+void Snmpb::ShowTrapsTab()     { workspace->setCurrentIndex(TrapPage); }
+void Snmpb::ShowLogTab()       { workspace->setCurrentIndex(LogPage); }
+void Snmpb::ShowWatchesTab()   { workspace->setCurrentIndex(WatchPage); }
+void Snmpb::ShowPollsTab()     { workspace->setCurrentIndex(PollPage); }
 
-QString Snmpb::OperationBarOid(void) const
+QString Snmpb::OperationBarOid() const
 {
     return operations->currentOid();
 }
@@ -703,7 +703,7 @@ void Snmpb::WireOperations(Source *source)
     // to offer, the row inspector does. Each is wired where it is created.
 }
 
-void Snmpb::ShowQueryResults(void)
+void Snmpb::ShowQueryResults()
 {
     if (!workspace)
         return;
@@ -730,7 +730,7 @@ void Snmpb::ShowQueryResults(void)
     });
 }
 
-void Snmpb::Find(void)
+void Snmpb::Find()
 {
     if (editor->IsWindowActive())
         editor->Find();
@@ -741,17 +741,17 @@ void Snmpb::Find(void)
     }
 }
 
-void Snmpb::BookmarkCurrentOid(void)
+void Snmpb::BookmarkCurrentOid()
 {
     bookmarks->PromptNew(operations->currentOid());
 }
 
-void Snmpb::CreatePoll(void)
+void Snmpb::CreatePoll()
 {
     pollpanel->createPoll();
 }
 
-void Snmpb::FindNext(void)
+void Snmpb::FindNext()
 {
     if (editor->IsWindowActive())
         editor->ExecuteFindNext();
@@ -759,7 +759,7 @@ void Snmpb::FindNext(void)
         w.MIBTree->ExecuteFindNext();
 }
 
-void Snmpb::ReloadMibs(void)
+void Snmpb::ReloadMibs()
 {
     // Explicit user request: re-read the search paths, reload the preloaded
     // modules and rebuild the tree. This is the slow path on purpose -- it is

@@ -104,7 +104,7 @@ QString RangeError(const QString &text, const QVector<MibRange> &ranges,
                                       .arg(typeName));
 }
 
-QString HexError(void)
+QString HexError()
 {
     return QStringLiteral("Hex must be even-length digits after 0x,"
                           " for example 0x00a1ff. Plain text is also"

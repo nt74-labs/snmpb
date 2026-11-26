@@ -5,7 +5,7 @@
 #include "tlssupport.h"
 #include "dialogdraft.h"
 #include "netaddress.h"
-#include <qmessagebox.h>
+#include <QMessageBox>
 #include <QApplication>
 #include <QDir>
 #include <QFileDialog>
@@ -196,7 +196,7 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     // First time the app is started, populate with a minimum config of localhost
     if (!QFile::exists(s->GetAgentsConfigFile()))
     {
-        currentprofile = NULL; 
+        currentprofile = nullptr; 
         Add();
         currentprofile = GetAgentProfile("newagent");
         currentprofile->SetName("localhost");
@@ -209,7 +209,7 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
         Delete();
     }
 
-    currentprofile = NULL; 
+    currentprofile = nullptr; 
 
     // Loop & load all stored agent profiles
     ReadConfigFile();
@@ -218,7 +218,7 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
        ap.ProfileTree->setCurrentItem(ap.ProfileTree->topLevelItem(0));
 }
 
-void AgentProfileManager::ReadConfigFile (void)
+void AgentProfileManager::ReadConfigFile ()
 {
     int size = settings->beginReadArray("agents");
     for (int i = 0; i < size; i++)
@@ -236,10 +236,10 @@ void AgentProfileManager::ReadConfigFile (void)
             settings->value("transport", QStringLiteral("udp")).toString();
         newagent->SetTransport(
             transport == QStringLiteral("tls")
-                ? AgentProfile::TlsTransport
+                ? AgentProfile::Transport::Tls
                 : transport == QStringLiteral("tcp")
-                      ? AgentProfile::TcpTransport
-                      : AgentProfile::UdpTransport);
+                      ? AgentProfile::Transport::Tcp
+                      : AgentProfile::Transport::Udp);
         newagent->SetRetriesTimeout(settings->value("retries").toInt(),
                                     settings->value("timeout").toInt());
         newagent->SetComms(settings->value("readcomm").toString(),
@@ -267,7 +267,7 @@ void AgentProfileManager::ReadConfigFile (void)
     settings->endArray();
 }
 
-void AgentProfileManager::WriteConfigFile (void)
+void AgentProfileManager::WriteConfigFile ()
 {
     bool v1, v2, v3;
     settings->beginWriteArray("agents");
@@ -324,7 +324,7 @@ void AgentProfileManager::WriteConfigFile (void)
     }
 }
 
-void AgentProfileManager::Execute (void)
+void AgentProfileManager::Execute ()
 {
     // The dialog must open on the profile the application is working with, and
     // the page must match the highlighted row. Neither can be left to the
@@ -337,7 +337,7 @@ void AgentProfileManager::Execute (void)
     if (item)
     {
         ap.ProfileTree->setCurrentItem(item);
-        SelectedAgentProfile(item, NULL);
+        SelectedAgentProfile(item, nullptr);
     }
 
     // Fill-in loaded user names
@@ -413,7 +413,7 @@ void AgentProfileManager::SetSelectedAgent(QString a)
             // never been shown, and setCurrentItem() alone does not reach
             // SelectedAgentProfile() in that state, so the page would keep the
             // profile it displayed last.
-            SelectedAgentProfile(item, NULL);
+            SelectedAgentProfile(item, nullptr);
             break;
         }
     }
@@ -426,7 +426,7 @@ AgentProfile *AgentProfileManager::GetAgentProfile(QString a)
         if (agents[i]->GetName() == a)
             return agents[i];
     }
-    return NULL;
+    return nullptr;
 }
 
 void AgentProfileManager::ProtocolV1Support(bool checked)
@@ -447,139 +447,139 @@ void AgentProfileManager::ProtocolV3Support(bool checked)
         currentprofile->ProtocolV3Support(checked);
 }
 
-void AgentProfileManager::SetProfileName(void)
+void AgentProfileManager::SetProfileName()
 {
     if (currentprofile)
         currentprofile->SetProfileName();
 }
 
-void AgentProfileManager::SetAddress(void)
+void AgentProfileManager::SetAddress()
 {
     if (currentprofile)
         currentprofile->SetAddress();
 }
 
-void AgentProfileManager::SetPortNumber(void)
+void AgentProfileManager::SetPortNumber()
 {
     if (currentprofile)
         currentprofile->SetPortNumber();
 }
 
-void AgentProfileManager::SetTransport(void)
+void AgentProfileManager::SetTransport()
 {
     if (currentprofile)
         currentprofile->SetTransport();
 }
 
-void AgentProfileManager::SetRetries(void)
+void AgentProfileManager::SetRetries()
 {
     if (currentprofile)
         currentprofile->SetRetries();
 }
 
-void AgentProfileManager::SetTimeout(void)
+void AgentProfileManager::SetTimeout()
 {
     if (currentprofile)
         currentprofile->SetTimeout();
 }
 
-void AgentProfileManager::SetReadComm(void)
+void AgentProfileManager::SetReadComm()
 {
     if (currentprofile)
         currentprofile->SetReadComm();
 }
 
-void AgentProfileManager::SetWriteComm(void)
+void AgentProfileManager::SetWriteComm()
 {
     if (currentprofile)
         currentprofile->SetWriteComm();
 }
 
-void AgentProfileManager::SetMaxRepetitions(void)
+void AgentProfileManager::SetMaxRepetitions()
 {
     if (currentprofile)
         currentprofile->SetMaxRepetitions();
 }
 
-void AgentProfileManager::SetNonRepeaters(void)
+void AgentProfileManager::SetNonRepeaters()
 {
     if (currentprofile)
         currentprofile->SetNonRepeaters();
 }
 
-void AgentProfileManager::SetSecName(void)
+void AgentProfileManager::SetSecName()
 {
     if (currentprofile)
         currentprofile->SetSecName();
 }
 
-void AgentProfileManager::SetSecLevel(void)
+void AgentProfileManager::SetSecLevel()
 {
     if (currentprofile)
         currentprofile->SetSecLevel();
 }
 
-void AgentProfileManager::SetContextName(void)
+void AgentProfileManager::SetContextName()
 {
     if (currentprofile)
         currentprofile->SetContextName();
 }
 
-void AgentProfileManager::SetContextEngineID(void)
+void AgentProfileManager::SetContextEngineID()
 {
     if (currentprofile)
         currentprofile->SetContextEngineID();
 }
 
-void AgentProfileManager::SetTlsCert(void)
+void AgentProfileManager::SetTlsCert()
 {
     if (currentprofile)
         currentprofile->SetTlsCert();
 }
 
-void AgentProfileManager::SetTlsKey(void)
+void AgentProfileManager::SetTlsKey()
 {
     if (currentprofile)
         currentprofile->SetTlsKey();
 }
 
-void AgentProfileManager::SetTlsKeyPass(void)
+void AgentProfileManager::SetTlsKeyPass()
 {
     if (currentprofile)
         currentprofile->SetTlsKeyPass();
 }
 
-void AgentProfileManager::SetTlsCa(void)
+void AgentProfileManager::SetTlsCa()
 {
     if (currentprofile)
         currentprofile->SetTlsCa();
 }
 
-void AgentProfileManager::SetTlsSecName(void)
+void AgentProfileManager::SetTlsSecName()
 {
     if (currentprofile)
         currentprofile->SetTlsSecName();
 }
 
-void AgentProfileManager::SetTlsIdentity(void)
+void AgentProfileManager::SetTlsIdentity()
 {
     if (currentprofile)
         currentprofile->SetTlsIdentity();
 }
 
-void AgentProfileManager::SetTlsPin(void)
+void AgentProfileManager::SetTlsPin()
 {
     if (currentprofile)
         currentprofile->SetTlsPin();
 }
 
-void AgentProfileManager::SetTlsMinVersion(void)
+void AgentProfileManager::SetTlsMinVersion()
 {
     if (currentprofile)
         currentprofile->SetTlsMinVersion();
 }
 
-void AgentProfileManager::SetTlsVerifyIdentity(void)
+void AgentProfileManager::SetTlsVerifyIdentity()
 {
     if (currentprofile)
         currentprofile->SetTlsVerifyIdentity();
@@ -604,7 +604,7 @@ void AgentProfileManager::BrowseTlsFile(
         (currentprofile->*set)();
 }
 
-void AgentProfileManager::BrowseTlsCert(void)
+void AgentProfileManager::BrowseTlsCert()
 {
     BrowseTlsFile(ap.TlsCert, &AgentProfile::GetTlsCert,
                   &AgentProfile::SetTlsCert,
@@ -612,7 +612,7 @@ void AgentProfileManager::BrowseTlsCert(void)
                   tr("PEM files (*.pem *.crt *.cer);;All files (*)"));
 }
 
-void AgentProfileManager::BrowseTlsKey(void)
+void AgentProfileManager::BrowseTlsKey()
 {
     BrowseTlsFile(ap.TlsKey, &AgentProfile::GetTlsKey,
                   &AgentProfile::SetTlsKey,
@@ -620,7 +620,7 @@ void AgentProfileManager::BrowseTlsKey(void)
                   tr("PEM files (*.pem *.key);;All files (*)"));
 }
 
-void AgentProfileManager::BrowseTlsCa(void)
+void AgentProfileManager::BrowseTlsCa()
 {
     BrowseTlsFile(ap.TlsCa, &AgentProfile::GetTlsCa,
                   &AgentProfile::SetTlsCa,
@@ -638,13 +638,13 @@ void AgentProfileManager::ContextMenu ( const QPoint &pos )
     menu.exec(ap.ProfileTree->mapToGlobal(pos));
 }
 
-void AgentProfileManager::Add(void)
+void AgentProfileManager::Add()
 {
     AgentProfile * newagent = new AgentProfile(&ap);
     // Set default values
     newagent->SetSupportedProtocol(true, false, false); // SNMPV1 only
     newagent->SetTarget("127.0.0.1", "161");
-    newagent->SetTransport(AgentProfile::UdpTransport);
+    newagent->SetTransport(AgentProfile::Transport::Udp);
     newagent->SetRetriesTimeout(1, 3);
     newagent->SetComms("public", "private");
     newagent->SetBulk(10, 0);
@@ -693,9 +693,9 @@ void AgentProfileManager::Add(QString name, QString address, QString port,
     emit AgentProfileListChanged();
 }
 
-void AgentProfileManager::Delete(void)
+void AgentProfileManager::Delete()
 {
-    QTreeWidgetItem *p = NULL;
+    QTreeWidgetItem *p = nullptr;
 
     for (int i = 0; i < agents.count(); i++) 
     {
@@ -703,9 +703,9 @@ void AgentProfileManager::Delete(void)
         {
             // Delete the profile (removes from the list)
             delete agents.takeAt(i);
-            currentprofile = NULL;
+            currentprofile = nullptr;
             // Readjust the currentprofile pointer with the new current widget item
-            if ((p = ap.ProfileTree->currentItem()) != NULL)
+            if ((p = ap.ProfileTree->currentItem()) != nullptr)
             {
                 for (int i = 0; i < agents.count(); i++) 
                 {
@@ -749,7 +749,7 @@ void AgentProfileManager::AgentProfileNameChange(QTreeWidgetItem * item, int col
     }
 }
 
-QStringList AgentProfileManager::GetAgentsList(void)
+QStringList AgentProfileManager::GetAgentsList()
 {
     QStringList sl;
 
@@ -759,7 +759,7 @@ QStringList AgentProfileManager::GetAgentsList(void)
     return sl;
 }
 
-QVector<AgentProfileState> AgentProfileManager::SnapshotProfiles(void) const
+QVector<AgentProfileState> AgentProfileManager::SnapshotProfiles() const
 {
     QVector<AgentProfileState> states;
     states.reserve(agents.size());
@@ -894,7 +894,7 @@ AgentProfile::AgentProfile(Ui_AgentProfile *uiap, QString *n)
     ap = uiap;
 
     // Old profiles have no transport key; UDP is the protocol default.
-    transport = UdpTransport;
+    transport = Transport::Udp;
 
     tlsminversion = 12;
     tlsverify = true;
@@ -941,7 +941,7 @@ void AgentProfile::ProtocolV1Support(bool checked)
         (ap->V2->checkState() == Qt::Unchecked) && 
         (ap->V3->checkState() == Qt::Unchecked))
     {
-        QMessageBox::critical(NULL,
+        QMessageBox::critical(nullptr,
                               tr("SnmpB error"),
                               tr("At least one protocol must be selected\n"),
                               QMessageBox::Ok);
@@ -966,7 +966,7 @@ void AgentProfile::ProtocolV2Support(bool checked)
         (ap->V1->checkState() == Qt::Unchecked) && 
         (ap->V3->checkState() == Qt::Unchecked))
     {
-        QMessageBox::critical(NULL,
+        QMessageBox::critical(nullptr,
                               tr("SnmpB error"),
                               tr("At least one protocol must be selected\n"),
                               QMessageBox::Ok);
@@ -999,7 +999,7 @@ void AgentProfile::ProtocolV3Support(bool checked)
         (ap->V1->checkState() == Qt::Unchecked) && 
         (ap->V2->checkState() == Qt::Unchecked))
     {
-        QMessageBox::critical(NULL,
+        QMessageBox::critical(nullptr,
                               tr("SnmpB error"),
                               tr("At least one protocol must be selected\n"),
                               QMessageBox::Ok);
@@ -1044,8 +1044,9 @@ int AgentProfile::SelectAgentProfile(QTreeWidgetItem * item)
         ap->ProfileName->setText(name);
         ap->Address->setText(address);
         ap->Port->setText(port);
-        ap->Transport->setCurrentIndex(transport == TlsTransport ? 2
-                                       : transport == TcpTransport ? 1 : 0);
+        ap->Transport->setCurrentIndex(
+            transport == Transport::Tls ? 2
+            : transport == Transport::Tcp ? 1 : 0);
         ApplyTransportUi();
         ap->Retries->setValue(retries);
         ap->Timeout->setValue(timeout);
@@ -1098,7 +1099,7 @@ int AgentProfile::SelectAgentProfile(QTreeWidgetItem * item)
     return 0;
 }
 
-void AgentProfile::ApplyTransportUi(void)
+void AgentProfile::ApplyTransportUi()
 {
     const bool tlsSelected = UsesTls();
 
@@ -1112,7 +1113,7 @@ void AgentProfile::ApplyTransportUi(void)
         ap->ProfileProps->setCurrentIndex(0);
 }
 
-void AgentProfile::ApplyTlsWidgets(void)
+void AgentProfile::ApplyTlsWidgets()
 {
     ap->TlsCert->setText(tlscert);
     ap->TlsKey->setText(tlskey);
@@ -1125,7 +1126,7 @@ void AgentProfile::ApplyTlsWidgets(void)
     ap->TlsVerify->setChecked(tlsverify);
 }
 
-void AgentProfile::ApplySupportedProtocol(void)
+void AgentProfile::ApplySupportedProtocol()
 {
     // Applying a profile's protocol set to the check boxes must not be routed
     // back through the manager's toggled() slots: those write into whatever
@@ -1178,7 +1179,7 @@ int AgentProfile::IsPartOfAgentProfile(QTreeWidgetItem * item)
         return 0;
 }
 
-QTreeWidgetItem *AgentProfile::GetGeneralWidgetItem(void)
+QTreeWidgetItem *AgentProfile::GetGeneralWidgetItem()
 {
     return general;
 }
@@ -1205,33 +1206,33 @@ void AgentProfile::SetName(QString n)
     ap->ProfileName->setText(name);  
 }
 
-QString AgentProfile::GetName(void)
+QString AgentProfile::GetName()
 {
     return name;
 }
 
-void AgentProfile::SetProfileName(void)
+void AgentProfile::SetProfileName()
 {
     name = ap->ProfileName->text();
     general->setText(0, name);
 }
 
-void AgentProfile::SetAddress(void)
+void AgentProfile::SetAddress()
 {
     address = ap->Address->text();
 }
 
-QString AgentProfile::GetAddress(void)
+QString AgentProfile::GetAddress()
 {
     return address;
 }
 
-void AgentProfile::SetPortNumber(void)
+void AgentProfile::SetPortNumber()
 {
     port = ap->Port->text();
 }
 
-QString AgentProfile::GetPort(void)
+QString AgentProfile::GetPort()
 {
     return port;
 }
@@ -1242,14 +1243,14 @@ void AgentProfile::SetTarget(QString a, QString p)
     port = p; 
 }
 
-void AgentProfile::SetTransport(void)
+void AgentProfile::SetTransport()
 {
     const int index = ap->Transport->currentIndex();
-    transport = (index == TlsTransport) ? TlsTransport
-              : (index == TcpTransport) ? TcpTransport
-                                        : UdpTransport;
+    transport = (index == static_cast<int>(Transport::Tls)) ? Transport::Tls
+              : (index == static_cast<int>(Transport::Tcp)) ? Transport::Tcp
+                                                            : Transport::Udp;
 
-    if (transport == TlsTransport)
+    if (transport == Transport::Tls)
     {
         // TLS means SNMPv3 with TSM (RFC 5591). v1/v2c cannot be carried, and
         // there is no USM user to select: the certificate is the identity.
@@ -1262,22 +1263,22 @@ void AgentProfile::SetTransport(void)
     ApplyTransportUi();
 }
 
-void AgentProfile::SetRetries(void)
+void AgentProfile::SetRetries()
 {
     retries = ap->Retries->value();
 }
 
-int AgentProfile::GetRetries(void)
+int AgentProfile::GetRetries()
 {
     return retries;
 }
 
-void AgentProfile::SetTimeout(void)
+void AgentProfile::SetTimeout()
 {
     timeout = ap->Timeout->value();
 }
 
-int AgentProfile::GetTimeout(void)
+int AgentProfile::GetTimeout()
 {
     return timeout;
 }
@@ -1288,22 +1289,22 @@ void AgentProfile::SetRetriesTimeout(int r, int t)
     timeout = t;
 }
 
-void AgentProfile::SetReadComm(void)
+void AgentProfile::SetReadComm()
 {
     readcomm = ap->ReadComm->text();
 }
 
-QString AgentProfile::GetReadComm(void)
+QString AgentProfile::GetReadComm()
 {
     return readcomm;
 }
 
-void AgentProfile::SetWriteComm(void)
+void AgentProfile::SetWriteComm()
 {
     writecomm = ap->WriteComm->text();
 }
 
-QString AgentProfile::GetWriteComm(void)
+QString AgentProfile::GetWriteComm()
 {
     return writecomm;
 }
@@ -1314,22 +1315,22 @@ void AgentProfile::SetComms(QString r, QString w)
     writecomm = w;
 }
 
-void AgentProfile::SetMaxRepetitions(void)
+void AgentProfile::SetMaxRepetitions()
 {
     maxrepetitions = ap->MaxRepetitions->value();
 }
 
-int AgentProfile::GetMaxRepetitions(void)
+int AgentProfile::GetMaxRepetitions()
 {
     return maxrepetitions;
 }
 
-void AgentProfile::SetNonRepeaters(void)
+void AgentProfile::SetNonRepeaters()
 {
     nonrepeaters = ap->NonRepeaters->value();
 }
 
-int AgentProfile::GetNonRepeaters(void)
+int AgentProfile::GetNonRepeaters()
 {
     return nonrepeaters;
 }
@@ -1340,22 +1341,22 @@ void AgentProfile::SetBulk(int mr, int nr)
     nonrepeaters = nr;
 }
 
-void AgentProfile::SetSecName(void)
+void AgentProfile::SetSecName()
 {
     secname = ap->SecName->itemText(ap->SecName->currentIndex());
 }
 
-QString AgentProfile::GetSecName(void)
+QString AgentProfile::GetSecName()
 {
     return secname;
 }
 
-void AgentProfile::SetSecLevel(void)
+void AgentProfile::SetSecLevel()
 {
     seclevel = ap->SecLevel->currentIndex();
 }
 
-int AgentProfile::GetSecLevel(void)
+int AgentProfile::GetSecLevel()
 {
     return seclevel;
 }
@@ -1366,22 +1367,22 @@ void AgentProfile::SetUser(QString u, int l)
     seclevel = l;
 }
 
-void AgentProfile::SetContextName(void)
+void AgentProfile::SetContextName()
 {
     contextname = ap->ContextName->text();
 }
 
-QString AgentProfile::GetContextName(void)
+QString AgentProfile::GetContextName()
 {
     return contextname;
 }
 
-void AgentProfile::SetContextEngineID(void)
+void AgentProfile::SetContextEngineID()
 {
     contextengineid = ap->ContextEngineID->text();
 }
 
-QString AgentProfile::GetContextEngineID(void)
+QString AgentProfile::GetContextEngineID()
 {
     return contextengineid;
 }
@@ -1393,47 +1394,47 @@ void AgentProfile::SetContext(QString n, QString id)
 }
 
 
-void AgentProfile::SetTlsCert(void)
+void AgentProfile::SetTlsCert()
 {
     tlscert = ap->TlsCert->text().trimmed();
 }
 
-void AgentProfile::SetTlsKey(void)
+void AgentProfile::SetTlsKey()
 {
     tlskey = ap->TlsKey->text().trimmed();
 }
 
-void AgentProfile::SetTlsKeyPass(void)
+void AgentProfile::SetTlsKeyPass()
 {
     tlspass = ap->TlsKeyPass->text();
 }
 
-void AgentProfile::SetTlsCa(void)
+void AgentProfile::SetTlsCa()
 {
     tlsca = ap->TlsCa->text().trimmed();
 }
 
-void AgentProfile::SetTlsSecName(void)
+void AgentProfile::SetTlsSecName()
 {
     tlssecname = ap->TlsSecName->text().trimmed();
 }
 
-void AgentProfile::SetTlsIdentity(void)
+void AgentProfile::SetTlsIdentity()
 {
     tlsidentity = ap->TlsIdentity->text().trimmed();
 }
 
-void AgentProfile::SetTlsPin(void)
+void AgentProfile::SetTlsPin()
 {
     tlspin = ap->TlsPin->text().trimmed();
 }
 
-void AgentProfile::SetTlsMinVersion(void)
+void AgentProfile::SetTlsMinVersion()
 {
     tlsminversion = (ap->TlsMinVersion->currentIndex() == 1) ? 13 : 12;
 }
 
-void AgentProfile::SetTlsVerifyIdentity(void)
+void AgentProfile::SetTlsVerifyIdentity()
 {
     tlsverify = ap->TlsVerify->isChecked();
 }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include <qapplication.h>
-#include <qstring.h>
+#include <QApplication>
+#include <QString>
 #include "snmpb.h"
 #include "mibeditor.h"
 

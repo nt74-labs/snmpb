@@ -36,7 +36,7 @@
 // BEGIN", with the module name as captured group 1. The MIB index probe and
 // the editor's file-name suggestion parse the same header, so they use the
 // same pattern; a change here is a change to what both recognise as a MIB.
-inline const QRegularExpression &MibDefinitionsRegex(void)
+inline const QRegularExpression &MibDefinitionsRegex()
 {
     static const QRegularExpression re(
         QStringLiteral("\\b([A-Za-z][A-Za-z0-9_-]*)\\s+(?:PIB-)?DEFINITIONS\\s*"
@@ -77,7 +77,7 @@ public:
     // import"), and the module library resolves an unresolvable parent
     // symbol through it, so the two uses cannot drift apart.
     static bool IsWellKnownRoot(const QString &name);
-    static const QHash<QString, QString> &WellKnownRootOids(void);
+    static const QHash<QString, QString> &WellKnownRootOids();
 
     // Modules net-snmp answers for by itself (inside the binary, or always
     // shipped next to it): importing one never needs a file in the library.

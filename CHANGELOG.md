@@ -197,6 +197,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Changed
+- **The source reads like the Qt 6 / C++17 codebase it is.** A whole-tree
+  syntax sweep (owner direction, after the comment-hygiene pass): all 90
+  `NULL`s and `= 0` pointer defaults are `nullptr`, the ~680 `(void)`
+  parameter lists are `()`, the Qt 3-style lowercase includes
+  (`<qmessagebox.h>`) are the framework spellings, and the remaining
+  pre-modern constructs are scoped enums — `MibNode::MibType`,
+  `MibSelection`'s control flags via `QFlags` (the framework-native flags
+  idiom), `AgentProfile::Transport`, and MIB loading's
+  `AutomaticLoadingPolicy`; the handful of C-style casts in the raw-socket
+  code are `static_cast`/`reinterpret_cast`. No behaviour change: strict
+  warnings-as-errors builds at zero warnings and 22/22 suites on macOS
+  (Qt 6.12) and Debian (Qt 6.8).
 - **Licensing metadata is REUSE-conformant and era-neutral.** The per-file
   GNU GPL boilerplate blocks — with the defunct SourceForge project URL and
   the original author's personal address — are replaced by the two SPDX

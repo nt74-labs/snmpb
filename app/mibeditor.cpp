@@ -10,8 +10,8 @@
 #include <QMenuBar>
 #include <QTimer>
 #include <QVBoxLayout>
-#include <qfileinfo.h>
-#include <qpainter.h>
+#include <QFileInfo>
+#include <QPainter>
 #include "mibeditor.h"
 #include "apppaths.h"
 #include "detailstyle.h"
@@ -26,7 +26,7 @@ namespace {
 // or *.my (Palo Alto, Brocade, several broadcast vendors). Filtering on a
 // hand-picked suffix list hides files that are sitting right there, so accept
 // the lot and let the compiler decide -- with "All Files" as the escape hatch.
-QString MibFileDialogFilter(void)
+QString MibFileDialogFilter()
 {
     return QCoreApplication::translate("MibEditor",
         "MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.MIB *.TXT *.MY);;All Files (*)");
@@ -233,7 +233,7 @@ void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
     {
         QString text;
         QKeySequence shortcut;
-        void (MibTextEdit::*slot)(void);
+        void (MibTextEdit::*slot)();
     };
 
     const QList<LocalCommand> local = {
@@ -270,7 +270,7 @@ void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
 
     QMenu *viewMenu = bar->addMenu(tr("&View"));
 
-    const QList<QPair<QString, void (MibTextEdit::*)(void)>> viewCommands = {
+    const QList<QPair<QString, void (MibTextEdit::*)()>> viewCommands = {
         {tr("Zoom &In"), &MibTextEdit::ZoomIn},
         {tr("Zoom &Out"), &MibTextEdit::ZoomOut},
         {tr("&Reset Zoom"), &MibTextEdit::ZoomReset},
@@ -304,7 +304,7 @@ bool MibEditor::eventFilter(QObject *obj, QEvent *event)
     return QObject::eventFilter(obj, event);
 }
 
-void MibEditor::ShowWindow(void)
+void MibEditor::ShowWindow()
 {
     if (!window)
         return;
@@ -314,13 +314,13 @@ void MibEditor::ShowWindow(void)
     window->activateWindow();
 }
 
-void MibEditor::CloseWindow(void)
+void MibEditor::CloseWindow()
 {
     if (window)
         window->close();
 }
 
-bool MibEditor::IsWindowActive(void) const
+bool MibEditor::IsWindowActive() const
 {
     return window && window->isActiveWindow();
 }
@@ -333,7 +333,7 @@ void MibEditor::SetCurrentFileName(const QString &FileName)
     UpdateWindowTitle();
 }
 
-void MibEditor::UpdateWindowTitle(void)
+void MibEditor::UpdateWindowTitle()
 {
     if (!window)
         return;
@@ -353,7 +353,7 @@ void MibEditor::UpdateWindowTitle(void)
     window->setWindowTitle(tr("%1 — MIB Editor").arg(name));
 }
 
-bool MibEditor::MaybeSave(void)
+bool MibEditor::MaybeSave()
 {
     if (!s->MainUI()->MIBFile->document()->isModified())
         return true;
@@ -378,7 +378,7 @@ bool MibEditor::MaybeSave(void)
     return !s->MainUI()->MIBFile->document()->isModified();
 }
 
-QString MibEditor::SuggestedFileName(void) const
+QString MibEditor::SuggestedFileName() const
 {
     // Vendors name the file after the module often enough that the module
     // name in the document is the best guess available.
@@ -417,7 +417,7 @@ void MibEditor::MibFileModified(bool modified)
     UpdateWindowTitle();
 }
 
-void MibEditor::MibFileNew(void)
+void MibEditor::MibFileNew()
 {
     ShowWindow();
 
@@ -428,7 +428,7 @@ void MibEditor::MibFileNew(void)
     SetCurrentFileName("");
 }
 
-void MibEditor::GotoLine(void)
+void MibEditor::GotoLine()
 {
     ShowWindow();
     QDialog d(s->MainUI()->MIBFile);
@@ -441,7 +441,7 @@ void MibEditor::GotoLine(void)
     d.exec();
 }
 
-void MibEditor::ExecuteGotoLine(void)
+void MibEditor::ExecuteGotoLine()
 {
     QTextBlock currentBlock = s->MainUI()->MIBFile->document()->begin();
     QTextBlock foundBlock;
@@ -485,7 +485,7 @@ void MibEditor::ExecuteGotoLine(void)
     }
 }
 
-void MibEditor::Find(void)
+void MibEditor::Find()
 {
     QDialog d(s->MainUI()->MIBFile);
 
@@ -500,12 +500,12 @@ void MibEditor::Find(void)
     d.exec();
 }
 
-void MibEditor::ExecuteFindNext(void)
+void MibEditor::ExecuteFindNext()
 {
     Find(false);
 }
 
-void MibEditor::ExecuteFind(void)
+void MibEditor::ExecuteFind()
 {
     Find(true);
 }
@@ -540,7 +540,7 @@ void MibEditor::Find(bool reevaluate)
     }
 }
 
-void MibEditor::Replace(void)
+void MibEditor::Replace()
 {
     ShowWindow();
     QDialog d(s->MainUI()->MIBFile);
@@ -563,17 +563,17 @@ void MibEditor::Replace(void)
     d.exec();
 }
 
-void MibEditor::ExecuteReplace(void)
+void MibEditor::ExecuteReplace()
 {
     Replace(true);
 }
 
-void MibEditor::ExecuteFindNextReplace(void)
+void MibEditor::ExecuteFindNextReplace()
 {
     Replace(false);
 }
 
-void MibEditor::ExecuteReplaceAll(void)
+void MibEditor::ExecuteReplaceAll()
 {
     while(!Replace(true)) ;
 }
@@ -651,9 +651,9 @@ void MibEditor::MibFileOpen(QString fileName)
     }
 }
 
-void MibEditor::MibFileOpen(void)
+void MibEditor::MibFileOpen()
 {
-    QString fileName = NULL;
+    QString fileName = nullptr;
 
     fileName = QFileDialog::getOpenFileName(s->MainUI()->MIBFile,
                                             tr("Open File"), "", 
@@ -678,7 +678,7 @@ bool MibEditor::WriteFile(const QString &path, QString *error)
     return true;
 }
 
-void MibEditor::AfterSave(void)
+void MibEditor::AfterSave()
 {
     SetCurrentFileName(LoadedFile);
 
@@ -702,7 +702,7 @@ void MibEditor::AfterSave(void)
     s->MibModuleObj()->ModuleFileChanged(LoadedFile);
 }
 
-void MibEditor::MibFileSave(void)
+void MibEditor::MibFileSave()
 {
     if (LoadedFile.isEmpty())
         return MibFileSaveAs();
@@ -730,7 +730,7 @@ void MibEditor::MibFileSave(void)
     AfterSave();
 }
 
-void MibEditor::MibFileSaveAs(void)
+void MibEditor::MibFileSaveAs()
 {
     QString fileName = QFileDialog::getSaveFileName(
         window, tr("Save As…"), SuggestedFileName(), MibFileDialogFilter());
@@ -798,14 +798,14 @@ void MibEditor::ErrorHandler(const MibError &error)
     s->MainUI()->MIBLog->addItem(item);
 }
 
-MibEditor *CurrentEditorObject = NULL;
+MibEditor *CurrentEditorObject = nullptr;
 static void ErrorHdlr(const MibError &error)
 {
     if (CurrentEditorObject)
         CurrentEditorObject->ErrorHandler(error);
 }
 
-void MibEditor::VerifyMIB(void)
+void MibEditor::VerifyMIB()
 {
     if (LoadedFile.isEmpty())
     {
@@ -846,7 +846,7 @@ void MibEditor::VerifyMIB(void)
     s->MibModuleObj()->Refresh();
 }
 
-void MibEditor::RefreshVocabulary(void)
+void MibEditor::RefreshVocabulary()
 {
     knownModules = s->MibModuleObj()->Index()->ModuleNames();
 
@@ -923,7 +923,7 @@ void MibEditor::RefreshVocabulary(void)
     s->MainUI()->MIBFile->SetVocabulary(words);
 }
 
-void MibEditor::RunLint(void)
+void MibEditor::RunLint()
 {
     const QString text = s->MainUI()->MIBFile->toPlainText();
 
@@ -968,7 +968,7 @@ void MibEditor::RunLint(void)
     UpdateSyntaxStatus();
 }
 
-void MibEditor::UpdateSyntaxStatus(void)
+void MibEditor::UpdateSyntaxStatus()
 {
     if (!lsyntax)
         return;
@@ -1016,7 +1016,7 @@ void MibEditor::UpdateSyntaxStatus(void)
     lsyntax->setToolTip(tr("First: line %1 — %2").arg(first.line).arg(first.message));
 }
 
-void MibEditor::CheckSyntax(void)
+void MibEditor::CheckSyntax()
 {
     ShowWindow();
     RunLint();
@@ -1074,7 +1074,7 @@ void MibEditor::CheckSyntax(void)
         log));
 }
 
-void MibEditor::JumpToFirstProblem(void)
+void MibEditor::JumpToFirstProblem()
 {
     if (lintIssues.isEmpty())
         return;
@@ -1083,7 +1083,7 @@ void MibEditor::JumpToFirstProblem(void)
     s->MainUI()->MIBFileMarker->setMarker(lintIssues.first().line);
 }
 
-void MibEditor::ExtractMIBfromRFC(void)
+void MibEditor::ExtractMIBfromRFC()
 {
     // Not MibDefinitionsRegex(): this strips RFC page furniture around a
     // module, where "::= BEGIN" can sit on the following line.
@@ -1107,7 +1107,7 @@ void MibEditor::ExtractMIBfromRFC(void)
     QString module;
     QStringList modules;
 
-    QString dir = NULL, filename = NULL;
+    QString dir = nullptr, filename = nullptr;
     int skipmibfile = 0, skip = 0, skipped = 0, macro = 0;
 
     // Open RFC file
@@ -1120,7 +1120,7 @@ void MibEditor::ExtractMIBfromRFC(void)
         file_in.setFileName(filename);
         if (!file_in.open(QFile::ReadOnly | QFile::Text))
         {
-            QMessageBox::warning(NULL, tr("SnmpB: Extract MIB from RFC"),
+            QMessageBox::warning(nullptr, tr("SnmpB: Extract MIB from RFC"),
                                  tr("Cannot read file %1: %2\n")
                                  .arg(file_in.fileName())
                                  .arg(file_in.errorString()));
@@ -1136,7 +1136,7 @@ void MibEditor::ExtractMIBfromRFC(void)
 
     if (dir.isEmpty())
     {
-        QMessageBox::warning(NULL, tr("SnmpB: Extract MIB from RFC"),
+        QMessageBox::warning(nullptr, tr("SnmpB: Extract MIB from RFC"),
                              tr("No directory selected. Aborting.\n"));
         file_in.close();
         return;
@@ -1144,7 +1144,7 @@ void MibEditor::ExtractMIBfromRFC(void)
 
     if (!QFileInfo(dir).isWritable())
     {
-        QMessageBox::warning(NULL, tr("SnmpB: Extract MIB from RFC"),
+        QMessageBox::warning(nullptr, tr("SnmpB: Extract MIB from RFC"),
                 tr("Directory not writable by this user. Aborting.\n"));
         file_in.close();
         return;
@@ -1173,7 +1173,7 @@ void MibEditor::ExtractMIBfromRFC(void)
             file_tmpout.remove();
             if (!file_tmpout.open(QFile::ReadWrite | QFile::Text))
             {
-                QMessageBox::warning(NULL, tr("SnmpB: Extract MIB from RFC"),
+                QMessageBox::warning(nullptr, tr("SnmpB: Extract MIB from RFC"),
                                      tr("Cannot create file %1: %2. Abort.\n")
                                      .arg(file_tmpout.fileName())
                                      .arg(file_tmpout.errorString()));
@@ -1216,7 +1216,7 @@ void MibEditor::ExtractMIBfromRFC(void)
                 file_out.remove();
                 if (!file_out.open(QFile::ReadWrite | QFile::Text))
                 {
-                    QMessageBox::warning(NULL, tr("SnmpB: Extract MIB from RFC"),
+                    QMessageBox::warning(nullptr, tr("SnmpB: Extract MIB from RFC"),
                                          tr("Cannot create file %1: %2. Skipping.\n")
                                          .arg(file_out.fileName())
                                          .arg(file_out.errorString()));
@@ -1341,7 +1341,7 @@ void MibEditor::ExtractMIBfromRFC(void)
  
     if(modules.size() > 0)
     {
-        QMessageBox::information(NULL, tr("SnmpB: Extract MIB from RFC"),
+        QMessageBox::information(nullptr, tr("SnmpB: Extract MIB from RFC"),
                                  //: %n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.
                                  tr("%n MIB module(s) have been extracted. "
                                     "The following MIB modules were created: %1",
@@ -1359,7 +1359,7 @@ void MibEditor::SelectedLogEntry(QListWidgetItem *item)
     s->MainUI()->MIBFileMarker->setMarker(line); 
 }
 
-void MibEditor::SetLineNumStatus(void)
+void MibEditor::SetLineNumStatus()
 {
     QString lc = tr("Line: %1, Col: %2").
                      arg(s->MainUI()->MIBFile->textCursor().blockNumber()+1).

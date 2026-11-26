@@ -5,11 +5,11 @@
 
 #include "snmpb.h"
 #include "ui_agentprofile.h"
-#include <qdialog.h>
-#include <qtreewidget.h>
-#include <qlist.h>
-#include <qlineedit.h>
-#include <qsettings.h>
+#include <QDialog>
+#include <QTreeWidget>
+#include <QList>
+#include <QLineEdit>
+#include <QSettings>
 #include <QVector>
 
 class QTemporaryFile;
@@ -19,106 +19,111 @@ class AgentProfile: public QObject
     Q_OBJECT
     
 public:
-    AgentProfile(Ui_AgentProfile *uiap, QString *n = NULL);
+    AgentProfile(Ui_AgentProfile *uiap, QString *n = nullptr);
     ~AgentProfile();
 
     int IsPartOfAgentProfile(QTreeWidgetItem *item);
     int SelectAgentProfile(QTreeWidgetItem * item);
-    QTreeWidgetItem *GetGeneralWidgetItem(void);
+    QTreeWidgetItem *GetGeneralWidgetItem();
     void ProtocolV1Support(bool checked);
     void ProtocolV2Support(bool checked);
     void ProtocolV3Support(bool checked);
 
     void GetSupportedProtocol(bool *v1, bool *v2, bool *v3);
     void SetSupportedProtocol(bool v1, bool v2, bool v3);
-    void ApplySupportedProtocol(void);
+    void ApplySupportedProtocol();
 
     void SetName(QString n);
-    QString GetName(void);
-    void SetProfileName(void);
+    QString GetName();
+    void SetProfileName();
 
-    void SetAddress(void);
+    void SetAddress();
     void SetAddress(QString a) {address = a;};
-    QString GetAddress(void);
-    void SetPortNumber(void);
-    QString GetPort(void);
+    QString GetAddress();
+    void SetPortNumber();
+    QString GetPort();
     void SetTarget(QString a, QString p);
 
     // Transport is a per-profile property (ADR 0006): the address type selects
-    // the snmp++ mapping, so nothing above this layer changes.
-    enum Transport { UdpTransport = 0, TcpTransport = 1, TlsTransport = 2 };
-    void SetTransport(void);
-    void SetTransport(int t)
+    // the snmp++ mapping, so nothing above this layer changes. The value is
+    // persisted as its name ("udp"/"tcp"/"tls"), so the numeric values only
+    // order the profile-dialog combo.
+    enum class Transport { Udp = 0, Tcp = 1, Tls = 2 };
+    void SetTransport();
+    void SetTransport(int index)
         {
-            transport = (t == TlsTransport) ? TlsTransport
-                      : (t == TcpTransport) ? TcpTransport
-                                            : UdpTransport;
-        };
-    int GetTransport(void) { return transport; }
-    bool UsesTcp(void) const { return transport == TcpTransport; }
-    bool UsesTls(void) const { return transport == TlsTransport; }
-    QString GetTransportName(void) const
+            transport = (index == static_cast<int>(Transport::Tls))
+                            ? Transport::Tls
+                      : (index == static_cast<int>(Transport::Tcp))
+                            ? Transport::Tcp
+                            : Transport::Udp;
+        }
+    void SetTransport(Transport t) { transport = t; }
+    Transport GetTransport() const { return transport; }
+    bool UsesTcp() const { return transport == Transport::Tcp; }
+    bool UsesTls() const { return transport == Transport::Tls; }
+    QString GetTransportName() const
         {
-            return transport == TlsTransport ? QStringLiteral("tls")
-                 : transport == TcpTransport ? QStringLiteral("tcp")
-                                             : QStringLiteral("udp");
+            return transport == Transport::Tls ? QStringLiteral("tls")
+                 : transport == Transport::Tcp ? QStringLiteral("tcp")
+                                               : QStringLiteral("udp");
         }
 
-    void SetRetries(void);
-    int GetRetries(void);
-    void SetTimeout(void);
-    int GetTimeout(void);
+    void SetRetries();
+    int GetRetries();
+    void SetTimeout();
+    int GetTimeout();
     void SetRetriesTimeout(int r, int t);
     
-    void SetReadComm(void);
-    QString GetReadComm(void);
-    void SetWriteComm(void);
-    QString GetWriteComm(void);
+    void SetReadComm();
+    QString GetReadComm();
+    void SetWriteComm();
+    QString GetWriteComm();
     void SetComms(QString r, QString w);
     
-    void SetMaxRepetitions(void);
-    int GetMaxRepetitions(void);
-    void SetNonRepeaters(void);
-    int GetNonRepeaters(void);
+    void SetMaxRepetitions();
+    int GetMaxRepetitions();
+    void SetNonRepeaters();
+    int GetNonRepeaters();
     void SetBulk(int mr, int nr);
 
-    void SetSecName(void);
-    QString GetSecName(void);
-    void SetSecLevel(void);
-    int GetSecLevel(void);
+    void SetSecName();
+    QString GetSecName();
+    void SetSecLevel();
+    int GetSecLevel();
     void SetUser(QString u, int l);
 
-    void SetContextName(void);
-    QString GetContextName(void);
-    void SetContextEngineID(void);
-    QString GetContextEngineID(void);
+    void SetContextName();
+    QString GetContextName();
+    void SetContextEngineID();
+    QString GetContextEngineID();
     void SetContext(QString n, QString id);
 
     // TLS (RFC 6353) profile material. TLS means SNMPv3 with TSM: there is
     // no USM user, the certificate is the identity (ADR 0006).
-    void SetTlsCert(void);
-    QString GetTlsCert(void) const { return tlscert; }
-    void SetTlsKey(void);
-    QString GetTlsKey(void) const { return tlskey; }
-    void SetTlsKeyPass(void);
-    QString GetTlsKeyPass(void) const { return tlspass; }
-    void SetTlsCa(void);
-    QString GetTlsCa(void) const { return tlsca; }
-    void SetTlsSecName(void);
-    QString GetTlsSecName(void) const { return tlssecname; }
-    void SetTlsIdentity(void);
-    QString GetTlsIdentity(void) const { return tlsidentity; }
-    void SetTlsPin(void);
-    QString GetTlsPin(void) const { return tlspin; }
-    void SetTlsMinVersion(void);
-    int GetTlsMinVersion(void) const { return tlsminversion; }
-    void SetTlsVerifyIdentity(void);
-    bool GetTlsVerifyIdentity(void) const { return tlsverify; }
+    void SetTlsCert();
+    QString GetTlsCert() const { return tlscert; }
+    void SetTlsKey();
+    QString GetTlsKey() const { return tlskey; }
+    void SetTlsKeyPass();
+    QString GetTlsKeyPass() const { return tlspass; }
+    void SetTlsCa();
+    QString GetTlsCa() const { return tlsca; }
+    void SetTlsSecName();
+    QString GetTlsSecName() const { return tlssecname; }
+    void SetTlsIdentity();
+    QString GetTlsIdentity() const { return tlsidentity; }
+    void SetTlsPin();
+    QString GetTlsPin() const { return tlspin; }
+    void SetTlsMinVersion();
+    int GetTlsMinVersion() const { return tlsminversion; }
+    void SetTlsVerifyIdentity();
+    bool GetTlsVerifyIdentity() const { return tlsverify; }
     void SetTls(QString cert, QString key, QString pass, QString ca,
                 QString secname, QString identity, QString pin,
                 int minversion, bool verify);
-    void ApplyTransportUi(void);
-    void ApplyTlsWidgets(void);
+    void ApplyTransportUi();
+    void ApplyTlsWidgets();
     bool ValidateTls(QString *error) const;
 
 protected:
@@ -136,7 +141,7 @@ protected:
     QString name;
     QString address;
     QString port;
-    int transport;
+    Transport transport;
     int retries;
     int timeout;
     QString readcomm;
@@ -171,7 +176,7 @@ struct AgentProfileState
     bool v3 = false;
     QString address;
     QString port;
-    int transport = AgentProfile::UdpTransport;
+    AgentProfile::Transport transport = AgentProfile::Transport::Udp;
     int retries = 1;
     int timeout = 3;
     QString readcomm;
@@ -200,15 +205,15 @@ class AgentProfileManager: public QObject
 public:
     AgentProfileManager(Snmpb *snmpb);
     ~AgentProfileManager();
-    void Execute(void);
-    QStringList GetAgentsList(void);
+    void Execute();
+    QStringList GetAgentsList();
     void SetSelectedAgent(QString a);
     AgentProfile *GetAgentProfile(QString a);
     void Add(QString name, QString address, QString port,
              bool isv1, bool isv2c, bool isv3, QString clonefrom);
 
 signals:
-    void AgentProfileListChanged(void);
+    void AgentProfileListChanged();
 
 protected:
     QAction *addAct;
@@ -218,41 +223,41 @@ protected slots:
     void ProtocolV1Support(bool checked);
     void ProtocolV2Support(bool checked);
     void ProtocolV3Support(bool checked);
-    void SetProfileName(void);
-    void SetAddress(void);
-    void SetPortNumber(void);
-    void SetTransport(void);
-    void SetRetries(void);
-    void SetTimeout(void);
-    void SetReadComm(void);
-    void SetWriteComm(void);
-    void SetMaxRepetitions(void);
-    void SetNonRepeaters(void);
-    void SetSecName(void);
-    void SetSecLevel(void);
-    void SetContextName(void);
-    void SetContextEngineID(void);
-    void SetTlsCert(void);
-    void SetTlsKey(void);
-    void SetTlsKeyPass(void);
-    void SetTlsCa(void);
-    void SetTlsSecName(void);
-    void SetTlsIdentity(void);
-    void SetTlsPin(void);
-    void SetTlsMinVersion(void);
-    void SetTlsVerifyIdentity(void);
-    void BrowseTlsCert(void);
-    void BrowseTlsKey(void);
-    void BrowseTlsCa(void);
+    void SetProfileName();
+    void SetAddress();
+    void SetPortNumber();
+    void SetTransport();
+    void SetRetries();
+    void SetTimeout();
+    void SetReadComm();
+    void SetWriteComm();
+    void SetMaxRepetitions();
+    void SetNonRepeaters();
+    void SetSecName();
+    void SetSecLevel();
+    void SetContextName();
+    void SetContextEngineID();
+    void SetTlsCert();
+    void SetTlsKey();
+    void SetTlsKeyPass();
+    void SetTlsCa();
+    void SetTlsSecName();
+    void SetTlsIdentity();
+    void SetTlsPin();
+    void SetTlsMinVersion();
+    void SetTlsVerifyIdentity();
+    void BrowseTlsCert();
+    void BrowseTlsKey();
+    void BrowseTlsCa();
     void SelectedAgentProfile( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void AgentProfileNameChange(QTreeWidgetItem * item, int column);
-    void Add(void);
-    void Delete(void);
+    void Add();
+    void Delete();
     void ContextMenu ( const QPoint & );
 
 private:
-    void ReadConfigFile(void);
-    void WriteConfigFile(void);
+    void ReadConfigFile();
+    void WriteConfigFile();
 
     // The browse dialog behind the three TLS material fields; takes the
     // field, the profile's getter and setter, and the dialog texts.
@@ -264,7 +269,7 @@ private:
     // to a setter on one. That is fine while it is open -- it is modal -- but
     // Cancel must put the process back exactly where it was. These two are the
     // two halves of that promise.
-    QVector<AgentProfileState> SnapshotProfiles(void) const;
+    QVector<AgentProfileState> SnapshotProfiles() const;
     void RestoreProfiles(const QVector<AgentProfileState> &states,
                          const QString &selectName);
 

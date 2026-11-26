@@ -41,11 +41,11 @@ void Install(QApplication &app);
 
 // Effective height of an interactive control (combo box, button, line edit,
 // spin box, tool button), in device-independent pixels.
-int ControlHeight(void);
+int ControlHeight();
 
 // Content margin and spacing used by every dialogue.
-int DialogMargin(void);
-int DialogSpacing(void);
+int DialogMargin();
+int DialogSpacing();
 
 // Applies the dialogue metrics. Called by the tuner on show; safe to call
 // twice, and idempotent for a given dialogue.
