@@ -1,24 +1,5 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-/*
-    Copyright (C) 2004-2011 Martin Jolicoeur (snmpb1@gmail.com) 
-
-    This file is part of the SnmpB project 
-    (http://sourceforge.net/projects/snmpb)
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 2 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
-*/
 #include <qmessagebox.h>
 #include <QDate>
 #include <QDialog>
@@ -2597,12 +2578,12 @@ void Agent::TableViewFrom(const QString& oid)
     requests = 0;
     objects  = 0;
 
-    /* Set the parent oid & parent node */
+    /* The walk starts at the selected node: its OID and its backend node. */
     Oid poid(oid.toLatin1().data());
     const MibNodeInfo *pnode = GetNodeFromOid(poid);
     const MibBackend *mib = Mib();
 
-    /* Make sure the parent is a table or row entry ... */
+    /* The walk only makes sense from a table or a row entry. */
     if (!pnode ||
         ((pnode->Kind() != MibKind::Row) &&
          (pnode->Kind() != MibKind::Table)))
@@ -2639,7 +2620,7 @@ void Agent::TableViewFrom(const QString& oid)
     table->beginTable(tr("Instance"), columns);
     table->setStatus(tr("Collecting table objects…"));
 
-    /* Get next on the parent to get the first entry ... */
+    /* Get next on the parent to find the first entry. */
     tvb.set_oid(poid);
     req.pdu->set_vblist(&tvb, 1);
 
@@ -2669,11 +2650,11 @@ void Agent::TableViewFrom(const QString& oid)
             roid += toid[poid.len()];
         }
 
-        // look for var bind exception, applies to v2 only
+        // A varbind exception (endOfMibView) applies to v2 only
         if ( tvb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW )
             break;
 
-        /* Make sure we dont get out of table scope ... */
+        /* Stop once the OID leaves the walked column's scope: the walk is done. */
         if (toid.nCompare(roid.len(), roid))
             break;
 
@@ -2788,7 +2769,7 @@ void Agent::TableViewFrom(const QString& oid)
         table->appendRow(instance, cells, raws);
         rows++;
 
-        // Next get_next ...
+        // Next get_next round trip
         req.pdu->set_vblist(&tvb, 1);
         next_status = snmp->get_next(*req.pdu, *req.target);
     }
@@ -3117,7 +3098,7 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     if (Setup(oid, &req) < 0)
         return res;
 
-    /* Set the oid & node */
+    /* The walk starts at the selected column: its OID and its backend node. */
     Oid roid(oid.toLatin1().data());
     const MibNodeInfo *pnode = GetNodeFromOid(roid);
 
@@ -3126,15 +3107,16 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     if (!pnode)
         return res;
 
-    /* Make sure the node is a column entry ... */
+    /* Only a column entry defines a walkable instance set. */
     if (pnode->Kind() != MibKind::Column)
         return res;
 
-    /* Get next on the parent to get the first entry ... */
+    /* Get next on the parent to find the first entry. */
     tvb.set_oid(roid);
     req.pdu->set_vblist(&tvb, 1);
 
-    // Build the instance selection dialog and show it ...
+    // The instance selection dialog: shown while the walk runs, one row
+    // per instance found.
     QDialog dlist(s->MainUI()->MIBTree, Qt::WindowTitleHint);
     dlist.resize(220, 250);
     QGridLayout gl1(&dlist);
@@ -3155,17 +3137,18 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     dlist.raise();
     dlist.activateWindow();
 
-    // Now do a sync get_next
+    // Walk the column with sync get_next calls while the dialog collects
+    // one row per instance.
     while (snmp->get_next(*req.pdu, *req.target) == SNMP_CLASS_SUCCESS)
     {
         req.pdu->get_vb(tvb, 0);
         toid = tvb.get_oid();
 
-        // look for var bind exception, applies to v2 only   
+        // A varbind exception (endOfMibView) applies to v2 only
         if ( tvb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW )
             break;
 
-        /* Make sure we dont get out of table scope ... */
+        /* Stop once the OID leaves the walked column's scope: the walk is done. */
         if (toid.nCompare(roid.len(), roid))
             break;
 
@@ -3182,7 +3165,7 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
         }
         if (!suffix.isEmpty())
             ilist.addItem(suffix);
-        // Next get_next ...
+        // Set up the next get_next round trip
         req.pdu->set_vblist(&tvb, 1);
     }
 

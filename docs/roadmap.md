@@ -1227,6 +1227,15 @@ pre-fix baseline binary, which only exists by checking out history, and its
 identity was audit-row naming; the behaviours it guarded stay pinned by the
 unit suites. `snmp-echo-responder.py` stays — it is a usable pathological-
 agent simulator — with its purpose restated as behaviour, not provenance.
+A follow-up pass the same day removed the SourceForge-era material: the
+per-file GNU GPL boilerplate blocks (defunct project URL, personal
+address) are replaced by the SPDX lines the project's `REUSE.toml`
+standard already carries — copyright attribution preserved in every
+header, licence text in `LICENSES/`/`LICENSE`, the original author
+credited in the About window — the AppStream metadata now names the
+current project home instead of the old SourceForge page, the translator
+howto points at the contribution process, and development-environment
+names are out of the shipped sample strings.
 Verification held: strict warnings-as-errors builds at zero warnings and
 22/22 suites on macOS (Qt 6.12) and Debian (Qt 6.8), and the diff contains
 comment lines only.

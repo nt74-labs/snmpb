@@ -197,6 +197,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Changed
+- **Licensing metadata is REUSE-conformant and era-neutral.** The per-file
+  GNU GPL boilerplate blocks — with the defunct SourceForge project URL and
+  the original author's personal address — are replaced by the two SPDX
+  lines the project's `REUSE.toml` standard already carries; the copyright
+  attribution (`2004-2011 Martin Jolicoeur`) is preserved in every header,
+  the full licence text lives in `LICENSES/` and `LICENSE`, the About
+  window keeps the credit to the original author and project, and the
+  `lupdate`-regenerated `.ts` translation files get their copyright
+  statement from `REUSE.toml` (lupdate rewrites them and would drop
+  in-file headers). SourceForge-era prose is gone: the translator howto
+  points at the contribution process instead of a dead ticket tracker and
+  Qt 5 documentation links, and sample strings no longer carry
+  development-environment names.
 - **The project is built and gated by CI on every push.** `.github/workflows/ci.yml`
   runs the CMake presets where no developer machine can — Linux (Qt 6.12,
   warnings-as-errors, then the keyboard audit under Xvfb), Linux ASan with the

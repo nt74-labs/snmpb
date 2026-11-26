@@ -57,9 +57,9 @@ QString NormalizeDir(const QString &path);
 // in which case only the collection directory is on the path.
 QStringList BundledMibDirs();
 
-// One-time import of the pre-2.0 layout, which was
-// <config>/snmpb.sourceforge.net/{SnmpB.ini,agents.conf,...} on every platform
-// because the settings format and organization domain were overridden.
-// Does nothing when the legacy directory or existing settings are absent.
+// One-time import of the pre-2.0 layout: settings and data files under
+// <config>/snmpb.sourceforge.net/{SnmpB.ini,agents.conf,...} on every
+// platform. Does nothing when the legacy directory or existing settings
+// are absent.
 void MigrateLegacyConfig();
 } // namespace AppPaths
