@@ -44,7 +44,7 @@ jobs:
             libarchive-tools curl python3 \
             libsecret-1-0 libsecret-1-dev \
             xvfb xdotool x11-utils \
-            libgl-dev
+            libgl-dev libegl1
 
       - name: snmp++ 4.0.2 (pinned tarball, patches)
         run: |
@@ -89,7 +89,7 @@ jobs:
             libsnmp-dev libssl-dev zlib1g-dev \
             libarchive-tools curl python3 \
             libsecret-1-0 libsecret-1-dev \
-            libgl-dev
+            libgl-dev libegl1
 
       - name: snmp++ 4.0.2 (pinned tarball, patches)
         run: |

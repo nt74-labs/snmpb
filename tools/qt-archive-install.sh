@@ -122,6 +122,9 @@ curl -fsSL --retry 3 --max-time 120 "$BASE/${REPO%/$(basename "$REPO")}/Updates.
 
 # One archive name per requested component. Kept off bash-4 features
 # (mapfile, process substitution) so the macOS system bash 3.2 can run it.
+# stdout is written as bytes so Windows' Python cannot turn the newlines
+# into CRLF: a carriage return here rides into the download URL and curl
+# rejects it (exit 3, URL rejected: Bad path).
 python3 - "$PKG" "${COMPONENTS[@]}" > archives.txt <<'PYEOF'
 import re, sys
 pkg, wanted = sys.argv[1], sys.argv[2:]
@@ -142,15 +145,19 @@ for component in wanted:
     if len(matches) != 1:
         sys.exit(f"component {component!r} matches {matches!r}, expected one "
                  f"archive (available: {files})")
-    print(version + matches[0])
+    sys.stdout.buffer.write((version + matches[0] + "\n").encode())
 PYEOF
+
+# The names must be CR-free regardless of how they were written: even a
+# byte-exact ${line%$'\r'} is unreliable in array-element assignments
+# (Git-for-Windows bash parses the $'\r' pattern literally there), so the
+# file is normalized with tr before it is read.
+tr -d '\r' < archives.txt > archives.lf
 
 ARCHIVES=()
 while IFS= read -r line; do
-    # Windows' Python writes the list with CRLF; a carriage return left in
-    # the name corrupts the download URL (curl: URL rejected: Bad path).
-    ARCHIVES+=("${line%$'\r'}")
-done < archives.txt
+    ARCHIVES+=("$line")
+done < archives.lf
 
 for archive in "${ARCHIVES[@]}"; do
     url="$BASE/$REPO/$archive"
