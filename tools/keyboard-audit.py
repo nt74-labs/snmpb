@@ -63,7 +63,7 @@ CASES = [
     ("FindDialog", "find.ui", ["ctrl+f"], 20, "FindDialog"),
     ("ReplaceDialog", "replace.ui", ["ctrl+r"], 25, "ReplaceDialog"),
     ("GotoLineDialog", "gotoline.ui", ["ctrl+g"], 15, "GotoLineDialog"),
-    ("Varbinds", "varbinds.ui", ["ctrl+m"], 25, "Varbinds"),
+    ("Varbinds", "varbinds.ui", ["alt+o", "m"], 25, "Varbinds"),
     ("MibImportDialog", None, ["ctrl+i"], 20, "MibImportDialog"),
 ]
 

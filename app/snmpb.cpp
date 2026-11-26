@@ -20,6 +20,7 @@
 #include <QMessageBox>
 #include "snmpb.h"
 #include "apppaths.h"
+#include "manualhelp.h"
 #include "mibbackend.h"
 #include "mibmodule.h"
 #include "agent.h"
@@ -137,6 +138,14 @@ void Snmpb::BindToGUI(QMainWindow* mw)
 
     w.setupUi(mw);
     mainwin = mw;
+
+    // F1 anywhere opens the manual page for what is focused (ADR 0009).
+    HelpBroker::Install();
+
+    // Screenshot hook for the manual (tools/help-shots.sh). Started after
+    // the window is up so the first grab sees the filled tree.
+    if (qEnvironmentVariableIsSet("SNMPB_SHOTS"))
+        QTimer::singleShot(3500, this, &Snmpb::TakeHelpShots);
 
     // The tree describes a node; the pane renders it. Connected here rather
     // than in the .ui file because the signal carries a struct, which a
@@ -340,6 +349,8 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             w.MIBTree, &QTreeWidget::collapseAll);
     connect(w.actionHelpShortcuts, &QAction::triggered,
             this, &Snmpb::HelpShortcuts);
+    connect(w.actionHelpManual, &QAction::triggered,
+            this, &Snmpb::HelpManual);
     connect(w.actionAboutQt, &QAction::triggered, qApp, &QApplication::aboutQt);
 
     // Register every MIB tree to the MIB loader object
@@ -774,27 +785,98 @@ void Snmpb::ReloadMibs()
 
 void Snmpb::HelpShortcuts(bool)
 {
-    // Kept in step with the .ui files; QKeySequence renders Ctrl as Cmd on
-    // macOS, so the table says "Ctrl/Cmd" rather than pretending otherwise.
-    const QString text = tr(
-        "<h3>Keyboard Shortcuts</h3>"
-        "<table cellpadding=\"3\">"
-        "<tr><td><b>Ctrl/Cmd+1&hellip;6</b></td><td>MIB Explorer, MIB Modules, "
-        "MIB Editor window, Discovery, Trap Receiver, Log</td></tr>"
-        "<tr><td><b>F5</b></td><td>Reload MIB index</td></tr>"
-        "<tr><td><b>Ctrl/Cmd+N</b></td><td>New MIB module</td></tr>"
-        "<tr><td><b>Ctrl/Cmd+O</b></td><td>Open MIB module</td></tr>"
-        "<tr><td><b>Ctrl/Cmd+S</b></td><td>Save MIB module</td></tr>"
-        "<tr><td><b>Ctrl/Cmd+F</b></td><td>Find</td></tr>"
-        "<tr><td><b>F3</b></td><td>Find next</td></tr>"
-        "<tr><td><b>Ctrl/Cmd+R</b></td><td>Replace</td></tr>"
-        "<tr><td><b>Ctrl/Cmd+G</b></td><td>Go to line</td></tr>"
-        "<tr><td><b>Ctrl/Cmd+M</b></td><td>Multiple variable bindings</td></tr>"
-        "<tr><td><b>Ctrl/Cmd+Shift+V</b></td><td>Verify MIB syntax</td></tr>"
-        "<tr><td><b>Esc</b></td><td>Stop walk</td></tr>"
-        "</table>");
+    // The manual carries the shortcuts page; the message box it replaces
+    // duplicated content that was already drifting out of step with the
+    // .ui files (ADR 0009: one canonical source per fact).
+    HelpTopics::ShowManual(QStringLiteral("shortcuts"));
+}
 
-    QMessageBox::information(MainWindow(), tr("Keyboard Shortcuts"), text);
+void Snmpb::HelpManual(bool)
+{
+    HelpTopics::ShowManual(QStringLiteral("index"));
+}
+
+void Snmpb::TakeHelpShots()
+{
+    ScheduleShot(0);
+}
+
+void Snmpb::ScheduleShot(int index)
+{
+    const QString dir = qEnvironmentVariable("SNMPB_SHOTS");
+
+    // One entry per surface of the manual. Dialog entries run their menu
+    // action — the same path a user takes; the modal exec() blocks until
+    // the pre-scheduled grab has closed the window. Page entries are
+    // raised and grabbed directly.
+    struct Shot
+    {
+        QString name;
+        QAction *trigger;
+        QWidget *page;
+    };
+    const QVector<Shot> shots = {
+        { QStringLiteral("MainW"),           nullptr,                    nullptr },
+        { QStringLiteral("AgentProfile"),    w.actionManageAgentProfiles, nullptr },
+        { QStringLiteral("USMProfile"),      w.actionManageUSMProfiles,   nullptr },
+        { QStringLiteral("Preferences"),     w.actionPreferences,         nullptr },
+        { QStringLiteral("Varbinds"),        w.actionMultipleVarbinds,    nullptr },
+        { QStringLiteral("MibImportDialog"), w.actionImportMibs,          nullptr },
+        { QStringLiteral("MibEditorWindow"), w.actionViewEditor,          nullptr },
+        { QStringLiteral("ManualBrowser"),   w.actionHelpManual,          nullptr },
+        { QStringLiteral("MibLibrary"),      nullptr,                     library },
+        { QStringLiteral("TrapsTab"),        nullptr,                     w.TrapsTab },
+        { QStringLiteral("DiscoveryTab"),    nullptr,                     w.DiscoveryTab },
+    };
+
+    if (index >= shots.size())
+    {
+        // All surfaces taken: leave through the normal exit path.
+        mainwin->close();
+        return;
+    }
+    const Shot &shot = shots[index];
+
+    auto grabAndContinue = [this, index, dir, shots]()
+    {
+        // A page entry is raised in the workspace and the whole window is
+        // grabbed: the tab bar shows which page is open, and the window
+        // has the size a reader recognises. A dialog entry is grabbed on
+        // its own widget.
+        QWidget *target = shots[index].page ? mainwin : nullptr;
+        if (!target)
+        {
+            for (QWidget *top : QApplication::topLevelWidgets())
+            {
+                if (top->isVisible() && top->objectName() == shots[index].name)
+                {
+                    target = top;
+                    break;
+                }
+            }
+        }
+        if (target)
+        {
+            const QString file = dir + QLatin1Char('/') +
+                                 shots[index].name + QStringLiteral(".png");
+            target->grab().save(file, "PNG");
+            // Closing a modal dialog ends its exec(); closing the editor
+            // window just hides it. The main window stays open.
+            if (!shots[index].page && shots[index].name != QStringLiteral("MainW"))
+                target->close();
+        }
+        QTimer::singleShot(150, this, [this, index]()
+                           { ScheduleShot(index + 1); });
+    };
+
+    if (shot.page)
+        workspace->setCurrentWidget(shot.page);
+    // The first shot doubles as "the tree has filled": give the deferred
+    // MIB load and the layout the extra time it needs.
+    const int settle = index == 0 ? 1500 : 700;
+    QTimer::singleShot(settle, this, grabAndContinue);
+    if (shot.trigger)
+        shot.trigger->trigger();
 }
 
 void Snmpb::AboutBox(bool)

@@ -86,6 +86,21 @@ add_test(NAME unit-detailstyle COMMAND tst_detailstyle)
 set_tests_properties(unit-detailstyle PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The manual is a shipped artefact: every topic ships in the resource
+# system, every link resolves, the contents page lists them all, and the
+# F1 map names only existing pages. Widgets run offscreen.
+add_executable(tst_manual unit/tst_manual.cpp ../app/manualhelp.cpp
+    ../app/manual/manual.qrc)
+set_target_properties(tst_manual PROPERTIES AUTORCC ON)
+target_include_directories(tst_manual PRIVATE ../app)
+target_link_libraries(tst_manual PRIVATE
+    Qt6::Test
+    Qt6::Widgets
+    SnmpB::warnings)
+add_test(NAME unit-manual COMMAND tst_manual)
+set_tests_properties(unit-manual PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # Address rules: what may be typed as an agent address (IPv4, IPv6 or DNS
 # name) and what the accept path says when it is not usable. No GUI and no
 # network: the resolution case uses a name reserved to never resolve.

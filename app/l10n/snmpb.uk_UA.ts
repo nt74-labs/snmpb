@@ -4,13 +4,13 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="+109"/>
+        <location filename="../agent.cpp" line="+98"/>
         <source>Could not create IPv4 session.
 %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Could not create IPv4 and IPv6 sessions.
 %1
 Aborting.</source>
@@ -42,7 +42,7 @@ Aborting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+118"/>
         <source>not listening</source>
         <translation type="unfinished"></translation>
     </message>
@@ -73,7 +73,7 @@ Aborting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+32"/>
         <source>the file has no entry for this installation</source>
         <translation type="unfinished"></translation>
     </message>
@@ -108,7 +108,7 @@ Aborting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+90"/>
+        <location line="+92"/>
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -117,16 +117,14 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
     </message>
     <message>
         <location line="+9"/>
-        <location line="+20"/>
-        <location line="+14"/>
-        <location line="+161"/>
-        <location line="+38"/>
-        <location line="+46"/>
+        <location line="+19"/>
+        <location line="+13"/>
+        <location line="+200"/>
         <source>SnmpB</source>
         <translation type="unfinished">SnmpB</translation>
     </message>
     <message>
-        <location line="-267"/>
+        <location line="-221"/>
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -134,82 +132,75 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+15"/>
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+168"/>
-        <source>The TLS profile &quot;%1&quot; requires SNMPv3 (TSM).
-Select SNMPv3 for this agent.</source>
+        <location line="+221"/>
+        <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+38"/>
-        <source>The TLS settings of profile &quot;%1&quot; cannot be used:
-
-%2</source>
+        <location line="+24"/>
+        <source>The TLS profile &quot;%1&quot; requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+46"/>
-        <source>Could not establish the TLS context of profile &quot;%1&quot;:
-
-%2</source>
+        <location line="+23"/>
+        <source>Invalid address or DNS name: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+50"/>
-        <location line="+1251"/>
-        <location line="+97"/>
-        <location line="+52"/>
-        <location line="+51"/>
+        <location line="+9"/>
+        <source>The TLS settings of profile &quot;%1&quot; cannot be used: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>Could not establish the TLS context of profile &quot;%1&quot;: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>Could not send the %1 request: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <location line="+1420"/>
+        <location line="+141"/>
         <source>Query started</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1440"/>
-        <location line="+1256"/>
+        <location line="-1550"/>
+        <location line="+1425"/>
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1250"/>
-        <location line="+1256"/>
-        <location line="+90"/>
-        <location line="+18"/>
-        <source>Could not send the GET request: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-1337"/>
-        <location line="+1036"/>
-        <source>Could not send the next GETBULK request: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-1023"/>
-        <location line="+942"/>
-        <location line="+192"/>
+        <location line="-1383"/>
+        <location line="+1124"/>
         <source>The response contained no variable bindings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1096"/>
-        <location line="+1008"/>
+        <location line="-1086"/>
+        <location line="+1219"/>
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1006"/>
-        <location line="+1008"/>
+        <location line="-1217"/>
+        <location line="+1219"/>
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-856"/>
+        <location line="-1065"/>
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
@@ -246,12 +237,37 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+417"/>
+        <location line="+353"/>
+        <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>The agent profile &quot;%1&quot; no longer exists. Re-add it or remove this series from the poll.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>The agent did not answer: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The agent refused the request: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>End of MIB View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+184"/>
         <source>INFORM not answered: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+16"/>
         <source>The agent rejected the request</source>
         <translation type="unfinished"></translation>
     </message>
@@ -268,30 +284,27 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+94"/>
-        <location line="+195"/>
+        <location line="+84"/>
         <source>Timeout: no response from the agent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-186"/>
-        <location line="+195"/>
+        <location line="+12"/>
         <source>Transport error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-191"/>
-        <location line="+195"/>
+        <location line="+5"/>
         <source>No response received: (%1) %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-133"/>
+        <location line="+100"/>
         <source>nothing at or below %1; the agent&apos;s next object is %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+63"/>
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -306,7 +319,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+74"/>
         <source>Set finished: %1 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -316,36 +329,17 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+84"/>
-        <location line="+158"/>
-        <location line="+18"/>
-        <source>Could not send the GETBULK request: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-73"/>
-        <location line="+18"/>
-        <source>Could not send the GETNEXT request: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+74"/>
+        <location line="+166"/>
         <source>Set started</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+14"/>
-        <location line="+18"/>
-        <source>Could not send the SET request: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+84"/>
+        <location line="+129"/>
         <source>Aborting: the selection is not a table or a row</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>Aborting: the table has no row</source>
         <translation type="unfinished"></translation>
     </message>
@@ -360,14 +354,14 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+102"/>
-        <location line="+14"/>
-        <location line="+11"/>
+        <location line="+103"/>
+        <location line="+19"/>
+        <location line="+13"/>
         <source>not available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+24"/>
         <source>Could not read the table: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -377,7 +371,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+110"/>
         <source>Select a single variable binding</source>
         <translation type="unfinished"></translation>
     </message>
@@ -387,7 +381,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+103"/>
         <source>Type the table instance to query</source>
         <translation type="unfinished"></translation>
     </message>
@@ -397,37 +391,33 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-2365"/>
-        <source>Invalid Address or DNS Name: %1
-</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1155"/>
-        <location line="+169"/>
+        <location line="-1607"/>
+        <location line="+527"/>
+        <location line="+129"/>
         <source>No Such Object</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-167"/>
-        <location line="+169"/>
+        <location line="-653"/>
+        <location line="+526"/>
+        <location line="+129"/>
         <source>No Such Instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+634"/>
+        <location line="+541"/>
         <location line="+33"/>
         <source>New VarBind</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+33"/>
-        <location line="+7"/>
+        <location line="+6"/>
         <source>Edit VarBind</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+232"/>
+        <location line="+233"/>
         <source>Select Instance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -435,7 +425,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
 <context>
     <name>AgentProfile</name>
     <message>
-        <location filename="../agentprofile.ui" line="+113"/>
+        <location filename="../agentprofile.ui" line="+94"/>
         <source>Profile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -718,7 +708,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="+886"/>
+        <location filename="../agentprofile.cpp" line="+946"/>
         <location line="+25"/>
         <location line="+33"/>
         <source>At least one protocol must be selected
@@ -736,22 +726,22 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
 <context>
     <name>AgentProfileManager</name>
     <message>
-        <location line="-873"/>
+        <location line="-888"/>
         <source>&amp;New agent profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>&amp;Delete agent profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+27"/>
         <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+216"/>
+        <location line="+231"/>
         <source>Agent profile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -762,44 +752,44 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
     </message>
     <message>
         <location line="+1"/>
-        <location line="+489"/>
+        <location line="+487"/>
         <source>Profile &quot;%1&quot; cannot be used yet:
 
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-283"/>
+        <location line="-263"/>
         <source>Select the TLS client certificate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>PEM files (*.pem *.crt *.cer);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+7"/>
         <source>Select the TLS client private key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>PEM files (*.pem *.key);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+7"/>
         <source>Select the TLS trust store (a CA file, or type a directory)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>PEM files (*.pem *.crt);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+5"/>
         <source>Actions</source>
         <translation type="unfinished">Дії</translation>
     </message>
@@ -819,7 +809,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>BasicMibView</name>
     <message>
-        <location filename="../mibview.cpp" line="+120"/>
+        <location filename="../mibview.cpp" line="+105"/>
         <source>Expand</source>
         <translation type="unfinished"></translation>
     </message>
@@ -834,7 +824,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+279"/>
+        <location line="+309"/>
         <source>Operations</source>
         <translation type="unfinished"></translation>
     </message>
@@ -842,17 +832,27 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../discovery.cpp" line="+142"/>
+        <location filename="../discovery.cpp" line="+127"/>
         <source>&amp;Add agent(s) to profile list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+479"/>
+        <location line="+480"/>
         <source>Actions</source>
         <translation type="unfinished">Дії</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+79"/>
+        <source>Agent profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Select a valid agent profile before starting a discovery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+31"/>
         <source>&quot;From&quot; address</source>
         <translation type="unfinished"></translation>
     </message>
@@ -923,7 +923,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>FindDialog</name>
     <message>
-        <location filename="../find.ui" line="+35"/>
+        <location filename="../find.ui" line="+16"/>
         <source>Find Text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -953,12 +953,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+54"/>
         <source>&amp;Find Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-10"/>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -966,7 +966,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>GotoLineDialog</name>
     <message>
-        <location filename="../gotoline.ui" line="+35"/>
+        <location filename="../gotoline.ui" line="+16"/>
         <source>Go to Line</source>
         <translation type="unfinished"></translation>
     </message>
@@ -976,20 +976,62 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+75"/>
         <source>&amp;Go to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-12"/>
         <source>&amp;Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HelpTopics</name>
+    <message>
+        <location filename="../manualhelp.cpp" line="+31"/>
+        <source>Getting started</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <source>How to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <location line="+1"/>
+        <source>Reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Troubleshooting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Terminology</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>MainW</name>
     <message>
-        <location filename="../mainw.ui" line="+47"/>
+        <location filename="../mainw.ui" line="+28"/>
         <source>SnmpB</source>
         <translation type="unfinished">SnmpB</translation>
     </message>
@@ -1004,12 +1046,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+147"/>
         <source>Verification log</source>
         <translation type="unfinished">Висновки верифікації</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+29"/>
         <source>Discovery</source>
         <extracomment>Scan, probing, IP range search</extracomment>
         <translation type="unfinished"></translation>
@@ -1056,7 +1098,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+70"/>
         <source>Abort</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1066,7 +1108,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+26"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1106,12 +1148,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+46"/>
         <source>Trap info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1067"/>
+        <location line="-1052"/>
         <source>SnmpB — SNMP MIB Browser</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1143,7 +1185,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+175"/>
         <source>Timeout per protocol version</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1159,7 +1201,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+165"/>
+        <location line="+162"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1204,7 +1246,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+64"/>
         <source>#</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1214,7 +1256,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="+113"/>
         <source>Log</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1254,7 +1296,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+48"/>
         <source>&amp;Edit</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1264,7 +1306,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>&amp;Operations</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1275,6 +1317,17 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
     <message>
         <location line="+10"/>
+        <source>&amp;Bookmarks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+279"/>
+        <source>Po&amp;lls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-272"/>
         <source>&amp;MIB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1284,7 +1337,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+24"/>
         <source>&amp;New MIB Module…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1340,11 +1393,6 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
     <message>
         <location line="+3"/>
-        <source>Ctrl+L</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
         <source>List every indexed MIB module</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1355,22 +1403,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
     <message>
         <location line="+3"/>
-        <source>F7</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
         <source>Run the structural checks and list every finding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&amp;Format Document</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Shift+Alt+F</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1404,18 +1442,8 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Ctrl+1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+5"/>
         <source>MIB M&amp;odules</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Ctrl+2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1424,18 +1452,8 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Ctrl+3</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+5"/>
         <source>&amp;Discovery</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Ctrl+4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1444,22 +1462,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Ctrl+5</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+5"/>
         <source>&amp;Log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Ctrl+6</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+35"/>
         <source>E&amp;xpand All</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1474,12 +1482,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>F1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+10"/>
         <source>About &amp;Qt</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1545,17 +1548,17 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+8"/>
         <source>&amp;Stop Walk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-444"/>
+        <location line="-466"/>
         <source>&amp;File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+113"/>
         <source>New</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1630,7 +1633,37 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+216"/>
+        <location line="+106"/>
+        <source>&amp;Watches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Bookmark This OID…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Manage Bookmarks…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>&amp;Create Poll…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Manage Polls…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>&amp;Manual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+70"/>
         <source>Ctrl+R</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1655,20 +1688,48 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
-        <source>Ctrl+M</source>
+        <location line="+16"/>
+        <source>Esc</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ManualBrowser</name>
+    <message>
+        <location filename="../manualhelp.cpp" line="+135"/>
+        <source>SnmpB Manual</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
-        <source>Esc</source>
+        <location line="+17"/>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Go back one page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Go forward one page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>Contents</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>MibEditor</name>
     <message>
-        <location filename="../mibeditor.cpp" line="+49"/>
+        <location filename="../mibeditor.cpp" line="+31"/>
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.MIB *.TXT *.MY);;All Files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1812,7 +1873,7 @@ Save them before closing?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+47"/>
         <source>%1 *</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1822,7 +1883,7 @@ Save them before closing?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+230"/>
+        <location line="+229"/>
         <source>SnmpB: Open MIB File</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1838,7 +1899,7 @@ Save them before closing?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+56"/>
         <source>%1 is read-only.
 
 Save a copy into your MIB collection instead.</source>
@@ -1904,7 +1965,7 @@ Save a copy into your MIB collection instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>Lint: no problems</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1932,7 +1993,7 @@ Save a copy into your MIB collection instead.</source>
         </translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>First: line %1 — %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1972,18 +2033,18 @@ Save a copy into your MIB collection instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+65"/>
         <source>Select a destination folder for MIB modules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+57"/>
         <source>The file %1 already exists.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location line="+157"/>
+        <location line="+154"/>
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation type="unfinished">
@@ -1993,7 +2054,7 @@ Save a copy into your MIB collection instead.</source>
         </translation>
     </message>
     <message>
-        <location line="-631"/>
+        <location line="-632"/>
         <location line="+10"/>
         <location line="+20"/>
         <source>SnmpB: Save MIB File</source>
@@ -2025,7 +2086,7 @@ Save a copy into your MIB collection instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+317"/>
+        <location line="+322"/>
         <source>Open RFC file</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2038,15 +2099,15 @@ Save a copy into your MIB collection instead.</source>
         <location line="+7"/>
         <location line="+16"/>
         <location line="+8"/>
-        <location line="+30"/>
+        <location line="+29"/>
         <location line="+15"/>
         <location line="+28"/>
-        <location line="+128"/>
+        <location line="+125"/>
         <source>SnmpB: Extract MIB from RFC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-224"/>
+        <location line="-220"/>
         <source>Cannot read file %1: %2
 </source>
         <translation type="unfinished"></translation>
@@ -2064,7 +2125,7 @@ Save a copy into your MIB collection instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+29"/>
         <source>Cannot create file %1: %2. Abort.
 </source>
         <translation type="unfinished"></translation>
@@ -2087,7 +2148,7 @@ Save a copy into your MIB collection instead.</source>
 </translation>
     </message>
     <message>
-        <location line="+147"/>
+        <location line="+144"/>
         <source>Line: %1, Col: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2095,7 +2156,7 @@ Save a copy into your MIB collection instead.</source>
 <context>
     <name>MibImportDialog</name>
     <message>
-        <location filename="../mibimport.cpp" line="+43"/>
+        <location filename="../mibimport.cpp" line="+45"/>
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2302,7 +2363,7 @@ Replace it?</source>
 <context>
     <name>MibLibrary</name>
     <message>
-        <location filename="../miblibrary.cpp" line="+62"/>
+        <location filename="../miblibrary.cpp" line="+63"/>
         <source>Filter by module, file or path…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2397,7 +2458,7 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+66"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2472,7 +2533,7 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+83"/>
         <source>&lt;b&gt;Language:&lt;/b&gt; %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2488,17 +2549,17 @@ Replace it?</source>
     </message>
     <message>
         <location line="+2"/>
-        <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style=&apos;color:#666;&apos;&gt;(not in use)&lt;/span&gt;</source>
+        <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style=&apos;color:%2;&apos;&gt;(not in use)&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>&lt;b style=&apos;color:#c00;&apos;&gt;Error:&lt;/b&gt; %1</source>
+        <source>&lt;b style=&apos;color:%1;&apos;&gt;Error:&lt;/b&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>&lt;b style=&apos;color:#c00;&apos;&gt;Not loaded:&lt;/b&gt; %1</source>
+        <source>&lt;b style=&apos;color:%1;&apos;&gt;Not loaded:&lt;/b&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2589,17 +2650,17 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 <context>
     <name>MibModule</name>
     <message>
-        <location filename="../mibmodule.cpp" line="+70"/>
+        <location filename="../mibmodule.cpp" line="+58"/>
         <source>line %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>ERROR(%1) loading %2: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location line="+463"/>
+        <location line="+381"/>
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -2628,7 +2689,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+149"/>
+        <location line="+132"/>
         <source>SnmpB automatic MIB loading</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2642,62 +2703,33 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibSelection</name>
     <message>
-        <location filename="../mibselection.cpp" line="+48"/>
+        <location filename="../mibselection.cpp" line="+31"/>
         <source>&lt;b&gt;OID:&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+12"/>
         <source>&lt;b&gt;Syntax:&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+32"/>
         <source>&lt;b&gt;Value:&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+142"/>
-        <location line="+43"/>
-        <location line="+15"/>
-        <location line="+15"/>
-        <location line="+19"/>
-        <location line="+15"/>
+        <location line="+149"/>
+        <location line="+33"/>
         <source>MIB Operation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-106"/>
+        <location line="-32"/>
         <source>Select an object in the MIB tree or a result row first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+58"/>
-        <source>Invalid Opaque value</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Invalid OBJECT IDENTIFIER value</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>Invalid TimeTicks value</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Invalid IpAddress value</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-64"/>
-        <source>Invalid Octet String value</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+116"/>
+        <location line="+187"/>
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
         <translation type="unfinished"></translation>
     </message>
@@ -2715,7 +2747,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibTextEdit</name>
     <message>
-        <location filename="../mibtextedit.cpp" line="+136"/>
+        <location filename="../mibtextedit.cpp" line="+117"/>
         <source>SnmpB: Open MIB File</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2734,36 +2766,46 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <location line="+333"/>
+        <location line="+5"/>
+        <location line="+268"/>
         <source>Get</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-331"/>
-        <location line="+7"/>
-        <location line="+7"/>
+        <location line="-266"/>
+        <location line="+9"/>
+        <location line="+9"/>
         <source>Prompt for Instance…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="-2"/>
-        <location line="+328"/>
+        <location line="+259"/>
         <source>GETBULK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-321"/>
+        <location line="-250"/>
         <source>Set…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Multiple Varbinds…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+346"/>
+        <location line="+2"/>
+        <source>Add to Watches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Pin this object&apos;s instance in the watch list (a scalar is read in one GET)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+268"/>
         <source>Edit MIB File</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2773,20 +2815,20 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-370"/>
-        <location line="+7"/>
-        <location line="+7"/>
+        <location line="-305"/>
+        <location line="+9"/>
+        <location line="+9"/>
         <source>Select Instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-11"/>
-        <location line="+330"/>
+        <location line="-14"/>
+        <location line="+263"/>
         <source>Get Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-314"/>
+        <location line="-243"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2796,8 +2838,16 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+294"/>
+        <location line="+223"/>
         <source>Operations</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MibViewLoader</name>
+    <message>
+        <location line="+146"/>
+        <source>Tree view rebuilt in %1 ms (%2 modules compiled in %3 ms).</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2989,9 +3039,260 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     </message>
 </context>
 <context>
+    <name>PollPanel</name>
+    <message>
+        <location filename="../pollpanel.cpp" line="+295"/>
+        <source>&amp;New…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create a new poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Edit…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Edit the selected poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+178"/>
+        <location line="+4"/>
+        <source>&amp;Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-181"/>
+        <source>Run or pause the selected poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Delete the selected poll (Delete)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Export…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Write the selected poll&apos;s samples to a CSV file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Interval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+17"/>
+        <source>Series</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-11"/>
+        <source>Polls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Current</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Average</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Max</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Poll statistics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+77"/>
+        <source>No polls defined. Create one with New.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>%1 polls restored from the previous session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Sto&amp;p</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>stopped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>There is no agent profile yet. Create one under Tools → Agent Profiles, then create the poll.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Created poll %1 with %2 series.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>No poll selected. Select a poll, then edit it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Saved poll %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Poll %1 is running; the chart fills every %2 s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Poll %1 is stopped. Its samples stay until the application closes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>No poll selected. Select a poll, then remove it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Removed poll %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>The agent answered with a value that is not a number (%1). Only counters, gauges, integers and time ticks can be charted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+102"/>
+        <source>Total (all series)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Time (UTC)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Agent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>OID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>%1 has no samples yet. Start the poll and export after it has run.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Export poll samples</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>CSV files (*.csv);;All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Could not open %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Could not write %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Exported %1 samples to %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Preferences</name>
     <message>
-        <location filename="../preferences.ui" line="+41"/>
+        <location filename="../preferences.ui" line="+22"/>
         <source>Preferences</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3011,12 +3312,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-51"/>
-        <source>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+96"/>
+        <location line="+45"/>
         <source>Window</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3046,22 +3342,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+23"/>
-        <source>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+74"/>
-        <source>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Modules Properties&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+33"/>
-        <source>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;Traps Properties&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+23"/>
+        <location line="+153"/>
         <source>Trap listening ports</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3071,12 +3352,27 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="-237"/>
+        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+185"/>
+        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+63"/>
         <source>MIB Module Search Paths</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+11"/>
+        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Modules Properties&lt;/span&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3086,7 +3382,12 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+15"/>
+        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Traps Properties&lt;/span&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+57"/>
         <source>IPv4 port number</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3111,7 +3412,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="+99"/>
+        <location filename="../preferences.cpp" line="+86"/>
         <source>Transport</source>
         <translation>Транспорт</translation>
     </message>
@@ -3131,7 +3432,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+115"/>
+        <location line="+112"/>
         <source>Restart needed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3191,7 +3492,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="+93"/>
+        <location filename="../main.cpp" line="+76"/>
         <source>SNMP MIB browser, editor and trap receiver</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3206,7 +3507,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+15"/>
         <source>not a MIB: file is too short</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3216,7 +3517,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../miblint.cpp" line="+309"/>
+        <location filename="../miblint.cpp" line="+344"/>
         <source>&quot;%1 DEFINITIONS ::= BEGIN&quot; is missing: this is not a MIB module.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3226,108 +3527,108 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+6"/>
         <source>The module is not terminated: &quot;END&quot; is missing at the end of the file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+7"/>
         <source>A quoted string is never closed. Everything after it is parsed as text.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>Unmatched &quot;}&quot;: no brace is open here.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Unmatched &quot;)&quot;: no parenthesis is open here.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+12"/>
         <source>This &quot;{&quot; is never closed. The usual cause is a missing OID assignment or a stray brace in a DESCRIPTION.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
         <source>This &quot;(&quot; is never closed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+9"/>
         <source>The IMPORTS clause has no terminating &quot;;&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Imports from &quot;%1&quot;, which is not in the MIB library. Import it, or the module cannot compile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+33"/>
-        <location line="+38"/>
+        <location line="+32"/>
+        <location line="+36"/>
         <source>&quot;%1&quot; is already defined on line %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-21"/>
+        <location line="-20"/>
         <source>Object names start with a lowercase letter by convention.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+40"/>
         <source>This file declares %1 MODULE-IDENTITY clauses; a module must have exactly one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+23"/>
         <source>&quot;%1&quot; is not defined in this module and not imported. Add it to the IMPORTS clause, or the OID cannot be resolved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>This OID ({%1 %2}) is already assigned on line %3.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+43"/>
         <source>OBJECT-TYPE &quot;%1&quot; has no SYNTAX clause.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+7"/>
         <source>OBJECT-TYPE &quot;%1&quot; has no STATUS clause.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+7"/>
         <source>OBJECT-TYPE &quot;%1&quot; has no access clause (MAX-ACCESS in SMIv2, ACCESS in SMIv1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+38"/>
         <source>&quot;%1&quot; is not an access value. Use one of not-accessible, accessible-for-notify, read-only, read-write, read-create.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>&quot;%1&quot; is not a STATUS value. Use current, deprecated or obsolete.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+14"/>
         <source>Trailing comma before &quot;}&quot;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+17"/>
         <source>Text after &quot;END&quot;. Everything here is ignored by the compiler.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="+80"/>
+        <location filename="../trapreceiver.cpp" line="+72"/>
         <location line="+7"/>
         <source>the port is already in use by another process</source>
         <translation type="unfinished"></translation>
@@ -3351,6 +3652,240 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <location line="+8"/>
         <source>socket error %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../bookmarks.cpp" line="+49"/>
+        <location line="+286"/>
+        <location line="+24"/>
+        <source>Bookmark This OID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-306"/>
+        <source>Bookmark name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Object identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Agent profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Bookmark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../pollpanel.cpp" line="-746"/>
+        <source>&amp;Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;OID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A&amp;gent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Manage Bookmarks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Agent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Bookmarks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>&amp;Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Select this bookmark&apos;s agent and object in the main window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../pollpanel.cpp" line="-24"/>
+        <source>&amp;Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove the selected bookmark from the list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+131"/>
+        <source>No bookmarks yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>%1 — agent %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>current</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>The OID field is empty. Select an object in the MIB tree or a result row, or type an OID, then bookmark it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../bookmarkstore.cpp" line="+12"/>
+        <source>The OID is empty. Select an object or type an OID, then bookmark it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 is already bookmarked as &quot;%2&quot; for this agent. Remove that bookmark or choose a different agent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pollpanel.cpp" line="-56"/>
+        <source>Edit Poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create Poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Poll name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Poll interval in seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Agents to poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Variables to poll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>1.3.6.1.2.1.1.3.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Object identifier to add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add &amp;Current</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add the OID the address bar currently shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Start immediately</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Inter&amp;val</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Agents</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Variables</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>The OID field is empty. Type an OID or select an object in the MIB tree first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 is already in the variable list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pollstore.cpp" line="+54"/>
+        <source>The poll name is empty. Give the poll a name that says what it watches.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>A poll named &quot;%1&quot; already exists. Choose a different name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The interval must be between 1 and 3600 seconds.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>The poll has no agent. Add at least one agent profile to poll.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The poll has no variable. Add at least one OID to poll.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>%1 on %2 appears twice in the variable list. Remove the duplicate.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3587,7 +4122,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+75"/>
         <source>Object</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3615,7 +4150,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+21"/>
         <source>Index instance %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3623,7 +4158,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QueryView</name>
     <message>
-        <location filename="../queryview.cpp" line="+198"/>
+        <location filename="../queryview.cpp" line="+125"/>
         <source>Filter results by OID, name or value</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3693,7 +4228,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+160"/>
+        <location line="+182"/>
         <source>Export Query Results</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3714,7 +4249,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+46"/>
         <source>Show Details…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3744,6 +4279,11 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Add to Watches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+4"/>
         <source>Copy Cell</source>
         <translation type="unfinished"></translation>
@@ -3762,7 +4302,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>ReplaceDialog</name>
     <message>
-        <location filename="../replace.ui" line="+35"/>
+        <location filename="../replace.ui" line="+16"/>
         <source>Replace Text</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3797,22 +4337,22 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+41"/>
         <source>&amp;Replace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-10"/>
         <source>Find &amp;Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+31"/>
         <source>Replace &amp;All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="-10"/>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3820,20 +4360,41 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="+106"/>
+        <location filename="../snmpb.cpp" line="+96"/>
+        <location line="+10"/>
+        <source>Unable to drop root privileges: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <location line="+16"/>
-        <location line="+355"/>
+        <location line="+444"/>
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location line="-168"/>
+        <location line="-199"/>
+        <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+34"/>
         <source>MIB Explorer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+47"/>
         <source>Query Results</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Watches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Polls</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3857,24 +4418,24 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+111"/>
+        <location line="+106"/>
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+164"/>
-        <source>&lt;h3&gt;Keyboard Shortcuts&lt;/h3&gt;&lt;table cellpadding=&quot;3&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+1&amp;hellip;6&lt;/b&gt;&lt;/td&gt;&lt;td&gt;MIB Explorer, MIB Modules, MIB Editor window, Discovery, Trap Receiver, Log&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;F5&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Reload MIB index&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+N&lt;/b&gt;&lt;/td&gt;&lt;td&gt;New MIB module&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+O&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Open MIB module&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+S&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Save MIB module&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+F&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Find&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;F3&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Find next&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+R&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Replace&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+G&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Go to line&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+M&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Multiple variable bindings&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ctrl/Cmd+Shift+V&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Verify MIB syntax&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;Esc&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Stop walk&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</source>
+        <location line="+101"/>
+        <source>The bookmark&apos;s agent &quot;%1&quot; no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
-        <source>Keyboard Shortcuts</source>
+        <location line="+16"/>
+        <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+197"/>
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href=&quot;mailto:nikos.toutou@protonmail.com&quot;&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href=&quot;mailto:snmpb1@gmail.com&quot;&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Original project: &lt;a href=&quot;https://sourceforge.net/projects/snmpb/&quot;&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href=&quot;https://www.agentpp.com&quot;&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href=&quot;https://www.openssl.org&quot;&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href=&quot;https://www.qt.io&quot;&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href=&quot;https://www.gnu.org/licenses/old-licenses/gpl-2.0.html&quot;&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3885,14 +4446,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     </message>
 </context>
 <context>
+    <name>TimeSeriesChart</name>
+    <message>
+        <location filename="../timeserieschart.cpp" line="+38"/>
+        <source>Poll graph</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No samples yet. The chart fills as the poll runs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Trap</name>
     <message>
-        <location filename="../trap.cpp" line="+237"/>
+        <location filename="../trap.cpp" line="+232"/>
         <source>Trap log (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+305"/>
+        <location line="+290"/>
         <source>Export All Traps…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3932,7 +4506,7 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>TrapItem</name>
     <message>
-        <location line="-505"/>
+        <location line="-488"/>
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3986,7 +4560,7 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>TrapReceiver</name>
     <message>
-        <location filename="../trapreceiver.cpp" line="+266"/>
+        <location filename="../trapreceiver.cpp" line="+271"/>
         <source>Cannot listen on %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3994,7 +4568,7 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>USMProfile</name>
     <message>
-        <location filename="../usmprofile.ui" line="+91"/>
+        <location filename="../usmprofile.ui" line="+72"/>
         <source>Security</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4043,7 +4617,7 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>USMProfileManager</name>
     <message>
-        <location filename="../usmprofile.cpp" line="+47"/>
+        <location filename="../usmprofile.cpp" line="+38"/>
         <source>&amp;New USM profile</source>
         <translation>&amp;Створити профіль USM</translation>
     </message>
@@ -4053,7 +4627,7 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Ви&amp;лучити профіль USM</translation>
     </message>
     <message>
-        <location line="+196"/>
+        <location line="+220"/>
         <source>Actions</source>
         <translation>Дії</translation>
     </message>
@@ -4131,7 +4705,7 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+27"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4148,6 +4722,167 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <location line="+5"/>
         <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WatchModel</name>
+    <message>
+        <location filename="../watchmodel.cpp" line="+49"/>
+        <source>changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>previous: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WatchPanel</name>
+    <message>
+        <location filename="../watchpanel.cpp" line="+28"/>
+        <source>Add Current</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pin the OID currently shown in the address bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Add watch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove the selected watch (Delete)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove watch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Query every watch against the currently selected agent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Refresh watches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Watches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+92"/>
+        <source>No watches pinned yet. Add one from the address bar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>%1 watches restored from the previous session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>The OID field is empty. Select an object in the MIB tree or a result row, or type an OID, then add the watch again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1 is already pinned. A watch answers a question once, not twice.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Pinned %1. Press Refresh to query it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Nothing to refresh. Add a watch first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The SNMP session is not ready. Check the startup message in the Log tab, then refresh again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>%1 answered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 not queried: the request failed and the remaining watches go to the same agent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Refreshed %1 watches: %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>, </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>No watch selected. Click or arrow onto a row, then remove it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Removed the watch for %1.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

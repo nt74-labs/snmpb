@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where SnmpB keeps files</title>
+</head>
+<body>
+<h1>Where SnmpB keeps files</h1>
+<p class="purpose">The exact locations of the settings, the credential
+files, the MIB collection and the logs, per operating system — for
+backups, deployment scripts and support questions.</p>
+
+<h2>Locations</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>What</th><th>Windows</th><th>macOS</th><th>Linux</th></tr>
+    <tr><td>Preferences (settings store)</td>
+        <td>registry: <code>HKEY_CURRENT_USER\Software\SnmpB\SnmpB</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td></tr>
+    <tr><td>Data folder</td>
+        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td></tr>
+    <tr><td>Agent profiles (<code>agents.ini</code>)</td>
+        <td colspan="3">in the data folder</td></tr>
+    <tr><td>USM users (<code>usm_users.dat</code>)</td>
+        <td colspan="3">in the data folder</td></tr>
+    <tr><td>Boot counter (<code>boot_counter.dat</code>)</td>
+        <td colspan="3">in the data folder</td></tr>
+    <tr><td>Log settings (<code>log.ini</code>)</td>
+        <td colspan="3">in the data folder</td></tr>
+    <tr><td>MIB collection</td>
+        <td colspan="3">in the data folder, under <code>mibs</code></td></tr>
+    <tr><td>Installed MIB packs (read-only)</td>
+        <td colspan="3">next to the application, under
+        <code>share/snmpb/mibs</code></td></tr>
+</table>
+
+<h2>Notes</h2>
+<ul>
+    <li><code>agents.ini</code> and <code>usm_users.dat</code> carry
+    credentials and are stored as encrypted envelopes — see
+    <a href="credentials.html">How credentials are stored</a>.</li>
+    <li>Settings written by SnmpB 1.x (INI files next to
+    <code>agents.conf</code> and friends, under the old application
+    identity) are imported once on first start of a 2.x build and left
+    untouched; the old files are renamed to the current names if their
+    current equivalents do not exist yet.</li>
+    <li><code>boot_counter.dat</code> advances once per start of an SNMPv3
+    engine, as RFC 3414 requires; back it up together with the USM users
+    if you move an installation, or agents will reject v3 requests until
+    the engine reboots count catches up.</li>
+    <li>The MIB collection in the data folder is yours to edit; the
+    installed packs next to the application are replaced by
+    upgrades.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="credentials.html">How credentials are stored</a></li>
+    <li><a href="mib-library.html">The MIB library</a></li>
+</ul>
+</body>
+</html>

@@ -11,11 +11,24 @@ Checks, per file:
   * text without & mnemonic in menus/labels (keyboard operation)
   * duplicate mnemonic in one file       (ISO 9241-110 consistency)
   * fixed height/width that fights the metrics layer
+
+Also, across files:
+  * a dialog whose top-level widget has no topic in the manual map
+    (app/manualhelp.cpp) — F1 must answer every dialog (ISO 26514)
 """
 import glob
 import io
 import re
 import sys
+
+# objectName -> topic lines from the focus map in app/manualhelp.cpp.
+mapped = set()
+try:
+    helper = io.open("app/manualhelp.cpp", encoding="utf-8").read()
+except OSError:
+    helper = ""
+for match in re.finditer(r'\{\s*"(\w+)",\s*"[\w-]+"\s*\}', helper):
+    mapped.add(match.group(1))
 
 for path in sorted(glob.glob("app/*.ui")):
     src = io.open(path, encoding="utf-8").read()
@@ -96,3 +109,23 @@ for path in sorted(glob.glob("app/*.cpp")):
         print("\nsource")
         for b in bad:
             print("  -", b)
+
+# --- manual coverage -------------------------------------------------------
+# Every .ui dialog top-level must be in the F1 map, so pressing F1 on it
+# opens its page (ISO/IEC/IEEE 26514: every dialog has a topic). The main
+# window is covered by the tab pages of manualhelp.cpp.
+print("\nmanual coverage")
+unmapped = []
+for path in sorted(glob.glob("app/*.ui")):
+    src = io.open(path, encoding="utf-8").read()
+    m = re.search(r'<widget class="QDialog" name="(\w+)"', src)
+    if not m or m.group(1) in mapped:
+        continue
+    unmapped.append(f"{path}: dialog '{m.group(1)}' has no topic in "
+                    f"app/manualhelp.cpp")
+if unmapped:
+    for u in unmapped:
+        print("  -", u)
+else:
+    print("  ok")
+

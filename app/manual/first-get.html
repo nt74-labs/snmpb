@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your first GET</title>
+</head>
+<body>
+<h1>Your first GET</h1>
+<p class="purpose">Send a request to an SNMP agent and read the answer. This
+is the shortest path through the application: address bar, profile, Get
+button, result.</p>
+<p><img src="images/MainW.png" alt="The SnmpB main window: MIB tree on the left, query results on the right"></p>
+
+<h2>Prerequisites</h2>
+<ul>
+    <li>The address and port of an agent you may query. The standard SNMP
+    port is <code>161</code>.</li>
+    <li>For SNMPv1/v2c: the community string of the agent (often
+    <code>public</code> for read-only access).</li>
+    <li>For SNMPv3: a USM user; see <a href="usm.html">SNMPv3 users and
+    security</a>.</li>
+</ul>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Type the OID into the address bar at the top of the MIB Explorer —
+    either the numeric form (<code>1.3.6.1.2.1.1.5.0</code>) or a name from
+    a loaded module (<code>sysName.0</code>). You can also click a node in
+    the MIB tree; its OID fills the bar.</li>
+    <li>Choose the agent in the profile box. If no profile exists yet, pick
+    <em>New</em> and enter address, port and version; for SNMPv1/v2c enter
+    the read community. See <a href="profiles.html">Agent profiles and
+    transports</a>.</li>
+    <li>Press <em>Get</em>.</li>
+</ol>
+
+<h2>Result</h2>
+<p>The answer appears in the query view below the MIB tree: one row with
+the OID, its type and its value. The status line under the view reports how
+many requests were sent and how many objects came back. A red line means
+the request failed; every red message is listed with its meaning in
+<a href="troubleshooting.html">Troubleshooting</a>.</p>
+
+<h2>Walking a subtree</h2>
+<p>Press <em>Get Subtree</em> instead of <em>Get</em> to read everything at
+or below the OID: an interface table, a branch, the whole MIB view of the
+agent. A leaf such as <code>sysName.0</code> has nothing below it, so the
+application sends a GET and says so in the status line. Esc stops a walk in
+progress. See <a href="tables-and-walks.html">Tables and walks</a>.</p>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="mib-explorer.html">Browsing the MIB tree</a></li>
+    <li><a href="profiles.html">Agent profiles and transports</a></li>
+    <li><a href="tables-and-walks.html">Tables and walks</a></li>
+    <li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+</body>
+</html>

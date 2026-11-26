@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Browsing the MIB tree</title>
+</head>
+<body>
+<h1>Browsing the MIB tree</h1>
+<p class="purpose">Navigate the loaded MIB modules as one tree, read the
+definition of an object, and run an operation against an agent from the
+object you are looking at.</p>
+
+<h2>Prerequisites</h2>
+<p>Modules are loaded and appear under their own roots. If the tree looks
+empty, import modules first — see <a href="mib-library.html">The MIB
+library</a>.</p>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open the MIB Explorer (the first tab, or <em>View → MIB Tree</em>). The tree shows every loaded
+    module under the <code>iso</code> root; F5 reloads the index after you
+    have added or removed files.</li>
+    <li>Click a node to select it. The details panel beside the tree shows
+    the object's name, OID, module, kind, access and description.</li>
+    <li>Right-click the node to open the operations menu — <em>Get</em>,
+    <em>Get Next</em>, <em>Get Bulk</em>, <em>Set</em>, <em>Walk</em>,
+    <em>Table View</em>, <em>Add to Watches</em>, <em>Varbinds</em>,
+    <em>Find</em>, and <em>Expand</em>/<em>Collapse</em> for the
+    subtree.</li>
+    <li>Double-click a node to expand or collapse its branch.</li>
+</ol>
+
+<h2>Result</h2>
+<p>The operation runs against the agent of the currently selected profile,
+and its result lands in the query view next to the tree. The node kind
+(scalar, table, column, ...) decides which operations are enabled: a
+scalar can be read, get-next and walked, a table column can be read, set
+and opened as a table, a table row can be opened as a table, and only a
+scalar can be added to the watches. <em>Stop</em> appears while a walk is
+in progress.</p>
+
+<h2>Node kinds and icons</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Kind</th><th>Meaning</th><th>Typical use</th></tr>
+    <tr><td>Scalar</td><td>a single value, usually an instance
+    <code>.0</code></td><td>GET, watch</td></tr>
+    <tr><td>Table</td><td>a conceptual table (SEQUENCE OF rows)</td>
+    <td>table view, walk</td></tr>
+    <tr><td>Column</td><td>one column of a table</td><td>table view,
+    SET</td></tr>
+    <tr><td>Notification</td><td>a trap or INFORM definition</td><td>
+    reference while reading <a href="traps.html">traps</a></td></tr>
+    <tr><td>Node</td><td>a structural OID, not itself addressable</td>
+    <td>walk the branch under it</td></tr>
+    <tr><td>Group / Compliance / Capabilities</td><td>conformance
+    statements</td><td>reference only</td></tr>
+</table>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="first-get.html">Your first GET</a></li>
+    <li><a href="tables-and-walks.html">Tables and walks</a></li>
+    <li><a href="mib-library.html">The MIB library</a></li>
+</ul>
+</body>
+</html>

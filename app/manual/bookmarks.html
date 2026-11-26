@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bookmarks</title>
+</head>
+<body>
+<h1>Bookmarks</h1>
+<p class="purpose">Save an OID together with the agent profile to query it
+with, so a recurring check is one click instead of a lookup.</p>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Select the object (or put its OID in the address bar) and choose
+    <em>Bookmarks → Bookmark This OID</em>.</li>
+    <li>Give the bookmark a name; the OID and the current agent profile
+    are pre-filled and can be changed.</li>
+    <li>Press <em>Bookmark</em>. The bookmark appears in the Bookmarks
+    menu.</li>
+    <li>Choose the bookmark from the menu to run a GET for its OID
+    against its agent — the profile is selected automatically.</li>
+    <li>Prune with <em>Bookmarks → Manage Bookmarks…</em>: rename,
+    re-aim at another profile, reorder, or delete.</li>
+</ol>
+
+<h2>Result</h2>
+<p>The query runs exactly like any other GET — result view, status line,
+inspector. A bookmark stores the OID and the profile by name; renaming or
+deleting the profile in the profile manager leaves the bookmark pointing
+at a name that no longer exists, and Manage Bookmarks is where you re-aim
+it.</p>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="first-get.html">Your first GET</a></li>
+    <li><a href="profiles.html">Agent profiles and transports</a></li>
+</ul>
+</body>
+</html>

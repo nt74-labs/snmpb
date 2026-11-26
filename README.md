@@ -68,6 +68,12 @@ line: the presets carry the configuration.
 | [docs/adr/](docs/adr/) | architecture decision records |
 | [docs/release.md](docs/release.md) | release checklist |
 
+The manual that ships inside the application (F1, or Help → Manual) is
+[app/manual/](app/manual/index.html) — the same task-structured pages the
+binary displays, readable in any browser. The troubleshooting page there
+lists every message the application can print and what it means; the
+keyboard page is the canonical shortcut list.
+
 ## Licence
 
 GPL-2.0-or-later. Every file carries an SPDX identifier; see `LICENSES/`.

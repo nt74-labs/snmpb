@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Discovery</title>
+</head>
+<body>
+<h1>Discovery</h1>
+<p class="purpose">Find SNMP agents on a network — by local broadcast or
+across a subnet — and see which protocol versions they answer, then add
+them to the agent profile list.</p>
+<p><img src="images/DiscoveryTab.png" alt="The discovery tab with a scan set up"></p>
+
+<h2>Prerequisites</h2>
+<p>Reachability of the network you want to scan, and communities the
+agents accept (for v1/v2c probing). SNMPv3 discovery sends an
+unauthenticated discovery request that agents answer with their engine
+identity.</p>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open the Discovery tab (<em>View → Discovery</em>).</li>
+    <li>Choose what to probe for: SNMPv1, SNMPv2c, SNMPv3 — the result
+    records every version an agent answered.</li>
+    <li>Choose <em>Local Broadcast</em> to probe the local segment only
+    (one datagram, every agent on it answers), or wait time to scan a
+    subnet address range. The wait time is how long each request waits
+    for an answer; slow links need more.</li>
+    <li>Start the scan. Found agents appear in the output list with
+    address, answered versions and sysName where the agent supplied
+    one.</li>
+    <li>Select entries and choose <em>Add agent(s) to profile list</em>
+    from the actions menu — one profile per agent, with the
+    <a href="profiles.html">profile dialog</a> pre-filled for review
+    before anything is saved.</li>
+</ol>
+
+<h2>Result</h2>
+<p>Profiles for the agents you chose, ready in the profile box of the MIB
+Explorer. Discovery never contacts an agent with more than the probe
+requests; nothing is written to the agents.</p>
+
+<h2>Troubleshooting</h2>
+<ul>
+    <li>No agents found: broadcast discovery only covers the local
+    segment — for other subnets scan the range; check that the agents
+    answer the community used for probing, since a wrong community is
+    indistinguishable from silence (see
+    <a href="troubleshooting.html">Troubleshooting</a>).</li>
+    <li>Partial answers: the wait time governs how long each probe waits;
+    raise it for slow or distant segments.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="profiles.html">Agent profiles and transports</a></li>
+    <li><a href="first-get.html">Your first GET</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The MIB editor</title>
+</head>
+<body>
+<h1>The MIB editor</h1>
+<p class="purpose">Read and edit MIB module files with syntax
+highlighting, check a module's syntax, and follow the compiler's
+diagnostics in the MIB Log.</p>
+<p><img src="images/MibEditorWindow.png" alt="The MIB editor window"></p>
+
+<h2>Prerequisites</h2>
+<p>A module file to open — from the library (<em>Edit</em> in the MIB
+Modules tab) or anywhere on disk.</p>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open the MIB Editor window (<em>View → MIB Editor</em>), or open a module directly
+    from the module list.</li>
+    <li>Edit with the usual keys: <em>Ctrl/Cmd+N</em> new file,
+    <em>Ctrl/Cmd+O</em> open, <em>Ctrl/Cmd+S</em> save; <em>Ctrl/Cmd+F</em>
+    find, <em>F3</em> find next, <em>Ctrl/Cmd+R</em> replace,
+    <em>Ctrl/Cmd+G</em> go to line.</li>
+    <li>Press <em>Verify MIB Syntax</em> (Ctrl/Cmd+Shift+V) to ask the
+    compiler for everything it can say about the file — errors, warnings
+    and information. The MIB Log lists the findings with module and
+    line.</li>
+</ol>
+
+<h2>Result</h2>
+<p>A saved module that compiles cleanly can be loaded into the tree from
+the module list. <em>Verify</em> reports all severities; loading itself
+reports errors only, so a module with warnings still loads.</p>
+
+<h2>Notes</h2>
+<ul>
+    <li>The highlighter colours the SMI syntax; colour is a hint, never
+    the only signal — the MIB Log and the status carry the facts.</li>
+    <li>Editing a file in the collection changes it on disk; the tree
+    reflects the edit after the next load (F5).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="mib-library.html">The MIB library</a></li>
+    <li><a href="shortcuts.html">Keyboard shortcuts</a></li>
+</ul>
+</body>
+</html>

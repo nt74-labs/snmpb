@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How requests travel</title>
+</head>
+<body>
+<h1>How requests travel</h1>
+<p class="purpose">What happens between pressing <em>Get</em> and the row
+appearing — the transports, the session model, and why an idle SnmpB uses
+no processor time. Reference for the curious; nothing here needs acting
+on.</p>
+
+<h2>Transports</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Transport</th><th>Standard</th><th>Notes</th></tr>
+    <tr><td>UDP</td><td>RFC 3417</td><td>the default; one datagram per
+    request and reply, retries handled by the application (timeout ×
+    retries on the profile)</td></tr>
+    <tr><td>TCP</td><td>RFC 3430</td><td>a connection is opened per
+    target; a dropped connection is re-established transparently on the
+    next request</td></tr>
+    <tr><td>TLS over TCP</td><td>RFC 6353</td><td>SNMPv3 with the
+    Transport Security Model: your client certificate is the identity,
+    the agent's certificate is verified, and USM fields do not
+    apply</td></tr>
+</table>
+
+<h2>Sessions</h2>
+<p>Each agent profile maps to one session against the engine. SNMPv3
+engine discovery (engine ID, engine boots and time) happens on first
+contact, is cached per target, and re-synchronises after an agent
+restart. One outbound connection at a time per TLS target — a second
+profile aimed at the same TLS endpoint is its own session, serialised by
+the engine.</p>
+
+<h2>The event-driven pump</h2>
+<p>Requests and replies are driven by the operating system's readiness
+reporting, not by a polling timer: the sockets are watched with
+<code>QSocketNotifier</code>, and the SNMP engine is stepped exactly when
+a socket has something to read or a timeout is due. Consequences you can
+observe:</p>
+<ul>
+    <li>An idle SnmpB — no request in flight, receiver running or not —
+    uses no measurable processor time.</li>
+    <li>Adding traffic (a storm of traps, a full-table walk) raises
+    activity only while data is on the wire.</li>
+    <li>Responses cannot be "missed" by a timer that woke up late; a
+    datagram that arrives while the interface thread was busy is still
+    read when it is ready again.</li>
+</ul>
+
+<h2>Notifications</h2>
+<p>The trap receiver owns its listening sockets (UDP, the ports set in
+Preferences) and drains them the same event-driven way; decoding reuses
+the engine's message layer, so USM authentication and the time window
+check are the same code as for requests. See
+<a href="traps.html">Traps and INFORMs</a>.</p>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="profiles.html">Agent profiles and transports</a></li>
+    <li><a href="networking.html">How requests travel</a> (this page)</li>
+    <li><a href="traps.html">Traps and INFORMs</a></li>
+</ul>
+</body>
+</html>

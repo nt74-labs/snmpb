@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preferences</title>
+</head>
+<body>
+<h1>Preferences</h1>
+<p class="purpose">The settings the application stores between sessions,
+grouped in one dialog: transport, MIB tree, module paths and trap
+receiver.</p>
+<p><img src="images/Preferences.png" alt="The preferences dialog"></p>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open <em>Tools → Preferences</em>.</li>
+    <li>Pick a page in the tree on the left; the settings appear on the
+    right.</li>
+    <li>Press OK to store them — the change takes effect immediately and
+    survives a restart.</li>
+</ol>
+
+<h2>The pages</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Page</th><th>Settings</th></tr>
+    <tr><td>Transport</td><td>enable IPv4 and/or IPv6; discovery and
+    listeners use what is enabled here</td></tr>
+    <tr><td>MIB Tree</td><td>split the explorer horizontally instead of
+    vertically; the automatic loading policy — <em>load all</em>,
+    <em>load and prompt</em>, or <em>no automatic loading</em> (see
+    <a href="mib-library.html">The MIB library</a>)</td></tr>
+    <tr><td>Modules</td><td>the module search paths: folders the library
+    compiles from; add, remove, or reset to the defaults</td></tr>
+    <tr><td>Traps</td><td>the IPv4 and IPv6 notification ports; show the
+    agent name in the trap log; expand trap bindings by default</td></tr>
+</table>
+
+<h2>Result</h2>
+<p>Settings live in the platform's native configuration store; the
+per-OS locations are listed in <a href="files.html">Where SnmpB keeps
+files</a>. Credential fields are not stored here — passwords belong to
+USM users and profiles, and are protected as described in
+<a href="credentials.html">How credentials are stored</a>.</p>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="mib-library.html">The MIB library</a></li>
+    <li><a href="traps.html">Traps and INFORMs</a></li>
+    <li><a href="files.html">Where SnmpB keeps files</a></li>
+</ul>
+</body>
+</html>

@@ -84,12 +84,19 @@ public slots:
     void ManagePreferences(bool);
     void AboutBox(bool);
     void HelpShortcuts(bool);
+    void HelpManual(bool);
 
 protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
 
 private:
     void BuildWorkspace(QMainWindow *mw);
+
+    // Manual screenshots (ADR 0009): SNMPB_SHOTS=<dir> opens each dialog
+    // and panel in turn, grabs it to <dir>/<name>.png, and exits through
+    // the normal path. tools/help-shots.sh drives it; inert unless set.
+    void TakeHelpShots();
+    void ScheduleShot(int index);
 
     // Two widgets emit the same operation signals -- the global bar and a
     // result row's detail window. Both end in the same Agent slots; this is

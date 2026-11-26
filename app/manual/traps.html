@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Traps and INFORMs</title>
+</head>
+<body>
+<h1>Traps and INFORMs</h1>
+<p class="purpose">Receive unsolicited notifications (traps and INFORMs)
+from agents and read them as they arrive. The receiver binds UDP ports
+162 (or another port) and decodes v1, v2c and v3 notifications with the
+same security code the request engine uses.</p>
+<p><img src="images/TrapsTab.png" alt="The trap receiver tab listening on the notification ports"></p>
+
+<h2>Prerequisites</h2>
+<ul>
+    <li>The agents must be configured to send notifications to this
+    machine (destination address and port 162).</li>
+    <li>For SNMPv3 notifications: a USM user matching the one the agent
+    sends with — see <a href="usm.html">SNMPv3 users and
+    security</a>.</li>
+    <li>The trap port is set in <a href="preferences.html">Preferences</a>
+    (separate IPv4 and IPv6 ports). Ports below 1024 need a privilege on
+    some operating systems.</li>
+</ul>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Start the receiver: <em>Tools → Trap Receiver</em> (a checkable
+    action). The Trap tab's title shows the listening state.</li>
+    <li>Let the notifications arrive. Each one is appended to the trap
+    log with source, protocol version, uptime and name; selecting a trap
+    shows its variable bindings below the log.</li>
+    <li>Export what you have with <em>File → Export Traps…</em>.</li>
+</ol>
+
+<h2>Result</h2>
+<p>Traps are logged as they arrive. INFORMs are additionally acknowledged
+to the sender, as the protocol requires — a retry that arrives in between
+is answered again. A v3 notification that fails authentication is dropped
+with the reason logged; the log line names the counter.</p>
+
+<h2>Notes</h2>
+<ul>
+    <li>Notifications arrive by themselves — the receiver listens; it
+    does not poll anything.</li>
+    <li>The notification's OID is resolved against the MIB library; a
+    module that defines the notification makes the log show its name and
+    defined bindings — see <a href="mib-library.html">The MIB
+    library</a>.</li>
+    <li>The receiver binds UDP only; TCP and TLS notification listeners
+    are not part of this release.</li>
+</ul>
+
+<h2>Troubleshooting</h2>
+<ul>
+    <li><em>Cannot listen on …: the port is already in use by another
+    process</em> — another trap receiver (or this application twice) is
+    bound to the port; pick another port in Preferences.</li>
+    <li><em>… the port needs a privilege this user does not have</em> —
+    binding a privileged port needs the OS permission; prefer a port
+    above 1024, or grant the capability.</li>
+    <li>Nothing arrives at all: check that the agent is actually
+    configured to send here, and that no firewall drops UDP to port
+    162.</li>
+    <li>All failure messages: <a href="troubleshooting.html">Troubleshooting</a>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="usm.html">SNMPv3 users and security</a></li>
+    <li><a href="preferences.html">Preferences</a></li>
+    <li><a href="glossary.html">Terminology</a></li>
+</ul>
+</body>
+</html>
