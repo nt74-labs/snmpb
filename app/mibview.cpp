@@ -179,7 +179,7 @@ void BasicMibView::Populate(void)
         // The tree was rebuilt: the old find_last died with it. It is
         // persistent, so it is invalid now rather than dangling; re-seed it
         // so Find-Next (F3) starts from the top of the new tree instead of
-        // resuming at whatever row inherited the old index (audit A10).
+        // resuming at whatever row inherited the old index.
         find_last = model()->index(0, 0, QModelIndex());
     }
 }
@@ -807,10 +807,7 @@ void MibViewLoader::Load(QStringList &modules)
 {
     QString module;
 
-    // The startup load was observed to run for minutes while net-snmp
-    // compiles the whole IETF collection in well under a second (measured
-    // with snmptranslate -m ALL: 0.36 s). The report below says where the
-    // time actually goes, per load, in the Log tab, so a slow start can be
+    // Per-load timing, reported to the Log tab below, so a slow start can be
     // attributed instead of guessed at.
     QElapsedTimer timer;
     timer.start();
@@ -841,8 +838,8 @@ void MibViewLoader::Load(QStringList &modules)
             // net-snmp refuses to read a module twice. When a vendor pack is
             // imported, its modules import each other, so one of them is
             // already parsed by the time the loader asks for it by name --
-            // read_mib() fails and the module used to be reported "Pending"
-            // forever while its symbols sat in the tree. It is loaded; say so.
+            // read_mib() fails although the module's symbols sit in the
+            // tree. It is loaded; say so.
             const QString path = QFileInfo(module).absoluteFilePath();
 
             for (const MibModuleInfo *candidate : mib->Modules())
@@ -871,8 +868,7 @@ void MibViewLoader::Load(QStringList &modules)
 
     // Every registered view was cleared above. Rebuilding them here is what
     // makes "load this module" visible immediately; without it the tree stays
-    // empty until something else happens to populate it, which is how a
-    // library operation used to look like it had deleted everything.
+    // empty until something else happens to populate it.
     const qint64 compile_ms = timer.elapsed();
     for (int j = 0; j < views.count(); j++)
     {

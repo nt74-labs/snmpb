@@ -14,8 +14,8 @@
 #                 extract relative to it (bin/, lib/, include/, plugins/).
 #
 # Why this exists: the desktop archives moved to the per-arch repository
-# layout that aqtinstall 3.3.0 cannot speak, so the Windows hand-fetch (the
-# one that set up the test-host tree) and the CI Linux builds need the same two
+# layout that aqtinstall 3.3.0 cannot speak, so both the Windows and the CI
+# Linux builds need the same two
 # steps done for them: resolve the archive names and verify them. The
 # archives' file names carry a build-timestamp prefix
 # (6.12.1-0-202611180427qtbase-...) that changes with every rebuild, so they

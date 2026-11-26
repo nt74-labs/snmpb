@@ -3,10 +3,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Drive every dialog keyboard-only and prove no control is unreachable.
 
-Why: three real defects in this project only appeared when a dialog was used
-the way a keyboard user uses it (Tab, mnemonics, Enter, Escape) rather than
-clicked. A click test cannot see a skipped Tab stop, a mnemonic that points at
-nothing, or a default button that is not the obvious one.
+Why: a click test cannot see a skipped Tab stop, a mnemonic that points at
+nothing, or a default button that is not the obvious one. Walking a dialog
+the way a keyboard user uses it (Tab, mnemonics, Enter, Escape) can.
 
 How: the application prints one line per focus change when SNMPB_FOCUS_TRACE=1
 (`focus: <class> <top-level>/<objectName>`), so the audit is a list, not a

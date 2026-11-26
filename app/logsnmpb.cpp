@@ -79,10 +79,7 @@ LogSnmpb::LogSnmpb(Snmpb *snmpb)
     // The document keeps the newest 10 000 blocks and drops the oldest: the
     // log must cost the same in hour one and hour fifty. At the debug level
     // snmp++ writes several lines per request, so a polling session outgrows
-    // any unbounded widget; the tail is the part a reader needs. Measured
-    // (offscreen, 100k lines appended): capped plain text shows instantly
-    // (20 ms) and appends flat at ~0.2 ms/line; the old unbounded QTextEdit
-    // needed 4.3 s to lay out 200k lines on first paint and 200 MB RSS.
+    // any unbounded widget; the tail is the part a reader needs.
     s->MainUI()->LogOutput->setMaximumBlockCount(10000);
 
     // Load preferences from file

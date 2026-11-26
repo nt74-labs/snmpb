@@ -31,9 +31,8 @@
 namespace
 {
 // The lint bars are 3 px of pure signal, so each colour has to clear the 3:1
-// non-text contrast the WCAG asks for against the editor's own base -- on a
-// dark Adwaita base the original fixed palette measured below that, so all
-// three now come from DetailStyle and follow the theme.
+// non-text contrast the WCAG asks for against the editor's own base -- which
+// is why the colours come from DetailStyle and follow the theme.
 QColor SeverityColor(const QPalette &palette, int severity)
 {
     switch (severity)

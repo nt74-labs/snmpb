@@ -2,9 +2,7 @@
 # SPDX-FileCopyrightText: 2026 SnmpB contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Stateful v1/v2c SNMP echo responder -- the "agent that answers the table
-# root as an instance" for audit row A9's scripted acceptance
-# (tests/tools/accept-a9-root-equals-instance.sh).
+# Stateful v1/v2c SNMP echo responder.
 #
 # Per request flow (one SelectTableInstance dialog):
 #   request #1  -> the response carries the SAME OID the request asked for
@@ -12,6 +10,9 @@
 #   request #2+ -> the response carries a sibling column OID
 #                  (1.3.6.1.2.1.2.2.1.3, ifType) which is OUT of the walked
 #                  column's scope, so the client's walk loop terminates.
+#
+# This reproduces the misbehaving-agent shape a table walk must survive: an
+# agent that answers the table root itself as an instance.
 #
 # Version, community and request-id are echoed verbatim, so any v1 or v2c
 # client profile works. Every exchange is appended to stdout and to the

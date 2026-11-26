@@ -31,9 +31,9 @@ class UdpListener;
  * is none. The notification socket is never one of them, so the datagram is
  * never read, the socket stays readable, and
  * EventListHolder::SNMPProcessPendingEvents() spins in `while (nfound > 0)`
- * until the process is at 100 % CPU and the GUI is frozen. Measured against
- * snmp++ 4.0.2 on 2026-11-20: one v2c trap leaves Recv-Q at 960 bytes forever
- * and the callback reports -22 "Transport operation failed" on every tick.
+ * until the process is at 100 % CPU and the GUI is frozen. With snmp++ 4.0.2,
+ * one v2c trap leaves Recv-Q at 960 bytes forever and the callback reports
+ * -22 "Transport operation failed" on every tick.
  *
  * So the application binds its own sockets and drains them itself, while
  * everything that must not be reimplemented -- BER, USM authentication and

@@ -124,7 +124,7 @@ ObjectDetails::ObjectDetails(QWidget *parent)
     m_values = AddRow(grid, row++, tr("Values"));
 
     // The prose gets its own heading and the full width: it is the part people
-    // actually read, and it used to be the part squeezed into a table cell.
+    // actually read.
     m_descriptionLabel = new QLabel(this);
     m_descriptionLabel->setText(tr("Description"));
     m_descriptionLabel->setFont(DetailStyle::LabelFont(font()));

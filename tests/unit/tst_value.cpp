@@ -3,10 +3,10 @@
 //
 // Value presentation, without a network or a MIB tree.
 //
-// These are the cases that used to reach a table cell looking like a debug
-// dump: a UTF-8 sentence printed as ninety bytes of hex, a Latin-1 string
-// decoded into mojibake, a zero-length string shown as nothing at all, and a
-// counter whose exact value nobody could recover once it had been formatted.
+// The presentation rules these cases pin: a UTF-8 sentence must not print as
+// ninety bytes of hex, a Latin-1 string must not decode into mojibake, a
+// zero-length string is shown as nothing at all, and a counter's exact value
+// stays recoverable after formatting.
 
 #include <QTest>
 

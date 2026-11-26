@@ -1,9 +1,8 @@
 # The CMake presets are the single source of build truth; this matrix runs
 # them where no developer machine can: a fresh Linux container, macOS without
-# the lab's local state, and Windows 11 (the deliverable the B slice proved
-# buildable but that no routine job exercised). The two UI gates run as their
-# own steps because both already pass locally and several of the defects the
-# audit tabled (A1, A6, the deprecation rows) would have been caught here.
+# a developer's local state, and Windows 11. The two UI gates run as their
+# own steps because both already pass locally and are cheap to re-check on
+# every push.
 #
 # Qt 6.12 comes from tools/qt-archive-install.sh everywhere except macOS
 # (Homebrew's qt formula); see the script's header for why the online

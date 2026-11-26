@@ -114,12 +114,11 @@ qreal ContrastRatio(const QColor &a, const QColor &b)
 
 // The tint behind a selected row or cell, returned as the OPAQUE colour that
 // will actually be on screen (accent blended toward the pane's base at the
-// design strength). It used to return the accent with alpha, and that was
-// wrong in practice: the row primitive paints the fill once, and then the
-// per-cell item primitive paints it again, so two 27 % layers landed as ~48 %
-// -- and the strength the caller asked for was never what the user saw.
-// An opaque composite is idempotent under that double paint, and the text
-// contrast can be computed against exactly this colour.
+// design strength). It must be opaque because the row primitive paints the
+// fill once and the per-cell item primitive paints it again: two 27 % alpha
+// layers land as ~48 %, and the strength the caller asked for is never what
+// the user sees. An opaque composite is idempotent under that double paint,
+// and the text contrast can be computed against exactly this colour.
 //
 // A dark theme needs a stronger tint than a light one: the same accent
 // strength over #1e1e1e is almost invisible, while over white it is already a

@@ -10,8 +10,8 @@
 // The panel does not decide which agent it talks to: the Remote SNMP Agent
 // box does that for every operation in the application, and a watch list
 // that quietly queried a different agent than the bar would be a lie with
-// numbers attached. Time-based polling and its graphs are the Polls feature
-// (roadmap item 4), not this panel.
+// numbers attached. Time-based polling and its graphs are the Polls feature,
+// not this panel.
 
 #ifndef WATCHPANEL_H
 #define WATCHPANEL_H

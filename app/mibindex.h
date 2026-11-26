@@ -3,18 +3,14 @@
 //
 // The MIB index: what modules exist on disk, keyed by declared module name.
 //
-// SnmpB used to answer "which MIBs do I have?" by compiling every file in
-// every search path at startup and remembering the file names it saw. Both
-// halves of that were wrong:
+// File name is not module name -- PAN-PRODUCT-MIB.my declares
+// PAN-PRODUCTS-MIB -- so the lists are keyed on the name the module itself
+// declares: keyed on the file name, a module would be listed as missing,
+// unloadable by name, and never matched by its own preload entry.
 //
-//   * File name is not module name. PAN-PRODUCT-MIB.my declares
-//     PAN-PRODUCTS-MIB; keying the lists on the file name meant the module was
-//     listed as missing, could not be unloaded by name, and never matched its
-//     own preload entry. Every vendor pack with a plural in the name broke.
-//
-//   * Compiling to list is wasteful. net-snmp parses a vendor MIB in
-//     milliseconds but a thousand of them in seconds, and any file with an
-//     error produced a modal dialog *before* the user asked for anything.
+// Compiling to list is also wasteful: net-snmp parses a vendor MIB in
+// milliseconds but a thousand of them in seconds, and any file with an
+// error would produce a modal dialog *before* the user asked for anything.
 //
 // So: the index reads only the module header (name, IMPORTS, MODULE-IDENTITY,
 // last REVISION) with a few regular expressions, caches the result against

@@ -120,7 +120,7 @@ int main( int argc, char ** argv )
                  << QLocale::system().name();
     app.installTranslator(&l10n_app);
 
-    // Keyboard audit hook (Phase 6). With SNMPB_FOCUS_TRACE=1 every focus stop
+    // Keyboard operability hook. With SNMPB_FOCUS_TRACE=1 every focus stop
     // is printed with the dialog it belongs to, so "operable without a mouse"
     // becomes a list a script can diff against the form's widgets instead of
     // something a screenshot has to be squinted at. Debug aid only: it is inert
@@ -152,8 +152,8 @@ int main( int argc, char ** argv )
         app.connect(&app, &QApplication::lastWindowClosed, &app,
                     &QCoreApplication::quit);
 
-        // Automated-run hook (Phase 7 resource measurements, sanitizer leak
-        // checks). SNMPB_AUTO_QUIT_MS=<milliseconds> quits through the normal
+        // Automated-run hook (resource measurements, sanitizer leak checks).
+        // SNMPB_AUTO_QUIT_MS=<milliseconds> quits through the normal
         // exit path -- destructors, snmp++/net-snmp finalisation, LeakSanitizer
         // -- after the delay, instead of waiting for a window close that a
         // headless harness cannot always deliver. Inert unless the variable

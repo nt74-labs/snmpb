@@ -222,8 +222,8 @@ void DiscoveryThread::SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v)
         {
             static unsigned char buf[5000];
             unsigned long len = 0;
-            // get_value() leaves len untouched on failure, and a failed
-            // conversion used to write buf[len] at an uninitialized offset.
+            // get_value() leaves len untouched on failure, so len is zeroed
+            // before buf[len] is written.
             if (vb.get_value(buf, len, 5000) != 0)
                 len = 0;
             if (len >= sizeof(buf))
@@ -258,9 +258,8 @@ void DiscoveryThread::Progress(void)
 
 // GUI thread only, while the scan runs. This is the one piece of state
 // shared with the worker, and the atomic is what keeps the click race-free
-// (audit A4: it used to be a plain bool written here while run() polled
-// it). The worker never clears it, so one click ends every remaining
-// protocol and transport pass.
+// against run() polling it. The worker never clears it, so one click ends
+// every remaining protocol and transport pass.
 void DiscoveryThread::Abort(void)
 {
     aborting = true;
@@ -477,7 +476,7 @@ void DiscoveryThread::run(void)
 {
     // Only the snapshot is touched here: the widgets and the profile
     // manager belong to the GUI thread, and reading them from the worker
-    // was undefined behaviour under Qt's threading rules (audit A4).
+    // is undefined behaviour under Qt's threading rules.
     const DiscoveryScan &sp = params;
 
     // The session is built on the thread that will use it and dies with
@@ -638,12 +637,9 @@ void Discovery::AddAgentToProfiles(void)
     for (int i = 0; i < item_list.size(); i++)
     {
         // Column 1 is "address/port", filled from what the agent answered.
-        // The 2.0 code copied it into a 52-byte stack buffer with strcpy and
-        // strtok, so an agent answering with a long sysAddress overflowed the
-        // stack (audit A1); a row without a "/" even handed strstr's NULL+1
-        // to a QString constructor. One indexOf/mid pair keeps the exact
-        // semantics -- address before the first slash, port everything after
-        // it -- with no ceiling and no null arithmetic.
+        // One indexOf/mid pair keeps the exact semantics -- address before
+        // the first slash, port everything after it -- with no fixed buffer
+        // and no null arithmetic: the string is the agent's.
         const QString endpoint = item_list[i]->text(1);
         const int slash = endpoint.indexOf(QLatin1Char('/'));
         const QString address = (slash >= 0) ? endpoint.left(slash)
@@ -683,7 +679,7 @@ void Discovery::Discover(void)
 
     // Everything the worker needs is read here, on the thread that owns the
     // widgets and the profile manager, and handed over as a value snapshot:
-    // run() must not reach into either from the worker thread (audit A4).
+    // run() must not reach into either from the worker thread.
     DiscoveryScan scan;
 
     scan.use_v1  = s->MainUI()->DiscoveryV1->isChecked();
@@ -699,7 +695,6 @@ void Discovery::Discover(void)
     if (!scan.use_v1 && !scan.use_v2c && !scan.use_v3)
         return;
 
-    // The profile lookup used to happen inside run(), on the worker.
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
         s->MainUI()->DiscoveryAgentProfile->currentText());
 

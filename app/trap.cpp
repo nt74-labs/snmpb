@@ -258,8 +258,8 @@ TrapItem* Trap::Add(Oid &id, const QStringList &values,
 {
     // The log keeps the newest 10 000 notifications and drops the oldest:
     // a receiver that stays on during a storm or a misconfigured emitter
-    // must not grow a widget without bound (Phase 7: "no list grows over a
-    // run"). Each row drops its bindings with it.
+    // must not grow a widget without bound. Each row drops its bindings
+    // with it.
     while (s->MainUI()->TrapLog->topLevelItemCount() >= kMaxTrapLog)
         delete s->MainUI()->TrapLog->takeTopLevelItem(0);
 

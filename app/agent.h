@@ -110,8 +110,7 @@ protected:
     // One request's owning handle. snmp++ types are not QObjects, so the
     // holder is std::unique_ptr -- no deleteLater, no parent -- and every
     // return between Setup() and the end of the caller frees both objects
-    // by construction instead of a manual delete at each exit (audit A5's
-    // ownership half: ~20 paired deletes removed).
+    // by construction instead of a manual delete at each exit.
     struct Request
     {
         std::unique_ptr<SnmpTarget> target;
@@ -173,8 +172,8 @@ protected:
 
     // TLS/TSM requests run through the blocking engine calls for now. The
     // asynchronous v3 path correlates the response by a msgID that net-snmp's
-    // TSM responses do not carry; see tests/tools/tls-probe and the Phase 4
-    // report. The app still renders the reply through the same callback code.
+    // TSM responses do not carry; see tests/tools/tls-probe. The app still
+    // renders the reply through the same callback code.
     bool TlsProfileSelected(void) const;
     void WalkTls(const QString &oid);
 

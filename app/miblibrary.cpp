@@ -190,9 +190,9 @@ void MibLibrary::Refresh(void)
         else if (!entry.shadowedBy.isEmpty())
         {
             // Before any "loaded" test: this row is a file whose module is
-            // already defined by an earlier directory. IsLoaded() answers per
-            // module name, so both copies used to read "Loaded" although only
-            // one of them is in the tree.
+            // already defined by an earlier directory. IsLoaded() answers
+            // per module name and cannot tell the copies apart, so the
+            // shadowed one is named as what it is.
             state = tr("Shadowed");
             ++shadowed_count;
         }

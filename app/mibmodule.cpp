@@ -423,7 +423,7 @@ void MibModule::Refresh()
 
     // net-snmp cannot unload a single module, so retrying anything means
     // rebuilding the tree. That is still worth doing after a failure, because
-    // one measured case is order-dependent rather than broken: 5.9.4.pre2
+    // some failures are order-dependent rather than broken: 5.9.4.pre2
     // refuses CISCO-IP-STAT-MIB once *any* other module has been parsed, and
     // accepts it as the first thing it reads. Give those files the front of the
     // queue, rebuild once, and remember the outcome.
@@ -445,7 +445,7 @@ void MibModule::Refresh()
             // name that no path declares is simply absent, and handing it to
             // net-snmp again is worse than useless: a failed read leaves the
             // parser's pending IMPORTS behind, and the *next* file inherits
-            // them (measured: one stale preload cost fifteen working modules).
+            // them.
             const bool is_file = entry.contains(QLatin1Char('/')) &&
                                  QFileInfo::exists(entry);
             if (is_file && !Stuck.contains(module))

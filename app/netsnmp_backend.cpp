@@ -20,8 +20,8 @@
 //
 //   module header  net-snmp parses the MODULE-IDENTITY body for DESCRIPTION but
 //                  discards ORGANIZATION, CONTACT-INFO and REVISION. Those three
-//                  are read back from the module file text, because the Modules
-//                  tab displays them and blanking them would be a regression.
+//                  are read back from the module file text, because the
+//                  Modules tab displays them.
 //
 // Known losses against libsmi, both documented in
 // docs/adr/0001-net-snmp-mib-backend.md:
@@ -186,9 +186,9 @@ QString FromChar(const char *s)
 }
 
 // net-snmp hands back DESCRIPTION/REFERENCE exactly as written in the module:
-// continuation lines keep the source file's indentation. libsmi used to strip
-// it, and the properties panel is laid out for the stripped form -- with the
-// indentation left in, every paragraph after the first is ragged.
+// continuation lines keep the source file's indentation, and the properties
+// panel is laid out for the plain form -- with the indentation left in, every
+// paragraph after the first is ragged.
 //
 // Dedenting per line rather than re-flowing the text keeps the author's line
 // breaks and any deliberate blank lines, which is what the MIB author
@@ -344,9 +344,8 @@ public:
     // A SYNTAX clause that names one of the SMI base types directly --
     // `SYNTAX Counter32`, `SYNTAX TimeTicks` -- creates a node with no
     // textual convention at all, so the name has to come from the ASN.1 type
-    // underneath it. Without this, a quarter of the tree shows a blank Syntax
-    // row: 2495 Counter32 nodes, 759 Unsigned32, 602 Integer32, 490 Counter,
-    // 368 Counter64, 358 Gauge32 in the shipped MIB set alone.
+    // underneath it. Without this, a large share of the tree shows a blank
+    // Syntax row.
     //
     // SMIv1 modules use the RFC 1155 spellings (Counter, Gauge); SMIv2 uses
     // the RFC 2578 ones (Counter32, Gauge32). Plain OCTET STRING and the

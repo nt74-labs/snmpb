@@ -22,7 +22,7 @@ if(MSVC)
         # 26 source files carry non-ASCII characters (em dashes in user
         # strings): without /utf-8 MSVC decodes them with the system
         # codepage, which is mojibake or C4819-as-error on a non-Western
-        # install (audit B).
+        # install.
         /utf-8
         # Conformance mode: the default accepts pre-C++11 MSVCExtensions the
         # snmp++ headers do not exercise; turning it on now keeps the port
@@ -51,9 +51,8 @@ else()
 endif()
 
 if(SNMPB_WARNINGS_AS_ERRORS)
-    # The strict presets gate for real: the last live deprecation warnings
-    # were fixed in the C slice (2026-11-25) and the -Wno-error= downgrades
-    # that used to mask them are gone. Hiding the pre-Qt-6 API surface
+    # The strict presets gate for real: no -Wno-error= downgrades anywhere.
+    # Hiding the pre-Qt-6 API surface
     # outright means the next deprecation cannot compile silently here.
     target_compile_definitions(snmpb_warnings INTERFACE
         QT_DISABLE_DEPRECATED_BEFORE=0x060000)

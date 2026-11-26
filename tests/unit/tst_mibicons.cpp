@@ -107,10 +107,9 @@ void TestMibIcons::everyKindRenders()
 
 void TestMibIcons::namespaceNodesHaveAFolderGlyph()
 {
-    // A private-MIB subtree used to render as bare text: the eye could not
-    // tell "objects below" from "the label of a leaf". Namespace nodes and
-    // module identities draw now -- the module tree is navigated through
-    // them, so they are wayfinding, not decoration.
+    // Namespace nodes and module identities draw a glyph: the module tree is
+    // navigated through them, so they are wayfinding, not decoration. The eye
+    // could not otherwise tell "objects below" from "the label of a leaf".
     const QPalette palette = LightPalette();
     const QIcon folder = MibIcons::ForNode(MibKind::Node, MibAccess::ReadOnly,
                                            palette);

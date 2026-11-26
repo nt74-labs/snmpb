@@ -41,9 +41,8 @@ namespace {
 // connected signal get blocked while the page is filled: the transport combo,
 // the spin boxes, the protocol check boxes and the TLS version/verify pair.
 // The line edits are deliberately NOT blocked: blocking a QLineEdit's signals
-// also stops it repainting, so the page kept showing the previous profile's
-// name, address and port while the tree already highlighted the new one
-// (measured on the lab box, Qt 6, xfvb + Xfce).
+// also stops it repainting, so the page would show a stale name, address and
+// port while the tree already highlights the new profile.
 
 } // namespace
 
@@ -348,11 +347,9 @@ void AgentProfileManager::Execute (void)
 {
     // The dialog must open on the profile the application is working with, and
     // the page must match the highlighted row. Neither can be left to the
-    // tree's currentItemChanged signal: Tools -> Agent Profiles never named a
-    // profile, and Qt does not deliver the change for a tree that has not been
-    // shown yet (measured: the combo said lab-tls while the page still held
-    // localhost's name, address and port, and a subsequent edit went to
-    // localhost). Populate explicitly before the dialog is shown.
+    // tree's currentItemChanged signal: the menu action never names a
+    // profile, and Qt does not deliver the change for a tree that has not
+    // been shown yet. Populate explicitly before the dialog is shown.
     QTreeWidgetItem *item = ap.ProfileTree->currentItem();
     if (!item && ap.ProfileTree->topLevelItemCount() > 0)
         item = ap.ProfileTree->topLevelItem(0);
@@ -365,8 +362,7 @@ void AgentProfileManager::Execute (void)
     // Fill-in loaded user names
     // Filling the combo is not an edit. currentIndexChanged would otherwise
     // call SetSecName() and write the first user into whichever profile
-    // happened to be current when the dialog opened (measured: localhost got
-    // mat512's user, and the write survived OK).
+    // happened to be current when the dialog opened.
     QString cpn;
     if (currentprofile)
         cpn = currentprofile->GetSecName();

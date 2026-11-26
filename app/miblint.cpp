@@ -209,8 +209,8 @@ const QHash<QString, QString> &MibLint::WellKnownRootOids(void)
 {
     // The handful of names every MODULE-IDENTITY hangs off, and the OID each
     // resolves to without asking the compiler. The two exceptions a MIB may
-    // reference unimported (ccitt, joint-iso-ccitt) resolve like the rest:
-    // a root under them now indexes where it used to yield nothing.
+    // reference unimported (ccitt, joint-iso-ccitt) resolve like the rest, so
+    // a root under them indexes too.
     static const QHash<QString, QString> roots = {
         {QStringLiteral("iso"),              QStringLiteral("1")},
         {QStringLiteral("ccitt"),            QStringLiteral("0")},

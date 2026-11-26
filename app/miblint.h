@@ -13,8 +13,7 @@
 //
 // The split matters because the compiler is a global, one-shot parser: it
 // cannot be re-run on every keystroke, and re-reading a module it already
-// parsed is a no-op (which is why an already-imported module used to look
-// "Pending" forever). So the compiler stays the final word on save, and the
+// parsed is a no-op. So the compiler stays the final word on save, and the
 // linter covers the time in between.
 //
 // Every rule below is written to *not* fire on legal vendor MIBs. A false
