@@ -31,6 +31,8 @@
 #include <qsettings.h>
 #include <QVector>
 
+class QTemporaryFile;
+
 class AgentProfile: public QObject
 {
     Q_OBJECT
@@ -294,6 +296,12 @@ private:
     Ui_AgentProfile ap;
     QDialog apw;
     QSettings *settings;
+
+    // The plaintext working file QSettings reads and writes; agents.ini on
+    // disk is its encrypted envelope, published on every save (see
+    // protectedstore.h). Created in the constructor, removed with the
+    // manager -- never left on disk between runs.
+    QTemporaryFile *working;
 
     AgentProfile* currentprofile;
     QList<AgentProfile *> agents;

@@ -113,6 +113,55 @@ add_test(NAME unit-secureconfig COMMAND tst_secureconfig)
 set_tests_properties(unit-secureconfig PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The credential-file envelope (AES-256-GCM, OpenSSL): round trips, and
+# every rejection path -- wrong key, wrong purpose, tampering, truncation.
+# Pure crypto; no OS store involved, so this runs identically everywhere.
+add_executable(tst_filecrypto unit/tst_filecrypto.cpp ../app/filecrypto.cpp)
+target_include_directories(tst_filecrypto PRIVATE ../app)
+target_link_libraries(tst_filecrypto PRIVATE
+    Qt6::Test
+    OpenSSL::Crypto
+    SnmpB::warnings)
+add_test(NAME unit-filecrypto COMMAND tst_filecrypto)
+set_tests_properties(unit-filecrypto PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# The at-rest policy bridging plaintext readers/writers to the encrypted
+# files, with the OS secret store behind them. The store decides which
+# contract branch each case exercises; both branches are correct behaviour
+# on their respective machines (see the file's header).
+add_executable(tst_protectedstore unit/tst_protectedstore.cpp
+    ../app/protectedstore.cpp ../app/secretstore.cpp ../app/filecrypto.cpp
+    ../app/apppaths.cpp)
+target_include_directories(tst_protectedstore PRIVATE ../app)
+target_link_libraries(tst_protectedstore PRIVATE
+    Qt6::Test
+    Qt6::Core
+    OpenSSL::Crypto
+    SnmpB::warnings)
+if(APPLE)
+    find_library(SECURITY_FRAMEWORK Security REQUIRED)
+    find_library(COREFOUNDATION_FRAMEWORK CoreFoundation REQUIRED)
+    target_link_libraries(tst_protectedstore PRIVATE
+        ${SECURITY_FRAMEWORK} ${COREFOUNDATION_FRAMEWORK})
+elseif(WIN32)
+    target_link_libraries(tst_protectedstore PRIVATE crypt32)
+else()
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(TEST_LIBSECRET IMPORTED_TARGET libsecret-1)
+    endif()
+    if(TEST_LIBSECRET_FOUND)
+        target_compile_definitions(tst_protectedstore PRIVATE
+            SNMPB_HAVE_LIBSECRET)
+        target_link_libraries(tst_protectedstore PRIVATE
+            PkgConfig::TEST_LIBSECRET)
+    endif()
+endif()
+add_test(NAME unit-protectedstore COMMAND tst_protectedstore)
+set_tests_properties(unit-protectedstore PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # Value presentation: the octet-string text/hex decision, durations, enums and
 # the raw scalar. No agent and no MIB tree involved.
 add_executable(tst_value unit/tst_value.cpp)
