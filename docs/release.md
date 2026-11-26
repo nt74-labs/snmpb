@@ -35,10 +35,14 @@ cmake --install build/windows-release --prefix dist/win
 cpack --preset windows-msi              # WIX -> .msi
 ```
 
-The Windows MSI needs the WiX toolset on PATH or `CPACK_WIX_ROOT` set
-(`winget install WiXToolset.WiXToolset`). Configuring without it is fine;
-only `cpack` fails. Installing the MSI needs administrator rights because it is
-per-machine, which is the form GPO, Intune and SCCM deploy.
+The Windows MSI needs the WiX toolset at build time: `CPACK_WIX_ROOT` pointed
+at a WiX 3.14 binaries layout (the `wix314-binaries.zip` release asset,
+extracted — the layout re-02 verified: `candle.exe` at its root), or WiX on
+`PATH`. Installing the MSI needs administrator rights because it is
+per-machine, which is the form GPO, Intune and SCCM deploy. Scripted removal
+goes by product code (`msiexec /x {ProductCode}`, the `UninstallString` in
+`HKLM\...\CurrentVersion\Uninstall`); `msiexec /x <package.msi>` only works
+interactively.
 
 ## Verify each artefact
 

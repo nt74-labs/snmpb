@@ -20,7 +20,12 @@
 
 include_guard(GLOBAL)
 
-set(CPACK_PACKAGE_NAME              "snmpb")
+# CPACK_PACKAGE_FILE_NAME is branded "SnmpB-..." on every platform, matching
+# README and the AppImage script. CPACK_PACKAGE_NAME is mixed-case too: WiX
+# uses it as the Product Name (free text) and derives its identifiers from
+# other fields, and it is what Add/Remove Programs shows. Measured against
+# WiX 3.14: a mixed-case name packages, installs and uninstalls.
+set(CPACK_PACKAGE_NAME              "SnmpB")
 set(CPACK_PACKAGE_VENDOR            "SnmpB")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY
     "${PROJECT_DESCRIPTION}")
@@ -48,8 +53,7 @@ set(CPACK_SOURCE_IGNORE_FILES
     "\\\\.swp$")
 
 # Artefact names are branded "SnmpB-..." on every platform, matching README
-# and the AppImage script; CPACK_PACKAGE_NAME stays lowercase because WiX and
-# the registry key want a package identifier, not a product name.
+# and the AppImage script.
 set(CPACK_PACKAGE_FILE_NAME
     "SnmpB-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
 
@@ -76,6 +80,11 @@ elseif(WIN32)
     # perMachine: the application installs under Program Files and registers an
     # uninstall entry every user can see, which is what deployment tools expect.
     set(CPACK_WIX_INSTALL_SCOPE     "perMachine")
+
+    # The WIX generator builds a Start Menu shortcut (inside
+    # CPACK_WIX_PROGRAM_MENU_FOLDER) for each executable listed here; without
+    # it a working install has no way to launch the product.
+    set(CPACK_PACKAGE_EXECUTABLES   "snmpb;SnmpB")
 
     set(CPACK_PACKAGE_FILE_NAME
         "SnmpB-${PROJECT_VERSION}-win64")

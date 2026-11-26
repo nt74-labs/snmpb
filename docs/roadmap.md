@@ -793,13 +793,35 @@ repository layout** that aqtinstall 3.3.0 cannot speak yet — the archives
 are hand-fetched by URL with the version-timestamp prefix and sha1-checked
 (`C:\Qt\6.12.1\msvc2022_64`); when aqt catches up, the manual step can go.
 
-What is still open in B: a **Windows 11 CI preset** (the matrix in §F), the
-MSI packaging project, a scripted GUI verification on the interactive desktop
-(the headless run is the automated proof; the visual check is one RDP session
-away for the owner), and the INI-key casing note in Phase 8's manual (Qt:
-INI keys are case-insensitive on Windows, case-sensitive on Unix — a
-hand-edited `ReadComm=` works there and silently loses the community here;
-the manual will state the exact key names).
+What is still open in B: ~~a Windows 11 CI preset~~ (done, §F), the **MSI
+packaging project** — done 2026-11-26 (below), a scripted GUI verification on
+the interactive desktop (the headless run is the automated proof; the visual
+check is one RDP session away for the owner), and the INI-key casing note in
+Phase 8's manual (Qt: INI keys are case-insensitive on Windows, case-sensitive
+on Unix — a hand-edited `ReadComm=` works there and silently loses the
+community here; the manual will state the exact key names).
+
+**MSI packaging, done 2026-11-26.** `cpack --preset windows-msi` produces
+`SnmpB-2.0.0-win64.msi` (WiX 3.14.1 binaries layout at `CPACK_WIX_ROOT`):
+per-machine install, fixed upgrade GUID, Start Menu shortcut
+(`CPACK_PACKAGE_EXECUTABLES`), `packaging/windows/license.rtf` on the licence
+page, product icon, and an Add/Remove Programs entry showing "SnmpB"
+(mixed-case `CPACK_PACKAGE_NAME` measured working against WiX 3.14 — the
+lowercase-only belief was wrong). The install tree is self-contained:
+`qt_generate_deploy_app_script` covers Qt, and new install rules copy the
+net-snmp DLLs (`NETSNMP_ROOT/bin`) and the OpenSSL DLLs plus the legacy
+provider (`libssl-3-x64.dll`, `libcrypto-3-x64.dll`, `legacy.dll` beside
+libcrypto in vcpkg's layout). Verified end to end on re-02: build → ctest
+**23/23** (first full Phase 8 suite run on Windows) → cpack → clean
+uninstall → fresh install → headless boot of the installed app exits 0 and
+its MIB index fills from the installed pack (190 885 B cache vs 24 B with
+the pre-fix path) → `dumpbin /dependents` shows no build-machine paths.
+Two defects found and fixed on the way: `trapreceiver.cpp` passed
+`unsigned char *` to Winsock `sendto`/`recvfrom` (MSVC-only, never caught
+because no Windows CI had run), and the Windows bundled-MIB path was
+computed as `bin/mibs` while the installer puts the pack at the install
+root (`apppaths.cpp`, fixed to `../mibs`). The CI windows job now installs
+WiX and uploads the MSI as an artifact.
 
 #### C. Qt 6.12 currency and the warning gate
 
