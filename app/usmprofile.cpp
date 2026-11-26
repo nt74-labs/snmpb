@@ -22,6 +22,7 @@
 #include "usmprofile.h"
 #include "dialogdraft.h"
 #include "agent.h"
+#include "secureconfig.h"
 
 USMProfileManager::~USMProfileManager()
 {
@@ -150,8 +151,16 @@ void USMProfileManager::Execute (void)
                                        users[i]->GetPrivPass().toLatin1().length()));
         }
 
-        // ... then save it to file.    
+        // ... then save it to file.
         usm->save_users(s->GetUsmUsersConfigFile().toLatin1().data());
+
+        // save_users stores the authentication and privacy passwords in
+        // plaintext (snmp++'s format) and created the file with umask
+        // permissions; the credentials stay the owner's.
+        if (!RestrictToOwner(s->GetUsmUsersConfigFile()))
+            qWarning("SnmpB: could not restrict %s to its owner; the USM "
+                     "passwords stay readable by every user of this "
+                     "machine", qPrintable(s->GetUsmUsersConfigFile()));
 
         draft.commit();
     }

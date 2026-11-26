@@ -1112,6 +1112,36 @@ passphrase. After the first write, set owner-only permissions; on Windows the
 manual documents the file's DACL instead. TLS verification-on-by-default
 already meets the bar; this is the last plaintext at rest.
 
+**Status 2026-11-26: done.** Owner decision: enforce, not document — and
+cover `usm_users.dat` too, which the original wording missed and which holds
+more (`save_users` stores the USM auth/priv passwords in plaintext). Two
+corrections to the premise above, both found while implementing:
+
+- a one-time restriction after the first write does not survive contact
+  with the writers: QSettings commits through QSaveFile (a fresh file with
+  umask permissions, renamed over the old one) and snmp++'s `save_users`
+  opens the file directly, so **every** write re-opens the permissions.
+  The enforcement is therefore after every write, not once;
+- on Windows there is nothing to enforce — the data directory lives under
+  `%APPDATA%`, whose inherited ACL grants only the user and the
+  administrators, and `QFile::setPermissions` would at most toggle the
+  read-only attribute. The manual documents that (Phase 8).
+
+Implementation: `app/secureconfig.h`, one function (`RestrictToOwner`),
+called after the flush in `AgentProfileManager::WriteConfigFile` and after
+`USMProfileManager`'s `save_users`; a failed restriction warns with the
+file's path and what it means (`qWarning`, the only channel these
+non-GUI managers have). Test: `tests/unit/tst_secureconfig.cpp`
+(`unit-secureconfig`) pins the contract — a permissive file ends
+owner-only, an already restricted one stays that way, a missing file is
+reported false rather than "succeeding". Non-credential files
+(`boot_counter.dat`, `log.ini`) deliberately stay at umask permissions.
+
+Verified: strict warnings-as-errors build and 20/20 suites on macOS;
+the same on the lab (Debian 13, system Qt 6.8), where a first start with
+fresh data dirs created `agents.ini` at 0600 while the non-credential
+files stayed at 644.
+
 #### H. Comment hygiene — the final rewrite pass (after A–G, before Phase 8)
 
 Every fix so far carried a comment explaining the defect it removed, the
