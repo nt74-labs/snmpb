@@ -114,11 +114,10 @@ Two supported toolchains:
   cmake --preset windows-release
   ```
 
-Deployment is handled by `qt_generate_deploy_app_script()` at install time; no
-manual `windeployqt` invocation is required. The net-snmp DLLs under
-`c:\netsnmp\bin` are not Qt plugins and must be copied beside `snmpb.exe`
-manually (or by the installer) — `qt_generate_deploy_app_script` does not
-know about them.
+Deployment is handled by `qt_generate_deploy_app_script()` at install time for
+the Qt DLLs and plugins; the install rules also copy the net-snmp and OpenSSL
+runtime DLLs from their build prefixes (and the OpenSSL legacy provider, which
+carries DES and RC4), so the MSI produces a self-contained install tree.
 
 ## Packaging
 
@@ -139,8 +138,9 @@ cpack --preset windows-msi
 The AppImage is produced by `packaging/linux/make-appimage.sh` (linuxdeploy +
 its Qt plugin + appimagetool) and is the supported Linux artefact. macOS
 signing and notarization are separate steps documented in `docs/release.md`.
-The MSI needs WiX 3.14 or the WiX 4 SDK on `PATH` or `CPACK_WIX_ROOT`; only
-`cpack` fails without it, not configuration.
+The MSI needs the WiX toolset at build time: `CPACK_WIX_ROOT` at a WiX 3.14
+binaries layout (the `wix314-binaries.zip` asset, `candle.exe` at its root) or
+WiX on `PATH`; only `cpack` fails without it, not configuration.
 
 ## Per-user files
 

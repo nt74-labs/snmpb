@@ -113,7 +113,8 @@ QString AppPaths::NormalizeDir(const QString &path)
 QStringList AppPaths::BundledMibDirs()
 {
     // The packs sit next to the binary in every layout: ../share/snmpb/mibs on
-    // Linux, mibs/ inside a Windows install, ../Resources/mibs inside a .app.
+    // Linux, ../mibs inside a Windows install, ../Resources/mibs inside
+    // a .app.
     // The candidate is therefore built as an absolute path and cleaned once,
     // here, so the string that reaches the settings file, the Preferences list
     // and net-snmp is "/opt/snmpb/share/snmpb/mibs", never
@@ -124,8 +125,10 @@ QStringList AppPaths::BundledMibDirs()
     const QDir bundled(NormalizeDir(appdir.absolutePath() +
                                     QStringLiteral("/../Resources/mibs")));
 #elif defined(Q_OS_WIN)
+    // The installer puts the pack at the install root
+    // (C:\Program Files\SnmpB\mibs), one level up from bin\.
     const QDir bundled(NormalizeDir(appdir.absolutePath() +
-                                    QStringLiteral("/mibs")));
+                                    QStringLiteral("/../mibs")));
 #else
     const QDir bundled(NormalizeDir(appdir.absolutePath() +
                                     QStringLiteral("/../share/snmpb/mibs")));

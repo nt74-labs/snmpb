@@ -193,6 +193,26 @@ jobs:
           set "PATH=C:\Qt\6.12.1\msvc2022_64\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
           ctest --test-dir build\windows-release -C Release --output-on-failure
 
+      - name: WiX 3.14 (installer toolset)
+        shell: pwsh
+        run: |
+          # The binaries zip needs no installer and no admin rights; WiX 3.14.1
+          # is the toolset the test-host packaging run verified.
+          curl.exe -sSL -o wix314-binaries.zip `
+            https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
+          Expand-Archive wix314-binaries.zip -DestinationPath C:\wix314
+          Add-Content $env:GITHUB_ENV "CPACK_WIX_ROOT=C:\wix314"
+
+      - name: MSI package
+        shell: cmd
+        run: cpack --preset windows-msi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SnmpB-win64-msi
+          path: build/windows-release/*.msi
+          if-no-files-found: error
+
   audit-ui:
     name: UI standards audit (static)
     runs-on: ubuntu-24.04

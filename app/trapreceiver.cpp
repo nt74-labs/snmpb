@@ -138,7 +138,8 @@ public:
                 &socket_address_len))
             return SNMP_CLASS_TL_FAILED;
 
-        if (::sendto(fd_, message, static_cast<int>(length), 0,
+        if (::sendto(fd_, reinterpret_cast<const char *>(message),
+                     static_cast<int>(length), 0,
                      reinterpret_cast<struct sockaddr *>(&socket_address),
                      socket_address_len) < 0)
             return SNMP_CLASS_TL_FAILED;
@@ -154,7 +155,8 @@ public:
 
         SocketAddrType from;
         SocketLengthType from_len = sizeof(from);
-        const int received = ::recvfrom(fd_, message,
+        const int received = ::recvfrom(fd_,
+                                        reinterpret_cast<char *>(message),
                                         static_cast<int>(max_length), 0,
                                         reinterpret_cast<struct sockaddr *>(
                                             &from),

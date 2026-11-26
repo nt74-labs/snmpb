@@ -415,4 +415,44 @@ elseif(WIN32)
         OUTPUT_SCRIPT _snmpb_deploy
         NO_UNSUPPORTED_PLATFORM_ERROR)
     install(SCRIPT ${_snmpb_deploy})
+
+    # The Qt deploy script copies Qt's own DLLs and plugins; the two remaining
+    # runtime dependencies are the net-snmp and OpenSSL DLLs the binary links,
+    # which live in their build prefixes.  Without these rules the MSI installs
+    # an executable that cannot start.
+    #
+    # net-snmp: the win32 build (tools/netsnmp-build.cmd) installs one
+    # netsnmp.dll under <prefix>/bin; NETSNMP_ROOT is the cache variable the
+    # manual discovery path set.
+    if(NETSNMP_ROOT)
+        file(GLOB _snmpb_netsnmp_dlls "${NETSNMP_ROOT}/bin/*.dll")
+        if(NOT _snmpb_netsnmp_dlls)
+            message(FATAL_ERROR
+                "No DLLs under ${NETSNMP_ROOT}/bin -- the net-snmp build "
+                "installs its runtime there (tools/netsnmp-build.cmd).")
+        endif()
+        install(FILES ${_snmpb_netsnmp_dlls} DESTINATION ${CMAKE_INSTALL_BINDIR})
+    endif()
+
+    # OpenSSL: vcpkg installs libssl/libcrypto and the legacy provider under
+    # one bin/ directory; the provider travels too, because DES and RC4 live
+    # in the legacy provider and a shipped copy is what keeps it loadable on
+    # a machine that has no OpenSSL of its own.  vcpkg's layout puts
+    # legacy.dll beside libcrypto; other builds put it under ossl-modules --
+    # both land in the install.
+    if(OPENSSL_SSL_LIBRARY)
+        get_filename_component(_snmpb_ssl_dir "${OPENSSL_SSL_LIBRARY}" DIRECTORY)
+        get_filename_component(_snmpb_ssl_bin "${_snmpb_ssl_dir}/../bin" ABSOLUTE)
+        file(GLOB _snmpb_ssl_dlls
+            "${_snmpb_ssl_bin}/libssl*.dll"
+            "${_snmpb_ssl_bin}/libcrypto*.dll"
+            "${_snmpb_ssl_bin}/legacy.dll")
+        if(_snmpb_ssl_dlls)
+            install(FILES ${_snmpb_ssl_dlls} DESTINATION ${CMAKE_INSTALL_BINDIR})
+        endif()
+        if(IS_DIRECTORY "${_snmpb_ssl_bin}/ossl-modules")
+            install(DIRECTORY "${_snmpb_ssl_bin}/ossl-modules"
+                DESTINATION ${CMAKE_INSTALL_BINDIR})
+        endif()
+    endif()
 endif()
