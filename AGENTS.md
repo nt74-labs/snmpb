@@ -1,0 +1,100 @@
+# AGENTS.md
+
+Entry point for AI coding agents (and new contributors) picking up work on
+SnmpB. Read this first, then the documents it points to. This file states the
+rules; the linked documents hold the detail. Do not duplicate them here.
+
+## What this project is
+
+SnmpB is a desktop SNMP MIB browser, MIB editor and trap receiver in C++17 /
+Qt 6. It is a manager, not an agent. Protocol engine: snmp++ 4.0.2 (static,
+OpenSSL 3, patched). MIB compiler: net-snmp's MIB API (ADR 0001). Deliverables:
+Linux AppImage, macOS dmg, Windows MSI.
+
+## Read before changing anything
+
+| Document | Read it when |
+|---|---|
+| `README.md` | always: features and supported platforms |
+| `BUILDING.md` | before building: presets, dependency prefixes, per-OS setup |
+| `CONTRIBUTING.md` | before committing: code style, licence headers, commit format |
+| `docs/architecture.md` | before touching more than one module |
+| `docs/adr/` | before changing the engine, transports, dependencies, licence or config locations |
+| `docs/roadmap.md` | before starting a feature: plan of record, what is done and what is open |
+| `docs/error-catalogue.md` | before changing a user-visible error string |
+| `CHANGELOG.md` | before releasing; every user-visible change gets an entry |
+
+When a change makes an ADR or doc wrong, fix the doc in the same change.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `app/` | the application; `agent.cpp` is the request engine, `trapreceiver.cpp` the notification listener, `netsnmp_backend.cpp` the MIB compiler adapter |
+| `tests/unit/` | Qt Test suites, run by `ctest` |
+| `tests/tools/` | protocol probes and lab drivers (USM matrix, TCP/TLS probes, echo responder) |
+| `patches/snmp++/`, `patches/net-snmp/` | patches applied to the pinned upstream tarballs; each set has a README |
+| `tools/` | dependency build scripts, UI/keyboard audits, icon and MIB utilities |
+| `cmake/`, `CMakePresets.json` | build configuration; presets carry all options |
+| `packaging/` | AppImage script and Windows MSI assets |
+| `mibs/` | bundled MIB modules |
+| `.github/workflows/` | `ci.yml` (build + test matrix), `appimage.yml` |
+
+## Build and test
+
+```bash
+cmake --preset linux-debug
+cmake --build --preset linux-debug
+ctest --preset linux-debug
+```
+
+`cmake --list-presets` shows the presets valid on the host. Configuration
+goes in presets, not in `-D` flags on the command line. snmp++ is built from
+source into `$SNMPB_DEPS_PREFIX` (`tools/snmppp-build.sh`); see `BUILDING.md`.
+
+Dependency builds and full app builds are heavy. Build on a machine meant for
+it (CI or a dedicated build host), not on a shared or interactive workstation.
+
+## Hard rules
+
+- No vendored third-party source. Dependencies are pinned upstream releases,
+  changed only through `patches/` with a README entry and, for engine
+  behaviour, an ADR.
+- Use what snmp++ ships before writing protocol code (`docs/roadmap.md` section 1).
+  Application code owns profiles, trust UI and the notification listener, not
+  SNMP encoding.
+- Credentials (communities, USM passphrases, TLS key passphrases) never go
+  into logs, debug output, test fixtures, screenshots or commit content. The
+  credential files are encrypted at rest; do not add a plaintext path.
+- Every source file carries SPDX headers; `reuse lint` must pass.
+- New behaviour needs a test in `tests/unit/`. Keep `-Werror` builds clean
+  (`SNMPB_WARNINGS_AS_ERRORS=ON`).
+- One logical change per commit.
+
+## Commits
+
+Follow `CONTRIBUTING.md`: one-line subject, imperative, area prefix
+(`trap:`, `mib:`, `ui:`, `build:`, `packaging:`, ...), short enough to read
+in `git log --oneline` (aim for 72 characters). Reasoning, measurements and
+lab results belong in the PR description, an ADR or `docs/`, not in the
+commit subject. Older history has very long subjects; do not copy that style.
+
+## Repo hygiene
+
+- Committed content must be usable by any contributor. Do not reference
+  personal paths (`~/...`), private notes, agent-internal reports or hosts
+  that only one person can reach. If a measurement matters, put its result
+  and method in `docs/`.
+- No progress-tracker checklists or sprint notes in commits. Planning lives
+  in `docs/roadmap.md` (plan of record) or the issue tracker.
+- Plain text: no emoji or decorative symbols in code, comments or docs.
+- English (US spelling) everywhere.
+
+## Handing work over
+
+Before stopping, leave the tree in a state the next person or agent can pick up:
+
+- the build is green on at least one preset, or the failure is written down;
+- open questions and partial work are recorded in `docs/roadmap.md` or an
+  issue, not only in a chat session;
+- the working tree is clean or the WIP is on a named branch.
