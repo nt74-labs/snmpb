@@ -87,7 +87,11 @@ Fixes the client role of `TLSTM`, the TLS transport (RFC 6353), the same way
    (75 s against a filtered port on the lab LAN), and a peer that accepted TCP
    and then stayed silent blocked in `SSL_connect()`. The connect is now
    non-blocking and bounded (`set_connect_timeout()`, default 5 s), and the
-   handshake inherits the same budget through socket I/O timeouts.
+   handshake inherits the same budget through socket I/O timeouts. The socket
+   is restored to blocking mode before `SSL_connect()` on both platforms: the
+   original restore was POSIX-only, which left every Windows connection on a
+   non-blocking socket and made the handshake fail with
+   `SSL_ERROR_WANT_READ` before it started.
 3. **Failures had no user-readable reason.** A rejected certificate, an
    identity mismatch, a closed stream and a refused port all surfaced as
    `SNMP_CLASS_TL_FAILED`, which the application can only print as "transport
