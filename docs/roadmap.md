@@ -5,7 +5,8 @@
 - Scope: SNMP over TCP (RFC 3430), SNMP over TLS (RFC 6353 with TSM,
   RFC 5591), a working trap receiver, and the USM verification that precedes
   them. Phases 6-8 — full-application correctness audit, resource audit, and
-  the user manual — are release gates for 2.1; §11 is the 2.2 parity backlog.
+  the user manual — are release gates for 2.1; §12 is the full-repository
+  audit of 2026-11-27 and gates the release tag; §11 is the 2.2 parity backlog.
 
 This document is the plan of record for the next release. It records *what the
 engine already implements* and *what we therefore do not write*, so that the
@@ -1550,3 +1551,240 @@ Explicitly not pursued: Enterprise web client/service mode, switch port mapper,
 the separate agent simulator, the Java component/SNMP API, SMTP+OAuth trap
 forwarding, SNMP expressions, AgentX. Reasons are in §4 of the gap report.
 
+
+## 12. Full-repository audit (2026-11-27): findings and the 2.0.0 gate
+
+Method: four independent full-tree reviews after the CI shakedown went
+green — protocol engine (correctness, memory safety, threading),
+security (credentials, TLS, untrusted input, supply chain),
+architecture (structure, coupling, test coverage), and
+build/CI/packaging (workflows, artefacts, release process, repo
+settings). Static reading only; the pinned snmp++ 4.0.2 tarball was
+re-verified by SHA-256 and used to check behavioural claims about the
+library. No code was built or executed on the review host.
+
+Verdicts: the engine and the build need changes; security is approved
+with nits; the architecture is clean at the leaf level (stores and
+models are widget-free tests-covered libraries) but its core — the
+request engine — is untestable where it sits. Summary: 2.1's features
+are done and verified on the lab wire, but they rest on a Windows TLS
+transport that cannot connect, a release pipeline that does not exist,
+and an engine whose protocol path no test can reach.
+
+One consequence: **items in 12.1 are blockers for the first release
+tag**. Everything else is ordered work that does not gate 2.0.0.
+
+### 12.1 Blockers — defects that ship in the artefacts
+
+1. **Windows TLS cannot connect at all.** `patches/snmp++/0002` restores
+   the connect socket to blocking mode with `fcntl` under
+   `#ifndef WIN32`; on Windows `SSL_connect` therefore runs on a socket
+   still in non-blocking mode, returns `SSL_ERROR_WANT_READ`, and the
+   patch reads that as a fatal handshake failure. Every outbound TLS
+   session fails on Windows. Probes ran on Linux, which is why it was
+   never observed. Fix: clear `FIONBIO` on the success path before
+   returning. Acceptance: a TLS GET from the Windows build against the
+   lab agent, plus the existing tcp/tls probes in CI terms.
+2. **Windows snmp++ is missing patches 0007 and 0008.**
+   `tools/snmppp-build.cmd` applies patches by name, 0001 through 0006,
+   while `tools/snmppp-build.sh` applies every `[0-9]*.patch` — so the
+   MSI links a different snmp++ from every other platform, and the
+   patches README ("all patches applied") is wrong for Windows. Fix: a
+   wildcard loop in the .cmd. Acceptance: a CI grep that both build
+   scripts apply the same patch set.
+3. **The discovery worker writes the GUI log pane from its thread.**
+   snmp++'s `DefaultLog` is pointed at the log widget; a discovery sweep
+   past peers with unknown USM users makes the pinned library log
+   `USM::get_security_name: User unknown` per address, and that executes
+   `QPlainTextEdit` methods from `DiscoveryThread`. This is a
+   cross-thread widget write reachable at default log levels. Fix:
+   marshal the log line to the GUI thread. Acceptance: TSan clean on a
+   discovery sweep against addresses with unknown USM peers
+   (`app/logsnmpb.h:73`, `app/discovery.cpp:355`).
+4. **Out-of-bounds OID read in the table walk.** `TableViewFrom`
+   (`app/agent.cpp:2650`) indexes `toid[poid.len()]` through snmp++'s
+   unchecked non-const `Oid::operator[]`; an empty table legitimately
+   answers the first GETNEXT with an OID at or shorter than the
+   requested scope, so the read runs past the subid array. Fix: guard
+   the index by length. Acceptance: a unit test against a hand-built
+   short-OID response (possible after 12.4).
+5. **Operations corrupt each other's state.** snmp++ 4.0.2 blocking
+   sends pump all other outstanding callbacks while waiting, and every
+   operation shares `requests`, `objects`, `stop` and the walk scope as
+   `Agent` members; a second operation started while one is in flight
+   mixes rows, scope checks and summaries of both, and `WalkTls`'s Stop
+   button cannot fire while its blocking `get_bulk` retries
+   (`app/agent.cpp:905`, `:937`, `:1603`, `:2328`, `:3142`). The same
+   blocking call drives the poll heartbeat (`app/pollpanel.cpp:670`,
+   `:699`): every due series blocks the GUI thread for
+   timeout-times-retries. Fix: per-operation context owned by the
+   callback path, and a worker-side session for polls (the discovery
+   pattern). This is the largest blocker and lands with the split in
+   12.4, where the shared members disappear into the new seams.
+   Acceptance: two interleaved walks against the echo responder produce
+   two clean, non-mixed result sets; Stop aborts a TLS walk immediately.
+6. **No release pipeline.** No git tag exists; a `v*` tag triggers no
+   Windows build, nothing assembles SHA256SUMS or an SBOM, no workflow
+   creates a GitHub release, and the documented macOS signing recipe
+   signs the wrong tree — `cpack` re-signs its staged bundle with an
+   ad-hoc identity, so the dmg would contain an unsigned-notarization-
+   free copy (`docs/release.md:26-30`, `cmake/macos_deploy.cmake.in`).
+   Fix: a tag-triggered `release.yml` that builds all three artefacts,
+   checks tag = `project(VERSION)` = metainfo version = CHANGELOG
+   section, signs (macOS properly: the staged tree via a CPack
+   pre-build script, dmg stapled; Windows when an Authenticode cert
+   exists; AppImage via a detached GPG signature over the checksum
+   file), and opens a draft release. Acceptance: tag `v2.0.0-rc.1`
+   yields a draft release with all three artefacts, checksums and
+   signatures, zero manual steps.
+7. **CI is unpinned, untimeouted and rebuilds a 15-minute OpenSSL every
+   run.** The Windows job compiles OpenSSL from source each push
+   (14m48s of the 26m09s run), no cache exists at all, no job sets
+   `timeout-minutes` (a hang holds a runner for 6 hours), the keyboard
+   audit races `Xvfb & sleep 3`, `vcpkg.json` has no `builtin-baseline`,
+   net-snmp, WiX, linuxdeploy and appimagetool `continuous` are fetched
+   without checksums, and actions are pinned by tag. No `pull_request`
+   trigger exists, so changes are gated after they land on main.
+   Fix: cache vcpkg, the dependency prefixes and Qt archives keyed on
+   their manifests and on `patches/**`; `timeout-minutes` per job;
+   `xvfb-run`; a `builtin-baseline`; SHA-256 constants for every
+   downloaded artefact; SHA-pinned actions; and a `pull_request`
+   trigger with short-lived branches. Acceptance: a full CI run under
+   10 minutes on a warm cache, green twice in a row on a PR.
+8. **Verify the AppImage bundles OpenSSL's legacy provider.**
+   `OPENSSL_MODULES` is set only on macOS (`app/main.cpp:53-63`) while
+   Windows ships `legacy.dll`; nothing in
+   `packaging/linux/make-appimage.sh` handles `ossl-modules/legacy.so`.
+   If linuxdeploy bundles the container's libcrypto, DES-based
+   SNMPv3 privacy fails on every distro whose system OpenSSL path
+   differs from Debian's. Unverified — the CI smoke does not exercise
+   DES. Fix if confirmed: copy `legacy.so` into the AppDir and point
+   `OPENSSL_MODULES` at it. Acceptance: a DES GET from the AppImage on
+   a non-Debian host (or an explicit CI check for the module and `OPENSSL_MODULES`).
+
+### 12.2 Security follow-ups (approved with nits; fast batch)
+
+1. The plaintext fallback is invisible: when no OS secret store exists,
+   communities and passphrases are stored plaintext and the only notice
+   is one `qWarning` on stderr (`app/protectedstore.cpp:24`,
+   `:109-116`). Surface it: a first-save message and a persistent
+   warning while the condition holds.
+2. The fallback file is briefly group/world-readable: permissions are
+   applied after `QSaveFile::commit()` renames it into place
+   (`app/protectedstore.cpp:109-113`). Call `setPermissions` before the
+   commit.
+3. The decrypted working copy of `agents.ini` lives in the system temp
+   directory for the whole session (`app/agentprofile.cpp:60`, `:70`,
+   `:91`); `protectedstore.h:14-17` claims reads and writes are
+   transient. Point the template at the owner-only data directory.
+4. New agent profiles default to SNMPv1 with `public`/`private`, new
+   USM users to NoAuthNoPriv, and the USM dialog offers MD5/DES/IDEA
+   with no warning (`app/agentprofile.cpp:645-649`,
+   `app/usmprofile.cpp:272`, `app/usmprofile.ui`). Default to
+   v3 SHA-256/AES-128 and tag the legacy choices.
+5. Four MIB-derived fields reach the trap pane's rich text unescaped
+   (`app/trap.cpp:80-93`, rendered at `:219`; everything else in the
+   repo escapes). Apply `toHtmlEscaped()`.
+
+Verified clean, recorded so it is not audited again: the AES-256-GCM
+envelope (CSPRNG nonces, purpose-bound AAD, tag failure yields no
+plaintext), the OS key stores, TLS posture (floor 1.2, CA required,
+identity check on by default, 64-hex pin), the bounded trap drain and
+the 10 000-row cap, CSV formula guarding, `guardFormulas` on every
+export path, and all nine dependency patches — no security check is
+disabled by any patch.
+
+### 12.3 Engine correctness debt (post-tag)
+
+Inherited-from-upstream or latent, peer-impact only: the empty-list
+index in `VarbindsDelete` (`app/agent.cpp:2927-2929`); the boot-counter
+read whose warning condition is never true for the realistic error
+codes (`app/agent.cpp:449`); the error-index tally that skips and
+miscounts varbinds across pages (`app/agent.cpp:2066`); per-trap
+reverse DNS on the GUI thread (`app/agent.cpp:1749`); `SO_REUSEADDR`
+letting two SnmpB instances both "listen" on the trap port
+(`app/trapreceiver.cpp:270`); patch 0005 comparing binary engine IDs
+with `strcmp` (NUL prefix misclassification); patch 0004 accepting
+msgID 0 for USM as well as TSM (scope it to TSM).
+
+### 12.4 Structure and testability — the engine split
+
+The audited seams for `app/agent.cpp` (3260 lines, 84 member functions;
+its header pulls in the main-window UI, so the protocol engine cannot
+compile without widgets):
+
+- `SnmpSession`: the `Snmp`/`v3MP`/TLS mapping lifecycle, the event
+  pump, `SendAsync`/`SendBlocking`, `GateResponse` — no Qt Widgets,
+  and the home of the per-operation context from 12.1(5).
+- `ResponseRenderer`: `GetValueView`, `MakeResultEntry`,
+  `ReportReason` — pure enough to unit-test against hand-built `Pdu`s.
+- `TableWalker`: the body of `TableViewFrom`, unblocked once the
+  session is event-driven (12.1(4), 12.1(5)).
+- `VarbindsDialog`: the dialog controller at `app/agent.cpp:2817-3070`.
+- `Agent` remains as a thin controller reading the UI selection;
+  `SetupForProfile` (`app/agent.h:113`) is the UI-free core it already
+  has.
+
+With the split: unit tests for the response rendering and walk
+termination; CTest fixtures that start
+`tests/tools/snmp-echo-responder.py` on loopback (already promised in
+`tests/CMakeLists.txt`); an snmpd loopback fixture in the CI image so
+`usm-matrix` and `tcp-probe` run per push instead of on the lab bench
+only; and the trap receiver's v1/v3 decode paths covered —
+`tst_trapreceiver` currently tests one v2c frame and one garbage
+datagram. The same gate covers the neighbouring god files:
+`AgentProfileData` + `AgentProfileStore` out of `agentprofile.cpp`
+(the pattern `pollstore`/`bookmarkstore` already set),
+`RfcMibExtractor::extract` out of `mibeditor.cpp:1086-1353`, and the
+screenshot driver out of production code.
+
+Build-side enablement: a `ci-tsan`/`ci-ubsan` preset (the roadmap
+already requires TSan-clean; no preset exists), `windows-release`
+gaining the warnings-as-errors the job name claims
+(`ci.yml:181` vs the preset), and the unit tests that compile
+`../app/*.cpp` directly folding into the static libraries that already
+exist (`tests/CMakeLists.txt:47` ff).
+
+### 12.5 CI and packaging, after the blockers
+
+Dmg built and booted headless in CI (today `macos_deploy.cmake` — the
+most intricate deploy script in the repo — never runs there;
+`macos-latest` is arm64-only); AppStream validation instead of
+`--no-appstream`; `cancel-in-progress` scoped off main; a version-
+consistency CI check feeding 12.1(6); `BUILDING.md` corrected (the apt
+line installs Qt 6.4 where the floor is 6.8 — point at
+`tools/qt-archive-install.sh`; the patches sentence that says no
+patches exist; the CMake 3.21/3.25 mismatch); the "windows-11" job
+renamed to windows-2022 until it is real; `SNMP_PP_NO_POLL_SYSCALL`
+passed by `snmppp-build.cmd` to match the app build; the release
+AppImage taken from the CI container build, never a developer machine
+(glibc floor, already true of the artefact, not of the doc);
+`CPACK_PACKAGE_CONTACT` and `HOMEPAGE_URL` given real values.
+
+### 12.6 Documentation and repo hygiene
+
+`docs/architecture.md` is stale where it was not maintained: two
+"Threading and event loop" sections (one empty), the claim that the
+app polls `SNMPProcessPendingEvents()` on a QTimer (deleted in Phase D;
+the path is QSocketNotifier-driven), a key-files table that omits most
+of the new modules and names `trap.cpp` as the receiver. Regenerate it
+from the tree after 12.4, same commit. Sweep all committed content for
+references a contributor cannot resolve: personal paths and lab host
+names appear in `docs/roadmap.md` (§4, Phase 1, §11) and
+`docs/mib-tree-design.md`; where a measurement matters, record its
+result and method instead. The uk_UA translation ships 905/912
+unfinished messages — either translate or stop shipping it, and gate
+the template with an lupdate freshness check. User-visible strings
+outside `tr()`: `netaddress.cpp`, `tlssupport.cpp`, `valueparser.cpp`,
+`mibdescribe.cpp`. `CHANGELOG.md` gains its 2.0.0 section the moment
+12.1(6) runs; version truth then lives in one place, verified by CI.
+
+### 12.7 Order
+
+12.1(1)(2)(3)(4) are small, verified, and ship broken behaviour — they
+go first, one commit each with a test or wire run. 12.1(8) is a
+verification that may promote itself a fix. 12.1(7) is mechanical CI
+work with no code risk. 12.1(6) follows once the artefacts it pins are
+trustworthy. 12.1(5) and 12.2 ride the 12.4 split. The tag lands when
+12.1 is clear; 12.3-12.6 are 2.1.x maintenance, invisible to users
+except where noted.
