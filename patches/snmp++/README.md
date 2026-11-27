@@ -91,7 +91,11 @@ Fixes the client role of `TLSTM`, the TLS transport (RFC 6353), the same way
    is restored to blocking mode before `SSL_connect()` on both platforms: the
    original restore was POSIX-only, which left every Windows connection on a
    non-blocking socket and made the handshake fail with
-   `SSL_ERROR_WANT_READ` before it started.
+   `SSL_ERROR_WANT_READ` before it started. After the handshake the switch
+   back to non-blocking is platform-correct too: the original set
+   `O_NONBLOCK` under `#ifndef WIN32`, so on Windows `SSL_read()` on a
+   socket holding a partial TLS record blocked the caller's thread
+   indefinitely on a socket the snmp event loop believes is non-blocking.
 3. **Failures had no user-readable reason.** A rejected certificate, an
    identity mismatch, a closed stream and a refused port all surfaced as
    `SNMP_CLASS_TL_FAILED`, which the application can only print as "transport

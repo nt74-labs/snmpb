@@ -56,7 +56,7 @@ index 5c2eb49..e27dd68 100644
  
    SSL_CTX *server_ctx;
 diff --git a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
-index ec67a30..7a2aec9 100644
+index ec67a30..d8bb560 100644
 --- a/src/tls_transport_mapping.cpp
 +++ b/src/tls_transport_mapping.cpp
 @@ -40,9 +40,13 @@
@@ -324,15 +324,15 @@ index ec67a30..7a2aec9 100644
 +    last_error = std::string("socket() failed: ") + strerror(errno);
 +    return SNMP_CLASS_TL_FAILED;
 +  }
-+
+ 
+-  if (::connect(outbound.fd, (struct sockaddr *)&target_ss, target_len) < 0)
 +#ifdef SO_NOSIGPIPE
 +  {
 +    int one = 1;
 +    setsockopt(outbound.fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
 +  }
 +#endif
- 
--  if (::connect(outbound.fd, (struct sockaddr *)&target_ss, target_len) < 0)
++
 +  std::string connect_error;
 +  if (connect_with_timeout(outbound.fd, (struct sockaddr *)&target_ss,
 +                           target_len, connect_timeout, connect_error) != 0)
@@ -395,7 +395,7 @@ index ec67a30..7a2aec9 100644
    outbound.session_id = next_session_id++;
    outbound.tm_state_ref.address = GenAddress(target);
    if (finish_handshake(outbound, /*server_mode=*/false) != SNMP_CLASS_SUCCESS)
-@@ -648,6 +832,8 @@ int TLSTM::connect(const Address &target)
+@@ -648,11 +832,16 @@ int TLSTM::connect(const Address &target)
      return SNMP_CLASS_TL_FAILED;
    }
  
@@ -404,7 +404,16 @@ index ec67a30..7a2aec9 100644
    // After the handshake completes, switch the socket to non-blocking so
    // that SSL_read() in the snmp event loop returns SSL_ERROR_WANT_READ
    // immediately when no full record is available instead of blocking the
-@@ -680,7 +866,15 @@ int TLSTM::send(const Address &address,
+   // whole receive thread.
+-#ifndef WIN32
++#ifdef WIN32
++  u_long nonblocking = 1;
++  ioctlsocket(outbound.fd, FIONBIO, &nonblocking);
++#else
+   int flags = fcntl(outbound.fd, F_GETFL, 0);
+   if (flags >= 0)
+     fcntl(outbound.fd, F_SETFL, flags | O_NONBLOCK);
+@@ -680,7 +869,15 @@ int TLSTM::send(const Address &address,
    else if (outbound.ssl)
    {
      // Reuse the existing outbound connection (e.g. opened via
@@ -421,7 +430,7 @@ index ec67a30..7a2aec9 100644
      s = &outbound;
    }
    else
-@@ -693,7 +887,30 @@ int TLSTM::send(const Address &address,
+@@ -693,7 +890,30 @@ int TLSTM::send(const Address &address,
    int written = SSL_write(s->ssl, message, (int) length);
    if (written <= 0)
    {
@@ -452,7 +461,7 @@ index ec67a30..7a2aec9 100644
      return SNMP_CLASS_TL_FAILED;
    }
    return SNMP_CLASS_SUCCESS;
-@@ -743,10 +960,31 @@ int TLSTM::recv(Address &address,
+@@ -743,10 +963,31 @@ int TLSTM::recv(Address &address,
            // but for a non-completed frame we have nothing usable.
            return SNMP_CLASS_TL_FAILED;
          }
