@@ -168,8 +168,11 @@ jobs:
           & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows
           Add-Content $env:GITHUB_ENV "OPENSSL_ROOT_DIR=$PWD\vcpkg_installed\x64-windows"
           # netsnmp-build.cmd drives the win32 tree with perl; vcpkg fetched
-          # one for the OpenSSL port, and its directory goes on PATH.
-          $perl = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT\downloads\tools\perl" -Recurse -Filter perl.exe |
+          # one for the OpenSSL port, and its directory goes on PATH. A
+          # missing perl must not fail the step: net-snmp's build reports
+          # the real problem if it needs it.
+          $perl = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT\downloads\tools\perl" `
+            -Recurse -Filter perl.exe -ErrorAction SilentlyContinue |
             Select-Object -First 1
           if ($perl) {
             Add-Content $env:GITHUB_ENV "VCPKG_PERL=$(Split-Path -Parent $perl.FullName)"

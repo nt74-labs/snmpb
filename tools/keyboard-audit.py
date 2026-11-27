@@ -76,7 +76,7 @@ def xdo(*args):
 def wait_for_main_window(timeout=25):
     end = time.time() + timeout
     while time.time() < end:
-        out = subprocess.run(["xdotool", "search", "--name", "^SnmpB$"],
+        out = subprocess.run(["xdotool", "search", "--onlyvisible", "--class", "SnmpB"],
                              capture_output=True, text=True).stdout.split()
         if out:
             return out[-1]
@@ -119,13 +119,17 @@ def main():
             print("FAIL: the application window never appeared")
             return 2
 
-        main_ids = subprocess.run(["xdotool", "search", "--name", "^SnmpB$"],
+        main_ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--class", "SnmpB"],
                                   capture_output=True, text=True).stdout.split()
         if not main_ids:
             print("FAIL: the application window disappeared")
             return 2
         main_id = main_ids[-1]
-        xdo("windowactivate", "--sync", main_id)
+        # XSetInputFocus, not _NET_ACTIVE_WINDOW: the audit must work on a
+        # bare X server (a CI Xvfb has no window manager). Only visible
+        # windows are addressed: Qt keeps an unmapped 1x1 helper that
+        # carries the app name and BadMatches on SetInputFocus.
+        xdo("windowfocus", "--sync", main_id)
         time.sleep(1)
 
         for dialog, ui_name, keys, tabs, dlg_name in CASES:
@@ -133,7 +137,7 @@ def main():
             # leaves focus in the editor (Find and friends live there) sends the
             # next shortcut to the editor, which has no such action, and the
             # audit reports a missing dialog that was never asked for.
-            xdo("windowactivate", "--sync", main_id)
+            xdo("windowfocus", "--sync", main_id)
             time.sleep(0.4)
             with open(trace.name, encoding="utf-8", errors="replace") as f:
                 offset = len(f.readlines())
@@ -143,16 +147,22 @@ def main():
             for _ in range(tabs):
                 xdo("key", "--clearmodifiers", "Tab")
                 time.sleep(0.08)
-            title = subprocess.run(
-                ["xdotool", "getactivewindow", "getwindowname"],
-                capture_output=True, text=True).stdout.strip()
+            before_windows = subprocess.run(
+                ["xdotool", "search", "--onlyvisible", "--class", "SnmpB"],
+                capture_output=True, text=True).stdout.split()
             with open(trace.name, encoding="utf-8", errors="replace") as f:
                 before_escape = len(f.readlines())
             xdo("key", "--clearmodifiers", "Escape")
             time.sleep(1.0)
-            after_title = subprocess.run(
-                ["xdotool", "getactivewindow", "getwindowname"],
-                capture_output=True, text=True).stdout.strip()
+            after_windows = subprocess.run(
+                ["xdotool", "search", "--onlyvisible", "--class", "SnmpB"],
+                capture_output=True, text=True).stdout.split()
+            # Closed is judged by the dialog window disappearing. This
+            # works with and without a window manager: on a bare X server
+            # Escape hands focus to nothing, so there is no active window
+            # to ask and the focus trace stays silent (the previous
+            # title-based signal could only prove a close under a WM).
+            closed = len(after_windows) < len(before_windows)
             # One Tab after Escape proves focus landed somewhere again; "focus
             # is nothing" is also legitimate on a bare X server.
             xdo("key", "--clearmodifiers", "Tab")
@@ -175,17 +185,6 @@ def main():
                     break
                 seen.add(n)
                 cycle.append(n)
-            # Closed is decided by two independent signals: the window title
-            # after Escape, and the focus trace showing a stop in some *other*
-            # top-level window. The latter may be the editor rather than the
-            # main window, which is correct for the editor's own dialogs.
-            after = []
-            for line in lines[before_escape:]:
-                m = re.match(r"focus: (\w+) ([^/]*)/(\w*)$", line.strip())
-                if m:
-                    after.append((m.group(2), m.group(3), m.group(1)))
-            left = any(s[0] != dlg_name for s in after)
-
             problems = []
             if not dlg_stops:
                 problems.append("did not open from the keyboard")
@@ -194,8 +193,8 @@ def main():
                 # trace cannot say what was reached, so "operable" is unproven.
                 # Name the widgets instead of trusting a stop count.
                 problems.append("opened, but no focus stop could be identified")
-            if dlg_stops and (after_title == title or not left):
-                problems.append(f"Escape did not close it (still active: {title!r})")
+            if dlg_stops and not closed:
+                problems.append("Escape did not close it")
             if dlg_stops and not any(s[2] == "QPushButton" for s in dlg_stops):
                 problems.append("no button reachable (default/OK path)")
             ui = os.path.join(UI_DIR, ui_name) if ui_name else None
