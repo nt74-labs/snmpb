@@ -104,6 +104,31 @@ run where net-snmp is installed.  Add it with --library (linuxdeploy) or
 install net-snmp into a non-system prefix for the release build."
 fi
 
+# OpenSSL 3 keeps DES and RC4 in the legacy provider, a module file libcrypto
+# loads at run time.  The application redirects the provider search to
+# usr/lib/ossl-modules (app/main.cpp), so the module has to travel with the
+# AppImage on pain of SNMPv3 DES failing on every machine whose system
+# OpenSSL is not this container's.  linuxdeploy knows nothing about it; the
+# copy is ours.
+modules_dir="$(openssl version -m 2>/dev/null | sed -n 's/^MODULESDIR: *"\(.*\)"/\1/p')"
+if [ -z "$modules_dir" ] || [ ! -f "$modules_dir/legacy.so" ]; then
+    die "cannot find the container's OpenSSL legacy provider (looked in
+'${modules_dir:-<openssl did not report MODULESDIR>}'); libssl must ship
+ossl-modules/legacy.so for the bundle."
+fi
+install -D -m 0755 "$modules_dir/legacy.so" \
+    "$appdir/usr/lib/ossl-modules/legacy.so"
+
+# The bundle must actually load it, not merely contain it: the container's
+# libcrypto is the one linuxdeploy bundled, and a DES encrypt is the exact
+# operation SNMPv3 DES privacy needs the provider for, run with the path
+# the application sets (app/main.cpp).
+if ! printf snmpb | OPENSSL_MODULES="$appdir/usr/lib/ossl-modules" \
+        openssl enc -des-cbc -K 0123456789abcdef -iv 0102030405060708 \
+        -nosalt -provider legacy -e >/dev/null 2>&1; then
+    die "the bundled legacy provider does not load; SNMPv3 DES would fail."
+fi
+
 target="$outdir/SnmpB-${version}-${arch}.AppImage"
 
 # Let the caller sign with an AppImage signing key (optional).

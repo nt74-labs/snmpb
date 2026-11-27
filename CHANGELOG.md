@@ -224,6 +224,27 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **SNMPv3 DES privacy failed on installed copies.** OpenSSL 3 keeps DES
+  and RC4 in the legacy provider, a module file libcrypto loads from the
+  path compiled into it at build time — the build machine's prefix
+  (vcpkg's `C:\Program Files\OpenSSL`, a Homebrew cellar), which does not
+  exist on an end user's machine. The MSI shipped `legacy.dll` beside the
+  executable where OpenSSL never looked, and the AppImage did not bundle
+  `legacy.so` at all, so the one privacy protocol older agents still offer
+  failed at connect time on both platforms (macOS already redirected the
+  search). The application now points `OPENSSL_MODULES` at the module
+  directory that ships with every packaging — an existence guard, so
+  development builds keep the system OpenSSL's own path — the AppImage
+  bundles the module, and CI proves the result instead of assuming it:
+  the Windows job installs the MSI and runs a DES encrypt through the
+  installed tree, and the AppImage build fails if the bundled module
+  does not load.
+- **A TLS agent could freeze the Windows build after the handshake.** In
+  the TLS transport, the post-handshake switch of the data socket back to
+  non-blocking mode used POSIX `fcntl` only, so on Windows the receive
+  path — written to poll a non-blocking socket — could block the calling
+  thread on a partial TLS record. The switch is now made with
+  `ioctlsocket`/`FIONBIO` on Windows as well (patches/snmp++/0002).
 - **SNMP over TLS did not work on Windows.** The bounded connect in the TLS
   transport (patch 0002) restored the socket to blocking mode only on POSIX
   systems (`fcntl` under `#ifndef WIN32`), so on Windows `SSL_connect()` ran
