@@ -113,11 +113,26 @@ def main():
     env = dict(os.environ, SNMPB_FOCUS_TRACE="1")
     app = subprocess.Popen([APP], stderr=trace, env=env)
     failures = []
+    window_shown = False
 
     try:
         if not wait_for_main_window():
             print("FAIL: the application window never appeared")
+            # stderr is the only record of what the application did: the
+            # platform-plugin load error, the focus trace, a crash. Dump it,
+            # because this failure is undiagnosable from a CI log without it.
+            with open(trace.name, encoding="utf-8", errors="replace") as f:
+                output = [line.rstrip("\n") for line in f.readlines()]
+            tail = output[-40:]
+            if tail:
+                print(f"application stderr (last {len(tail)} lines):")
+                for line in tail:
+                    print("    " + line)
+            else:
+                print("the application produced no output")
+            failures.append("the application window never appeared")
             return 2
+        window_shown = True
 
         main_ids = subprocess.run(["xdotool", "search", "--onlyvisible", "--class", "SnmpB"],
                                   capture_output=True, text=True).stdout.split()
@@ -222,8 +237,10 @@ def main():
             print("\n" + str(len(failures)) + " problem(s):")
             for f in failures:
                 print("  " + f)
-        else:
+        elif window_shown:
             print("\nall dialogs are operable with the keyboard alone")
+        else:
+            print("\nno dialog was audited")
     return 1 if failures else 0
 
 
