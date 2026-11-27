@@ -6,6 +6,7 @@
 #include <QCommandLineParser>
 #include <QDebug>
 #include <QDir>
+#include <QFileInfo>
 #include <QTimer>
 #include <QTranslator>
 #include <QLibraryInfo>
@@ -43,15 +44,23 @@ int main( int argc, char ** argv )
     // a style installed later leaves the early windows on the platform style.
     AppStyle::Install(app);
 
-    // OpenSSL 3 loads its provider modules from the MODULESDIR compiled into
-    // libcrypto, which is the build machine's prefix.  The macOS bundle ships
-    // them under Contents/Resources/ossl-modules instead.  This has to happen
-    // after QApplication exists (applicationDirPath() needs it) but before
-    // Snmpb is constructed, because that is where snmp++ initialises OpenSSL.
-    // Without it, SNMPv3 DES -- the only privacy protocol some agents offer --
-    // fails at connect time on a machine that has no Homebrew.
-#if defined(Q_OS_MACOS)
+    // OpenSSL 3 loads its provider modules from the MODULESDIR compiled
+    // into libcrypto -- the build machine's prefix (vcpkg's
+    // Program Files\OpenSSL, a Homebrew cellar), which does not exist on
+    // an end user's machine. Every packaging ships the module with the
+    // app (Windows: bin\legacy.dll, app/CMakeLists.txt; macOS bundle:
+    // Contents/Resources/ossl-modules; AppImage: usr/lib/ossl-modules,
+    // packaging/linux/make-appimage.sh) and this redirects the search
+    // there. The check is an existence guard, so development builds keep
+    // the system OpenSSL's own path; the default provider is compiled
+    // into libcrypto itself and never needs the directory. Otherwise the
+    // placement has to happen here: after QApplication exists
+    // (applicationDirPath() needs it) but before Snmpb is constructed,
+    // because that is where snmp++ initialises OpenSSL. Without it,
+    // SNMPv3 DES -- the only privacy protocol some agents offer --
+    // fails at connect time on a machine that has no OpenSSL of its own.
     {
+#if defined(Q_OS_MACOS)
         // Cleaned, not concatenated: the environment variable is a path like
         // any other, and "Contents/MacOS/../Resources" is not what a bug
         // report should have to quote back at us.
@@ -60,8 +69,30 @@ int main( int argc, char ** argv )
             QStringLiteral("/../Resources/ossl-modules"));
         if (QDir(modules).exists())
             qputenv("OPENSSL_MODULES", modules.toLocal8Bit());
-    }
+#elif defined(Q_OS_WIN)
+        // vcpkg's layout puts legacy.dll beside libcrypto under bin/, which
+        // is where the MSI installs it next to the executable; some OpenSSL
+        // builds use a bin/ossl-modules subdirectory. Point at whichever
+        // one shipped.
+        const QString appdir = QCoreApplication::applicationDirPath();
+        if (QFileInfo::exists(appdir + QStringLiteral("/legacy.dll")))
+            qputenv("OPENSSL_MODULES", appdir.toLocal8Bit());
+        else if (QFileInfo::exists(
+                     appdir + QStringLiteral("/ossl-modules")))
+            qputenv("OPENSSL_MODULES",
+                    (appdir + QStringLiteral("/ossl-modules"))
+                        .toLocal8Bit());
+#else
+        // A distribution install keeps the distributor's OpenSSL and its
+        // compiled-in path; the AppImage bundles the module under
+        // usr/lib/ossl-modules.
+        const QString modules = QDir::cleanPath(
+            QCoreApplication::applicationDirPath() +
+            QStringLiteral("/../lib/ossl-modules"));
+        if (QDir(modules).exists())
+            qputenv("OPENSSL_MODULES", modules.toLocal8Bit());
 #endif
+    }
 
     app.setApplicationName("SnmpB");
     app.setApplicationDisplayName("SnmpB");

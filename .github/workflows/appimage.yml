@@ -54,7 +54,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             build-essential cmake ninja-build pkg-config \
-            libsnmp-dev libssl-dev zlib1g-dev \
+            libsnmp-dev libssl-dev openssl zlib1g-dev \
             libarchive-tools curl python3 ca-certificates git file \
             libgl1 libegl1 libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 \
             libxcb-cursor0 libglib2.0-0 libdbus-1-3 libdrm2 \
