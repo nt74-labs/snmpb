@@ -1,10 +1,12 @@
-diff -ruN a/include/snmp_pp/tls_transport_mapping.h b/include/snmp_pp/tls_transport_mapping.h
---- a/include/snmp_pp/tls_transport_mapping.h	2026-08-12 02:05:46
-+++ b/include/snmp_pp/tls_transport_mapping.h	2026-11-20 16:50:41
-@@ -105,6 +105,27 @@
+diff --git a/include/snmp_pp/tls_transport_mapping.h b/include/snmp_pp/tls_transport_mapping.h
+index 5c2eb49..e27dd68 100644
+--- a/include/snmp_pp/tls_transport_mapping.h
++++ b/include/snmp_pp/tls_transport_mapping.h
+@@ -104,6 +104,27 @@ class DLLOPT TLSTM : public TransportMapping
+    */
    void set_key_passphrase(const std::string &passphrase);
  
-   /**
++  /**
 +   * Bound the wait for an outbound TCP connection and for the TLS
 +   * handshake, in milliseconds (default 5000). A filtered port otherwise
 +   * blocks the caller for the kernel's SYN timeout (75 s on the lab LAN),
@@ -25,11 +27,10 @@ diff -ruN a/include/snmp_pp/tls_transport_mapping.h b/include/snmp_pp/tls_transp
 +   */
 +  const std::string &get_last_error() const { return last_error; }
 +
-+  /**
+   /**
     * Set the minimum acceptable TLS protocol version. Recognized
     * values:
-    *  - "TLSv1.2" (default)
-@@ -225,6 +246,7 @@
+@@ -225,6 +246,7 @@ class DLLOPT TLSTM : public TransportMapping
        copy->min_tls_version       = min_tls_version;
        copy->server_identity       = server_identity;
        copy->verify_server_identity = verify_server_identity;
@@ -37,11 +38,10 @@ diff -ruN a/include/snmp_pp/tls_transport_mapping.h b/include/snmp_pp/tls_transp
        return copy;
      }
  
-@@ -291,6 +313,16 @@
-   std::string server_identity;
+@@ -292,6 +314,16 @@ class DLLOPT TLSTM : public TransportMapping
    /// Perform the RFC 6353 §5.3.1 identity check of the server certificate
    bool        verify_server_identity;
-+
+ 
 +  /// Bound on the outbound TCP connect and TLS handshake, in milliseconds.
 +  unsigned int connect_timeout;
 +
@@ -51,12 +51,14 @@ diff -ruN a/include/snmp_pp/tls_transport_mapping.h b/include/snmp_pp/tls_transp
 +  /// Last outbound failure, for user-facing diagnostics. Mutable because
 +  /// finish_handshake() is const.
 +  mutable std::string last_error;
- 
++
    TlsTmSecurityCallback *security_callback;  // not owned
  
-diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
---- a/src/tls_transport_mapping.cpp	2026-08-12 02:05:46
-+++ b/src/tls_transport_mapping.cpp	2026-11-20 17:16:31
+   SSL_CTX *server_ctx;
+diff --git a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
+index ec67a30..7a2aec9 100644
+--- a/src/tls_transport_mapping.cpp
++++ b/src/tls_transport_mapping.cpp
 @@ -40,9 +40,13 @@
  #include <openssl/x509v3.h>   // X509_CHECK_FLAG_* for the identity check
  
@@ -71,7 +73,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
  
  #ifdef SNMP_PP_NAMESPACE
  namespace Snmp_pp {
-@@ -116,6 +120,105 @@
+@@ -116,6 +120,116 @@ static bool is_ip_literal(const std::string &s)
  
  // -----------[ TLSTM ]--------------------------------------------------------
  
@@ -151,8 +153,19 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
 +    }
 +  }
 +
-+#ifndef WIN32
-+  fcntl(fd, F_SETFL, flags);
++#ifdef WIN32
++  u_long blocking = 0;
++  if (ioctlsocket(fd, FIONBIO, &blocking) != 0)
++  {
++    error = "could not restore the socket to blocking mode";
++    return -1;
++  }
++#else
++  if (fcntl(fd, F_SETFL, flags) < 0)
++  {
++    error = std::string("could not restore blocking mode: ") + strerror(errno);
++    return -1;
++  }
 +#endif
 +  return 0;
 +}
@@ -177,7 +190,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
  // Static glue for the OpenSSL PEM passphrase callback.
  static int tlstm_pem_pwd_cb(char *buf, int size, int /*rwflag*/, void *userdata)
  {
-@@ -140,6 +243,7 @@
+@@ -140,6 +254,7 @@ TLSTM::TLSTM(const TcpAddress &addr,
      ca_path(ca_path_in),
      min_tls_version(0),
      verify_server_identity(true),
@@ -185,7 +198,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      security_callback(callback),
      server_ctx(0),
      client_ctx(0)
-@@ -366,6 +470,7 @@
+@@ -366,6 +481,7 @@ int TLSTM::apply_server_identity(SSL *ssl, const Address &target) const
        LOG("TLSTM: cannot determine the expected server identity of");
        LOG(target.get_printable());
        LOG_END;
@@ -193,7 +206,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
        return SNMP_CLASS_TL_FAILED;
      }
      identity = ip.IpAddress::get_printable();
-@@ -383,6 +488,7 @@
+@@ -383,6 +499,7 @@ int TLSTM::apply_server_identity(SSL *ssl, const Address &target) const
      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
      LOG("TLSTM: no X509_VERIFY_PARAM available for identity check");
      LOG_END;
@@ -201,7 +214,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -409,6 +515,8 @@
+@@ -409,6 +526,8 @@ int TLSTM::apply_server_identity(SSL *ssl, const Address &target) const
      LOG("TLSTM: could not install the expected server identity");
      LOG(identity.c_str());
      LOG_END;
@@ -210,7 +223,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -424,6 +532,7 @@
+@@ -424,6 +543,7 @@ int TLSTM::apply_server_identity(SSL *ssl, const Address &target) const
        "to connect (rebuild against OpenSSL 1.0.2 or newer, or call "
        "set_verify_server_identity(false) to accept the risk)");
    LOG_END;
@@ -218,7 +231,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
    return SNMP_CLASS_TL_FAILED;
  #endif
  }
-@@ -435,6 +544,7 @@
+@@ -435,6 +555,7 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
      LOG("TLSTM: no TlsTmSecurityCallback configured — rejecting peer");
      LOG_END;
@@ -226,7 +239,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -446,6 +556,7 @@
+@@ -446,6 +567,7 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
      LOG("TLSTM: peer did not present a certificate");
      LOG_END;
@@ -234,7 +247,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      if (peer) X509_free(peer);
      return SNMP_CLASS_TL_FAILED;
    }
-@@ -484,6 +595,7 @@
+@@ -484,6 +606,7 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
        LOG_BEGIN(loggerModuleName, WARNING_LOG | 1);
        LOG("TLSTM: client certificate rejected by callback");
        LOG_END;
@@ -242,7 +255,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
        if (owned_chain) sk_X509_free(owned_chain);
        X509_free(peer);
        return SNMP_CLASS_TL_FAILED;
-@@ -496,6 +608,8 @@
+@@ -496,6 +619,8 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
        LOG_BEGIN(loggerModuleName, WARNING_LOG | 1);
        LOG("TLSTM: server certificate rejected by callback");
        LOG_END;
@@ -251,7 +264,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
        if (owned_chain) sk_X509_free(owned_chain);
        X509_free(peer);
        return SNMP_CLASS_TL_FAILED;
-@@ -512,6 +626,7 @@
+@@ -512,6 +637,7 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
      LOG_BEGIN(loggerModuleName, WARNING_LOG | 1);
      LOG("TLSTM: no tmSecurityName mapped for peer certificate");
      LOG_END;
@@ -259,7 +272,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -554,6 +669,7 @@
+@@ -554,6 +680,7 @@ int TLSTM::close()
      SAFE_CLOSE_SOCKET(outbound.fd);
      outbound.fd = INVALID_SOCKET;
    }
@@ -267,7 +280,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
    if (listen_fd != INVALID_SOCKET)
    {
      SAFE_CLOSE_SOCKET(listen_fd);
-@@ -574,28 +690,62 @@
+@@ -574,28 +701,62 @@ int TLSTM::send(const Address &address,
  int TLSTM::connect(const Address &target)
  {
    if (ensure_initialized(/*need_listen=*/false) != SNMP_CLASS_SUCCESS)
@@ -277,7 +290,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
 +                   "certificate, key and trust store";
      return SNMP_CLASS_TL_FAILED;
 +  }
- 
++
 +  const std::string peer = target.get_printable();
 +
 +  // A session already established with this peer is reused. A different
@@ -288,7 +301,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
 +    return SNMP_CLASS_SUCCESS;
 +
 +  last_error.clear();
-+
+ 
    // Tear down any existing outbound session first.
    if (outbound.ssl) { SSL_shutdown(outbound.ssl); SSL_free(outbound.ssl); outbound.ssl = 0; }
    if (outbound.fd != INVALID_SOCKET) { SAFE_CLOSE_SOCKET(outbound.fd); outbound.fd = INVALID_SOCKET; }
@@ -311,19 +324,19 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
 +    last_error = std::string("socket() failed: ") + strerror(errno);
 +    return SNMP_CLASS_TL_FAILED;
 +  }
- 
--  if (::connect(outbound.fd, (struct sockaddr *)&target_ss, target_len) < 0)
++
 +#ifdef SO_NOSIGPIPE
-   {
++  {
 +    int one = 1;
 +    setsockopt(outbound.fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof(one));
 +  }
 +#endif
-+
+ 
+-  if (::connect(outbound.fd, (struct sockaddr *)&target_ss, target_len) < 0)
 +  std::string connect_error;
 +  if (connect_with_timeout(outbound.fd, (struct sockaddr *)&target_ss,
 +                           target_len, connect_timeout, connect_error) != 0)
-+  {
+   {
      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
      LOG("TLSTM: connect failed");
 -    LOG(strerror(errno));
@@ -333,7 +346,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      SAFE_CLOSE_SOCKET(outbound.fd);
      outbound.fd = INVALID_SOCKET;
      return SNMP_CLASS_TL_FAILED;
-@@ -621,11 +771,22 @@
+@@ -621,11 +782,22 @@ int TLSTM::connect(const Address &target)
      return SNMP_CLASS_TL_FAILED;
    }
  
@@ -357,13 +370,13 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      if (verify_result != X509_V_OK)
      {
        LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
-@@ -633,12 +794,24 @@
+@@ -633,12 +805,24 @@ int TLSTM::connect(const Address &target)
        LOG(X509_verify_cert_error_string(verify_result));
        LOG((int)verify_result);
        LOG_END;
 +      last_error = std::string("server certificate rejected: ") +
 +                   X509_verify_cert_error_string(verify_result);
-     }
++    }
 +    else if (text[0])
 +    {
 +      last_error = std::string("TLS handshake failed: ") + text;
@@ -372,7 +385,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
 +    {
 +      last_error = "TLS handshake failed (the peer closed the connection "
 +                   "or did not answer)";
-+    }
+     }
  
      SSL_free(outbound.ssl); outbound.ssl = 0;
      SAFE_CLOSE_SOCKET(outbound.fd); outbound.fd = INVALID_SOCKET;
@@ -382,7 +395,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
    outbound.session_id = next_session_id++;
    outbound.tm_state_ref.address = GenAddress(target);
    if (finish_handshake(outbound, /*server_mode=*/false) != SNMP_CLASS_SUCCESS)
-@@ -648,6 +821,8 @@
+@@ -648,6 +832,8 @@ int TLSTM::connect(const Address &target)
      return SNMP_CLASS_TL_FAILED;
    }
  
@@ -391,7 +404,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
    // After the handshake completes, switch the socket to non-blocking so
    // that SSL_read() in the snmp event loop returns SSL_ERROR_WANT_READ
    // immediately when no full record is available instead of blocking the
-@@ -680,7 +855,15 @@
+@@ -680,7 +866,15 @@ int TLSTM::send(const Address &address,
    else if (outbound.ssl)
    {
      // Reuse the existing outbound connection (e.g. opened via
@@ -408,7 +421,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      s = &outbound;
    }
    else
-@@ -693,7 +876,30 @@
+@@ -693,7 +887,30 @@ int TLSTM::send(const Address &address,
    int written = SSL_write(s->ssl, message, (int) length);
    if (written <= 0)
    {
@@ -439,7 +452,7 @@ diff -ruN a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
      return SNMP_CLASS_TL_FAILED;
    }
    return SNMP_CLASS_SUCCESS;
-@@ -743,10 +949,31 @@
+@@ -743,10 +960,31 @@ int TLSTM::recv(Address &address,
            // but for a non-completed frame we have nothing usable.
            return SNMP_CLASS_TL_FAILED;
          }

@@ -223,6 +223,16 @@ versioning follows [Semantic Versioning](https://semver.org/).
   modules. A first walk against an unconfigured server or switch resolves
   without a module load on every OID; everything else still loads on demand.
 
+### Fixed
+- **SNMP over TLS did not work on Windows.** The bounded connect in the TLS
+  transport (patch 0002) restored the socket to blocking mode only on POSIX
+  systems (`fcntl` under `#ifndef WIN32`), so on Windows `SSL_connect()` ran
+  on a socket still in non-blocking mode, returned `SSL_ERROR_WANT_READ` and
+  was read as a fatal handshake failure — every outbound TLS connection
+  failed before it started. The restore is now platform-correct
+  (`ioctlsocket`/`FIONBIO` on Windows, a checked `fcntl` on POSIX), so the
+  non-blocking window is exactly the bounded `connect()` and nothing else.
+
 ### Changed
 - **The source reads like the Qt 6 / C++17 codebase it is.** A whole-tree
   syntax sweep (owner direction, after the comment-hygiene pass): all 90
