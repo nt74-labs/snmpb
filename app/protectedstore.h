@@ -24,10 +24,19 @@
 //
 //   writing   Publish: the plaintext working file is encrypted over the
 //             target through QSaveFile (atomic, owner-only). Without an
-//             OS secret store -- a headless Linux machine has none -- the
-//             plaintext itself becomes the stored file, still owner-only,
-//             and the one-time warning says so. That fallback is a
-//             deliberate downgrade, not an error.
+//             OS secret store -- a headless Linux machine has none, and a
+//             key known lost is the same state -- the plaintext itself
+//             becomes the stored file, still owner-only, and the
+//             user-visible warning says so. That fallback is a deliberate
+//             downgrade, not an error.
+//
+// The two are kept apart: a store that EXISTS but cannot service the
+// call right now -- locked keyring, dismissed prompt, not up yet --
+// produces no fallback and no rename. The envelope stays where it is
+// (its key is presumably intact behind the failure), and the caller
+// reports the refusal; the next successful save, or start, picks it
+// up again. Only a store that is missing outright may move a file and
+// downgrade a save.
 //
 // Windows always has its store (DPAPI); macOS always has the Keychain;
 // Linux has one when a desktop session does, and is built without the
@@ -48,9 +57,10 @@ namespace ProtectedStore
 {
 enum class Read
 {
-    PlainPath,     // read the stored file directly; may be absent or empty
-    TempPath,      // decrypted plaintext written into the caller's temp
-    Undecryptable  // stored aside as <path>.undecryptable; treat as empty
+    PlainPath,        // read the stored file directly; may be absent or empty
+    TempPath,         // decrypted plaintext written into the caller's temp
+    Undecryptable,    // stored aside as <path>.undecryptable; treat as empty
+    StoreUnavailable  // intact and untouched: the store cannot be reached
 };
 
 // Prepares @p path for a reader that only understands plaintext paths.
@@ -61,9 +71,10 @@ Read MaterializeForRead(const QString &path, const QByteArray &purpose,
 
 enum class PublishResult
 {
-    Encrypted,     // envelope written over the target, owner-only
-    PlainFallback, // no OS store: plaintext stored owner-only instead
-    Failed         // I/O or crypto failure; the target is untouched
+    Encrypted,        // envelope written over the target, owner-only
+    PlainFallback,    // no OS store at all: plaintext stored owner-only
+    StoreUnavailable, // the store exists but is unreachable; target untouched
+    Failed            // I/O or crypto failure; the target is untouched
 };
 
 // Replaces @p target with the protected form of the plaintext @p plainPath.

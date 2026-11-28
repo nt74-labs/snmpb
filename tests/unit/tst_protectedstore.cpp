@@ -7,9 +7,17 @@
 // The tests adapt to the machine they run on. Where the OS secret store is
 // available (Windows DPAPI, macOS Keychain, a Linux desktop session), the
 // published file is an envelope and the round trip goes through it. Where
+// The tests adapt to the machine they run on. Where the OS secret store is
+// available (Windows DPAPI, macOS Keychain, a Linux desktop session), the
+// published file is an envelope and the round trip goes through it. Where
 // it is not (a headless machine), the published file is the
 // plaintext, restricted to the owner, and the store stays out of the way.
 // Both behaviours are the contract; neither is a failure state.
+//
+// The branches that must never happen silently -- a store that exists but
+// cannot service the call right now -- are pinned with injected providers
+// (secretstore.h), so they run on every machine and CI runner, whatever
+// the host's own store does.
 
 #include <QtTest>
 
@@ -31,6 +39,8 @@ private slots:
     void publishesAndReadsBack();
     void leavesAnUndecryptableFileAside();
     void restrictsThePublishedFileToTheOwner();
+    void refusesDowngradeWhileStoreIsUnavailable();
+    void fallsBackDeliberatelyWhenNoStore();
 };
 
 static const QByteArray Purpose =
@@ -99,7 +109,7 @@ void TestProtectedStore::leavesAnUndecryptableFileAside()
     // key that is gone) is moved aside, not destroyed. Without one,
     // everything is plaintext and the case has no meaning; the store
     // reports which world we are in.
-    if (!SecretStore::FileKey().has_value())
+    if (SecretStore::FileKey().status != SecretStore::Status::Ready)
     {
         // QSKIP's variadic form is a C++20 extension under -Wpedantic, so
         // this is the call it expands to, spelled out.
@@ -148,6 +158,170 @@ void TestProtectedStore::restrictsThePublishedFileToTheOwner()
     QCOMPARE(QFile::permissions(target) & ~ownerOnly, QFile::Permissions());
     QVERIFY(QFile::permissions(target) & ownerOnly);
 #endif
+}
+
+namespace
+{
+
+// A stable key, so an envelope written before a provider switch still
+// decrypts after it.
+QByteArray FixedTestKey()
+{
+    static const QByteArray key = FileCrypto::NewKey();
+    return key;
+}
+
+SecretStore::KeyResult ProvideReady()
+{
+    return { FixedTestKey(), SecretStore::Status::Ready };
+}
+
+SecretStore::KeyResult ProvideMissing()
+{
+    return { QByteArray(), SecretStore::Status::Missing };
+}
+
+SecretStore::KeyResult ProvideUnavailable()
+{
+    return { QByteArray(), SecretStore::Status::Unavailable };
+}
+
+// Whatever a failing assertion below interrupts, the real store must be
+// back in place for the tests that run after these.
+struct RestoreProvider
+{
+    ~RestoreProvider() { SecretStore::SetKeyProviderForTests(nullptr); }
+};
+
+static const char *ReadName(ProtectedStore::Read read)
+{
+    switch (read)
+    {
+    case ProtectedStore::Read::PlainPath:
+        return "PlainPath";
+    case ProtectedStore::Read::TempPath:
+        return "TempPath";
+    case ProtectedStore::Read::Undecryptable:
+        return "Undecryptable";
+    case ProtectedStore::Read::StoreUnavailable:
+        return "StoreUnavailable";
+    }
+    return "?";
+}
+
+static const char *PublishName(ProtectedStore::PublishResult result)
+{
+    switch (result)
+    {
+    case ProtectedStore::PublishResult::Encrypted:
+        return "Encrypted";
+    case ProtectedStore::PublishResult::PlainFallback:
+        return "PlainFallback";
+    case ProtectedStore::PublishResult::StoreUnavailable:
+        return "StoreUnavailable";
+    case ProtectedStore::PublishResult::Failed:
+        return "Failed";
+    }
+    return "?";
+}
+
+} // namespace
+
+void TestProtectedStore::refusesDowngradeWhileStoreIsUnavailable()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString target = dir.path() + QStringLiteral("/refused.ini");
+    const QByteArray content = QByteArrayLiteral("[agents]\n1\\name=x\n");
+    RestoreProvider restore;
+
+    // An envelope written while the store was healthy -- injected, so the
+    // test runs everywhere, whatever the host's own store does.
+    SecretStore::SetKeyProviderForTests(&ProvideReady);
+    QVERIFY2((PublishContent(dir, content, target) ==
+              ProtectedStore::PublishResult::Encrypted),
+             "with an injected Ready store the file must be an envelope");
+    QFile stored(target);
+    QVERIFY(stored.open(QIODevice::ReadOnly));
+    const QByteArray before = stored.readAll();
+    stored.close();
+    QVERIFY(FileCrypto::IsEnvelope(before));
+
+    // The store exists but cannot be reached right now (a locked keyring
+    // at its most benign): the save is refused, the envelope is left
+    // byte-identical, nothing is moved aside, and a read reports the same
+    // refusal instead of displacing the file.
+    SecretStore::SetKeyProviderForTests(&ProvideUnavailable);
+    const ProtectedStore::PublishResult refused =
+        PublishContent(dir, QByteArrayLiteral("[changed]\n"), target);
+    QVERIFY2(refused == ProtectedStore::PublishResult::StoreUnavailable,
+             PublishName(refused));
+    QVERIFY(stored.open(QIODevice::ReadOnly));
+    QCOMPARE(stored.readAll(), before);
+    stored.close();
+    QVERIFY(!QFile::exists(target + QStringLiteral(".undecryptable")));
+
+    QTemporaryFile temp;
+    QString plainPath;
+    const ProtectedStore::Read read =
+        ProtectedStore::MaterializeForRead(target, Purpose, &temp,
+                                           &plainPath);
+    QVERIFY2(read == ProtectedStore::Read::StoreUnavailable,
+             ReadName(read));
+    QVERIFY(QFile::exists(target));
+
+    // The same envelope decrypts again the moment the store answers --
+    // nothing was downgraded, nothing was stranded.
+    SecretStore::SetKeyProviderForTests(&ProvideReady);
+    QTemporaryFile back;
+    QString backPath;
+    QCOMPARE(ProtectedStore::MaterializeForRead(target, Purpose, &back,
+                                                &backPath),
+             ProtectedStore::Read::TempPath);
+    QFile decrypted(backPath);
+    QVERIFY(decrypted.open(QIODevice::ReadOnly));
+    QCOMPARE(decrypted.readAll(), content);
+}
+
+void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString target = dir.path() + QStringLiteral("/fallback.ini");
+    const QByteArray content = QByteArrayLiteral("[usm]\nuser=x\n");
+    RestoreProvider restore;
+
+    // A machine with no store at all: plaintext, owner-only, readable
+    // as-is. The documented headless behaviour, and a save the user is
+    // told about rather than an error.
+    SecretStore::SetKeyProviderForTests(&ProvideMissing);
+    QVERIFY2((PublishContent(dir, content, target) ==
+              ProtectedStore::PublishResult::PlainFallback),
+             "a Missing store must publish plaintext, not an envelope");
+    QTemporaryFile temp;
+    QString plainPath;
+    QCOMPARE(ProtectedStore::MaterializeForRead(target, Purpose, &temp,
+                                                &plainPath),
+             ProtectedStore::Read::PlainPath);
+    QFile plain(target);
+    QVERIFY(plain.open(QIODevice::ReadOnly));
+    QCOMPARE(plain.readAll(), content);
+
+    // A machine that once had a store: its envelope's key is unreachable
+    // for good (the blob came from another machine or user), so reading
+    // keeps today's behaviour -- the credential file moves aside, and the
+    // next save starts fresh in the fallback form.
+    SecretStore::SetKeyProviderForTests(&ProvideReady);
+    QVERIFY((PublishContent(dir, QByteArrayLiteral("data"), target) ==
+             ProtectedStore::PublishResult::Encrypted));
+    SecretStore::SetKeyProviderForTests(&ProvideMissing);
+    QTemporaryFile temp2;
+    QString path2;
+    const ProtectedStore::Read read = ProtectedStore::MaterializeForRead(
+        target, Purpose, &temp2, &path2);
+    QVERIFY2(read == ProtectedStore::Read::Undecryptable, ReadName(read));
+    QVERIFY(!QFile::exists(target));
+    QVERIFY(QFile::exists(target + QStringLiteral(".undecryptable")));
 }
 
 QTEST_GUILESS_MAIN(TestProtectedStore)

@@ -59,9 +59,24 @@ Read MaterializeForRead(const QString &path, const QByteArray &purpose,
         return Read::PlainPath;
     }
 
-    const std::optional<QByteArray> key = SecretStore::FileKey();
+    const SecretStore::KeyResult key = SecretStore::FileKey();
+    if (key.status == SecretStore::Status::Unavailable)
+    {
+        // A locked keyring or a refused prompt, not a lost key: the
+        // envelope decrypts again the moment the store answers. Moving
+        // it aside now would discard readable credentials for nothing,
+        // so it stays exactly as it is and the caller reports that the
+        // stored credentials are unreachable for now (secretstore.h).
+        qWarning("SnmpB: the OS credential store could not be reached; %s "
+                 "was left untouched and its credentials are unavailable "
+                 "for now",
+                 qPrintable(path));
+        return Read::StoreUnavailable;
+    }
+
     QByteArray plain;
-    if (!key || !FileCrypto::Decrypt(*key, purpose, bytes, &plain))
+    if (key.status != SecretStore::Status::Ready ||
+        !FileCrypto::Decrypt(key.key, purpose, bytes, &plain))
     {
         SetAside(path);
         qWarning("SnmpB: %s could not be decrypted and was kept as %s "
@@ -91,8 +106,9 @@ PublishResult Publish(const QString &plainPath, const QString &target,
     plain.close();
 
     QByteArray out;
-    const std::optional<QByteArray> key = SecretStore::FileKey();
-    if (key && FileCrypto::Encrypt(*key, purpose, bytes, &out))
+    const SecretStore::KeyResult key = SecretStore::FileKey();
+    if (key.status == SecretStore::Status::Ready &&
+        FileCrypto::Encrypt(key.key, purpose, bytes, &out))
     {
         QSaveFile save(target);
         if (!save.open(QIODevice::WriteOnly) ||
@@ -103,7 +119,12 @@ PublishResult Publish(const QString &plainPath, const QString &target,
         return PublishResult::Encrypted;
     }
 
-    if (!key)
+    // Strictly no store at all (or a key known lost): the deliberate
+    // fallback. Anything else -- Ready with a refused cipher, or a store
+    // that exists but cannot be reached -- refuses the save; falling back
+    // there would downgrade an encrypted file to plaintext just because
+    // a keyring was locked (secretstore.h).
+    if (key.status == SecretStore::Status::Missing)
     {
         // No OS store: keep the file usable, plaintext and owner-only.
         QSaveFile save(target);
@@ -114,6 +135,14 @@ PublishResult Publish(const QString &plainPath, const QString &target,
             return PublishResult::Failed;
         WarnNoSecretStore();
         return PublishResult::PlainFallback;
+    }
+
+    if (key.status == SecretStore::Status::Unavailable)
+    {
+        qWarning("SnmpB: the OS credential store could not be reached; %s "
+                 "was not rewritten",
+                 qPrintable(target));
+        return PublishResult::StoreUnavailable;
     }
 
     return PublishResult::Failed;

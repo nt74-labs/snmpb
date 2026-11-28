@@ -529,6 +529,13 @@ void Agent::Init()
             // Moved aside and warned about by MaterializeForRead; start
             // with no USM users, like a fresh install.
             break;
+        case ProtectedStore::Read::StoreUnavailable:
+            // The store that holds the envelope's key cannot be reached --
+            // a locked keyring, a refused prompt. The file is intact and
+            // untouched; start with no USM users and write nothing, so the
+            // next start on a working keyring finds the users again
+            // (protectedstore.h refuses the downgrade).
+            break;
         }
     }
 

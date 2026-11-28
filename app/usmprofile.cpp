@@ -6,6 +6,32 @@
 #include "protectedstore.h"
 
 #include <QTemporaryFile>
+#include <QMessageBox>
+
+namespace {
+
+// The plaintext fallback changes the at-rest protection of a stored
+// credential file, and it must not be something a user only learns from
+// stderr. One box per process: the condition does not change between
+// saves (protectedstore.cpp logs the same fact once). The same helper
+// exists in agentprofile.cpp for the other credential file.
+void WarnPlaintextFallbackOnce(const QString &what)
+{
+    static bool said = false;
+    if (said)
+        return;
+    said = true;
+    QMessageBox::information(
+        nullptr, QObject::tr("SnmpB"),
+        QObject::tr("No operating-system credential store is available "
+                    "here, so the %1 stay on disk as plain text, "
+                    "readable only by your user account. A machine with "
+                    "a keyring or keychain stores them encrypted.")
+            .arg(what),
+        QMessageBox::Ok);
+}
+
+} // namespace
 
 USMProfileManager::~USMProfileManager()
 {
@@ -147,7 +173,19 @@ void USMProfileManager::Execute ()
                                             UsmCredentialPurpose))
             {
             case ProtectedStore::PublishResult::Encrypted:
+                break;
             case ProtectedStore::PublishResult::PlainFallback:
+                WarnPlaintextFallbackOnce(tr("USM users"));
+                break;
+            case ProtectedStore::PublishResult::StoreUnavailable:
+                QMessageBox::warning(
+                    nullptr, tr("SnmpB"),
+                    tr("SnmpB could not save the USM users: the operating "
+                       "system's credential store could not be reached, "
+                       "for example because the keyring is locked. "
+                       "Nothing was written; the users on disk are "
+                       "unchanged."),
+                    QMessageBox::Ok);
                 break;
             case ProtectedStore::PublishResult::Failed:
                 qWarning("SnmpB: could not update %s; the last USM "
