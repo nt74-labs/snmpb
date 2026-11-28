@@ -347,13 +347,18 @@ void AgentProfileManager::WriteConfigFile ()
         WarnPlaintextFallbackOnce(s, tr("agent profiles"));
         break;
     case ProtectedStore::PublishResult::StoreUnavailable:
-        QMessageBox::warning(
-            nullptr, tr("SnmpB"),
+        // Status line, not a modal: this save also happens during app
+        // teardown, where a modal would wedge a headless run for good --
+        // the smoke boot, the automated UI sweep -- and annoy a desktop
+        // user on quit. The refusal itself is the security property:
+        // nothing was written, the envelope on disk is unchanged. This
+        // is only the announcement of that fact.
+        s->MainUI()->Query->showMessage(
             tr("SnmpB could not save the agent profiles: the operating "
                "system's credential store could not be reached, for "
                "example because the keyring is locked. Nothing was "
                "written; the profiles on disk are unchanged."),
-            QMessageBox::Ok);
+            true);
         break;
     case ProtectedStore::PublishResult::Failed:
         qWarning("SnmpB: could not update %s; the last profile change "

@@ -6,7 +6,6 @@
 #include "protectedstore.h"
 
 #include <QTemporaryFile>
-#include <QMessageBox>
 
 namespace {
 
@@ -180,14 +179,18 @@ void USMProfileManager::Execute ()
                 WarnPlaintextFallbackOnce(s, tr("USM users"));
                 break;
             case ProtectedStore::PublishResult::StoreUnavailable:
-                QMessageBox::warning(
-                    nullptr, tr("SnmpB"),
+                // Status line, not a modal: same reasoning as the agent
+                // profile save -- a modal from teardown wedges headless
+                // runs, and the refusal itself already guarantees the
+                // file on disk is unchanged. The log carries the same
+                // text (protectedstore.cpp).
+                s->MainUI()->Query->showMessage(
                     tr("SnmpB could not save the USM users: the operating "
                        "system's credential store could not be reached, "
                        "for example because the keyring is locked. "
                        "Nothing was written; the users on disk are "
                        "unchanged."),
-                    QMessageBox::Ok);
+                    true);
                 break;
             case ProtectedStore::PublishResult::Failed:
                 qWarning("SnmpB: could not update %s; the last USM "
