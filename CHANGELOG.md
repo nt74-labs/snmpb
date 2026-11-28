@@ -16,8 +16,8 @@ versioning follows [Semantic Versioning](https://semver.org/).
   next save stored the communities and passphrases in **plaintext**
   with no user-visible notice. Failures are now classified: a platform
   with no store, or a key known lost, keeps the documented plaintext
-  fallback as before — now announced in a dialog, once, not only on
-  stderr — while a store that exists but cannot service the call
+  fallback as before — now announced on the query status line, once,
+  not only on stderr — while a store that exists but cannot service the call
   refuses the operation: the envelope stays byte-identical where it is,
   the save is declined with a message that names the cause, and
   everything decrypts again once the store answers. The macOS path no

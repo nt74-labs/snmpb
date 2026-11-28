@@ -21,22 +21,23 @@ namespace {
 
 // The plaintext fallback changes the at-rest protection of a stored
 // credential file, and it must not be something a user only learns from
-// stderr. One box per process: the condition does not change between
-// saves (protectedstore.cpp logs the same fact once).
-void WarnPlaintextFallbackOnce(const QString &what)
+// stderr. Status line, once per process: visible for as long as the
+// condition holds, and deliberately not a modal -- the same announcement
+// from a headless run or an automated UI sweep must not wedge the
+// process waiting for a click (protectedstore.cpp logs it once too).
+void WarnPlaintextFallbackOnce(Snmpb *snmpb, const QString &what)
 {
     static bool said = false;
     if (said)
         return;
     said = true;
-    QMessageBox::information(
-        nullptr, QObject::tr("SnmpB"),
+    snmpb->MainUI()->Query->showMessage(
         QObject::tr("No operating-system credential store is available "
                     "here, so the %1 stay on disk as plain text, "
                     "readable only by your user account. A machine with "
                     "a keyring or keychain stores them encrypted.")
             .arg(what),
-        QMessageBox::Ok);
+        false);
 }
 // Populating a page is not an edit, so the widgets whose set*() emits a
 // connected signal get blocked while the page is filled: the transport combo,
@@ -343,7 +344,7 @@ void AgentProfileManager::WriteConfigFile ()
     case ProtectedStore::PublishResult::Encrypted:
         break;
     case ProtectedStore::PublishResult::PlainFallback:
-        WarnPlaintextFallbackOnce(tr("agent profiles"));
+        WarnPlaintextFallbackOnce(s, tr("agent profiles"));
         break;
     case ProtectedStore::PublishResult::StoreUnavailable:
         QMessageBox::warning(
