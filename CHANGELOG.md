@@ -243,6 +243,16 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **The discovery scan wrote the log widget from its own thread.** snmp++
+  delivers its logging through one global sink, and that sink appended
+  straight to the log view -- widget calls, from whatever thread happened
+  to run the request. A discovery scan runs on a worker thread, so its
+  logging (notably the "User unknown" warning for every peer without a
+  valid USM user, at whatever level the Log tab had enabled) wrote the
+  log view off the GUI thread: undefined behaviour that surfaces as
+  repaint glitches or a crash mid-scan. The sink now copies the line and
+  queues the append to the widget's own thread, so a scan's logging
+  lands exactly like the main thread's.
 - **Blocking calls mislabelled agent answers as send failures.** snmp++'s
   blocking API returns the PDU's error-status as the call status — in the
   library's own words, "an error status is a valid pdu, the caller needs
