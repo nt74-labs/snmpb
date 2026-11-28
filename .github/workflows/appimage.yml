@@ -25,7 +25,9 @@ name: appimage
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    # Tag pushes are release.yml's business: it builds the AppImage in
+    # its own Debian 12 container job, so a tag never pays twice for
+    # this build.
   workflow_dispatch:
 
 concurrency:

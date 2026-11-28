@@ -24,10 +24,21 @@ packaging/linux/make-appimage.sh dist/AppDir dist
 
 # macOS -> DMG
 cmake --preset macos-release && cmake --build --preset macos-release
-cmake --install build/macos-release --prefix dist/macos
-codesign --force --deep --options runtime --sign "$DEV_ID" dist/macos/snmpb.app
-xcrun notarytool submit ... && xcrun stapler staple dist/macos/snmpb.app
 cpack --preset macos-dmg                # DragNDrop -> .dmg
+```
+
+The macOS step is the one with a history of wrong instructions: `cpack
+--preset macos-dmg` cuts the image from its own staging copy -- it re-runs
+the install rules into `_CPack_Packages/`, and *that* is where
+`macdeployqt` deploys the bundle. Anything signed, notarized or stapled
+on a `dist/` copy first never reaches the dmg. For a signed release, sign
+and staple the *staged* bundle (`_CPack_Packages/DragNDrop/.../snmpb.app`)
+before the image is cut, or attach a bundle notarized outside cpack. CI
+ships the unsigned image (no signing certificates are configured as
+repository secrets); the bundle inside still carries `macdeployqt`'s
+ad-hoc signature.
+
+```bash
 
 # Windows -> MSI
 cmake --preset windows-release && cmake --build --preset windows-release
@@ -60,10 +71,20 @@ interactively.
 
 ## Publish
 
-- [ ] `SHA256SUMS` for every artefact
-- [ ] CycloneDX SBOM (`cyclonedx-cmake` or `syft`)
-- [ ] git tag `v<version>`, annotated
-- [ ] release notes = the `CHANGELOG.md` section
+- [ ] git tag `v<version>`, annotated, on main
+- [ ] `.github/workflows/release.yml` turns the tag into a draft release:
+      three artefacts, the source archive, one SHA256SUMS over all of
+      them, notes from the CHANGELOG. A `-rc` tag drafts from
+      `[Unreleased]`; a final tag needs its dated `## [<version>] -`
+      section and no `[Unreleased]` left; the preflight refuses a tag
+      that disagrees with `project()`, `vcpkg.json` or the AppStream
+      release entry, or that is not on main.
+- [ ] review the draft, spot-check one SHA256SUMS line, publish
+- [ ] signing is a secrets-gated follow-up: with no certificates
+      configured the draft ships unsigned binaries (macOS keeps
+      macdeployqt's ad-hoc signature); when certificates exist, sign in
+      the release job between artifact download and checksums, against
+      the cpack staging copy on macOS
 - [ ] confirm no third-party source is vendored (`git ls-files | grep -E
       '^(libsmi|libtomcrypt|snmp\+\+|qwt)/'` returns nothing)
 
