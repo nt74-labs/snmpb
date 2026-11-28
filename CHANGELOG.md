@@ -243,6 +243,33 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **Blocking calls mislabelled agent answers as send failures.** snmp++'s
+  blocking API returns the PDU's error-status as the call status — in the
+  library's own words, "an error status is a valid pdu, the caller needs
+  to know about it" — but the TLS and table paths compared the status
+  against SNMP_CLASS_SUCCESS alone. The consequences read like transport
+  trouble: a noSuchName over TLS printed "Could not send the GET
+  request", a v1 single-GET read "The agent did not answer", a v1 table
+  that simply ended reported "Could not read the table", and the v1
+  rescue path for a row with one missing column — one GET per cell —
+  could never run, because its trigger also required the SUCCESS status
+  a blocking noSuchName never returns, so such a row showed every column
+  as "not available". These calls now treat a non-negative status as an
+  answer and render it — the PDU's error-status surfaces through the
+  same reporting the asynchronous path uses — while only a negative
+  status reports a send failure.
+- **The last page of a TLS walk was never shown.** The TLS walker pages
+  through the subtree with blocking GETBULKs, and it stopped inside the
+  page whose first varbind left the subtree or ended the MIB view —
+  before rendering that page. The ending page usually carries real rows
+  ahead of its terminator, and they were dropped: a table that ended
+  mid-page was silently missing its tail, and the summary counted whole
+  pages once more on top of what the renderer had already counted. The
+  walker now trims the terminator tail and renders the in-scope prefix
+  through the same renderer the asynchronous walk uses, leaving the
+  request and object counters with that renderer, so the summary counts
+  what was shown. A walk that dies midway now also keeps its error
+  message instead of being summarized as "Finished" when it did not.
 - **SNMPv3 DES privacy failed on installed copies.** OpenSSL 3 keeps DES
   and RC4 in the legacy provider, a module file libcrypto loads from the
   path compiled into it at build time — the build machine's prefix

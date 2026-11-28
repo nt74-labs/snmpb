@@ -910,11 +910,15 @@ void Agent::WalkTls(const QString &oid)
     if (WalkIsSingleObject(oid))
     {
         const int status = snmp->get(*req.pdu, *req.target);
-        if (status == SNMP_CLASS_SUCCESS)
+        // A negative status is the only "could not send"; a positive one
+        // is the answer's PDU error-status (the blocking-call convention,
+        // see SendRequest), which the callback reports as such.
+        if (status >= 0)
         {
             AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
             // The callback may have found a real failure (a REPORT, an empty
-            // response); do not paper over it with the explanation.
+            // response, a PDU error-status); do not paper over it with the
+            // explanation.
             if (!results->statusIsError())
                 results->setStatus(tr("Finished: 1 request(s), 1 object(s) — a "
                                       "single object with nothing below it, so "
@@ -938,13 +942,12 @@ void Agent::WalkTls(const QString &oid)
     emit StartWalk(true);
 
     const Oid root = theoid;
-    bool finished = false;
-    while (!stop && !finished)
+    while (!stop)
     {
         const int status = snmp->get_bulk(
             *req.pdu, *req.target, ap ? ap->GetNonRepeaters() : 0,
             ap ? ap->GetMaxRepetitions() : 10);
-        if (status != SNMP_CLASS_SUCCESS)
+        if (status < 0) // transport or session failure; see SendRequest
         {
             ReportSendFailure(results, "next GETBULK", status);
             break;
@@ -962,35 +965,38 @@ void Agent::WalkTls(const QString &oid)
                                true);
             break;
         }
-
         Vb last;
+        int inScope = 0;
         for (int i = 0; i < count; i++)
         {
             Vb vb;
             req.pdu->get_vb(vb, i);
             if (vb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW)
-            {
-                finished = true;
                 break;
-            }
             Oid current;
             vb.get_oid(current);
             // GETBULK is lexicographic: once an OID leaves the subtree, so
-            // has the walk.
+            // has the walk -- and every vb after that one does too.
             if (current.nCompare(root.len(), root))
-            {
-                finished = true;
                 break;
-            }
             last = vb;
+            inScope++;
         }
-        if (finished)
-            break;
 
-        requests++;
-        objects += count;
-        // Render this page through the same callback the async path uses.
-        AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
+        // The page that ends the walk usually carries in-scope rows ahead
+        // of the vb that left the subtree or ended the view; rendering only
+        // whole pages dropped them. Trim the tail and render the prefix
+        // through the same callback the async path uses. The callback owns
+        // the request and object counters, so the summary counts what was
+        // shown, not what the transport carried.
+        if (inScope > 0)
+        {
+            req.pdu->trim(count - inScope);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
+        }
+
+        if (inScope < count)
+            break;
 
         req.pdu->set_vblist(&last, 1);
     }
@@ -1000,7 +1006,10 @@ void Agent::WalkTls(const QString &oid)
               .arg(requests).arg(objects)
         : tr("Finished: %1 request(s), %2 object(s)")
               .arg(requests).arg(objects);
-    results->setStatus(summary, false);
+    // The error paths above have already said what went wrong (a send
+    // failure, a PDU error); the summary must not paper over those.
+    if (!results->statusIsError())
+        results->setStatus(summary, false);
 
     s->MibModuleObj()->SetLoadingPolicy(policy);
     emit StartWalk(false);
@@ -1608,14 +1617,17 @@ Agent::SingleResult Agent::SingleGet(Request req,
                                      QString *error)
 {
     const int status = snmp->get(*req.pdu, *req.target);
-    const int pdu_error = (status == SNMP_CLASS_SUCCESS)
-                              ? req.pdu->get_error_status()
-                              : SNMP_ERROR_SUCCESS;
+    // The blocking call returns the PDU's error-status when the agent
+    // answered and a negative class code when it did not (see
+    // SendRequest), so "answered" is anything non-negative.
+    const bool answered = (status >= 0);
+    const int pdu_error = answered ? req.pdu->get_error_status()
+                                   : SNMP_ERROR_SUCCESS;
     Vb vb;
-    if (status == SNMP_CLASS_SUCCESS)
+    if (answered)
         req.pdu->get_vb(vb, 0);
 
-    if (status != SNMP_CLASS_SUCCESS)
+    if (!answered)
     {
         *error = tr("The agent did not answer: %1").arg(ErrorText(status));
         return SingleResult::RequestFailed;
@@ -2476,7 +2488,15 @@ void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
     const bool tls = TlsProfileSelected();
     const int status = tls ? SendBlocking(req, op) : SendAsync(req, op);
 
-    if (status != SNMP_CLASS_SUCCESS)
+    // snmp++'s blocking calls return the PDU's error-status as the call
+    // status when the agent *answered* -- "an error status is a valid pdu,
+    // the caller needs to know about it" (uxsnmp.cpp) -- and a negative
+    // SNMP_CLASS_* code only when the request never completed. The async
+    // send is queue-only and never returns a positive code, so one test
+    // separates both worlds here: only a negative status means "could not
+    // send"; a positive one still has a response to render, and the
+    // callback reports its error-status the way the async run would.
+    if (status < 0)
     {
         ReportSendFailure(s->MainUI()->Query->results(), RequestNoun(op),
                           status);
@@ -2699,13 +2719,18 @@ void Agent::TableViewFrom(const QString& oid)
 
         const int error = req.pdu->get_error_status();
 
-        if (status == SNMP_CLASS_SUCCESS)
+        // Same convention as SendRequest: a non-negative status is an
+        // answer (the blocking call returns the PDU's error-status, so a
+        // v1 "noSuchName" for a missing column reaches here as a positive
+        // status), a negative one is a transport failure.
+        const bool answered = (status >= 0);
+        if (answered)
             req.pdu->get_vblist(row_vbs.data(), row_vbs.size());
 
-        const bool row_failed = (status != SNMP_CLASS_SUCCESS) ||
+        const bool row_failed = !answered ||
                                 ((error != SNMP_ERROR_SUCCESS) &&
                                  (error != SNMP_ERROR_NO_SUCH_NAME));
-        const bool v1_missing_column = (status == SNMP_CLASS_SUCCESS) &&
+        const bool v1_missing_column = answered &&
                                        (error == SNMP_ERROR_NO_SUCH_NAME);
 
         if (v1_missing_column)
@@ -2783,7 +2808,12 @@ void Agent::TableViewFrom(const QString& oid)
 
     if (!stop_reason.isEmpty())
         table->setStatus(stop_reason, true);
-    else if (next_status != SNMP_CLASS_SUCCESS)
+    // A v1 agent answers noSuchName to the get_next that steps past the
+    // last row -- the normal end of the table, not a failure (the blocking
+    // call returns it as a positive status; see SendRequest). Everything
+    // else non-zero genuinely could not read the table to the end.
+    else if (next_status != SNMP_CLASS_SUCCESS &&
+             next_status != SNMP_ERROR_NO_SUCH_NAME)
         table->setStatus(tr("Could not read the table: %1")
                              .arg(ErrorText(next_status)), true);
     else
