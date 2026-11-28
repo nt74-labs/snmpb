@@ -237,22 +237,46 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "MSI install failed: $($p.ExitCode)" }
           $bin = 'C:\Program Files\SnmpB\bin'
           if (-not (Test-Path "$bin\legacy.dll")) { throw 'legacy.dll missing from the install' }
-          # Run it exactly the way app/main.cpp will at run time: the module
-          # search pointed at the install's bin directory, the same libcrypto
-          # vcpkg built for the app, and a DES encrypt -- the operation
-          # SNMPv3 privacy needs the legacy provider for.  A missing or
-          # broken legacy.dll fails the build instead of failing at a
+          # Prove it with the installed files themselves, not a CLI:
+          # vcpkg's openssl port builds no command-line apps unless its
+          # "tools" feature is requested (which would cost a 10-minute
+          # rebuild per run for one check), and any external OpenSSL
+          # would test its own libcrypto instead of ours.  Instead, load
+          # the shipped libcrypto and make the two calls snmp++ makes
+          # for SNMPv3 DES (auth_priv.cpp): OPENSSL_MODULES pointed at
+          # the install's bin directory, OSSL_PROVIDER_load("legacy"),
+          # then EVP_CIPHER_fetch("DES-CBC").  A missing or broken
+          # legacy.dll fails the build here instead of failing at a
           # user's first DES session.
           $env:OPENSSL_MODULES = $bin
-          $env:PATH = "$PWD\vcpkg_installed\x64-windows\bin;$env:PATH"
-          $openssl = "$PWD\vcpkg_installed\x64-windows\tools\openssl\openssl.exe"
-          if (-not (Test-Path $openssl)) { throw "$openssl not found" }
-          'snmpb' | & $openssl enc -des-cbc -K 0123456789abcdef `
-            -iv 0102030405060708 -nosalt -provider legacy -e > $null
-          if ($LASTEXITCODE -ne 0) {
-            throw 'legacy provider did not load from the installed tree; SNMPv3 DES would fail'
+          $env:PATH = "$bin;$env:PATH"   # DllImport must find the shipped libcrypto
+          Add-Type -TypeDefinition @'
+              using System;
+              using System.Runtime.InteropServices;
+              public static class OsslProbe {
+                  [DllImport("libcrypto-3-x64.dll", CallingConvention = CallingConvention.Cdecl)]
+                  public static extern IntPtr OSSL_PROVIDER_load(IntPtr handle,
+                      [MarshalAs(UnmanagedType.LPStr)] string name);
+                  [DllImport("libcrypto-3-x64.dll", CallingConvention = CallingConvention.Cdecl)]
+                  public static extern int OSSL_PROVIDER_unload(IntPtr provider);
+                  [DllImport("libcrypto-3-x64.dll", CallingConvention = CallingConvention.Cdecl)]
+                  public static extern IntPtr EVP_CIPHER_fetch(IntPtr ctx,
+                      [MarshalAs(UnmanagedType.LPStr)] string algorithm, IntPtr properties);
+                  [DllImport("libcrypto-3-x64.dll", CallingConvention = CallingConvention.Cdecl)]
+                  public static extern void EVP_CIPHER_free(IntPtr cipher);
+              }
+          '@
+          $prov = [OsslProbe]::OSSL_PROVIDER_load([IntPtr]::Zero, 'legacy')
+          if ($prov -eq [IntPtr]::Zero) {
+              throw 'legacy provider did not load from the installed tree; SNMPv3 DES would fail'
           }
-          'loaded: legacy provider serves DES from the installed tree'
+          $des = [OsslProbe]::EVP_CIPHER_fetch([IntPtr]::Zero, 'DES-CBC', [IntPtr]::Zero)
+          if ($des -eq [IntPtr]::Zero) {
+              throw 'DES-CBC unavailable after loading the legacy provider'
+          }
+          'loaded: the installed legacy provider serves DES-CBC'
+          [OsslProbe]::EVP_CIPHER_free($des)
+          [OsslProbe]::OSSL_PROVIDER_unload($prov)
           $p = Start-Process msiexec -ArgumentList '/x', $msi, '/qn', '/norestart' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI uninstall failed: $($p.ExitCode)" }
       - uses: actions/upload-artifact@v4
