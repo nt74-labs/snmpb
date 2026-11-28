@@ -39,6 +39,7 @@ jobs:
   appimage:
     name: AppImage (Debian 12, oldest glibc)
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     container: debian:12
     env:
       SNMPB_DEPS_PREFIX: /opt/snmpb-deps
@@ -47,7 +48,7 @@ jobs:
       # and the test runs need it on the loader path (see ci.yml, linux job).
       LD_LIBRARY_PATH: /opt/qt-6.12.1/lib
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: System dependencies
         run: |
@@ -125,7 +126,7 @@ jobs:
           test -s dist/SHA256SUMS
 
       - name: Upload the artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SnmpB-AppImage
           path: |

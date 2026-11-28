@@ -58,10 +58,18 @@ if "%TARBALL%"=="" set "TARBALL=%WORK%\net-snmp-%VERSION%.tar.gz"
 
 if not exist "%TARBALL%" (
   echo downloading net-snmp %VERSION%
-  curl.exe -sSL --retry 3 -o "%TARBALL%" ^
+    curl.exe -fsSL --retry 3 -o "%TARBALL%" ^
     "https://downloads.sourceforge.net/project/net-snmp/net-snmp/%VERSION%/net-snmp-%VERSION%.tar.gz"
   if errorlevel 1 exit /b 1
 )
+
+REM The content is pinned, whatever supplied it: this download, or a
+REM NETSNMP_TARBALL copy from a cache or another machine. A corrupt or
+REM HTML "error page" tarball must fail here with a message, not as a
+REM mystery in the unpacker or the build. Re-pin this hash together with
+REM NETSNMP_VERSION.
+set NETSNMP_SHA256=16707719f833184a4b72835dac359ae188123b06b5e42817c00790d7dc1384bf
+powershell -NoProfile -Command "if ((Get-FileHash -Algorithm SHA256 '%TARBALL%').Hash -ne '%NETSNMP_SHA256%') { Write-Host 'net-snmp tarball hash mismatch: delete it and retry, or point NETSNMP_TARBALL at a fresh copy of %VERSION%'; exit 1 }" || exit /b 1
 
 echo extracting
 if exist "%WORK%\net-snmp-%VERSION%" rmdir /s /q "%WORK%\net-snmp-%VERSION%"
