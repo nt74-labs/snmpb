@@ -29,6 +29,7 @@
 #undef slots
 #undef emit
 #include <libsecret/secret.h>
+#include <gio/gio.h>   // g_error_matches, G_DBUS_ERROR
 #pragma pop_macro("emit")
 #pragma pop_macro("slots")
 #pragma pop_macro("signals")
@@ -49,6 +50,37 @@ QByteArray GenerateKey()
 }
 } // namespace
 
+// The one entry point, plus the test override (secretstore.h). The platform
+// implementations classify their failures: a store that exists but fails
+// right now must reach the caller differently from a platform that has no
+// store at all, because only the latter may trigger the plaintext fallback.
+namespace
+{
+SecretStore::KeyProvider g_keyProvider = nullptr;
+}
+
+void SecretStore::SetKeyProviderForTests(KeyProvider provider)
+{
+    g_keyProvider = provider;
+}
+
+SecretStore::KeyResult FileKeyWindows();
+SecretStore::KeyResult FileKeyMacOS();
+SecretStore::KeyResult FileKeyLinux();
+
+SecretStore::KeyResult SecretStore::FileKey()
+{
+    if (g_keyProvider)
+        return g_keyProvider();
+#if defined(Q_OS_WIN)
+    return FileKeyWindows();
+#elif defined(Q_OS_MACOS)
+    return FileKeyMacOS();
+#else
+    return FileKeyLinux();
+#endif
+}
+
 #if defined(Q_OS_WIN)
 
 namespace
@@ -59,7 +91,7 @@ QString BlobPath()
 }
 } // namespace
 
-std::optional<QByteArray> SecretStore::FileKey()
+SecretStore::KeyResult FileKeyWindows()
 {
     DATA_BLOB in, out;
     QByteArray key;
@@ -70,30 +102,37 @@ std::optional<QByteArray> SecretStore::FileKey()
         const QByteArray wrapped = blob.readAll();
         blob.close();
         if (wrapped.isEmpty())
-            return std::nullopt;
+        // An empty blob carries no key and regenerating can strand
+        // nothing: known gone, the deliberate fallback applies.
+        return { QByteArray(), SecretStore::Status::Missing };
         in.pbData = reinterpret_cast<BYTE *>(
             const_cast<char *>(wrapped.constData()));
         in.cbData = static_cast<DWORD>(wrapped.size());
         if (!CryptUnprotectData(&in, nullptr, nullptr, nullptr, nullptr, 0,
                                 &out))
-            return std::nullopt;  // different user or machine: key lost
+            // Different user or machine: the key is known lost, not stuck
+            // behind a failure; the fallback (and the migration on the
+            // next save) is the intended recovery.
+            return { QByteArray(), SecretStore::Status::Missing };
         key = QByteArray(reinterpret_cast<const char *>(out.pbData),
                          static_cast<int>(out.cbData));
         LocalFree(out.pbData);
         if (key.size() != 32)
-            return std::nullopt;
-        return key;
+            // Provably not our format: regenerate silently and every
+            // envelope written under the real key is stranded.
+            return { QByteArray(), SecretStore::Status::Missing };
+        return { key, SecretStore::Status::Ready };
     }
 
     key = GenerateKey();
     if (key.isEmpty())
-        return std::nullopt;
+        return { QByteArray(), SecretStore::Status::Unavailable };
     in.pbData = reinterpret_cast<BYTE *>(
         const_cast<char *>(key.constData()));
     in.cbData = static_cast<DWORD>(key.size());
     if (!CryptProtectData(&in, L"SnmpB configuration file key", nullptr,
                           nullptr, nullptr, 0, &out))
-        return std::nullopt;
+        return { QByteArray(), SecretStore::Status::Unavailable };
     const QByteArray wrapped(reinterpret_cast<const char *>(out.pbData),
                              static_cast<int>(out.cbData));
     LocalFree(out.pbData);
@@ -103,8 +142,8 @@ std::optional<QByteArray> SecretStore::FileKey()
     QSaveFile save(BlobPath());
     if (!save.open(QIODevice::WriteOnly) ||
         save.write(wrapped) != wrapped.size() || !save.commit())
-        return std::nullopt;
-    return key;
+        return { QByteArray(), SecretStore::Status::Unavailable };
+    return { key, SecretStore::Status::Ready };
 }
 
 #elif defined(Q_OS_MACOS)
@@ -129,7 +168,7 @@ CFMutableDictionaryRef ItemAttributes()
 }
 } // namespace
 
-std::optional<QByteArray> SecretStore::FileKey()
+SecretStore::KeyResult FileKeyMacOS()
 {
     // Lookup first: the common case on every start after the first.
     CFMutableDictionaryRef query = ItemAttributes();
@@ -147,24 +186,37 @@ std::optional<QByteArray> SecretStore::FileKey()
                        static_cast<int>(CFDataGetLength(found)));
         CFRelease(found);
         if (key.size() == 32)
-            return key;
-        return std::nullopt;  // not our format; do not overwrite blindly
+            return { key, SecretStore::Status::Ready };
+        // Not our format: overwriting it would strand every envelope
+        // written under the real key. Known unusable, not transient.
+        return { QByteArray(), SecretStore::Status::Missing };
     }
     if (found != nullptr)
         CFRelease(found);
+
+    if (status != errSecItemNotFound)
+    {
+        // The lookup failed for another reason: the keychain is locked,
+        // the user denied the prompt, the security server is down. The
+        // item most likely still exists behind the failure, so
+        // generating a replacement here would strand every existing
+        // envelope, and a plaintext save would hide that it happened.
+        // The caller refuses the operation instead (secretstore.h).
+        return { QByteArray(), SecretStore::Status::Unavailable };
+    }
 
     // Not there: generate, store, and hand out. ThisDeviceOnly keeps the
     // key off any synchronization service -- the whole point is that the
     // ciphertext without this key is useless.
     QByteArray key = GenerateKey();
     if (key.isEmpty())
-        return std::nullopt;
+        return { QByteArray(), SecretStore::Status::Unavailable };
     CFDataRef keyData = CFDataCreate(kCFAllocatorDefault,
                                      reinterpret_cast<const UInt8 *>(
                                          key.constData()),
                                      key.size());
     if (!keyData)
-        return std::nullopt;
+        return { QByteArray(), SecretStore::Status::Unavailable };
     CFMutableDictionaryRef add = ItemAttributes();
     CFDictionarySetValue(add, kSecValueData, keyData);
     CFDictionarySetValue(add, kSecAttrAccessible,
@@ -174,7 +226,7 @@ std::optional<QByteArray> SecretStore::FileKey()
     CFRelease(keyData);
 
     if (status == errSecSuccess)
-        return key;
+        return { key, SecretStore::Status::Ready };
     // A duplicate (added between the lookup and here) is fine -- read it.
     if (status == errSecDuplicateItem)
     {
@@ -192,17 +244,17 @@ std::optional<QByteArray> SecretStore::FileKey()
                                 static_cast<int>(CFDataGetLength(data)));
             CFRelease(data);
             if (existing.size() == 32)
-                return existing;
+                return { existing, SecretStore::Status::Ready };
         }
         if (data != nullptr)
             CFRelease(data);
     }
-    return std::nullopt;
+    return { QByteArray(), SecretStore::Status::Unavailable };
 }
 
 #else // Linux / other Unix
 
-std::optional<QByteArray> SecretStore::FileKey()
+SecretStore::KeyResult FileKeyLinux()
 {
 #ifdef SNMPB_HAVE_LIBSECRET
     // Every reserved field, in order: four then three gints and four
@@ -223,21 +275,40 @@ std::optional<QByteArray> SecretStore::FileKey()
         KeyAccount, nullptr);
     if (error)
     {
+        // "The name org.freedesktop.secrets is not owned by any process"
+        // at lookup time means there is no secret service on this bus at
+        // all -- the documented headless case, where the plaintext
+        // fallback applies. (Residual, unchanged from before: the same
+        // error is also visible for the first seconds of a session whose
+        // keyring service has not come up yet; a save in that window
+        // still falls back.) Every other error -- the collection is
+        // locked, the unlock prompt was dismissed, the service failed
+        // mid-call -- means the key sits behind a failure, and the save
+        // must be refused rather than downgraded.
+        const bool noService =
+            g_error_matches(error, G_DBUS_ERROR,
+                            G_DBUS_ERROR_SERVICE_UNKNOWN) ||
+            g_error_matches(error, G_DBUS_ERROR,
+                            G_DBUS_ERROR_NAME_HAS_NO_OWNER);
         g_error_free(error);
-        return std::nullopt;
+        return { QByteArray(),
+                 noService ? SecretStore::Status::Missing
+                           : SecretStore::Status::Unavailable };
     }
     if (value)
     {
         QByteArray key = QByteArray::fromBase64(QByteArray(value));
         secret_password_free(value);
         if (key.size() == 32)
-            return key;
-        return std::nullopt;
+            return { key, SecretStore::Status::Ready };
+        // Not our format: overwriting it would strand every envelope
+        // written under the real key. Known unusable, not transient.
+        return { QByteArray(), SecretStore::Status::Missing };
     }
 
     QByteArray key = GenerateKey();
     if (key.isEmpty())
-        return std::nullopt;
+        return { QByteArray(), SecretStore::Status::Unavailable };
     gboolean stored = secret_password_store_sync(
         &schema, SECRET_COLLECTION_DEFAULT,
         "SnmpB configuration file key",
@@ -246,11 +317,11 @@ std::optional<QByteArray> SecretStore::FileKey()
     if (error)
         g_error_free(error);
     if (!stored)
-        return std::nullopt;
-    return key;
+        return { QByteArray(), SecretStore::Status::Unavailable };
+    return { key, SecretStore::Status::Ready };
 #else
     // Built without libsecret: no OS store to ask, the caller falls back.
-    return std::nullopt;
+    return { QByteArray(), SecretStore::Status::Missing };
 #endif
 }
 

@@ -27,14 +27,39 @@
 #define SECRETSTORE_H
 
 #include <QByteArray>
-#include <optional>
 
 namespace SecretStore
 {
-// The key, creating and storing it on first call. nullopt when the OS
-// store is unavailable, refused, or unusable for another reason -- the
-// caller's signal to fall back (protectedstore.h) rather than to fail.
-std::optional<QByteArray> FileKey();
-}
+// Three outcomes, because the caller must not treat two of them alike:
+//   Ready        the key, delivered.
+//   Missing      nothing to encrypt with, and it is not coming back: the
+//                platform has no store (a headless Linux machine, a build
+//                without libsecret) or the stored key is provably unusable
+//                (a DPAPI blob from another user or machine, a wrong-size
+//                item). The deliberate plaintext fallback applies
+//                (protectedstore.h).
+//   Unavailable  a store exists but cannot service the call right now:
+//                a locked keyring, a dismissed unlock prompt, a first
+//                generation that could not be written. The key is
+//                probably intact behind the failure. Never fall back and
+//                never displace a stored envelope on this outcome; the
+//                save is refused and retried later.
+enum class Status { Ready, Missing, Unavailable };
 
+struct KeyResult
+{
+    QByteArray key;   // non-empty only with Status::Ready
+    Status status;
+};
+
+// The key, creating and storing it on first call.
+KeyResult FileKey();
+
+// Test seam: a function standing in for the platform store, so the
+// refusal and fallback branches run deterministically on every machine
+// and CI runner, whatever the host's own store does. Production code
+// never calls this; passing nullptr restores the real implementation.
+using KeyProvider = KeyResult (*)();
+void SetKeyProviderForTests(KeyProvider provider);
+}
 #endif // SECRETSTORE_H

@@ -7,6 +7,25 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Security
+- **A locked or unreachable credential store no longer downgrades the
+  stored credentials.** The store layer reported one flat outcome, so a
+  keyring that failed *right now* — locked at login, unlock prompt
+  dismissed, D-Bus not ready — was treated like a machine that has no
+  store at all: the encrypted `agents.ini` and `usm_users.dat` were
+  moved aside as `.undecryptable` (the profiles looked lost), and the
+  next save stored the communities and passphrases in **plaintext**
+  with no user-visible notice. Failures are now classified: a platform
+  with no store, or a key known lost, keeps the documented plaintext
+  fallback as before — now announced in a dialog, once, not only on
+  stderr — while a store that exists but cannot service the call
+  refuses the operation: the envelope stays byte-identical where it is,
+  the save is declined with a message that names the cause, and
+  everything decrypts again once the store answers. The macOS path no
+  longer responds to a denied Keychain by generating a replacement key
+  that would strand every existing envelope. The refusal and fallback
+  branches are pinned by tests (injected store providers), so they run
+  in CI regardless of the runner's own keyring.
+
 - **The credential files are owner-only and encrypted at rest.** `agents.ini`
   holds the read and write communities and the TLS key passphrase, and
   `usm_users.dat` holds the USM authentication and privacy passwords in

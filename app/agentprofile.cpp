@@ -18,6 +18,26 @@
 
 namespace {
 
+
+// The plaintext fallback changes the at-rest protection of a stored
+// credential file, and it must not be something a user only learns from
+// stderr. One box per process: the condition does not change between
+// saves (protectedstore.cpp logs the same fact once).
+void WarnPlaintextFallbackOnce(const QString &what)
+{
+    static bool said = false;
+    if (said)
+        return;
+    said = true;
+    QMessageBox::information(
+        nullptr, QObject::tr("SnmpB"),
+        QObject::tr("No operating-system credential store is available "
+                    "here, so the %1 stay on disk as plain text, "
+                    "readable only by your user account. A machine with "
+                    "a keyring or keychain stores them encrypted.")
+            .arg(what),
+        QMessageBox::Ok);
+}
 // Populating a page is not an edit, so the widgets whose set*() emits a
 // connected signal get blocked while the page is filled: the transport combo,
 // the spin boxes, the protocol check boxes and the TLS version/verify pair.
@@ -74,6 +94,13 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     case ProtectedStore::Read::TempPath:
     case ProtectedStore::Read::Undecryptable:
         // Undecryptable was moved aside and warned about; start empty.
+        break;
+    case ProtectedStore::Read::StoreUnavailable:
+        // The envelope is intact, but the store holding its key cannot be
+        // reached right now (locked, refused). Start the session empty and
+        // write nothing: the stored file decrypts again once the store
+        // answers, and no code below may migrate or rewrite it
+        // (protectedstore.h).
         break;
     case ProtectedStore::Read::PlainPath:
         if (QFile::exists(plainPath))
@@ -314,7 +341,18 @@ void AgentProfileManager::WriteConfigFile ()
                                     AgentsCredentialPurpose))
     {
     case ProtectedStore::PublishResult::Encrypted:
+        break;
     case ProtectedStore::PublishResult::PlainFallback:
+        WarnPlaintextFallbackOnce(tr("agent profiles"));
+        break;
+    case ProtectedStore::PublishResult::StoreUnavailable:
+        QMessageBox::warning(
+            nullptr, tr("SnmpB"),
+            tr("SnmpB could not save the agent profiles: the operating "
+               "system's credential store could not be reached, for "
+               "example because the keyring is locked. Nothing was "
+               "written; the profiles on disk are unchanged."),
+            QMessageBox::Ok);
         break;
     case ProtectedStore::PublishResult::Failed:
         qWarning("SnmpB: could not update %s; the last profile change "
