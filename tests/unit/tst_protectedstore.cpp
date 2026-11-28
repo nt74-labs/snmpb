@@ -354,6 +354,11 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     QFile plain(target);
     QVERIFY(plain.open(QIODevice::ReadOnly));
     QCOMPARE(plain.readAll(), content);
+    // Windows-only: closed before phase 2 publishes over this file. The
+    // open read handle does not share delete, so the replacing rename in
+    // QSaveFile::commit() fails with access denied where POSIX would let
+    // it through -- the phase-2 marker printed "Failed" until this close.
+    plain.close();
 
     // A machine that once had a store: its envelope's key is unreachable
     // for good (the blob came from another machine or user), so reading
