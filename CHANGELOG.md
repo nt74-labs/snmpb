@@ -52,6 +52,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
   administrators; the manual documents that.
 
 ### Added
+- **A tag now produces the whole release.** A push of an annotated `v*`
+  tag runs `release.yml`: a preflight refuses a tag whose version
+  disagrees with `project()`, `vcpkg.json`, the AppStream release entry
+  or the CHANGELOG section, and refuses a tag that is not on main; then
+  the AppImage, the MSI and the dmg are built from the tagged commit
+  (recipes verbatim from the CI jobs, tests included), the
+  corresponding-source archive is wrapped beside them, and a draft
+  GitHub release opens with one SHA256SUMS over all five assets and the
+  CHANGELOG section as the notes. An rc tag names its artefacts
+  2.0.0-rc.1 and drafts from `[Unreleased]`; a final tag requires its
+  dated section first. dmgs ship unsigned until signing certificates
+  are configured as secrets -- and docs/release.md now tells the truth
+  about the signing order: cpack cuts the image from its own staging
+  copy of the install rules, so signing a `dist/` copy, as the old
+  checklist ordered, never reached the dmg.
 - **The bundled third-party notices travel with every artefact.** The
   redistributor's obligations for the components the packages bundle --
   Qt 6 and its ICU build, OpenSSL 3 with the legacy provider module,

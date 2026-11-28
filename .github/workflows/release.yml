@@ -1,0 +1,457 @@
+# The release pipeline.  A push of an annotated v<version> tag builds all
+# three artefacts from the tagged commit, wraps the source archive beside
+# them, and opens a draft GitHub release with checksums and the CHANGELOG
+# section as notes -- no manual step between tag and reviewable draft.
+#
+# The build recipes inside are verbatim copies of the green workflows
+# (ci.yml's windows and macos jobs, appimage.yml's container job).  They
+# are duplicated rather than refactored into shared workflow files on
+# purpose: ci.yml is verified on every push to main, and this file must
+# not put that at risk.  When a recipe changes, change both places; the
+# recipes list their pinned inputs inline.
+#
+# Tag ownership lives here: ci.yml and appimage.yml run on pushes to
+# main only, and a tag therefore pays for exactly one build of each
+# artefact.  Tests run inside these jobs too -- a tag is cut from a
+# green main commit, but the artefacts a release ships must be built
+# and proven by this very run, not by an earlier, different build.
+#
+# Signing is deliberately absent: no code-signing certificates are
+# configured as repository secrets, so every step that would use one is
+# skipped rather than faked.  The slot for it is between the artefact
+# download and the checksum step in the release job below; when secrets
+# exist, sign there (codesign against the CPack staging copy -- cpack
+# re-runs the install rules into _CPack_Packages, so signing anything
+# outside the staging tree does not reach the dmg -- and signtool on the
+# MSI), and note that the macOS bundle already carries macdeployqt's
+# ad-hoc signature.  See docs/release.md for the manual flow.
+
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: preflight (version agreement, guarded tag)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      notes: ${{ steps.check.outputs.notes }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Version agreement and tag guards
+        id: check
+        run: |
+          set -eu
+          [ "${GITHUB_REF_TYPE}" = "tag" ] || { echo "not a tag ref" >&2; exit 1; }
+          tag="${GITHUB_REF_NAME#v}"
+
+          # Final releases and prereleases share the base version:
+          # 2.0.0 and 2.0.0-rc.1 both take artefacts named from 2.0.0
+          # by project(); the letter suffix is a release-layer concern.
+          base="${tag%%-*}"
+          pre=false
+          case "$tag" in
+            *-rc*) pre=true ;;
+          esac
+
+          cmake_v=$(sed -n 's/^[[:space:]]*VERSION[[:space:]]\([0-9][0-9.]*\)[[:space:]]*$/\1/p' \
+            CMakeLists.txt | head -1)
+          [ "$cmake_v" = "$base" ] ||
+            { echo "tag v$tag vs project() VERSION $cmake_v" >&2; exit 1; }
+
+          vcpkg_v=$(python3 -c 'import json; print(json.load(open("vcpkg.json"))["version"])')
+          [ "$vcpkg_v" = "$base" ] ||
+            { echo "tag v$tag vs vcpkg.json version $vcpkg_v" >&2; exit 1; }
+
+          grep -qF "<release version=\"$base\"" app/org.snmpb.SnmpB.metainfo.xml ||
+            { echo "no AppStream <release> entry for $base" >&2; exit 1; }
+
+          # A final tag needs its dated CHANGELOG section and must have
+          # emptied [Unreleased]; an rc draftspeaks from [Unreleased].
+          if [ "$pre" = false ]; then
+            grep -qF "## [$tag] - " CHANGELOG.md ||
+              { echo "CHANGELOG.md has no '## [$tag] - <date>' section" >&2; exit 1; }
+            ! grep -qF '## [Unreleased]' CHANGELOG.md ||
+              { echo "CHANGELOG.md still has [Unreleased] items" >&2; exit 1; }
+            notes=$(awk -v st="## [$tag] - " -v nx="## [" \
+              'index($0, st)==1 {f=1; next} f && index($0, nx)==1 {f=0} f' CHANGELOG.md)
+          else
+            grep -qF '## [Unreleased]' CHANGELOG.md ||
+              { echo "prerelease needs a [Unreleased] section for its notes" >&2; exit 1; }
+            notes=$(awk -v st="## [Unreleased]" -v nx="## [" \
+              'index($0, st)==1 {f=1; next} f && index($0, nx)==1 {f=0} f' CHANGELOG.md)
+          fi
+          [ -n "$notes" ] || { echo "empty release notes" >&2; exit 1; }
+
+          # The tag must point at a commit that is on main: a release
+          # never ships a state ci.yml has not certified.
+          git fetch --no-tags origin +main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main ||
+            { echo "tag $GITHUB_REF_NAME is not on main" >&2; exit 1; }
+
+          {
+            echo "version=$tag"
+            echo 'notes<<SNMPB_NOTES_EOF'
+            printf '%s\n' "$notes"
+            echo 'SNMPB_NOTES_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+  appimage:
+    name: AppImage (Debian 12, oldest glibc)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: debian:12
+    env:
+      SNMPB_DEPS_PREFIX: /opt/snmpb-deps
+      QT_PREFIX: /opt/qt-6.12.1
+      LD_LIBRARY_PATH: /opt/qt-6.12.1/lib
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: System dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libsnmp-dev libssl-dev openssl zlib1g-dev \
+            libarchive-tools curl python3 ca-certificates git file \
+            libgl1 libegl1 libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 \
+            libxcb-cursor0 libglib2.0-0 libdbus-1-3 libdrm2 \
+            libsecret-1-0 libsecret-1-dev \
+            libgl-dev \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-randr0 \
+            libxcb-shm0 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 \
+            xvfb xauth
+
+      - name: snmp++ 4.0.2 (pinned tarball, patches)
+        run: |
+          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
+            tools/snmppp-build.sh
+
+      - name: Qt 6.12.1 (desktop archive)
+        run: |
+          tools/qt-archive-install.sh \
+            linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+            qtbase qtsvg icu --prefix "$QT_PREFIX"
+
+      - name: Configure, build
+        run: |
+          cmake --preset ci-linux \
+            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++" \
+            -DCMAKE_PREFIX_PATH="$QT_PREFIX"
+          cmake --build --preset ci-linux --parallel "$(nproc)"
+
+      - name: Install into the AppDir
+        run: |
+          cmake --install build/ci-linux --prefix dist/AppDir/usr
+
+      - name: linuxdeploy, Qt plugin, appimagetool
+        run: |
+          mkdir -p /opt/appimage-tools
+          curl -fsSL --retry 3 -o /opt/appimage-tools/linuxdeploy \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage
+          curl -fsSL --retry 3 -o /opt/appimage-tools/linuxdeploy-plugin-qt \
+            https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/1-alpha-20250213-1/linuxdeploy-plugin-qt-x86_64.AppImage
+          curl -fsSL --retry 3 -o /opt/appimage-tools/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /opt/appimage-tools/*
+          echo /opt/appimage-tools >> "$GITHUB_PATH"
+
+      - name: Build the AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          QMAKE: /opt/qt-6.12.1/bin/qmake6
+          LD_LIBRARY_PATH: /opt/qt-6.12.1/lib
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          packaging/linux/make-appimage.sh dist/AppDir dist
+
+      - name: Smoke the artifact (boots on the bundled Qt, headless)
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          LANG: C.UTF-8
+          SNMPB_AUTO_QUIT_MS: "15000"
+        run: |
+          xvfb-run -a -e xvfb.log ./dist/SnmpB-*.AppImage --version
+          xvfb-run -a -e xvfb.log ./dist/SnmpB-*.AppImage
+          test -s dist/SHA256SUMS
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: SnmpB-AppImage
+          path: |
+            dist/*.AppImage
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  windows:
+    name: windows-11 MSI (MSVC 2022, Qt 6.12)
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      SNMPB_DEPS_PREFIX: C:/snmpb-deps
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: MSVC environment (vcvars64)
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: x64
+
+      - name: Qt 6.12.1 (desktop archive, msvc2022_64)
+        shell: bash
+        run: |
+          tools/qt-archive-install.sh \
+            windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64 \
+            qtbase qtsvg --prefix /c/Qt/6.12.1/msvc2022_64
+
+      - name: OpenSSL (vcpkg manifest)
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows
+          # A native tool's non-zero exit does not stop a pwsh script on
+          # its own; without this check a failed install flows on into a
+          # missing-OpenSSL configure.
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed: $LASTEXITCODE" }
+          Add-Content $env:GITHUB_ENV "OPENSSL_ROOT_DIR=$PWD\vcpkg_installed\x64-windows"
+          # netsnmp-build.cmd drives the win32 tree with perl; vcpkg fetched
+          # one for the OpenSSL port, and its directory goes on PATH. A
+          # missing perl must not fail the step: net-snmp's build reports
+          # the real problem if it needs it.
+          $perl = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT\downloads\tools\perl" `
+            -Recurse -Filter perl.exe -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if ($perl) {
+            Add-Content $env:GITHUB_ENV "VCPKG_PERL=$(Split-Path -Parent $perl.FullName)"
+          }
+
+      - name: net-snmp 5.9 (win32 DLLs, from source)
+        shell: cmd
+        run: |
+          set "PATH=%VCPKG_PERL%;%PATH%"
+          tools\netsnmp-build.cmd
+
+      - name: snmp++ 4.0.2 (pinned tarball, patches)
+        shell: cmd
+        run: tools\snmppp-build.cmd
+
+      - name: Configure, build, test
+        shell: cmd
+        run: |
+          rem Each line must fail the step on its own: cmd runs the whole
+          rem block regardless, so a failed producer would otherwise be
+          rem masked by whatever succeeds after it. || exit /b 1 stops
+          rem the block at the first real failure.
+          cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=c:/snmpb-deps;C:/Qt/6.12.1/msvc2022_64" || exit /b 1
+          cmake --build --preset windows-release --parallel || exit /b 1
+          if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
+          copy "C:\Qt\6.12.1\msvc2022_64\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
+          set "PATH=C:\Qt\6.12.1\msvc2022_64\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
+          ctest --test-dir build\windows-release -C Release --output-on-failure
+
+      - name: WiX 3.14 (installer toolset)
+        shell: pwsh
+        run: |
+          # The binaries zip needs no installer and no admin rights; WiX 3.14.1
+          # is the toolset the re-02 packaging run verified.
+          curl.exe -fsSL --retry 3 -o wix314-binaries.zip `
+            https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
+          # An immutable release asset: pin its content, so a truncated
+          # mirror or a redirect page fails here and not inside WiX.
+          if ((Get-FileHash wix314-binaries.zip).Hash -ne
+              '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31') {
+            throw 'wix314-binaries.zip hash mismatch'
+          }
+          Expand-Archive wix314-binaries.zip -DestinationPath C:\wix314
+          Add-Content $env:GITHUB_ENV "CPACK_WIX_ROOT=C:\wix314"
+
+      - name: MSI package
+        shell: cmd
+        run: cpack --preset windows-msi
+
+      - name: Installed-tree OpenSSL provider check
+        shell: pwsh
+        run: |
+          # 12.1(3): the MSI must be able to use the legacy provider from its
+          # own bin directory -- OpenSSL 3 otherwise keeps DES out of reach of
+          # an installed copy.  Install the package, run the provider probe
+          # (tools/windows/legacy-probe.ps1) as a child process, then prove
+          # the package uninstalls cleanly.  The probe P/Invokes the shipped
+          # libcrypto, and a native DLL stays mapped for the life of its host
+          # process, so it must not share this process with the uninstaller:
+          # with the files open, the installer's deletions fail with 1603.
+          $msi = (Get-ChildItem build/windows-release/*.msi | Select-Object -First 1).FullName
+          $p = Start-Process msiexec -ArgumentList '/i', $msi, '/qn', '/norestart' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "MSI install failed: $($p.ExitCode)" }
+          & pwsh -NoProfile -File tools/windows/legacy-probe.ps1
+          if ($LASTEXITCODE -ne 0) {
+            throw 'the installed legacy provider did not serve DES-CBC; SNMPv3 DES would fail'
+          }
+          $p = Start-Process msiexec -ArgumentList '/x', $msi, '/qn', '/norestart' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "MSI uninstall failed: $($p.ExitCode)" }
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: SnmpB-win64-msi
+          path: build/windows-release/*.msi
+          if-no-files-found: error
+
+  macos:
+    name: macos dmg (Homebrew Qt 6.12)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
+      # macos-base builds CMAKE_PREFIX_PATH from this; Homebrew's qt is
+      # keg-only, so without it find_package(Qt6) fails on a fresh runner.
+      HOMEBREW_PREFIX: /opt/homebrew
+      PKG_CONFIG_PATH: /opt/homebrew/opt/net-snmp/lib/pkgconfig
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Homebrew dependencies
+        run: |
+          brew install cmake ninja pkg-config qt net-snmp openssl@3
+
+      - name: snmp++ 4.0.2 (pinned tarball, patches)
+        run: |
+          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(sysctl -n hw.ncpu)" \
+            tools/snmppp-build.sh
+
+      - name: Configure, build, test
+        run: |
+          cmake --preset macos-release \
+            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++"
+          cmake --build --preset macos-release --parallel "$(sysctl -n hw.ncpu)"
+          ctest --preset macos-release --output-on-failure
+
+      - name: DMG package
+        # cpack stages its own copy of the install tree (this is where
+        # macdeployqt runs, inside _CPack_Packages) and cuts the dmg from
+        # that; there is deliberately no `cmake --install` to a dist path
+        # first -- anything deployed outside the staging tree never
+        # reaches the image (see docs/release.md).
+        run: cpack --preset macos-dmg
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: SnmpB-macos-dmg
+          path: build/macos-release/*.dmg
+          if-no-files-found: error
+
+  source:
+    name: source archive
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Build the corresponding-source archive
+        # git archive of the tagged tree, including the patches that the
+        # bundled libraries are built with; the script writes the tarball
+        # and its checksum.  No build tools, no apt packages -- only git
+        # and coreutils, which the runner already has.
+        run: tools/make-source-archive.sh "$GITHUB_REF_NAME"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: SnmpB-source
+          path: |
+            snmpb-*-source.tar.gz
+            snmpb-*-source.tar.gz.sha256
+          if-no-files-found: error
+
+  release:
+    name: draft release (checksums, notes, assets)
+    needs: [preflight, appimage, windows, macos, source]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+      NOTES: ${{ needs.preflight.outputs.notes }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Stage the artefacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: SnmpB-AppImage
+          path: files/appimage
+      - name: Stage the msi
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: SnmpB-win64-msi
+          path: files/msi
+      - name: Stage the dmg
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: SnmpB-macos-dmg
+          path: files/dmg
+      - name: Stage the source archive
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: SnmpB-source
+          path: files/source
+
+      - name: Checksums over the release files
+        # The artefacts arrive named from project()'s base version; the
+        # release names them with the full tag version (2.0.0-rc.1, not
+        # 2.0.0), so a draft can never be mistaken for the final.  The
+        # per-build checksum files (the AppImage SHA256SUMS, the source
+        # .sha256) die here: one SHA256SUMS file covers the release,
+        # over the final names.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir release
+          mv files/appimage/* files/msi/* files/dmg/* files/source/* release/
+          rm -f release/SHA256SUMS release/*.sha256
+          base=$(sed -n 's/^[[:space:]]*VERSION[[:space:]]\([0-9][0-9.]*\)[[:space:]]*$/\1/p' \
+            CMakeLists.txt | head -1)
+          if [ "$VERSION" != "$base" ]; then
+            for f in release/SnmpB-"$base"* release/snmpb-"$base"*; do
+              [ -e "$f" ] || continue
+              mv "$f" "$(printf '%s' "$f" | sed "s/$base/$VERSION/")"
+            done
+          fi
+          cd release
+          sha256sum SnmpB-"$VERSION"* snmpb-"$VERSION"* > "SHA256SUMS-$VERSION.txt"
+          printf '%s\n' "$NOTES" > notes.md
+          ls -l
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          args=(release create "$GITHUB_REF_NAME" --draft
+            --title "SnmpB $VERSION" --notes-file release/notes.md)
+          case "$VERSION" in
+            *-rc*) args+=(--prerelease) ;;
+          esac
+          gh "${args[@]}" release/SnmpB-"$VERSION"* release/snmpb-"$VERSION"* \
+            release/SHA256SUMS-"$VERSION".txt
+
+          # The no-manual-step acceptance: the draft must already hold
+          # all five assets.
+          n=$(gh release view "$GITHUB_REF_NAME" --json assets -q '.assets | length')
+          [ "$n" -ge 5 ] || { echo "expected at least 5 assets, got $n" >&2; exit 1; }
+          gh release view "$GITHUB_REF_NAME" --json assets -q '.assets[].name'

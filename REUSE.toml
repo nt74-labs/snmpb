@@ -93,6 +93,14 @@ path = "packaging/licenses/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "The upstream projects named in each file"
 SPDX-License-Identifier = "LicenseRef-ThirdParty-Notice-Text"
+
+# CI and release workflow definition files: no per-file headers there,
+# same project authorship as the rest of the build and docs material.
+[[annotations]]
+path = [".github/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 SnmpB contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
 [[annotations]]
 path = ["CMakePresets.json", "*.md", "docs/**", ".gitignore"]
 precedence = "aggregate"
