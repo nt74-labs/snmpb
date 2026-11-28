@@ -325,6 +325,21 @@ else()
         DESTINATION ${CMAKE_INSTALL_DOCDIR} RENAME LICENSE.txt)
 endif()
 
+# The third-party notices travel with every binary: the redistributors'
+# obligations are not met by SnmpB's own licence text alone. CPack WIX
+# harvests the whole install tree into the MSI, the AppImage gets the
+# same directory under /usr/share/doc inside the AppDir, and macOS keeps
+# it inside the bundle next to the licence. (THIRD-PARTY-NOTICES.txt is
+# part of the licenses/ directory; the FILES/DIRECTORY split would only
+# duplicate it.)
+if(APPLE)
+    install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/
+        DESTINATION "snmpb.app/Contents/Resources/licenses")
+else()
+    install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/
+        DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses)
+endif()
+
 if(UNIX AND NOT APPLE)
     install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/org.snmpb.SnmpB.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

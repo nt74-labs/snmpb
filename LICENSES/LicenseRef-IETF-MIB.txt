@@ -5,6 +5,9 @@ The files under mibs/ are SNMP MIB modules published by:
   - the IETF (RFC-defined modules) and the IANA,
   - the IETF Trust, in the form distributed with net-snmp and libsmi,
   - individual vendors (Cisco, Nortel, etc.) who publish their own MIBs.
+  - university research groups (Jacobs University Bremen, and the
+    Institut fuer Betriebssysteme at TU Braunschweig) whose research
+    MIBs are redistributed in the form distributed with libsmi,
 
 They are redistributed here unmodified and are not covered by the GPL that
 applies to SnmpB.  Copyright in each module remains with its authors; the
