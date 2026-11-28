@@ -1583,6 +1583,27 @@ the missing Windows patches 0007/0008 change log formatting only.
 
 ### 12.1 Release blockers
 
+State (2026-11-28): all ten blockers have their fixes in the tree, as
+one batch held back from CI until the Actions quota resets on
+2026-12-01 -- a single push of main verifies the whole batch, about 31
+minutes. Locally unverified commits: `908ca78` (the Windows test fix:
+close the read handle before republishing over the file, the
+open-handle diagnosis from the stderr bisect), `ce918db` (status
+labels), `2ebad0b` (log marshal), `6c38e06` (CI hardening -- its first
+run is the December push itself), `196e814` (notices, annotations,
+source archive) and `7c41983` (release pipeline). Acceptance lines that
+outlive the green run: 2's on-box TLS session with a partial-record
+peer (the Windows 11 box note); 7's TSan sweep, which CI does not run;
+9's `v2.0.0-rc.1` tag rehearsal, which may take December iterations --
+the dmg leg has never been built by a runner (no CI job ever ran
+`cpack --preset macos-dmg`), and signing stays a documented hook until
+certificates exist as secrets. Two known residuals are accepted:
+linuxdeploy keeps printing its per-library copyright warnings in the
+AppImage job (it looks for Debian package doc names; the legal payload
+ships anyway, see `packaging/licenses/`), and the stderr markers in
+`tests/unit/tst_protectedstore.cpp` are temporary bisect scaffolding
+that comes out in one cleanup commit once the batch is green.
+
 1. **Windows TLS could not connect** — fixed in `670bae5` (patch 0002
    now clears `FIONBIO` before `SSL_connect`), verified in both rounds;
    CI green on all platforms. Open: the acceptance run on a Windows 11
