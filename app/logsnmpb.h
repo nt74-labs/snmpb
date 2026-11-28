@@ -61,19 +61,38 @@ public:
 
     AgentLog& operator+=(const LogEntry *log)
     {
-        // appendPlainText scrolls the view to the appended line. While debug
-        // output streams in, that yanks the reader back to the tail on every
-        // line, which makes the older entries unreadable. Follow the tail
-        // only when the view is already at it; otherwise keep the reading
-        // position exactly where the user left it.
-        QScrollBar *bar = out->verticalScrollBar();
-        const bool at_tail = bar->value() >= bar->maximum() - 1;
-        const int position = bar->value();
+        // snmp++ calls this sink from whatever thread ran the request --
+        // the discovery worker is the standing case, and its USM warnings
+        // ("User unknown" at the configured level) are what makes a scan
+        // light this up. Even reading the scroll position is a widget
+        // call, so nothing touches the widget on the calling thread: the
+        // line is copied out (the entry belongs to the caller), and the
+        // whole append runs queued on the widget's own thread. The same
+        // holds when the log fires on the GUI thread itself; the line then
+        // appears on the next spin of the event loop, in FIFO with the
+        // rest. A widget destroyed during shutdown purges its pending
+        // events, so the queued append never lands on a dangling target.
+        const QString line = QString::fromUtf8(log->get_value());
+        QMetaObject::invokeMethod(
+            out,
+            [out, line]()
+            {
+                // appendPlainText scrolls the view to the appended line.
+                // While debug output streams in, that yanks the reader back
+                // to the tail on every line, which makes the older entries
+                // unreadable. Follow the tail only when the view is already
+                // at it; otherwise keep the reading position exactly where
+                // the user left it.
+                QScrollBar *bar = out->verticalScrollBar();
+                const bool at_tail = bar->value() >= bar->maximum() - 1;
+                const int position = bar->value();
 
-        out->appendPlainText(log->get_value());
+                out->appendPlainText(line);
 
-        if (!at_tail)
-            bar->setValue(position);
+                if (!at_tail)
+                    bar->setValue(position);
+            },
+            Qt::QueuedConnection);
         return *this;
     }
 
