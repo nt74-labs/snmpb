@@ -99,6 +99,9 @@ PublishContent(const QTemporaryDir &dir, const QByteArray &content,
     return ProtectedStore::Publish(plain, target, Purpose);
 }
 
+// Named below; declared here because the slot traces below use them.
+static const char *ReadName(ProtectedStore::Read read);
+static const char *PublishName(ProtectedStore::PublishResult result);
 void TestProtectedStore::publishesAndReadsBack()
 {
     QTemporaryDir dir;
@@ -111,6 +114,11 @@ void TestProtectedStore::publishesAndReadsBack()
     QVERIFY2(verdict == ProtectedStore::PublishResult::Encrypted ||
                  verdict == ProtectedStore::PublishResult::PlainFallback,
              "publish must succeed with or without an OS secret store");
+    // Part of the stdout-is-lost chase on the Windows runner: this
+    // slot adapts to the host store, so record which world it saw.
+    // Remove with the other markers when the cause is fixed.
+    std::fprintf(stderr, "[tst-protectedstore] publish verdict: %s\n",
+                 PublishName(verdict));
 
     // What was published is what comes back, through the temp-file bridge.
     QTemporaryFile temp;
@@ -142,6 +150,13 @@ void TestProtectedStore::leavesAnUndecryptableFileAside()
     // reports which world we are in.
     if (SecretStore::FileKey().status != SecretStore::Status::Ready)
     {
+        // Distinguish skip from pass in the stderr trace: the Windows
+        // runner eats QtTest's report, so the skip line would be lost
+        // too. Remove with the other markers.
+        std::fprintf(stderr,
+                     "[tst-protectedstore] aside test skipped: real "
+                     "store status %d\n",
+                     int(SecretStore::FileKey().status));
         // QSKIP's variadic form is a C++20 extension under -Wpedantic, so
         // this is the call it expands to, spelled out.
         QTest::qSkip("no OS secret store here: files are plaintext by "
@@ -326,14 +341,20 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     // as-is. The documented headless behaviour, and a save the user is
     // told about rather than an error.
     SecretStore::SetKeyProviderForTests(&ProvideMissing);
-    QVERIFY2((PublishContent(dir, content, target) ==
-              ProtectedStore::PublishResult::PlainFallback),
+    const ProtectedStore::PublishResult first =
+        PublishContent(dir, content, target);
+    std::fprintf(stderr, "[tst-protectedstore] phase 1 publish: %s\n",
+                 PublishName(first));
+    QVERIFY2(first == ProtectedStore::PublishResult::PlainFallback,
              "a Missing store must publish plaintext, not an envelope");
     QTemporaryFile temp;
     QString plainPath;
-    QCOMPARE(ProtectedStore::MaterializeForRead(target, Purpose, &temp,
-                                                &plainPath),
-             ProtectedStore::Read::PlainPath);
+    const ProtectedStore::Read firstRead =
+        ProtectedStore::MaterializeForRead(target, Purpose, &temp,
+                                           &plainPath);
+    std::fprintf(stderr, "[tst-protectedstore] phase 1 read: %s\n",
+                 ReadName(firstRead));
+    QCOMPARE(firstRead, ProtectedStore::Read::PlainPath);
     QFile plain(target);
     QVERIFY(plain.open(QIODevice::ReadOnly));
     QCOMPARE(plain.readAll(), content);
@@ -343,13 +364,21 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     // keeps today's behaviour -- the credential file moves aside, and the
     // next save starts fresh in the fallback form.
     SecretStore::SetKeyProviderForTests(&ProvideReady);
-    QVERIFY((PublishContent(dir, QByteArrayLiteral("data"), target) ==
-             ProtectedStore::PublishResult::Encrypted));
+    const ProtectedStore::PublishResult second =
+        PublishContent(dir, QByteArrayLiteral("data"), target);
+    std::fprintf(stderr, "[tst-protectedstore] phase 2 publish: %s\n",
+                 PublishName(second));
+    QVERIFY(second == ProtectedStore::PublishResult::Encrypted);
     SecretStore::SetKeyProviderForTests(&ProvideMissing);
     QTemporaryFile temp2;
     QString path2;
     const ProtectedStore::Read read = ProtectedStore::MaterializeForRead(
         target, Purpose, &temp2, &path2);
+    std::fprintf(stderr, "[tst-protectedstore] phase 3 read: %s, target "
+                 "exists: %d, aside exists: %d\n",
+                 ReadName(read), int(QFile::exists(target)),
+                 int(QFile::exists(target +
+                                   QStringLiteral(".undecryptable"))));
     QVERIFY2(read == ProtectedStore::Read::Undecryptable, ReadName(read));
     QVERIFY(!QFile::exists(target));
     QVERIFY(QFile::exists(target + QStringLiteral(".undecryptable")));
