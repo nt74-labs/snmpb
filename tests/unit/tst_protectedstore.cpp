@@ -102,6 +102,7 @@ PublishContent(const QTemporaryDir &dir, const QByteArray &content,
 // Named below; declared here because the slot traces below use them.
 static const char *ReadName(ProtectedStore::Read read);
 static const char *PublishName(ProtectedStore::PublishResult result);
+
 void TestProtectedStore::publishesAndReadsBack()
 {
     QTemporaryDir dir;
@@ -206,9 +207,6 @@ void TestProtectedStore::restrictsThePublishedFileToTheOwner()
 #endif
 }
 
-namespace
-{
-
 // A stable key, so an envelope written before a provider switch still
 // decrypts after it.
 QByteArray FixedTestKey()
@@ -270,8 +268,6 @@ static const char *PublishName(ProtectedStore::PublishResult result)
     }
     return "?";
 }
-
-} // namespace
 
 void TestProtectedStore::refusesDowngradeWhileStoreIsUnavailable()
 {
