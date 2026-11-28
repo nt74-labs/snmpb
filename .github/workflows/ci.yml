@@ -207,7 +207,10 @@ jobs:
           if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
           copy "C:\Qt\6.12.1\msvc2022_64\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\"
           set "PATH=C:\Qt\6.12.1\msvc2022_64\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
-          ctest --test-dir build\windows-release -C Release --output-on-failure
+          rem --verbose is a temporary diagnostic: unit-protectedstore failed
+          rem on the 2026-11-28 run with exit 1 and not a single line of
+          rem test output; drop it once that is understood.
+          ctest --test-dir build\windows-release -C Release --output-on-failure --verbose
 
       - name: WiX 3.14 (installer toolset)
         shell: pwsh
