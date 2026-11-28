@@ -26,6 +26,7 @@ jobs:
   linux:
     name: linux (Qt 6.12, warnings-as-errors)
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
       # The archive Qt ships its own ICU (libicu*.so.73) with no rpath; the
@@ -33,7 +34,7 @@ jobs:
       # loader path for as long as they run against this Qt.
       LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: System dependencies
         run: |
@@ -86,11 +87,12 @@ jobs:
   linux-asan:
     name: linux-asan (ASan/LSan, warnings-as-errors)
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     env:
       SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
       LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: System dependencies
         run: |
@@ -128,6 +130,7 @@ jobs:
   macos:
     name: macos (Homebrew Qt 6.12, warnings-as-errors)
     runs-on: macos-latest
+    timeout-minutes: 30
     env:
       SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
       # macos-base builds CMAKE_PREFIX_PATH from this; Homebrew's qt is
@@ -135,7 +138,7 @@ jobs:
       HOMEBREW_PREFIX: /opt/homebrew
       PKG_CONFIG_PATH: /opt/homebrew/opt/net-snmp/lib/pkgconfig
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Homebrew dependencies
         run: |
@@ -156,13 +159,14 @@ jobs:
   windows:
     name: windows-11 (MSVC 2022, Qt 6.12, warnings-as-errors)
     runs-on: windows-2022
+    timeout-minutes: 60
     env:
       SNMPB_DEPS_PREFIX: C:/snmpb-deps
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: MSVC environment (vcvars64)
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
         with:
           arch: x64
 
@@ -177,6 +181,10 @@ jobs:
         shell: pwsh
         run: |
           & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows
+          # A native tool's non-zero exit does not stop a pwsh script on
+          # its own; without this check a failed install flows on into a
+          # missing-OpenSSL configure.
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed: $LASTEXITCODE" }
           Add-Content $env:GITHUB_ENV "OPENSSL_ROOT_DIR=$PWD\vcpkg_installed\x64-windows"
           # netsnmp-build.cmd drives the win32 tree with perl; vcpkg fetched
           # one for the OpenSSL port, and its directory goes on PATH. A
@@ -202,23 +210,30 @@ jobs:
       - name: Configure, build, test
         shell: cmd
         run: |
-          cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=c:/snmpb-deps;C:/Qt/6.12.1/msvc2022_64"
-          cmake --build --preset windows-release --parallel
+          rem Each line must fail the step on its own: cmd runs the whole
+          rem block regardless, so a failed producer would otherwise be
+          rem masked by whatever succeeds after it. || exit /b 1 stops
+          rem the block at the first real failure.
+          cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=c:/snmpb-deps;C:/Qt/6.12.1/msvc2022_64" || exit /b 1
+          cmake --build --preset windows-release --parallel || exit /b 1
           if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
-          copy "C:\Qt\6.12.1\msvc2022_64\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\"
+          copy "C:\Qt\6.12.1\msvc2022_64\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
           set "PATH=C:\Qt\6.12.1\msvc2022_64\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
-          rem --verbose is a temporary diagnostic: unit-protectedstore failed
-          rem on the 2026-11-28 run with exit 1 and not a single line of
-          rem test output; drop it once that is understood.
-          ctest --test-dir build\windows-release -C Release --output-on-failure --verbose
+          ctest --test-dir build\windows-release -C Release --output-on-failure
 
       - name: WiX 3.14 (installer toolset)
         shell: pwsh
         run: |
           # The binaries zip needs no installer and no admin rights; WiX 3.14.1
           # is the toolset the re-02 packaging run verified.
-          curl.exe -sSL -o wix314-binaries.zip `
+          curl.exe -fsSL --retry 3 -o wix314-binaries.zip `
             https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
+          # An immutable release asset: pin its content, so a truncated
+          # mirror or a redirect page fails here and not inside WiX.
+          if ((Get-FileHash wix314-binaries.zip).Hash -ne
+              '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31') {
+            throw 'wix314-binaries.zip hash mismatch'
+          }
           Expand-Archive wix314-binaries.zip -DestinationPath C:\wix314
           Add-Content $env:GITHUB_ENV "CPACK_WIX_ROOT=C:\wix314"
 
@@ -247,7 +262,7 @@ jobs:
           }
           $p = Start-Process msiexec -ArgumentList '/x', $msi, '/qn', '/norestart' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI uninstall failed: $($p.ExitCode)" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SnmpB-win64-msi
           path: build/windows-release/*.msi
@@ -256,6 +271,7 @@ jobs:
   audit-ui:
     name: UI standards audit (static)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: python3 tools/audit-ui.py
