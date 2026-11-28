@@ -267,6 +267,26 @@ SecretStore::KeyResult FileKeyLinux()
          {nullptr, (SecretSchemaAttributeType)0}},
         0, 0, 0, 0, nullptr, nullptr, nullptr, nullptr};
 
+    // The headless test is "can we speak to a session bus at all?" A
+    // machine with no bus (a container, an SSH session with no desktop:
+    // autolaunch fails, no $DISPLAY, maybe no dbus-launch installed
+    // either) fails HERE, in the connection layer, with an error that is
+    // not a secret-service error at all. There is no store on such a
+    // machine -- that is the documented plaintext-fallback world, and
+    // it must not read as "store unreachable", whose save-refusal would
+    // announce itself with a widget nobody can click in that same
+    // session. Everything below this point is a real secret service
+    // failing, and those cases refuse the save.
+    GError *busError = nullptr;
+    GDBusConnection *bus =
+        g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &busError);
+    if (busError)
+    {
+        g_error_free(busError);
+        return { QByteArray(), SecretStore::Status::Missing };
+    }
+    g_object_unref(bus);
+
     // Attributes are the lookup keys; the secret itself is the key bytes in
     // base64, because the Secret Service stores strings.
     GError *error = nullptr;
