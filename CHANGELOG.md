@@ -52,6 +52,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
   administrators; the manual documents that.
 
 ### Added
+- **The bundled third-party notices travel with every artefact.** The
+  redistributor's obligations for the components the packages bundle --
+  Qt 6 and its ICU build, OpenSSL 3 with the legacy provider module,
+  net-snmp and snmp++ -- were unmet: the artefacts carried only SnmpB's
+  own GPL text, and the installer's licence page claimed no
+  third-party code was bundled while miscalling snmp++ GPL-licensed.
+  Every artefact now installs a licenses directory -- the verbatim
+  upstream notice texts under an umbrella THIRD-PARTY-NOTICES.txt that
+  names each component, its licence, its homepage and its source
+  availability, the Qt LGPL entry with the three-year written offer --
+  into the MSI, the AppImage and the macOS bundle, and the installer's
+  licence page now tells the truth about what ships beside it.
+  `tools/make-source-archive.sh` produces the corresponding-source
+  tarball (this project's tree with every patch under patches/) and its
+  checksum, ready to attach to every public release.
 - **A built-in manual, opened by F1 where you are.** Pressing F1 opens the
   page for the focused dialog or panel — the profile dialog opens the
   profiles page, the USM dialog the SNMPv3 page, a results row the

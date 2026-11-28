@@ -73,6 +73,26 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "IETF Trust and the persons identified as authors of the MIB modules"
 SPDX-License-Identifier = "LicenseRef-IETF-MIB"
 
+
+# The two university research collections name their own organizations in
+# their module text -- Jacobs University Bremen, and the Institut fuer
+# Betriebssysteme at TU Braunschweig -- not the IETF Trust. These blocks
+# come after the generic one above because the last matching annotation
+# is the one that applies.
+[[annotations]]
+path = ["mibs/jacobs/**", "mibs/tubs/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Jacobs University Bremen; Technische Universitaet Braunschweig (IBR)"
+SPDX-License-Identifier = "LicenseRef-IETF-MIB"
+
+# Verbatim upstream licence texts that ship inside the artefacts
+# (packaging/licenses): redistributors' notices, artefact payload rather
+# than project source, each naming its own holder under its own terms.
+[[annotations]]
+path = "packaging/licenses/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "The upstream projects named in each file"
+SPDX-License-Identifier = "LicenseRef-ThirdParty-Notice-Text"
 [[annotations]]
 path = ["CMakePresets.json", "*.md", "docs/**", ".gitignore"]
 precedence = "aggregate"
