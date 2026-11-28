@@ -53,7 +53,26 @@ private slots:
     void restrictsThePublishedFileToTheOwner();
     void refusesDowngradeWhileStoreIsUnavailable();
     void fallsBackDeliberatelyWhenNoStore();
+    // Part of the same chase as the main() markers: on the Windows CI
+    // runner QtTest's stdout report is lost even on a clean exit, so
+    // each slot states on stderr where it is and whether it failed.
+    // Remove with the markers when the cause is fixed.
+    void init();
+    void cleanup();
 };
+
+void TestProtectedStore::init()
+{
+    std::fprintf(stderr, "[tst-protectedstore] begin %s\n",
+                 QTest::currentTestFunction());
+}
+
+void TestProtectedStore::cleanup()
+{
+    std::fprintf(stderr, "[tst-protectedstore] end %s%s\n",
+                 QTest::currentTestFunction(),
+                 QTest::currentTestFailed() ? " FAILED" : "");
+}
 
 static const QByteArray Purpose =
     QByteArrayLiteral("snmpb/test-protected");
