@@ -62,6 +62,13 @@ public slots:
     // the same serialisation the Export action uses.
     QByteArray resultsAsCsv() const;
 
+    // Announces an operational message on this pane's status line
+    // (error = true draws it in the error colour). Public: callers
+    // outside this pane -- the credential-store fallback notice, for
+    // one -- must be able to reach the status line without owning the
+    // pane's private plumbing.
+    void showMessage(const QString &text, bool error = false);
+
 signals:
     // A run started or the table view was requested: the window holding this
     // pane should raise it. The pane cannot do that itself, because whether it
@@ -111,7 +118,6 @@ private:
     QString rowsAsText(const QList<int> &rows, bool withHeader) const;
 
     void setupView(QTableView *view, QueryFilterProxy *proxy);
-    void showMessage(const QString &text, bool error = false);
     void ensureDetailDialog();
 
     QueryResultModel *m_results;
