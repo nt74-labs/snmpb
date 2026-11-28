@@ -7,9 +7,6 @@
 // The tests adapt to the machine they run on. Where the OS secret store is
 // available (Windows DPAPI, macOS Keychain, a Linux desktop session), the
 // published file is an envelope and the round trip goes through it. Where
-// The tests adapt to the machine they run on. Where the OS secret store is
-// available (Windows DPAPI, macOS Keychain, a Linux desktop session), the
-// published file is an envelope and the round trip goes through it. Where
 // it is not (a headless machine), the published file is the
 // plaintext, restricted to the owner, and the store stays out of the way.
 // Both behaviours are the contract; neither is a failure state.
@@ -31,6 +28,21 @@
 #include "filecrypto.h"
 #include "secureconfig.h"
 
+#include <cstdio>
+
+namespace
+{
+// Same chase as the main() markers below: provenance of the silent
+// Windows CI failure. stderr, unbuffered, before everything.
+struct StartupMarker
+{
+    StartupMarker()
+    {
+        std::fprintf(stderr, "[tst-protectedstore] static init\n");
+    }
+};
+const StartupMarker startupMarker;
+} // namespace
 class TestProtectedStore : public QObject
 {
     Q_OBJECT
@@ -324,5 +336,22 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     QVERIFY(QFile::exists(target + QStringLiteral(".undecryptable")));
 }
 
-QTEST_GUILESS_MAIN(TestProtectedStore)
+// A hand-written main rather than QTEST_GUILESS_MAIN, while the Windows CI
+// failure is being chased (silent exit 1, not a line of test output). The
+// stderr markers are unbuffered and survive anything that eats QtTest's
+// buffered stdout, so the next run localises the death: not even "static
+// init" means the process never started; no "main entered" means a bad
+// static constructor; no "qExec returned" means death inside the run.
+int main(int argc, char *argv[])
+{
+    std::fprintf(stderr, "[tst-protectedstore] main entered\n");
+    QCoreApplication app(argc, argv);
+    std::fprintf(stderr, "[tst-protectedstore] core app up\n");
+    TestProtectedStore tc;
+    std::fprintf(stderr, "[tst-protectedstore] running %d test slots\n",
+                 tc.metaObject()->methodCount());
+    const int failed = QTest::qExec(&tc, argc, argv);
+    std::fprintf(stderr, "[tst-protectedstore] qExec returned %d\n", failed);
+    return failed;
+}
 #include "tst_protectedstore.moc"
