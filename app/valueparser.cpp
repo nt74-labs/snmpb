@@ -104,6 +104,35 @@ QString RangeError(const QString &text, const QVector<MibRange> &ranges,
                                       .arg(typeName));
 }
 
+// The wire type itself bounds a value, whether or not the MIB narrowed
+// the range further: an Integer32 above 2^31-1 encodes as a five-byte
+// INTEGER on LP64 and truncates where long is 32 bits, and a counter or
+// gauge beyond 2^32-1 is reduced modulo 2^32 by the encoder. The MIB's
+// ranges can narrow this, never widen it. Returns empty when the value
+// fits the wire; an error sentence when it does not.
+QString WireBoundError(const QString &text, const QString &wireName,
+                       qint64 value, bool isCounter)
+{
+    const qint64 floor = isCounter ? 0 : -2147483648LL;
+    const qint64 ceiling = isCounter ? 4294967295LL : 2147483647LL;
+    if (value >= floor && value <= ceiling)
+        return QString();
+
+    const QVector<MibRange> wire = {MibRange{floor, ceiling}};
+    return RangeError(text, wire, wireName);
+}
+
+// TimeTicks is a 32-bit count of hundredths of a second: a duration a
+// user can reasonably type ("500d") but no agent can carry.
+QString TimeTicksOverflowError(const QString &text)
+{
+    return QStringLiteral("%1 is longer than TimeTicks can carry. The"
+                          " counter holds hundredths of a second, 0 to"
+                          " 4294967295 -- about 497 days -- so a longer"
+                          " duration cannot be set.")
+        .arg(text.trimmed());
+}
+
 QString HexError()
 {
     return QStringLiteral("Hex must be even-length digits after 0x,"
@@ -162,7 +191,7 @@ qint64 TryTicksPretty(const QString &text)
 // number. The "label (n)" form is what this application renders, so both
 // halves must agree when both are given.
 Result ParseInteger(const QString &text, const MibTypeInfo *type,
-                    bool isCounter)
+                    bool isCounter, const QString &wireName)
 {
     Result result;
 
@@ -186,6 +215,15 @@ Result ParseInteger(const QString &text, const MibTypeInfo *type,
                 found = true;
                 if (entry.value == m.captured(2).toLongLong())
                 {
+                    // A named value rides the same wire bound: a broken
+                    // MIB module can name any number it likes.
+                    const QString wireError = WireBoundError(
+                        text, wireName, entry.value, isCounter);
+                    if (!wireError.isEmpty())
+                    {
+                        result.error = wireError;
+                        return result;
+                    }
                     result.form = Form::Integer;
                     result.integer = entry.value;
                     return result;
@@ -224,6 +262,13 @@ Result ParseInteger(const QString &text, const MibTypeInfo *type,
         {
             if (entry.name == body)
             {
+                const QString wireError = WireBoundError(
+                    text, wireName, entry.value, isCounter);
+                if (!wireError.isEmpty())
+                {
+                    result.error = wireError;
+                    return result;
+                }
                 result.form = Form::Integer;
                 result.integer = entry.value;
                 return result;
@@ -272,6 +317,21 @@ Result ParseInteger(const QString &text, const MibTypeInfo *type,
         result.integer = value;
     }
 
+
+    // The wire bound first; the MIB's narrower ranges follow below and
+    // can never widen past it.
+    {
+        const qint64 value =
+            isCounter ? static_cast<qint64>(result.unsigned_)
+                      : result.integer;
+        const QString wireError =
+            WireBoundError(text, wireName, value, isCounter);
+        if (!wireError.isEmpty())
+        {
+            result.error = wireError;
+            return result;
+        }
+    }
     if (type)
     {
         const QVector<MibRange> ranges = type->Ranges();
@@ -310,9 +370,14 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
     switch (syntax)
     {
     case Wire::Integer32:
+        return ParseInteger(text, type, false,
+                            QStringLiteral("Integer32"));
     case Wire::Counter32:
+        return ParseInteger(text, type, true,
+                            QStringLiteral("Counter32"));
     case Wire::Gauge32:
-        return ParseInteger(text, type, syntax != Wire::Integer32);
+        return ParseInteger(text, type, true,
+                            QStringLiteral("Gauge32"));
 
     case Wire::Counter64:
     {
@@ -339,6 +404,11 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
         {
             result.form = Form::Unsigned;
             result.unsigned_ = static_cast<qulonglong>(pretty);
+            if (pretty > 4294967295LL)
+            {
+                result.error = TimeTicksOverflowError(text);
+                return result;
+            }
             return result;
         }
 
@@ -347,6 +417,11 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
         {
             result.form = Form::Unsigned;
             result.unsigned_ = value;
+            if (value > 4294967295ULL)
+            {
+                result.error = TimeTicksOverflowError(text);
+                return result;
+            }
             return result;
         }
 
@@ -398,6 +473,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
                 QVector<qint64> bits;
                 bool ok = true;
                 QString bad;
+                bool tooHigh = false;
 
                 for (const QString &part : parts)
                 {
@@ -435,12 +511,37 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
                         break;
                     }
 
+                    // A huge bit number sizes the value to match --
+                    // "bit8000000000" is a gigabyte -- and past 2^34
+                    // bits overflows the int that sizes it. No MIB
+                    // names bits beyond a few dozen, so the form stops
+                    // here rather than allocate.
+                    if (bit > 1023LL)
+                    {
+                        ok = false;
+                        tooHigh = true;
+                        bad = part;
+                        break;
+                    }
+
                     bits << bit;
                     size = qMax(size, static_cast<int>(bit / 8) + 1);
                 }
 
                 if (!ok)
                 {
+                    if (tooHigh)
+                    {
+                        result.error =
+                            QStringLiteral("%1 is too high. This form"
+                                           " accepts bit numbers up to 1023,"
+                                           " and no MIB names bits beyond a"
+                                           " few dozen; a longer value goes"
+                                           " in as hex (for example"
+                                           " 0x00a1ff).").arg(bad);
+                        return result;
+                    }
+
                     QStringList labels;
                     for (const MibNamedNumber &entry : named)
                         labels << entry.name;

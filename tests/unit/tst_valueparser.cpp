@@ -63,6 +63,10 @@ private slots:
     void negativeEnumRoundTrips();
     void integerGroupedDigits();
     void integerRangeIsEnforced();
+    void integer32RejectsBeyondTheWire();
+    void counter32RejectsBeyondTheWire();
+    void gauge32RejectsBeyondTheWire();
+    void timeTicksRejectsBeyondTheWire();
     void counterRejectsNegative();
     void counter64TakesTheFullRange();
     void timeTicksAcceptsItsOwnRendering();
@@ -74,6 +78,7 @@ private slots:
     void bitsAcceptTheirNames();
     void bitsAcceptBitNumbers();
     void bitsRejectUnknownNames();
+    void bitsRejectHugeBitNumbers();
     void oidTakesDottedNumericOnly();
     void ipAddressTakesDottedQuad();
     void ipAddressTakesHexBytes();
@@ -171,6 +176,82 @@ void TestValueParser::integerRangeIsEnforced()
     const Result bad = Parse(Wire::Integer32, QStringLiteral("9"), &type);
     QVERIFY(bad.error.contains(QStringLiteral("1..6")));
     QVERIFY(bad.error.contains(QStringLiteral("9 is outside")));
+}
+
+void TestValueParser::integer32RejectsBeyondTheWire()
+{
+    // Without a MIB range the old parser let anything through: an
+    // Integer32 above 2^31-1 encodes as a five-byte INTEGER on LP64 and
+    // truncates where long is 32 bits. The wire type itself is the bound.
+    const Result max = Parse(Wire::Integer32,
+                             QStringLiteral("2147483647"), nullptr);
+    QCOMPARE(max.form, Result::Form::Integer);
+    QCOMPARE(max.integer, qlonglong(2147483647));
+
+    const Result min = Parse(Wire::Integer32,
+                             QStringLiteral("-2147483648"), nullptr);
+    QCOMPARE(min.form, Result::Form::Integer);
+    QCOMPARE(min.integer, qlonglong(-2147483648));
+
+    const Result overMax = Parse(Wire::Integer32,
+                                 QStringLiteral("2147483648"), nullptr);
+    QVERIFY(!overMax.error.isEmpty());
+    QVERIFY(overMax.error.contains(QStringLiteral("2147483647")));
+
+    const Result underMin = Parse(Wire::Integer32,
+                                  QStringLiteral("-2147483649"), nullptr);
+    QVERIFY(!underMin.error.isEmpty());
+    QVERIFY(underMin.error.contains(QStringLiteral("-2147483648")));
+
+    // A MIB range narrows further but the wire bound is reported first:
+    // the MIB cannot widen the wire type.
+    FakeType narrowed;
+    narrowed.ranges = {{1, 6}};
+    const Result wireReport =
+        Parse(Wire::Integer32, QStringLiteral("3000000000"), &narrowed);
+    QVERIFY(!wireReport.error.isEmpty());
+    QVERIFY(wireReport.error.contains(QStringLiteral("2147483647")));
+}
+
+void TestValueParser::counter32RejectsBeyondTheWire()
+{
+    const Result good = Parse(Wire::Counter32,
+                              QStringLiteral("4294967295"), nullptr);
+    QCOMPARE(good.form, Result::Form::Unsigned);
+    QCOMPARE(good.unsigned_, qulonglong(4294967295ULL));
+
+    const Result bad = Parse(Wire::Counter32,
+                             QStringLiteral("4294967296"), nullptr);
+    QVERIFY(!bad.error.isEmpty());
+    QVERIFY(bad.error.contains(QStringLiteral("4294967295")));
+}
+
+void TestValueParser::gauge32RejectsBeyondTheWire()
+{
+    const Result bad = Parse(Wire::Gauge32,
+                             QStringLiteral("4294967296"), nullptr);
+    QVERIFY(!bad.error.isEmpty());
+    QVERIFY(bad.error.contains(QStringLiteral("Gauge32")));
+}
+
+void TestValueParser::timeTicksRejectsBeyondTheWire()
+{
+    // 500 days is a duration a user can reasonably type; it no longer
+    // encodes silently truncated.
+    const Result bad = Parse(Wire::TimeTicks,
+                             QStringLiteral("500d 00:00:00.00"), nullptr);
+    QVERIFY(!bad.error.isEmpty());
+    QVERIFY(bad.error.contains(QStringLiteral("497")));
+
+    const Result raw = Parse(Wire::TimeTicks,
+                             QStringLiteral("4294967296"), nullptr);
+    QVERIFY(!raw.error.isEmpty());
+    QVERIFY(raw.error.contains(QStringLiteral("4294967295")));
+
+    const Result good = Parse(Wire::TimeTicks,
+                              QStringLiteral("497d 02:27:52.95"), nullptr);
+    QCOMPARE(good.form, Result::Form::Unsigned);
+    QCOMPARE(good.unsigned_, qulonglong(4294967295ULL));
 }
 
 void TestValueParser::counterRejectsNegative()
@@ -284,6 +365,35 @@ void TestValueParser::bitsRejectUnknownNames()
     QVERIFY(!result.error.isEmpty());
     QVERIFY(result.error.contains(QStringLiteral("up")));
     QVERIFY(result.error.contains(QStringLiteral("sideways")));
+}
+
+void TestValueParser::bitsRejectHugeBitNumbers()
+{
+    // "bit8000000000" used to size the value to a gigabyte, and larger
+    // numbers overflowed the int that sized the array. The form stops at
+    // 1023 -- more than any MIB names -- and names are bounded too, so a
+    // broken module cannot make the dialog allocate.
+    FakeType type;
+    type.named = {{QStringLiteral("up"), 0}};
+
+    const Result tenDigits = Parse(Wire::Bits,
+                                   QStringLiteral("bit8000000000"), &type);
+    QVERIFY(!tenDigits.error.isEmpty());
+    QVERIFY(tenDigits.error.contains(QStringLiteral("1023")));
+
+    FakeType broken;
+    broken.named = {{QStringLiteral("huge"), 4000000000LL}};
+    const Result viaName = Parse(Wire::Bits,
+                                 QStringLiteral("huge"), &broken);
+    QVERIFY(!viaName.error.isEmpty());
+    QVERIFY(viaName.error.contains(QStringLiteral("1023")));
+
+    // The boundary itself is fine: bit 1023 sits in the 128th byte.
+    const Result edge = Parse(Wire::Bits,
+                              QStringLiteral("bit1023"), nullptr);
+    QCOMPARE(edge.form, Result::Form::Bytes);
+    QCOMPARE(edge.bytes.size(), 128);
+    QCOMPARE(static_cast<quint8>(edge.bytes[127]), quint8(0x01));
 }
 
 void TestValueParser::oidTakesDottedNumericOnly()
