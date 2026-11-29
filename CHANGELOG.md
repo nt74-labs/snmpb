@@ -313,6 +313,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **The main window says what the application is.** The title bar read
+  "SnmpB" alone -- a bare name that tells a new user nothing, and the one
+  label in the product that read like a placeholder rather than
+  terminology. Comparable tools put the category in the title
+  ("iReasoning MIB Browser", ManageEngine's "MIB Browser"); SnmpB now
+  titles itself "SnmpB - SNMP MIB Browser". Every other window was already
+  named in domain terms, and the manual now also notes that the row
+  inspector's window title -- "<object> - Variable Binding" -- is the
+  RFC's own name for it.
 - **v1 traps say where they came from, and an early INFORM gets its
   answer.** A v1 trap names the sending agent and its enterprise inside
   the PDU, and neither was ever read: the Agent column showed the UDP
