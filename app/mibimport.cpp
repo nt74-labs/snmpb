@@ -386,7 +386,7 @@ void MibImportDialog::ShowReport(const QString &text)
 {
     QDialog report(this);
     report.setObjectName(QLatin1String("MibImportReport"));
-    report.setWindowTitle(tr("Import MIB — result"));
+    report.setWindowTitle(tr("Import MIB — Result"));
     report.resize(720, 400);
 
     QVBoxLayout *layout = new QVBoxLayout(&report);
@@ -440,7 +440,7 @@ void MibImportDialog::ResolveMissingImports(QStringList modules)
             return;
 
         QMessageBox box(this);
-        box.setWindowTitle(tr("Missing imports"));
+        box.setWindowTitle(tr("Missing Imports"));
         box.setIcon(QMessageBox::Warning);
         box.setText(tr("These modules are imported but not in the MIB library:"));
         box.setInformativeText(missing.join(QStringLiteral("\n")));
