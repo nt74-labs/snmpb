@@ -942,6 +942,12 @@ void Agent::WalkTls(const QString &oid)
     emit StartWalk(true);
 
     const Oid root = theoid;
+
+    // Every page must advance past the OID it was seeded with: the
+    // re-seed at the loop's end otherwise repeats one identical request
+    // forever, and this walk runs on the GUI thread, so Stop cannot
+    // reach it.
+    Oid walk_seed(root);
     while (!stop)
     {
         const int status = snmp->get_bulk(
@@ -997,6 +1003,17 @@ void Agent::WalkTls(const QString &oid)
 
         if (inScope < count)
             break;
+
+        Oid next_seed;
+        last.get_oid(next_seed);
+        if (!(walk_seed < next_seed))
+        {
+            results->setStatus(
+                tr("OID not increasing: the walk stopped at %1")
+                    .arg(next_seed.get_printable()), true);
+            break;
+        }
+        walk_seed = next_seed;
 
         req.pdu->set_vblist(&last, 1);
     }
@@ -2187,6 +2204,25 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     // Walk request, reissue a get_bulk ...
     if (iswalk && (stop == false))
     {
+
+        // The page's last varbind seeds the next request, and it must
+        // strictly advance past the previous seed: an agent answering at
+        // or below the OID it was asked for -- or a profile whose
+        // NonRepeaters covers the single seed -- otherwise repeats one
+        // identical request forever, and only Stop could end it. snmpwalk
+        // stops with the same words.
+        {
+            Oid next_seed;
+            vb.get_oid(next_seed);
+            if (walk_last_valid && !(walk_last_oid < next_seed))
+            {
+                results->setStatus(
+                    tr("OID not increasing: the walk stopped at %1")
+                        .arg(next_seed.get_printable()), true);
+                goto end;
+            }
+            walk_last_oid = next_seed;
+        }
         // Issue next get_bulk ...
         // last vb becomes seed of next request
         pdu.set_vblist(&vb, 1);
@@ -2239,7 +2275,10 @@ end:
             summary += tr(", %1 duplicate OID(s) collapsed")
                            .arg(results->duplicateCount());
 
-        results->setStatus(summary);
+        // A walk that stalled on a non-increasing OID has already said
+        // so; a Finished summary must not paper over it.
+        if (!results->statusIsError())
+            results->setStatus(summary);
     }
 cleanup:
     // The pump re-derives its wake-up sources after every pump; a completed
@@ -2376,6 +2415,10 @@ void Agent::WalkFrom(const QString& oid)
     objects  = 0;
     stop = false;
     emit StartWalk(true);
+    // The walk's seed bookkeeping starts at the requested OID: the first
+    // page must strictly advance past it (see AsyncCallback).
+    walk_last_oid = theoid;
+    walk_last_valid = true;
     s->MainUI()->actionStop->setEnabled(true);
  
     // Now do an async get_bulk
@@ -2654,6 +2697,9 @@ void Agent::TableViewFrom(const QString& oid)
     Oid roid(poid);
     int first = 1;
 
+    // The OID the row locator was last seeded with; checked in the loop.
+    Oid row_seed(poid);
+
     // Now do a sync get_next. Keep its status: a table request that fails at
     // the transport (or is rejected by v3) must not end the loop silently and
     // report "Finished: 0 row(s)", which reads like an empty table instead of
@@ -2685,6 +2731,16 @@ void Agent::TableViewFrom(const QString& oid)
         if (toid.nCompare(roid.len(), roid))
             break;
 
+        /* The row locator must strictly advance: an agent returning the
+           OID it was asked for repeats the request forever on the GUI
+           thread. snmpwalk stops with the same words. */
+        if (!(row_seed < toid))
+        {
+            stop_reason = tr("OID not increasing: the agent returned %1 "
+                             "again").arg(toid.get_printable());
+            break;
+        }
+        row_seed = toid;
         /* Get the instance part */
         const QString rowOid = QString::fromLatin1(roid.get_printable());
         const QString vbOid = QString::fromLatin1(tvb.get_printable_oid());
@@ -3152,6 +3208,9 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     tvb.set_oid(roid);
     req.pdu->set_vblist(&tvb, 1);
 
+    // The OID the locator was last seeded with; checked in the loop.
+    Oid col_seed(roid);
+
     // The instance selection dialog: shown while the walk runs, one row
     // per instance found.
     QDialog dlist(s->MainUI()->MIBTree, Qt::WindowTitleHint);
@@ -3189,10 +3248,19 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
         if (toid.nCompare(roid.len(), roid))
             break;
 
+        /* The locator must strictly advance: an agent answering get_next
+           with the OID it was given repeats the same request forever on
+           the GUI thread. Silence is the only report this walk can make:
+           the dialog keeps the rows already collected. */
+        if (!(col_seed < toid))
+            break;
+        col_seed = toid;
+
         /* Get & print the instance part. Walking the
-         * arcs numerically cannot leave the buffer: the equal case simply
-         * yields an empty suffix and adds no row, which is correct, since
-         * the root itself is not an instance. */
+         * arcs numerically cannot leave the buffer, and an OID equal
+         * to the walked root no longer reaches here: the seed check
+         * above ends the walk, so the root is never listed as an
+         * instance. */
         QString suffix;
         for (unsigned long i = roid.len(); i < toid.len(); i++)
         {
