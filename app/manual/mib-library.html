@@ -50,6 +50,13 @@ the application finds the module in the library whose root covers that
 OID and compiles it in, so the tree can name the objects the agent
 returned.</p>
 
+<p>A freshly installed application makes that first start easier: the
+standard skeleton -- interfaces, the IP stack, bridge, host, entity and
+notification modules -- is loaded before you have touched anything, so
+a new device answers in names rather than numbers. From that point the
+preload list is yours: what you load or unload is kept exactly as you
+leave it.</p>
+
 <h2>Result</h2>
 <p>Loaded modules appear in the MIB tree; their objects resolve by name
 everywhere (address bar, varbind picker, row inspector). F5 reloads the

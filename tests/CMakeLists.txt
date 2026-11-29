@@ -123,6 +123,13 @@ target_link_libraries(tst_tablewalk PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-tablewalk COMMAND tst_tablewalk)
 
+add_executable(tst_mibpreloads unit/tst_mibpreloads.cpp)
+target_include_directories(tst_mibpreloads PRIVATE ../app)
+target_link_libraries(tst_mibpreloads PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-mibpreloads COMMAND tst_mibpreloads)
+
 # The permission contract of the credential-bearing data files (agents.ini,
 # usm_users.dat): RestrictToOwner tightens a permissive file, is a no-op on
 # an already restricted one, and reports a missing file. Header-only; the

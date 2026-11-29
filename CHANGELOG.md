@@ -52,6 +52,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
   administrators; the manual documents that.
 
 ### Added
+- **A fresh install browses in names from the first start.** The MIB
+  collection always shipped the standard modules -- over 300 IETF and
+  IANA files -- but nothing loaded them until the user found the
+  library and pressed Load, so ifDescr.1 and memTotalReal came back as
+  raw numbers; the first walk is exactly the moment a new install is
+  opened to make work. The first run now seeds the preload list with
+  the curated skeleton that mirrors `mibs/CORE.list`, minus the
+  modules the net-snmp backend already carries in its binary:
+  interfaces and the IANA types, the IP/TCP/UDP stack, bridge, host
+  resources, entity inventory and sensors, the SNMP coexistence
+  modules, and notification logging with the DISMAN and RMON sets.
+  The seed applies only while no preload list has ever been stored --
+  a trimmed list is the user's choice and it stays made -- and any
+  module accepted afterward persists the seeded set as its own. A
+  headless unit suite pins the seed, the stored-list override, and the
+  exact module set -- on every platform CI builds.
 - **Walks end when the OID stops increasing.** All four walk loops --
   the async GETBULK walk, the TLS walk, the table view and the
   instance-selection list -- re-seed each next request from the previous
@@ -285,6 +301,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **v1 traps say where they came from, and an early INFORM gets its
+  answer.** A v1 trap names the sending agent and its enterprise inside
+  the PDU, and neither was ever read: the Agent column showed the UDP
+  source -- behind a forwarding host or a NAT, the relay, not the agent
+  -- and the enterprise traveled only inside an enterprise-specific
+  trap's OID prefix, invisible for generic ones. The Agent column now
+  uses the PDU's address whenever the message carries one, and every
+  v1 trap's detail pane shows the enterprise OID it arrived with --
+  including notifications whose MIB module is not loaded, whose
+  properties pane no longer goes blank. An INFORM that arrives before
+  the trap window exists is answered instead of silently dropped: the
+  sender's retransmission timers cannot tell that the receiver has no
+  window, and read silence as a timeout. And a response error that
+  names a varbind no longer hides the varbinds before the failing one
+  while counting them anyway: they render as the answers they are, and
+  the summary counts what was drawn.
 - **The table view no longer reads past the first answer's OID.** The
   walk picked its column as `toid[poid.len()]` -- one array index, taken
   from the agent's very first get_next answer before anything checked
