@@ -20,6 +20,7 @@
 
 #include <QFile>
 #include <QSaveFile>
+#include <fstream>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
@@ -56,6 +57,7 @@ private slots:
     void refusesDowngradeWhileStoreIsUnavailable();
     void fallsBackDeliberatelyWhenNoStore();
     void settingsWriteThroughAReleasedHandle();
+    void cLibraryWriteThroughAnOpenTemporaryFile();
     // Part of the same chase as the main() markers: on the Windows CI
     // runner QtTest's stdout report is lost even on a clean exit, so
     // each slot states on stderr where it is and whether it failed.
@@ -424,6 +426,37 @@ void TestProtectedStore::settingsWriteThroughAReleasedHandle()
              "the sync must succeed");
     QVERIFY2(content.contains("agents=1"),
              "the sync must have written through to the working file");
+}
+
+// The USM-user save writes its plaintext through the C++ standard
+// library (save_users, an ofstream) into a QTemporaryFile that is still
+// open -- the in-place pattern, not the atomic-replace pattern the slot
+// above pins. A file open under one handle accepts a second writer on
+// Windows only if the first handle's share mode permits it; this slot
+// is the first live proof of that leg, before any user's first USM
+// save becomes it.
+void TestProtectedStore::cLibraryWriteThroughAnOpenTemporaryFile()
+{
+    std::fprintf(stderr, "[tst-protectedstore] ofstream write\n");
+
+    QTemporaryFile plain;
+    QVERIFY2(plain.open(), qPrintable(plain.errorString()));
+
+    const std::string path = plain.fileName().toStdString();
+    std::ofstream out(path, std::ios::out | std::ios::trunc);
+    QVERIFY2(out.is_open(), "the ofstream must open a second handle");
+    out << "usmUserSecurityName=testuser\n";
+    out.close();
+
+    QFile reread(plain.fileName());
+    QVERIFY2(reread.open(QIODevice::ReadOnly), qPrintable(reread.errorString()));
+    const QByteArray content = reread.readAll();
+    reread.close();
+    std::fprintf(stderr, "[tst-protectedstore] ofstream wrote: %d bytes, "
+                 "name present: %d\n", int(content.size()),
+                 int(content.contains("usmUserSecurityName=testuser")));
+    QVERIFY2(content.contains("usmUserSecurityName=testuser"),
+             "the ofstream write must land in the open temporary file");
 }
 
 // A hand-written main rather than QTEST_GUILESS_MAIN, while the Windows CI
