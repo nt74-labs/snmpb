@@ -31,7 +31,8 @@ constexpr int kMaxTrapLog = 10000;
 
 TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
                    QString community, QString seclevel, 
-                   QString ctxname, QString ctxid, QString msgid, bool expand,
+                   QString ctxname, QString ctxid, QString msgid,
+                   const QString &enterprise, bool expand,
                    const QString &error):
                    QTreeWidgetItem(parent, values)
 {
@@ -42,6 +43,7 @@ TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
     _ctxname = ctxname;
     _ctxid = ctxid;
     _msgid = msgid;
+    _enterprise = enterprise;
     _error = error;
 
     _expand = expand;
@@ -58,24 +60,31 @@ TrapItem::~TrapItem()
 
 void TrapItem::PrintProperties(QString& text)
 {
+    const MibNodeInfo *Node = nullptr;
     const int oidlen = oid.len();
 
-    if (oidlen <= 0)
-        return; 
+    if (oidlen > 0)
+    {
+        QVector<quint32> subids;
+        subids.reserve(oidlen);
+        for (int idx = 0; idx < oidlen; idx++)
 
-    QVector<quint32> subids;
-    subids.reserve(oidlen);
-    for (int idx = 0; idx < oidlen; idx++)
-        subids.append(oid[idx]);
+        Node = Mib()->NodeByOid(subids);
+        if (Node && (Node->Kind() != MibKind::Notification))
+            Node = nullptr;
+    }
 
-    const MibNodeInfo *Node = Mib()->NodeByOid(subids);
-
-    if (!Node || (Node->Kind() != MibKind::Notification))
+    // A notification whose module is not loaded would blank this pane,
+    // hiding exactly what arrived. The OID itself, and a v1 trap's
+    // enterprise, are still honest facts worth the space.
+    if (!Node && _enterprise.isEmpty())
         return;
         
     // Create a table and add elements ...
     text = QString("<table border=\"1\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\">");  
        
+    if (Node)
+    {
     // Add the name
     text += tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>")
             .arg(Node->Name());
@@ -106,7 +115,21 @@ void TrapItem::PrintProperties(QString& text)
     text += tr("<tr><td><b>Description:</b></td><td><font face=fixed color=blue>");
     text += Qt::convertFromPlainText (Node->Description());
     text += tr("</font></td></tr>");
+    }
+    else
+    {
+        // No loaded module names this notification: the raw OID is all
+        // this pane can say without pretending.
+        text += tr("<tr><td><b>Oid:</b></td><td>%1</td></tr>")
+                .arg(QString::fromLatin1(oid.get_printable()));
+    }
 	   
+    // A v1 trap names the enterprise that defined it; generic traps from
+    // different vendors differ only in this piece. v2 notifications and
+    // v3 carry no enterprise, and the row is omitted for them.
+    if (!_enterprise.isEmpty())
+        text += tr("<tr><td><b>Enterprise:</b></td><td>%1</td></tr>")
+                .arg(_enterprise);
     text += tr("</table>");
 }
 
@@ -235,7 +258,7 @@ void Trap::SetListenStatus()
 TrapItem* Trap::Add(Oid &id, const QStringList &values,
                     QString &community, QString &seclevel,
                     QString &ctxname, QString &ctxid, QString &msgid,
-                    const QString &error)
+                    const QString &enterprise, const QString &error)
 {
     // The log keeps the newest 10 000 notifications and drops the oldest:
     // a receiver that stays on during a storm or a misconfigured emitter
@@ -247,7 +270,7 @@ TrapItem* Trap::Add(Oid &id, const QStringList &values,
     // Create the trap item
     TrapItem *ti = new TrapItem(id, s->MainUI()->TrapLog, 
                                 values, community, seclevel, 
-                                ctxname, ctxid, msgid,
+                                ctxname, ctxid, msgid, enterprise,
                                 s->PreferencesObj()->GetExpandTrapBinding(),
                                 error);
     
