@@ -896,6 +896,8 @@ void Snmpb::AboutBox(bool)
         "&copy; 2004&ndash;2017 Martin Jolicoeur "
         "&lt;<a href=\"mailto:snmpb1@gmail.com\">snmpb1@gmail.com</a>&gt; "
         "(original author)<br>"
+        "Project home: "
+        "<a href=\"https://github.com/nt74/snmpb\">github.com/nt74/snmpb</a>. "
         "Original project: "
         "<a href=\"https://sourceforge.net/projects/snmpb/\">SourceForge</a>, "
         "2004&ndash;2017.</p>"
