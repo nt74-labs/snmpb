@@ -221,21 +221,12 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     connect(ap.TlsCaBrowse, &QToolButton::clicked,
             this, &AgentProfileManager::BrowseTlsCa);
 
-    // First time the app is started, populate with a minimum config of localhost
-    if (!QFile::exists(s->GetAgentsConfigFile()))
-    {
-        currentprofile = nullptr; 
-        Add();
-        currentprofile = GetAgentProfile("newagent");
-        currentprofile->SetName("localhost");
-        Add();
-        currentprofile = GetAgentProfile("newagent");
-        currentprofile->SetName("localhostipv6");
-        currentprofile->SetAddress("::1");
-        WriteConfigFile();
-        Delete();
-        Delete();
-    }
+    // First-run history, kept in one place: this used to create the
+    // "minimum config of localhost" profiles here, in the constructor,
+    // through a broken Add/Rename/Write/Delete dance that published an
+    // empty agents.ini and deleted what it had added -- killing every
+    // other first-run gate on the way out. The seed now lives at the end
+    // of ReadConfigFile(), as data, where it also survives review.
 
     currentprofile = nullptr; 
 
@@ -308,6 +299,8 @@ void AgentProfileManager::ReadConfigFile ()
     // deleting or editing the profile is a choice that sticks.
     if (size == 0 && !QFile::exists(s->GetAgentsConfigFile()))
     {
+        // Upstream seeded two demo profiles here; keeping both names,
+        // as plain data.
         QString name = QStringLiteral("localhost");
         AgentProfile *newagent = new AgentProfile(&ap, &name);
         newagent->SetSupportedProtocol(true, true, false);
@@ -316,6 +309,15 @@ void AgentProfileManager::ReadConfigFile ()
         newagent->SetComms(QStringLiteral("public"),
                            QStringLiteral("public"));
         agents.append(newagent);
+
+        name = QStringLiteral("localhostipv6");
+        AgentProfile *ip6agent = new AgentProfile(&ap, &name);
+        ip6agent->SetSupportedProtocol(true, true, false);
+        ip6agent->SetTarget(QStringLiteral("::1"),
+                            QStringLiteral("161"));
+        ip6agent->SetComms(QStringLiteral("public"),
+                           QStringLiteral("public"));
+        agents.append(ip6agent);
     }
 }
 

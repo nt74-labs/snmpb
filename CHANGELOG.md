@@ -54,13 +54,17 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ### Added
 - **A fresh install has someone to talk to.** The Remote SNMP Agent
   combo started empty: before anything could answer, a new user first
-  had to invent a profile. The first run now offers a `localhost`
-  profile -- 127.0.0.1:161, SNMPv1 and v2c both enabled, community
-  `public` -- exactly enough to exercise an agent on the same machine
-  with either classic protocol, and the standard starting point every
-  SNMP guide assumes. It lives only in memory until the first profile
-  edit persists it, and as long as no agents file has ever existed:
-  deleting or replacing it is a choice that sticks.
+  had to invent a profile. The first run now offers both profiles the
+  old first-run code meant to give it -- `localhost` (127.0.0.1:161)
+  and `localhostipv6` ([::1]:161), SNMPv1 and v2c enabled, community
+  `public` -- enough to exercise an agent on the same machine with
+  either classic protocol. The constructor block that was supposed to
+  create them had been broken by later refactors: it published an empty
+  agents.ini and deleted what it had added, which also closed the gate
+  on every other first-run default. Their creation now lives at the end
+  of ReadConfigFile, as data. The profiles stay in memory until the
+  first profile edit persists them, and apply only while no agents file
+  has ever existed: deleting or replacing them is a choice that sticks.
 - **A fresh install browses in names from the first start.** The MIB
   collection always shipped the standard modules -- over 300 IETF and
   IANA files -- but nothing loaded them until the user found the
