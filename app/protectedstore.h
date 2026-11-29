@@ -11,8 +11,8 @@
 // Readers and writers here are awkward: QSettings and snmp++'s
 // load_users/save_users can only read and write a plaintext *path*. The
 // bridge is a plaintext working file that lives only for the duration of a
-// read or a save, created by the caller with QTemporaryFile (which is
-// owner-only by default and removes itself):
+// read or a save, created by the caller, owner-restricted and removed
+// by it:
 //
 //   reading   MaterializeForRead: an envelope is decrypted into the
 //             caller's temporary file; plaintext (including a file written
@@ -47,7 +47,7 @@
 
 #include <QString>
 
-class QTemporaryFile;
+class QFile;
 
 // The purpose strings binding each file to its identity (filecrypto.h).
 inline constexpr char AgentsCredentialPurpose[] = "snmpb/agent-profiles";
@@ -67,7 +67,7 @@ enum class Read
 // When TempPath is returned, @p temp holds the decrypted bytes and
 // *@p plainPath names it; otherwise *@p plainPath is @p path itself.
 Read MaterializeForRead(const QString &path, const QByteArray &purpose,
-                        QTemporaryFile *temp, QString *plainPath);
+                        QFile *temp, QString *plainPath);
 
 enum class PublishResult
 {

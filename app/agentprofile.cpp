@@ -6,14 +6,17 @@
 #include "dialogdraft.h"
 #include "netaddress.h"
 #include "apppaths.h"
+#include "secureconfig.h"
 #include <QMessageBox>
+#include <QDateTime>
+#include <QUuid>
 #include <QApplication>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
-#include <QTemporaryFile>
+#include <QFileInfo>
 
 #include "protectedstore.h"
 
@@ -60,13 +63,17 @@ AgentProfileManager::~AgentProfileManager()
 
     // Explicit order, not member-destruction order: QSettings must flush
     // (a no-op, every save already synced) while the working file still
-    // exists, and the working file's autoRemove must run after that. As
+    // exists, and the working file's cleanup must run after that. As
     // parented QObjects both would die after the members, in the wrong
-    // order.
+    // order. The working file is a plain QFile at a unique path, so its
+    // cleanup is an explicit remove by name.
     delete settings;
     settings = nullptr;
+    const QString workingName = working ? working->fileName() : QString();
     delete working;
     working = nullptr;
+    if (!workingName.isEmpty())
+        QFile::remove(workingName);
 }
 
 AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
@@ -80,15 +87,34 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     // materialized into the working file first, so QSettings neither sees
     // nor writes the stored form.
     // The decrypted working copy lives beside the encrypted file in the
-    // application's data directory, created and removed by QTemporaryFile
-    // -- never in the shared-scoped system temp. A crash orphan survives
-    // in either place, but the data directory is the user's own tree
-    // (where agents.ini itself lives), owner-restricted from the moment
-    // QTemporaryFile creates it, and not a stop on any system-wide temp
-    // sweep.
-    working = new QTemporaryFile(AppPaths::DataDir()
-                                 + QStringLiteral("/agents-XXXXXX.ini"));
-    if (!working->open())
+    // application's data directory -- not in the shared-scoped system
+    // temp -- as a plain QFile at a unique path, owner-restricted.
+    //
+    // It was a QTemporaryFile once, and that class is exactly why the
+    // first real profile save ever attempted published an empty file:
+    // on Windows, QTemporaryFile-created files refuse the QSaveFile
+    // replacement every QSettings::sync() performs -- reproduced in
+    // tst_protectedstore as AccessError, "access denied", with every
+    // handle released, while a file created the plain QFile way takes
+    // the same sync without complaint. A QFile here keeps QSettings's
+    // atomic saves working; QUuid supplies the unique name, destruction
+    // removes it, and crash orphans older than a day are swept here
+    // before a new name is chosen (younger files can only belong to a
+    // second running instance).
+    const QString dataDir = AppPaths::DataDir();
+    const QDateTime sweepLine = QDateTime::currentDateTime().addDays(-1);
+    for (const QFileInfo &old :
+         QDir(dataDir).entryInfoList({QStringLiteral("agents-*.ini")},
+                                     QDir::Files))
+    {
+        if (old.lastModified() < sweepLine)
+            QFile::remove(old.absoluteFilePath());
+    }
+
+    working = new QFile(dataDir + QStringLiteral("/agents-")
+                        + QUuid::createUuid().toString(QUuid::Id128)
+                        + QStringLiteral(".ini"));
+    if (!working->open(QIODevice::ReadWrite))
     {
         qWarning("SnmpB: could not create the temporary working file for "
                  "the agent profiles");
@@ -96,6 +122,7 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
         working = nullptr;
         return;
     }
+    RestrictToOwner(working->fileName());
     QString plainPath;
     switch (ProtectedStore::MaterializeForRead(s->GetAgentsConfigFile(),
                                                AgentsCredentialPurpose,
@@ -132,6 +159,10 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
         break;
     }
     settings = new QSettings(working->fileName(), QSettings::IniFormat);
+    // The content is materialized; release the handle so QSettings's
+    // atomic saves are the only writer on the path for the rest of the
+    // session.
+    working->close();
 
     ap.setupUi(&apw);
 
