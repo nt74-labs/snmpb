@@ -329,6 +329,13 @@ private:
     int objects;
     Oid theoid;
 
+    // The OID the async walk last re-seeded its next GETBULK from. Every
+    // new page must strictly advance past it (see the re-issue in
+    // AsyncCallback): an agent answering at or below the OID it was asked
+    // for otherwise repeats one identical request forever.
+    Oid walk_last_oid;
+    bool walk_last_valid = false;
+
     // Loading policy in force before a walk started. A walk is one operation
     // over hundreds of objects, so it must not stop at a modal "load this
     // module?" question per unknown OID, and it must not recompile the MIB

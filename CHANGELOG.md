@@ -52,6 +52,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   administrators; the manual documents that.
 
 ### Added
+- **Walks end when the OID stops increasing.** All four walk loops --
+  the async GETBULK walk, the TLS walk, the table view and the
+  instance-selection list -- re-seed each next request from the previous
+  page's last OID, and none checked that the OID actually advanced: an
+  agent that answers with the OID it was asked for (or a profile whose
+  NonRepeaters covers the walk's single seed) made every walk repeat one
+  identical request forever, and only Stop -- unavailable in the TLS
+  walk and the selection dialog, both stuck on the GUI thread -- could
+  end it. Every loop now requires the seed to strictly advance and ends
+  with `OID not increasing` (the words `snmpwalk` uses), keeping
+  whatever it already collected; the Finished summary no longer
+  overwrites an error status in the results pane.
 - **A tag now produces the whole release.** A push of an annotated `v*`
   tag runs `release.yml`: a preflight refuses a tag whose version
   disagrees with `project()`, `vcpkg.json`, the AppStream release entry

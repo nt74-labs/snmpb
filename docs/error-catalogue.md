@@ -50,6 +50,7 @@ there" from "the query failed". Measured 2026-11-20:
 | Walk of a scalar's instance (`sysName.0`) or of one table cell (`ifDescr.1`) | Results status | `Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.` | The node is a leaf, so a walk has nothing below it. A GET is issued instead and the row is the value, which is what `snmpwalk` does. |
 | Walk of an OID the agent has nothing under (`1.3.6.1.4.1.99999`) | Results status | `Finished: 0 object(s): nothing at or below ⟨oid⟩; the agent's next object is ⟨oid⟩.` | The agent answered, and its next object is outside the subtree. Evidence, not silence: check the OID for a typo or the wrong enterprise. |
 | Walk past the end of the agent's MIB view | Results status | `Finished: 0 object(s): the agent returned nothing at or below ⟨oid⟩.` | The first reply was `endOfMibView`; the agent serves nothing at that OID. |
+| Walk against an agent that does not advance the OID (returns the OID it was asked for) | Results status | `OID not increasing: the walk stopped at ⟨oid⟩.` | The agent keeps answering the same request; without this, only Stop could end it. The same words `snmpwalk` uses. In the table view the message reads `OID not increasing: the agent returned ⟨oid⟩ again`; the instance-selection list simply ends, its dialog has no status line. |
 
 A wrong v1/v2c community still times out rather than reaching any of these —
 the agent drops the request before it can answer (§1).

@@ -61,6 +61,10 @@ instance.</p>
     <tr><td>past the end of the agent's MIB view</td><td>the agent
     returned nothing at or below …</td><td>the first reply was
     <code>endOfMibView</code></td></tr>
+    <tr><td>an agent that answers each request with the same OID</td>
+    <td>OID not increasing -- the walk stopped at ...</td><td>the walk
+    never advances, so it ends there instead of waiting for you to press
+    Stop; <code>snmpwalk</code> uses the same words</td></tr>
 </table>
 
 <h2>Troubleshooting</h2>
