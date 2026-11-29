@@ -438,6 +438,11 @@ versioning follows [Semantic Versioning](https://semver.org/).
   non-blocking window is exactly the bounded `connect()` and nothing else.
 
 ### Changed
+- **The project home is the GitHub repository.** The installer
+  metadata (`HOMEPAGE_URL`, `CPACK_PACKAGE_CONTACT`), and the About
+  box now point to `github.com/nt74/snmpb`, where this version lives;
+  the SourceForge page remains only as the credited 2004-2017 home of
+  the original project.
 - **The source reads like the Qt 6 / C++17 codebase it is.** A whole-tree
   syntax sweep (owner direction, after the comment-hygiene pass): all 90
   `NULL`s and `= 0` pointer defaults are `nullptr`, the ~680 `(void)`

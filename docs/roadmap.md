@@ -1816,8 +1816,10 @@ in CI MSI versions; script robustness (`curl -f` everywhere, hardcoded
 7-Zip and Qt paths into environment variables, `set -o pipefail` and
 `mktemp` in `tools/help-shots.sh`, the silent exit in
 `packaging/linux/make-appimage.sh:198-199`); the "windows-11" job
-renamed to what it runs on; real values for `CPACK_PACKAGE_CONTACT` and
-the SourceForge `HOMEPAGE_URL` (shown in the About box).
+renamed to what it runs on. Done since: `CPACK_PACKAGE_CONTACT` and
+`HOMEPAGE_URL` now carry real values, and the About box names
+`github.com/nt74/snmpb` as the project home, with SourceForge kept
+only as the original 2004-2017 credit.
 
 ### 12.6 UX
 

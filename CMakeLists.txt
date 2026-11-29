@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.21...3.31)
 project(SnmpB
     VERSION 2.0.0
     DESCRIPTION "SNMP MIB browser, editor and trap receiver"
-    HOMEPAGE_URL "https://sourceforge.net/projects/snmpb"
+    HOMEPAGE_URL "https://github.com/nt74/snmpb"
     LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
