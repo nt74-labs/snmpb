@@ -63,8 +63,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   agents.ini and deleted what it had added, which also closed the gate
   on every other first-run default. Their creation now lives at the end
   of ReadConfigFile, as data. The profiles stay in memory until the
-  first profile edit persists them, and apply only while no agents file
-  has ever existed: deleting or replacing them is a choice that sticks.
+  first profile edit persists them, and reappear whenever a session
+  loads an empty profile list: an older binary or a crash mid-save can
+  publish an empty envelope as easily as a deliberate wipe, and the two
+  states cannot be told apart, so the localhost floor always applies.
 - **A fresh install browses in names from the first start.** The MIB
   collection always shipped the standard modules -- over 300 IETF and
   IANA files -- but nothing loaded them until the user found the
