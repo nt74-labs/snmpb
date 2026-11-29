@@ -295,9 +295,12 @@ void AgentProfileManager::ReadConfigFile ()
     // "public" is the community a local agent answers with and the one
     // every SNMP guide assumes; a real network replaces the profile with
     // its own names. The seed is in memory only -- never written by
-    // itself -- and applies only while agents.ini does not exist, so
-    // deleting or editing the profile is a choice that sticks.
-    if (size == 0 && !QFile::exists(s->GetAgentsConfigFile()))
+    // itself. The gate is the empty result itself, not file existence:
+    // an older binary or a crash mid-save can publish an empty envelope
+    // just as easily as a deliberate wipe, and "the user chose this"
+    // cannot be told apart from "the state was lost". So whenever a
+    // session loads zero profiles, it gets the localhost floor again.
+    if (size == 0)
     {
         // Upstream seeded two demo profiles here; keeping both names,
         // as plain data.
