@@ -319,6 +319,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **A malformed INTEGER could display uninitialized memory as the
+  value.** snmp++'s varbind parser allocated the value storage and
+  ignored the result of the routine that fills it; a routine that
+  writes NOTHING when the value is malformed -- wrong tag, bad length,
+  a length past the end of the message, or an INTEGER wider than a
+  long. An agent that sent nine bytes behind an INTEGER tag therefore
+  made SnmpB display whatever the heap happened to hold as the
+  answer. The decoder now checks the parser result across the whole
+  integer family (INTEGER, Counter32, Gauge32, TimeTicks, Counter64),
+  and rejects the message, which is what RFC 3416 asks for a malformed
+  encoding. Regression-locked by hand-built wire blobs in
+  `tst_vbparse`, against the same function the message decoder calls.
 - **Every installation shares its SNMPv3 engine ID with every other.**
   The engine identity was the constant ASCII string "SnmpB_engine", so
   two machines running SnmpB were one engine as far as any peer could
