@@ -1748,6 +1748,18 @@ that comes out in one cleanup commit once the batch is green.
   predictable `/tmp/<module>.tmp` (`app/mibeditor.cpp:1172-1174`).
   Per-trap reverse DNS on the GUI thread (only with ShowAgentName) and
   `SO_REUSEADDR` on the trap port are known trade-offs to document.
+  Done: the trap pane escapes every inserted field (description and
+  reference were already safe -- Qt's convertFromPlainText escapes,
+  verified against the Qt source); the clipboard carries the CSV
+  formula guard (`SnmpBExport::guardFormula`, tested in tst_export);
+  the extractor uses QTemporaryFile; the decrypted working copy sits
+  in the data directory, not system temp; a new profile's write
+  community starts empty; MD5/DES/3DES/IDEA are labelled legacy in the
+  USM dialog; the reverse-DNS trade-off is documented in traps.html.
+  Two audit claims were corrected rather than fixed: the
+  plaintext-fallback file is already owner-restricted after commit
+  (both Publish paths), and no `SO_REUSEADDR` exists on the UDP trap
+  port -- only on stream listen sockets this release does not ship.
 
 Verified clean in both rounds: the AES-256-GCM envelope, TLS posture
 (floor 1.2, CA and peer verification required, identity check on by

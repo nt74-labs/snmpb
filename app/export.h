@@ -32,6 +32,12 @@ namespace SnmpBExport
 // when the field is not a number, so plain negatives stay numeric.
 QString csvEscape(const QString &cell, bool guardFormulas = true);
 
+// The formula half of csvEscape, without the field quoting: for
+// tab-separated clipboard text, where quoting is not used but a pasted
+// cell beginning with a formula trigger is still executed by the
+// spreadsheet.
+QString guardFormula(const QString &cell);
+
 // A complete RFC 4180 document: header, rows, CRLF line endings.
 // `withBom` emits a UTF-8 BOM, which is what makes Excel honour UTF-8 on
 // Windows. Short rows are padded with empty fields.

@@ -103,17 +103,17 @@
         </item>
         <item>
          <property name="text">
-          <string notr="true">DES</string>
+          <string notr="true">DES (legacy)</string>
          </property>
         </item>
         <item>
          <property name="text">
-          <string notr="true">3DES</string>
+          <string notr="true">3DES (legacy)</string>
          </property>
         </item>
         <item>
          <property name="text">
-          <string notr="true">IDEA</string>
+          <string notr="true">IDEA (legacy)</string>
          </property>
         </item>
         <item>
@@ -149,7 +149,7 @@
         </item>
         <item>
          <property name="text">
-          <string notr="true">MD5</string>
+          <string notr="true">MD5 (legacy)</string>
          </property>
         </item>
         <item>

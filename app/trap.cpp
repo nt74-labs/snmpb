@@ -87,21 +87,21 @@ void TrapItem::PrintProperties(QString& text)
     {
     // Add the name
     text += tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>")
-            .arg(Node->Name());
+            .arg(Node->Name().toHtmlEscaped());
 	   
     // Add the full Oid
     text += tr("<tr><td><b>Oid:</b></td><td>%1</td></tr>")
-            .arg(Node->OidString());
+            .arg(Node->OidString().toHtmlEscaped());
               
     // Add units (seconds, bits, ....)
     if (!Node->Units().isEmpty())
         text += tr("<tr><td><b>Units:</b></td><td>%1</td></tr>")
-                .arg(Node->Units());
+                .arg(Node->Units().toHtmlEscaped());
        
     // Add module
     if (Node->Module())
         text += tr("<tr><td><b>Module:</b></td><td>%1</td></tr>")
-                .arg(Node->Module()->Name());
+                .arg(Node->Module()->Name().toHtmlEscaped());
 
     // Add the reference
     if (!Node->Reference().isEmpty())
@@ -129,7 +129,7 @@ void TrapItem::PrintProperties(QString& text)
     // v3 carry no enterprise, and the row is omitted for them.
     if (!_enterprise.isEmpty())
         text += tr("<tr><td><b>Enterprise:</b></td><td>%1</td></tr>")
-                .arg(_enterprise);
+                .arg(_enterprise.toHtmlEscaped());
     text += tr("</table>");
 }
 

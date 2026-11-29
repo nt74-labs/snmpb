@@ -11,6 +11,7 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QFileInfo>
+#include <QTemporaryFile>
 #include <QPainter>
 #include "mibeditor.h"
 #include "apppaths.h"
@@ -1097,7 +1098,7 @@ void MibEditor::ExtractMIBfromRFC()
     QRegularExpression draft_regexp("^[ ]*Internet[ \\-]Draft");
 
     QFile file_in("empty");
-    QFile file_tmpout("empty");
+    QTemporaryFile file_tmpout;
     QFile file_out("empty");
     QTextStream in(&file_in);
     QTextStream tmpout; 
@@ -1169,9 +1170,14 @@ void MibEditor::ExtractMIBfromRFC()
             macro = 0;
 
             // Create temporary output file
-            file_tmpout.setFileName(QDir::tempPath()+"/"+module+".tmp");
-            file_tmpout.remove();
-            if (!file_tmpout.open(QFile::ReadWrite | QFile::Text))
+            // An unpredictable, auto-cleaned temporary file (QTemporaryFile):
+            // the predictable /tmp/<module>.tmp let a local user pre-create
+            // or pre-place the path.
+            file_tmpout.setFileTemplate(QDir::tempPath()+"/snmpb-rfc-XXXXXX.tmp");
+            // QTemporaryFile's flag taking open() is protected in Qt 6;
+            // the plain open() is ReadWrite, and the text translator the
+            // original QFile::Text flag installed follows afterwards.
+            if (!file_tmpout.open())
             {
                 QMessageBox::warning(nullptr, tr("SnmpB: Extract MIB from RFC"),
                                      tr("Cannot create file %1: %2. Abort.\n")
@@ -1180,6 +1186,7 @@ void MibEditor::ExtractMIBfromRFC()
                 file_in.close();
                 return;
             }
+            file_tmpout.setTextModeEnabled(true);
 
             tmpout.setDevice(&file_tmpout); 
 
@@ -1326,7 +1333,9 @@ void MibEditor::ExtractMIBfromRFC()
                     modules << module;
                 }
 
-                file_tmpout.remove();
+                // Close for reuse by the next module; the destructor's
+                // autoRemove deletes the file whichever path exits.
+                file_tmpout.close();
 
                 module = "";
             }
