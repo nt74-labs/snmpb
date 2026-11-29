@@ -1,12 +1,9 @@
-diff --git a/include/snmp_pp/tls_transport_mapping.h b/include/snmp_pp/tls_transport_mapping.h
-index 5c2eb49..e27dd68 100644
 --- a/include/snmp_pp/tls_transport_mapping.h
 +++ b/include/snmp_pp/tls_transport_mapping.h
-@@ -104,6 +104,27 @@ class DLLOPT TLSTM : public TransportMapping
-    */
+@@ -105,6 +105,27 @@
    void set_key_passphrase(const std::string &passphrase);
  
-+  /**
+   /**
 +   * Bound the wait for an outbound TCP connection and for the TLS
 +   * handshake, in milliseconds (default 5000). A filtered port otherwise
 +   * blocks the caller for the kernel's SYN timeout (75 s on the lab LAN),
@@ -27,10 +24,11 @@ index 5c2eb49..e27dd68 100644
 +   */
 +  const std::string &get_last_error() const { return last_error; }
 +
-   /**
++  /**
     * Set the minimum acceptable TLS protocol version. Recognized
     * values:
-@@ -225,6 +246,7 @@ class DLLOPT TLSTM : public TransportMapping
+    *  - "TLSv1.2" (default)
+@@ -225,6 +246,7 @@
        copy->min_tls_version       = min_tls_version;
        copy->server_identity       = server_identity;
        copy->verify_server_identity = verify_server_identity;
@@ -38,7 +36,7 @@ index 5c2eb49..e27dd68 100644
        return copy;
      }
  
-@@ -292,6 +314,16 @@ class DLLOPT TLSTM : public TransportMapping
+@@ -292,6 +314,16 @@
    /// Perform the RFC 6353 §5.3.1 identity check of the server certificate
    bool        verify_server_identity;
  
@@ -55,8 +53,6 @@ index 5c2eb49..e27dd68 100644
    TlsTmSecurityCallback *security_callback;  // not owned
  
    SSL_CTX *server_ctx;
-diff --git a/src/tls_transport_mapping.cpp b/src/tls_transport_mapping.cpp
-index ec67a30..d8bb560 100644
 --- a/src/tls_transport_mapping.cpp
 +++ b/src/tls_transport_mapping.cpp
 @@ -40,9 +40,13 @@
@@ -73,8 +69,38 @@ index ec67a30..d8bb560 100644
  
  #ifdef SNMP_PP_NAMESPACE
  namespace Snmp_pp {
-@@ -116,6 +120,116 @@ static bool is_ip_literal(const std::string &s)
+@@ -114,8 +118,164 @@
+   return true;
+ }
  
++// Winsock failure codes are not errno values: strerror() answers
++// "Unknown error 10061" for a refused connection. Map the codes a
++// failed non-blocking connect actually produces, so connect_with_timeout
++// reports the reason on both platforms.
++static const char *socket_error_message(int err)
++{
++#ifdef WIN32
++  switch (err)
++  {
++    case WSAECONNREFUSED:  return "Connection refused";
++    case WSAETIMEDOUT:     return "Connection timed out";
++    case WSAEHOSTUNREACH:  return "No route to host";
++    case WSAENETUNREACH:   return "Network is unreachable";
++    case WSAEHOSTDOWN:     return "Host is down";
++    case WSAENETDOWN:      return "Network is down";
++    case WSAECONNRESET:    return "Connection reset by peer";
++    case WSAECONNABORTED:  return "Connection aborted";
++    case WSAENETRESET:     return "Network dropped connection on reset";
++    default:               break;
++  }
++  static char unknown[32];
++  snprintf(unknown, sizeof(unknown), "Winsock error %d", err);
++  return unknown;
++#else
++  return strerror(err);
++#endif
++}
++
  // -----------[ TLSTM ]--------------------------------------------------------
  
 +// Connect with a bound on how long the kernel may spend on the handshake.
@@ -108,7 +134,7 @@ index ec67a30..d8bb560 100644
 +    const int pending = WSAGetLastError();
 +    if (pending != WSAEWOULDBLOCK)
 +    {
-+      error = "connect failed (" + std::to_string(pending) + ")";
++      error = std::string("connect failed: ") + socket_error_message(pending);
 +      return -1;
 +    }
 +#else
@@ -120,12 +146,30 @@ index ec67a30..d8bb560 100644
 +#endif
 +
 +    fd_set writable;
++    fd_set exceptset;
 +    FD_ZERO(&writable);
 +    FD_SET(fd, &writable);
++    FD_ZERO(&exceptset);
++    FD_SET(fd, &exceptset);
 +    struct timeval tv;
 +    tv.tv_sec = milliseconds / 1000;
 +    tv.tv_usec = (milliseconds % 1000) * 1000;
-+    rc = ::select(static_cast<int>(fd) + 1, 0, &writable, 0, &tv);
++    rc = ::select(static_cast<int>(fd) + 1, 0, &writable, &exceptset, &tv);
++    // Winsock reports a failed non-blocking connect in exceptfds, not
++    // as writability: read SO_ERROR there so the caller learns the real
++    // reason immediately instead of waiting out the bound. POSIX
++    // signals the same failure through writability and SO_ERROR and
++    // never marks this socket in except.
++    if (rc > 0 && FD_ISSET(fd, &exceptset))
++    {
++      int err = 0;
++      SocketLengthType error_len = sizeof(err);
++      if (getsockopt(fd, SOL_SOCKET, SO_ERROR, (char *)&err,
++                     &error_len) < 0)
++        err = 0;
++      error = std::string("connect failed: ") + socket_error_message(err);
++      return -1;
++    }
 +    if (rc == 0)
 +    {
 +      error = "connect timed out after " +
@@ -148,7 +192,7 @@ index ec67a30..d8bb560 100644
 +    }
 +    if (socket_error != 0)
 +    {
-+      error = std::string("connect failed: ") + strerror(socket_error);
++      error = std::string("connect failed: ") + socket_error_message(socket_error);
 +      return -1;
 +    }
 +  }
@@ -190,7 +234,7 @@ index ec67a30..d8bb560 100644
  // Static glue for the OpenSSL PEM passphrase callback.
  static int tlstm_pem_pwd_cb(char *buf, int size, int /*rwflag*/, void *userdata)
  {
-@@ -140,6 +254,7 @@ TLSTM::TLSTM(const TcpAddress &addr,
+@@ -140,6 +300,7 @@
      ca_path(ca_path_in),
      min_tls_version(0),
      verify_server_identity(true),
@@ -198,7 +242,7 @@ index ec67a30..d8bb560 100644
      security_callback(callback),
      server_ctx(0),
      client_ctx(0)
-@@ -366,6 +481,7 @@ int TLSTM::apply_server_identity(SSL *ssl, const Address &target) const
+@@ -366,6 +527,7 @@
        LOG("TLSTM: cannot determine the expected server identity of");
        LOG(target.get_printable());
        LOG_END;
@@ -206,7 +250,7 @@ index ec67a30..d8bb560 100644
        return SNMP_CLASS_TL_FAILED;
      }
      identity = ip.IpAddress::get_printable();
-@@ -383,6 +499,7 @@ int TLSTM::apply_server_identity(SSL *ssl, const Address &target) const
+@@ -383,6 +545,7 @@
      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
      LOG("TLSTM: no X509_VERIFY_PARAM available for identity check");
      LOG_END;
@@ -214,7 +258,7 @@ index ec67a30..d8bb560 100644
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -409,6 +526,8 @@ int TLSTM::apply_server_identity(SSL *ssl, const Address &target) const
+@@ -409,6 +572,8 @@
      LOG("TLSTM: could not install the expected server identity");
      LOG(identity.c_str());
      LOG_END;
@@ -223,7 +267,7 @@ index ec67a30..d8bb560 100644
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -424,6 +543,7 @@ int TLSTM::apply_server_identity(SSL *ssl, const Address &target) const
+@@ -424,6 +589,7 @@
        "to connect (rebuild against OpenSSL 1.0.2 or newer, or call "
        "set_verify_server_identity(false) to accept the risk)");
    LOG_END;
@@ -231,7 +275,7 @@ index ec67a30..d8bb560 100644
    return SNMP_CLASS_TL_FAILED;
  #endif
  }
-@@ -435,6 +555,7 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
+@@ -435,6 +601,7 @@
      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
      LOG("TLSTM: no TlsTmSecurityCallback configured — rejecting peer");
      LOG_END;
@@ -239,7 +283,7 @@ index ec67a30..d8bb560 100644
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -446,6 +567,7 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
+@@ -446,6 +613,7 @@
      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
      LOG("TLSTM: peer did not present a certificate");
      LOG_END;
@@ -247,7 +291,7 @@ index ec67a30..d8bb560 100644
      if (peer) X509_free(peer);
      return SNMP_CLASS_TL_FAILED;
    }
-@@ -484,6 +606,7 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
+@@ -484,6 +652,7 @@
        LOG_BEGIN(loggerModuleName, WARNING_LOG | 1);
        LOG("TLSTM: client certificate rejected by callback");
        LOG_END;
@@ -255,7 +299,7 @@ index ec67a30..d8bb560 100644
        if (owned_chain) sk_X509_free(owned_chain);
        X509_free(peer);
        return SNMP_CLASS_TL_FAILED;
-@@ -496,6 +619,8 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
+@@ -496,6 +665,8 @@
        LOG_BEGIN(loggerModuleName, WARNING_LOG | 1);
        LOG("TLSTM: server certificate rejected by callback");
        LOG_END;
@@ -264,7 +308,7 @@ index ec67a30..d8bb560 100644
        if (owned_chain) sk_X509_free(owned_chain);
        X509_free(peer);
        return SNMP_CLASS_TL_FAILED;
-@@ -512,6 +637,7 @@ int TLSTM::finish_handshake(Session &s, bool server_mode) const
+@@ -512,6 +683,7 @@
      LOG_BEGIN(loggerModuleName, WARNING_LOG | 1);
      LOG("TLSTM: no tmSecurityName mapped for peer certificate");
      LOG_END;
@@ -272,7 +316,7 @@ index ec67a30..d8bb560 100644
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -554,6 +680,7 @@ int TLSTM::close()
+@@ -554,6 +726,7 @@
      SAFE_CLOSE_SOCKET(outbound.fd);
      outbound.fd = INVALID_SOCKET;
    }
@@ -280,7 +324,7 @@ index ec67a30..d8bb560 100644
    if (listen_fd != INVALID_SOCKET)
    {
      SAFE_CLOSE_SOCKET(listen_fd);
-@@ -574,28 +701,62 @@ int TLSTM::send(const Address &address,
+@@ -574,28 +747,62 @@
  int TLSTM::connect(const Address &target)
  {
    if (ensure_initialized(/*need_listen=*/false) != SNMP_CLASS_SUCCESS)
@@ -346,7 +390,7 @@ index ec67a30..d8bb560 100644
      SAFE_CLOSE_SOCKET(outbound.fd);
      outbound.fd = INVALID_SOCKET;
      return SNMP_CLASS_TL_FAILED;
-@@ -621,11 +782,22 @@ int TLSTM::connect(const Address &target)
+@@ -621,11 +828,22 @@
      return SNMP_CLASS_TL_FAILED;
    }
  
@@ -370,7 +414,7 @@ index ec67a30..d8bb560 100644
      if (verify_result != X509_V_OK)
      {
        LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
-@@ -633,12 +805,24 @@ int TLSTM::connect(const Address &target)
+@@ -633,12 +851,24 @@
        LOG(X509_verify_cert_error_string(verify_result));
        LOG((int)verify_result);
        LOG_END;
@@ -395,7 +439,7 @@ index ec67a30..d8bb560 100644
    outbound.session_id = next_session_id++;
    outbound.tm_state_ref.address = GenAddress(target);
    if (finish_handshake(outbound, /*server_mode=*/false) != SNMP_CLASS_SUCCESS)
-@@ -648,11 +832,16 @@ int TLSTM::connect(const Address &target)
+@@ -648,11 +878,16 @@
      return SNMP_CLASS_TL_FAILED;
    }
  
@@ -413,7 +457,7 @@ index ec67a30..d8bb560 100644
    int flags = fcntl(outbound.fd, F_GETFL, 0);
    if (flags >= 0)
      fcntl(outbound.fd, F_SETFL, flags | O_NONBLOCK);
-@@ -680,7 +869,15 @@ int TLSTM::send(const Address &address,
+@@ -680,7 +915,15 @@
    else if (outbound.ssl)
    {
      // Reuse the existing outbound connection (e.g. opened via
@@ -430,7 +474,7 @@ index ec67a30..d8bb560 100644
      s = &outbound;
    }
    else
-@@ -693,7 +890,30 @@ int TLSTM::send(const Address &address,
+@@ -693,7 +936,30 @@
    int written = SSL_write(s->ssl, message, (int) length);
    if (written <= 0)
    {
@@ -461,7 +505,7 @@ index ec67a30..d8bb560 100644
      return SNMP_CLASS_TL_FAILED;
    }
    return SNMP_CLASS_SUCCESS;
-@@ -743,10 +963,31 @@ int TLSTM::recv(Address &address,
+@@ -743,10 +1009,31 @@
            // but for a non-completed frame we have nothing usable.
            return SNMP_CLASS_TL_FAILED;
          }

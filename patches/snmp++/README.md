@@ -48,7 +48,7 @@ link of snmp++ the same code the lab tests.
 
 ## 0001-tcp-client-reconnect.patch (4.0.2)
 
-Fixes three defects in `TcpTransportMapping`, all in the client role:
+Fixes four defects in `TcpTransportMapping`, all in the client role:
 
 1. **A second target was served by the first connection.** `send()` called
    `connect()` on an already-connected socket; the kernel answers `EISCONN`,
@@ -63,6 +63,15 @@ Fixes three defects in `TcpTransportMapping`, all in the client role:
    the first write raised SIGPIPE, whose default action terminates. The patch
    sets `SO_NOSIGPIPE` (macOS) and `MSG_NOSIGNAL` (Linux) and treats the write
    error as a transport failure, so the next request reconnects.
+4. **A refused connect read as a timeout on Windows.** Winsock reports a
+   failed non-blocking `connect()` in `exceptfds`; the bounded wait polled
+   writability only, so the connection-refused answer arrived only after
+   the full 5 s bound, worded "timed out" (POSIX signals the same failure
+   through writability and `SO_ERROR` and was never affected). The wait now
+   watches both sets and reads `SO_ERROR` from except immediately. The
+   failure paths also translate Winsock codes (`strerror()` prints
+   "Unknown error 10061" for `WSAECONNREFUSED`), so the log names
+   "Connection refused" and its siblings by name.
 
 The patch also makes `close()` re-usable: `send()` opens a fresh socket when
 the previous one was closed, which is what the profile switch and the
@@ -104,6 +113,11 @@ Fixes the client role of `TLSTM`, the TLS transport (RFC 6353), the same way
    failures, the OpenSSL queue for handshake/write/read failures, and
    `strerror()` for connect failures. SnmpB appends it to the status line and
    to the log.
+
+4. **A refused connect read as a timeout on Windows**, exactly as in 0001:
+   the bounded wait now also polls `exceptfds`, where Winsock reports the
+   failed `connect()`, and connect-failure reasons are translated from
+   Winsock codes instead of passed through `strerror()`.
 
 The patch also keeps `SO_NOSIGPIPE` on macOS and closes a dead stream on a
 fatal read or write, so the next request reconnects instead of writing into a
