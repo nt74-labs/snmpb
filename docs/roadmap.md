@@ -1734,7 +1734,10 @@ that comes out in one cleanup commit once the batch is green.
   `tst_engineid`); a pre-seeded setting is honored.
 - snmp++ ignores `asn_parse_int`'s result in `snmp_parse_vb`
   (`asn1.cpp:1548-1551`), so an oversized INTEGER shows uninitialized
-  heap as a value: a patch 0009.
+  heap as a value: a patch 0009. Done: `0009-vb-parse-int-result.patch`
+  guards the whole integer family (INTEGER, Counter32/Gauge32/
+  TimeTicks/UInteger32, Counter64), releases the half-built value and
+  fails the message. Regression-locked by `tst_vbparse`.
 - Security nits: plaintext fallback file 0644 on its first save only
   (`setPermissions` before `commit`); the decrypted `agents.ini` working
   copy sits in the system temp directory all session and survives a crash
@@ -1804,12 +1807,29 @@ The same pattern later for `AgentProfileData` plus `AgentProfileStore`
 
 ### 12.5 CI and packaging, after the blockers
 
+**Architecture policy (2026-11-29).** SnmpB ships 64-bit only, and this
+is a decision, not a default. The Windows artefact is x64 (Qt 6 stopped
+distributing 32-bit Windows binaries, and Windows 11 has no 32-bit
+edition at all); the AppImage is x86_64 (the pinned linuxdeploy tooling
+is x86_64); the dmg is arm64 (`macos-latest` is an Apple-Silicon runner
+and Intel macOS is retired everywhere that matters). A 32-bit build
+would mean compiling Qt from source for an audience that no longer
+exists, and a universal dmg would double the download for the same
+reason. The one multi-arch extension with real users behind it is an
+aarch64 AppImage: `make-appimage.sh` already accepts the architecture,
+so it is a container leg plus aarch64 tool pins and no code -- filed
+here as optional, deliberately not part of the 2.0.0 release.
+
 Cache vcpkg (binary cache to `actions/cache`) and the dependency
 prefixes; one versions file for OpenSSL, net-snmp and Qt read by every
 script and workflow (today OpenSSL is 3.6.5, 3.0.22 and Homebrew's;
 net-snmp 5.9.5.2, 5.9.3 and 5.9.4; Qt pinned except on macOS); the same
 patch tool on both build scripts (`patch` with fuzz on one, strict `git
-apply` on the other) and a CI check that both apply the same set; the
+apply` on the other) and a CI check that both apply the same set (the
+set is now equal by construction: both scripts glob `patches/snmp++/`
+in name order, fixed together with patch 0009, which the Windows
+enumeration would have missed just as it silently missed 0007 and
+0008; the tool difference and the CI check remain open); the
 dmg built and booted headless in CI; `xvfb-run` instead of `Xvfb &
 sleep 3`; `cancel-in-progress` off on main (it has already cancelled a
 main run); AppStream validation and update information for the AppImage;

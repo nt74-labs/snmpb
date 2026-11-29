@@ -163,6 +163,23 @@ Together with 0002 these are the TLS/TSM client fixes; the harness is
 `tests/tools/tls-probe` (GET, GETNEXT, GETBULK, WALK, SET, refused target,
 wrong CA, wrong identity, wrong pin, missing client certificate).
 
+## 0009-vb-parse-int-result.patch (4.0.2)
+
+Fixes one defect in the response decoder: `snmp_parse_vb` allocated the
+value storage and then IGNORED the return of the asn1 parser that was
+supposed to fill it. `asn_parse_int` (and its unsigned and 64-bit
+siblings) write nothing at all when the value is malformed -- a wrong
+tag, a bad length, a length that overruns the message, or an INTEGER
+wider than a long -- so a hostile or broken agent could put nine bytes
+behind an INTEGER tag and SnmpB would display the uninitialized heap
+bytes of the allocation as the value. The guard checks the parser
+result for the whole integer family (INTEGER, Counter32/Gauge32/
+TimeTicks/UInteger32, Counter64), releases the allocation, and fails
+the message with `SNMP_CLASS_ASN1ERROR`, which is what RFC 3416
+prescribes for a malformed encoding. The regression tests are
+`tst_vbparse`: hand-built BER blobs with the exact shapes the parser
+rejects, sent straight into the function.
+
 ## Historical patches
 
 Earlier releases carried patches for separate IPv4/IPv6 notify ports and

@@ -65,12 +65,10 @@ if exist "%WORK%\snmp++-%VERSION%" rmdir /s /q "%WORK%\snmp++-%VERSION%"
 "C:\Program Files\7-Zip\7z.exe" x -y -o"%WORK%" "%WORK%\snmp++-%VERSION%.tar" -bso0 -bsp0 || exit /b 1
 
 pushd "%WORK%\snmp++-%VERSION%"
-for %%P in ("%HERE%..\patches\snmp++\0001-tcp-client-reconnect.patch" ^
-            "%HERE%..\patches\snmp++\0002-tls-client.patch" ^
-            "%HERE%..\patches\snmp++\0003-tsm-response.patch" ^
-            "%HERE%..\patches\snmp++\0004-v3-zero-msgid.patch" ^
-            "%HERE%..\patches\snmp++\0005-tsm-engine-table.patch" ^
-            "%HERE%..\patches\snmp++\0006-msvc-transport-includes.patch") do (
+rem Every patch in patches/snmp++/, applied in name order -- the same set
+rem and the same order as tools/snmppp-build.sh, so the two builds stay
+rem identical without remembering to update this list.
+for %%P in ("%HERE%..\patches\snmp++\0*.patch") do (
   echo applying %%~nxP
   git apply "%%~P" || (popd & exit /b 1)
 )

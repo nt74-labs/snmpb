@@ -123,6 +123,16 @@ target_link_libraries(tst_tablewalk PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-tablewalk COMMAND tst_tablewalk)
 
+# The varbind decoder must refuse integers a long cannot hold (patch 0009):
+# hand-built BER blobs straight into snmp_parse_vb, the same call the
+# message decoder makes.
+add_executable(tst_vbparse unit/tst_vbparse.cpp)
+target_link_libraries(tst_vbparse PRIVATE
+    Qt6::Test
+    SnmpB::snmp++
+    SnmpB::warnings)
+add_test(NAME unit-vbparse COMMAND tst_vbparse)
+
 
 # The per-installation SNMPv3 engine identity: stable once generated,
 # unique per installation, and respectful of a pre-seeded value. Header
