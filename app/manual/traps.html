@@ -67,6 +67,10 @@ with the reason logged; the log line names the counter.</p>
     <em>Message not in TimeWindow</em> until they relearn it.</li>
     <li>The receiver binds UDP only; TCP and TLS notification listeners
     are not part of this release.</li>
+    <li>The <em>Show agent names</em> preference is a deliberate
+    trade-off: with it on, the receiver resolves every notification's
+    source address to a name on the application thread, so a slow name
+    server slows the trap list. It is off by default.</li>
 </ul>
 
 <h2>Troubleshooting</h2>

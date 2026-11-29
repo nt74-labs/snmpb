@@ -509,7 +509,9 @@ QString QueryView::rowsAsText(const QList<int> &rows, bool withHeader) const
             text.replace(QLatin1Char('\t'), QLatin1Char(' '));
             text.replace(QLatin1Char('\r'), QLatin1Char(' '));
             text.replace(QLatin1Char('\n'), QLatin1Char(' '));
-            cells << text;
+            // The same formula guard the CSV export uses: clipboard
+            // text pastes into spreadsheets too.
+            cells << SnmpBExport::guardFormula(text);
         }
         lines << cells.join(QLatin1Char('\t'));
     }

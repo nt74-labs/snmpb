@@ -40,7 +40,19 @@ bool beginsWithFormulaTrigger(const QString &s)
     return false;
 }
 
+
 } // namespace
+
+QString guardFormula(const QString &cell)
+{
+    if (beginsWithFormulaTrigger(cell))
+    {
+        QString out = cell;
+        out.prepend(QLatin1Char('\''));
+        return out;
+    }
+    return cell;
+}
 
 QString csvEscape(const QString &cell, bool guardFormulas)
 {

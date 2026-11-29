@@ -5,6 +5,7 @@
 #include "tlssupport.h"
 #include "dialogdraft.h"
 #include "netaddress.h"
+#include "apppaths.h"
 #include <QMessageBox>
 #include <QApplication>
 #include <QDir>
@@ -78,7 +79,15 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     // previous run, or plaintext from a build before this existed -- is
     // materialized into the working file first, so QSettings neither sees
     // nor writes the stored form.
-    working = new QTemporaryFile;
+    // The decrypted working copy lives beside the encrypted file in the
+    // application's data directory, created and removed by QTemporaryFile
+    // -- never in the shared-scoped system temp. A crash orphan survives
+    // in either place, but the data directory is the user's own tree
+    // (where agents.ini itself lives), owner-restricted from the moment
+    // QTemporaryFile creates it, and not a stop on any system-wide temp
+    // sweep.
+    working = new QTemporaryFile(AppPaths::DataDir()
+                                 + QStringLiteral("/agents-XXXXXX.ini"));
     if (!working->open())
     {
         qWarning("SnmpB: could not create the temporary working file for "
@@ -719,7 +728,10 @@ void AgentProfileManager::Add()
     newagent->SetTarget("127.0.0.1", "161");
     newagent->SetTransport(AgentProfile::Transport::Udp);
     newagent->SetRetriesTimeout(1, 3);
-    newagent->SetComms("public", "private");
+    // The read community stays the universal "public"; the write
+    // community stays empty, so a SET needs a deliberately typed string
+    // instead of shipping the textbook "private" default around.
+    newagent->SetComms("public", "");
     newagent->SetBulk(10, 0);
     newagent->SetUser("", 0);
     newagent->SetContext("", "");

@@ -28,6 +28,8 @@ private slots:
     void negativeNumberIsNotGuarded();
     void negativeExpressionIsGuarded();
 
+    void tsvGuardDefusesWithoutQuoting();
+
     void csvUsesCrlfAndHeader();
     void csvEmitsBom();
     void csvPadsShortRows();
@@ -99,6 +101,20 @@ void TestExport::negativeNumberIsNotGuarded()
 void TestExport::negativeExpressionIsGuarded()
 {
     QCOMPARE(csvEscape(QStringLiteral("-2+3+cmd")), QStringLiteral("'-2+3+cmd"));
+}
+
+
+void TestExport::tsvGuardDefusesWithoutQuoting()
+{
+    // The clipboard path: the formula trigger is defused, but no CSV
+    // quoting is added -- a tab-separated cell with a comma is pasted
+    // as-is.
+    QCOMPARE(guardFormula(QStringLiteral("=1+cmd")),
+             QStringLiteral("'=1+cmd"));
+    QCOMPARE(guardFormula(QStringLiteral("a,b")), QStringLiteral("a,b"));
+    QCOMPARE(guardFormula(QStringLiteral("-42")), QStringLiteral("-42"));
+    QCOMPARE(guardFormula(QStringLiteral("sysName")),
+             QStringLiteral("sysName"));
 }
 
 void TestExport::csvUsesCrlfAndHeader()

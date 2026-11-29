@@ -319,6 +319,26 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **Six small security findings from the audit, closed together.** A
+  MIB's name, OID, units and module could inject markup into the trap
+  pane's rich text (the description was always safe: Qt's own
+  plain-text conversion escapes it); all inserted fields are now
+  escaped. The clipboard's tab-separated copy now carries the same
+  formula-injection guard as the CSV export -- a device-controlled
+  value beginning with `=`, `+`, `-` or `@` is defused exactly as
+  there. The RFC extractor's predictable `/tmp/<module>.tmp` is now an
+  unpredictable, self-cleaning QTemporaryFile. The decrypted
+  `agents.ini` working copy lives in the application's data directory
+  beside the encrypted file, not in the world-listable system temp. A
+  new profile's write community no longer defaults to the textbook
+  `private`: the read community stays `public`, the write community
+  starts empty and must be typed on purpose. And the USM dialog now
+  labels MD5, DES, 3DES and IDEA as legacy beside their modern
+  SHA-2/AES siblings. The plaintext-fallback permission claim in the
+  audit was already fixed by the protected-store rework; the
+  audit's `SO_REUSEADDR` claim was checked against the source and is
+  not a behavior of the UDP trap port -- only of stream listen
+  sockets, which this release does not ship.
 - **A malformed INTEGER could display uninitialized memory as the
   value.** snmp++'s varbind parser allocated the value storage and
   ignored the result of the routine that fills it; a routine that
