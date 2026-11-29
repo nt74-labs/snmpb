@@ -95,7 +95,6 @@ int main( int argc, char ** argv )
     }
 
     app.setApplicationName("SnmpB");
-    app.setApplicationDisplayName("SnmpB");
     app.setApplicationVersion(QStringLiteral(SNMPB_VERSION_STRING));
     app.setOrganizationName("SnmpB");
     app.setOrganizationDomain("snmpb.org");
