@@ -285,6 +285,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **SET values are bounded by the wire type they will travel on.** The
+  SET parser enforced only the ranges the MIB happens to declare, so
+  when a module declares none, an Integer32 above 2^31-1 was encoded as
+  a five-byte INTEGER on 64-bit Linux and truncated on Windows, a
+  Counter32, Gauge32 or TimeTicks above 2^32-1 was silently reduced
+  modulo 2^32, and a typed BITS number was unbounded -- "bit8000000000"
+  sized the dialog's byte array to a gigabyte, and larger numbers
+  overflowed the array-size calculation itself. Every form now reports
+  the wire's own bound first, named values included (a broken MIB can
+  name any number it likes), the MIB's narrower ranges still apply on
+  top, and TimeTicks answers in its own terms: a duration past about
+  497 days cannot be set. Typed BITS numbers stop at bit 1023 -- more
+  than any MIB names -- with hex as the escape hatch for longer values.
 - **The discovery scan wrote the log widget from its own thread.** snmp++
   delivers its logging through one global sink, and that sink appended
   straight to the log view -- widget calls, from whatever thread happened
