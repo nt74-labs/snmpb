@@ -88,9 +88,9 @@ void TestMibPreloads::aStoredListIsNeverSeeded()
     WriteStringArray(settings, "mibpreloads", "mib",
                      {"MY-OWN-MIB", "IF-MIB"});
 
-    const QStringList kept = ApplyFirstRunSeed(
-        settings, QStringList{"MY-OWN-MIB", "IF-MIB"});
-    QCOMPARE(kept, QStringList{"MY-OWN-MIB", "IF-MIB"});
+    const QStringList stored{"MY-OWN-MIB", "IF-MIB"};
+    const QStringList kept = ApplyFirstRunSeed(settings, stored);
+    QCOMPARE(kept, stored);
 }
 
 void TestMibPreloads::anExplicitlyEmptyListStaysEmpty()
