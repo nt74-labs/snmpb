@@ -293,6 +293,30 @@ void AgentProfileManager::ReadConfigFile ()
         agents.append(newagent);
     }
     settings->endArray();
+
+    // First run: no stored file has ever existed, and every operation
+    // needs an agent to talk to -- without a profile the application can
+    // browse MIBs but answer nothing, and inventing an address is the
+    // first thing a new user would otherwise be forced to do. Seed the
+    // one target that is always meaningful: this machine, on the
+    // standard port, with both classic protocol versions enabled so
+    // switching between v1 and v2c is a checkbox in the profile dialog.
+    // "public" is the community a local agent answers with and the one
+    // every SNMP guide assumes; a real network replaces the profile with
+    // its own names. The seed is in memory only -- never written by
+    // itself -- and applies only while agents.ini does not exist, so
+    // deleting or editing the profile is a choice that sticks.
+    if (size == 0 && !QFile::exists(s->GetAgentsConfigFile()))
+    {
+        QString name = QStringLiteral("localhost");
+        AgentProfile *newagent = new AgentProfile(&ap, &name);
+        newagent->SetSupportedProtocol(true, true, false);
+        newagent->SetTarget(QStringLiteral("127.0.0.1"),
+                            QStringLiteral("161"));
+        newagent->SetComms(QStringLiteral("public"),
+                           QStringLiteral("public"));
+        agents.append(newagent);
+    }
 }
 
 void AgentProfileManager::WriteConfigFile ()
