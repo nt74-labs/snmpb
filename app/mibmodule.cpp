@@ -11,6 +11,7 @@
 
 #include "mibmodule.h"
 #include "agent.h"
+#include "mibpreloads.h"
 #include "miblint.h"
 #include "qsettingsarray.h"
 #include "preferences.h"
@@ -182,6 +183,13 @@ void MibModule::ReadMibPreloads()
         if (!name.isEmpty() && !Wanted.contains(name))
             Wanted << name;
     }
+
+    // First run, nothing ever saved: seed the skeleton that mirrors
+    // mibs/CORE.list minus the modules the backend carries compiled in.
+    // The logic (and its contract with the closure test) lives in
+    // mibpreloads.h, free of the application object, so the unit suite
+    // asserts it on every platform CI builds.
+    Wanted = SnmpBMibPreloads::ApplyFirstRunSeed(settings, Wanted);
 }
 
 void MibModule::SaveMibPreloads()
