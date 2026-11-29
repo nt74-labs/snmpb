@@ -67,7 +67,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   a trimmed list is the user's choice and it stays made -- and any
   module accepted afterward persists the seeded set as its own. A
   headless unit suite pins the seed, the stored-list override, and the
-  exact module set -- on every platform CI builds.
+  exact module set -- on every platform CI builds. And the build tree
+  now stages the collection beside the binary after each build -- the
+  relative layout every install already uses -- so a developer's raw
+  build browses like an install instead of an empty tree.
 - **Walks end when the OID stops increasing.** All four walk loops --
   the async GETBULK walk, the TLS walk, the table view and the
   instance-selection list -- re-seed each next request from the previous
