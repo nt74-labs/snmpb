@@ -115,6 +115,14 @@ if(WIN32)
 endif()
 add_test(NAME unit-netaddress COMMAND tst_netaddress)
 
+add_executable(tst_tablewalk unit/tst_tablewalk.cpp)
+target_include_directories(tst_tablewalk PRIVATE ../app)
+target_link_libraries(tst_tablewalk PRIVATE
+    Qt6::Test
+    SnmpB::snmp++
+    SnmpB::warnings)
+add_test(NAME unit-tablewalk COMMAND tst_tablewalk)
+
 # The permission contract of the credential-bearing data files (agents.ini,
 # usm_users.dat): RestrictToOwner tightens a permissive file, is a no-op on
 # an already restricted one, and reports a missing file. Header-only; the
