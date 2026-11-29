@@ -21,9 +21,13 @@ public:
     // still gets a row -- "nothing arrives" and "arrives and is rejected" must
     // not look the same -- and this is the full reason, shown in the content
     // pane where the log column is too narrow to read it.
+    // @p enterprise carries a v1 trap's enterprise OID, read from the Pdu;
+    // every other kind of notification passes an empty string and the
+    // properties pane omits the row.
     TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
              QString community, QString seclevel,
-             QString ctxname, QString ctxid, QString msgid, bool expand,
+             QString ctxname, QString ctxid, QString msgid,
+             const QString &enterprise, bool expand,
              const QString &error = QString());
     ~TrapItem() override;
 
@@ -48,6 +52,7 @@ private:
     QString _ctxname;
     QString _ctxid;
     QString _msgid;
+    QString _enterprise;
 
     bool _expand;
 
@@ -67,6 +72,7 @@ public:
     TrapItem* Add(Oid &id, const QStringList &values, 
                   QString &community, QString &seclevel,
                   QString &ctxname, QString &ctxid, QString &msgid,
+                  const QString &enterprise = QString(),
                   const QString &error = QString());
     
 protected slots:

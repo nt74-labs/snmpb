@@ -312,6 +312,7 @@ void Agent::AddRejectedTrap(int status, const UdpAddress &from)
 
     Oid noid;
     s->TrapObj()->Add(noid, values, empty, empty, empty, empty, empty,
+                      QString(),
                       tr("Notification rejected: %1").arg(reason));
 }
 
@@ -1697,15 +1698,52 @@ const MibNodeInfo *Agent::GetNodeFromOid(Oid &oid)
     return Mib()->NodeByOid(subids);
 }
 
+// Answer an INFORM from the socket the request arrived on, with the
+// response a notification receiver owes the sender (RFC 3417). It also
+// runs for INFORMs that arrive before the trap window exists: the
+// sender holds retransmission timers that read silence as a timeout,
+// whether or not a receiver has a window to log the message in.
+//
+// Answer from the arrival socket. Snmp::response() would not: in snmp++
+// 4.0.x its fd argument is unused and the reply leaves from the
+// session's own socket, which the originator discards as coming from
+// the wrong port -- the inform then "times out" even though we answered.
+int Agent::AnswerInform(SnmpSocket fd, Pdu &pdu, SnmpTarget &target)
+{
+    // Copy the PDU object to feed back in the response
+    Pdu ipdu = pdu;
+    TimeTicks ts;
+    pdu.get_notify_timestamp(ts);
+    Vb t(Oid("1.3.6.1.2.1.1.3.0"));
+    t.set_value(ts);
+    Oid id;
+    pdu.get_notify_id(id);
+    Vb d(Oid("1.3.6.1.6.3.1.1.4.1.0"));
+    d.set_value(id);
+    ipdu.trim(pdu.get_vb_count()); // Remove all varbinds first
+    ipdu += t; ipdu += d;
+    for (int i=0; i < pdu.get_vb_count(); i++)
+        ipdu += pdu[i];
+
+    return traps->Reply(fd, ipdu, target);
+}
+
 void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
                               SnmpSocket fd)
 {
     // The sockets are open before the trap window exists (see the comment in
     // Snmpb::Snmpb), and the Qt event loop runs inside the startup dialogs, so
-    // a notification can arrive here first. Drop that one: the log has nowhere
-    // to put it yet.
+    // a notification can arrive here first. Traps are dropped: the log has
+    // nowhere to put them yet. An INFORM is not dropped -- it demands a
+    // response (RFC 3417), and the sender's retransmission timers read
+    // silence as a timeout -- so it is answered from here, window or not.
     if (!s->TrapObj())
+    {
+        if ((reason == SNMP_CLASS_NOTIFICATION) &&
+            (pdu.get_type() == sNMP_PDU_INFORM) && !pdu.get_error_status())
+            AnswerInform(fd, pdu, target);
         return;
+    }
 
     Vb vb;
     GenAddress addr;
@@ -1723,6 +1761,20 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
             community, seclevel, ctxname, ctxid, msgid;
     
     target.get_address(addr);
+    // A v1 trap names the sending agent inside the PDU. The UDP source is
+    // only the last hop -- a forwarder or a NAT shows itself there, not
+    // the agent -- so the PDU's word wins whenever it carries one.
+    QString enterprise;
+    if (pdu.get_type() == sNMP_PDU_V1TRAP)
+    {
+        GenAddress v1agent;
+        if (pdu.get_v1_trap_address(v1agent))
+            addr = v1agent;
+        Oid ent;
+        if (pdu.get_notify_enterprise(ent))
+            enterprise = QString::fromLatin1(ent.get_printable());
+    }
+
     IpAddress agent(addr);
     UdpAddress agentUDP(addr);
     
@@ -1821,7 +1873,7 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
     values << no << date << time << timestamp << nottype 
            << msgtype << version << agtaddr << agtport;
     TrapItem *ti = s->TrapObj()->Add(id, values, community, seclevel, 
-                                     ctxname, ctxid, msgid);
+                                     ctxname, ctxid, msgid, enterprise);
  
     // Now, loop thru all varbinds and extract info ...
     for (int i=0; i < pdu.get_vb_count(); i++)
@@ -1833,23 +1885,7 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
     // If its an inform, we have to reply ...
     if (pdu.get_type() == sNMP_PDU_INFORM)
     {
-        // Copy the PDU object to feed back in the response
-        Pdu ipdu = pdu;
-        Vb t(Oid("1.3.6.1.2.1.1.3.0"));
-        t.set_value(ts);
-        Vb d(Oid("1.3.6.1.6.3.1.1.4.1.0"));
-        d.set_value(id);
-        ipdu.trim(pdu.get_vb_count()); // Remove all varbinds first
-        ipdu += t; ipdu += d;
-        for (int i=0; i < pdu.get_vb_count(); i++)
-            ipdu += pdu[i];
-
-        // Answer from the socket the request came in on. Snmp::response()
-        // would not: in snmp++ 4.0.x its fd argument is unused and the reply
-        // leaves from the session's own socket, which the originator discards
-        // as coming from the wrong port -- the inform then "times out" even
-        // though we answered.
-        const int reply = traps->Reply(fd, ipdu, target);
+        const int reply = AnswerInform(fd, pdu, target);
         if (reply != SNMP_CLASS_SUCCESS)
             ti->SetError(tr("INFORM not answered: %1").arg(Snmp::error_msg(reply)));
     }
@@ -2099,9 +2135,12 @@ Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
         }
 
         gate.pdu_index = pdu.get_error_index();
-        if (gate.pdu_index > 0)
-            gate.start_index = objects = gate.pdu_index - 1;
-        else
+        // An indexed error is still an answer: the render loop annotates
+        // the varbind it names (and ends there), and the varbinds before
+        // it are the agent's real answers. The old code hid those behind
+        // a skipped start_index while counting them anyway -- the summary
+        // reported rows that were never drawn.
+        if (gate.pdu_index <= 0)
         {
             results->setStatus(Snmp::error_msg(gate.pdu_error), true);
             gate.exit = ResponseGate::Cleanup;

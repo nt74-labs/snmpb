@@ -39,6 +39,10 @@ public:
     // from the same address the sender expects (see TrapReceiver).
     void AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
                            SnmpSocket fd);
+    // Answers an INFORM from the socket it arrived on -- including the
+    // INFORMs that arrive before the trap window exists; the sender's
+    // retransmission timers cannot tell (RFC 3417).
+    int AnswerInform(SnmpSocket fd, Pdu &pdu, SnmpTarget &target);
     void AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target);
 
     // Re-opens the notification sockets, e.g. after the trap port changed.
