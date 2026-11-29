@@ -1,6 +1,5 @@
-diff -ruN a/include/snmp_pp/tcp_transport_mapping.h b/include/snmp_pp/tcp_transport_mapping.h
---- a/include/snmp_pp/tcp_transport_mapping.h	2026-11-20 14:42:25
-+++ b/include/snmp_pp/tcp_transport_mapping.h	2026-11-20 14:54:30
+--- a/include/snmp_pp/tcp_transport_mapping.h
++++ b/include/snmp_pp/tcp_transport_mapping.h
 @@ -27,6 +27,8 @@
  #ifndef _SNMP_TCP_TRANSPORT_MAPPING_H_
  #define _SNMP_TCP_TRANSPORT_MAPPING_H_
@@ -47,9 +46,8 @@ diff -ruN a/include/snmp_pp/tcp_transport_mapping.h b/include/snmp_pp/tcp_transp
  };
  
  #ifdef SNMP_PP_NAMESPACE
-diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
---- a/src/tcp_transport_mapping.cpp	2026-11-20 14:42:25
-+++ b/src/tcp_transport_mapping.cpp	2026-11-20 15:12:28
+--- a/src/tcp_transport_mapping.cpp
++++ b/src/tcp_transport_mapping.cpp
 @@ -31,6 +31,10 @@
  
  #include <arpa/inet.h>
@@ -61,15 +59,14 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
  
  #ifdef SNMP_PP_NAMESPACE
  namespace Snmp_pp {
-@@ -97,9 +101,37 @@
+@@ -97,9 +101,65 @@
  
  TcpTransportMapping::TcpTransportMapping(const TcpAddress &addr)
    : listen_address(addr), fd(INVALID_SOCKET), listening(false),
 -    inbound_fd(INVALID_SOCKET)
 +    inbound_fd(INVALID_SOCKET), connected_to_peer(false),
 +    connect_timeout_ms(5000)
- {
--  // create socket
++{
 +  if (open_socket() != SNMP_CLASS_SUCCESS)
 +    return;
 +
@@ -96,12 +93,41 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
 +  }
 +}
 +
-+int TcpTransportMapping::open_socket()
++
++// Winsock failure codes are not errno values: strerror() answers
++// "Unknown error 10061" for a refused connection. Map the codes a
++// failed non-blocking connect actually produces, so the log names the
++// reason on both platforms.
++static const char *socket_error_message(int err)
 +{
++#ifdef WIN32
++  switch (err)
++  {
++    case WSAECONNREFUSED:  return "Connection refused";
++    case WSAETIMEDOUT:     return "Connection timed out";
++    case WSAEHOSTUNREACH:  return "No route to host";
++    case WSAENETUNREACH:   return "Network is unreachable";
++    case WSAEHOSTDOWN:     return "Host is down";
++    case WSAENETDOWN:      return "Network is down";
++    case WSAECONNRESET:    return "Connection reset by peer";
++    case WSAECONNABORTED:  return "Connection aborted";
++    case WSAENETRESET:     return "Network dropped connection on reset";
++    default:               break;
++  }
++  static char unknown[32];
++  snprintf(unknown, sizeof(unknown), "Winsock error %d", err);
++  return unknown;
++#else
++  return strerror(err);
++#endif
++}
++int TcpTransportMapping::open_socket()
+ {
+-  // create socket
    int domain = AF_INET;
  #ifdef SNMP_PP_IPv6
    if (listen_address.get_ip_version() == Address::version_ipv6)
-@@ -112,15 +144,23 @@
+@@ -112,15 +172,23 @@
      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
      LOG("TcpTransportMapping: socket failed");
      LOG_END;
@@ -127,7 +153,7 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
    {
      if (bind(fd, (struct sockaddr *)&socket_addr, socket_addr_len) < 0)
      {
-@@ -130,31 +170,121 @@
+@@ -130,31 +198,146 @@
        LOG_END;
        SAFE_CLOSE_SOCKET(fd);
        fd = INVALID_SOCKET;
@@ -188,39 +214,60 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
 +  if (rc < 0)
 +  {
 +#ifdef WIN32
-+    const int in_progress = (WSAGetLastError() == WSAEWOULDBLOCK);
++    const int connect_err = WSAGetLastError();
++    const int in_progress = (connect_err == WSAEWOULDBLOCK);
 +#else
++    const int connect_err = errno;
 +    const int in_progress = (errno == EINPROGRESS) || (errno == EALREADY);
 +#endif
 +    if (!in_progress)
      {
        LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
 -      LOG("TcpTransportMapping: listen failed");
+-      LOG(strerror(errno));
 +      LOG("TcpTransportMapping: connect failed");
-       LOG(strerror(errno));
++      LOG(socket_error_message(connect_err));
        LOG_END;
        SAFE_CLOSE_SOCKET(fd);
        fd = INVALID_SOCKET;
 -      return;
 +      return SNMP_CLASS_TL_FAILED;
-     }
--    listening = true;
--    LOG_BEGIN(loggerModuleName, DEBUG_LOG | 1);
--    LOG("TcpTransportMapping: listening at");
--    LOG(listen_address.get_printable());
--    LOG_END;
++    }
 +
 +    fd_set writable;
++    fd_set exceptset;
 +    FD_ZERO(&writable);
 +    FD_SET(fd, &writable);
++    FD_ZERO(&exceptset);
++    FD_SET(fd, &exceptset);
 +    struct timeval timeout;
 +    timeout.tv_sec = connect_timeout_ms / 1000;
 +    timeout.tv_usec = (connect_timeout_ms % 1000) * 1000;
 +#ifdef WIN32
-+    rc = select(0, NULL, &writable, NULL, &timeout);
++    rc = select(0, NULL, &writable, &exceptset, &timeout);
 +#else
-+    rc = select(fd + 1, NULL, &writable, NULL, &timeout);
++    rc = select(fd + 1, NULL, &writable, &exceptset, &timeout);
 +#endif
++    // Winsock reports a failed non-blocking connect in exceptfds, not
++    // as writability: read SO_ERROR there so the user sees the real
++    // reason immediately instead of a full timeout wait. POSIX
++    // signals the same failure through writability and SO_ERROR and
++    // never marks this socket in except.
++    if (rc > 0 && FD_ISSET(fd, &exceptset))
++    {
++      int err = 0;
++      SocketLengthType err_len = sizeof(err);
++      if (getsockopt(fd, SOL_SOCKET, SO_ERROR, (char *)&err,
++                     &err_len) < 0)
++        err = 0;
++      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
++      LOG("TcpTransportMapping: connect failed");
++      LOG(socket_error_message(err));
++      LOG_END;
++      SAFE_CLOSE_SOCKET(fd);
++      fd = INVALID_SOCKET;
++      return SNMP_CLASS_TL_FAILED;
++    }
 +    if (rc <= 0)
 +    {
 +      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
@@ -239,12 +286,17 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
 +    {
 +      LOG_BEGIN(loggerModuleName, ERROR_LOG | 1);
 +      LOG("TcpTransportMapping: connect failed");
-+      LOG(strerror(so_error ? so_error : errno));
++      LOG(socket_error_message(so_error ? so_error : errno));
 +      LOG_END;
 +      SAFE_CLOSE_SOCKET(fd);
 +      fd = INVALID_SOCKET;
 +      return SNMP_CLASS_TL_FAILED;
-+    }
+     }
+-    listening = true;
+-    LOG_BEGIN(loggerModuleName, DEBUG_LOG | 1);
+-    LOG("TcpTransportMapping: listening at");
+-    LOG(listen_address.get_printable());
+-    LOG_END;
    }
 +
 +  // Back to blocking: the event loop and read_framed() expect a stream that
@@ -262,7 +314,7 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
  }
  
  TcpTransportMapping::~TcpTransportMapping()
-@@ -174,6 +304,7 @@
+@@ -174,6 +357,7 @@
      SAFE_CLOSE_SOCKET(fd);
      fd = INVALID_SOCKET;
    }
@@ -270,7 +322,7 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
    return SNMP_CLASS_SUCCESS;
  }
  
-@@ -227,8 +358,6 @@
+@@ -227,8 +411,6 @@
      return SNMP_CLASS_SUCCESS;
    }
  
@@ -279,18 +331,14 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
    // A listening server socket cannot be used to connect() out.
    if (listening)
    {
-@@ -238,41 +367,25 @@
+@@ -238,41 +420,25 @@
      return SNMP_CLASS_TL_FAILED;
    }
  
 -  // Client role: connect (idempotent) then send.
 -  SocketAddrType target_addr;
 -  SocketLengthType target_addr_len = sizeof(target_addr);
-+  // Client role: connect (or reconnect when the target changed) then send.
-+  int status = connect_to(address);
-+  if (status != SNMP_CLASS_SUCCESS)
-+    return status;
- 
+-
 -  if (!((Address&)address).get_socket_address((struct sockaddr *)&target_addr, &target_addr_len))
 -    return SNMP_CLASS_INVALID_ADDRESS;
 -
@@ -305,6 +353,11 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
 -    if (WSAGetLastError() != WSAEISCONN)
 -#else
 -    if (errno != EISCONN)
++  // Client role: connect (or reconnect when the target changed) then send.
++  int status = connect_to(address);
++  if (status != SNMP_CLASS_SUCCESS)
++    return status;
++
 +  int send_flags = 0;
 +#ifdef MSG_NOSIGNAL
 +  send_flags = MSG_NOSIGNAL;
@@ -332,7 +385,7 @@ diff -ruN a/src/tcp_transport_mapping.cpp b/src/tcp_transport_mapping.cpp
      return SNMP_CLASS_TL_FAILED;
    }
  
-@@ -326,7 +439,18 @@
+@@ -326,7 +492,18 @@
      set_tcp_address_from_sockaddr(from_addr, peer);
      address = peer;
    }

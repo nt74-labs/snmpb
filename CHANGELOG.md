@@ -319,6 +319,17 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **A refused TCP or TLS connection reads as a refusal on Windows, not as a
+  timeout.** Winsock reports a failed non-blocking connect in exceptfds;
+  the bounded connect wait polled writability only, so a connection that
+  was refused waited out the whole 5-second bound and then reported
+  "timed out" -- five seconds of silence with the wrong word at the end.
+  The wait now watches both fd sets and reads SO_ERROR from the except
+  set the moment Winsock marks it, and the connect-failure reasons are
+  translated from Winsock codes, so "Connection refused" and its
+  siblings appear by name instead of strerror's "Unknown error 10061".
+  POSIX environments were never affected: they signal the same failure
+  through writability and SO_ERROR, which the wait already polled.
 - **The main window says what the application is.** The title bar read
   "SnmpB" alone -- a bare name that tells a new user nothing, and the one
   label in the product that read like a placeholder rather than
