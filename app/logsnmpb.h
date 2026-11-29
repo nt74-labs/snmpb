@@ -73,9 +73,16 @@ public:
         // rest. A widget destroyed during shutdown purges its pending
         // events, so the queued append never lands on a dangling target.
         const QString line = QString::fromUtf8(log->get_value());
+        // MSVC in C++17 mode rejects capturing a member by name (C3480: a
+        // lambda capture must be a variable from an enclosing function
+        // scope; GCC and Clang accept it, so the Linux and macOS builds
+        // never met this). A local copy of the pointer is portable and
+        // carries the same guarantee: the queued event is purged when
+        // the widget -- the receiver -- is destroyed.
+        QPlainTextEdit *const dest = out;
         QMetaObject::invokeMethod(
             out,
-            [out, line]()
+            [dest, line]()
             {
                 // appendPlainText scrolls the view to the appended line.
                 // While debug output streams in, that yanks the reader back
@@ -83,11 +90,11 @@ public:
                 // unreadable. Follow the tail only when the view is already
                 // at it; otherwise keep the reading position exactly where
                 // the user left it.
-                QScrollBar *bar = out->verticalScrollBar();
+                QScrollBar *bar = dest->verticalScrollBar();
                 const bool at_tail = bar->value() >= bar->maximum() - 1;
                 const int position = bar->value();
 
-                out->appendPlainText(line);
+                dest->appendPlainText(line);
 
                 if (!at_tail)
                     bar->setValue(position);
