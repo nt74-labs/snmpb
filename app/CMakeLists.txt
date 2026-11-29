@@ -271,6 +271,19 @@ target_include_directories(snmpb PRIVATE
     ${SNMPB_GENERATED_DIR}
     )
 
+
+# A raw build must be able to do what an install can: the application
+# finds the bundled MIB collection at <exe>/../mibs (BundledMibDirs in
+# apppaths), so a developer running the build-tree binary would browse
+# an empty tree -- and the first-run skeleton seed would load nothing.
+# Copy the collection beside the build tree, which is exactly the
+# relative layout a Windows install (bin\ + mibs\), an AppDir
+# (usr/bin + usr/share/snmpb/mibs) and a bundle (Contents/MacOS +
+# Contents/Resources/mibs) all use.
+add_custom_command(TARGET snmpb POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${SNMPB_MIB_DIR}" "$<TARGET_FILE_DIR:snmpb>/../mibs"
+    COMMENT "staging the MIB collection beside the build tree")
 # ---------------------------------------------------------------------------
 # Translations.  main.cpp loads ":/i18n/snmpb.<locale>"; qt_add_translations
 # compiles the .ts files and embeds the .qm files under that resource prefix.
