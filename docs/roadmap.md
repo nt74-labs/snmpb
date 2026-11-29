@@ -1729,7 +1729,9 @@ that comes out in one cleanup commit once the batch is green.
   pass, and the messages use `strerror` for Winsock errors.
 - Every installation shares the engine ID `SnmpB_engine`
   (`app/agent.cpp:444`), against RFC 3411; generate and persist a
-  random one.
+  random one. Done: a random 32-octet identity generated on first
+  start and kept in the settings (`app/engineid.h`, tested in
+  `tst_engineid`); a pre-seeded setting is honored.
 - snmp++ ignores `asn_parse_int`'s result in `snmp_parse_vb`
   (`asn1.cpp:1548-1551`), so an oversized INTEGER shows uninitialized
   heap as a value: a patch 0009.

@@ -123,6 +123,16 @@ target_link_libraries(tst_tablewalk PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-tablewalk COMMAND tst_tablewalk)
 
+
+# The per-installation SNMPv3 engine identity: stable once generated,
+# unique per installation, and respectful of a pre-seeded value. Header
+# only; Qt Core suffices.
+add_executable(tst_engineid unit/tst_engineid.cpp)
+target_include_directories(tst_engineid PRIVATE ../app)
+target_link_libraries(tst_engineid PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-engineid COMMAND tst_engineid)
 add_executable(tst_mibpreloads unit/tst_mibpreloads.cpp)
 target_include_directories(tst_mibpreloads PRIVATE ../app)
 target_link_libraries(tst_mibpreloads PRIVATE

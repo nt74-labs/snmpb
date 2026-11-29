@@ -319,6 +319,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **Every installation shares its SNMPv3 engine ID with every other.**
+  The engine identity was the constant ASCII string "SnmpB_engine", so
+  two machines running SnmpB were one engine as far as any peer could
+  tell: boot counters were interchangeable, and access configured for
+  one copy applied to every copy. RFC 3411 expects an engine to own its
+  identity; SnmpB now generates a random 32-octet ID on first start
+  (four synthetic prefix octets, since the project has no registered
+  enterprise number, then 28 random ones) and keeps it in the settings,
+  so the identity survives restarts and never repeats. A pre-seeded
+  setting value is honored, for installations that need a fixed
+  identity; the one-time cost of the change is that an agent that
+  remembered the old shared identity relearns the client once.
 - **A refused TCP or TLS connection reads as a refusal on Windows, not as a
   timeout.** Winsock reports a failed non-blocking connect in exceptfds;
   the bounded connect wait polled writability only, so a connection that
