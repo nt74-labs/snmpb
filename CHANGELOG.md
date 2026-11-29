@@ -52,6 +52,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   administrators; the manual documents that.
 
 ### Added
+- **A fresh install has someone to talk to.** The Remote SNMP Agent
+  combo started empty: before anything could answer, a new user first
+  had to invent a profile. The first run now offers a `localhost`
+  profile -- 127.0.0.1:161, SNMPv1 and v2c both enabled, community
+  `public` -- exactly enough to exercise an agent on the same machine
+  with either classic protocol, and the standard starting point every
+  SNMP guide assumes. It lives only in memory until the first profile
+  edit persists it, and as long as no agents file has ever existed:
+  deleting or replacing it is a choice that sticks.
 - **A fresh install browses in names from the first start.** The MIB
   collection always shipped the standard modules -- over 300 IETF and
   IANA files -- but nothing loaded them until the user found the
