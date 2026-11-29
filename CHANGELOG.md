@@ -319,6 +319,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **A profile saved for the first time saved nothing.** The decrypted
+  working copy behind `agents.ini` was created as a QTemporaryFile --
+  and on Windows, a file that class creates refuses the atomic
+  replacement every QSettings save performs, even after every handle
+  is released: the save fails with an error status nobody read, the
+  publish then encrypts the untouched, empty working file, and the
+  very first real profile save on the test rig overwrote the stored
+  state with an empty envelope (found by hand: a profile created,
+  closed away, gone). Reproduced in isolation: a QSettings on a
+  QTemporaryFile-created path answers AccessError with the underlying
+  QSaveFile commit reporting access denied, while a file created the
+  plain QFile way takes the same save without complaint. The working
+  copy is now a plain QFile at a unique, owner-restricted path in the
+  application's data directory, removed at destruction, with crash
+  orphans older than a day swept at startup. A regression test in
+  `tst_protectedstore` pins the write-through on Windows.
 - **Six small security findings from the audit, closed together.** A
   MIB's name, OID, units and module could inject markup into the trap
   pane's rich text (the description was always safe: Qt's own

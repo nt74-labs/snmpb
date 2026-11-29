@@ -12,7 +12,7 @@
 #include <QSettings>
 #include <QVector>
 
-class QTemporaryFile;
+class QFile;
 
 class AgentProfile: public QObject
 {
@@ -287,7 +287,7 @@ private:
     // disk is its encrypted envelope, published on every save (see
     // protectedstore.h). Created in the constructor, removed with the
     // manager -- never left on disk between runs.
-    QTemporaryFile *working;
+    QFile *working;
 
     AgentProfile* currentprofile;
     QList<AgentProfile *> agents;

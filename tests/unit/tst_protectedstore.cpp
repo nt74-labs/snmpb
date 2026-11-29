@@ -20,8 +20,10 @@
 
 #include <QFile>
 #include <QSaveFile>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTemporaryFile>
+#include <QUuid>
 
 #include "protectedstore.h"
 #include "secretstore.h"
@@ -53,6 +55,7 @@ private slots:
     void restrictsThePublishedFileToTheOwner();
     void refusesDowngradeWhileStoreIsUnavailable();
     void fallsBackDeliberatelyWhenNoStore();
+    void settingsWriteThroughAReleasedHandle();
     // Part of the same chase as the main() markers: on the Windows CI
     // runner QtTest's stdout report is lost even on a clean exit, so
     // each slot states on stderr where it is and whether it failed.
@@ -383,6 +386,44 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     QVERIFY2(read == ProtectedStore::Read::Undecryptable, ReadName(read));
     QVERIFY(!QFile::exists(target));
     QVERIFY(QFile::exists(target + QStringLiteral(".undecryptable")));
+}
+
+// The agent-profile working copy holds one more contract: a QSettings
+// built on its path must be able to write it back -- every QSettings
+// save replaces the target atomically, and on Windows a file created
+// by QTemporaryFile refuses that replacement even after every handle
+// is released (reproduced here while chasing it: AccessError, the
+// underlying QSaveFile commit answers "access denied"; a file created
+// the plain QFile way takes the same save without complaint). The
+// application therefore creates the working copy as a QFile at a
+// unique, owner-restricted path; this test pins exactly that shape.
+// POSIX runners cannot fail this: rename over their files is legal.
+void TestProtectedStore::settingsWriteThroughAReleasedHandle()
+{
+    std::fprintf(stderr, "[tst-protectedstore] released-handle write\n");
+
+    QTemporaryDir dir;
+    QFile working(dir.path() + QStringLiteral("/agents-")
+                  + QUuid::createUuid().toString(QUuid::Id128)
+                  + QStringLiteral(".ini"));
+    QVERIFY2(working.open(QIODevice::ReadWrite), qPrintable(working.errorString()));
+    working.close();
+
+    QSettings settings(working.fileName(), QSettings::IniFormat);
+    settings.setValue(QStringLiteral("agents"), 1);
+    settings.sync();
+
+    QFile reread(working.fileName());
+    QVERIFY2(reread.open(QIODevice::ReadOnly), qPrintable(reread.errorString()));
+    const QByteArray content = reread.readAll();
+    reread.close();
+    std::fprintf(stderr, "[tst-protectedstore] after sync: status=%d, "
+                 "file=%d bytes\n",
+                 int(settings.status()), int(content.size()));
+    QVERIFY2(settings.status() == QSettings::NoError,
+             "the sync must succeed");
+    QVERIFY2(content.contains("agents=1"),
+             "the sync must have written through to the working file");
 }
 
 // A hand-written main rather than QTEST_GUILESS_MAIN, while the Windows CI

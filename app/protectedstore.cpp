@@ -9,7 +9,7 @@
 
 #include <QFile>
 #include <QSaveFile>
-#include <QTemporaryFile>
+#include <QFile>
 
 namespace
 {
@@ -39,7 +39,7 @@ void SetAside(const QString &path)
 namespace ProtectedStore
 {
 Read MaterializeForRead(const QString &path, const QByteArray &purpose,
-                        QTemporaryFile *temp, QString *plainPath)
+                        QFile *temp, QString *plainPath)
 {
     QFile stored(path);
     if (!stored.open(QIODevice::ReadOnly))
@@ -88,7 +88,7 @@ Read MaterializeForRead(const QString &path, const QByteArray &purpose,
         return Read::Undecryptable;
     }
 
-    if (!temp->isOpen() && !temp->open())
+    if (!temp->isOpen() && !temp->open(QIODevice::ReadWrite))
         return Read::Undecryptable;
     temp->write(plain);
     temp->flush();
