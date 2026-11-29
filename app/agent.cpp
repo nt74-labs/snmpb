@@ -15,6 +15,7 @@
 #include "syntaxnames.h"
 #include "mibbackend.h"
 #include "mibmodule.h"
+#include "engineid.h"
 #include <snmp_pp/tcp_transport_mapping.h>
 #include "querymodels.h"
 #include "preferences.h"
@@ -442,8 +443,14 @@ void Agent::Init()
 
     connect(&deadline_timer, &QTimer::timeout, this, &Agent::PumpEvents);
     
-    // get the Boot counter (you may use any own method for this)
-    char engineId[] = "SnmpB_engine";
+    // This installation's SNMPv3 engine identity: generated once, kept
+    // in the settings (RFC 3411 wants an engine to retain it across
+    // restarts). The boot counter is keyed by the same value, so the
+    // counter survives exactly as long as the identity does.
+    const QByteArray engineBytes = SnmpBEngineId::LoadOrCreate();
+    OctetStr engineId(
+        reinterpret_cast<const unsigned char *>(engineBytes.constData()),
+        static_cast<unsigned long>(engineBytes.size()));
     unsigned int snmpEngineBoots = 0;
 
     status = getBootCounter(s->GetBootCounterConfigFile().toLatin1().data(), 
