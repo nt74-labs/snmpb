@@ -25,7 +25,7 @@
    </sizepolicy>
   </property>
   <property name="windowTitle">
-   <string>SnmpB</string>
+   <string>SnmpB - SNMP MIB Browser</string>
   </property>
   <property name="windowIcon">
    <iconset resource="snmpb.qrc">
