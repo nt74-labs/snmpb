@@ -2622,7 +2622,7 @@ void Agent::Set(const QString& oid, bool usevblist)
 void Agent::SetFrom(const QString& oid)
 {
     // Create and run the mib selection dialog
-    MibSelection ms(s, s->MainUI()->MIBTree, "Set", MibSelectionFlag::Set | MibSelectionFlag::Value);
+    MibSelection ms(s, s->MainUI()->MIBTree, "Set Value", MibSelectionFlag::Set | MibSelectionFlag::Value);
 
     if (ms.run(oid))
     {
@@ -2638,7 +2638,7 @@ void Agent::SetFrom(const QString& oid)
 
 void Agent::SetFromValue(const QString& oid, int syntax, const QString& value)
 {
-    MibSelection ms(s, s->MainUI()->MIBTree, "Set", MibSelectionFlag::Set | MibSelectionFlag::Value);
+    MibSelection ms(s, s->MainUI()->MIBTree, "Set Value", MibSelectionFlag::Set | MibSelectionFlag::Value);
 
     // Only text is prefilled. For an enumeration the editor is a combo box
     // keyed on the numeric value, and the rendered form ("up(1)") would be
