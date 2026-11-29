@@ -19,6 +19,7 @@
 #include "querymodels.h"
 #include "preferences.h"
 #include "mibselection.h"
+#include "tablewalk.h"
 #include <QSet>
 #include <QSocketNotifier>
 #include <climits>
@@ -2720,7 +2721,14 @@ void Agent::TableViewFrom(const QString& oid)
         if (first) /* Get the column id we'll iterate on */
         {
             first = 0; /* reset the flag */
-            roid += toid[poid.len()];
+            unsigned long column = 0;
+            if (!SnmpBTableWalk::LocatorColumn(poid, toid, &column))
+            {
+                /* Not an instance under this row entry: an empty table,
+                   not a failure -- and never a read past the OID. */
+                break;
+            }
+            roid += column;
         }
 
         // A varbind exception (endOfMibView) applies to v2 only

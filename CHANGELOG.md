@@ -285,6 +285,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **The table view no longer reads past the first answer's OID.** The
+  walk picked its column as `toid[poid.len()]` -- one array index, taken
+  from the agent's very first get_next answer before anything checked
+  that the answer was an instance under the row entry at all. An agent
+  that answered from outside (the entry itself, something above it, a
+  sibling) handed the index one element past the end of the array: the
+  garbage never reached the screen -- the scope check after it ended the
+  walk -- but the read itself was undefined, and ASan builds flagged it.
+  The choice now lives in a tested helper, `LocatorColumn`, which
+  refuses to index anything that is not a strict descendant of the row
+  entry and leaves the walk to end with the rows it has: an empty table,
+  not a failure -- the same rows the undefined read produced by
+  accident.
 - **SET values are bounded by the wire type they will travel on.** The
   SET parser enforced only the ranges the MIB happens to declare, so
   when a module declares none, an Integer32 above 2^31-1 was encoded as
