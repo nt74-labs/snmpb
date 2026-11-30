@@ -27,10 +27,10 @@ private slots:
         const QByteArray first = LoadOrCreate(settings);
 
         QCOMPARE(first.size(), SnmpBEngineId::TotalLength);
-        QCOMPARE(unsigned char(first[0]), 0xFF);
-        QCOMPARE(unsigned char(first[1]), 0x78);
-        QCOMPARE(unsigned char(first[2]), 0x00);
-        QCOMPARE(unsigned char(first[3]), 0x00);
+        QCOMPARE(static_cast<unsigned char>(first[0]), 0xFF);
+        QCOMPARE(static_cast<unsigned char>(first[1]), 0x78);
+        QCOMPARE(static_cast<unsigned char>(first[2]), 0x00);
+        QCOMPARE(static_cast<unsigned char>(first[3]), 0x00);
 
         // The generated value must also be the stored value, and a
         // second load must return exactly the same identity.
