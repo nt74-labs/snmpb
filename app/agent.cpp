@@ -2290,6 +2290,36 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         else if (vb_error == sNMP_SYNTAX_NOSUCHINSTANCE)
             errorText = tr("No Such Instance");
 
+        // The agent's refusal reads differently when the OID names a node
+        // rather than an instance (RFC 2578: a scalar is instantiated as
+        // "<node>.0"; a group or table has no instance at all). Say what
+        // the OID is and what would name an instance, instead of leaving
+        // the library's bare "variable does not exist". Walks keep the
+        // plain text: their rows talk about the agent's tree, not about
+        // the request box.
+        if (!errorText.isEmpty() && !iswalk)
+        {
+            const MibNodeInfo *requested = GetNodeFromOid(theoid);
+            if (requested &&
+                MibInstanceSuffix(requested,
+                    QString::fromLatin1(theoid.get_printable())).isEmpty())
+            {
+                if (requested->Kind() == MibKind::Scalar)
+                    errorText += tr(" — %1 is the node of a scalar; its "
+                                    "instance is %1.0")
+                                     .arg(theoid.get_printable());
+                else
+                    errorText += tr(" — %1 is a %2 node, not an instance; "
+                                    "use Get Next, Bulk or Walk to reach "
+                                    "the instances below it")
+                                     .arg(theoid.get_printable(),
+                                          requested->Kind() == MibKind::Table
+                                              ? tr("table") :
+                                          requested->Kind() == MibKind::Column
+                                              ? tr("table column")
+                                              : tr("group"));
+            }
+        }
         const QueryResultEntry entry = MakeResultEntry(vb, errorText);
         results->appendEntry(entry);
 
@@ -2613,9 +2643,26 @@ const char *Agent::RequestNoun(SnmpOp op) const
 
 void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
 {
+    // A Get addresses one instance (RFC 2578 s7.1.13: a scalar OBJECT-TYPE
+    // is instantiated as its OID plus ".0"; RFC 3416 carries the instance
+    // in the varbind name). A node picked in the tree or typed without a
+    // suffix would round-trip as a guaranteed noSuchName/noSuchInstance,
+    // so the common case is resolved the way the reference browsers do it
+    // and the instance is named instead. GetNext, GetBulk and Walk keep
+    // the OID verbatim: a node is a legal seed for all three.
+    QString request_oid = oid;
+    if (op == SnmpOp::Get)
+    {
+        Oid probe(oid.toLatin1().constData());
+        const MibNodeInfo *node = GetNodeFromOid(probe);
+        if (node && node->Kind() == MibKind::Scalar &&
+            MibInstanceSuffix(node, oid).isEmpty())
+            request_oid = oid + QStringLiteral(".0");
+    }
+
     // Initialize agent & pdu objects
     Request req;
-    if (Setup(oid, &req, usevblist) < 0)
+    if (Setup(request_oid, &req, usevblist) < 0)
         return;
 
     // Start a new result set ...
