@@ -180,6 +180,18 @@ jobs:
       - name: OpenSSL (vcpkg manifest)
         shell: pwsh
         run: |
+          # The manifest pins a builtin-baseline commit that can be newer
+          # than the runner image's pre-installed vcpkg checkout (or the
+          # checkout may be shallow): make the commit resolvable first, or
+          # vcpkg dies with "baseline.json does not exist in that commit".
+          $baseline = (Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          git -C $env:VCPKG_INSTALLATION_ROOT fetch --prune origin
+          git -C $env:VCPKG_INSTALLATION_ROOT cat-file -e "$baseline^{commit}"
+          if ($LASTEXITCODE -ne 0) {
+            git -C $env:VCPKG_INSTALLATION_ROOT fetch --depth=1 origin $baseline
+            git -C $env:VCPKG_INSTALLATION_ROOT cat-file -e "$baseline^{commit}"
+            if ($LASTEXITCODE -ne 0) { throw "vcpkg baseline $baseline is not resolvable" }
+          }
           & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows
           # A native tool's non-zero exit does not stop a pwsh script on
           # its own; without this check a failed install flows on into a
