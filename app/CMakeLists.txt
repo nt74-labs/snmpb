@@ -160,6 +160,16 @@ target_link_libraries(snmpb_mib PUBLIC Qt6::Core)
 target_link_libraries(snmpb_mib PRIVATE SnmpB::netsnmp SnmpB::warnings snmpb_value)
 target_include_directories(snmpb_mib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# The varbind rendering layer: engine-side, widget-free (roadmap 12.4 step
+# 1), unit-testable against hand-built varbinds without a GUI (tst_vbview).
+add_library(snmpb_vbview STATIC
+    vbview.cpp
+    vbview.h)
+target_link_libraries(snmpb_vbview
+    PUBLIC Qt6::Core SnmpB::snmp++ snmpb_mib snmpb_value
+    PRIVATE SnmpB::warnings)
+target_include_directories(snmpb_vbview PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 # Value presentation: bytes and numbers in, pretty text plus the exact scalar
 # out. Deliberately free of SNMP and MIB-compiler dependencies -- the octet
 # string text/hex decision is the part that needs a golden-string test, and
@@ -248,6 +258,7 @@ endif()
 target_link_libraries(snmpb PRIVATE
     Qt6::Widgets
     snmpb_mib
+    snmpb_vbview
     snmpb_credentials
     snmpb_value
     snmpb_export

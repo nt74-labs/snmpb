@@ -266,6 +266,17 @@ target_compile_definitions(tst_mibbackend PRIVATE
     SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
 add_test(NAME unit-mibbackend COMMAND tst_mibbackend)
 
+# Varbind rendering: the engine's value/name layer against hand-built
+# varbinds and the shipped MIB tree (vbview.cpp, roadmap 12.4 step 1).
+add_executable(tst_vbview unit/tst_vbview.cpp)
+target_link_libraries(tst_vbview PRIVATE
+    Qt6::Test
+    snmpb_vbview
+    SnmpB::warnings)
+target_compile_definitions(tst_vbview PRIVATE
+    SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
+add_test(NAME unit-vbview COMMAND tst_vbview)
+
 # Notification reception. The receiver is the one piece whose failure mode was
 # a frozen process, so it is exercised with real datagrams on a loopback socket:
 # one v2c trap must arrive, one garbage datagram must be reported, and a caller

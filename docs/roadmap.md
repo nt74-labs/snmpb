@@ -1806,7 +1806,9 @@ behaviour change:
    `ReportReason` into a widget-free `vbview.cpp` in the MIB library,
    with forwarding wrappers so `trap.cpp`, `mibselection.cpp` and the
    panels do not change. First engine code out of the `ui_mainw.h`
-   include chain; enables `tst_vbview`.
+   include chain; enables `tst_vbview`. **done 2026-11-30** (the
+   library is `snmpb_vbview`, the tests are `unit-vbview`, ten slots
+   against the shipped MIB tree)
 2. Make the setup path take its inputs: the walk root in `Request`, the
    varbind list as a parameter, no member reads or writes.
 3. Capture the profile when an operation starts; give each operation a
