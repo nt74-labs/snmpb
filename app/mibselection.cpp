@@ -347,6 +347,12 @@ void MibSelection::OKButtonPressed()
                     IpAddress ipaddress(parsed.text.toLatin1().data());
                     vb.set_value(ipaddress);
                 }
+                else if (parsed.form == SnmpBValueParser::Result::Form::Empty)
+                {
+                    // Nothing typed: the type's zero value, per the parser
+                    // contract. An empty byte array has no quad to rebuild.
+                    vb.set_value(IpAddress("0.0.0.0"));
+                }
                 else
                 {
                     // A four-byte hex form: rebuild the dotted quad the
