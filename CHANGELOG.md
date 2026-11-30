@@ -319,6 +319,62 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **Saving a USM user no longer loses the user and leaks the passphrases
+  to `%TEMP%`.** snmp++'s `save_users` writes a sibling temp file and
+  replaces the target with unlink + rename -- a sequence that cannot run
+  against a path that is itself an open `QTemporaryFile`: on Windows the
+  unlink fails on the open handle, the rename fails on the surviving
+  target, and the return value was ignored, so the empty file got
+  encrypted and published as the store (the user was gone after a
+  restart) while the plaintext stayed behind in the temp directory.
+  The save now runs into a private owner-only directory under a plain
+  file name, the return value is checked, and the protected store is
+  updated only after a verified save. Reproduced and re-verified through
+  the real dialog on the Windows test rig; the test that had pinned the
+  broken pattern was replaced with one that pins both the failure shape
+  and the working shape.
+- **A v3 REPORT or a USM error no longer counts as an answer for polls,
+  watches and single-value reads.** snmp++'s blocking calls return
+  `SNMP_CLASS_SUCCESS` for an unhandled REPORT PDU and pass MP/USM
+  status codes (1400+) through as positive values, so a poll could read
+  "agent answered" from a request the agent never answered. One
+  classifier (`Agent::Answered`) now defines an answer: a non-REPORT PDU
+  with a status inside the PDU error range (0..18); polls, watches and
+  the table reader use it, and a REPORT is reported by its reason.
+- **The trap properties pane resolves the notification again.** The
+  OID-to-notification lookup lost the subidentifier copy in the walk
+  rework, so the pane never matched a loaded MIB object.
+- **An empty IpAddress SET field no longer reads past the end of an
+  empty array.** The type's zero value (`0.0.0.0`) is sent, per the
+  value-parser contract the other types already followed.
+- **Every Preferences OK no longer dereferences a deleted widget.** The
+  "Horizontal Split" preference applied a splitter orientation after the
+  central widget had already been destroyed; the preference, its
+  settings key, the manual row and the checkbox are removed.
+- **A stalled TCP peer can no longer hang the GUI.** The TCP transport
+  had no receive timeout (the connect direction and TLS were already
+  bounded): `read_framed()`'s `recv()` would block forever on a peer
+  that accepted and sent nothing. Patch 0011 bounds it with
+  `SO_RCVTIMEO`, sized from the profile's timeout via the
+  `snmpb::SetReceiveTimeout` shim.
+- **Two more varbind parsers check their result** (patch 0010):
+  `asn_parse_string` and `asn_parse_objid` returns were ignored, so a
+  malformed value left uninitialized heap -- or, for the OID, garbage
+  stack bytes with a garbage length -- as the varbind value, readable by
+  a peer through any echoing response. Both now fail the message with
+  `SNMP_CLASS_ASN1ERROR`; regression tests in `tst_vbparse`.
+- The audit-ui CI job can fail now: the script printed findings but
+  always exited 0, so no finding could redden the step.
+- The AppImage toolchain downloads are hash-checked and the
+  `appimagetool` pin moved off the rolling `continuous` tag to 1.9.1, in
+  both the CI and the release workflows.
+- `SECURITY.md` and `README.md` no longer claim things the code does not
+  do: snmp++ ships with this project's patch stack (not "unpatched
+  upstream source"), the vulnerability contact is the GitHub security
+  advisory channel (not a maintainer address that was never listed),
+  VACM management is not advertised (the app itself says it is
+  agent-side), and the passphrases-at-rest wording matches what the
+  protected store actually keeps.
 - **A timeout now says whose silence it was, and on what budget.** A
   dead agent, a wrong address and a wrong v1/v2c community all read as
   the same nine words before; the status line now names the target it
@@ -363,9 +419,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   labels MD5, DES, 3DES and IDEA as legacy beside their modern
   SHA-2/AES siblings. The plaintext-fallback permission claim in the
   audit was already fixed by the protected-store rework; the
-  audit's `SO_REUSEADDR` claim was checked against the source and is
-  not a behavior of the UDP trap port -- only of stream listen
-  sockets, which this release does not ship.
+  audit's `SO_REUSEADDR` claim was checked against the source and
+  confirmed for POSIX: `trapreceiver.cpp` sets it on the UDP trap socket
+  so an immediate restart can rebind (Windows is excluded there because
+  its `SO_REUSEADDR` lets any process steal the port).
 - **A malformed INTEGER could display uninitialized memory as the
   value.** snmp++'s varbind parser allocated the value storage and
   ignored the result of the routine that fills it; a routine that
