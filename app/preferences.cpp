@@ -93,8 +93,6 @@ void Preferences::Init()
 
     connect(p->PreferencesTree, &QTreeWidget::currentItemChanged,
             this, &Preferences::SelectedPreferences);
-    connect(p->HorizontalSplit, &QCheckBox::toggled,
-            this, &Preferences::SetHorizontalSplit);
     connect(p->TrapPort, &QSpinBox::valueChanged,
             this, &Preferences::SetTrapPort);
     connect(p->TrapPort6, &QSpinBox::valueChanged,
@@ -122,8 +120,6 @@ void Preferences::Init()
 
     // Load preferences from the user-scope INI file
     QSettings settings;
-    horizontalsplit = settings.value("ui/horizontalsplit", false).toBool();
-    p->HorizontalSplit->setChecked(horizontalsplit);
 
     p->EnableIPv4->setChecked(enableipv4);
     p->EnableIPv6->setChecked(enableipv6);
@@ -265,7 +261,6 @@ bool Preferences::Save()
     settings.setValue("network/enableipv4", enableipv4);
     settings.setValue("network/enableipv6", enableipv6);
 
-    settings.setValue("ui/horizontalsplit", horizontalsplit);
     settings.setValue("ui/expandtrapbinding", expandtrapbinding);
     settings.setValue("misc/showagentname", showagentname);
     settings.setValue("misc/automaticloading", automaticloading);
@@ -286,11 +281,6 @@ bool Preferences::Save()
     }
     settings.endArray();
 
-    // The layout preference is applied here, with the rest: toggling it used
-    // to move the splitter while the dialog was open, which made Cancel a lie
-    // about the one change the user could see behind the window.
-    s->MainUI()->QuerySplitter->setOrientation(horizontalsplit ? Qt::Vertical
-                                                              : Qt::Horizontal);
 
     // Refresh UI: the tree is a permanent dock, so refresh it directly.
     s->MainUI()->MIBTree->Populate();
@@ -501,10 +491,6 @@ void Preferences::MibPreloadsReset()
     s->MibModuleObj()->Refresh();
 }
 
-void Preferences::SetHorizontalSplit(bool checked)
-{
-    horizontalsplit = checked;
-}
 
 void Preferences::SetTrapPort()
 {
@@ -624,7 +610,6 @@ int Preferences::GetCurrentProfile(QString &name)
 PreferencesState Preferences::Snapshot() const
 {
     PreferencesState state;
-    state.horizontalsplit = horizontalsplit;
     state.trapport4 = trapport4;
     state.trapport6 = trapport6;
     state.enableipv4 = enableipv4;
@@ -637,7 +622,6 @@ PreferencesState Preferences::Snapshot() const
 
 void Preferences::Restore(const PreferencesState &state)
 {
-    horizontalsplit = state.horizontalsplit;
     trapport4 = state.trapport4;
     trapport6 = state.trapport6;
     enableipv4 = state.enableipv4;
@@ -661,7 +645,6 @@ void Preferences::SelectedPreferences(QTreeWidgetItem * item, QTreeWidgetItem *)
     {
         p->PreferencesProps->setCurrentIndex(1);
 
-        p->HorizontalSplit->setCheckState(horizontalsplit==true?Qt::Checked:Qt::Unchecked);
         if (automaticloading == 1) p->MibLoadingEnable->setChecked(true);
         else if (automaticloading == 2) p->MibLoadingEnablePrompt->setChecked(true);
         else if (automaticloading == 3) p->MibLoadingDisable->setChecked(true);

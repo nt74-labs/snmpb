@@ -14,7 +14,6 @@
 // a rejected dialog never reaches that code.
 struct PreferencesState
 {
-    bool horizontalsplit = false;
     int trapport4 = 162;
     int trapport6 = 162;
     bool enableipv4 = true;
@@ -55,7 +54,6 @@ public slots:
 
 protected slots:
     void SelectedPreferences( QTreeWidgetItem * item, QTreeWidgetItem * old);
-    void SetHorizontalSplit(bool checked);
     void SetTrapPort();
     void SetTrapPort6();
     void SetExpandTrapBinding(bool checked);
@@ -88,7 +86,6 @@ private:
     QTreeWidgetItem *modules;
     QTreeWidgetItem *traps;
 
-    bool horizontalsplit;
     int trapport4;
     int trapport6;
     bool enableipv4;
