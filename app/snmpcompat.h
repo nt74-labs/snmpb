@@ -88,6 +88,29 @@ inline void SetConnectTimeout(T *mapping, unsigned int milliseconds)
     }
 }
 
+// The TCP receive-timeout fix (patches/snmp++/0011-tcp-receive-timeout.patch)
+// adds set_receive_timeout(). Same detection pattern as the connect timeout:
+// against an unpatched 4.0.2 the stalled-peer hang stays the library's
+// behaviour, the supported configuration is the patch stack.
+template <class T, class = void>
+struct has_receive_timeout : std::false_type {};
+
+template <class T>
+struct has_receive_timeout<T, void_t<decltype(std::declval<T &>().set_receive_timeout(1u))>>
+    : std::true_type {};
+
+template <class T>
+inline void SetReceiveTimeout(T *mapping, unsigned int milliseconds)
+{
+    if constexpr (has_receive_timeout<T>::value)
+        mapping->set_receive_timeout(milliseconds);
+    else
+    {
+        (void)mapping;      // no receive-timeout setter on this transport
+        (void)milliseconds;
+    }
+}
+
 } // namespace snmpb
 
 #endif // SNMPCOMPAT_H

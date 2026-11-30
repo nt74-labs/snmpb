@@ -923,10 +923,10 @@ void Agent::WalkTls(const QString &oid)
     if (WalkIsSingleObject(oid))
     {
         const int status = snmp->get(*req.pdu, *req.target);
-        // A negative status is the only "could not send"; a positive one
-        // is the answer's PDU error-status (the blocking-call convention,
-        // see SendRequest), which the callback reports as such.
-        if (status >= 0)
+        // The blocking-call convention (see SendRequest): an answer comes
+        // back as 0 or as the response PDU's error-status. A REPORT PDU or
+        // an out-of-range MP/USM code is not an answer (see Answered).
+        if (Answered(status, *req.pdu))
         {
             AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
             // The callback may have found a real failure (a REPORT, an empty
@@ -936,6 +936,10 @@ void Agent::WalkTls(const QString &oid)
                 results->setStatus(tr("Finished: 1 request(s), 1 object(s) — a "
                                       "single object with nothing below it, so "
                                       "GET was used."));
+        }
+        else if (req.pdu->get_type() == sNMP_PDU_REPORT)
+        {
+            results->setStatus(ReportReason(*req.pdu), true);
         }
         else
         {
@@ -1070,7 +1074,13 @@ void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
         {
             if (TcpTransportMapping *tcp =
                     dynamic_cast<TcpTransportMapping *>(mapping))
+            {
                 snmpb::SetConnectTimeout(tcp, milliseconds);
+                // Same stall protection for the data direction: a peer
+                // that accepts and then sends nothing must not hold the
+                // GUI thread past the profile's budget (patch 0011).
+                snmpb::SetReceiveTimeout(tcp, milliseconds);
+            }
             else if (TLSTM *tls = dynamic_cast<TLSTM *>(mapping))
                 tls->set_connect_timeout(milliseconds);
         }
@@ -1647,10 +1657,13 @@ Agent::SingleResult Agent::SingleGet(Request req,
                                      QString *error)
 {
     const int status = snmp->get(*req.pdu, *req.target);
+    const int status = snmp->get(*req.pdu, *req.target);
     // The blocking call returns the PDU's error-status when the agent
     // answered and a negative class code when it did not (see
-    // SendRequest), so "answered" is anything non-negative.
-    const bool answered = (status >= 0);
+    // SendRequest). A REPORT PDU or an out-of-range MP/USM code is no
+    // answer either (see Answered) -- polls and watches read through
+    // here, so a v3 REPORT must not look like a successful probe.
+    const bool answered = Answered(status, *req.pdu);
     const int pdu_error = answered ? req.pdu->get_error_status()
                                    : SNMP_ERROR_SUCCESS;
     Vb vb;
@@ -1659,7 +1672,10 @@ Agent::SingleResult Agent::SingleGet(Request req,
 
     if (!answered)
     {
-        *error = tr("The agent did not answer: %1").arg(ErrorText(status));
+        if (req.pdu->get_type() == sNMP_PDU_REPORT)
+            *error = ReportReason(*req.pdu);
+        else
+            *error = tr("The agent did not answer: %1").arg(ErrorText(status));
         return SingleResult::RequestFailed;
     }
 
@@ -1929,6 +1945,19 @@ bool Agent::RejectReportPdu(Pdu &pdu, QueryResultModel *results)
 
     results->setStatus(ReportReason(pdu), true);
     return true;
+}
+
+// See the declaration in agent.h for why a REPORT and an out-of-range
+// status both count as "no answer".
+bool Agent::Answered(int status, const Pdu &pdu)
+{
+    if (pdu.get_type() == sNMP_PDU_REPORT)
+        return false;
+    // 0 = success; 1..18 = the response PDU's error-status, which snmp++'s
+    // blocking calls return as the call status (uxsnmp.cpp). Anything
+    // above that is an snmp++ MP/USM code (e.g. SNMPv3_USM_ERROR 1401+),
+    // not something an agent sent.
+    return status >= SNMP_CLASS_SUCCESS && status <= 18;
 }
 
 QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
@@ -2853,11 +2882,10 @@ void Agent::TableViewFrom(const QString& oid)
 
         const int error = req.pdu->get_error_status();
 
-        // Same convention as SendRequest: a non-negative status is an
-        // answer (the blocking call returns the PDU's error-status, so a
-        // v1 "noSuchName" for a missing column reaches here as a positive
-        // status), a negative one is a transport failure.
-        const bool answered = (status >= 0);
+        // Same convention as SendRequest, with the Answered() guard: a
+        // REPORT never reaches here (handled above), and a status above
+        // the PDU error range is an MP/USM code, not an answer.
+        const bool answered = Answered(status, *req.pdu);
         if (answered)
             req.pdu->get_vblist(row_vbs.data(), row_vbs.size());
 

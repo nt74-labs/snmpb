@@ -216,6 +216,15 @@ private:
     // have no QueryResultModel (the table view has its own model).
     QString ReportReason(Pdu &pdu) const;
 
+    // True when a blocking-call status plus its PDU is a real agent answer.
+    // A REPORT PDU is v3 engine/USM signalling, not an answer (snmp++
+    // returns SNMP_CLASS_SUCCESS for an unhandled REPORT, see uxsnmp.cpp
+    // "maxloops == 0"), and a status above the PDU error-status range is
+    // an snmp++ MP/USM code (1400+) from a request that never got a
+    // response PDU. Everything else -- 0, or 1..18 as the PDU's
+    // error-status -- is an answer.
+    static bool Answered(int status, const Pdu &pdu);
+
     // Opens the notification sockets from the current preferences. Returns
     // false and fills error if one of them cannot be bound.
     bool StartTrapReceiver(QString *error);
