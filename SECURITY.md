@@ -9,8 +9,9 @@
 
 ## Reporting a vulnerability
 
-Do **not** open a public issue. Send a report to the maintainer address listed in
-`README.md` (or the project's private security contact) with:
+Do **not** open a public issue. Open a private security advisory on the
+project's GitHub repository (`github.com/nt74/snmpb`, Security tab, "Report a
+vulnerability") with:
 
 - affected version and platform,
 - steps to reproduce, ideally a capture or a crafted MIB file,
@@ -36,7 +37,7 @@ trap/inform payloads — all attacker-influenced in a hostile network.
 |---|---|
 | Qt 6 | distro-maintained |
 | OpenSSL 3 | sole crypto backend (snmp++ 4.0.1 dropped libtomcrypt/libdes) |
-| snmp++ 4.0.2 | maintained by AGENT++; built from unpatched upstream source |
+| snmp++ 4.0.2 | maintained by AGENT++; built from upstream source plus this project's audit patches (`patches/snmp++/`, each described in that directory's README) |
 | net-snmp 5.9 | the MIB compiler and value renderer; actively maintained, distro-packaged |
 | libsmi 0.5.0 | **removed** in 2.0.0 (ADR 0001). Unmaintained since 2013 and affected by CVE-2026-111137 (out-of-bounds write in `smiValueAsString`); no code path links it any more, so the CVE does not apply |
 | Qwt 6.3 | **removed** — only the unfinished graph tab used it |
@@ -45,5 +46,8 @@ trap/inform payloads — all attacker-influenced in a hostile network.
 
 - Running as root to bind port 162 is only needed for the trap receiver; prefer
   a high port and a redirect, or drop privileges after bind.
-- SNMPv3 passwords are not stored in plain text; the USM profile keeps
-  localised keys (RFC 3414).
+- SNMPv3 passphrases are stored only in the protected store: the operating
+  system's credential store where one is available, otherwise an
+  AES-256-GCM envelope readable only by the user's account. The RFC 3414
+  localized keys are derived in memory when a request is built and are
+  never written to disk.
