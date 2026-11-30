@@ -30,7 +30,7 @@ manager/browser: it does not implement an agent.
   listener, and a notification that cannot be decoded is shown with its reason
   rather than dropped
 - Trap log export to CSV or JSON
-- USM user and VACM view management
+- USM user management (VACM is agent-side and deliberately out of scope)
 
 ## Install
 
@@ -98,7 +98,13 @@ cmake -S . -B build -Dsnmp++_DIR=$HOME/snmpb-deps/lib/cmake/snmp++
 ```
 
 An unpatched 4.0.2 still compiles (the application detects the missing
-`set_connect_timeout()`), but its TCP client reuses the first connection,
-blocks in `connect()` and can kill the process with `SIGPIPE`; its TLS client
+`set_connect_timeout()` and `set_receive_timeout()`), but its TCP client
+reuses the first connection, blocks in `connect()`, has no receive timeout
+for a stalled peer, and can kill the process with `SIGPIPE`; its TLS client
 has the same target-reuse and blocking defects, and TSM responses cannot be
 correlated. Do not ship it.
+
+## Security
+
+Vulnerability reports go through GitHub's private security advisories on this
+repository -- see `SECURITY.md`. Public issues are not the channel.
