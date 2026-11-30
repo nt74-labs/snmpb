@@ -1912,3 +1912,43 @@ source archive, release pipeline). The first release tag lands when 12.1
 is clear. 12.2's walk-termination and SET-range items follow immediately;
 12.3 and 12.4 run together, because each refactoring step adds its
 tests; 12.5-12.7 are maintenance.
+
+### 12.9 Upstream audit (2026-11-29): sources checked, nothing to adopt
+
+Fetched and audited: the agentpp.com catalog and the snmp++
+changelog (agentpp.com/download/changes_snmp++.txt), the snmp++ 4.x
+API docs, net-snmp's README files and distributed-MIB notes, and the
+Qt and CMake documentation portals. Findings the roadmap should keep:
+
+- SNMP++ 4.0.2 is still the current release: the pin is current, and
+  the nine-patch stack sits on maintained ground (4.0.2 itself fixed
+  the poll()/TCP/TLS event-loop interplay and the first-request TLS
+  timeout). When a later release appears, reconcile the patch stack
+  against the changelog first, before any other step.
+- The 4.0.2 poll() event-loop default does not affect this tree:
+  Agent's notifier bridge uses SNMPGetFdSets() + SNMPProcessPending-
+  Events(), the interfaces upstream explicitly keeps for applications
+  with their own select loop. Verified against the changelog's
+  compatibility note and the code.
+- 4.0.1 made find_package(snmp++) and target_link_libraries() a
+  complete consumer setup with OpenSSL on imported targets. We build
+  from a patched source tree, so nothing changes; recorded as the
+  reference if packaging ever moves to install-and-consume.
+- snmp++ ships user-defined event/timeout queues (_USER_DEFINED_
+  TIMEOUTS). Design input for 12.4: the walk deadline could live in
+  snmp++'s own timeout machinery instead of a QTimer, should the
+  engine split want less Qt inside the engine. Note, not a decision.
+- net-snmp's mibs/ toolchain (smistrip, mibfetch, rfclist, and
+  rfcmibs.diff - the accumulated fixes for RFC-extracted MIBs with
+  parse-breaking defects) is a ready-made robustness corpus for the
+  12.3 parser tests, and the proven route to a larger first-run MIB
+  set post-2.0.0, if ever wanted.
+- agentpp's own "MIB files" download (agentpp_mibs.zip, 15 KB, 2015)
+  is just the MIBs for their AGENT++ agent framework - import
+  material for anyone browsing an AGENT++ agent, not a library, and
+  nothing to bundle. No agentpp product beyond snmp++ fits a
+  manager: AGENT++ is agent-side, SNMP4J/AgenPro/MIB Designer are
+  Java or commercial.
+- Nothing in the Qt or CMake portals contradicts current practice;
+  the CMake reference is downloadable as one QtHelp file (CMake.qch),
+  useful as offline reference on the Windows test box.
