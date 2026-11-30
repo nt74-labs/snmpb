@@ -30,6 +30,7 @@ except OSError:
 for match in re.finditer(r'\{\s*"(\w+)",\s*"[\w-]+"\s*\}', helper):
     mapped.add(match.group(1))
 
+failed = False
 for path in sorted(glob.glob("app/*.ui")):
     src = io.open(path, encoding="utf-8").read()
     findings = []
@@ -89,6 +90,8 @@ for path in sorted(glob.glob("app/*.ui")):
         print("  ok")
     for f in findings:
         print("  -", f)
+    if findings:
+        failed = True
 
 # --- source gate -----------------------------------------------------------
 # A literal with non-ASCII text wrapped in QLatin1String turns every UTF-8 byte
@@ -109,7 +112,7 @@ for path in sorted(glob.glob("app/*.cpp")):
         print("\nsource")
         for b in bad:
             print("  -", b)
-
+        failed = True
 # --- manual coverage -------------------------------------------------------
 # Every .ui dialog top-level must be in the F1 map, so pressing F1 on it
 # opens its page (ISO/IEC/IEEE 26514: every dialog has a topic). The main
@@ -126,6 +129,11 @@ for path in sorted(glob.glob("app/*.ui")):
 if unmapped:
     for u in unmapped:
         print("  -", u)
+    failed = True
 else:
     print("  ok")
+
+# The CI job runs this script bare; without a non-zero exit a finding would
+# print and the step would still be green.
+sys.exit(1 if failed else 0)
 
