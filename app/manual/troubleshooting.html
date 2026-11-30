@@ -32,7 +32,8 @@ line</em> means it was sent and this is what came back.</p>
 <h2>Reaching the agent</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">You see</th><th width="54%">Meaning and remedy</th></tr>
-    <tr><td><code>Timeout: no response from the agent</code></td><td>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code></td><td>
     nothing answered within timeout × (retries + 1): agent down, wrong
     address or port, UDP filtered — or a wrong v1/v2c community, which is
     indistinguishable from a dead agent by protocol design. Check the
