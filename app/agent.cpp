@@ -834,6 +834,10 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
 
     // Success: transfer ownership to the caller's handle. Every failure
     // above returned without writing `req`, so its members stayed null.
+    // The request's budget is recorded here as well: the timeout wording
+    // (GateResponse) names what a silent agent was given to answer in.
+    request_timeout = qMax(1, ap->GetTimeout());
+    request_retries = qMax(0, ap->GetRetries());
     req->target = std::move(target);
     req->pdu = std::move(pdu);
 
@@ -2089,8 +2093,19 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
     return entry;
 }
 
+// The printable form of the agent a request went to, for the timeout
+// wording: snmp++ renders UDP targets as "udp:127.0.0.1/161".
+static QString TimeoutLabel(const SnmpTarget &target)
+{
+    GenAddress address;
+    if (!target.get_address(address) || !address.valid())
+        return QStringLiteral("the agent");
+    return QString::fromLatin1(address.get_printable());
+}
+
 Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
-                                        int reason, int iswalk)
+                                        int reason, int iswalk,
+                                        SnmpTarget &target)
 {
     ResponseGate gate;
 
@@ -2101,7 +2116,15 @@ Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
     case SNMP_CLASS_SESSION_DESTROYED:
         break;
     case SNMP_CLASS_TIMEOUT:
-        results->setStatus(tr("Timeout: no response from the agent"), true);
+        // The budget is part of the diagnosis: "no response in 3s x 2
+        // retries" and "no response in 30s" are different problems. The
+        // target label names which agent stayed silent -- with several
+        // profiles, the wrong one being obvious is half the answer.
+        results->setStatus(
+            tr("Timeout: no response from %1 after %2s x %3 retries")
+                .arg(TimeoutLabel(target))
+                .arg(request_timeout)
+                .arg(request_retries), true);
         gate.exit = ResponseGate::Cleanup;
         return gate;
     case SNMP_CLASS_TL_FAILED:
@@ -2118,8 +2141,8 @@ Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
         gate.exit = ResponseGate::Cleanup;
         return gate;
     default:
-        results->setStatus(tr("No response received: (%1) %2")
-                               .arg(reason).arg(ErrorText(reason)), true);
+        results->setStatus(tr("No response received: %1")
+                               .arg(ErrorText(reason)), true);
         gate.exit = ResponseGate::Cleanup;
         return gate;
     }
@@ -2184,7 +2207,8 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     int start_index = 0;
     int pdu_error = 0;
     int pdu_index = 0;
-    const ResponseGate gate = GateResponse(pdu, results, reason, iswalk);
+    const ResponseGate gate =
+        GateResponse(pdu, results, reason, iswalk, target);
     if (gate.exit == ResponseGate::End)
         goto end;
     if (gate.exit != ResponseGate::Proceed)
@@ -2360,7 +2384,7 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
     int pdu_error = 0;
     int pdu_index = 0;
     // iswalk is 0, so the gate cannot answer End.
-    const ResponseGate gate = GateResponse(pdu, results, reason, 0);
+    const ResponseGate gate = GateResponse(pdu, results, reason, 0, target);
     if (gate.exit != ResponseGate::Proceed)
         goto cleanup;
     start_index = gate.start_index;
