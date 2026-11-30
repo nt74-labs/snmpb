@@ -205,8 +205,13 @@ private:
         int pdu_index = 0;   // 1-based varbind the error status refers to
     };
     ResponseGate GateResponse(Pdu &pdu, QueryResultModel *results, int reason,
-                              int iswalk);
+                              int iswalk, SnmpTarget &target);
 
+    // The last-built request's per-try timeout and retry count, recorded
+    // when the request is set up: the timeout wording names the budget it
+    // waited. One operation runs at a time, so one pair serves the gate.
+    int request_timeout = 1;
+    int request_retries = 0;
     // The sentence RejectReportPdu puts in the status line, for the paths that
     // have no QueryResultModel (the table view has its own model).
     QString ReportReason(Pdu &pdu) const;

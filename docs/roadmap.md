@@ -1859,10 +1859,20 @@ only as the original 2004-2017 credit.
 
 - A wrong v1/v2c community and a dead agent both read as "Timeout: no
   response"; the status line should say so, with the budget it waited.
+  Done: the wording names the target and the budget
+  (`Timeout: no response from udp:127.0.0.1/161 after 3s x 2 retries`);
+  the protocol cannot distinguish a wrong community from a dead agent,
+  and the error catalogue explains exactly that.
 - Profile timeout accepts 0 and whole seconds only
-  (`app/agentprofile.ui:283-285`).
-- The same timeout is worded three ways, one with a raw numeric code
-  (`app/agent.cpp:2024`, `:2041`, `:2780`): one classifier.
+  (`app/agentprofile.ui:283-285`). Done: minimum one second, with an
+  "s" suffix; whole seconds kept -- the underlying snmp++ budget is
+  100ms units and a finer field would promise resolution the walk and
+  get paths do not honour uniformly.
+- The same timeout is worded three ways, one with a raw numeric code.
+  Done: the remaining raw-code wording ("No response received:
+  (N) text") now prints the reason in words only; the send-side and
+  table wordings were already distinct-by-meaning (a request that
+  could not be sent is not a non-response).
 - The manual promises Esc stops a Table View; it cannot until 12.4 makes
   the table walk asynchronous (`tables-and-walks.html:24`).
 - The Varbinds dialog: inconsistent operation labels, mnemonics only on

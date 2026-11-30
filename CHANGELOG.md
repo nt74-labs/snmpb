@@ -319,6 +319,17 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+- **A timeout now says whose silence it was, and on what budget.** A
+  dead agent, a wrong address and a wrong v1/v2c community all read as
+  the same nine words before; the status line now names the target it
+  waited on and the per-try seconds and retries it waited (`udp:
+  127.0.0.1/161 after 3s x 2 retries`), which separates "check the
+  address" from "give it more time". The leftover response wording
+  that printed a raw snmp++ status code is gone -- every failure
+  message now names its reason in words. And the profile timeout
+  field no longer accepts zero seconds: the minimum is one, with a
+  unit suffix, so a profile cannot be saved with a budget that can
+  only ever mean instant timeouts.
 - **A profile saved for the first time saved nothing.** The decrypted
   working copy behind `agents.ini` was created as a QTemporaryFile --
   and on Windows, a file that class creates refuses the atomic
