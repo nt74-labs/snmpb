@@ -68,7 +68,7 @@ void TrapItem::PrintProperties(QString& text)
         QVector<quint32> subids;
         subids.reserve(oidlen);
         for (int idx = 0; idx < oidlen; idx++)
-
+            subids.append(oid[idx]);
         Node = Mib()->NodeByOid(subids);
         if (Node && (Node->Kind() != MibKind::Notification))
             Node = nullptr;
