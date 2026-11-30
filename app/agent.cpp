@@ -1657,7 +1657,6 @@ Agent::SingleResult Agent::SingleGet(Request req,
                                      QString *error)
 {
     const int status = snmp->get(*req.pdu, *req.target);
-    const int status = snmp->get(*req.pdu, *req.target);
     // The blocking call returns the PDU's error-status when the agent
     // answered and a negative class code when it did not (see
     // SendRequest). A REPORT PDU or an out-of-range MP/USM code is no
