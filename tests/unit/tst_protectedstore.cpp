@@ -57,7 +57,7 @@ private slots:
     void refusesDowngradeWhileStoreIsUnavailable();
     void fallsBackDeliberatelyWhenNoStore();
     void settingsWriteThroughAReleasedHandle();
-    void cLibraryWriteThroughAnOpenTemporaryFile();
+    void saveUsersAtomicReplaceNeedsAPlainName();
     // Part of the same chase as the main() markers: on the Windows CI
     // runner QtTest's stdout report is lost even on a clean exit, so
     // each slot states on stderr where it is and whether it failed.
@@ -428,35 +428,89 @@ void TestProtectedStore::settingsWriteThroughAReleasedHandle()
              "the sync must have written through to the working file");
 }
 
-// The USM-user save writes its plaintext through the C++ standard
-// library (save_users, an ofstream) into a QTemporaryFile that is still
-// open -- the in-place pattern, not the atomic-replace pattern the slot
-// above pins. A file open under one handle accepts a second writer on
-// Windows only if the first handle's share mode permits it; this slot
-// is the first live proof of that leg, before any user's first USM
-// save becomes it.
-void TestProtectedStore::cLibraryWriteThroughAnOpenTemporaryFile()
+// The USM save goes through snmp++'s save_users, which writes
+// "<file>.tmp", then replaces the target with unlink + rename
+// (usm_v3.cpp). That sequence cannot run against a path that is itself an
+// open QTemporaryFile: on Windows the unlink fails on the open handle and
+// the rename fails on the still-existing target (reproduced on the test
+// box with a real Qt 6 probe, audit B1), the return value was ignored,
+// and the empty QTemporaryFile got published as the encrypted store. This
+// slot pins both halves: the failure shape (why the in-place
+// QTemporaryFile pattern is forbidden for C-library writers) and the
+// working shape (a plain file name inside a private directory), using the
+// same C calls save_users makes.
+void TestProtectedStore::saveUsersAtomicReplaceNeedsAPlainName()
 {
-    std::fprintf(stderr, "[tst-protectedstore] ofstream write\n");
-
+    // --- the forbidden shape: an open QTemporaryFile as the target ---
     QTemporaryFile plain;
     QVERIFY2(plain.open(), qPrintable(plain.errorString()));
+    const std::string target = plain.fileName().toStdString();
+    const std::string tmp = target + ".tmp";
 
-    const std::string path = plain.fileName().toStdString();
-    std::ofstream out(path, std::ios::out | std::ios::trunc);
-    QVERIFY2(out.is_open(), "the ofstream must open a second handle");
-    out << "usmUserSecurityName=testuser\n";
-    out.close();
+    {
+        // What save_users does: write the sibling temp file, close it.
+        std::ofstream out(tmp, std::ios::out | std::ios::trunc);
+        QVERIFY2(out.is_open(), "the tmp sibling must be writable");
+        out << "usmUserSecurityName=testuser\n";
+    }
+    // ... then unlink the target and rename the tmp over it.
+    const int removed = std::remove(target.c_str());
+    const int renamed = std::rename(tmp.c_str(), target.c_str());
+    std::fprintf(stderr, "[tst-protectedstore] in-place shape: "
+                 "remove=%d rename=%d\n", removed, renamed);
 
-    QFile reread(plain.fileName());
-    QVERIFY2(reread.open(QIODevice::ReadOnly), qPrintable(reread.errorString()));
-    const QByteArray content = reread.readAll();
-    reread.close();
-    std::fprintf(stderr, "[tst-protectedstore] ofstream wrote: %d bytes, "
-                 "name present: %d\n", int(content.size()),
-                 int(content.contains("usmUserSecurityName=testuser")));
-    QVERIFY2(content.contains("usmUserSecurityName=testuser"),
-             "the ofstream write must land in the open temporary file");
+    QFile after(QString::fromStdString(target));
+    QByteArray leaked;
+    if (after.open(QIODevice::ReadOnly))
+        leaked = after.readAll();
+    after.close();
+    std::fprintf(stderr, "[tst-protectedstore] in-place shape: "
+                 "target=%d bytes, tmp still there: %d\n",
+                 int(leaked.size()),
+                 int(QFile::exists(QString::fromStdString(tmp))));
+
+#ifdef Q_OS_WIN
+    // The box probe: _unlink fails (the handle is open) and rename fails
+    // (the target survives), so the data never lands and the tmp with the
+    // plaintext stays behind.
+    QVERIFY2(leaked.isEmpty(),
+             "on Windows the in-place shape must NOT deliver the data");
+    QVERIFY2(QFile::exists(QString::fromStdString(tmp)),
+             "on Windows the plaintext tmp must still be there");
+#else
+    // POSIX unlinks open files, so the same calls succeed; the pin is the
+    // platform difference itself.
+    QVERIFY2(!leaked.isEmpty(),
+             "on POSIX the in-place shape does deliver the data");
+#endif
+
+    // --- the working shape: a plain name inside a private directory ---
+    QTemporaryDir workdir;
+    QVERIFY2(workdir.isValid(), qPrintable(workdir.errorString()));
+    const std::string good = (workdir.path()
+                              + QStringLiteral("/usm_users.txt"))
+                                 .toStdString();
+    const std::string goodTmp = good + ".tmp";
+
+    {
+        std::ofstream out(goodTmp, std::ios::out | std::ios::trunc);
+        QVERIFY2(out.is_open(), "the private dir must be writable");
+        out << "usmUserSecurityName=testuser\n";
+    }
+    const int renamed2 = std::rename(goodTmp.c_str(), good.c_str());
+    std::fprintf(stderr, "[tst-protectedstore] plain-name shape: "
+                 "rename=%d\n", renamed2);
+    QVERIFY2(renamed2 == 0, "the rename must succeed for a plain name");
+
+    QFile done(QString::fromStdString(good));
+    QVERIFY2(done.open(QIODevice::ReadOnly),
+             qPrintable(done.errorString()));
+    const QByteArray saved = done.readAll();
+    done.close();
+    QVERIFY2(saved.contains("usmUserSecurityName=testuser"),
+             "the plain-name shape must deliver the data");
+    QVERIFY2(!QFile::exists(QString::fromStdString(goodTmp)),
+             "no tmp sibling may survive the rename");
 }
 
 // A hand-written main rather than QTEST_GUILESS_MAIN, while the Windows CI

@@ -5,7 +5,7 @@
 #include "agent.h"
 #include "protectedstore.h"
 
-#include <QTemporaryFile>
+#include <QTemporaryDir>
 
 namespace {
 
@@ -161,15 +161,31 @@ void USMProfileManager::Execute ()
                                        users[i]->GetPrivPass().toLatin1().length()));
         }
 
-        // ... then save it to file. save_users only writes a plaintext
-        // path, so it writes the temporary file and the protected form is
-        // published over usm_users.dat from there (an encrypted envelope,
-        // or plaintext owner-only where the OS has no credential store).
-        QTemporaryFile plain;
-        if (plain.open())
+        // ... then save it to file. save_users writes "<file>.tmp" and
+        // moves it into place with unlink + rename (usm_v3.cpp), which
+        // cannot run against a path that is itself an open QTemporaryFile:
+        // the unlink fails on our open handle, the rename fails on the
+        // leftover target, and the (empty) QTemporaryFile then got
+        // published as the encrypted store -- the user vanished after a
+        // restart while %TEMP% kept the plaintext. So: a private directory
+        // (owner-only where the OS supports it) holding a plain file name,
+        // the return value checked, and the protected store updated only
+        // after a verified save.
+        QTemporaryDir workdir;
+        if (workdir.isValid())
         {
-            usm->save_users(plain.fileName().toLatin1().data());
-            switch (ProtectedStore::Publish(plain.fileName(),
+            const QString plainPath = workdir.path()
+                                          + QLatin1String("/usm_users.txt");
+            const int saved = usm->save_users(
+                plainPath.toLatin1().constData());
+            if (saved != SNMPv3_USM_OK)
+            {
+                qWarning("SnmpB: could not store the USM users (snmp++ "
+                         "error %d); the change exists in this session "
+                         "only", saved);
+            }
+            else
+            switch (ProtectedStore::Publish(plainPath,
                                             s->GetUsmUsersConfigFile(),
                                             UsmCredentialPurpose))
             {
@@ -201,7 +217,7 @@ void USMProfileManager::Execute ()
         }
         else
         {
-            qWarning("SnmpB: could not create the temporary file for "
+            qWarning("SnmpB: could not create a private directory for "
                      "storing the USM users; the change exists in this "
                      "session only");
         }
