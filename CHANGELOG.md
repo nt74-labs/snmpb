@@ -51,6 +51,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   lives under `%APPDATA%`, whose inherited ACL grants only the user and the
   administrators; the manual documents that.
 
+- **Get of a scalar node names its instance; a node Get explains itself.**
+  Selecting a scalar in the MIB tree (or typing `sysName`) and pressing Get
+  used to round-trip a guaranteed noSuchName and show the library's bare
+  "Variable does not exist" - which read like the browser had stopped
+  working. Two changes, following what the reference browsers do and what
+  RFC 2578 s7.1.13 actually says (a scalar OBJECT-TYPE is instantiated as
+  its OID plus `.0`): Get of a bare scalar node now names the instance
+  (`sysName.0`) and returns the value, and an error row for a Get that
+  names a group, table or column node says so - "⟨oid⟩ is a group node,
+  not an instance; use Get Next, Bulk or Walk to reach the instances below
+  it". Get Next, Get Bulk and Walk keep the OID verbatim: a node is a
+  legal seed for all three.
 ### Added
 - **A fresh install has someone to talk to.** The Remote SNMP Agent
   combo started empty: before anything could answer, a new user first
