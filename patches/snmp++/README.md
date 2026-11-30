@@ -180,6 +180,35 @@ prescribes for a malformed encoding. The regression tests are
 `tst_vbparse`: hand-built BER blobs with the exact shapes the parser
 rejects, sent straight into the function.
 
+
+## 0010-vb-parse-string-objid-result.patch (4.0.2)
+
+Same defect class as 0009, two more parsers: `snmp_parse_vb` also ignores
+the returns of `asn_parse_string` (octet strings, IpAddress, Opaque,
+Nsap) and `asn_parse_objid`. `asn_parse_string` writes nothing on
+failure, so the varbind keeps the uninitialized heap bytes of the
+allocation as its value; `asn_parse_objid` is worse -- it writes into a
+STACK buffer and shrinks the caller's length as it parses, so a failure
+leaves both garbage, and the code then mallocs that garbage length and
+copies the uninitialized stack bytes into the varbind. A peer that sends
+a malformed varbind and receives an echoing response (an INFORM reply,
+for instance) would read that memory. Both guards fail the message with
+`SNMP_CLASS_ASN1ERROR` before any allocation is published. Regression
+tests live in `tst_vbparse` next to the 0009 ones.
+
+## 0011-tcp-receive-timeout.patch (4.0.2)
+
+The TCP transport (client and accepted-server sockets) had no
+`SO_RCVTIMEO`: a peer that accepted the connection and then sent nothing
+blocked `read_framed()`'s `recv()` forever, which is the GUI thread --
+the session-level request timeout never gets a chance to fire while the
+read is stuck. The connect direction was already bounded (0001), and the
+TLS transport has its own handshake timeout; this patch bounds the data
+direction the same way. `set_receive_timeout()` sets the bound (default
+5000 ms); the application feeds it the profile's timeout through the
+`snmpb::SetReceiveTimeout` shim in `snmpcompat.h`, so an unpatched 4.0.2
+still builds. On expiry the read fails with `SNMP_CLASS_TL_FAILED`, and
+the connection is torn down exactly as for a peer close.
 ## Historical patches
 
 Earlier releases carried patches for separate IPv4/IPv6 notify ports and

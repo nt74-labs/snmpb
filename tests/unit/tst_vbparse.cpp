@@ -31,6 +31,7 @@ void freeVariableList(struct snmp_pdu &pdu)
     pdu.variables = nullptr;
 }
 
+
 int parseBlob(const QByteArray &blob, struct snmp_pdu &pdu)
 {
     memset(&pdu, 0, sizeof(pdu));
@@ -113,6 +114,63 @@ private slots:
         const QByteArray blob = singleVarbind(0x46, payload);
         QCOMPARE(parseBlob(blob, pdu), SNMP_CLASS_ASN1ERROR);
         freeVariableList(pdu);
+    }
+};
+
+    void wellFormedOctetStringParses()
+    {
+        struct snmp_pdu pdu;
+        const QByteArray blob = singleVarbind(0x04, "hello");
+        QCOMPARE(parseBlob(blob, pdu), SNMP_CLASS_SUCCESS);
+        QVERIFY(pdu.variables != nullptr);
+        QCOMPARE(int(pdu.variables->val_len), 5);
+        QCOMPARE(QByteArray(
+                     reinterpret_cast<const char *>(pdu.variables->val.string),
+                     5),
+                 QByteArray("hello"));
+        freeVariableList(pdu);
+    }
+
+    // Patch 0010, objid half: a subidentifier wider than MAX_SUBID makes
+    // asn_parse_objid return NULL *after* it has shrunk the caller's
+    // length counter and written into the stack buffer. The guard must
+    // fail the message before the malloc-and-memcopy turns that garbage
+    // into the varbind's value.
+    void subidentifierOverflowIsRejected()
+    {
+        struct snmp_pdu pdu;
+        // 0x2b = 1.3, then five continuation bytes and a final byte: the
+        // subidentifier needs more than 32 bits, over MAX_SUBID.
+        const QByteArray payload =
+            QByteArrayLiteral("\x2b\xff\xff\xff\xff\xff\x7f");
+        const QByteArray blob = singleVarbind(0x06, payload);
+        QCOMPARE(parseBlob(blob, pdu), SNMP_CLASS_ASN1ERROR);
+        QVERIFY(pdu.variables != nullptr);
+        QCOMPARE(pdu.variables->val.objid, static_cast<oid *>(nullptr));
+        freeVariableList(pdu);
+    }
+
+    // Patch 0010, string half: the parser's writes-nothing contract,
+    // pinned on the function directly -- through snmp_parse_vb the outer
+    // length checks refuse a lying value before the string case is
+    // reached, so no blob can get here. A caller that ignored the NULL
+    // (as upstream did) would present its uninitialized buffer as the
+    // value.
+    void octetStringParserWritesNothingOnFailure()
+    {
+        unsigned char buf[4] = {0xAA, 0xBB, 0xCC, 0xDD};
+        unsigned char blob[] = {0x04, 0x10, 0x01, 0x02};  // declares 16, carries 2
+        int strlength = 4;
+        int datalength = int(sizeof(blob));
+        unsigned char type = 0;
+        unsigned char *result =
+            asn_parse_string(blob, &datalength, &type, buf, &strlength);
+        QVERIFY(result == nullptr);
+        // The contract: the caller's buffer still holds what it held.
+        QCOMPARE(buf[0], 0xAA);
+        QCOMPARE(buf[1], 0xBB);
+        QCOMPARE(buf[2], 0xCC);
+        QCOMPARE(buf[3], 0xDD);
     }
 };
 
