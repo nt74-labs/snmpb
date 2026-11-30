@@ -1758,8 +1758,9 @@ that comes out in one cleanup commit once the batch is green.
   USM dialog; the reverse-DNS trade-off is documented in traps.html.
   Two audit claims were corrected rather than fixed: the
   plaintext-fallback file is already owner-restricted after commit
-  (both Publish paths), and no `SO_REUSEADDR` exists on the UDP trap
-  port -- only on stream listen sockets this release does not ship.
+  (both Publish paths); the `SO_REUSEADDR` claim was confirmed instead:
+  `trapreceiver.cpp` sets it on the UDP trap socket on POSIX, and
+  Windows is deliberately excluded there.
 
 Verified clean in both rounds: the AES-256-GCM envelope, TLS posture
 (floor 1.2, CA and peer verification required, identity check on by
@@ -1925,11 +1926,13 @@ Qt and CMake documentation portals. Findings the roadmap should keep:
   the poll()/TCP/TLS event-loop interplay and the first-request TLS
   timeout). When a later release appears, reconcile the patch stack
   against the changelog first, before any other step.
-- The 4.0.2 poll() event-loop default does not affect this tree:
-  Agent's notifier bridge uses SNMPGetFdSets() + SNMPProcessPending-
-  Events(), the interfaces upstream explicitly keeps for applications
-  with their own select loop. Verified against the changelog's
-  compatibility note and the code.
+- The 4.0.2 poll() event-loop default does not affect this tree, for
+  two independent reasons: the build defines `SNMP_PP_NO_POLL_SYSCALL`
+  (both `tools/snmppp-build.sh` and the `SNMPB_SNMPPP_SELECT_LOOP`
+  option in `cmake/SnmpBDependencies.cmake`), which removes the poll()
+  based loop from the library entirely, and Agent's notifier bridge
+  uses SNMPGetFdSets() + SNMPProcessPendingEvents(), the interfaces
+  upstream keeps for applications with their own select loop.
 - 4.0.1 made find_package(snmp++) and target_link_libraries() a
   complete consumer setup with OpenSSL on imported targets. We build
   from a patched source tree, so nothing changes; recorded as the
@@ -1952,3 +1955,59 @@ Qt and CMake documentation portals. Findings the roadmap should keep:
 - Nothing in the Qt or CMake portals contradicts current practice;
   the CMake reference is downloadable as one QtHelp file (CMake.qch),
   useful as offline reference on the Windows test box.
+
+### 12.10 Second audit (2026-11-30): blockers B1-B10, all fixed
+
+A second full audit (four review legs plus tracing) found ten proposed
+release blockers. All ten are fixed on this branch; the USM one was
+additionally reproduced through the real dialog on the Windows test rig
+before and after the fix.
+
+- **B1 USM save destroyed the store and leaked passphrases** (reproduced
+  live: empty 37-byte envelope published, snmp++'s plaintext temp file
+  with decoded credentials left in `%TEMP%`, silent "success"). Fix:
+  save into a private owner-only directory under a plain file name so
+  the library's tmp-unlink-rename dance works, check `save_users`'
+  return (`SNMPv3_USM_OK`), publish the protected store only on
+  success. The test slot that had pinned the wrong in-place pattern was
+  replaced with one that pins the failure shape and the working shape.
+  Note: `agents.ini.bak`/`.bak2` empty envelopes found on the box were
+  the same failure class in earlier sessions.
+- **B2 trap properties pane** never resolved the notification: the
+  subidentifier copy was lost in the walk rework. Restored.
+- **B3 Preferences OK dereferenced a deleted widget** (splitter
+  orientation applied after `setCentralWidget` had destroyed the
+  parent). The dead "Horizontal Split" preference is removed: checkbox,
+  settings key, manual row, state field.
+- **B4 empty IpAddress SET** read `bytes.at(0..3)` of an empty array.
+  The type's zero value is sent, per the parser contract.
+- **B5 polls/watches accepted a REPORT PDU or a USM error as an
+  answer.** One classifier (`Agent::Answered`: non-REPORT PDU, status
+  within 0..18) now guards the single-GET (polls, watches), the
+  walk-is-single-object GET and the table reader; REPORTs are reported
+  by reason.
+- **B6 patch 0009 left `asn_parse_string`/`asn_parse_objid` returns
+  ignored.** New patch 0010 guards both; the objid path had been one
+  malformed subidentifier away from publishing uninitialized stack
+  bytes as a varbind value. Regression tests in `tst_vbparse`.
+- **B7 TCP transport had no receive timeout** (connect and TLS were
+  bounded; the data direction could block the GUI thread forever). New
+  patch 0011 adds `SO_RCVTIMEO` with a setter; the application sizes it
+  from the profile's timeout through the `snmpb::SetReceiveTimeout`
+  shim.
+- **B8 published documents contained false statements**: SECURITY.md
+  claimed an unpatched snmp++ (it ships eleven audit patches) and a
+  maintainer address that was never listed; the passphrase-at-rest note
+  did not match what the store keeps; README advertised VACM
+  management the app calls agent-side. All corrected.
+- **B9 the audit-ui CI job could not fail** (findings printed, exit 0
+  always). The script now exits non-zero on any finding.
+- **B10 AppImage tools were fetched from the moving `continuous` tag
+  and never hash-checked.** appimagetool is pinned to 1.9.1 and all
+  three tools are SHA-256-verified in both workflows.
+
+Corrections to our own records that rode along: the CHANGELOG and 12.5
+text now say `SO_REUSEADDR` *is* set on the UDP trap socket on POSIX
+(`trapreceiver.cpp`); 12.9's poll() note now gives the real reason
+(`SNMP_PP_NO_POLL_SYSCALL` in both build paths, plus the notifier
+bridge); troubleshooting.html quotes the current timeout sentence.
