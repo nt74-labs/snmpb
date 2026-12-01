@@ -2206,19 +2206,19 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+1" />
         <source>%n errors</source>
-        <translation>Ошибок: %n<numerusform />
+        <translation><numerusform>Ошибок: %n</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n warnings</source>
-        <translation>Предупреждений: %n<numerusform />
+        <translation><numerusform>Предупреждений: %n</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n infos</source>
-        <translation>Информационных сообщений: %n<numerusform />
+        <translation><numerusform>Информационных сообщений: %n</numerusform>
         </translation>
     </message>
     <message>
@@ -2239,13 +2239,13 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+6" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation>Примечаний: %n — нажмите F7, чтобы показать их.<numerusform />
+        <translation><numerusform>Примечаний: %n — нажмите F7, чтобы показать их.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>Lint: %n problem(s)</source>
-        <translation>Линт: проблем — %n<numerusform />
+        <translation><numerusform>Линт: проблем — %n</numerusform>
         </translation>
     </message>
     <message>
@@ -2370,7 +2370,7 @@ Save a copy into your MIB collection instead.</source>
         <location line="+128" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation>Извлечено модулей MIB: %n. Созданы следующие модули MIB: %1<numerusform />
+        <translation><numerusform>Извлечено модулей MIB: %n. Созданы следующие модули MIB: %1</numerusform>
         </translation>
     </message>
     <message>
@@ -2459,19 +2459,19 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+27" />
         <source>%n file(s) selected</source>
-        <translation>Выбрано файлов: %n<numerusform />
+        <translation><numerusform>Выбрано файлов: %n</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation>Будет пропущено файлов: %n (не MIB)<numerusform />
+        <translation><numerusform>Будет пропущено файлов: %n (не MIB)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2" />
         <source>%n module(s) to import</source>
-        <translation>Модулей к импорту: %n<numerusform />
+        <translation><numerusform>Модулей к импорту: %n</numerusform>
         </translation>
     </message>
     <message>
@@ -2806,7 +2806,7 @@ Replace it?</source>
     <message numerus="yes">
         <location line="+33" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation>При каждом запуске уже загружено %n модуль(ей).<numerusform />
+        <translation><numerusform>При каждом запуске уже загружено %n модуль(ей).</numerusform>
         </translation>
     </message>
     <message>
@@ -2851,7 +2851,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location line="+18" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation>Переместить %n файл(ов) модулей в корзину?<numerusform />
+        <translation><numerusform>Переместить %n файл(ов) модулей в корзину?</numerusform>
         </translation>
     </message>
     <message>
@@ -2884,7 +2884,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location line="+388" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation>Повторная загрузка %n модуль(ей) перед остальными: компилятор читает их только на новом дереве.<numerusform />
+        <translation><numerusform>Повторная загрузка %n модуль(ей) перед остальными: компилятор читает их только на новом дереве.</numerusform>
         </translation>
     </message>
     <message>

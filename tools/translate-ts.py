@@ -217,7 +217,16 @@ def main():
             text = flat[k] if k < len(flat) else None
             k += 1
             if text:
-                tr.text = text
+                # Plural messages carry <numerusform> children, not text;
+                # lrelease rejects raw %n in a plain translation.
+                if msg.get("numerus") == "yes":
+                    nf = tr.find("numerusform")
+                    if nf is None:
+                        nf = ET.SubElement(tr, "numerusform")
+                    nf.text = text
+                    tr.text = None
+                else:
+                    tr.text = text
                 tr.attrib.pop("type", None)
                 filled += 1
             else:

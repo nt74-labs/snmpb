@@ -2206,19 +2206,19 @@ Spara en kopia i din MIB-samling i stället.</translation>
     <message numerus="yes">
         <location line="+1" />
         <source>%n errors</source>
-        <translation>%n fel<numerusform />
+        <translation><numerusform>%n fel</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n warnings</source>
-        <translation>%n varningar<numerusform />
+        <translation><numerusform>%n varningar</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n infos</source>
-        <translation>%n info<numerusform />
+        <translation><numerusform>%n info</numerusform>
         </translation>
     </message>
     <message>
@@ -2239,13 +2239,13 @@ Spara en kopia i din MIB-samling i stället.</translation>
     <message numerus="yes">
         <location line="+6" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation>%n notis(er) -- tryck F7 för att lista dem.<numerusform />
+        <translation><numerusform>%n notis(er) -- tryck F7 för att lista dem.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>Lint: %n problem(s)</source>
-        <translation>Lint: %n problem<numerusform />
+        <translation><numerusform>Lint: %n problem</numerusform>
         </translation>
     </message>
     <message>
@@ -2370,7 +2370,7 @@ Spara en kopia i din MIB-samling i stället.</translation>
         <location line="+128" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation>%n MIB-modul(er) har extraherats. Följande MIB-moduler skapades: %1<numerusform />
+        <translation><numerusform>%n MIB-modul(er) har extraherats. Följande MIB-moduler skapades: %1</numerusform>
         </translation>
     </message>
     <message>
@@ -2459,19 +2459,19 @@ Spara en kopia i din MIB-samling i stället.</translation>
     <message numerus="yes">
         <location line="+27" />
         <source>%n file(s) selected</source>
-        <translation>%n fil(er) valda<numerusform />
+        <translation><numerusform>%n fil(er) valda</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation>%n fil(er) hoppas över (inte en MIB)<numerusform />
+        <translation><numerusform>%n fil(er) hoppas över (inte en MIB)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2" />
         <source>%n module(s) to import</source>
-        <translation>%n modul(er) att importera<numerusform />
+        <translation><numerusform>%n modul(er) att importera</numerusform>
         </translation>
     </message>
     <message>
@@ -2806,7 +2806,7 @@ Vill du ersätta den?</translation>
     <message numerus="yes">
         <location line="+33" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation>%n modul(er) är redan inlästa vid varje start.<numerusform />
+        <translation><numerusform>%n modul(er) är redan inlästa vid varje start.</numerusform>
         </translation>
     </message>
     <message>
@@ -2851,7 +2851,7 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia –
     <message numerus="yes">
         <location line="+18" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation>Flytta %n modulfil(er) till papperskorgen?<numerusform />
+        <translation><numerusform>Flytta %n modulfil(er) till papperskorgen?</numerusform>
         </translation>
     </message>
     <message>
@@ -2884,7 +2884,7 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia –
     <message numerus="yes">
         <location line="+388" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation>Försöker igen med %n modul(er) före resten: kompilatorn läser dem bara i ett nytt träd.<numerusform />
+        <translation><numerusform>Försöker igen med %n modul(er) före resten: kompilatorn läser dem bara i ett nytt träd.</numerusform>
         </translation>
     </message>
     <message>

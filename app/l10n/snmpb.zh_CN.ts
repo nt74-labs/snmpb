@@ -2206,19 +2206,19 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+1" />
         <source>%n errors</source>
-        <translation>%n 个错误<numerusform />
+        <translation><numerusform>%n 个错误</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n warnings</source>
-        <translation>%n 个警告<numerusform />
+        <translation><numerusform>%n 个警告</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n infos</source>
-        <translation>%n 条信息<numerusform />
+        <translation><numerusform>%n 条信息</numerusform>
         </translation>
     </message>
     <message>
@@ -2239,13 +2239,13 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+6" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation>%n 条备注 -- 按 F7 列出。<numerusform />
+        <translation><numerusform>%n 条备注 -- 按 F7 列出。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>Lint: %n problem(s)</source>
-        <translation>Lint：%n 个问题<numerusform />
+        <translation><numerusform>Lint：%n 个问题</numerusform>
         </translation>
     </message>
     <message>
@@ -2370,7 +2370,7 @@ Save a copy into your MIB collection instead.</source>
         <location line="+128" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation>已提取 %n 个 MIB 模块。创建了以下 MIB 模块：%1<numerusform />
+        <translation><numerusform>已提取 %n 个 MIB 模块。创建了以下 MIB 模块：%1</numerusform>
         </translation>
     </message>
     <message>
@@ -2459,19 +2459,19 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+27" />
         <source>%n file(s) selected</source>
-        <translation>已选择 %n 个文件<numerusform />
+        <translation><numerusform>已选择 %n 个文件</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation>将跳过 %n 个文件（不是 MIB）<numerusform />
+        <translation><numerusform>将跳过 %n 个文件（不是 MIB）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2" />
         <source>%n module(s) to import</source>
-        <translation>待导入 %n 个模块<numerusform />
+        <translation><numerusform>待导入 %n 个模块</numerusform>
         </translation>
     </message>
     <message>
@@ -2806,7 +2806,7 @@ Replace it?</source>
     <message numerus="yes">
         <location line="+33" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation>每次启动时已加载 %n 个模块。<numerusform />
+        <translation><numerusform>每次启动时已加载 %n 个模块。</numerusform>
         </translation>
     </message>
     <message>
@@ -2851,7 +2851,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location line="+18" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation>将 %n 个模块文件移到回收站？<numerusform />
+        <translation><numerusform>将 %n 个模块文件移到回收站？</numerusform>
         </translation>
     </message>
     <message>
@@ -2884,7 +2884,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location line="+388" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation>先重试 %n 个模块，再继续其余模块：编译器只会在全新树中读取它们。<numerusform />
+        <translation><numerusform>先重试 %n 个模块，再继续其余模块：编译器只会在全新树中读取它们。</numerusform>
         </translation>
     </message>
     <message>

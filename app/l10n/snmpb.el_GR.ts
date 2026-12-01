@@ -2206,19 +2206,19 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+1" />
         <source>%n errors</source>
-        <translation>%n σφάλματα<numerusform />
+        <translation><numerusform>%n σφάλματα</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n warnings</source>
-        <translation>%n προειδοποιήσεις<numerusform />
+        <translation><numerusform>%n προειδοποιήσεις</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n infos</source>
-        <translation>%n πληροφορίες<numerusform />
+        <translation><numerusform>%n πληροφορίες</numerusform>
         </translation>
     </message>
     <message>
@@ -2239,13 +2239,13 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+6" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation>%n σημειώσεις -- πατήστε F7 για εμφάνιση.<numerusform />
+        <translation><numerusform>%n σημειώσεις -- πατήστε F7 για εμφάνιση.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>Lint: %n problem(s)</source>
-        <translation>Lint: %n προβλήματα<numerusform />
+        <translation><numerusform>Lint: %n προβλήματα</numerusform>
         </translation>
     </message>
     <message>
@@ -2370,7 +2370,7 @@ Save a copy into your MIB collection instead.</source>
         <location line="+128" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation>%n αρθρώματα MIB εξήχθησαν. Δημιουργήθηκαν τα ακόλουθα αρθρώματα MIB: %1<numerusform />
+        <translation><numerusform>%n αρθρώματα MIB εξήχθησαν. Δημιουργήθηκαν τα ακόλουθα αρθρώματα MIB: %1</numerusform>
         </translation>
     </message>
     <message>
@@ -2459,19 +2459,19 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+27" />
         <source>%n file(s) selected</source>
-        <translation>%n επιλεγμένα αρχεία<numerusform />
+        <translation><numerusform>%n επιλεγμένα αρχεία</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation>Θα παραλειφθούν %n αρχείο(α) (δεν είναι MIB)<numerusform />
+        <translation><numerusform>Θα παραλειφθούν %n αρχείο(α) (δεν είναι MIB)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2" />
         <source>%n module(s) to import</source>
-        <translation>%n ενότητα(ες) προς εισαγωγή<numerusform />
+        <translation><numerusform>%n ενότητα(ες) προς εισαγωγή</numerusform>
         </translation>
     </message>
     <message>
@@ -2806,7 +2806,7 @@ Replace it?</source>
     <message numerus="yes">
         <location line="+33" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation>%n ενότητα(-ες) MIB φορτώνονται ήδη σε κάθε εκκίνηση.<numerusform />
+        <translation><numerusform>%n ενότητα(-ες) MIB φορτώνονται ήδη σε κάθε εκκίνηση.</numerusform>
         </translation>
     </message>
     <message>
@@ -2851,7 +2851,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location line="+18" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation>Μετακίνηση %n αρχείου(-ων) ενότητας MIB στον κάδο απορριμμάτων;<numerusform />
+        <translation><numerusform>Μετακίνηση %n αρχείου(-ων) ενότητας MIB στον κάδο απορριμμάτων;</numerusform>
         </translation>
     </message>
     <message>
@@ -2884,7 +2884,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location line="+388" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation>Νέα προσπάθεια για %n ενότητα(-ες) πριν από τις υπόλοιπες: ο μεταγλωττιστής τις διαβάζει μόνο σε νέο δέντρο.<numerusform />
+        <translation><numerusform>Νέα προσπάθεια για %n ενότητα(-ες) πριν από τις υπόλοιπες: ο μεταγλωττιστής τις διαβάζει μόνο σε νέο δέντρο.</numerusform>
         </translation>
     </message>
     <message>
