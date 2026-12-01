@@ -1824,7 +1824,8 @@ behaviour change:
    re-read is gone; the synchronous TCP/TLS page loop borrows its context
    with `own=false`; repairs step 2's stale-`theoid` walk regression;
    verified live: walk 36/35 objects, Get/Next/Bulk after, summary from
-   the context counters)
+   the context counters, and the timeout wording (deadport profile,
+   16999: "after 3s x 1 retries") straight from the context budget)
 4. Then `SnmpSession` (owning the trap receiver), `TableWalker` made
    asynchronous, `VarbindsDialog`; `Agent` stays as a thin controller.
 
