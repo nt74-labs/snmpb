@@ -35,8 +35,9 @@ if [ ! -x "$BIN" ]; then
     exit 1
 fi
 
-SCRATCH="/tmp/snmpb-help-shots"
-rm -rf "$SCRATCH"
+# A unique scratch dir: two runs on one machine must not clobber each
+# other, and a stale root from a killed run must not be reused.
+SCRATCH=$(mktemp -d "${TMPDIR:-/tmp}/snmpb-help-shots.XXXXXX")
 trap 'rm -rf "$SCRATCH"' EXIT
 
 mkdir -p "$SCRATCH/.local/share/SnmpB" "$SCRATCH/.local/share/SnmpB/mibs" \

@@ -83,12 +83,14 @@ export EXTRA_QT_MODULES="svg"
 export EXTRA_QT_PLUGINS="svg;imageformats"
 export QMAKE
 
+# set -e would end the script with linuxdeploy's bare exit code and no
+# context; run it through die so a failure says what failed.
 linuxdeploy \
     --appdir "$appdir" \
     --plugin qt \
     --executable "$appdir/usr/bin/snmpb" \
     --desktop-file "$desktop" \
-    --icon-file "$icon"
+    --icon-file "$icon" || die "linuxdeploy failed; see its output above"
 
 # linuxdeploy removes the AppRun it generated if the AppDir was pre-populated
 # incorrectly; fail loudly instead of shipping a directory that is not runnable.

@@ -32,7 +32,8 @@ on:
 
 concurrency:
   group: appimage-${{ github.ref }}
-  cancel-in-progress: true
+  # Off, like ci.yml: a cancelled main run wastes the minutes it burned.
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -42,7 +43,8 @@ jobs:
     name: AppImage (Debian 12, oldest glibc)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    container: debian:12
+    # Pinned by digest: a moving tag is a supply-chain hole.
+    container: debian:12@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
     env:
       SNMPB_DEPS_PREFIX: /opt/snmpb-deps
       QT_PREFIX: /opt/qt-6.12.1
@@ -58,7 +60,7 @@ jobs:
           apt-get install -y --no-install-recommends \
             build-essential cmake ninja-build pkg-config \
             libsnmp-dev libssl-dev openssl zlib1g-dev \
-            libarchive-tools curl python3 ca-certificates git file \
+            libarchive-tools curl python3 ca-certificates git file appstream \
             libgl1 libegl1 libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 \
             libxcb-cursor0 libglib2.0-0 libdbus-1-3 libdrm2 \
             libsecret-1-0 libsecret-1-dev \
@@ -110,6 +112,13 @@ jobs:
           chmod +x /opt/appimage-tools/*
           echo /opt/appimage-tools >> "$GITHUB_PATH"
 
+      - name: Validate the AppStream metadata
+        run: |
+          # make-appimage.sh runs appimagetool with --no-appstream; validate
+          # here so a broken metainfo fails loudly instead of the AppImage
+          # shipping without update information.
+          appstreamcli validate dist/AppDir/share/metainfo/org.snmpb.SnmpB.metainfo.xml
+
       - name: Build the AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
@@ -120,7 +129,10 @@ jobs:
           LD_LIBRARY_PATH: /opt/qt-6.12.1/lib
           QT_QPA_PLATFORM: offscreen
         run: |
-          packaging/linux/make-appimage.sh dist/AppDir dist
+          # appimagetool stamps the squashfs with this epoch: the build
+          # becomes byte-reproducible for a given tree.
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) \
+            packaging/linux/make-appimage.sh dist/AppDir dist
 
       - name: Smoke the artifact (boots on the bundled Qt, headless)
         # No system Qt, no system net-snmp on the runner: this proves the
