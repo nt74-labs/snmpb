@@ -16,6 +16,7 @@
 #include <QEvent>
 #include <QSignalBlocker>
 #include <QFileInfo>
+#include <QProcess>
 #include <QDir>
 #include <QMessageBox>
 #include "snmpb.h"
@@ -140,11 +141,11 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     w.setupUi(mw);
     mainwin = mw;
 
-    // Tools -> Language: one entry per embedded catalog plus English.
+    // Settings -> Language: one entry per embedded catalog plus English.
     // The names are native; the label goes through the MainW context so the
-    // menu reads like the rest of the UI. The choice lands in the settings
-    // and takes effect on the next start; live retranslation would need a
-    // retranslate pass over every widget.
+    // menu reads like the rest of the UI. Accepting a choice stores it and
+    // restarts the application; live retranslation would need a retranslate
+    // pass over every widget.
     {
         struct LangEntry { const char *code, *name; };
         static const LangEntry langs[] = {
@@ -170,9 +171,17 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             action->setChecked(current == QString::fromUtf8(lang.code));
             action->setData(QString::fromUtf8(lang.code));
             group->addAction(action);
-            connect(action, &QAction::triggered, this, [this, action]
+            connect(action, &QAction::triggered, this, [this, action, group]
             {
-                ChangeLanguage(action->data().toString());
+                if (!ChangeLanguage(action->data().toString(),
+                                    action->text()))
+                {
+                    // Declined: put the mark back on the active language.
+                    const QString cur =
+                        QSettings().value("app/language").toString();
+                    for (QAction *a : group->actions())
+                        a->setChecked(a->data().toString() == cur);
+                }
             });
         }
     }
@@ -669,13 +678,27 @@ void Snmpb::ManageUSMProfiles(bool)
     upm->Execute();
 }
 
-void Snmpb::ChangeLanguage(const QString &locale)
+bool Snmpb::ChangeLanguage(const QString &locale, const QString &name)
 {
     QSettings settings;
+    if (locale == settings.value("app/language").toString())
+        return true;
+    // The catalogs cover the main window and every dialog, but the
+    // session's runtime-built texts (query rows, trap rows, log lines)
+    // stay in the old language until the widgets are rebuilt. A restart
+    // applies the choice everywhere; the new process takes over the
+    // command line so an opened file survives the handover.
+    const auto answer = QMessageBox::question(nullptr, tr("SnmpB"),
+        tr("Switch the interface language to %1? The application will "
+           "restart.").arg(name),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    if (answer != QMessageBox::Yes)
+        return false;
     settings.setValue("app/language", locale);
-    QMessageBox::information(nullptr, tr("SnmpB"),
-        tr("The language change takes effect after the application is "
-           "restarted."));
+    QProcess::startDetached(QCoreApplication::applicationFilePath(),
+                            QCoreApplication::arguments().mid(1));
+    QCoreApplication::quit();
+    return true;
 }
 
 void Snmpb::ManagePreferences(bool)

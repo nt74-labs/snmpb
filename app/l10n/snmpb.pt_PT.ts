@@ -1810,6 +1810,10 @@ A porta é um número entre 1 e 65535: o SNMP utiliza a 161 para consultas e a 1
         <source>Português</source>
         <translation>Português</translation>
     </message>
+    <message>
+        <source>Listen for &amp;Traps</source>
+        <translation>Escutar &amp;traps</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -4943,6 +4947,10 @@ Os perfis, os caminhos das MIB e a disposição da janela serão perdidos quando
     <message>
         <source>The language change takes effect after the application is restarted.</source>
         <translation>A alteração de idioma tem efeito depois de reiniciar a aplicação.</translation>
+    </message>
+    <message>
+        <source>Switch the interface language to %1? The application will restart.</source>
+        <translation>Mudar o idioma da interface para %1? A aplicação será reiniciada.</translation>
     </message>
 </context>
 <context>

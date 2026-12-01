@@ -1810,6 +1810,10 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Português</source>
         <translation>Português</translation>
     </message>
+    <message>
+        <source>Listen for &amp;Traps</source>
+        <translation>侦听 &amp;Trap</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -4943,6 +4947,10 @@ SnmpB 退出时，配置档案、MIB 路径和窗口布局将丢失。请修复�
     <message>
         <source>The language change takes effect after the application is restarted.</source>
         <translation>语言更改将在应用程序重新启动后生效。</translation>
+    </message>
+    <message>
+        <source>Switch the interface language to %1? The application will restart.</source>
+        <translation>将界面语言切换为 %1？应用程序将重新启动。</translation>
     </message>
 </context>
 <context>

@@ -20,10 +20,11 @@ set. English is always the default language: without `SNMPB_LANG` the
 application never loads a translation, whatever the system locale is.
 
 Inside the application the same choice is available under
-**Tools -> Language**. Picking an entry stores it in the settings and it
-takes effect on the next start; a stored choice wins over `SNMPB_LANG`,
-so clear it (pick English, or remove the `app/language` key) when a
-catalog test with the environment variable misbehaves.
+**Settings -> Language**. Picking an entry asks for confirmation, stores
+it in the settings and restarts the application into the new language;
+a stored choice wins over `SNMPB_LANG`, so clear it (pick English, or
+remove the `app/language` key) when a catalog test with the environment
+variable misbehaves.
 
 Lastly, send your contribution to the maintainers for inclusion
 (see CONTRIBUTING.md at the repository root).
