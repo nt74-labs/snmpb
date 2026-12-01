@@ -63,6 +63,33 @@ struct OperationContext
     explicit OperationContext(Agent *a) : agent(a) {}
 };
 
+// The table view's staged walk (12.4 step 4c). The context carries the
+// whole machine between callbacks: which round is due, the column scope
+// the locator chose, the row under assembly. Columns are stored as
+// strings, not node pointers -- a MIB reload mid-walk must not leave the
+// machine holding MibNodeInfo pointers across event-loop turns.
+struct TableWalkContext : OperationContext
+{
+    enum class State { Locator, Row, Cells, Cell };
+    State state = State::Locator;
+
+    Oid row_entry;             // the row-entry OID the locator seeds on
+    Oid scope;                 // row_entry plus the column the locator found
+    Oid row_seed;              // strict-advance guard for the locator rounds
+    QString instance;          // the row under assembly's instance suffix
+
+    QStringList column_oids;
+    int version = version2c;   // v1 fails a whole row PDU on one bad column
+    QVector<Vb> row_vbs;       // the row GET's varbinds, owned here
+    QStringList cells;         // the row under assembly
+    QStringList raws;
+    int cell_i = 0;            // v1 per-cell fallback position
+    int rows = 0;
+    QString stop_reason;       // empty: the walk ended normally
+
+    explicit TableWalkContext(Agent *a) : OperationContext(a) {}
+};
+
 
 
 class Agent: public QObject
@@ -77,6 +104,15 @@ public:
     void Init();
     void AsyncCallback(int reason, Pdu &pdu,
                        SnmpTarget &target, OperationContext *ctx);
+    // The table view's staged walk (see TableWalkContext): one callback
+    // per round, the state machine in the context.
+    void AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
+                            TableWalkContext *ctx);
+    // The failure wording the results view uses (GateResponse), for the
+    // table view's status line: a timeout names the budget and the agent,
+    // a transport failure is named as a transport failure.
+    QString TableFailureText(int reason, SnmpTarget &target,
+                             const TableWalkContext *ctx);
     // fd is the socket the notification arrived on, so an INFORM is answered
     // from the same address the sender expects (see TrapReceiver).
     void AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
@@ -365,6 +401,7 @@ private:
     std::vector<std::unique_ptr<OperationContext>> ops;
     OperationContext *NewOperation(const Request &req, int iswalk = 0);
     void EndOperation(OperationContext *ctx);
+    TableWalkContext *NewTableOperation(const Request &req);
 
     QLineEdit *le;
     QString tinstresult;

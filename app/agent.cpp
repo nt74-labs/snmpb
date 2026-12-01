@@ -50,6 +50,15 @@ void callback_set(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
     }
 }
 
+void callback_table(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
+{
+    if (cd)
+    {
+        TableWalkContext *ctx = static_cast<TableWalkContext *>(cd);
+        ctx->agent->AsyncCallbackTable(reason, pdu, target, ctx);
+    }
+}
+
 void callback(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
 {
     if (cd)
@@ -2544,27 +2553,19 @@ void Agent::Stop()
     stop = true;
 }
 
-// Deliberately synchronous rather than async: the query table needs the
-// complete column list up front (beginTable() lays the model out before the
-// first row arrives), and one function holding the whole walk keeps the
-// header, the row loop and the status line from drifting apart. The cost is
-// that the UI does not repaint while a table walk runs; an async version
-// would need a staged request machine that buffers rows between callbacks.
-// Revisit if long table walks over slow TLS agents become a reported
-// problem.
+// The table view is a staged asynchronous walk (12.4 step 4c): each round
+// is one request whose callback comes back through the pump, so the UI
+// repaints and Stop works while a large or slow table fills. The machine
+// lives in TableWalkContext; this function lays the model out and starts
+// the locator round.
 void Agent::TableViewFrom(const QString& oid)
 {
-    // Initialize agent & pdu objects
     Request req;
-    Vb tvb;
-    Oid toid;
-    int rows = 0;
 
     if (Setup(oid, &req) < 0)
         return;
 
     QueryTableModel *table = s->MainUI()->Query->table();
-
 
     /* The walk starts at the selected node: its OID and its backend node. */
     Oid poid(oid.toLatin1().data());
@@ -2593,211 +2594,384 @@ void Agent::TableViewFrom(const QString& oid)
         poid = Oid (pnode->OidString().toLatin1().data());
     }
 
-    /* Build the table header. The node list is kept: the cell loop needs the
-       same column order, and re-walking Child()/Sibling() for every row was
-       an avoidable cost. */
+    /* Build the table header. Column names and OIDs are copied as strings:
+       the rounds arrive over separate event-loop turns, and a MIB reload
+       mid-walk must not leave the machine holding node pointers that the
+       rebuild freed. */
     QStringList columns;
-    QVector<const MibNodeInfo *> column_nodes;
+    QStringList column_oids;
     for (const MibNodeInfo *node = mib->Child(pnode); node != nullptr;
          node = mib->Sibling(node))
     {
         columns << node->Name();
-        column_nodes << node;
+        column_oids << node->OidString();
     }
 
     table->beginTable(tr("Instance"), columns);
     table->setStatus(tr("Collecting table objects…"));
 
-    /* Get next on the parent to find the first entry. */
+    TableWalkContext *ctx = NewTableOperation(req);
+    ctx->row_entry = poid;
+    ctx->row_seed = poid;       // the locator answer must advance past it
+
+    ctx->column_oids = column_oids;
+    ctx->version = req.target->get_version();
+    // No mid-walk MIB loading, same as a walk: a modal question must not
+    // appear between the rounds of a running table.
+    ctx->policy = s->MibModuleObj()->LoadingPolicy();
+    s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::None);
+
+    stop = false;
+    emit StartWalk(true);
+    s->MainUI()->actionStop->setEnabled(true);
+
+    // Locator round: one get_next on the row entry names the column the
+    // walk will iterate on.
+    Vb tvb;
     tvb.set_oid(poid);
     req.pdu->set_vblist(&tvb, 1);
 
-    Oid roid(poid);
-    int first = 1;
-
-    // The OID the row locator was last seeded with; checked in the loop.
-    Oid row_seed(poid);
-
-    // Now do a sync get_next. Keep its status: a table request that fails at
-    // the transport (or is rejected by v3) must not end the loop silently and
-    // report "Finished: 0 row(s)", which reads like an empty table instead of
-    // a failure.
-    QString stop_reason;
-    int next_status = Sess()->get_next(*req.pdu, *req.target);
-    while (next_status == SNMP_CLASS_SUCCESS)
+    const int status = Sess()->get_next(*req.pdu, *req.target,
+                                        callback_table, ctx);
+    if (status == SNMP_CLASS_SUCCESS)
     {
-        if (req.pdu->get_type() == sNMP_PDU_REPORT)
+        session->RearmPump();
+        return;
+    }
+
+    // Could not send it: no callback will come, so the walk ends here and
+    // the loading policy goes back even though nothing was read.
+    table->setStatus(TableFailureText(status, *req.target, ctx), true);
+    s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
+    EndOperation(ctx);
+}
+
+// The failure wording the results view uses (GateResponse), for the table
+// view's status line: a timeout names the budget and the agent, a transport
+// failure is named as a transport failure and drops the dead mapping so the
+// next request reconnects.
+QString Agent::TableFailureText(int reason, SnmpTarget &target,
+                                const TableWalkContext *ctx)
+{
+    switch (reason)
+    {
+    case SNMP_CLASS_TIMEOUT:
+        return tr("Timeout: no response from %1 after %2s x %3 retries")
+            .arg(TimeoutLabel(target))
+            .arg(ctx->timeout)
+            .arg(ctx->retries);
+    case SNMP_CLASS_TL_FAILED:
+    case SNMP_CLASS_TL_UNSUPPORTED:
+    case SNMP_CLASS_TL_IN_USE:
+    case SNMP_CLASS_TL_ACCESS_DENIED:
+        NoteTransportFailure(reason);
+        return tr("Transport error: %1").arg(ErrorText(reason));
+    default:
+        return tr("No response received: %1").arg(ErrorText(reason));
+    }
+}
+
+TableWalkContext *Agent::NewTableOperation(const Request &req)
+{
+    ops.push_back(std::make_unique<TableWalkContext>(this));
+    TableWalkContext *ctx = static_cast<TableWalkContext *>(ops.back().get());
+    ctx->root = req.oid;
+    ctx->timeout = req.timeout;
+    ctx->retries = req.retries;
+    return ctx;
+}
+
+// One round of the table walk. Each case sends the next request and returns
+// -- the next callback enters the following state -- or jumps to the end
+// labels, which write the status line and retire the context. The
+// behaviours and their wording match the synchronous walk this replaced:
+// same scope rule, same strict-advance guard, same v1 per-cell fallback,
+// same "Finished: N row(s)".
+void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
+                               TableWalkContext *ctx)
+{
+    if (session->ShuttingDown())
+        return;
+
+    QueryTableModel *table = s->MainUI()->Query->table();
+    Vb vb;
+
+    if (stop)
+        goto stopped;
+
+    switch (ctx->state)
+    {
+    case TableWalkContext::State::Locator:
+    {
+        ctx->requests++;
+        if (pdu.get_type() == sNMP_PDU_REPORT)
         {
-            stop_reason = ReportReason(*req.pdu);
-            break;
+            ctx->stop_reason = ReportReason(pdu);
+            goto finish;
+        }
+        if (reason != SNMP_CLASS_ASYNC_RESPONSE &&
+            reason != SNMP_CLASS_SESSION_DESTROYED)
+        {
+            ctx->stop_reason = TableFailureText(reason, target, ctx);
+            goto finish;
         }
 
-        req.pdu->get_vb(tvb, 0);
-        toid = tvb.get_oid();
+        pdu.get_vb(vb, 0);
+        Oid toid;
+        vb.get_oid(toid);
 
-        if (first) /* Get the column id we'll iterate on */
+        // Not an instance under this row entry (or endOfMibView): an empty
+        // table, a normal end, never a read past the OID (see tablewalk.h).
+        unsigned long column = 0;
+        if (vb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW ||
+            !SnmpBTableWalk::LocatorColumn(ctx->row_entry, toid, &column))
+            goto finish;
+
+        ctx->scope = ctx->row_entry;
+        ctx->scope += column;
+        ctx->row_seed = toid;
+        ctx->state = TableWalkContext::State::Row;
+
+        pdu.set_vblist(&vb, 1);
+        if (Sess()->get_next(pdu, target, callback_table, ctx)
+                == SNMP_CLASS_SUCCESS)
         {
-            first = 0; /* reset the flag */
-            unsigned long column = 0;
-            if (!SnmpBTableWalk::LocatorColumn(poid, toid, &column))
-            {
-                /* Not an instance under this row entry: an empty table,
-                   not a failure -- and never a read past the OID. */
-                break;
-            }
-            roid += column;
+            session->RearmPump();
+            return;
+        }
+        ctx->stop_reason = tr("Could not read the table: could not send "
+                              "the first row request");
+        goto finish;
+    }
+
+    case TableWalkContext::State::Row:
+    {
+        ctx->requests++;
+        if (pdu.get_type() == sNMP_PDU_REPORT)
+        {
+            ctx->stop_reason = ReportReason(pdu);
+            goto finish;
+        }
+        if (reason != SNMP_CLASS_ASYNC_RESPONSE &&
+            reason != SNMP_CLASS_SESSION_DESTROYED)
+        {
+            ctx->stop_reason = TableFailureText(reason, target, ctx);
+            goto finish;
         }
 
-        // A varbind exception (endOfMibView) applies to v2 only
-        if ( tvb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW )
-            break;
+        pdu.get_vb(vb, 0);
+        Oid toid;
+        vb.get_oid(toid);
 
-        /* Stop once the OID leaves the walked column's scope: the walk is done. */
-        if (toid.nCompare(roid.len(), roid))
-            break;
+        if (vb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW)
+            goto finish;    // the column is exhausted: normal end
 
-        /* The row locator must strictly advance: an agent returning the
-           OID it was asked for repeats the request forever on the GUI
-           thread. snmpwalk stops with the same words. */
-        if (!(row_seed < toid))
+        // Out of the walked column's scope: the table is done.
+        if (toid.nCompare(ctx->scope.len(), ctx->scope))
+            goto finish;
+
+        // The row locator must strictly advance: an agent returning the OID
+        // it was asked for repeats the request forever. snmpwalk stops with
+        // the same words.
+        if (!(ctx->row_seed < toid))
         {
-            stop_reason = tr("OID not increasing: the agent returned %1 "
-                             "again").arg(toid.get_printable());
-            break;
+            ctx->stop_reason = tr("OID not increasing: the agent returned %1 "
+                                  "again").arg(toid.get_printable());
+            goto finish;
         }
-        row_seed = toid;
-        /* Get the instance part */
-        const QString rowOid = QString::fromLatin1(roid.get_printable());
-        const QString vbOid = QString::fromLatin1(tvb.get_printable_oid());
-        QString instance;
+        ctx->row_seed = toid;
+
+        // The instance part, past the scope prefix and its '.'.
+        const QString rowOid =
+            QString::fromLatin1(ctx->scope.get_printable());
+        const QString vbOid = QString::fromLatin1(toid.get_printable());
         if (vbOid.startsWith(rowOid) && (vbOid.size() > rowOid.size() + 1))
-            instance = vbOid.mid(rowOid.size() + 1);   /* past the '.' */
+            ctx->instance = vbOid.mid(rowOid.size() + 1);
+        else
+            ctx->instance.clear();
 
-        /* Loop thru all columns of that instance and build the row.
-           One GET carries the whole row: with one request per cell a 50x22
-           ifTable costs 1 100 round trips, which is minutes on a remote or
-           bandwidth-limited agent. v2c marks a missing column per varbind;
-           v1 fails the entire PDU (noSuchName), so there the old per-cell
-           path stays as a fallback. */
-        QStringList cells;
-        QStringList raws;   // exact scalars for the CSV export's raw twins
-        QVector<Vb> row_vbs(column_nodes.size());
-        for (int i = 0; i < column_nodes.size(); i++)
+        // One GET carries the whole row: with one request per cell a 50x22
+        // ifTable costs 1 100 round trips. v2c marks a missing column per
+        // varbind; v1 fails the entire PDU (noSuchName), so there the
+        // per-cell fallback below stays.
+        ctx->row_vbs.resize(ctx->column_oids.size());
+        for (int i = 0; i < ctx->column_oids.size(); i++)
         {
-            toid = Oid (column_nodes[i]->OidString().toLatin1().data());
-            toid += instance.toLatin1().data();
-            row_vbs[i].set_oid(toid);
+            Oid coid(ctx->column_oids[i].toLatin1().constData());
+            coid += ctx->instance.toLatin1().constData();
+            ctx->row_vbs[i].set_oid(coid);
+        }
+        pdu.set_vblist(ctx->row_vbs.data(), ctx->row_vbs.size());
+        ctx->state = TableWalkContext::State::Cells;
+
+        if (Sess()->get(pdu, target, callback_table, ctx)
+                == SNMP_CLASS_SUCCESS)
+        {
+            session->RearmPump();
+            return;
+        }
+        ctx->stop_reason = tr("Could not read the table: could not send "
+                              "a row request");
+        goto finish;
+    }
+
+    case TableWalkContext::State::Cells:
+    {
+        ctx->requests++;
+        if (pdu.get_type() == sNMP_PDU_REPORT)
+        {
+            ctx->stop_reason = ReportReason(pdu);
+            goto finish;
         }
 
-        req.pdu->set_vblist(row_vbs.data(), row_vbs.size());
-        int status = Sess()->get(*req.pdu, *req.target);
+        const int error = pdu.get_error_status();
+        const bool answered = (reason == SNMP_CLASS_ASYNC_RESPONSE ||
+                               reason == SNMP_CLASS_SESSION_DESTROYED);
 
-        if (req.pdu->get_type() == sNMP_PDU_REPORT)
+        // v1: one missing column poisons the PDU, so ask cell by cell and
+        // let each one fail (or succeed) on its own.
+        if (answered && ctx->version == version1 &&
+            error == SNMP_ERROR_NO_SUCH_NAME)
         {
-            stop_reason = ReportReason(*req.pdu);
-            break;
-        }
-
-        const int error = req.pdu->get_error_status();
-
-        // Same convention as SendRequest, with the Answered() guard: a
-        // REPORT never reaches here (handled above), and a status above
-        // the PDU error range is an MP/USM code, not an answer.
-        const bool answered = Answered(status, *req.pdu);
-        if (answered)
-            req.pdu->get_vblist(row_vbs.data(), row_vbs.size());
-
-        const bool row_failed = !answered ||
-                                ((error != SNMP_ERROR_SUCCESS) &&
-                                 (error != SNMP_ERROR_NO_SUCH_NAME));
-        const bool v1_missing_column = answered &&
-                                       (error == SNMP_ERROR_NO_SUCH_NAME);
-
-        if (v1_missing_column)
-        {
-            // v1: one missing column poisons the PDU, so ask cell by cell and
-            // let each one fail (or succeed) on its own.
-            for (int i = 0; i < column_nodes.size(); i++)
+            ctx->cell_i = 0;
+            ctx->state = TableWalkContext::State::Cell;
+            pdu.set_vblist(&ctx->row_vbs[0], 1);
+            if (Sess()->get(pdu, target, callback_table, ctx)
+                    == SNMP_CLASS_SUCCESS)
             {
-                Vb svb;
-                toid = Oid (column_nodes[i]->OidString().toLatin1().data());
-                toid += instance.toLatin1().data();
-                svb.set_oid(toid);
-                req.pdu->set_vblist(&svb, 1);
+                session->RearmPump();
+                return;
+            }
+            ctx->stop_reason = tr("Could not read the table: could not send "
+                                  "a cell request");
+            goto finish;
+        }
 
-                const int cell_status = Sess()->get(*req.pdu, *req.target);
-                req.pdu->get_vb(svb, 0);
+        if (!answered ||
+            ((error != SNMP_ERROR_SUCCESS) &&
+             (error != SNMP_ERROR_NO_SUCH_NAME)))
+        {
+            // Timeout, tooBig, an authorization error: asking cell by cell
+            // would only repeat the failure once per column. The old
+            // synchronous walk appended a row of "not available" here and
+            // let the next locator round hit the same failure; this walk
+            // stops instead -- the status line says why, and no junk row is
+            // filed under a table that was never readable.
+            if (answered)
+                ctx->stop_reason = tr("Could not read the table: %1")
+                                       .arg(Snmp::error_msg(error));
+            else
+                ctx->stop_reason = TableFailureText(reason, target, ctx);
+            goto finish;
+        }
 
-                if ((req.pdu->get_error_status() == SNMP_ERROR_NO_SUCH_NAME) ||
-                    (svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
-                    (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
-                    (cell_status != SNMP_CLASS_SUCCESS))
-                {
-                    cells << tr("not available");
-                    raws << QString();
-                }
-                else
-                {
-                    const ValueFormatting::View view =
-                        GetValueView(column_nodes[i], &svb);
-                    cells << view.pretty;
-                    raws << view.raw;
-                }
+        pdu.get_vblist(ctx->row_vbs.data(), ctx->row_vbs.size());
+        for (int i = 0; i < ctx->column_oids.size(); i++)
+        {
+            Vb &svb = ctx->row_vbs[i];
+            if ((svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
+                (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
+                (svb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW))
+            {
+                ctx->cells << tr("not available");
+                ctx->raws << QString();
+            }
+            else
+            {
+                Oid coid(ctx->column_oids[i].toLatin1().constData());
+                const MibNodeInfo *node = GetNodeFromOid(coid);
+                const ValueFormatting::View view = GetValueView(node, &svb);
+                ctx->cells << view.pretty;
+                ctx->raws << view.raw;
             }
         }
-        else if (row_failed)
+        goto row_done;
+    }
+
+    case TableWalkContext::State::Cell:
+    {
+        ctx->requests++;
+        Vb &svb = ctx->row_vbs[ctx->cell_i];
+        pdu.get_vb(svb, 0);
+
+        const bool unavailable =
+            (reason != SNMP_CLASS_ASYNC_RESPONSE &&
+             reason != SNMP_CLASS_SESSION_DESTROYED) ||
+            (pdu.get_type() == sNMP_PDU_REPORT) ||
+            (pdu.get_error_status() == SNMP_ERROR_NO_SUCH_NAME) ||
+            (svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
+            (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE);
+        if (unavailable)
         {
-            // Timeout, tooBig, an authorization error: one more request per
-            // column would only repeat the failure, so the row is reported as
-            // unavailable and the walk moves on.
-            for (int i = 0; i < column_nodes.size(); i++)
-            {
-                cells << tr("not available");
-                raws << QString();
-            }
+            ctx->cells << tr("not available");
+            ctx->raws << QString();
         }
         else
         {
-            for (int i = 0; i < column_nodes.size(); i++)
-            {
-                Vb &svb = row_vbs[i];
-                if ((svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
-                    (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
-                    (svb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW))
-                {
-                    cells << tr("not available");
-                    raws << QString();
-                }
-                else
-                {
-                    const ValueFormatting::View view =
-                        GetValueView(column_nodes[i], &svb);
-                    cells << view.pretty;
-                    raws << view.raw;
-                }
-            }
+            Oid coid(ctx->column_oids[ctx->cell_i].toLatin1().constData());
+            const MibNodeInfo *node = GetNodeFromOid(coid);
+            const ValueFormatting::View view = GetValueView(node, &svb);
+            ctx->cells << view.pretty;
+            ctx->raws << view.raw;
         }
 
-        table->appendRow(instance, cells, raws);
-        rows++;
-
-        // Next get_next round trip
-        req.pdu->set_vblist(&tvb, 1);
-        next_status = Sess()->get_next(*req.pdu, *req.target);
+        ctx->cell_i++;
+        if (ctx->cell_i < ctx->column_oids.size())
+        {
+            pdu.set_vblist(&ctx->row_vbs[ctx->cell_i], 1);
+            if (Sess()->get(pdu, target, callback_table, ctx)
+                    == SNMP_CLASS_SUCCESS)
+            {
+                session->RearmPump();
+                return;
+            }
+            ctx->stop_reason = tr("Could not read the table: could not send "
+                                  "a cell request");
+            goto finish;
+        }
+        goto row_done;
+    }
     }
 
-    if (!stop_reason.isEmpty())
-        table->setStatus(stop_reason, true);
-    // A v1 agent answers noSuchName to the get_next that steps past the
-    // last row -- the normal end of the table, not a failure (the blocking
-    // call returns it as a positive status; see SendRequest). Everything
-    // else non-zero genuinely could not read the table to the end.
-    else if (next_status != SNMP_CLASS_SUCCESS &&
-             next_status != SNMP_ERROR_NO_SUCH_NAME)
-        table->setStatus(tr("Could not read the table: %1")
-                             .arg(ErrorText(next_status)), true);
+row_done:
+    table->appendRow(ctx->instance, ctx->cells, ctx->raws);
+    ctx->rows++;
+    ctx->cells.clear();
+    ctx->raws.clear();
+
+    // Next locator round, seeded with the row locator that produced this
+    // row.
+    ctx->state = TableWalkContext::State::Row;
+    vb.set_oid(ctx->row_seed);
+    pdu.set_vblist(&vb, 1);
+    if (Sess()->get_next(pdu, target, callback_table, ctx)
+            == SNMP_CLASS_SUCCESS)
+    {
+        session->RearmPump();
+        return;
+    }
+    ctx->stop_reason = tr("Could not read the table: could not send "
+                          "the next row request");
+
+finish:
+    if (ctx->stop_reason.isEmpty())
+        table->setStatus(tr("Finished: %1 row(s)").arg(ctx->rows));
     else
-        table->setStatus(tr("Finished: %1 row(s)").arg(rows));
+        table->setStatus(ctx->stop_reason, true);
+    goto tail;
+
+stopped:
+    table->setStatus(tr("Stopped after %1 request(s), %2 row(s)")
+                         .arg(ctx->requests).arg(ctx->rows));
+
+tail:
+    // The loading policy goes back whatever happened; the walk is over and
+    // no callback will come for this context.
+    s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
+    EndOperation(ctx);
+    session->RearmPump();
+    emit StartWalk(false);
+    s->MainUI()->actionStop->setEnabled(false);
 }
 
 // The varbinds dialog is a class of its own (12.4 step 4); these two are
