@@ -320,9 +320,17 @@ add_custom_command(TARGET snmpb POST_BUILD
 # ---------------------------------------------------------------------------
 find_package(Qt6 QUIET COMPONENTS LinguistTools)
 if(TARGET Qt6::lupdate)
+    # Machine-drafted languages (tools/translate-ts.py): each file needs
+    # a fluent-speaker review before its locale is advertised as shipped.
+    set(SNMPB_TS_FILES
+        uk_UA zh_CN ru_RU sv_SE el_GR fr_FR it_IT es_ES pt_PT)
+    set(SNMPB_TS_PATHS "")
+    foreach(lang ${SNMPB_TS_FILES})
+        list(APPEND SNMPB_TS_PATHS
+            ${CMAKE_CURRENT_SOURCE_DIR}/l10n/snmpb.${lang}.ts)
+    endforeach()
     qt_add_translations(snmpb
-        TS_FILES
-            ${CMAKE_CURRENT_SOURCE_DIR}/l10n/snmpb.uk_UA.ts
+        TS_FILES ${SNMPB_TS_PATHS}
         RESOURCE_PREFIX /i18n)
 else()
     message(STATUS "Qt6 LinguistTools not found: translations will not be built")
