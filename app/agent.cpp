@@ -36,12 +36,16 @@ typedef struct
 Q_DECLARE_METATYPE(vb_data);
 
 // C Callback functions for snmp++
+// The snmp++ C trampolines. The callback data is the operation's heap
+// context (see OperationContext): the context knows its owner, so the
+// callback reaches the Agent through it instead of through a raw
+// Agent* that carries no operation state.
 void callback_walk(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
 {
     if (cd)
     {
-        // just call the real callback member function...
-        ((Agent*)cd)->AsyncCallback(reason, pdu, target, 1);
+        OperationContext *ctx = static_cast<OperationContext *>(cd);
+        ctx->agent->AsyncCallback(reason, pdu, target, ctx);
     }
 }
 
@@ -49,8 +53,8 @@ void callback_set(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
 {
     if (cd)
     {
-        // just call the real callback member function...
-        ((Agent*)cd)->AsyncCallbackSet(reason, pdu, target);
+        OperationContext *ctx = static_cast<OperationContext *>(cd);
+        ctx->agent->AsyncCallbackSet(reason, pdu, target, ctx);
     }
 }
 
@@ -58,8 +62,8 @@ void callback(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
 {
     if (cd)
     {
-        // just call the real callback member function...
-        ((Agent*)cd)->AsyncCallback(reason, pdu, target, 0);
+        OperationContext *ctx = static_cast<OperationContext *>(cd);
+        ctx->agent->AsyncCallback(reason, pdu, target, ctx);
     }
 }
 
@@ -69,7 +73,6 @@ Agent::Agent(Snmpb *snmpb)
 
     int status, status2;
 
-    walk_policy = MibModule::AutomaticLoadingPolicy::Default;
 
     tls_configured = false;
     traps = nullptr;
@@ -682,6 +685,32 @@ void Agent::SelectAgentProfile(QString *prefprofile, int prefproto)
     }
 }
 
+// The operation contexts are owned by the Agent's list; the callbacks
+// borrow. A context lives until its own callback ends the operation --
+// for a walk that is the page whose scope check or EndOfMibView closes
+// it, for a query the single response. A new operation appends its own
+// entry; it never resets what an older one still owns.
+OperationContext *Agent::NewOperation(const Request &req, int iswalk)
+{
+    ops.push_back(std::make_unique<OperationContext>(this));
+    OperationContext *ctx = ops.back().get();
+    ctx->iswalk = iswalk;
+    ctx->root = req.oid;
+    ctx->timeout = req.timeout;
+    ctx->retries = req.retries;
+    return ctx;
+}
+
+void Agent::EndOperation(OperationContext *ctx)
+{
+    for (auto it = ops.begin(); it != ops.end(); ++it)
+        if (it->get() == ctx)
+        {
+            ops.erase(it);
+            return;
+        }
+}
+
 int Agent::Setup(const QString& oid, Request *req, const QVector<Vb> *vbs)
 {
     if (!snmp)
@@ -925,13 +954,15 @@ void Agent::WalkTls(const QString &oid)
 
     if (WalkIsSingleObject(oid))
     {
+        OperationContext *ctx = NewOperation(req);
         const int status = snmp->get(*req.pdu, *req.target);
         // The blocking-call convention (see SendRequest): an answer comes
         // back as 0 or as the response PDU's error-status. A REPORT PDU or
         // an out-of-range MP/USM code is not an answer (see Answered).
         if (Answered(status, *req.pdu))
         {
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
+                          ctx);
             // The callback may have found a real failure (a REPORT, an empty
             // response, a PDU error-status); do not paper over it with the
             // explanation.
@@ -943,25 +974,37 @@ void Agent::WalkTls(const QString &oid)
         else if (req.pdu->get_type() == sNMP_PDU_REPORT)
         {
             results->setStatus(ReportReason(*req.pdu), true);
+            EndOperation(ctx);
         }
         else
         {
             ReportSendFailure(results, "GET", status);
+            EndOperation(ctx);
         }
         return;
     }
 
+
+    // The synchronous page loop owns its context: each page is rendered
+    // through the callback, which must not free it (see own), and the
+    // counters accumulate here across pages for the final summary.
+    OperationContext *ctx = NewOperation(req);
+    ctx->own = false;
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
         s->MainUI()->AgentProfile->currentText());
+    ctx->nonrepeaters = ap ? ap->GetNonRepeaters() : 0;
+    ctx->maxrepetitions = ap ? ap->GetMaxRepetitions() : 10;
     MibModule::AutomaticLoadingPolicy policy = s->MibModuleObj()->LoadingPolicy();
     s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::None);
 
-    requests = 0;
-    objects = 0;
     stop = false;
     emit StartWalk(true);
 
-    const Oid root = theoid;
+    // The walk's root is what this operation asked for (12.4 step 3): the
+    // old `theoid` member was last written by whatever ran before.
+    const Oid root = req.oid;
+    int total_requests = 0;
+    int total_objects = 0;
 
     // Every page must advance past the OID it was seeded with: the
     // re-seed at the loop's end otherwise repeats one identical request
@@ -971,8 +1014,8 @@ void Agent::WalkTls(const QString &oid)
     while (!stop)
     {
         const int status = snmp->get_bulk(
-            *req.pdu, *req.target, ap ? ap->GetNonRepeaters() : 0,
-            ap ? ap->GetMaxRepetitions() : 10);
+            *req.pdu, *req.target, ctx->nonrepeaters,
+            ctx->maxrepetitions);
         if (status < 0) // transport or session failure; see SendRequest
         {
             ReportSendFailure(results, "next GETBULK", status);
@@ -1012,13 +1055,19 @@ void Agent::WalkTls(const QString &oid)
         // The page that ends the walk usually carries in-scope rows ahead
         // of the vb that left the subtree or ended the view; rendering only
         // whole pages dropped them. Trim the tail and render the prefix
-        // through the same callback the async path uses. The callback owns
-        // the request and object counters, so the summary counts what was
-        // shown, not what the transport carried.
+        // through the same callback the async path uses. The page's
+        // counters are read back after the callback returns (the caller
+        // owns this context, see own) and accumulate into the loop's
+        // totals for the final summary.
         if (inScope > 0)
         {
             req.pdu->trim(count - inScope);
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
+            ctx->requests = 0;
+            ctx->objects = 0;
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
+                          ctx);
+            total_requests += ctx->requests;
+            total_objects += ctx->objects;
         }
 
         if (inScope < count)
@@ -1040,15 +1089,16 @@ void Agent::WalkTls(const QString &oid)
 
     const QString summary = stop
         ? tr("Stopped after %1 request(s), %2 object(s)")
-              .arg(requests).arg(objects)
+              .arg(total_requests).arg(total_objects)
         : tr("Finished: %1 request(s), %2 object(s)")
-              .arg(requests).arg(objects);
+              .arg(total_requests).arg(total_objects);
     // The error paths above have already said what went wrong (a send
     // failure, a PDU error); the summary must not paper over those.
     if (!results->statusIsError())
         results->setStatus(summary, false);
 
     s->MibModuleObj()->SetLoadingPolicy(policy);
+    EndOperation(ctx);
     emit StartWalk(false);
 }
 
@@ -2007,7 +2057,8 @@ static QString TimeoutLabel(const SnmpTarget &target)
 
 Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
                                         int reason, int iswalk,
-                                        SnmpTarget &target)
+                                        SnmpTarget &target,
+                                        const OperationContext &ctx)
 {
     ResponseGate gate;
 
@@ -2025,8 +2076,8 @@ Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
         results->setStatus(
             tr("Timeout: no response from %1 after %2s x %3 retries")
                 .arg(TimeoutLabel(target))
-                .arg(request_timeout)
-                .arg(request_retries), true);
+                .arg(ctx.timeout)
+                .arg(ctx.retries), true);
         gate.exit = ResponseGate::Cleanup;
         return gate;
     case SNMP_CLASS_TL_FAILED:
@@ -2093,7 +2144,7 @@ Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
 }
 
 void Agent::AsyncCallback(int reason, Pdu &pdu,
-                          SnmpTarget &target, int iswalk)
+                          SnmpTarget &target, OperationContext *ctx)
 {
     if (shutting_down)
         return;
@@ -2110,7 +2161,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     int pdu_error = 0;
     int pdu_index = 0;
     const ResponseGate gate =
-        GateResponse(pdu, results, reason, iswalk, target);
+        GateResponse(pdu, results, reason, ctx->iswalk, target, *ctx);
     if (gate.exit == ResponseGate::End)
         goto end;
     if (gate.exit != ResponseGate::Proceed)
@@ -2119,7 +2170,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     pdu_error = gate.pdu_error;
     pdu_index = gate.pdu_index;
 
-    requests++;
+    ctx->requests++;
 
     for ( z=start_index; z < pdu.get_vb_count(); z++)
     {
@@ -2144,17 +2195,17 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         // is empty: remember its next object so the summary can say so instead
         // of a bare "0 object(s)" — that is the difference between "nothing
         // there" and "the walk did not work".
-        if (iswalk && tmp.nCompare(theoid.len(), theoid))
+        if (ctx->iswalk && tmp.nCompare(ctx->root.len(), ctx->root))
         {
-            if ((objects == 0) && walk_empty_note.isEmpty())
+            if ((ctx->objects == 0) && walk_empty_note.isEmpty())
                 walk_empty_note = tr("nothing at or below %1; the agent's next "
                                      "object is %2")
-                                      .arg(theoid.get_printable(),
+                                      .arg(ctx->root.get_printable(),
                                            tmp.get_printable());
             goto end;
         }
 
-        objects++;
+        ctx->objects++;
 
         QString errorText;
         if (pdu_error && (z+1 == pdu_index))
@@ -2171,22 +2222,22 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         // the library's bare "variable does not exist". Walks keep the
         // plain text: their rows talk about the agent's tree, not about
         // the request box.
-        if (!errorText.isEmpty() && !iswalk)
+        if (!errorText.isEmpty() && !ctx->iswalk)
         {
-            const MibNodeInfo *requested = GetNodeFromOid(theoid);
+            const MibNodeInfo *requested = GetNodeFromOid(ctx->root);
             if (requested &&
                 MibInstanceSuffix(requested,
-                    QString::fromLatin1(theoid.get_printable())).isEmpty())
+                    QString::fromLatin1(ctx->root.get_printable())).isEmpty())
             {
                 if (requested->Kind() == MibKind::Scalar)
                     errorText += tr(" — %1 is the node of a scalar; its "
                                     "instance is %1.0")
-                                     .arg(theoid.get_printable());
+                                     .arg(ctx->root.get_printable());
                 else
                     errorText += tr(" — %1 is a %2 node, not an instance; "
                                     "use Get Next, Bulk or Walk to reach "
                                     "the instances below it")
-                                     .arg(theoid.get_printable(),
+                                     .arg(ctx->root.get_printable(),
                                           requested->Kind() == MibKind::Table
                                               ? tr("table") :
                                           requested->Kind() == MibKind::Column
@@ -2205,7 +2256,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     } // for
 
     // Walk request, reissue a get_bulk ...
-    if (iswalk && (stop == false))
+    if (ctx->iswalk && (stop == false))
     {
 
         // The page's last varbind seeds the next request, and it must
@@ -2217,25 +2268,26 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         {
             Oid next_seed;
             vb.get_oid(next_seed);
-            if (walk_last_valid && !(walk_last_oid < next_seed))
+            if (ctx->walk_last_valid && !(ctx->walk_last_oid < next_seed))
             {
                 results->setStatus(
                     tr("OID not increasing: the walk stopped at %1")
                         .arg(next_seed.get_printable()), true);
                 goto end;
             }
-            walk_last_oid = next_seed;
+            ctx->walk_last_oid = next_seed;
         }
         // Issue next get_bulk ...
         // last vb becomes seed of next request
         pdu.set_vblist(&vb, 1);
 
-        // Now do an async get_bulk
-        AgentProfile *ap = s->APManagerObj()->GetAgentProfile
-                            (s->MainUI()->AgentProfile->currentText());
-        status = snmp->get_bulk(pdu, target, ap?ap->GetNonRepeaters():0,
-                                ap?ap->GetMaxRepetitions():10,
-                                callback_walk, this);
+        // Now do an async get_bulk. The page budget comes from the
+        // context, captured when the walk started (12.4 step 3): the
+        // continuation must not re-read the profile combo box, because
+        // the user may have switched profiles while the walk runs.
+        status = snmp->get_bulk(pdu, target, ctx->nonrepeaters,
+                                ctx->maxrepetitions,
+                                callback_walk, ctx);
 
         // Could we send it?
         if (status == SNMP_CLASS_SUCCESS)
@@ -2252,7 +2304,7 @@ end:
     {
         QString summary;
 
-        if (iswalk && (objects == 0) && !stop)
+        if (ctx->iswalk && (ctx->objects == 0) && !stop)
         {
             // A walk that returns nothing is a result, not a failure: say what
             // the agent does have, so an empty table cannot be mistaken for a
@@ -2260,16 +2312,16 @@ end:
             // already left the subtree; without it the agent ended the view.
             summary = walk_empty_note.isEmpty()
                 ? tr("Finished: 0 object(s): the agent returned nothing at or "
-                     "below %1.").arg(theoid.get_printable())
+                     "below %1.").arg(ctx->root.get_printable())
                 : tr("Finished: 0 object(s): %1.").arg(walk_empty_note);
         }
         else
         {
             summary = stop
                 ? tr("Stopped after %1 request(s), %2 object(s)")
-                      .arg(requests).arg(objects)
+                      .arg(ctx->requests).arg(ctx->objects)
                 : tr("Finished: %1 request(s), %2 object(s)")
-                      .arg(requests).arg(objects);
+                      .arg(ctx->requests).arg(ctx->objects);
         }
 
         // Duplicates are normal for a bulk walk and worth reporting: they are
@@ -2284,6 +2336,13 @@ end:
             results->setStatus(summary);
     }
 cleanup:
+    // The operation is over (or the callback decided the status line is
+    // already set): its context dies here -- unless the caller owns it
+    // (the synchronous page loop, see OperationContext::own). The reissue
+    // path above returns before this label, keeping the context alive for
+    // the next page.
+    if (ctx->own)
+        EndOperation(ctx);
     // The pump re-derives its wake-up sources after every pump; a completed
     // request just means the next re-derivation finds nothing pending and
     // the app goes silent until the user asks for more.
@@ -2292,8 +2351,8 @@ cleanup:
     // A walk disabled automatic MIB loading for its own duration; put the
     // configured policy back. Other operations still discard the "Yes to All"
     // answer, which was only ever meant for the operation that asked.
-    if (iswalk)
-        s->MibModuleObj()->SetLoadingPolicy(walk_policy);
+    if (ctx->iswalk)
+        s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
     else
         s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::Default);
 
@@ -2301,7 +2360,8 @@ cleanup:
     s->MainUI()->actionStop->setEnabled(false);
 }
 
-void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
+void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target,
+                             OperationContext *ctx)
 {
     if (shutting_down)
         return;
@@ -2316,7 +2376,7 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
     int pdu_error = 0;
     int pdu_index = 0;
     // iswalk is 0, so the gate cannot answer End.
-    const ResponseGate gate = GateResponse(pdu, results, reason, 0, target);
+    const ResponseGate gate = GateResponse(pdu, results, reason, 0, target, *ctx);
     if (gate.exit != ResponseGate::Proceed)
         goto cleanup;
     start_index = gate.start_index;
@@ -2336,7 +2396,7 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
             (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
             vb_error = 0;
 
-        objects++;
+        ctx->objects++;
 
         if (pdu_error && (z+1 == pdu_index))
             last_error = Snmp::error_msg(pdu_error);
@@ -2352,11 +2412,13 @@ void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target)
     }
 
     if (last_error.isEmpty())
-        results->setStatus(tr("Set finished: %1 object(s)").arg(objects));
+        results->setStatus(tr("Set finished: %1 object(s)").arg(ctx->objects));
     else
         results->setStatus(tr("Set failed: %1").arg(last_error), true);
 
 cleanup:
+    if (ctx->own)
+        EndOperation(ctx);
     // The pump re-derives its wake-up sources after every pump; a completed
     // request just means the next re-derivation finds nothing pending and
     // the app goes silent until the user asks for more.
@@ -2386,10 +2448,12 @@ void Agent::WalkFrom(const QString& oid)
     // say why. See WalkIsSingleObject().
     if (WalkIsSingleObject(oid))
     {
+        OperationContext *ctx = NewOperation(req);
         const int status = snmp->get(*req.pdu, *req.target);
         if (status == SNMP_CLASS_SUCCESS)
         {
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
+                          ctx);
             // The callback may have found a real failure (a REPORT, an empty
             // response); do not paper over it with the explanation.
             QueryResultModel *results = s->MainUI()->Query->results();
@@ -2401,10 +2465,15 @@ void Agent::WalkFrom(const QString& oid)
         else
         {
             ReportSendFailure(s->MainUI()->Query->results(), "GET", status);
+            EndOperation(ctx);
         }
         return;
     }
-    walk_policy = s->MibModuleObj()->LoadingPolicy();
+    // The walk's context captures everything the pages will need (12.4
+    // step 3): the loading policy to restore, the page budget, the seed.
+    // Nothing is re-read while the walk runs.
+    OperationContext *ctx = NewOperation(req, 1);
+    ctx->policy = s->MibModuleObj()->LoadingPolicy();
     s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::None);
 
     // No mid-walk MIB loading: LoadBestModule() would put a modal question in
@@ -2413,23 +2482,23 @@ void Agent::WalkFrom(const QString& oid)
     // from the modules already loaded; the rest are shown numerically, which
     // is what every other browser does for an OID it cannot resolve.
 
-    // Clear some global vars
-    requests = 0;
-    objects  = 0;
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
+                        (s->MainUI()->AgentProfile->currentText());
+    ctx->nonrepeaters = ap ? ap->GetNonRepeaters() : 0;
+    ctx->maxrepetitions = ap ? ap->GetMaxRepetitions() : 10;
+
     stop = false;
     emit StartWalk(true);
     // The walk's seed bookkeeping starts at the requested OID: the first
     // page must strictly advance past it (see AsyncCallback).
-    walk_last_oid = theoid;
-    walk_last_valid = true;
+    ctx->walk_last_oid = req.oid;
+    ctx->walk_last_valid = true;
     s->MainUI()->actionStop->setEnabled(true);
- 
+
     // Now do an async get_bulk
-    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
-                        (s->MainUI()->AgentProfile->currentText());
-    status = snmp->get_bulk(*req.pdu, *req.target, ap?ap->GetNonRepeaters():0,
-                            ap?ap->GetMaxRepetitions():10,
-                            callback_walk, this);
+    status = snmp->get_bulk(*req.pdu, *req.target, ctx->nonrepeaters,
+                            ctx->maxrepetitions,
+                            callback_walk, ctx);
 
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
@@ -2439,6 +2508,10 @@ void Agent::WalkFrom(const QString& oid)
     else
     {
         ReportSendFailure(s->MainUI()->Query->results(), "GETBULK", status);
+        // The loading policy must go back even when the first page could
+        // not be sent; the walk never started, so no callback will.
+        s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
+        EndOperation(ctx);
     }
 }
 
@@ -2481,7 +2554,7 @@ int Agent::SendBlocking(Request &req, SnmpOp op)
     return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
 }
 
-int Agent::SendAsync(Request &req, SnmpOp op)
+int Agent::SendAsync(Request &req, SnmpOp op, OperationContext *ctx)
 {
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile
                         (s->MainUI()->AgentProfile->currentText());
@@ -2490,15 +2563,15 @@ int Agent::SendAsync(Request &req, SnmpOp op)
     switch(op)
     {
     case SnmpOp::Get:
-        return snmp->get(*req.pdu, *req.target, cb, this);
+        return snmp->get(*req.pdu, *req.target, cb, ctx);
     case SnmpOp::GetNext:
-        return snmp->get_next(*req.pdu, *req.target, cb, this);
+        return snmp->get_next(*req.pdu, *req.target, cb, ctx);
     case SnmpOp::GetBulk:
         return snmp->get_bulk(*req.pdu, *req.target,
                               ap ? ap->GetNonRepeaters() : 0,
-                              ap ? ap->GetMaxRepetitions() : 10, cb, this);
+                              ap ? ap->GetMaxRepetitions() : 10, cb, ctx);
     case SnmpOp::Set:
-        return snmp->set(*req.pdu, *req.target, cb, this);
+        return snmp->set(*req.pdu, *req.target, cb, ctx);
     }
     return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
 }
@@ -2539,24 +2612,17 @@ void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
     if (Setup(request_oid, &req, usevblist ? &vblist : nullptr) < 0)
         return;
 
-    // Controller bridge until step 3: the callback still reads these
-    // members; the request itself now carries the OID and the budget
-    // (12.4 step 2), and the setup no longer writes any Agent member.
-    theoid = req.oid;
-    request_timeout = req.timeout;
-    request_retries = req.retries;
+    // The operation's own context (12.4 step 3): the request OID and the
+    // budget travel with the request; the callback reads them there.
+    OperationContext *ctx = NewOperation(req);
 
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(op == SnmpOp::Set
         ? tr("Set started") : tr("Query started"));
 
-    // Clear some global vars
-    requests = 0;
-    objects  = 0;
     stop = false;
-
     const bool tls = TlsProfileSelected();
-    const int status = tls ? SendBlocking(req, op) : SendAsync(req, op);
+    const int status = tls ? SendBlocking(req, op) : SendAsync(req, op, ctx);
 
     // snmp++'s blocking calls return the PDU's error-status as the call
     // status when the agent *answered* -- "an error status is a valid pdu,
@@ -2570,6 +2636,7 @@ void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
     {
         ReportSendFailure(s->MainUI()->Query->results(), RequestNoun(op),
                           status);
+        EndOperation(ctx);
         return;
     }
 
@@ -2578,9 +2645,11 @@ void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
     if (tls)
     {
         if (op == SnmpOp::Set)
-            AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target);
+            AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
+                             ctx);
         else
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target, 0);
+            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
+                          ctx);
     }
     else
         RearmPump();
@@ -2671,9 +2740,6 @@ void Agent::TableViewFrom(const QString& oid)
 
     QueryTableModel *table = s->MainUI()->Query->table();
 
-    // Clear some global vars
-    requests = 0;
-    objects  = 0;
 
     /* The walk starts at the selected node: its OID and its backend node. */
     Oid poid(oid.toLatin1().data());

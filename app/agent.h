@@ -4,6 +4,7 @@
 #define AGENT_H
 
 #include <memory>
+#include <vector>
 
 #include <QTimer>
 
@@ -22,6 +23,46 @@
 #include "tlssupport.h"
 
 class QSocketNotifier;
+// One in-flight operation's own state (roadmap 12.4 step 3). The async
+// callbacks used to read and write shared Agent members -- the operation
+// OID, the request/object counters, the walk seed -- and the walk
+// continuation re-read the profile combo box mid-walk; both made a
+// running operation a slave of whatever the UI happened to be doing.
+// A context is filled once, when the operation starts, and travels with
+// the request as the snmp++ callback data. The Agent owns the heap
+// objects in one list: an entry lives until its own callback ends the
+// operation. That includes the SESSION_DESTROYED storm inside ~Agent:
+// the list is still alive while ~Agent deletes the session, and the
+// callbacks return early on `shutting_down` before touching anything.
+struct OperationContext
+{
+    Agent *agent;   // the operation's owner; valid while the list holds this
+
+    int iswalk = 0;  // 1: walk continuation -- scope check, seeding, summary
+    Oid root;        // what the operation asked for (the walk's subtree root)
+    int timeout = 1; // the budget, for the timeout wording
+    int retries = 0;
+    int nonrepeaters = 0;      // walk start and continuation
+    int maxrepetitions = 10;
+    // Loading policy in force before a walk started (see Agent::WalkFrom),
+    // restored when the walk ends; non-walk operations restore Default.
+    MibModule::AutomaticLoadingPolicy policy =
+        MibModule::AutomaticLoadingPolicy::Default;
+    int requests = 0;
+    int objects = 0;
+    // Who frees the context. An async operation's callback ends it
+    // (EndOperation at the cleanup label); a synchronous caller that
+    // renders pages through the callback in a loop -- the TCP/TLS walk --
+    // keeps the context, reads the counters after each page and frees it
+    // itself.
+    bool own = true;
+    Oid walk_last_oid;      // continuation seed bookkeeping
+    bool walk_last_valid = false;
+
+    explicit OperationContext(Agent *a) : agent(a) {}
+};
+
+
 
 class Agent: public QObject
 {
@@ -33,8 +74,8 @@ public:
     bool GetStartupResult(QString &Err);
     void StartTrapTimer();
     void Init();
-    void AsyncCallback(int reason, Pdu &pdu, 
-                       SnmpTarget &target, int iswalk);
+    void AsyncCallback(int reason, Pdu &pdu,
+                       SnmpTarget &target, OperationContext *ctx);
     // fd is the socket the notification arrived on, so an INFORM is answered
     // from the same address the sender expects (see TrapReceiver).
     void AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
@@ -43,7 +84,8 @@ public:
     // INFORMs that arrive before the trap window exists; the sender's
     // retransmission timers cannot tell (RFC 3417).
     int AnswerInform(SnmpSocket fd, Pdu &pdu, SnmpTarget &target);
-    void AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target);
+    void AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target,
+                          OperationContext *ctx);
 
     // Re-opens the notification sockets, e.g. after the trap port changed.
     void RestartTrapReceiver();
@@ -104,8 +146,8 @@ protected:
 
         // The OID the request addresses: the walk's subtree root, the GET's
         // instance, the teaching rows' reference point. Owned by the request
-        // (roadmap 12.4 step 2); the controller bridge still mirrors it into
-        // Agent::theoid until step 3 gives each operation its own context.
+        // (roadmap 12.4 step 2) and copied into the operation's context
+        // when the operation starts (step 3).
         Oid oid;
 
         // The budget the profile gave this request, recorded where the
@@ -162,7 +204,7 @@ protected:
     // the TLS/TSM path, the callback-carrying overloads the async path whose
     // responses arrive through the pump.
     int SendBlocking(Request &req, SnmpOp op);
-    int SendAsync(Request &req, SnmpOp op);
+    int SendAsync(Request &req, SnmpOp op, OperationContext *ctx);
 
     // The noun ReportSendFailure names in the status line ("GET", "GETBULK").
     const char *RequestNoun(SnmpOp op) const;
@@ -220,13 +262,9 @@ private:
         int pdu_index = 0;   // 1-based varbind the error status refers to
     };
     ResponseGate GateResponse(Pdu &pdu, QueryResultModel *results, int reason,
-                              int iswalk, SnmpTarget &target);
+                              int iswalk, SnmpTarget &target,
+                              const OperationContext &ctx);
 
-    // The last-built request's per-try timeout and retry count, recorded
-    // when the request is set up: the timeout wording names the budget it
-    // waited. One operation runs at a time, so one pair serves the gate.
-    int request_timeout = 1;
-    int request_retries = 0;
     // The sentence RejectReportPdu puts in the status line, for the paths that
     // have no QueryResultModel (the table view has its own model).
     QString ReportReason(Pdu &pdu) const;
@@ -358,22 +396,12 @@ private:
     QString trap_error;
     unsigned int trapcount;
     
-    int requests;
-    int objects;
-    Oid theoid;
-
-    // The OID the async walk last re-seeded its next GETBULK from. Every
-    // new page must strictly advance past it (see the re-issue in
-    // AsyncCallback): an agent answering at or below the OID it was asked
-    // for otherwise repeats one identical request forever.
-    Oid walk_last_oid;
-    bool walk_last_valid = false;
-
-    // Loading policy in force before a walk started. A walk is one operation
-    // over hundreds of objects, so it must not stop at a modal "load this
-    // module?" question per unknown OID, and it must not recompile the MIB
-    // tree mid-run; the previous policy is put back when it ends.
-    MibModule::AutomaticLoadingPolicy walk_policy;
+    // The in-flight operations. Each entry is owned here and freed by its
+    // own callback (see OperationContext); a new operation appends, it
+    // never resets what an older one still owns.
+    std::vector<std::unique_ptr<OperationContext>> ops;
+    OperationContext *NewOperation(const Request &req, int iswalk = 0);
+    void EndOperation(OperationContext *ctx);
 
     QLineEdit *le;
     QString tinstresult;
