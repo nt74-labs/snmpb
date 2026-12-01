@@ -1813,9 +1813,9 @@ behaviour change:
    varbind list as a parameter, no member reads or writes.
    **done 2026-11-30** (Request carries `oid`/`timeout`/`retries`; the
    setup writes only the caller's Request; the controller bridge in
-   SendRequest mirrors the budget until step 3; the `vblist` member
-   turned out to be vestigial - read but never written anywhere - so the
-   list is a plain parameter now)
+   SendRequest mirrors the budget until step 3; the list is a plain
+   parameter now - the writer is the varbinds dialog's
+   VarbindsBuildList, which step 4 turns into the list's owner)
 3. Capture the profile when an operation starts; give each operation a
    heap context passed as the callback data and owned past
    `SESSION_DESTROYED`. **done 2026-11-30** (every operation carries an
@@ -1828,6 +1828,13 @@ behaviour change:
    16999: "after 3s x 1 retries") straight from the context budget)
 4. Then `SnmpSession` (owning the trap receiver), `TableWalker` made
    asynchronous, `VarbindsDialog`; `Agent` stays as a thin controller.
+   4a done 2026-12-01: `VarbindsDialog` extracted, the dialog's list is a
+   parameter, `usevblist`/`vblist`/`VarbindsBuildList` are gone. (A
+   startup crash taught the ordering rule: a member moved into a
+   sub-object must be constructed before the connects that name it --
+   `connect()` took an uninitialized pointer.) The dialog drive needs a
+   human click: the context menu eats synthetic input, same Qt wall as
+   the menu bar.
 
 The same pattern later for `AgentProfileData` plus `AgentProfileStore`
 (as `pollstore` already does) and a pure `RfcMibExtractor`.

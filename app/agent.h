@@ -17,7 +17,7 @@
 #include "trap.h"
 #include "mibselection.h"
 #include "agentprofile.h"
-#include "ui_varbinds.h"
+#include "varbindsdialog.h"
 #include "snmp_pp/snmp_pp.h"
 #include "trapreceiver.h"
 #include "tlssupport.h"
@@ -198,7 +198,7 @@ protected:
     // response renderer differ per op; everything else in the send path is
     // one shared shape (SendRequest).
     enum class SnmpOp { Get, GetNext, GetBulk, Set };
-    void SendRequest(const QString &oid, bool usevblist, SnmpOp op);
+    void SendRequest(const QString &oid, const QVector<Vb> *vbs, SnmpOp op);
 
     // The snmp++ call of one query operation. The blocking overloads serve
     // the TLS/TSM path, the callback-carrying overloads the async path whose
@@ -234,8 +234,6 @@ protected:
                              QByteArray *engineId, QString *error);
 
 private:
-    QString GetValueString(MibSelection &ms, Vb* vb);
-    void VarbindsBuildList();
 
     // Renders one response varbind into a row of the results table.
     QueryResultEntry MakeResultEntry(Vb &vb, const QString &errorText);
@@ -290,9 +288,15 @@ private:
 
 public slots:
     void WalkFrom(const QString& oid);
-    void Get(const QString& oid, bool usevblist = false);
-    void GetNext(const QString& oid, bool usevblist = false);
-    void GetBulk(const QString& oid, bool usevblist = false);
+    void Get(const QString& oid);
+    void GetNext(const QString& oid);
+    void GetBulk(const QString& oid);
+    // Multi-varbind operations: the list comes from the varbinds dialog
+    // (12.4 step 4); the request carries it, the Agent holds no copy.
+    void Get(const QVector<Vb> &vbs);
+    void GetNext(const QVector<Vb> &vbs);
+    void GetBulk(const QVector<Vb> &vbs);
+    void Set(const QVector<Vb> &vbs);
     void GetFrom(const QString& oid, int op);
     void GetFromPromptInstance(const QString& oid, int op);
     void GetFromSelectInstance(const QString& oid, int op);
@@ -302,13 +306,14 @@ public slots:
     void GetOid(const QString& oid) { GetFrom(oid, 0); }
     void GetNextOid(const QString& oid) { GetFrom(oid, 1); }
     void GetBulkOid(const QString& oid) { GetFrom(oid, 2); }
-    void Set(const QString& oid, bool usevblist = false);
     void SetFrom(const QString& oid);
     // SET with the value editor prefilled. Used by the result row inspector:
     // the value on screen is the one the user is about to change.
     void SetFromValue(const QString& oid, int syntax, const QString& value);
     void Stop();
     void TableViewFrom(const QString& oid);
+    // The varbinds dialog is owned here; the MIB tree and the Tools menu
+    // reach it through these forwarders (12.4 step 4).
     void Varbinds();
     void VarbindsFrom(const QString& oid);
     void GetTypedTableInstance();
@@ -324,18 +329,6 @@ protected slots:
     void SelectAgentProfile(QString *prefprofile = nullptr, int prefproto = -1);
     void SelectAgentProto();
     void AgentProfileListChange();
-    void VarbindsNew();
-    void VarbindsEdit();
-    void VarbindsDelete();
-    void VarbindsDeleteAll();
-    void VarbindsMoveUp();
-    void VarbindsMoveDown();
-    void VarbindsQuit();
-    void VarbindsGet();
-    void VarbindsGetNext();
-    void VarbindsGetBulk();
-    void VarbindsSet();
-    void VarbindsSelected();
 
 signals:
     void StartWalk(bool);
@@ -408,10 +401,10 @@ private:
  
     bool stop;
 
-    QVector<Vb> vblist;
-
-    Ui_Varbinds *vbui;
-    QDialog *vbd;
+    // The varbinds dialog (12.4 step 4): the UI's multi-varbind list.
+    // The MIB tree and the Tools menu reach it through the forwarders
+    // above; the operations take its list as a parameter.
+    VarbindsDialog *varbinds;
 };
 
 #endif /* AGENT_H */

@@ -99,6 +99,8 @@ set(GUI_SOURCES
     usmprofile.cpp
     usmprofile.h
     usmprofile.ui
+    varbindsdialog.cpp
+    varbindsdialog.h
     varbinds.ui
     )
 
