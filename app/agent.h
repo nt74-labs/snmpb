@@ -82,8 +82,9 @@ public:
                                           QString *error);
     void ConfigTargetFromSettings(snmp_version v,
                                   SnmpTarget *t, AgentProfile *ap);
-    Oid ConfigPduFromSettings(snmp_version v, const QString& oid, 
-                              Pdu *p, AgentProfile *ap, bool usevblist = false);
+    Oid ConfigPduFromSettings(snmp_version v, const QString& oid,
+                              Pdu *p, AgentProfile *ap,
+                              const QVector<Vb> *vbs = nullptr);
     
     inline USM *GetUSMObj() { return v3mp->get_usm(); }
 
@@ -100,17 +101,31 @@ protected:
     {
         std::unique_ptr<SnmpTarget> target;
         std::unique_ptr<Pdu>        pdu;
+
+        // The OID the request addresses: the walk's subtree root, the GET's
+        // instance, the teaching rows' reference point. Owned by the request
+        // (roadmap 12.4 step 2); the controller bridge still mirrors it into
+        // Agent::theoid until step 3 gives each operation its own context.
+        Oid oid;
+
+        // The budget the profile gave this request, recorded where the
+        // profile is at hand; GateResponse reads the Agent mirrors.
+        int timeout = 1;
+        int retries = 0;
     };
 
-    int Setup(const QString& oid, Request *req, bool usevblist = false);
+    int Setup(const QString& oid, Request *req,
+              const QVector<Vb> *vbs = nullptr);
 
     // The UI-free core of Setup(): one explicit profile, one protocol
     // version, one OID; every failure lands in `error` as a cause-first
     // sentence with no dialogs. Setup() wraps it with the current UI
     // selection and a modal report; the polls call it directly.
-    // On failure `req` is left untouched, both members null.
+    // The varbind list arrives as a parameter (12.4 step 2): the setup
+    // reads no Agent state beyond the profile it is told to use. On
+    // failure `req` is left untouched, both pointers null.
     bool SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
-                         Request *req, bool usevblist,
+                         const QVector<Vb> *vbs, Request *req,
                          QString *error);
 
     // The send/classify/render half shared by both single-GET paths.
