@@ -25,7 +25,7 @@
       <item>
        <widget class="QPushButton" name="NewOp">
         <property name="text">
-         <string>New</string>
+         <string>&amp;New</string>
         </property>
        
    <property name="autoDefault">
@@ -39,7 +39,7 @@
          <bool>false</bool>
         </property>
         <property name="text">
-         <string>Edit</string>
+         <string>&amp;Edit</string>
         </property>
        
    <property name="autoDefault">
@@ -53,7 +53,7 @@
          <bool>false</bool>
         </property>
         <property name="text">
-         <string>Delete</string>
+         <string>&amp;Delete</string>
         </property>
        
    <property name="autoDefault">
@@ -64,7 +64,7 @@
       <item>
        <widget class="QPushButton" name="DeleteAllOp">
         <property name="text">
-         <string>Delete All</string>
+         <string>Delete A&amp;ll</string>
         </property>
        
    <property name="autoDefault">
@@ -78,7 +78,7 @@
          <bool>false</bool>
         </property>
         <property name="text">
-         <string>Move Up</string>
+         <string>Move &amp;Up</string>
         </property>
        
    <property name="autoDefault">
@@ -92,7 +92,7 @@
          <bool>false</bool>
         </property>
         <property name="text">
-         <string>Move Down</string>
+         <string>Move Do&amp;wn</string>
         </property>
        
    <property name="autoDefault">
@@ -126,7 +126,7 @@
       <item>
        <widget class="QPushButton" name="GetOp">
         <property name="text">
-         <string>Get</string>
+         <string>&amp;Get</string>
         </property>
        
    <property name="autoDefault">
@@ -137,7 +137,7 @@
       <item>
        <widget class="QPushButton" name="GetNextOp">
         <property name="text">
-         <string>Get Next</string>
+         <string>Get &amp;Next</string>
         </property>
        
    <property name="autoDefault">
@@ -148,7 +148,7 @@
       <item>
        <widget class="QPushButton" name="GetBulkOp">
         <property name="text">
-         <string>GETBULK</string>
+         <string>Get &amp;Bulk</string>
         </property>
        
    <property name="autoDefault">
@@ -159,7 +159,7 @@
       <item>
        <widget class="QPushButton" name="SetOp">
         <property name="text">
-         <string>Set</string>
+         <string>&amp;Set</string>
         </property>
        
    <property name="autoDefault">
