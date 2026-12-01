@@ -1834,7 +1834,8 @@ behaviour change:
    sub-object must be constructed before the connects that name it --
    `connect()` took an uninitialized pointer.) The dialog drive needs a
    human click: the context menu eats synthetic input, same Qt wall as
-   the menu bar.
+   the menu bar. Live-verified by human click on the rig: sysDescr.0
+   answered, "Finished: 1 request(s), 1 object(s)".
 
 The same pattern later for `AgentProfileData` plus `AgentProfileStore`
 (as `pollstore` already does) and a pure `RfcMibExtractor`.
