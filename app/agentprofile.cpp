@@ -1405,9 +1405,35 @@ void AgentProfile::SetRetriesTimeout(int r, int t)
     timeout = t;
 }
 
+// The community goes on the wire as UTF-8 bytes (RFC 3411's
+// SnmpAdminString, the framework's type for these identifiers, is UTF-8;
+// every string survives unchanged), and RFC 3584 bounds
+// snmpCommunityName at 1..255 octets -- counted in bytes, so a non-ASCII
+// community reaches the bound sooner than its character count suggests.
+bool AgentProfile::SetComm(QLineEdit *edit, QString &dest)
+{
+    const QString text = edit->text();
+    QString why;
+    if (text.isEmpty())
+        why = tr("The community must not be empty (RFC 3584 bounds "
+                 "it at 1..255 octets).");
+    else if (text.toUtf8().size() > 255)
+        why = tr("The community is longer than 255 bytes on the wire "
+                 "(RFC 3584's bound; non-ASCII characters count more "
+                 "than one byte each).");
+    if (!why.isEmpty())
+    {
+        QMessageBox::warning(nullptr, tr("SnmpB"), why, QMessageBox::Ok);
+        edit->setText(dest);        // revert to the value in force
+        return false;
+    }
+    dest = text;
+    return true;
+}
+
 void AgentProfile::SetReadComm()
 {
-    readcomm = ap->ReadComm->text();
+    SetComm(ap->ReadComm, readcomm);
 }
 
 QString AgentProfile::GetReadComm()
@@ -1417,7 +1443,7 @@ QString AgentProfile::GetReadComm()
 
 void AgentProfile::SetWriteComm()
 {
-    writecomm = ap->WriteComm->text();
+    SetComm(ap->WriteComm, writecomm);
 }
 
 QString AgentProfile::GetWriteComm()

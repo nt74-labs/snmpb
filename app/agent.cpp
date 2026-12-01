@@ -376,7 +376,7 @@ void Agent::Init()
         static_cast<unsigned long>(engineBytes.size()));
     unsigned int snmpEngineBoots = 0;
 
-    status = getBootCounter(s->GetBootCounterConfigFile().toLatin1().data(), 
+    status = getBootCounter(s->GetBootCounterConfigFile().toLocal8Bit().constData(), 
                             engineId, snmpEngineBoots);
     if ((status != SNMPv3_OK) && (status < SNMPv3_FILEOPEN_ERROR))
     {
@@ -396,7 +396,7 @@ void Agent::Init()
     snmpEngineBoots++;
     
     // save the boot counter
-    status = saveBootCounter(s->GetBootCounterConfigFile().toLatin1().data(), 
+    status = saveBootCounter(s->GetBootCounterConfigFile().toLocal8Bit().constData(), 
                              engineId, snmpEngineBoots);
     if (status != SNMPv3_OK)
     {
@@ -447,7 +447,7 @@ void Agent::Init()
         case ProtectedStore::Read::PlainPath:
             if (QFile::exists(plainPath))
             {
-                usm->load_users(plainPath.toLatin1().data());
+                usm->load_users(plainPath.toLocal8Bit().constData());
                 // A pre-envelope plaintext file upgrades on this start
                 // (see the agent-profile loader for the same rule).
                 ProtectedStore::Publish(plainPath,
@@ -456,7 +456,7 @@ void Agent::Init()
             }
             break;
         case ProtectedStore::Read::TempPath:
-            usm->load_users(plainPath.toLatin1().data());
+            usm->load_users(plainPath.toLocal8Bit().constData());
             break;
         case ProtectedStore::Read::Undecryptable:
             // Moved aside and warned about by MaterializeForRead; start
@@ -1162,7 +1162,7 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
     // profile timeout when the agent does not answer it.
     probe.set_timeout(qMin(qMax(1, ap->GetTimeout()), 2) * 100);
     probe.set_security_model(SNMP_SECURITY_MODEL_TSM);
-    probe.set_security_name(ap->GetTlsSecName().toLatin1().constData());
+    probe.set_security_name(ap->GetTlsSecName().toUtf8().constData());
 
     const int status = Sess()->get(discovery, probe);
     if (status != SNMP_CLASS_SUCCESS)
@@ -1265,20 +1265,26 @@ void Agent::ConfigTargetFromSettings(snmp_version v, SnmpTarget *t,
         {
             // RFC 5591: the certificate, not a USM user, is the identity.
             utarget->set_security_model(SNMP_SECURITY_MODEL_TSM);
-            utarget->set_security_name(ap->GetTlsSecName().toLatin1().data());
+            utarget->set_security_name(ap->GetTlsSecName().toUtf8().constData());
         }
         else
         {
             utarget->set_security_model(SNMP_SECURITY_MODEL_USM);
-            utarget->set_security_name(ap->GetSecName().toLatin1().data());
+            utarget->set_security_name(ap->GetSecName().toUtf8().constData());
         }
     }
     else if ((v == version1) || (v == version2c))
     {
         CTarget *ctarget = (CTarget *)t;
         // set the community
-        ctarget->set_readcommunity( ap->GetReadComm().toLatin1().data());
-        ctarget->set_writecommunity( ap->GetWriteComm().toLatin1().data());
+        // Communities and security names go on the wire as UTF-8
+        // bytes: RFC 3411's SnmpAdminString (the framework's type
+        // for these identifiers) is UTF-8, and byte-exactness
+        // means an operator typing the same string into a UTF-8
+        // agent config matches. The RFC 3584 byte bound is
+        // enforced where the profile is edited (AgentProfile::SetComm).
+        ctarget->set_readcommunity( ap->GetReadComm().toUtf8().constData());
+        ctarget->set_writecommunity( ap->GetWriteComm().toUtf8().constData());
     }
 
     // Set the version
@@ -1326,8 +1332,8 @@ Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
             p->set_security_level(SNMP_SECURITY_LEVEL_AUTH_PRIV);
 
         // Not needed, as snmp++ will set it, if the user does not set it
-        p->set_context_name(ap->GetContextName().toLatin1().data());
-        p->set_context_engine_id(ap->GetContextEngineID().toLatin1().data());
+        p->set_context_name(ap->GetContextName().toUtf8().constData());
+        p->set_context_engine_id(ap->GetContextEngineID().toUtf8().constData());
     }
 
     return oidobj;
