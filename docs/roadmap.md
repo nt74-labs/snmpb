@@ -1844,6 +1844,21 @@ behaviour change:
    human click: the context menu eats synthetic input, same Qt wall as
    the menu bar. Live-verified by human click on the rig: sysDescr.0
    answered, "Finished: 1 request(s), 1 object(s)".
+   4c done 2026-12-01: the table view is asynchronous -- `TableViewFrom`
+   starts a staged walk (`TableWalkContext`: locator round, row locator,
+   whole-row GET, v1 per-cell fallback) whose rounds come back through
+   the pump, so the UI repaints and Stop works while a large or slow
+   table fills. Same guards and wording as the sync walk it replaced
+   (scope rule, strict-advance, "Finished: N row(s)"); a row GET that
+   fails at the transport or PDU level now stops the walk with the
+   reason instead of filing a row of "not available" and crawling on.
+   Columns are carried as strings, not node pointers, so a MIB reload
+   mid-walk cannot dangle. Verified live on the rig: sysORTable over TCP
+   "Finished: 8 row(s)" with UI-alive probes mid-walk, and the deadport
+   table view stays responsive through the full timeout window and ends
+   with "Timeout: no response from 127.0.0.1/16999 after 3s x 1
+   retries". 12.4 is closed: the remaining splits (AgentProfileData,
+   AgentProfileStore, RfcMibExtractor) are future work, not blockers.
 
 The same pattern later for `AgentProfileData` plus `AgentProfileStore`
 (as `pollstore` already does) and a pure `RfcMibExtractor`.
@@ -1904,8 +1919,9 @@ only as the original 2004-2017 credit.
   (N) text") now prints the reason in words only; the send-side and
   table wordings were already distinct-by-meaning (a request that
   could not be sent is not a non-response).
-- The manual promises Esc stops a Table View; it cannot until 12.4 makes
-  the table walk asynchronous (`tables-and-walks.html:24`).
+- The manual promises Esc stops a Table View (`tables-and-walks.html:24`).
+  Done with 12.4 step 4c: the table walk is asynchronous and Stop ends it
+  at the next callback ("Stopped after N request(s), M row(s)").
 - The Varbinds dialog: inconsistent operation labels, mnemonics only on
   Close, a usage hint shown as a critical error.
 
