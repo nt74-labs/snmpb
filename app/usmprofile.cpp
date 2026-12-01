@@ -5,6 +5,7 @@
 #include "agent.h"
 #include "protectedstore.h"
 
+#include <QMessageBox>
 #include <QTemporaryDir>
 
 namespace {
@@ -561,9 +562,34 @@ int USMProfile::GetAuthProto()
     return authproto;
 }
 
+// RFC 3414 section 11.2: a passphrase is at least 8 octets, and A.2
+// localizes the key from the passphrase's UTF-8 bytes, so non-ASCII
+// characters count more than one octet each. An empty passphrase stays
+// legal: that is how a noAuthNoPriv profile says "none". On a violation
+// the edit reverts to the value in force, like AgentProfile::SetComm.
+static bool SetPass(QLineEdit *edit, QString &dest)
+{
+    const QString text = edit->text();
+    QString why;
+    if (!text.isEmpty() && text.toUtf8().size() < 8)
+        why = USMProfile::tr("The passphrase is shorter than 8 octets"
+                             " (RFC 3414's minimum; it is localized from"
+                             " its UTF-8 bytes, and non-ASCII characters"
+                             " count more than one byte each).");
+    if (!why.isEmpty())
+    {
+        QMessageBox::warning(nullptr, USMProfile::tr("SnmpB"), why,
+                             QMessageBox::Ok);
+        edit->setText(dest);        // revert to the value in force
+        return false;
+    }
+    dest = text;
+    return true;
+}
+
 void USMProfile::SetAuthPass()
 {
-    authpass = up->AuthPass->text();
+    SetPass(up->AuthPass, authpass);
 }
 
 QString USMProfile::GetAuthPass()
@@ -583,7 +609,7 @@ int USMProfile::GetPrivProto()
 
 void USMProfile::SetPrivPass()
 {
-    privpass = up->PrivPass->text();
+    SetPass(up->PrivPass, privpass);
 }
 
 QString USMProfile::GetPrivPass()

@@ -248,7 +248,11 @@
        <number>6</number>
       </property>
       <item row="0" column="1">
-       <widget class="QLineEdit" name="SecName"/>
+       <widget class="QLineEdit" name="SecName">
+            <property name="maxLength">
+             <number>255</number>
+            </property>
+           </widget>
       </item>
       <item row="0" column="0">
        <widget class="QLabel" name="SecNameL">

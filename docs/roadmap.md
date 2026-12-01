@@ -1966,8 +1966,9 @@ only as the original 2004-2017 credit.
   starting draft, not a release. Wire encoding is unaffected: `tr()`
   works on `QString`, and the wire conversion (UTF-8) happens after.
 
-- Input validation, whole-app pass (2026-11-30 audit,
-  `input-validation-audit.md` in the working notes): the 2026-11-30
+- Input validation, whole-app pass (done 2026-12-01; the 2026-11-30
+  audit lives in `input-validation-audit.md` in the working notes):
+  the 2026-11-30
   community work established the pattern (validate at the trust boundary,
   refuse with a field-named message); extend it. Real bugs: an invalid
   OID ("foo", "1.3..2") sends a zero-length-OID PDU and fails with a

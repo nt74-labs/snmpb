@@ -81,6 +81,10 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     form->addRow(tr("Community"), community_);
     connect(port_, &QSpinBox::valueChanged, this,
             &TestAgentDialog::RestartListener);
+    // The community is re-read per request, but the LED and the RFC 3584
+    // byte check live in RestartListener: re-evaluate on edits too.
+    connect(community_, &QLineEdit::textChanged, this,
+            &TestAgentDialog::RestartListener);
     connect(udp_on_, &QCheckBox::toggled, this,
             &TestAgentDialog::RestartListener);
     connect(tcp_on_, &QCheckBox::toggled, this,
@@ -136,11 +140,24 @@ void TestAgentDialog::RestartListener()
 {
     udp_->close();
     tcp_->close();
-    if (community_->text().isEmpty())
+    // The maxLength above counts QChars, but the wire (and AgentProfile's
+    // SetComm) count UTF-8 octets: a 255-character non-ASCII community
+    // would exceed RFC 3584's bound. The red LED names the real limit.
+    const QString community = community_->text();
+    if (community.isEmpty())
     {
         status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
         status_->setText(tr("Not listening: the community must not be "
                             "empty (RFC 3584 bounds it at 1..255)."));
+        return;
+    }
+    if (community.toUtf8().size() > 255)
+    {
+        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+        status_->setText(tr("Not listening: the community is %1 bytes on"
+                            " the wire, over RFC 3584's 255 (non-ASCII"
+                            " characters count more than one byte"
+                            " each).").arg(community.toUtf8().size()));
         return;
     }
     const quint16 port = static_cast<quint16>(port_->value());

@@ -319,7 +319,19 @@ void MibSelection::OKButtonPressed()
             {
                 syntax = "OBJECT IDENTIFIER";
                 Oid oid(parsed.text.toLatin1().data());
-                vb.set_value(oid.valid() ? oid : "0");
+                // The parser already rejected text that is not dotted and
+                // numeric, so an invalid Oid here means an arc overflows
+                // the subidentifier: say so instead of silently sending 0.
+                if (!oid.valid())
+                {
+                    QMessageBox::critical(
+                        nullptr, tr("MIB Operation"),
+                        tr("%1 does not fit an OBJECT IDENTIFIER"
+                           " subidentifier.").arg(parsed.text),
+                        QMessageBox::Ok);
+                    return;
+                }
+                vb.set_value(oid);
                 break;
             }
         case sNMP_SYNTAX_CNTR64:

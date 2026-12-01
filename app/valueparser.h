@@ -70,6 +70,13 @@ struct Result
 // names) and the value ranges. Without it, only the numeric/hex forms parse.
 Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type);
 
+// A request OID (the OID/address bar, poll variables, watch entries): dotted
+// and numeric per RFC 2578 section 3.5. At most 128 sub-identifiers; the
+// first arc is 0..2, and under 0 or 1 the second arc is 0..39 (the ITU-T
+// and ISO registries). An empty return means valid; otherwise the message
+// is a cause-first sentence the request path shows with its field named.
+QString ValidateOid(const QString &text);
+
 }  // namespace SnmpBValueParser
 
 #endif  // VALUEPARSER_H
