@@ -682,7 +682,7 @@ void Agent::SelectAgentProfile(QString *prefprofile, int prefproto)
     }
 }
 
-int Agent::Setup(const QString& oid, Request *req, bool usevblist)
+int Agent::Setup(const QString& oid, Request *req, const QVector<Vb> *vbs)
 {
     if (!snmp)
         return -1;
@@ -701,7 +701,7 @@ int Agent::Setup(const QString& oid, Request *req, bool usevblist)
         proto = version2c;
 
     QString error;
-    const bool ok = SetupForProfile(ap, proto, oid, req, usevblist, &error);
+    const bool ok = SetupForProfile(ap, proto, oid, vbs, req, &error);
     if (!ok && !error.isEmpty())
     {
         // The interactive paths keep the modal report the user just asked
@@ -716,7 +716,7 @@ int Agent::Setup(const QString& oid, Request *req, bool usevblist)
 // cause-first sentence -- no dialogs, because the caller may be a timer
 // driven poll that must never block the GUI on a dead agent.
 bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
-                            Request *req, bool usevblist,
+                            const QVector<Vb> *vbs, Request *req,
                             QString *error)
 {
     if (!snmp)
@@ -799,7 +799,7 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
         target.reset(new UTarget(*address));
 
         ConfigTargetFromSettings(version3, target.get(), ap);
-        theoid = ConfigPduFromSettings(version3, oid, raw_pdu, ap, usevblist);
+        ConfigPduFromSettings(version3, oid, raw_pdu, ap, vbs);
     }
     else
     {
@@ -809,14 +809,12 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
         if (proto == version2c)
         {
             ConfigTargetFromSettings(version2c, target.get(), ap);
-            theoid = ConfigPduFromSettings(version2c, oid, raw_pdu, ap,
-                                           usevblist);
+            ConfigPduFromSettings(version2c, oid, raw_pdu, ap, vbs);
         }
         else
         {
             ConfigTargetFromSettings(version1, target.get(), ap);
-            theoid = ConfigPduFromSettings(version1, oid, raw_pdu, ap,
-                                           usevblist);
+            ConfigPduFromSettings(version1, oid, raw_pdu, ap, vbs);
         }
     }
 
@@ -835,10 +833,14 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
 
     // Success: transfer ownership to the caller's handle. Every failure
     // above returned without writing `req`, so its members stayed null.
-    // The request's budget is recorded here as well: the timeout wording
-    // (GateResponse) names what a silent agent was given to answer in.
-    request_timeout = qMax(1, ap->GetTimeout());
-    request_retries = qMax(0, ap->GetRetries());
+    // The request carries everything an operation needs later -- the OID
+    // it addresses and the budget the profile gave it (12.4 step 2) --
+    // and writes no Agent member: the controller mirrors the budget into
+    // old request_timeout/request_retries until step 3 hands each
+    // operation its own context.
+    req->oid = Oid(oid.toLatin1().constData());
+    req->timeout = qMax(1, ap->GetTimeout());
+    req->retries = qMax(0, ap->GetRetries());
     req->target = std::move(target);
     req->pdu = std::move(pdu);
 
@@ -1317,16 +1319,17 @@ void Agent::ConfigTargetFromSettings(snmp_version v, SnmpTarget *t,
     t->set_timeout(100 * ap->GetTimeout());
 }
 
-Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid, 
-                                 Pdu *p, AgentProfile *ap, bool usevblist)
+Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
+                                 Pdu *p, AgentProfile *ap,
+                                 const QVector<Vb> *vbs)
 {
     Vb vb;
     Oid oidobj(oid.toLatin1().data());
 
-    if (usevblist == true)
+    if (vbs != nullptr && !vbs->isEmpty())
     {
         p->clear();
-        p->set_vblist(vblist.data(), vblist.size());
+        p->set_vblist(vbs->data(), vbs->size());
     }
     else
     {
@@ -1532,7 +1535,7 @@ Agent::SingleResult Agent::GetSingleValueForProfile(const QString &profile,
 
     // On failure `req` is untouched -- SetupForProfile's locals owned and
     // freed both objects -- so there is nothing to clean up here.
-    if (!SetupForProfile(ap, proto, oid, &req, false, error))
+    if (!SetupForProfile(ap, proto, oid, nullptr, &req, error))
         return SingleResult::RequestFailed;
 
     return SingleGet(std::move(req), view, error);
@@ -2533,8 +2536,15 @@ void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
 
     // Initialize agent & pdu objects
     Request req;
-    if (Setup(request_oid, &req, usevblist) < 0)
+    if (Setup(request_oid, &req, usevblist ? &vblist : nullptr) < 0)
         return;
+
+    // Controller bridge until step 3: the callback still reads these
+    // members; the request itself now carries the OID and the budget
+    // (12.4 step 2), and the setup no longer writes any Agent member.
+    theoid = req.oid;
+    request_timeout = req.timeout;
+    request_retries = req.retries;
 
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(op == SnmpOp::Set
