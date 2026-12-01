@@ -114,7 +114,8 @@ jobs:
     name: AppImage (Debian 12, oldest glibc)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    container: debian:12
+    # Pinned by digest: a moving tag is a supply-chain hole.
+    container: debian:12@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
     env:
       SNMPB_DEPS_PREFIX: /opt/snmpb-deps
       QT_PREFIX: /opt/qt-6.12.1
@@ -208,11 +209,13 @@ jobs:
           if-no-files-found: error
 
   windows:
-    name: windows-11 MSI (MSVC 2022, Qt 6.12)
+    name: windows MSI (MSVC 2022, Qt 6.12)
     runs-on: windows-2022
     timeout-minutes: 60
     env:
       SNMPB_DEPS_PREFIX: C:/snmpb-deps
+      # One place names the Qt install; the steps below read it.
+      SNMPB_QT_ROOT: C:/Qt/6.12.1/msvc2022_64
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -265,11 +268,11 @@ jobs:
           rem block regardless, so a failed producer would otherwise be
           rem masked by whatever succeeds after it. || exit /b 1 stops
           rem the block at the first real failure.
-          cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=c:/snmpb-deps;C:/Qt/6.12.1/msvc2022_64" || exit /b 1
+          cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=%SNMPB_DEPS_PREFIX%;%SNMPB_QT_ROOT%" "-DSNMPB_MSI_BUILD=%GITHUB_RUN_NUMBER%" || exit /b 1
           cmake --build --preset windows-release --parallel || exit /b 1
           if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
-          copy "C:\Qt\6.12.1\msvc2022_64\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
-          set "PATH=C:\Qt\6.12.1\msvc2022_64\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
+          copy "%SNMPB_QT_ROOT%\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
+          set "PATH=%SNMPB_QT_ROOT%\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
           ctest --test-dir build\windows-release -C Release --output-on-failure
 
       - name: WiX 3.14 (installer toolset)

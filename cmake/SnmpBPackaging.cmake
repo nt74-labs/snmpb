@@ -33,6 +33,12 @@ set(CPACK_PACKAGE_DESCRIPTION
     "SnmpB is an SNMP MIB browser and editor with trap reception, \
 SNMPv3 USM, IPv6 support and agent discovery.")
 set(CPACK_PACKAGE_VERSION           "${PROJECT_VERSION}")
+# CI passes a build number (GITHUB_RUN_NUMBER): Windows compares MSI
+# ProductVersion numerically, and two installs of a bare "2.0.0" cannot
+# supersede each other. The artifact file name keeps PROJECT_VERSION.
+if(SNMPB_MSI_BUILD)
+    set(CPACK_PACKAGE_VERSION       "${PROJECT_VERSION}.${SNMPB_MSI_BUILD}")
+endif()
 set(CPACK_PACKAGE_VERSION_MAJOR     "${PROJECT_VERSION_MAJOR}")
 set(CPACK_PACKAGE_VERSION_MINOR     "${PROJECT_VERSION_MINOR}")
 set(CPACK_PACKAGE_VERSION_PATCH     "${PROJECT_VERSION_PATCH}")

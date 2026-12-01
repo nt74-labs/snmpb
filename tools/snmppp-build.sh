@@ -68,7 +68,9 @@ cd "snmp++-$VERSION"
 for patchfile in "$HERE"/../patches/snmp++/[0-9]*.patch; do
     [ -e "$patchfile" ] || continue
     echo "applying $(basename "$patchfile")"
-    patch -p1 --forward --batch -i "$patchfile"
+    # git apply, like the Windows twin: strict, no fuzz, all-or-nothing
+    # per patch. It works outside a git repository.
+    git apply "$patchfile"
 done
 
 CMAKE_ARGS=(
