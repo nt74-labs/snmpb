@@ -16,8 +16,8 @@ all in `TcpTransportMapping`:
 1. **A later target is served by the first connection.** `send()` calls
    `connect()` on an already-connected socket. The kernel returns `EISCONN`,
    which the code treats as success, so the message goes to the previous agent.
-   Measured: after a GET to 10.23.23.19:161, a GET to 10.23.23.17:16999 (no
-   listener) returned `snmp-test-01`'s sysName.
+   Measured: after a GET to 192.0.2.10:161, a GET to 192.0.2.11:16999 (no
+   listener) returned the lab agent's sysName.
 2. **`connect()` blocks the caller for the kernel's SYN timeout.** Against a
    filtered port on the lab LAN that was 75 s inside `Snmp::get()`. In a GUI
    that is a frozen window, and it is longer than any profile timeout.
@@ -88,7 +88,7 @@ patch discipline and is an upstream candidate" (ADR 0006). This is that case.
   `Counter64` flavours. A future caller that needs one of those APIs has to
   restore a patch with its own justification.
 - The upstream report is
-  `~/projects/agent-reports/2026-11-20-snmpb-tcp-transport.md`; if upstream
+  the 2026-11-20 TCP transport report; if upstream
   fixes the three defects, delete the patch and its script step in one commit.
 - The profile dialog's latent data-loss bug found during the same testing gets
   its own note in the changelog, not an ADR: it was an ordering mistake, fixed

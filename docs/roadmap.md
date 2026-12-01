@@ -71,7 +71,7 @@ project, not an application feature.
 
 iReasoning MIB Browser is the reference for this application, so its choices
 were checked rather than guessed. Summary (sources in
-`~/projects/agent-reports/2026-11-20-snmpb-transport-research.md`):
+the 2026-11-20 transport research report):
 
 - **TCP: yes, since version 11 (2016).** *"Supports TCP transport layer in trap
   receiver, sender and SNMP operations."* Their SNMP API states the rule
@@ -143,7 +143,7 @@ verification rather than a demo:
    name and then fails with `Unknown SecurityName`. `usm-matrix --check-users`
    now makes that visible.
 
-Report: `~/projects/agent-reports/2026-11-20-snmpb-usm-sha2-matrix.md`.
+Report: the 2026-11-20 USM SHA-2 matrix report.
 
 ### Phase 2 — trap receiver P0 (UDP) — **done 2026-11-20**
 
@@ -246,14 +246,14 @@ found three stock 4.0.2 client defects that would have shipped as a wrong-agent
 answer, a frozen window and a process death; those are what the patch fixes,
 and ADR 0007 records why patching was preferred over a second transport layer.
 
-Measured 2026-11-20 against net-snmp 5.9.4.pre2 on CT161 (`tcp:161`), app on
-re-01; the harness is `tests/tools/tcp-probe`:
+Measured 2026-11-20 against net-snmp 5.9.4.pre2 on the lab SNMP agent (`tcp:161`), app on
+the app on the lab host; the harness is `tests/tools/tcp-probe`:
 
 | Check | Result |
 |---|---|
 | GET, GETNEXT, GETBULK, WALK (38 rows), SET through snmp++ | pass |
-| GUI GET, v2c | `sysName.0 = snmp-test-01` |
-| GUI GET, v3 authPriv (mat-sha512-aes256) | `sysName.0 = snmp-test-01` |
+| GUI GET, v2c | `sysName.0 = the lab agent` |
+| GUI GET, v3 authPriv (mat-sha512-aes256) | `sysName.0 = the lab agent` |
 | GUI WALK `ifEntry`, v2c and v3 | 44 objects, 5 requests |
 | GUI TABLE `ifEntry` | 2 rows, `Finished: 2 row(s)` |
 | GUI SET to a TCP agent | request decoded, agent answered `wrongValue` for the empty value |
@@ -291,7 +291,7 @@ What shipped:
 The phase's laboratory found that Debian's net-snmp 5.9.4 TLS is pinned to
 `TLSv1_method()` and caps `SSL_CTX_set_max_proto_version` at TLS 1.0, which
 OpenSSL 3 on trixie no longer provides; the lab therefore runs a patched
-net-snmp on `tlstcp:1161` (see `fleet-infra/ct161-snmp-test-01/`). It also
+net-snmp on `tlstcp:1161` (see the lab agent documentation). It also
 found four snmp++ 4.0.2 client defects, carried as patches 0002-0005 and
 recorded in ADR 0008:
 
@@ -305,7 +305,7 @@ recorded in ADR 0008:
 **Done when:** GET, WALK and SET succeed against net-snmp with `tlstcp:` and a
 generated test CA; each failure mode shows its own message; a self-signed
 agent can be pinned without disabling identity checking globally. Measured
-2026-11-20 against the patched net-snmp on CT161, app on re-01:
+2026-11-20 against the patched net-snmp on the lab SNMP agent, app on the lab host:
 
 | Check | Result |
 |---|---|
@@ -521,7 +521,7 @@ GETNEXT for a v1 target.
 ### Phase 7 — resource and lifecycle audit — **done 2026-11-24**
 
 Correctness under load is a different question from correctness of a request.
-Measured scenarios, same script on the lab box, app on `re-01`:
+Measured scenarios, same script on the lab box, app on the lab host:
 
 | Scenario | Watch |
 |---|---|
@@ -629,7 +629,7 @@ a run, swap stays at zero, and the leak path is gone rather than documented.
 
 ### Phase 7A — code-audit remediation: memory safety, Windows 11, CI (2026-11-24)
 
-Source: `~/projects/agent-reports/2026-11-24-snmpb-code-audit.md`. Method, so
+Source: the 2026-11-24 code-audit report. Method, so
 the numbers below are reproducible: a strict rebuild (0 errors, 12 deprecation
 + 30 extra-strict warnings), two automated sweeps, then hand verification of
 every claim — three sweep claims did not survive verification and are marked
@@ -652,8 +652,8 @@ automated and green against the audit baseline — Phase 7A is closed.)
 
 Status 2026-11-24 (evening): **A1, A2, A3, the pointer-initialisation half of
 A5, A6, A7 and A9 are fixed** and the new binary is deployed on the lab
-(18/18 suites on macOS and re-01; the new binary serves GETs on the wire,
-measured with tcpdump on CT161). A3 was proven with an A/B run under ASan:
+(18/18 suites on macOS and the lab host; the new binary serves GETs on the wire,
+measured with tcpdump on the lab SNMP agent). A3 was proven with an A/B run under ASan:
 with the fix reverted, a single failed TLS GET against a closed port reports
 `Direct leak of 288 byte(s) … Agent::SetupForProfile (agent.cpp:748)`; with
 the fix, the report returns to the exact pre-fix baseline (1210 B indirect,
@@ -665,7 +665,7 @@ Update 2026-11-25: **A4 is fixed and verified.** The discovery thread now
 touches nothing but its own snapshot: every widget and profile value is read
 on the GUI thread before `start()`, the snmp++ session is constructed and
 destroyed inside `run()`, and `aborting` is a `std::atomic<bool>`; the
-signals stay queued. Acceptance was a TSan A/B drive on re-01 — the same
+signals stay queued. Acceptance was a TSan A/B drive on the lab host — the same
 scripted scan with a mid-scan Abort click, no suppressions: the pre-A4
 build reports the race (read of the 1-byte flag by the worker in
 `DiscoverySnmp::discover()`, `discovery.cpp:470`, against the GUI-thread
@@ -675,7 +675,7 @@ driven through the identical clicks, reports **zero discovery-code frames**
 (34 warnings, DBus family only). The A4 binary is deployed on the lab
 (`/opt/snmpb-test/bin`, md5 `408fff1624e2b8e4e3a12faed0808280`, 18/18
 suites) and its GET path re-verified on the wire: `GetRequest
-.1.3.6.1.2.1.1.5.0` answered `GetResponse …="snmp-test-01"` by CT161,
+.1.3.6.1.2.1.1.5.0` answered `GetResponse …="the lab agent"` by the lab SNMP agent,
 request and response both captured.
 
 **A8 and A10 are fixed the same day.** A8: the four Latin-1→UTF-8 sites —
@@ -688,7 +688,7 @@ no longer corrupts on display, lookup or selection. A10: the MIB tree's
 Find-Next seed is a `QPersistentModelIndex` and `Populate()` re-seeds it
 after every rebuild, so a MIB reload makes the search start from the top
 instead of resuming from a dangling index. Both verified by rebuild —
-18/18 suites on macOS and re-01, and every touched file compiles clean
+18/18 suites on macOS and the lab host, and every touched file compiles clean
 under the `-Werror` audit tier (that tier stays red on its own
 pre-existing finding, `pollpanel.cpp:284`'s dead `m_editMode` — dead-code
 work, not this slice). The scripted acceptance rows (a non-ASCII profile
@@ -705,11 +705,11 @@ failure path — including the old TLS-context branch that once leaked a
 request as a by-value sink. All ten owning call sites (the seven the audit
 listed plus the two poll paths and `WalkTls`) are converted; the ~20
 paired manual deletes are gone, net −41 lines. Verified by rebuild —
-18/18 suites on macOS and re-01, `agent.cpp` clean under the `-Werror`
+18/18 suites on macOS and the lab host, `agent.cpp` clean under the `-Werror`
 tier — and the request path re-proven on the wire with the new binary
 (`/opt/snmpb-test/bin`, md5 `29dd837776ed22c9f9117b8aff3ffbec`):
-`GetRequest .1.3.6.1.2.1.1.5.0` answered `GetResponse …="snmp-test-01"`
-by CT161, one request out, one response in.
+`GetRequest .1.3.6.1.2.1.1.5.0` answered `GetResponse …="the lab agent"`
+by the lab SNMP agent, one request out, one response in.
 
 **The scripted acceptance rows are automated the same day — Phase 7A is
 closed.** `tests/tools/` carries the four drivers plus an A/B runner
@@ -749,16 +749,16 @@ The rows:
 | A2 | Null dereference: `snmp->aborting` with `snmp` null when both IP families are disabled — `~Discovery` calls `Abort()` before `wait()` | `discovery.cpp:277-280` | guard on `snmp` and on the session status | exit with both families disabled and a scan in flight |
 | A3 | `UTarget` leak: `*t` assigned before the TLS-context check, only `pdu` deleted on failure; the seven interactive callers `return` bare, the poll path already frees correctly | `agent.cpp:776` (delete at 780), callers at 2224/2323/2378/2433/2492/2591/3126 | free the target in the failing branch — then superseded by A5, which makes the leak class impossible | new `tst_agent_tls` counts allocations across a failed TLS setup under LSan |
 | A4 | GUI widgets and the profile manager read from the `DiscoveryThread::run()` worker thread (Qt rule: UB); the snmp++ session is built on the GUI thread and used on the worker; `aborting` is an unguarded `bool` | `discovery.cpp:487-590` | read every GUI value before `start()`, build the session inside `run()`, `std::atomic<bool>` for `aborting`; the signals stay queued | TSan A/B drive (2026-11-25): the pre-A4 build reports the race — worker read at `discovery.cpp:470` vs GUI write in `DiscoveryThread::Abort()` (`:284`) — and the A4 build, same clicks, reports none; both catalogs otherwise Qt-DBus teardown noise only |
-| A5 | Seven uninitialised `SnmpTarget *target; Pdu *pdu;` pairs, ~40 manual `new`/`delete` sites — any future early `return` is a leak | `agent.cpp` ×7 sites | fixed 2026-11-25 — `Agent::Request` (`std::unique_ptr<SnmpTarget>`/`<Pdu>`) filled by `Setup`/`SetupForProfile`; locals own until success, `SingleGet` takes it by value; all ten owning sites converted, the manual deletes gone (−41 lines) | 18/18 on macOS and re-01, `agent.cpp` clean under `-Werror`, and the A5 binary's GET re-proven on the wire (`GetRequest`/`GetResponse` vs CT161, both directions captured); the Phase 7 walk/table lab rows re-run at the cross-OS sweep |
+| A5 | Seven uninitialised `SnmpTarget *target; Pdu *pdu;` pairs, ~40 manual `new`/`delete` sites — any future early `return` is a leak | `agent.cpp` ×7 sites | fixed 2026-11-25 — `Agent::Request` (`std::unique_ptr<SnmpTarget>`/`<Pdu>`) filled by `Setup`/`SetupForProfile`; locals own until success, `SingleGet` takes it by value; all ten owning sites converted, the manual deletes gone (−41 lines) | 18/18 on macOS and the lab host, `agent.cpp` clean under `-Werror`, and the A5 binary's GET re-proven on the wire (`GetRequest`/`GetResponse` vs the lab SNMP agent, both directions captured); the Phase 7 walk/table lab rows re-run at the cross-OS sweep |
 | A6 | Signal connections accumulate: `SetValueWidget()` re-connects `GetValueLe` on every OID pick (and `GetValueCb` per enum re-select); after N picks the slot fires N times — the one defect that gets worse with use | `mibselection.cpp:458,491` | `Qt::UniqueConnection` (one word) or move the connects to the constructor; the manually-deleted validators become `std::unique_ptr` | new `tst_mibselection`: five syntax changes, one invocation |
 | A7 | Dangling view in the loader registry: `MibSelection` deletes its `BasicMibView` on dialog close, `RegisterToLoader` keeps the raw pointer in `views` and nothing ever deregisters — the next MIB reload walks a freed object (verified: `views.append` at `mibview.cpp:976`, `delete bmv` in `~MibSelection`, no `views.remove` anywhere) | `mibselection.cpp:57,144` → `mibview.cpp:891-894,974-977` | `QList<QPointer<BasicMibView>>` and skip dead entries in `Load`, or deregister in `~BasicMibView` | automated 2026-11-25 (`tests/tools/accept-a7-dialog-reload.sh`, A/B vs fb835f4): baseline `heap-use-after-free WRITE` in `SetDirty` with `~MibSelection` in the free stack, HEAD clean |
-| A8 | Latin-1 → UTF-8 mojibake: `toLatin1().data()` handed to `QString(const char*)`, which decodes as UTF-8 — a profile or USM name with any non-ASCII character becomes replacement characters (and `agent.cpp:565` mixes a `QByteArray` and a `QString` in one ternary) | `agentprofile.cpp:859`, `usmprofile.cpp:421`, `agent.cpp:565-566`, `mibselection.cpp:108` | drop the `toLatin1()` round-trip entirely (the values are already `QString`); never encode Latin-1 and decode UTF-8 | fixed 2026-11-25 — the `QString` passes through at all five sites; 18/18 on macOS and re-01; automated the same day (`tests/tools/accept-a8-nonascii-roundtrip.sh`, A/B vs fb835f4): the settings carry the clean name, the baseline manager renders replacement glyphs and HEAD the true ones, all ASCII rows pixel-identical |
+| A8 | Latin-1 → UTF-8 mojibake: `toLatin1().data()` handed to `QString(const char*)`, which decodes as UTF-8 — a profile or USM name with any non-ASCII character becomes replacement characters (and `agent.cpp:565` mixes a `QByteArray` and a `QString` in one ternary) | `agentprofile.cpp:859`, `usmprofile.cpp:421`, `agent.cpp:565-566`, `mibselection.cpp:108` | drop the `toLatin1()` round-trip entirely (the values are already `QString`); never encode Latin-1 and decode UTF-8 | fixed 2026-11-25 — the `QString` passes through at all five sites; 18/18 on macOS and the lab host; automated the same day (`tests/tools/accept-a8-nonascii-roundtrip.sh`, A/B vs fb835f4): the settings carry the clean name, the baseline manager renders replacement glyphs and HEAD the true ones, all ASCII rows pixel-identical |
 | A9 | Heap over-read in the instance-suffix scan: when an agent answers an instance OID equal to the table root, `*b++ == *f++` consumes both terminating NULs as "equal" and the next condition reads one byte past the allocation (supersedes the const-cast note on the same lines — it is not just a cast, it is an over-read) | `agent.cpp:3188-3193` | use the `Oid` API (`full.len() - root.len()` + `right()`) instead of hand-scanning the dotted strings; the NUL handling then cannot be wrong | automated 2026-11-25 (`tests/tools/accept-a9-root-equals-instance.sh` + `snmp-echo-responder.py`, A/B vs fb835f4): baseline `heap-buffer-overflow READ` at `agent.cpp:3193`, HEAD completes the designed two-request walk |
-| A10 | `QModelIndex find_last` held across `MibViewLoader::Load`, which `clear()`s the tree — Qt model indexes are not persistent, so Find-Next either restarts or resumes from a valid-but-wrong row | `mibview.h:91`, seeded at `mibview.cpp:142,243,336` | `QPersistentModelIndex`, re-seeded after every reload | fixed 2026-11-25 — the seed is persistent and `Populate()` re-seeds it per rebuild; 18/18 on macOS and re-01; automated the same day (`tests/tools/accept-a10-reload-findnext.sh`, A/B vs fb835f4): baseline SEGVs in `Find` via the stale index, HEAD re-selects the same first match across three reload+F3 cycles |
+| A10 | `QModelIndex find_last` held across `MibViewLoader::Load`, which `clear()`s the tree — Qt model indexes are not persistent, so Find-Next either restarts or resumes from a valid-but-wrong row | `mibview.h:91`, seeded at `mibview.cpp:142,243,336` | `QPersistentModelIndex`, re-seeded after every reload | fixed 2026-11-25 — the seed is persistent and `Populate()` re-seeds it per rebuild; 18/18 on macOS and the lab host; automated the same day (`tests/tools/accept-a10-reload-findnext.sh`, A/B vs fb835f4): baseline SEGVs in `Find` via the stale index, HEAD re-selects the same first match across three reload+F3 cycles |
 
 #### B. Windows 11 — the deliverable exists since 2026-11-24
 
-**Done.** Measured on the re-02 Windows 11 VM (VS 2022 Build Tools 17.14,
+**Done.** Measured on the lab Windows 11 box (VS 2022 Build Tools 17.14,
 MSVC 19.44, Windows SDK 10.0.26100): `cmake --preset windows-release`
 configures, builds and links `snmpb.exe`; `ctest -C Release` passes
 **18/18**; and the application runs — a headless `QT_QPA_PLATFORM=offscreen`
@@ -812,7 +812,7 @@ lowercase-only belief was wrong). The install tree is self-contained:
 `qt_generate_deploy_app_script` covers Qt, and new install rules copy the
 net-snmp DLLs (`NETSNMP_ROOT/bin`) and the OpenSSL DLLs plus the legacy
 provider (`libssl-3-x64.dll`, `libcrypto-3-x64.dll`, `legacy.dll` beside
-libcrypto in vcpkg's layout). Verified end to end on re-02: build → ctest
+libcrypto in vcpkg's layout). Verified end to end on the lab Windows host: build → ctest
 **23/23** (first full Phase 8 suite run on Windows) → cpack → clean
 uninstall → fresh install → headless boot of the installed app exits 0 and
 its MIB index fills from the installed pack (190 885 B cache vs 24 B with
@@ -833,7 +833,7 @@ so Explorer, the Start Menu, the taskbar and the installer shortcut showed
 the generic icon. A configure-time `snmpb.rc` embeds `images/snmpb.ico`
 plus VERSIONINFO from the project version (Properties/Details now matches
 the MSI metadata), and `main.cpp` sets the window icon for the taskbar.
-Measured on re-02: `dumpbin /headers` reports subsystem 2 (Windows GUI),
+Measured on the lab Windows host: `dumpbin /headers` reports subsystem 2 (Windows GUI),
 `ExtractAssociatedIcon` returns the 32x32 icon from the installed exe, and
 the headless boot proof still exits 0 with the MIB index filling from the
 shipped pack.
@@ -890,7 +890,7 @@ two-connects-on-one-line accident is split (and that one connection
 converted), and the `mibmodule.cpp` `// fallthrough` comment is
 `[[fallthrough]]`. Verified: 18/18 CTest on macOS and the lab, all four
 scripted acceptance rows re-run CLEAN on the patched binary, and a TLS
-GET against CT161 (two-hop SSH tunnel past its localhost-only TLSTM
+GET against the lab SNMP agent (two-hop SSH tunnel past its localhost-only TLSTM
 listener) answered `sysName.0 = "tls-test"` through the rewritten
 cert-bounds and SAN/CN-extraction code, ASan clean.
 
@@ -922,7 +922,7 @@ regions in tlssupport.cpp. Verified: strict zero-warning builds on Qt
 6.12 and the lab's 6.8, 18/18 CTest on both, all four scripted
 acceptance rows CLEAN on the lab ASan binary, and a GUI drive that
 switched profiles through the combo (localhost → lab-snmpd, exercising
-the lambda and the template) and answered `sysName.0 = "snmp-test-01"`
+the lambda and the template) and answered `sysName.0 = "the lab agent"`
 over v2c, ASan clean.
 
 #### D. Efficiency: the request path polls, the trap path does not
@@ -976,7 +976,7 @@ request machine for a freeze that lasts one table walk), and the
 `setuid` failures are checked, collected before any window exists, and
 drained into the Log tab by `BindToGUI` instead of `printf`. Verified:
 strict zero-warning on Qt 6.12 (macOS) and the lab's 6.8 (ASan), 18/18
-CTest on both, **18/18 on MSVC/Windows 11 (Qt 6.12.1, re-02)**, all four
+CTest on both, **18/18 on MSVC/Windows 11 (Qt 6.12.1, the lab Windows host)**, all four
 acceptance rows CLEAN with the A8 render hash unchanged, the two GET
 drives on the wire, idle CPU as above. The Phase 8 troubleshooting page
 must be written against this path — there is no poll timer to describe
@@ -1108,7 +1108,7 @@ next push and proven green by the lab before that:
   `tests/lsan.supp`), `macos` (ci-macos, Homebrew Qt), `windows`
   (windows-release preset on `windows-2022`, net-snmp and snmp++ built by
   the `tools/*.cmd` scripts, `qoffscreen.dll` copied beside the tests —
-  the re-02 recipe, now scripted), and `audit-ui`.
+  the lab recipe, now scripted), and `audit-ui`.
 - `.github/workflows/appimage.yml` — the AppImage job, in a **Debian 12
   container** (the oldest supported glibc, so the artifact's loader floor is
   the release floor). net-snmp from Debian apt, snmp++ from the pinned
@@ -1119,7 +1119,7 @@ next push and proven green by the lab before that:
 
 The Qt 6.12 install is `tools/qt-archive-install.sh` everywhere except
 macOS: the desktop archives moved to the per-arch online-repository layout
-aqtinstall cannot speak (the re-02 hand-fetch), and the archive names carry
+aqtinstall cannot speak (the lab hand-fetch), and the archive names carry
 a rebuild timestamp, so the script resolves them from `Updates.xml`,
 verifies each against the `.sha1` published beside it, and extracts with
 bsdtar — 7-Zip's POSIX port refuses the versioned-library link chain
@@ -1415,8 +1415,8 @@ written from the free-vs-professional analysis rather than from feature envy.
 
 ## 7. Test beds
 
-The net-snmp installation on the lab host (`re-01`, 10.23.23.17,
-net-snmp 5.9.4.pre2) was checked before this plan was written:
+The net-snmp installation on the lab host (net-snmp 5.9.4.pre2) was
+checked before this plan was written:
 
 ```
 --with-openssl --enable-blumenthal-aes
@@ -1425,11 +1425,11 @@ agentaddress udp:127.0.0.1:161          # current local instance, unchanged
 ```
 
 So the agent side already speaks everything we need to test, and we do not
-write a test agent. The separate lab agent (`snmp-test-01`, 10.23.23.19) has a
+write a test agent. The separate lab SNMP agent has a
 minimal install without `net-snmp-config`; it keeps serving the existing tests
 and is not part of this plan.
 
-Plan: run **additional snmpd instances on `re-01`** — where the application also
+Plan: run **additional snmpd instances on the lab host** — where the application also
 runs — on alternate ports with their own config and pidfile, rather than
 changing the existing instance:
 
@@ -1513,10 +1513,10 @@ trust-store choice; 2.1 says no, PEM file or directory only.
 
 ## 11. 2.2 backlog — parity with the reference product
 
-Source: `~/projects/agent-reports/2026-11-20-snmpb-ireasoning-feature-gap.md`
+Source: the 2026-11-20 iReasoning feature-gap report
 (free "Personal" vs "Professional" edition, MIB Browser 16 Build 6004, vendor
 documentation and release notes) and
-`~/projects/agent-reports/2026-11-20-snmpb-snmppp-api-audit.md` (which snmp++
+the 2026-11-20 snmp++ API audit report (which snmp++
 4.0.2 APIs the application already uses, where every item below already has
 library support). Two conclusions from that analysis shape the backlog:
 
@@ -1927,15 +1927,21 @@ only as the original 2004-2017 credit.
 
 ### 12.7 Documentation and handover
 
-- References a contributor cannot resolve: personal paths (`~/projects/...`
-  in the three probe scripts, `CHANGELOG.md`, ADR 0007, the patch README,
-  `docs/mib-tree-design.md` and this document), lab host names (re-01,
-  re-02, CT161 in `CHANGELOG.md`, `docs/error-catalogue.md`,
-  `docs/keyboard-audit.md`, `docs/release.md`, `ci.yml`, the patch README,
-  about 25 places here), and the lab subnet in user-visible example text
-  (`app/netaddress.cpp:205`, `:221`; `app/valueparser.cpp:526`, `:538`),
-  test literals and probe defaults. Replace with RFC 5737 addresses and
-  "lab agent", and record the measurement method in `docs/`.
+- References a contributor cannot resolve. Done 2026-12-01: personal paths
+  (`~/projects/...` in the three probe scripts, `CHANGELOG.md`, ADR 0007,
+  the patch README, `docs/mib-tree-design.md` and this document) now cite
+  the reports by date and subject instead of local paths; lab host names
+  (re-01, re-02, CT161) are gone from `CHANGELOG.md`,
+  `docs/error-catalogue.md`, `docs/keyboard-audit.md`, `docs/release.md`,
+  both workflows, the patch README and this document, replaced with
+  "the lab host" / "the lab SNMP agent"; the lab subnet left the
+  user-visible example text and the probe defaults and test literals
+  (`app/netaddress.cpp`, `app/valueparser.cpp`, `app/queryview.cpp`,
+  `tests/unit/tst_netaddress.cpp`, `tst_value.cpp`, `tst_valueparser.cpp`,
+  `tst_querymodels.cpp`, the C probe tools) for RFC 5737 addresses
+  (192.0.2.x). The measurement method was already recorded where the
+  numbers live (`docs/error-catalogue.md`: date, host class, agent and
+  client per table).
 - `BUILDING.md`: the sentence saying no patches exist, CMake 3.21 against
   the presets' 3.25, an apt line that installs Qt 6.4 under a 6.8 floor.
   `docs/release.md` requires an integration suite that does not exist.

@@ -624,7 +624,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
                 result.error =
                     QStringLiteral("%1 does not have four bytes."
                                    " An IPv4 address is four bytes:"
-                                   " type it dotted (10.23.23.19), or"
+                                   " type it dotted (192.0.2.10), or"
                                    " give exactly four hex bytes"
                                    " (0x0a171713).").arg(text.trimmed());
                 return result;
@@ -636,7 +636,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
 
         result.error =
             QStringLiteral("%1 is not an IPv4 address."
-                           " Type it dotted (for example 10.23.23.19).").arg(
+                           " Type it dotted (for example 192.0.2.10).").arg(
                 text.trimmed());
         return result;
     }

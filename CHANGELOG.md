@@ -184,7 +184,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
   the trap receiver and the net-address test on Windows; and MSVC hygiene in
   `SnmpBWarnings.cmake` (`/W4 /utf-8 /permissive-`, `WIN32_LEAN_AND_MEAN`,
   `NOMINMAX`). The Unix discovery paths are byte-for-byte unchanged — the
-  macOS and re-01 suites pass through the new module.
+  macOS and the lab host suites pass through the new module.
 - **Two upstreamable dependency patches.** `patches/snmp++/0006-msvc-transport-includes.patch`
   guards the three unconditional `<arpa/inet.h>` includes in snmp++'s
   transport files (MinGW supplies the header, MSVC does not — this is what
@@ -212,7 +212,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
   already replaces with `QSocketNotifier`, the dead code (38 of 44 resource
   entries, nine dead members, two flags gating five dead branches), and the
   CI matrix that would have caught most of it. Full detail with reproduction
-  commands: `~/projects/agent-reports/2026-11-24-snmpb-code-audit.md`.
+  commands: the 2026-11-24 code-audit report.
 - **The audit's acceptance rows are scripted and re-runnable
   (`tests/tools/`).** Four vision-free GUI drivers cover the defects that
   need a running app to fire — A7 (dialog-close-then-reload),
@@ -317,7 +317,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
   must fail every cell, a wrong priv passphrase exactly the authPriv ones) and a
   `--check-users` mode that loads the application's persisted USM user file and
   prints what is really in the table. 36/36 cells pass against net-snmp 5.9.4;
-  the lab that serves them is `homelab-ops/fleet-infra/ct161-snmp-test-01/`.
+  the lab that serves them is the lab SNMP agent.
 - **Export query results to CSV** (`File → Export Query Results…`, or the
   button over the result table) and `Edit → Find in Results` (Ctrl+Shift+F),
   which puts the cursor in the result filter. The CSV uses the same writer as
@@ -624,7 +624,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
   warnings-as-errors, then the keyboard audit under Xvfb), Linux ASan with the
   LeakSanitizer suppressions, macOS against Homebrew Qt, and Windows 11 with
   MSVC, with net-snmp and snmp++ built by the same pinned `tools/` scripts the
-  re-02 setup used by hand — plus the static `tools/audit-ui.py` gate.
+  the lab setup used by hand — plus the static `tools/audit-ui.py` gate.
   `.github/workflows/appimage.yml` builds the Linux artefact in a Debian 12
   container, the oldest supported glibc, so the AppImage's loader requirement
   is the release floor; it installs net-snmp from apt, snmp++ from the pinned

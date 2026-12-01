@@ -9,11 +9,11 @@
 # "does a reference client". Pass SNMPPP_PREFIX when snmp++ is somewhere other
 # than the usual prefixes:
 #
-#     ./usm-matrix.sh 10.23.23.19 161
-#     SNMPPP_PREFIX=$HOME/snmp++ ./usm-matrix.sh 10.23.23.19 161
+#     ./usm-matrix.sh <lab-agent-address> 161
+#     SNMPPP_PREFIX=$HOME/snmp++ ./usm-matrix.sh <lab-agent-address> 161
 #
 # The lab accounts and passphrases are documented in
-# ~/projects/homelab-ops/fleet-infra/ct161-snmp-test-01/README.md.
+# the lab agent documentation.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

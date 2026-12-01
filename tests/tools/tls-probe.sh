@@ -4,13 +4,13 @@
 #
 # Build and run tls-probe.cpp against a live RFC 6353 agent (TLSTM + TSM).
 #
-#     ./tls-probe.sh 10.23.23.19 1161 snmpb-client \
+#     ./tls-probe.sh <lab-agent-address> 1161 snmpb-client \
 #         "$HOME/snmpb-tls/client.crt" "$HOME/snmpb-tls/client.key" \
 #         "$HOME/snmpb-tls/ca.crt"
 #
 # The lab agent is a patched net-snmp 5.9.4 listening on tlstcp:1161 (the
 # distribution build pins TLS to TLSv1_method, which OpenSSL 3 no longer
-# provides; see ~/projects/homelab-ops/fleet-infra/ct161-snmp-test-01/README.md).
+# provides; see the lab agent documentation).
 # The probe discovers the agent's engine ID the same way the application does
 # (RFC 5343), then runs GET, GETNEXT, GETBULK, WALK, SET and a refused target.
 #
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HOST="${1:-10.23.23.19}"
+HOST="${1:-<lab-agent-address>}"
 PORT="${2:-1161}"
 SECNAME="${3:-snmpb-client}"
 CERT="${4:-$HOME/snmpb-tls/client.crt}"

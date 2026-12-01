@@ -237,7 +237,7 @@ jobs:
         shell: pwsh
         run: |
           # The binaries zip needs no installer and no admin rights; WiX 3.14.1
-          # is the toolset the re-02 packaging run verified.
+          # is the toolset the packaging verification run verified.
           curl.exe -fsSL --retry 3 -o wix314-binaries.zip `
             https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
           # An immutable release asset: pin its content, so a truncated

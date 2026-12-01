@@ -45,7 +45,7 @@ For each dialog it asserts:
 
 Exit status is non-zero if any check fails.
 
-## Cases and result (2026-11-20, re-01, Xvfb `:99`)
+## Cases and result (2026-11-20, lab host, Xvfb `:99`)
 
 | Dialog | Opened with | Stops | Focus cycle |
 |---|---|---|---|

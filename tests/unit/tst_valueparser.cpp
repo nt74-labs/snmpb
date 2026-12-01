@@ -411,9 +411,9 @@ void TestValueParser::oidTakesDottedNumericOnly()
 void TestValueParser::ipAddressTakesDottedQuad()
 {
     const Result result = Parse(Wire::IpAddress,
-                                QStringLiteral("10.23.23.19"), nullptr);
+                                QStringLiteral("192.0.2.10"), nullptr);
     QCOMPARE(result.form, Result::Form::Text);
-    QCOMPARE(result.text, QStringLiteral("10.23.23.19"));
+    QCOMPARE(result.text, QStringLiteral("192.0.2.10"));
 }
 
 void TestValueParser::ipAddressTakesHexBytes()
