@@ -221,7 +221,8 @@ void MibSelection::OKButtonPressed()
     // Fill-in pdu and do validation checking
     if (result_oid.isEmpty())
     {
-        QMessageBox::critical(nullptr, tr("MIB Operation"),
+        // Guidance, not a failure: nothing is selected yet.
+        QMessageBox::information(nullptr, tr("MIB Operation"),
                 tr("Select an object in the MIB tree or a result row first"),
                 QMessageBox::Ok);
         return;

@@ -148,7 +148,8 @@ void VarbindsDialog::Edit()
     QList<QTreeWidgetItem *> items = vbl->selectedItems();
     if (items.size() != 1)
     {
-        QMessageBox::critical( nullptr, tr("Edit VarBind"),
+        // Guidance, not a failure: the user simply has to pick one first.
+        QMessageBox::information( nullptr, tr("Edit VarBind"),
                 tr("Select a single variable binding"), QMessageBox::Ok);
         return;
     }
