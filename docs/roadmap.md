@@ -1986,6 +1986,23 @@ only as the original 2004-2017 credit.
   agent knobs, TLS paths/pin/min-version, agent address, engine ID
   generation, discovery range checks.
 
+- Documentation currency pass: every replaced technology must read as
+  replaced in the current-facing docs, with history kept only in the
+  ADRs and the changelog. The 2026-12-01 audit found the repo already
+  correct on the largest case - libsmi: README and BUILDING describe
+  net-snmp as the MIB compiler and state libsmi is gone (ADR 0001),
+  SECURITY.md lists it under removed dependencies with the CVE note,
+  the release checklist verifies nothing is vendored, and no code or
+  manual page references remain. Re-run the same sweep per release for
+  the other replaced items: libtomcrypt (OpenSSL-only since 2.0), QWT
+  (removed), SNMP++ 3.3.x references (4.0.2 is the floor), and any
+  retired app-internal names (`usevblist`, `LibsmiBackend`,
+  `SNMPB_WITH_LIBSMI`). Rule for future replacements: update README,
+  BUILDING, SECURITY.md, `cmake/SnmpBDependencies.cmake` and the
+  manual pages in the same change that removes the old dependency, and
+  leave the before/after story to an ADR - never in the current-facing
+  docs.
+
 ### 12.8 Order
 
 12.1 in this sequence: 3 (legacy provider) and 2 (Windows TLS
