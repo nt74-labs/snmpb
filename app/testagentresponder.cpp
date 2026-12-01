@@ -162,9 +162,32 @@ QVector<ViewEntry> BuildView(int tableRows)
     return view;
 }
 
-Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
-            int bulk_cap)
+// The request's varbinds mirrored with null values: the shape a v1
+// error response carries (RFC 1157 4.1.2).
+static Pdu NullEcho(const Pdu &request)
 {
+    Pdu echo;
+    echo.set_type(sNMP_PDU_RESPONSE);
+    echo.set_request_id(request.get_request_id());
+    for (int z = 0; z < request.get_vb_count(); z++)
+    {
+        Vb req_vb;
+        request.get_vb(req_vb, z);
+        Oid oid;
+        req_vb.get_oid(oid);
+        Vb null_vb;
+        null_vb.set_oid(oid);
+        null_vb.set_syntax(sNMP_SYNTAX_NULL);
+        echo += null_vb;
+    }
+    return echo;
+}
+
+Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
+            int bulk_cap, int version)
+{
+    const bool v1 = (version == version1);
+
     Pdu response;
     const int type = request.get_type();
 
@@ -192,8 +215,10 @@ Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
         return response;
     }
 
+    // GETBULK is a v2c PDU (RFC 3416); a v1 request carrying it is a
+    // protocol error and gets nothing.
     if (type != sNMP_PDU_GET && type != sNMP_PDU_GETNEXT &&
-        type != sNMP_PDU_GETBULK)
+        (type != sNMP_PDU_GETBULK || v1))
         return response;    // caller sends nothing
 
     response.set_type(sNMP_PDU_RESPONSE);
@@ -211,30 +236,53 @@ Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
         {
             const int i = Exact(view, req_oid);
             if (i >= 0)
-                response += AnswerVb(view[i], req_oid, now);
-            else
             {
+                response += AnswerVb(view[i], req_oid, now);
+                continue;
+            }
+            if (!v1)
+            {
+                // RFC 3416 4.2.1: a v2c GET reports a missing object per
+                // varbind and the PDU carries error-status 0.
                 Vb missing;
                 missing.set_oid(req_oid);
                 missing.set_syntax(sNMP_SYNTAX_NOSUCHINSTANCE);
                 response += missing;
+                continue;
             }
-            continue;
+            // RFC 1157 4.1.2: a v1 GET answers noSuchName with the
+            // 1-based index of the failing varbind and mirrors the
+            // request's varbinds with null values.
+            response = NullEcho(request);
+            response.set_error_status(SNMP_ERROR_NO_SUCH_NAME);
+            response.set_error_index(z + 1);
+            return response;
         }
 
         if (type == sNMP_PDU_GETNEXT)
         {
             const int i = Successor(view, req_oid);
             if (i < view.size())
-                response += AnswerVb(view[i], view[i].oid, now);
-            else
             {
+                response += AnswerVb(view[i], view[i].oid, now);
+                continue;
+            }
+            if (!v1)
+            {
+                // RFC 3416 4.2.2: no lexicographic successor is a normal
+                // end of the walk.
                 Vb end;
                 end.set_oid(req_oid);
                 end.set_syntax(sNMP_SYNTAX_ENDOFMIBVIEW);
                 response += end;
+                continue;
             }
-            continue;
+            // RFC 1157: v1 has no endOfMibView; stepping past the view is
+            // noSuchName at this varbind.
+            response = NullEcho(request);
+            response.set_error_status(SNMP_ERROR_NO_SUCH_NAME);
+            response.set_error_index(z + 1);
+            return response;
         }
 
         // GETBULK: the first non_repeaters varbinds answer like GETNEXT

@@ -10,10 +10,12 @@
 #include <QCheckBox>
 #include <QElapsedTimer>
 #include <QHostAddress>
+#include <QLineEdit>
 #include <QUdpSocket>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTcpServer>
@@ -27,9 +29,8 @@
 
 namespace
 {
-// The community the test agent serves and the port it listens on. A test
-// tool with one knob fewer than a real agent; 10161 needs no privilege
-// and does not collide with the rig's real agents on 161.
+// The defaults behind the dialog's knobs. 10161 needs no privilege and
+// does not collide with the rig's real agents on 161.
 const char *kCommunity = "public";
 const quint16 kPort = 10161;
 }
@@ -65,6 +66,25 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     bulk_cap_->setRange(1, 500);
     bulk_cap_->setValue(100);
     form->addRow(tr("GETBULK response cap (varbinds)"), bulk_cap_);
+    port_ = new QSpinBox(this);
+    port_->setRange(1024, 65535);
+    port_->setValue(kPort);
+    form->addRow(tr("Port (UDP and TCP)"), port_);
+    udp_on_ = new QCheckBox(tr("Listen on UDP"), this);
+    udp_on_->setChecked(true);
+    tcp_on_ = new QCheckBox(tr("Listen on TCP"), this);
+    tcp_on_->setChecked(true);
+    form->addRow(tr("Transports"), udp_on_);
+    form->addRow(QString(), tcp_on_);
+    community_ = new QLineEdit(kCommunity, this);
+    community_->setMaxLength(255);   // RFC 3584: snmpCommunityName 1..255
+    form->addRow(tr("Community"), community_);
+    connect(port_, &QSpinBox::valueChanged, this,
+            &TestAgentDialog::RestartListener);
+    connect(udp_on_, &QCheckBox::toggled, this,
+            &TestAgentDialog::RestartListener);
+    connect(tcp_on_, &QCheckBox::toggled, this,
+            &TestAgentDialog::RestartListener);
     dropEvery_ = new QSpinBox(this);
     dropEvery_->setRange(0, 100);
     dropEvery_->setValue(0);
@@ -73,15 +93,28 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     truncate_ = new QCheckBox(tr("Send only half of each answer"), this);
     form->addRow(tr("Faults"), truncate_);
 
-    log_ = new QLabel(this);
-    log_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    status_ = new QLabel(this);
+    counters_ = new QLabel(this);
+    events_ = new QPlainTextEdit(this);
+    events_->setReadOnly(true);
+    events_->setMaximumBlockCount(200);
 
     auto *close = new QPushButton(tr("Close"), this);
+    // QDialog makes every child button autoDefault, so pressing Enter
+    // anywhere in the dialog (finishing a community edit, committing a
+    // spinbox value) would close the agent. The Close button must be an
+    // explicit click, never an accidental Enter.
+    close->setAutoDefault(false);
+    close->setDefault(false);
+    close->setToolTip(tr("Closing this window stops the agent and "
+                         "releases the ports."));
     connect(close, &QPushButton::clicked, this, &QDialog::close);
 
     auto *layout = new QVBoxLayout(this);
     layout->addLayout(form);
-    layout->addWidget(log_);
+    layout->addWidget(status_);
+    layout->addWidget(counters_);
+    layout->addWidget(events_);
     layout->addWidget(close, 0, Qt::AlignRight);
 
     // Changing the row count rebuilds the view; the knobs apply live.
@@ -92,35 +125,77 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     view_ = SnmpBTestAgent::BuildView(rows_->value());
 
     udp_ = new QUdpSocket(this);
-    if (!udp_->bind(QHostAddress::AnyIPv4, kPort))
-    {
-        Count(tr("Cannot listen on udp:%1: %2")
-                  .arg(kPort).arg(udp_->errorString()));
-    }
-    else
-    {
-        connect(udp_, &QUdpSocket::readyRead, this, &TestAgentDialog::ReadUdp);
-    }
-
+    connect(udp_, &QUdpSocket::readyRead, this, &TestAgentDialog::ReadUdp);
     tcp_ = new QTcpServer(this);
-    if (!tcp_->listen(QHostAddress::AnyIPv4, kPort))
+    connect(tcp_, &QTcpServer::newConnection, this,
+            &TestAgentDialog::AcceptTcp);
+    RestartListener();
+}
+
+void TestAgentDialog::RestartListener()
+{
+    udp_->close();
+    tcp_->close();
+    if (community_->text().isEmpty())
     {
-        Count(tr("Cannot listen on tcp:%1: %2")
-                  .arg(kPort).arg(tcp_->errorString()));
+        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+        status_->setText(tr("Not listening: the community must not be "
+                            "empty (RFC 3584 bounds it at 1..255)."));
+        return;
+    }
+    const quint16 port = static_cast<quint16>(port_->value());
+    const bool udp_ok = udp_on_->isChecked() &&
+                        udp_->bind(QHostAddress::AnyIPv4, port);
+    const bool tcp_ok = tcp_on_->isChecked() &&
+                        tcp_->listen(QHostAddress::AnyIPv4, port);
+
+    // The status row is the agent's LED: green when every enabled
+    // transport is bound, red with the reason when one is not.
+    if (udp_ok && tcp_ok)
+    {
+        // Build the transport list first: QString::arg chains fill
+        // placeholders in order, not by number, so a five-arg chain on a
+        // four-placeholder string shifts every value (this exact bug
+        // shipped once).
+        QString transports;
+        if (udp_on_->isChecked())
+            transports = QStringLiteral("udp");
+        if (tcp_on_->isChecked())
+            transports += transports.isEmpty()
+                              ? QStringLiteral("tcp")
+                              : QStringLiteral(" and tcp");
+        status_->setStyleSheet("color: #2e7d32; font-weight: bold;");
+        status_->setText(tr("Listening on %1, port %2, community \"%3\"")
+                             .arg(transports)
+                             .arg(port)
+                             .arg(community_->text()));
     }
     else
     {
-        connect(tcp_, &QTcpServer::newConnection, this,
-                &TestAgentDialog::AcceptTcp);
+        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+        status_->setText(tr("Not listening: udp %1, tcp %2")
+                             .arg(udp_on_->isChecked()
+                                      ? (udp_ok ? "ok" : udp_->errorString())
+                                      : "off")
+                             .arg(tcp_on_->isChecked()
+                                      ? (tcp_ok ? "ok" : tcp_->errorString())
+                                      : "off"));
     }
-
-    Count(tr("Test agent listening on udp:%1 and tcp:%1, community \"%2\"")
-              .arg(kPort).arg(kCommunity));
+    if (!udp_ok && udp_on_->isChecked())
+        Count(tr("Cannot listen on udp:%1: %2")
+                  .arg(port).arg(udp_->errorString()));
+    if (!tcp_ok && tcp_on_->isChecked())
+        Count(tr("Cannot listen on tcp:%1: %2")
+                  .arg(port).arg(tcp_->errorString()));
 }
 
 void TestAgentDialog::Count(const QString &line)
 {
-    log_->setText(line);
+    events_->appendPlainText(line);
+    counters_->setText(tr("Requests: %1, answered: %2, dropped: %3")
+                           .arg(requests_)
+                           .arg(answers_)
+                           .arg(requests_ - answers_));
 }
 
 void TestAgentDialog::ReadUdp()
@@ -226,11 +301,18 @@ void TestAgentDialog::Handle(const QByteArray &datagram,
     // A v2c agent drops a wrong community silently (RFC 3411 s4.2.2):
     // the protocol cannot distinguish it from a dead agent, which is the
     // client behaviour the error catalogue already documents.
-    if (version != version2c || community != OctetStr(kCommunity))
+    // Both v1 and v2c are served (a real agent answers several
+    // versions); version3 is not (see testagent.h). A wrong community is
+    // dropped silently -- RFC 1157 4.1 / RFC 3584 5.2.1: no response PDU,
+    // the client times out.
+    // Same UTF-8 convention the client uses (see Agent::SetupForProfile).
+    const OctetStr wanted(community_->text().toUtf8().constData());
+    if (version == version3 || community != wanted)
     {
         Count(tr("Request %1: refused (%2, community differs), dropped")
                   .arg(requests_)
-                  .arg(version == version2c ? "v2c" : "v1/v3"));
+                  .arg(version == version3 ? "v3"
+                       : version == version2c ? "v2c" : "v1"));
         return;
     }
 
@@ -244,20 +326,21 @@ void TestAgentDialog::Handle(const QByteArray &datagram,
     }
 
     SnmpMessage answer;
-    if (answer.load(response, OctetStr(kCommunity), version2c) !=
-        SNMP_CLASS_SUCCESS)
+    if (answer.load(response, wanted, version) != SNMP_CLASS_SUCCESS)
     {
         Count(tr("Request %1: could not encode the answer").arg(requests_));
         return;
     }
 
     answers_++;
+    // The response's varbind count, not the request's: for a GETBULK the
+    // interesting number is how many the agent actually returned.
     Count(tr("Request %1: %2 answered (%3 varbinds), %4 answer(s) so far")
               .arg(requests_)
               .arg(request.get_type() == sNMP_PDU_GET ? "GET" :
                    request.get_type() == sNMP_PDU_GETNEXT ? "GETNEXT" :
-                   "GETBULK")
-              .arg(request.get_vb_count())
+                   request.get_type() == sNMP_PDU_SET ? "SET" : "GETBULK")
+              .arg(response.get_vb_count())
               .arg(answers_));
 
     // The fault knobs. Delay reschedules the send; drop skips it; a

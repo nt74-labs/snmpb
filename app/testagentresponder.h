@@ -40,7 +40,12 @@ Pdu Respond(const Pdu &request,
             // maxGetbulkResponses (default 100): a real agent may answer
             // far fewer varbinds than the client asked for, and a client
             // must tolerate that.
-            int bulk_cap = 100);
+            int bulk_cap = 100,
+            // v1 answers differ from v2c (RFC 1157 vs RFC 3416): a
+            // missing object is a PDU-level noSuchName with an error
+            // index, not a per-varbind exception, and there is no
+            // endOfMibView.
+            int version = version2c);
 
 }  // namespace SnmpBTestAgent
 
