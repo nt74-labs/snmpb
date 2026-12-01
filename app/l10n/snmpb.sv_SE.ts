@@ -66,7 +66,7 @@
     <message>
         <location line="+2" />
         <source>status %1</source>
-        <translation>status %1</translation>
+        <translation>Status %1</translation>
     </message>
     <message>
         <location line="+82" />
@@ -1995,17 +1995,17 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
     <message>
         <location line="+1" />
         <source>mandatory</source>
-        <translation>mandatory</translation>
+        <translation>obligatoriskt</translation>
     </message>
     <message>
         <location line="+1" />
         <source>optional</source>
-        <translation>optional</translation>
+        <translation>valfritt</translation>
     </message>
     <message>
         <location line="+1" />
         <source>obsolete</source>
-        <translation>obsolete</translation>
+        <translation>föråldrat</translation>
     </message>
 </context>
 <context>
@@ -2657,7 +2657,7 @@ Vill du ersätta den?</translation>
     <message>
         <location line="+0" />
         <source>Revision</source>
-        <translation>Revision</translation>
+        <translation>Reversion</translation>
     </message>
     <message>
         <location line="+1" />

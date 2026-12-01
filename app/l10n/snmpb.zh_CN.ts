@@ -1985,12 +1985,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location line="+33" />
         <source>current</source>
-        <translation>current</translation>
+        <translation>当前</translation>
     </message>
     <message>
         <location line="+1" />
         <source>deprecated</source>
-        <translation>deprecated</translation>
+        <translation>已弃用</translation>
     </message>
     <message>
         <location line="+1" />
@@ -3044,7 +3044,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location line="+5" />
         <location line="+268" />
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>获取</translation>
     </message>
     <message>
         <location line="-266" />
@@ -3062,7 +3062,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="-250" />
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>设置…</translation>
     </message>
     <message>
         <location line="+7" />

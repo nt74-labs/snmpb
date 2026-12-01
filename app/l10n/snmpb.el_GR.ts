@@ -1858,7 +1858,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location line="+1" />
         <source>Scalar</source>
-        <translation>Scalar</translation>
+        <translation>Βαθμωτό</translation>
     </message>
     <message>
         <location line="+1" />
@@ -1985,27 +1985,27 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location line="+33" />
         <source>current</source>
-        <translation>current</translation>
+        <translation>τρέχον</translation>
     </message>
     <message>
         <location line="+1" />
         <source>deprecated</source>
-        <translation>deprecated</translation>
+        <translation>παρωχημένο</translation>
     </message>
     <message>
         <location line="+1" />
         <source>mandatory</source>
-        <translation>mandatory</translation>
+        <translation>υποχρεωτικό</translation>
     </message>
     <message>
         <location line="+1" />
         <source>optional</source>
-        <translation>optional</translation>
+        <translation>προαιρετικό</translation>
     </message>
     <message>
         <location line="+1" />
         <source>obsolete</source>
-        <translation>obsolete</translation>
+        <translation>καταργημένο</translation>
     </message>
 </context>
 <context>
@@ -3038,13 +3038,13 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../mibview.cpp" line="+18" />
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Διάσχιση</translation>
     </message>
     <message>
         <location line="+5" />
         <location line="+268" />
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Λήψη</translation>
     </message>
     <message>
         <location line="-266" />
@@ -3062,7 +3062,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="-250" />
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Ορισμός…</translation>
     </message>
     <message>
         <location line="+7" />
@@ -3727,7 +3727,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+2" />
         <source>Traps</source>
-        <translation>Traps</translation>
+        <translation>Παγίδες</translation>
     </message>
     <message>
         <location line="+108" />
@@ -5315,7 +5315,7 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <location line="+7" />
         <source>Community: %1</source>
-        <translation>Community: %1</translation>
+        <translation>Κοινότητα: %1</translation>
     </message>
     <message>
         <location line="+12" />

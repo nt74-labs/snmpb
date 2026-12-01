@@ -3044,7 +3044,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location line="+5" />
         <location line="+268" />
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Получить</translation>
     </message>
     <message>
         <location line="-266" />
@@ -3062,7 +3062,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="-250" />
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Установить…</translation>
     </message>
     <message>
         <location line="+7" />
@@ -3100,7 +3100,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location line="-14" />
         <location line="+263" />
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Получить следующий</translation>
     </message>
     <message>
         <location line="-243" />
@@ -3273,7 +3273,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+2" />
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Получить</translation>
     </message>
     <message>
         <location line="+1" />
@@ -3283,7 +3283,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+2" />
         <source>Next</source>
-        <translation>Next</translation>
+        <translation>Следующий</translation>
     </message>
     <message>
         <location line="+1" />
@@ -3303,7 +3303,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+2" />
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Обход</translation>
     </message>
     <message>
         <location line="+1" />
@@ -4621,12 +4621,12 @@ Aborting.</source>
     <message>
         <location line="+2" />
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Получить</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Получить следующий</translation>
     </message>
     <message>
         <location line="+1" />
@@ -4641,7 +4641,7 @@ Aborting.</source>
     <message>
         <location line="+2" />
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Установить…</translation>
     </message>
     <message>
         <location line="+1" />

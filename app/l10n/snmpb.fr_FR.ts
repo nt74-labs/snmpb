@@ -294,7 +294,7 @@ Saisissez l'engine ID de l'agent dans le champ de contexte SNMPv3 du profil.</tr
     <message>
         <location line="+5" />
         <source>table</source>
-        <translation>table</translation>
+        <translation>Table</translation>
     </message>
     <message>
         <location line="+2" />
@@ -588,7 +588,7 @@ Saisissez l'engine ID de l'agent dans le champ de contexte SNMPv3 du profil.</tr
         <location line="+7" />
         <source>Max repetitions</source>
         <extracomment>this parameter is currently unused</extracomment>
-        <translation>Max repetitions</translation>
+        <translation>Répétitions max</translation>
     </message>
     <message>
         <location line="+42" />
