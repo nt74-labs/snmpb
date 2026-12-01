@@ -26,7 +26,7 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 # Svg is a hard runtime requirement: the MIB tree icons are QIcon(":/icon/...")
 # with no file extension, resolved through the qsvg image-format plugin.
 # Without it every node icon silently disappears.
-find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets Svg)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets Svg Network)
 qt_standard_project_setup()
 
 # ---------------------------------------------------------------------------
