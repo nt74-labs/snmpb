@@ -1,0 +1,159 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// The test agent's responder without sockets (testagent.h): the RFC 3416
+// semantics the application's own requests are tested against. If these
+// are wrong, every fault test built on the tool measures a fiction.
+
+#include <QtTest>
+
+#include <snmp_pp/snmp_pp.h>
+
+#include "testagentresponder.h"
+
+namespace sta = SnmpBTestAgent;
+
+namespace
+{
+
+// A request PDU with one varbind naming `oid`.
+Pdu Request(int type, const char *oid)
+{
+    Pdu pdu;
+    pdu.set_type(type);
+    Vb vb{Oid(oid)};    // braces: Vb vb(Oid(oid)) parses as a function
+    pdu += vb;
+    return pdu;
+}
+
+const char *kRow1Col1 = "1.3.6.1.4.1.4711.1.1.1";    // table, col 1, row 1
+const char *kRow2Col1 = "1.3.6.1.4.1.4711.1.1.2";    // table, col 1, row 2
+
+}  // namespace
+
+class TestTestAgent : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void getAnswersTheExactInstance();
+    void getNamesAMissingInstance();
+    void getNextAnswersTheSuccessorUnderItsOwnName();
+    void getNextAtTheEndSaysEndOfMibView();
+    void getBulkRepeatsAndStops();
+    void getBulkNonRepeatersAnswerOnce();
+    void theResponseEchoesTheRequestId();
+};
+
+void TestTestAgent::getAnswersTheExactInstance()
+{
+    const auto view = sta::BuildView(10);
+    Pdu response = sta::Respond(Request(sNMP_PDU_GET, kRow1Col1), view, 7);
+
+    QCOMPARE(response.get_type(), sNMP_PDU_RESPONSE);
+    QCOMPARE(response.get_vb_count(), 1);
+    Vb vb;
+    response.get_vb(vb, 0);
+    Oid answered;
+    vb.get_oid(answered);
+    QCOMPARE(answered, Oid(kRow1Col1));
+    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_INT32);
+    long value = 0;
+    vb.get_value(value);
+    QCOMPARE(value, 1L);
+}
+
+void TestTestAgent::getNamesAMissingInstance()
+{
+    // RFC 3416: a v2c GET reports a missing column per varbind, not a
+    // PDU error.
+    const auto view = sta::BuildView(10);
+    Pdu response = sta::Respond(
+        Request(sNMP_PDU_GET, "1.3.6.1.4.1.4711.1.1.1.99"), view, 7);
+
+    QCOMPARE(response.get_vb_count(), 1);
+    Vb vb;
+    response.get_vb(vb, 0);
+    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_NOSUCHINSTANCE);
+}
+
+void TestTestAgent::getNextAnswersTheSuccessorUnderItsOwnName()
+{
+    const auto view = sta::BuildView(10);
+    // The successor of the last system scalar is the table's first cell.
+    Pdu response = sta::Respond(
+        Request(sNMP_PDU_GETNEXT, "1.3.6.1.2.1.1.7.0"), view, 7);
+
+    QCOMPARE(response.get_vb_count(), 1);
+    Vb vb;
+    response.get_vb(vb, 0);
+    Oid answered;
+    vb.get_oid(answered);
+    QCOMPARE(answered, Oid(kRow1Col1));
+    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_INT32);
+}
+
+void TestTestAgent::getNextAtTheEndSaysEndOfMibView()
+{
+    const auto view = sta::BuildView(10);
+    Pdu response = sta::Respond(
+        Request(sNMP_PDU_GETNEXT, "1.3.6.1.4.1.4711.1.4.10"), view, 7);
+
+    QCOMPARE(response.get_vb_count(), 1);
+    Vb vb;
+    response.get_vb(vb, 0);
+    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_ENDOFMIBVIEW);
+}
+
+void TestTestAgent::getBulkRepeatsAndStops()
+{
+    // max-repetitions rides in the request's error-index (RFC 3416 s2).
+    Pdu request = Request(sNMP_PDU_GETBULK, kRow1Col1);
+    request.set_error_status(0);    // non-repeaters
+    request.set_error_index(10);    // max-repetitions
+
+    const auto view = sta::BuildView(2);   // table ends after row 2
+    Pdu response = sta::Respond(request, view, 7);
+
+    // The repeater walks past the whole table (7 cells left after the
+    // first row's first cell) and then says endOfMibView instead of
+    // padding the round with filler.
+    QCOMPARE(response.get_vb_count(), 8);
+    Vb last;
+    response.get_vb(last, response.get_vb_count() - 1);
+    QCOMPARE(last.get_syntax(), sNMP_SYNTAX_ENDOFMIBVIEW);
+}
+
+void TestTestAgent::getBulkNonRepeatersAnswerOnce()
+{
+    // Two non-repeaters answer one successor each; the repeater walks.
+    Pdu request;
+    request.set_type(sNMP_PDU_GETBULK);
+    request.set_error_status(1);    // non-repeaters
+    request.set_error_index(2);     // max-repetitions
+    request += Vb(Oid("1.3.6.1.2.1.1.6.0"));   // non-repeater
+    request += Vb(Oid("1.3.6.1.2.1.1.1.0"));   // repeater
+
+    const auto view = sta::BuildView(10);
+    Pdu response = sta::Respond(request, view, 7);
+
+    QCOMPARE(response.get_vb_count(), 3);
+    Vb vb;
+    response.get_vb(vb, 0);
+    Oid answered;
+    vb.get_oid(answered);
+    // The non-repeater produced exactly one successor.
+    QCOMPARE(answered, Oid("1.3.6.1.2.1.1.7.0"));
+}
+
+void TestTestAgent::theResponseEchoesTheRequestId()
+{
+    const auto view = sta::BuildView(10);
+    Pdu request = Request(sNMP_PDU_GET, kRow2Col1);
+    request.set_request_id(4711);
+    Pdu response = sta::Respond(request, view, 7);
+    QCOMPARE(response.get_request_id(), 4711ul);
+}
+
+QTEST_MAIN(TestTestAgent)
+#include "tst_testagent.moc"
