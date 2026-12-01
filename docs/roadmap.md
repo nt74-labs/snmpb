@@ -1878,28 +1878,45 @@ aarch64 AppImage: `make-appimage.sh` already accepts the architecture,
 so it is a container leg plus aarch64 tool pins and no code -- filed
 here as optional, deliberately not part of the 2.0.0 release.
 
-Cache vcpkg (binary cache to `actions/cache`) and the dependency
-prefixes; one versions file for OpenSSL, net-snmp and Qt read by every
-script and workflow (today OpenSSL is 3.6.5, 3.0.22 and Homebrew's;
-net-snmp 5.9.5.2, 5.9.3 and 5.9.4; Qt pinned except on macOS); the same
-patch tool on both build scripts (`patch` with fuzz on one, strict `git
-apply` on the other) and a CI check that both apply the same set (the
-set is now equal by construction: both scripts glob `patches/snmp++/`
-in name order, fixed together with patch 0009, which the Windows
-enumeration would have missed just as it silently missed 0007 and
-0008; the tool difference and the CI check remain open); the
-dmg built and booted headless in CI; `xvfb-run` instead of `Xvfb &
-sleep 3`; `cancel-in-progress` off on main (it has already cancelled a
-main run); AppStream validation and update information for the AppImage;
-`debian:12` pinned by digest and `SOURCE_DATE_EPOCH` set; a build number
-in CI MSI versions; script robustness (`curl -f` everywhere, hardcoded
-7-Zip and Qt paths into environment variables, `set -o pipefail` and
-`mktemp` in `tools/help-shots.sh`, the silent exit in
-`packaging/linux/make-appimage.sh:198-199`); the "windows-11" job
-renamed to what it runs on. Done since: `CPACK_PACKAGE_CONTACT` and
-`HOMEPAGE_URL` now carry real values, and the About box names
-`github.com/nt74/snmpb` as the project home, with SourceForge kept
-only as the original 2004-2017 credit.
+Done since the audit: `CPACK_PACKAGE_CONTACT` and `HOMEPAGE_URL` carry
+real values, and the About box names `github.com/nt74/snmpb` as the
+project home, with SourceForge kept only as the original 2004-2017
+credit. Also done (2026-12-01): vcpkg binary cache, Qt archive cache
+and a cached dependency prefix on the Windows job, with the build steps
+skipped on a cache hit -- the three minute-eaters on the one job that
+rebuilt everything per push; the same patch tool on both build scripts
+(both use `git apply`, strict, no fuzz; it works outside a repository)
+plus a CI step that fails when a patch file matches one platform's glob
+but not the other's, which is how 0007 and 0008 were silently skipped;
+`xvfb-run` instead of `Xvfb & sleep 3` in the keyboard-audit step;
+`cancel-in-progress` off in ci.yml and appimage.yml (it already
+cancelled a main run); AppStream validation as its own CI step
+(`make-appimage.sh` keeps `--no-appstream`, so validation must happen
+elsewhere; the metainfo itself already carries the update information:
+homepage, bugtracker, releases); `debian:12` pinned by its multi-arch
+digest in both container jobs and `SOURCE_DATE_EPOCH` from the commit
+timestamp fed to appimagetool; a build number in the MSI
+(`SNMPB_MSI_BUILD`, WiX ProductVersion 2.0.0.N, artifact name
+unchanged); script robustness (`curl -f` was already everywhere; the
+Qt root and the dependency prefix now travel as `SNMPB_QT_ROOT` and
+`SNMPB_DEPS_PREFIX` instead of hardcoded paths; `mktemp` in
+`tools/help-shots.sh` -- it has no pipelines, so `pipefail` would
+guard nothing; the linuxdeploy invocation in `make-appimage.sh` runs
+through `die` instead of `set -e`'s bare exit); the "windows-11" jobs
+renamed to what they run on.
+
+One item retired rather than built: a single versions file for OpenSSL,
+net-snmp and Qt. Only three pins are ours to name (snmp++ 4.0.2, Qt
+6.12.1, the Windows net-snmp 5.9.5.2 default); they are adjacent and
+cross-referenced in their build twins, and Qt's path now lives in one
+job-level variable. OpenSSL and Linux/macOS net-snmp come from system
+packages that a file of ours cannot pin -- the container digest and the
+vcpkg baseline commit are the real pins for those. A fourth layer of
+indirection across sh, cmd and YAML would not make a single version
+more current.
+
+Open: the dmg built and booted headless in CI (needs macOS runner
+iteration; parked until the next packaging pass).
 
 ### 12.6 UX
 
@@ -1923,7 +1940,10 @@ only as the original 2004-2017 credit.
   Done with 12.4 step 4c: the table walk is asynchronous and Stop ends it
   at the next callback ("Stopped after N request(s), M row(s)").
 - The Varbinds dialog: inconsistent operation labels, mnemonics only on
-  Close, a usage hint shown as a critical error.
+  Close, a usage hint shown as a critical error. Done: the operation
+  labels share one style (Get Next, Get Bulk), every button carries a
+  distinct mnemonic, and the two selection hints are informational --
+  picking nothing first is guidance, not a failure.
 
 ### 12.7 Documentation and handover
 

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "netaddress.h"
+#include <QCoreApplication>
 
 #include <QStringList>
 
@@ -200,7 +201,7 @@ QString DescribeProblem(const QString &text, bool allowUnresolved)
     switch (Classify(value))
     {
     case Kind::Empty:
-        return QStringLiteral(
+        return QCoreApplication::translate("NetAddress", 
             "The agent address is empty. Enter an IP address (for example "
             "192.0.2.10) or a DNS name (for example switch-01.example.net).");
 
@@ -215,7 +216,7 @@ QString DescribeProblem(const QString &text, bool allowUnresolved)
         if (Resolves(value))
             return QString();
 
-        return QStringLiteral(
+        return QCoreApplication::translate("NetAddress", 
                    "\"%1\" is a valid DNS name but this machine cannot resolve "
                    "it. Check the spelling, or enter the numeric address "
                    "(for example 192.0.2.10).")
@@ -226,13 +227,13 @@ QString DescribeProblem(const QString &text, bool allowUnresolved)
     }
 
     if (value.contains(QLatin1Char(' ')) || value.contains(QLatin1Char('\t')))
-        return QStringLiteral(
+        return QCoreApplication::translate("NetAddress", 
             "The agent address contains a space. An IP address or a DNS name "
             "cannot contain spaces.");
 
     // A slash would be read as the port separator by the SNMP library.
     if (value.contains(QLatin1Char('/')))
-        return QStringLiteral(
+        return QCoreApplication::translate("NetAddress", 
             "The agent address contains \"/\". The port has its own field; "
             "remove the \"/\" and the number after it.");
 
@@ -243,12 +244,12 @@ QString DescribeProblem(const QString &text, bool allowUnresolved)
             numeric = false;
 
     if (numeric)
-        return QStringLiteral(
+        return QCoreApplication::translate("NetAddress", 
                    "\"%1\" is not a valid IPv4 address: each of the four parts "
                    "must be a number between 0 and 255.")
             .arg(value);
 
-    return QStringLiteral(
+    return QCoreApplication::translate("NetAddress", 
                "\"%1\" is neither an IP address nor a DNS name. A DNS name is "
                "made of letters, digits, hyphens and underscores, separated by "
                "dots (for example switch-01.example.net).")

@@ -4,45 +4,7 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="+98"/>
-        <source>Could not create IPv4 session.
-%1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Could not create IPv4 and IPv6 sessions.
-%1
-Aborting.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Could not create IPv6 session.
-%1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Could not create IPv4 session.
-%1
-Aborting.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Could not create IPv6 session.
-%1
-Aborting.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>No transport protocol enabled. Aborting.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+118"/>
+        <location filename="../agent.cpp" line="+206"/>
         <source>not listening</source>
         <translation type="unfinished"></translation>
     </message>
@@ -68,7 +30,7 @@ Aborting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>Notification rejected: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -108,7 +70,7 @@ Aborting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+92"/>
+        <location line="+82"/>
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -118,13 +80,13 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
     <message>
         <location line="+9"/>
         <location line="+19"/>
-        <location line="+13"/>
-        <location line="+200"/>
+        <location line="+14"/>
+        <location line="+233"/>
         <source>SnmpB</source>
         <translation type="unfinished">SnmpB</translation>
     </message>
     <message>
-        <location line="-221"/>
+        <location line="-255"/>
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -132,19 +94,24 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+221"/>
+        <location line="+254"/>
         <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+15"/>
+        <source>The OID of this request is not valid: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <source>The TLS profile &quot;%1&quot; requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -159,48 +126,54 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+46"/>
         <source>Could not establish the TLS context of profile &quot;%1&quot;: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+65"/>
         <source>Could not send the %1 request: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+33"/>
-        <location line="+1420"/>
-        <location line="+141"/>
+        <location line="+1410"/>
+        <location line="+178"/>
         <source>Query started</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1550"/>
-        <location line="+1425"/>
+        <location line="-1571"/>
+        <location line="+1411"/>
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1383"/>
-        <location line="+1124"/>
+        <location line="-1348"/>
+        <location line="+1023"/>
         <source>The response contained no variable bindings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1086"/>
-        <location line="+1219"/>
+        <location line="-975"/>
+        <location line="+1112"/>
+        <source>OID not increasing: the walk stopped at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-1102"/>
+        <location line="+1149"/>
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1217"/>
-        <location line="+1219"/>
+        <location line="-1147"/>
+        <location line="+1149"/>
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1065"/>
+        <location line="-985"/>
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
@@ -237,7 +210,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+353"/>
+        <location line="+161"/>
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -247,7 +220,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+49"/>
         <source>The agent did not answer: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -262,49 +235,60 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+184"/>
+        <location line="+208"/>
         <source>INFORM not answered: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+16"/>
-        <source>The agent rejected the request</source>
+        <location line="+1295"/>
+        <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>The agent rejected the request: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+74"/>
+        <location line="-1195"/>
         <location line="+12"/>
         <location line="+17"/>
         <source>Loading %1…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+84"/>
-        <source>Timeout: no response from the agent</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+12"/>
+        <location line="+116"/>
+        <location line="+754"/>
         <source>Transport error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>No response received: (%1) %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+100"/>
+        <location line="-645"/>
         <source>nothing at or below %1; the agent&apos;s next object is %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+32"/>
+        <source> — %1 is the node of a scalar; its instance is %1.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>table column</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+69"/>
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -319,7 +303,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+85"/>
         <source>Set finished: %1 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -329,12 +313,12 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+166"/>
+        <location line="+205"/>
         <source>Set started</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+129"/>
+        <location line="+136"/>
         <source>Aborting: the selection is not a table or a row</source>
         <translation type="unfinished"></translation>
     </message>
@@ -344,7 +328,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Instance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -354,34 +338,66 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+103"/>
-        <location line="+19"/>
-        <location line="+13"/>
+        <location line="+131"/>
+        <source>Could not read the table: could not send the first row request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>OID not increasing: the agent returned %1 again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Could not read the table: could not send a row request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <location line="+83"/>
+        <source>Could not read the table: could not send a cell request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-52"/>
+        <location line="+30"/>
         <source>not available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="-45"/>
         <source>Could not read the table: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-962"/>
+        <location line="+760"/>
+        <source>Timeout: no response from %1 after %2s x %3 retries</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-740"/>
+        <location line="+751"/>
+        <source>No response received: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+283"/>
+        <source>Could not read the table: could not send the next row request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Finished: %1 row(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+110"/>
-        <source>Select a single variable binding</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+231"/>
+        <location line="+67"/>
         <source>Select the table instance to query</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+103"/>
+        <location line="+112"/>
         <source>Type the table instance to query</source>
         <translation type="unfinished"></translation>
     </message>
@@ -391,33 +407,21 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1607"/>
-        <location line="+527"/>
-        <location line="+129"/>
+        <location line="-1689"/>
+        <location line="+581"/>
+        <location line="+190"/>
         <source>No Such Object</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-653"/>
-        <location line="+526"/>
-        <location line="+129"/>
+        <location line="-768"/>
+        <location line="+580"/>
+        <location line="+190"/>
         <source>No Such Instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+541"/>
-        <location line="+33"/>
-        <source>New VarBind</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+33"/>
-        <location line="+6"/>
-        <source>Edit VarBind</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+233"/>
+        <location line="+804"/>
         <source>Select Instance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -460,7 +464,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+40"/>
         <source>Select the SNMP version to use</source>
         <translation type="unfinished"></translation>
     </message>
@@ -476,17 +480,17 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+31"/>
         <source>Read community</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+21"/>
         <source>Write community</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-448"/>
+        <location line="-457"/>
         <source>SNMP Agent Profiles</source>
         <translation type="unfinished"></translation>
     </message>
@@ -526,7 +530,12 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+146"/>
+        <location line="+64"/>
+        <source> s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+85"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;General Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -536,7 +545,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+69"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;SNMPv1 / v2c Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -551,7 +560,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+41"/>
         <source>Non repeaters</source>
         <extracomment>this parameter is currently unused</extracomment>
         <translation type="unfinished"></translation>
@@ -568,7 +577,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>Context Name</source>
         <translation type="unfinished"></translation>
     </message>
@@ -663,7 +672,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+20"/>
         <source>Server verification</source>
         <translation type="unfinished"></translation>
     </message>
@@ -678,7 +687,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Minimum TLS version</source>
         <translation type="unfinished"></translation>
     </message>
@@ -708,7 +717,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="+946"/>
+        <location filename="../agentprofile.cpp" line="+1067"/>
         <location line="+25"/>
         <location line="+33"/>
         <source>At least one protocol must be selected
@@ -716,7 +725,33 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-59"/>
+        <location line="+298"/>
+        <source>The community must not be empty (RFC 3584 bounds it at 1..255 octets).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The community is longer than 255 bytes on the wire (RFC 3584&apos;s bound; non-ASCII characters count more than one byte each).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+121"/>
+        <source>SnmpB</source>
+        <translation type="unfinished">SnmpB</translation>
+    </message>
+    <message>
+        <location line="-11"/>
+        <source>The context engine ID must be an even number of hexadecimal digits (for example 80001f8880e9c1f96b132c0600000000).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The context engine ID decodes to %1 octets but RFC 3411 bounds snmpEngineID at 5..32.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-480"/>
         <location line="+25"/>
         <location line="+33"/>
         <source>SnmpB error</source>
@@ -726,7 +761,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
 <context>
     <name>AgentProfileManager</name>
     <message>
-        <location line="-888"/>
+        <location line="-940"/>
         <source>&amp;New agent profile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -741,7 +776,17 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+231"/>
+        <location line="+207"/>
+        <source>agent profiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>SnmpB could not save the agent profiles: the operating system&apos;s credential store could not be reached, for example because the keyring is locked. Nothing was written; the profiles on disk are unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+63"/>
         <source>Agent profile</source>
         <translation type="unfinished"></translation>
     </message>
@@ -752,14 +797,14 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
     </message>
     <message>
         <location line="+1"/>
-        <location line="+487"/>
+        <location line="+490"/>
         <source>Profile &quot;%1&quot; cannot be used yet:
 
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-263"/>
+        <location line="-266"/>
         <source>Select the TLS client certificate</source>
         <translation type="unfinished"></translation>
     </message>
@@ -794,7 +839,7 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
         <translation type="unfinished">Дії</translation>
     </message>
     <message>
-        <location line="+229"/>
+        <location line="+232"/>
         <source>(unnamed profile)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1031,12 +1076,11 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>MainW</name>
     <message>
-        <location filename="../mainw.ui" line="+28"/>
         <source>SnmpB</source>
-        <translation type="unfinished">SnmpB</translation>
+        <translation type="obsolete">SnmpB</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location filename="../mainw.ui" line="+114"/>
         <source>Remote SNMP Agent</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1158,7 +1202,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="-7"/>
+        <source>SnmpB - SNMP MIB Browser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+39"/>
         <location line="+151"/>
         <source>MIB tree</source>
         <translation type="unfinished"></translation>
@@ -1316,7 +1365,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>&amp;Bookmarks</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1493,6 +1542,11 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location line="+5"/>
+        <source>SNMP &amp;Test Agent…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+8"/>
         <source>&amp;Trap Receiver</source>
         <translation type="unfinished"></translation>
@@ -1553,12 +1607,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-466"/>
+        <location line="-472"/>
         <source>&amp;File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+114"/>
         <source>New</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1663,7 +1717,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+75"/>
         <source>Ctrl+R</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1727,9 +1781,169 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
 </context>
 <context>
+    <name>MibDescribe</name>
+    <message>
+        <location filename="../mibdescribe.cpp" line="+16"/>
+        <source>Node</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Scalar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Row</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Column</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Notification</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Notification group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compliance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Capabilities</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Module identity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>OBJECT-TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>OBJECT-IDENTITY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>MODULE-IDENTITY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>NOTIFICATION-TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>TRAP-TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>OBJECT-GROUP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>NOTIFICATION-GROUP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>MODULE-COMPLIANCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>AGENT-CAPABILITIES</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+13"/>
+        <source>OBJECT IDENTIFIER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <location line="+5"/>
+        <source>INTEGER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-4"/>
+        <source>OCTET STRING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Unsigned32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Counter64</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>BITS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>current</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>deprecated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>mandatory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>optional</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>obsolete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MibEditor</name>
     <message>
-        <location filename="../mibeditor.cpp" line="+31"/>
+        <location filename="../mibeditor.cpp" line="+32"/>
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.MIB *.TXT *.MY);;All Files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2038,13 +2252,13 @@ Save a copy into your MIB collection instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+63"/>
         <source>The file %1 already exists.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location line="+154"/>
+        <location line="+156"/>
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation type="unfinished">
@@ -2054,7 +2268,7 @@ Save a copy into your MIB collection instead.</source>
         </translation>
     </message>
     <message>
-        <location line="-632"/>
+        <location line="-640"/>
         <location line="+10"/>
         <location line="+20"/>
         <source>SnmpB: Save MIB File</source>
@@ -2099,15 +2313,15 @@ Save a copy into your MIB collection instead.</source>
         <location line="+7"/>
         <location line="+16"/>
         <location line="+8"/>
-        <location line="+29"/>
-        <location line="+15"/>
+        <location line="+34"/>
+        <location line="+16"/>
         <location line="+28"/>
-        <location line="+125"/>
+        <location line="+127"/>
         <source>SnmpB: Extract MIB from RFC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-220"/>
+        <location line="-228"/>
         <source>Cannot read file %1: %2
 </source>
         <translation type="unfinished"></translation>
@@ -2125,13 +2339,13 @@ Save a copy into your MIB collection instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+34"/>
         <source>Cannot create file %1: %2. Abort.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+18"/>
         <source>Overwrite</source>
         <translation type="unfinished">Перезаписати</translation>
     </message>
@@ -2148,7 +2362,7 @@ Save a copy into your MIB collection instead.</source>
 </translation>
     </message>
     <message>
-        <location line="+144"/>
+        <location line="+146"/>
         <source>Line: %1, Col: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2316,11 +2530,16 @@ Replace it?</source>
     </message>
     <message>
         <location line="+19"/>
-        <source>Import MIB — result</source>
+        <source>Import MIB — Result</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+54"/>
+        <source>Missing Imports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-40"/>
         <source>Copy</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2330,12 +2549,7 @@ Replace it?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+39"/>
-        <source>Missing imports</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+41"/>
         <source>These modules are imported but not in the MIB library:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2650,7 +2864,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 <context>
     <name>MibModule</name>
     <message>
-        <location filename="../mibmodule.cpp" line="+58"/>
+        <location filename="../mibmodule.cpp" line="+59"/>
         <source>line %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2660,7 +2874,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location line="+381"/>
+        <location line="+388"/>
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -2718,18 +2932,24 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+149"/>
+        <location line="+150"/>
         <location line="+33"/>
+        <location line="+71"/>
         <source>MIB Operation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-32"/>
+        <location line="-103"/>
         <source>Select an object in the MIB tree or a result row first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+187"/>
+        <location line="+104"/>
+        <source>%1 does not fit an OBJECT IDENTIFIER subidentifier.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+101"/>
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
         <translation type="unfinished"></translation>
     </message>
@@ -2852,6 +3072,39 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     </message>
 </context>
 <context>
+    <name>NetAddress</name>
+    <message>
+        <location filename="../netaddress.cpp" line="+204"/>
+        <source>The agent address is empty. Enter an IP address (for example 192.0.2.10) or a DNS name (for example switch-01.example.net).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>&quot;%1&quot; is a valid DNS name but this machine cannot resolve it. Check the spelling, or enter the numeric address (for example 192.0.2.10).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The agent address contains a space. An IP address or a DNS name cannot contain spaces.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The agent address contains &quot;/&quot;. The port has its own field; remove the &quot;/&quot; and the number after it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>&quot;%1&quot; is not a valid IPv4 address: each of the four parts must be a number between 0 and 255.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&quot;%1&quot; is neither an IP address nor a DNS name. A DNS name is made of letters, digits, hyphens and underscores, separated by dots (for example switch-01.example.net).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ObjectDetails</name>
     <message>
         <location filename="../objectdetails.cpp" line="+41"/>
@@ -2953,12 +3206,12 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>OperationBar</name>
     <message>
-        <location filename="../operationbar.cpp" line="+15"/>
+        <location filename="../operationbar.cpp" line="+16"/>
         <source>1.3.6.1.2.1.1.5.0 — select a tree node or a result row, or type an OID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+9"/>
         <source>OID to operate on</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3041,7 +3294,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>PollPanel</name>
     <message>
-        <location filename="../pollpanel.cpp" line="+295"/>
+        <location filename="../pollpanel.cpp" line="+299"/>
         <source>&amp;New…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3313,16 +3566,6 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     </message>
     <message>
         <location line="+45"/>
-        <source>Window</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+21"/>
-        <source>Horizontal Split</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
         <source>Automatic MIB loading on walk</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3352,12 +3595,12 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-237"/>
+        <location line="-206"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+185"/>
+        <location line="+154"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3412,7 +3655,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="+86"/>
+        <location filename="../preferences.cpp" line="+88"/>
         <source>Transport</source>
         <translation>Транспорт</translation>
     </message>
@@ -3432,7 +3675,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+108"/>
         <source>Restart needed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3457,7 +3700,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+117"/>
         <source>Add MIB Directory</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3477,7 +3720,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+115"/>
+        <location line="+111"/>
         <location line="+14"/>
         <source>SnmpB error</source>
         <translation>Помилка SnmpB</translation>
@@ -3492,7 +3735,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="+76"/>
+        <location filename="../main.cpp" line="+113"/>
         <source>SNMP MIB browser, editor and trap receiver</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3769,7 +4012,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="-56"/>
+        <location filename="../pollpanel.cpp" line="-59"/>
         <source>Edit Poll</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3809,7 +4052,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+8"/>
         <source>&amp;Add</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3886,6 +4129,60 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <location line="+11"/>
         <source>%1 on %2 appears twice in the variable list. Remove the duplicate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../agentprofile.cpp" line="-962"/>
+        <location filename="../usmprofile.cpp" line="+28"/>
+        <source>No operating-system credential store is available here, so the %1 stay on disk as plain text, readable only by your user account. A machine with a keyring or keychain stores them encrypted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../snmpsession.cpp" line="+34"/>
+        <source>Could not create IPv4 session.
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Could not create IPv4 and IPv6 sessions.
+%1
+Aborting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Could not create IPv6 session.
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Could not create IPv4 session.
+%1
+Aborting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Could not create IPv6 session.
+%1
+Aborting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>No transport protocol enabled. Aborting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../vbview.cpp" line="+165"/>
+        <source>The agent rejected the request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The agent rejected the request: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4228,7 +4525,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+182"/>
+        <location line="+184"/>
         <source>Export Query Results</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4358,9 +4655,142 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     </message>
 </context>
 <context>
+    <name>SnmpBValueParser</name>
+    <message>
+        <location filename="../valueparser.cpp" line="+99"/>
+        <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source> The type is %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>%1 is longer than TimeTicks can carry. The counter holds hundredths of a second, 0 to 4294967295 -- about 497 days -- so a longer duration cannot be set.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Hex must be even-length digits after 0x, for example 0x00a1ff. Plain text is also accepted and is sent as its UTF-8 bytes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+104"/>
+        <source>%1 is not a named value of this type. The named values are: %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 and %2 name different values. Type the label alone, the number alone, or fix the number in brackets.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>%1 is not a named value of this type. The named values are: %2. A plain number is also accepted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>%1 is not a non-negative number. Counters count up: type a value from 0 to 4294967295.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>%1 is not a whole number. Type a number, or a named value in the form &quot;label (number)&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+63"/>
+        <source>Integer32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Counter32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Gauge32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 is not a 64-bit counter value. Type a number from 0 to 18446744073709551615.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>%1 is not a duration. Type the form this application shows (for example &quot;14d 06:56:07.89&quot; or &quot;7.89&quot;) or the raw hundredths of a second.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+107"/>
+        <source>%1 is too high. This form accepts bit numbers up to 1023, and no MIB names bits beyond a few dozen; a longer value goes in as hex (for example 0x00a1ff).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1 is not a bit name of this type. The named bits are: %2. Bit numbers and 0x hex are also accepted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>%1 is not an OBJECT IDENTIFIER value. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0); the raw column of a result row is exactly this form.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>%1 does not have four bytes. An IPv4 address is four bytes: type it dotted (192.0.2.10), or give exactly four hex bytes (0x0a171713).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>%1 is not an IPv4 address. Type it dotted (for example 192.0.2.10).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>This syntax cannot be set.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>The OID is empty. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is not an OBJECT IDENTIFIER value. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0), with at most 128 arcs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>%1 is not an OBJECT IDENTIFIER value: arc %2 is not a number. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>%1 is not an OBJECT IDENTIFIER value: arc %2 does not fit an unsigned subidentifier.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 is not an OBJECT IDENTIFIER value: under %2 the second arc is at most 39 (RFC 2578 section 3.5).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 is not an OBJECT IDENTIFIER value: the first arc is at most 2 (RFC 2578 section 3.5).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="+96"/>
+        <location filename="../snmpb.cpp" line="+97"/>
         <location line="+10"/>
         <source>Unable to drop root privileges: %1</source>
         <translation type="unfinished"></translation>
@@ -4368,7 +4798,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <location line="+13"/>
         <location line="+16"/>
-        <location line="+444"/>
+        <location line="+446"/>
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
@@ -4435,14 +4865,173 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+198"/>
-        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href=&quot;mailto:nikos.toutou@protonmail.com&quot;&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href=&quot;mailto:snmpb1@gmail.com&quot;&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Original project: &lt;a href=&quot;https://sourceforge.net/projects/snmpb/&quot;&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href=&quot;https://www.agentpp.com&quot;&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href=&quot;https://www.openssl.org&quot;&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href=&quot;https://www.qt.io&quot;&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href=&quot;https://www.gnu.org/licenses/old-licenses/gpl-2.0.html&quot;&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <location line="+207"/>
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href=&quot;mailto:nikos.toutou@protonmail.com&quot;&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href=&quot;mailto:snmpb1@gmail.com&quot;&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href=&quot;https://github.com/nt74/snmpb&quot;&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href=&quot;https://sourceforge.net/projects/snmpb/&quot;&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href=&quot;https://www.agentpp.com&quot;&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href=&quot;https://www.openssl.org&quot;&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href=&quot;https://www.qt.io&quot;&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href=&quot;https://www.gnu.org/licenses/old-licenses/gpl-2.0.html&quot;&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+58"/>
         <source>About SnmpB</source>
         <translation>Про програму</translation>
+    </message>
+</context>
+<context>
+    <name>TestAgentDialog</name>
+    <message>
+        <location filename="../testagent.cpp" line="+45"/>
+        <source>SnmpB Test Agent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Table rows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+5"/>
+        <source> ms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-4"/>
+        <source>Minimum delay before each answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Maximum delay before each answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>GETBULK response cap (varbinds)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Port (UDP and TCP)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Listen on UDP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Listen on TCP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Transports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Community</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drop every Nth request</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Send only half of each answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Faults</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Closing this window stops the agent and releases the ports.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Not listening: the community must not be empty (RFC 3584 bounds it at 1..255).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Not listening: the community is %1 bytes on the wire, over RFC 3584&apos;s 255 (non-ASCII characters count more than one byte each).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Listening on %1, port %2, community &quot;%3&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Not listening: udp %1, tcp %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Cannot listen on udp:%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Cannot listen on tcp:%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Requests: %1, answered: %2, dropped: %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+92"/>
+        <source>Request %1: undecodable datagram, dropped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Request %1: undecodable PDU, dropped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Request %1: refused (%2, community differs), dropped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Request %1: unsupported PDU type %2, dropped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Request %1: could not encode the answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Request %1: %2 answered (%3 varbinds), %4 answer(s) so far</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Request %1: dropped on purpose</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4459,9 +5048,97 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     </message>
 </context>
 <context>
+    <name>TlsSupport</name>
+    <message>
+        <location filename="../tlssupport.cpp" line="+64"/>
+        <source>%1 is not set.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 must be an absolute path: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 must not contain &quot;..&quot;: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 does not exist: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is not a directory: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is not a file: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>cannot read the certificate: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>not a PEM certificate: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>cannot read the private key: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+134"/>
+        <source>The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Unsupported minimum TLS version.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>The private key does not belong to the certificate: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The client certificate is not valid yet: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The client certificate has expired: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Cannot allocate the trust store.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The trust store does not contain usable CA certificates (for a directory, run c_rehash): %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>The pinned fingerprint must be a SHA-256 digest (64 hexadecimal digits).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Trap</name>
     <message>
-        <location filename="../trap.cpp" line="+232"/>
+        <location filename="../trap.cpp" line="+255"/>
         <source>Trap log (%1)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4511,17 +5188,18 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>TrapItem</name>
     <message>
-        <location line="-502"/>
+        <location line="-516"/>
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+4"/>
+        <location line="+30"/>
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-25"/>
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4547,7 +5225,12 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+16"/>
+        <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>&lt;/table&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4565,7 +5248,7 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>TrapReceiver</name>
     <message>
-        <location filename="../trapreceiver.cpp" line="+271"/>
+        <location filename="../trapreceiver.cpp" line="+273"/>
         <source>Cannot listen on %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4614,15 +5297,25 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+28"/>
         <source>Security User Name</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../usmprofile.cpp" line="+547"/>
+        <source>The passphrase is shorter than 8 octets (RFC 3414&apos;s minimum; it is localized from its UTF-8 bytes, and non-ASCII characters count more than one byte each).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>SnmpB</source>
+        <translation type="unfinished">SnmpB</translation>
     </message>
 </context>
 <context>
     <name>USMProfileManager</name>
     <message>
-        <location filename="../usmprofile.cpp" line="+38"/>
+        <location line="-515"/>
         <source>&amp;New USM profile</source>
         <translation>&amp;Створити профіль USM</translation>
     </message>
@@ -4632,7 +5325,17 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Ви&amp;лучити профіль USM</translation>
     </message>
     <message>
-        <location line="+220"/>
+        <location line="+132"/>
+        <source>USM users</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>SnmpB could not save the USM users: the operating system&apos;s credential store could not be reached, for example because the keyring is locked. Nothing was written; the users on disk are unchanged.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+115"/>
         <source>Actions</source>
         <translation>Дії</translation>
     </message>
@@ -4650,63 +5353,63 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>New</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Edit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Delete</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Delete All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Move Up</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Move Down</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+11"/>
+        <location line="+84"/>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+45"/>
-        <source>GETBULK</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-28"/>
+        <location line="+17"/>
         <source>SNMP Operation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Get</source>
+        <location line="-95"/>
+        <source>&amp;New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>&amp;Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>&amp;Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+11"/>
-        <source>Get Next</source>
+        <source>Delete A&amp;ll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+22"/>
-        <source>Set</source>
+        <location line="+14"/>
+        <source>Move &amp;Up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Move Do&amp;wn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>&amp;Get</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Get &amp;Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Get &amp;Bulk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>&amp;Set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4727,6 +5430,26 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <location line="+5"/>
         <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VarbindsDialog</name>
+    <message>
+        <location filename="../varbindsdialog.cpp" line="+74"/>
+        <location line="+44"/>
+        <source>New VarBind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <location line="+6"/>
+        <source>Edit VarBind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-5"/>
+        <source>Select a single variable binding</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

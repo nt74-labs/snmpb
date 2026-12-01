@@ -13,6 +13,7 @@
 #endif
 
 #include "tlssupport.h"
+#include <QCoreApplication>
 
 #include "agentprofile.h"
 
@@ -60,19 +61,19 @@ bool CheckPath(const QString &path, const QString &what, bool directory,
 {
     if (path.isEmpty())
     {
-        *error = QStringLiteral("%1 is not set.").arg(what);
+        *error = QCoreApplication::translate("TlsSupport", "%1 is not set.").arg(what);
         return false;
     }
     if (!QDir::isAbsolutePath(path))
     {
-        *error = QStringLiteral("%1 must be an absolute path: %2")
+        *error = QCoreApplication::translate("TlsSupport", "%1 must be an absolute path: %2")
                      .arg(what, path);
         return false;
     }
     if (path.contains(QStringLiteral("/../")) ||
         path.endsWith(QStringLiteral("/..")))
     {
-        *error = QStringLiteral("%1 must not contain \"..\": %2")
+        *error = QCoreApplication::translate("TlsSupport", "%1 must not contain \"..\": %2")
                      .arg(what, path);
         return false;
     }
@@ -80,17 +81,17 @@ bool CheckPath(const QString &path, const QString &what, bool directory,
     const QFileInfo info(path);
     if (!info.exists())
     {
-        *error = QStringLiteral("%1 does not exist: %2").arg(what, path);
+        *error = QCoreApplication::translate("TlsSupport", "%1 does not exist: %2").arg(what, path);
         return false;
     }
     if (directory && !info.isDir())
     {
-        *error = QStringLiteral("%1 is not a directory: %2").arg(what, path);
+        *error = QCoreApplication::translate("TlsSupport", "%1 is not a directory: %2").arg(what, path);
         return false;
     }
     if (!directory && !info.isFile())
     {
-        *error = QStringLiteral("%1 is not a file: %2").arg(what, path);
+        *error = QCoreApplication::translate("TlsSupport", "%1 is not a file: %2").arg(what, path);
         return false;
     }
     return true;
@@ -112,14 +113,14 @@ X509 *ReadCertificate(const QString &path, QString *error)
     BIO *bio = BIO_new_file(path.toLocal8Bit().constData(), "r");
     if (!bio)
     {
-        *error = QStringLiteral("cannot read the certificate: %1").arg(path);
+        *error = QCoreApplication::translate("TlsSupport", "cannot read the certificate: %1").arg(path);
         return nullptr;
     }
     X509 *certificate = PEM_read_bio_X509(bio, nullptr, nullptr, nullptr);
     BIO_free(bio);
     if (!certificate)
     {
-        *error = QStringLiteral("not a PEM certificate: %1").arg(path);
+        *error = QCoreApplication::translate("TlsSupport", "not a PEM certificate: %1").arg(path);
         ERR_clear_error();
     }
     return certificate;
@@ -131,7 +132,7 @@ EVP_PKEY *ReadPrivateKey(const QString &path, const QByteArray &passphrase,
     BIO *bio = BIO_new_file(path.toLocal8Bit().constData(), "r");
     if (!bio)
     {
-        *error = QStringLiteral("cannot read the private key: %1").arg(path);
+        *error = QCoreApplication::translate("TlsSupport", "cannot read the private key: %1").arg(path);
         return nullptr;
     }
     EVP_PKEY *key = PEM_read_bio_PrivateKey(
@@ -265,14 +266,14 @@ bool TlsSettings::Validate(QString *error) const
 
     if (securityName.trimmed().isEmpty())
     {
-        *error = QStringLiteral("The TLS security name is empty. The agent "
+        *error = QCoreApplication::translate("TlsSupport", "The TLS security name is empty. The agent "
                                 "derives it from the client certificate, and "
                                 "access control is checked against it.");
         return false;
     }
     if (minVersion != 12 && minVersion != 13)
     {
-        *error = QStringLiteral("Unsupported minimum TLS version.");
+        *error = QCoreApplication::translate("TlsSupport", "Unsupported minimum TLS version.");
         return false;
     }
     if (!CheckPath(certFile, QStringLiteral("TLS client certificate"),
@@ -309,7 +310,7 @@ bool TlsSettings::Validate(QString *error) const
     EVP_PKEY_free(key);
     if (!matching)
     {
-        *error = QStringLiteral("The private key does not belong to the "
+        *error = QCoreApplication::translate("TlsSupport", "The private key does not belong to the "
                                 "certificate: %1").arg(keyPath);
         X509_free(certificate);
         return false;
@@ -317,14 +318,14 @@ bool TlsSettings::Validate(QString *error) const
 
     if (CompareCertTimeToNow(X509_get0_notBefore(certificate)) > 0)
     {
-        *error = QStringLiteral("The client certificate is not valid yet: %1")
+        *error = QCoreApplication::translate("TlsSupport", "The client certificate is not valid yet: %1")
                      .arg(certFile);
         X509_free(certificate);
         return false;
     }
     if (CompareCertTimeToNow(X509_get0_notAfter(certificate)) < 0)
     {
-        *error = QStringLiteral("The client certificate has expired: %1")
+        *error = QCoreApplication::translate("TlsSupport", "The client certificate has expired: %1")
                      .arg(certFile);
         X509_free(certificate);
         return false;
@@ -337,7 +338,7 @@ bool TlsSettings::Validate(QString *error) const
     X509_STORE *store = X509_STORE_new();
     if (!store)
     {
-        *error = QStringLiteral("Cannot allocate the trust store.");
+        *error = QCoreApplication::translate("TlsSupport", "Cannot allocate the trust store.");
         return false;
     }
     const QByteArray ca = caFile.toLocal8Bit();
@@ -348,7 +349,7 @@ bool TlsSettings::Validate(QString *error) const
     X509_STORE_free(store);
     if (loaded != 1)
     {
-        *error = QStringLiteral("The trust store does not contain usable CA "
+        *error = QCoreApplication::translate("TlsSupport", "The trust store does not contain usable CA "
                                 "certificates (for a directory, run c_rehash): "
                                 "%1").arg(caFile);
         ERR_clear_error();
@@ -363,7 +364,7 @@ bool TlsSettings::Validate(QString *error) const
             QString::fromLatin1(normalized).contains(
                 QRegularExpression(QStringLiteral("[^0-9A-F]"))))
         {
-            *error = QStringLiteral("The pinned fingerprint must be a SHA-256 "
+            *error = QCoreApplication::translate("TlsSupport", "The pinned fingerprint must be a SHA-256 "
                                     "digest (64 hexadecimal digits).");
             return false;
         }
