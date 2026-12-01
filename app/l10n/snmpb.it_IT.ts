@@ -561,17 +561,17 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location line="+85" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;General Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà generali&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà generali&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+124" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;SNMPv1 / v2c Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà SNMPv1 / v2c&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà SNMPv1 / v2c&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+55" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;GETBULK Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà GETBULK&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà GETBULK&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+7" />
@@ -641,12 +641,12 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location line="+14" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;SNMPv3 Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà SNMPv3&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà SNMPv3&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+42" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;TLS Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà TLS&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà TLS&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+7" />
@@ -2801,32 +2801,32 @@ Sostituirlo?</translation>
     <message>
         <location line="+83" />
         <source>&lt;b&gt;Language:&lt;/b&gt; %1</source>
-        <translation>&amp;lt;b&gt;Lingua:&lt;/b&gt; %1</translation>
+        <translation>&lt;b&gt;Lingua:&lt;/b&gt; %1</translation>
     </message>
     <message>
         <location line="+2" />
         <source>&lt;b&gt;Last revision:&lt;/b&gt; %1</source>
-        <translation>&amp;lt;b&gt;Ultima revisione:&lt;/b&gt; %1</translation>
+        <translation>&lt;b&gt;Ultima revisione:&lt;/b&gt; %1</translation>
     </message>
     <message>
         <location line="+1" />
         <source>&lt;b&gt;Size:&lt;/b&gt; %1 bytes</source>
-        <translation>&amp;lt;b&gt;Dimensione:&lt;/b&gt; %1 byte</translation>
+        <translation>&lt;b&gt;Dimensione:&lt;/b&gt; %1 byte</translation>
     </message>
     <message>
         <location line="+2" />
         <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(not in use)&lt;/span&gt;</source>
-        <translation>&amp;lt;b&gt;Oscurato da:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(non in uso)&lt;/span&gt;</translation>
+        <translation>&lt;b&gt;Oscurato da:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(non in uso)&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+3" />
         <source>&lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</source>
-        <translation>&amp;lt;b style='color:%1;'&gt;Errore:&lt;/b&gt; %2</translation>
+        <translation>&lt;b style='color:%1;'&gt;Errore:&lt;/b&gt; %2</translation>
     </message>
     <message>
         <location line="+2" />
         <source>&lt;b style='color:%1;'&gt;Not loaded:&lt;/b&gt; %2</source>
-        <translation>&amp;lt;b style='color:%1;'&gt;Non caricato:&lt;/b&gt; %2</translation>
+        <translation>&lt;b style='color:%1;'&gt;Non caricato:&lt;/b&gt; %2</translation>
     </message>
     <message>
         <location line="+20" />
@@ -2972,17 +2972,17 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../mibselection.cpp" line="+31" />
         <source>&lt;b&gt;OID:&lt;/b&gt;</source>
-        <translation>&amp;lt;b&gt;OID:&lt;/b&gt;</translation>
+        <translation>&lt;b&gt;OID:&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+12" />
         <source>&lt;b&gt;Syntax:&lt;/b&gt;</source>
-        <translation>&amp;lt;b&gt;Sintassi:&lt;/b&gt;</translation>
+        <translation>&lt;b&gt;Sintassi:&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+32" />
         <source>&lt;b&gt;Value:&lt;/b&gt;</source>
-        <translation>&amp;lt;b&gt;Valore:&lt;/b&gt;</translation>
+        <translation>&lt;b&gt;Valore:&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+150" />
@@ -3004,7 +3004,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location line="+101" />
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
-        <translation>&amp;lt;br&gt;&lt;b&gt;Intervallo:&lt;/b&gt; </translation>
+        <translation>&lt;br&gt;&lt;b&gt;Intervallo:&lt;/b&gt; </translation>
     </message>
     <message>
         <location line="+3" />
@@ -3014,7 +3014,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location line="+10" />
         <source>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;WARNING: object is not writable!&lt;/font&gt;&lt;/b&gt;</source>
-        <translation>&amp;lt;br&gt;&lt;b&gt;&lt;font color=red&gt;ATTENZIONE: l'oggetto non è scrivibile!&lt;/font&gt;&lt;/b&gt;</translation>
+        <translation>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;ATTENZIONE: l'oggetto non è scrivibile!&lt;/font&gt;&lt;/b&gt;</translation>
     </message>
 </context>
 <context>
@@ -3606,7 +3606,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location line="+47" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Transport Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà trasporto&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà trasporto&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+23" />
@@ -3646,7 +3646,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location line="+23" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;MIB Tree Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà albero MIB&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà albero MIB&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+52" />
@@ -3661,7 +3661,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location line="+11" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Modules Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà moduli&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà moduli&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+7" />
@@ -3676,7 +3676,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location line="+15" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Traps Properties&lt;/span&gt;</source>
-        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà trap&lt;/span&gt;</translation>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Proprietà trap&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+23" />
@@ -4936,7 +4936,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location line="+207" />
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&amp;lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Browser MIB SNMP, editor MIB e ricevitore trap.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (autore originale)&lt;br&gt;Sito del progetto: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Progetto originale: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standard implementati&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;Riservatezza USM &amp;mdash; AES, RFC 3826&lt;br&gt;Autenticazione USM &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) è un modello di controllo degli accessi lato agente e non è implementato da un'applicazione di gestione.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Realizzato con&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; compilatore MIB&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licenza&lt;/b&gt;&lt;br&gt;Questo programma è software libero: è possibile ridistribuirlo e/o modificarlo secondo i termini della GNU General Public License come pubblicata dalla Free Software Foundation, versione 2 della Licenza o (a scelta) una versione successiva.&lt;br&gt;Questo programma è distribuito nella speranza che sia utile, ma SENZA ALCUNA GARANZIA; senza neppure la garanzia implicita di COMMERCIABILITÀ o IDONEITÀ PER UNO SCOPO PARTICOLARE. Consultare la GNU General Public License per maggiori dettagli: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Sorgente&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Browser MIB SNMP, editor MIB e ricevitore trap.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (autore originale)&lt;br&gt;Sito del progetto: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Progetto originale: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standard implementati&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Riservatezza USM — AES, RFC 3826&lt;br&gt;Autenticazione USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) è un modello di controllo degli accessi lato agente e non è implementato da un'applicazione di gestione.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Realizzato con&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — compilatore MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licenza&lt;/b&gt;&lt;br&gt;Questo programma è software libero: è possibile ridistribuirlo e/o modificarlo secondo i termini della GNU General Public License come pubblicata dalla Free Software Foundation, versione 2 della Licenza o (a scelta) una versione successiva.&lt;br&gt;Questo programma è distribuito nella speranza che sia utile, ma SENZA ALCUNA GARANZIA; senza neppure la garanzia implicita di COMMERCIABILITÀ o IDONEITÀ PER UNO SCOPO PARTICOLARE. Consultare la GNU General Public License per maggiori dettagli: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Sorgente&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+58" />
@@ -5267,49 +5267,49 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location line="-516" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
-        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Nome:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Nome:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
         <location line="+4" />
         <location line="+30" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="-25" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Unità:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Unità:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="+5" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Module:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Modulo:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Modulo:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="+6" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Reference:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
-        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Riferimento:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Riferimento:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
         <location line="+2" />
         <location line="+6" />
         <source>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&amp;lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="-2" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Description:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
-        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Descrizione:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Descrizione:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
         <location line="+16" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="+2" />
         <source>&lt;/table&gt;</source>
-        <translation>&amp;lt;/table&gt;</translation>
+        <translation>&lt;/table&gt;</translation>
     </message>
     <message>
         <location line="+7" />
@@ -5432,82 +5432,82 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location line="+84" />
         <source>&amp;Close</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] &amp;Chiudi</translation>
     </message>
     <message>
         <location line="+17" />
         <source>SNMP Operation</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Operazione SNMP</translation>
     </message>
     <message>
         <location line="-95" />
         <source>&amp;New</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] &amp;Nuovo</translation>
     </message>
     <message>
         <location line="+14" />
         <source>&amp;Edit</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] &amp;Modifica</translation>
     </message>
     <message>
         <location line="+14" />
         <source>&amp;Delete</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] &amp;Elimina</translation>
     </message>
     <message>
         <location line="+11" />
         <source>Delete A&amp;ll</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Elimina &amp;tutti</translation>
     </message>
     <message>
         <location line="+14" />
         <source>Move &amp;Up</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Sposta &amp;su</translation>
     </message>
     <message>
         <location line="+14" />
         <source>Move Do&amp;wn</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Sposta &amp;giù</translation>
     </message>
     <message>
         <location line="+34" />
         <source>&amp;Get</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] &amp;Get</translation>
     </message>
     <message>
         <location line="+11" />
         <source>Get &amp;Next</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Get &amp;Next</translation>
     </message>
     <message>
         <location line="+11" />
         <source>Get &amp;Bulk</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Get &amp;Bulk</translation>
     </message>
     <message>
         <location line="+11" />
         <source>&amp;Set</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] &amp;Set</translation>
     </message>
     <message>
         <location line="+27" />
         <source>Name</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Nome</translation>
     </message>
     <message>
         <location line="+5" />
         <source>OID</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] OID</translation>
     </message>
     <message>
         <location line="+5" />
         <source>Syntax</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Sintassi</translation>
     </message>
     <message>
         <location line="+5" />
         <source>Value</source>
-        <translation type="unfinished" />
+        <translation>[Varbinds] Valore</translation>
     </message>
 </context>
 <context>
@@ -5516,18 +5516,18 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
         <location filename="../varbindsdialog.cpp" line="+74" />
         <location line="+44" />
         <source>New VarBind</source>
-        <translation type="unfinished" />
+        <translation>[VarbindsDialog] Nuovo VarBind</translation>
     </message>
     <message>
         <location line="+34" />
         <location line="+6" />
         <source>Edit VarBind</source>
-        <translation type="unfinished" />
+        <translation>[VarbindsDialog] Modifica VarBind</translation>
     </message>
     <message>
         <location line="-5" />
         <source>Select a single variable binding</source>
-        <translation type="unfinished" />
+        <translation>[VarbindsDialog] Seleziona una singola associazione di variabile</translation>
     </message>
 </context>
 <context>
@@ -5535,32 +5535,32 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../watchmodel.cpp" line="+49" />
         <source>changed</source>
-        <translation type="unfinished" />
+        <translation>[WatchModel] modificato</translation>
     </message>
     <message>
         <location line="+33" />
         <source>previous: %1</source>
-        <translation type="unfinished" />
+        <translation>[WatchModel] precedente: %1</translation>
     </message>
     <message>
         <location line="+34" />
         <source>Object</source>
-        <translation type="unfinished" />
+        <translation>[WatchModel] Oggetto</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Value</source>
-        <translation type="unfinished" />
+        <translation>[WatchModel] Valore</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Status</source>
-        <translation type="unfinished" />
+        <translation>[WatchModel] Stato</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Changed</source>
-        <translation type="unfinished" />
+        <translation>[WatchModel] Modificato</translation>
     </message>
 </context>
 <context>
@@ -5568,77 +5568,77 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../watchpanel.cpp" line="+28" />
         <source>Add Current</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Aggiungi quello corrente</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Pin the OID currently shown in the address bar</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Fissa l'OID attualmente visualizzato nella barra degli indirizzi</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Add watch</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Aggiungi monitoraggio</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Remove</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Rimuovi</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Remove the selected watch (Delete)</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Rimuovi il monitoraggio selezionato (Canc)</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Remove watch</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Rimuovi monitoraggio</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Refresh</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Aggiorna</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Query every watch against the currently selected agent</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Interroga tutti i monitoraggi sull'agente attualmente selezionato</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Refresh watches</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Aggiorna monitoraggi</translation>
     </message>
     <message>
         <location line="+14" />
         <source>Watches</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Monitoraggi</translation>
     </message>
     <message>
         <location line="+92" />
         <source>No watches pinned yet. Add one from the address bar.</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Nessun monitoraggio fissato. Aggiungine uno dalla barra degli indirizzi.</translation>
     </message>
     <message>
         <location line="+22" />
         <source>%1 watches restored from the previous session.</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] %1 monitoraggi ripristinati dalla sessione precedente.</translation>
     </message>
     <message>
         <location line="+9" />
         <source>The OID field is empty. Select an object in the MIB tree or a result row, or type an OID, then add the watch again.</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Il campo OID è vuoto. Seleziona un oggetto nell'albero MIB o una riga dei risultati, oppure digita un OID, quindi aggiungi di nuovo il monitoraggio.</translation>
     </message>
     <message>
         <location line="+13" />
         <source>%1 is already pinned. A watch answers a question once, not twice.</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] %1 è già fissato. Un monitoraggio risponde a una domanda una volta, non due.</translation>
     </message>
     <message>
         <location line="+6" />
         <source>Pinned %1. Press Refresh to query it.</source>
-        <translation type="unfinished" />
+        <translation>[WatchPanel] Fissato %1. Premi Aggiorna per interrogarlo.</translation>
     </message>
     <message>
         <location line="+10" />
