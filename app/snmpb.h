@@ -87,6 +87,8 @@ public slots:
     void ManageAgentProfiles(bool);
     void ManageUSMProfiles(bool);
     void ManagePreferences(bool);
+    // Tools -> Language: stores the choice (applied on the next start).
+    void ChangeLanguage(const QString &locale);
     void AboutBox(bool);
     void HelpShortcuts(bool);
     void HelpManual(bool);

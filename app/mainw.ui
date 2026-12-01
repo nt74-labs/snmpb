@@ -1340,6 +1340,13 @@
     <addaction name="actionTestAgent"/>
     <addaction name="actionTrapReceiver"/>
     <addaction name="actionPreferences"/>
+    <addaction name="separator"/>
+    <addaction name="menuLanguage"/>
+   </widget>
+   <widget class="QMenu" name="menuLanguage">
+    <property name="title">
+     <string>&amp;Language</string>
+    </property>
    </widget>
    <widget class="QMenu" name="menuBookmarks">
     <property name="title">

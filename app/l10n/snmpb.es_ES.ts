@@ -561,17 +561,17 @@ Introduzca el engine ID del agente en el campo de contexto SNMPv3 del perfil.</t
     <message>
         <location line="+85" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;General Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades generales&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades generales&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+124" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;SNMPv1 / v2c Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de SNMPv1 / v2c&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de SNMPv1 / v2c&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+55" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;GETBULK Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de GETBULK&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de GETBULK&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+7" />
@@ -641,12 +641,12 @@ Introduzca el engine ID del agente en el campo de contexto SNMPv3 del perfil.</t
     <message>
         <location line="+14" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;SNMPv3 Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de SNMPv3&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de SNMPv3&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+42" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;TLS Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de TLS&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de TLS&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+7" />
@@ -1766,6 +1766,50 @@ Un puerto es un número entre 1 y 65535: SNMP usa 161 para consultas y 162 para 
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
+    <message>
+        <source>&amp;Language</source>
+        <translation>&amp;Idioma</translation>
+    </message>
+    <message>
+        <source>English</source>
+        <translation>Inglés</translation>
+    </message>
+    <message>
+        <source>Українська</source>
+        <translation>Українська</translation>
+    </message>
+    <message>
+        <source>简体中文</source>
+        <translation>简体中文</translation>
+    </message>
+    <message>
+        <source>Русский</source>
+        <translation>Русский</translation>
+    </message>
+    <message>
+        <source>Svenska</source>
+        <translation>Svenska</translation>
+    </message>
+    <message>
+        <source>Ελληνικά</source>
+        <translation>Ελληνικά</translation>
+    </message>
+    <message>
+        <source>Français</source>
+        <translation>Français</translation>
+    </message>
+    <message>
+        <source>Italiano</source>
+        <translation>Italiano</translation>
+    </message>
+    <message>
+        <source>Español</source>
+        <translation>Español</translation>
+    </message>
+    <message>
+        <source>Português</source>
+        <translation>Português</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -2754,32 +2798,32 @@ Replace it?</source>
     <message>
         <location line="+83" />
         <source>&lt;b&gt;Language:&lt;/b&gt; %1</source>
-        <translation>&lt;b&gt;Idioma:&lt;/b&gt; %1</translation>
+        <translation>&amp;lt;b&gt;Idioma:&lt;/b&gt; %1</translation>
     </message>
     <message>
         <location line="+2" />
         <source>&lt;b&gt;Last revision:&lt;/b&gt; %1</source>
-        <translation>&lt;b&gt;Última revisión:&lt;/b&gt; %1</translation>
+        <translation>&amp;lt;b&gt;Última revisión:&lt;/b&gt; %1</translation>
     </message>
     <message>
         <location line="+1" />
         <source>&lt;b&gt;Size:&lt;/b&gt; %1 bytes</source>
-        <translation>&lt;b&gt;Tamaño:&lt;/b&gt; %1 bytes</translation>
+        <translation>&amp;lt;b&gt;Tamaño:&lt;/b&gt; %1 bytes</translation>
     </message>
     <message>
         <location line="+2" />
         <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(not in use)&lt;/span&gt;</source>
-        <translation>&lt;b&gt;Ocultado por:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(no está en uso)&lt;/span&gt;</translation>
+        <translation>&amp;lt;b&gt;Ocultado por:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(no está en uso)&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+3" />
         <source>&lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</source>
-        <translation>&lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</translation>
+        <translation>&amp;lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</translation>
     </message>
     <message>
         <location line="+2" />
         <source>&lt;b style='color:%1;'&gt;Not loaded:&lt;/b&gt; %2</source>
-        <translation>&lt;b style='color:%1;'&gt;No cargado:&lt;/b&gt; %2</translation>
+        <translation>&amp;lt;b style='color:%1;'&gt;No cargado:&lt;/b&gt; %2</translation>
     </message>
     <message>
         <location line="+20" />
@@ -2925,17 +2969,17 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../mibselection.cpp" line="+31" />
         <source>&lt;b&gt;OID:&lt;/b&gt;</source>
-        <translation>&lt;b&gt;OID:&lt;/b&gt;</translation>
+        <translation>&amp;lt;b&gt;OID:&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+12" />
         <source>&lt;b&gt;Syntax:&lt;/b&gt;</source>
-        <translation>&lt;b&gt;Sintaxis:&lt;/b&gt;</translation>
+        <translation>&amp;lt;b&gt;Sintaxis:&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+32" />
         <source>&lt;b&gt;Value:&lt;/b&gt;</source>
-        <translation>&lt;b&gt;Valor:&lt;/b&gt;</translation>
+        <translation>&amp;lt;b&gt;Valor:&lt;/b&gt;</translation>
     </message>
     <message>
         <location line="+150" />
@@ -2957,7 +3001,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+101" />
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
-        <translation>&lt;br&gt;&lt;b&gt;Intervalo:&lt;/b&gt; </translation>
+        <translation>&amp;lt;br&gt;&lt;b&gt;Intervalo:&lt;/b&gt; </translation>
     </message>
     <message>
         <location line="+3" />
@@ -2967,7 +3011,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+10" />
         <source>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;WARNING: object is not writable!&lt;/font&gt;&lt;/b&gt;</source>
-        <translation>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;¡ADVERTENCIA: el objeto no admite escritura!&lt;/font&gt;&lt;/b&gt;</translation>
+        <translation>&amp;lt;br&gt;&lt;b&gt;&lt;font color=red&gt;¡ADVERTENCIA: el objeto no admite escritura!&lt;/font&gt;&lt;/b&gt;</translation>
     </message>
 </context>
 <context>
@@ -3559,7 +3603,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+47" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Transport Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de transporte&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de transporte&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+23" />
@@ -3599,7 +3643,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+23" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;MIB Tree Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades del árbol de MIB&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades del árbol de MIB&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+52" />
@@ -3614,7 +3658,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+11" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Modules Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de los módulos&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de los módulos&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+7" />
@@ -3629,7 +3673,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="+15" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Traps Properties&lt;/span&gt;</source>
-        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de las traps&lt;/span&gt;</translation>
+        <translation>&amp;lt;span style="font-size:11pt; font-weight:600;"&gt;Propiedades de las traps&lt;/span&gt;</translation>
     </message>
     <message>
         <location line="+23" />
@@ -4889,12 +4933,16 @@ Los perfiles, las rutas de MIB y la disposición de la ventana se perderán al s
     <message>
         <location line="+207" />
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Navegador de MIB SNMP, editor de MIB y receptor de traps.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (autor original)&lt;br&gt;Página del proyecto: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Proyecto original: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Estándares implementados&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;Privacidad USM &amp;mdash; AES, RFC 3826&lt;br&gt;Autenticación USM &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) es un modelo de control de acceso del lado del agente y no lo implementa una aplicación de gestión.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compilado con&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; compilador de MIB&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licencia&lt;/b&gt;&lt;br&gt;Este programa es software libre: puede redistribuirlo y/o modificarlo según los términos de la Licencia Pública General de GNU tal como la publica la Free Software Foundation, ya sea la versión 2 de la Licencia o (a su elección) cualquier versión posterior.&lt;br&gt;Este programa se distribuye con la esperanza de que sea útil, pero SIN NINGUNA GARANTÍA; ni siquiera la garantía implícita de COMERCIABILIDAD o IDONEIDAD PARA UN FIN PARTICULAR. Consulte la Licencia Pública General de GNU para obtener más detalles: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Código fuente&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+        <translation>&amp;lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Navegador de MIB SNMP, editor de MIB y receptor de traps.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (autor original)&lt;br&gt;Página del proyecto: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Proyecto original: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Estándares implementados&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;Privacidad USM &amp;mdash; AES, RFC 3826&lt;br&gt;Autenticación USM &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) es un modelo de control de acceso del lado del agente y no lo implementa una aplicación de gestión.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compilado con&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; compilador de MIB&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licencia&lt;/b&gt;&lt;br&gt;Este programa es software libre: puede redistribuirlo y/o modificarlo según los términos de la Licencia Pública General de GNU tal como la publica la Free Software Foundation, ya sea la versión 2 de la Licencia o (a su elección) cualquier versión posterior.&lt;br&gt;Este programa se distribuye con la esperanza de que sea útil, pero SIN NINGUNA GARANTÍA; ni siquiera la garantía implícita de COMERCIABILIDAD o IDONEIDAD PARA UN FIN PARTICULAR. Consulte la Licencia Pública General de GNU para obtener más detalles: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Código fuente&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
         <location line="+58" />
         <source>About SnmpB</source>
         <translation>Acerca de SnmpB</translation>
+    </message>
+    <message>
+        <source>The language change takes effect after the application is restarted.</source>
+        <translation>El cambio de idioma surtirá efecto después de reiniciar la aplicación.</translation>
     </message>
 </context>
 <context>
@@ -5212,49 +5260,49 @@ Los perfiles, las rutas de MIB y la disposición de la ventana se perderán al s
     <message>
         <location line="-516" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Nombre:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
+        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Nombre:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
         <location line="+4" />
         <location line="+30" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="-25" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Unidades:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Unidades:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="+5" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Module:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Módulo:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Módulo:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="+6" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Reference:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Referencia:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
+        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Referencia:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
         <location line="+2" />
         <location line="+6" />
         <source>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&amp;lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="-2" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Description:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Descripción:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
+        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Descripción:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
         <location line="+16" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Empresa:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&amp;lt;tr&gt;&lt;td&gt;&lt;b&gt;Empresa:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location line="+2" />
         <source>&lt;/table&gt;</source>
-        <translation>&lt;/table&gt;</translation>
+        <translation>&amp;lt;/table&gt;</translation>
     </message>
     <message>
         <location line="+7" />
