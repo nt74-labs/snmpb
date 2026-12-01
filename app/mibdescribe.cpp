@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "mibdescribe.h"
+#include <QCoreApplication>
 
 #include <QSet>
 
@@ -12,17 +13,17 @@ QString KindName(MibKind kind)
 {
     switch (kind)
     {
-    case MibKind::Node:               return QStringLiteral("Node");
-    case MibKind::Scalar:             return QStringLiteral("Scalar");
-    case MibKind::Table:              return QStringLiteral("Table");
-    case MibKind::Row:                return QStringLiteral("Row");
-    case MibKind::Column:             return QStringLiteral("Column");
-    case MibKind::Notification:       return QStringLiteral("Notification");
-    case MibKind::Group:              return QStringLiteral("Group");
-    case MibKind::NotificationGroup:  return QStringLiteral("Notification group");
-    case MibKind::Compliance:         return QStringLiteral("Compliance");
-    case MibKind::Capabilities:       return QStringLiteral("Capabilities");
-    case MibKind::ModuleIdentity:     return QStringLiteral("Module identity");
+    case MibKind::Node:               return QCoreApplication::translate("MibDescribe", "Node");
+    case MibKind::Scalar:             return QCoreApplication::translate("MibDescribe", "Scalar");
+    case MibKind::Table:              return QCoreApplication::translate("MibDescribe", "Table");
+    case MibKind::Row:                return QCoreApplication::translate("MibDescribe", "Row");
+    case MibKind::Column:             return QCoreApplication::translate("MibDescribe", "Column");
+    case MibKind::Notification:       return QCoreApplication::translate("MibDescribe", "Notification");
+    case MibKind::Group:              return QCoreApplication::translate("MibDescribe", "Group");
+    case MibKind::NotificationGroup:  return QCoreApplication::translate("MibDescribe", "Notification group");
+    case MibKind::Compliance:         return QCoreApplication::translate("MibDescribe", "Compliance");
+    case MibKind::Capabilities:       return QCoreApplication::translate("MibDescribe", "Capabilities");
+    case MibKind::ModuleIdentity:     return QCoreApplication::translate("MibDescribe", "Module identity");
     case MibKind::Unknown:            break;
     }
 
@@ -33,16 +34,16 @@ QString DeclName(MibDecl decl)
 {
     switch (decl)
     {
-    case MibDecl::ObjectType:         return QStringLiteral("OBJECT-TYPE");
-    case MibDecl::ObjectIdentity:     return QStringLiteral("OBJECT-IDENTITY");
-    case MibDecl::ModuleIdentity:     return QStringLiteral("MODULE-IDENTITY");
-    case MibDecl::NotificationType:   return QStringLiteral("NOTIFICATION-TYPE");
-    case MibDecl::TrapType:           return QStringLiteral("TRAP-TYPE");
-    case MibDecl::ObjectGroup:        return QStringLiteral("OBJECT-GROUP");
-    case MibDecl::NotificationGroup:  return QStringLiteral("NOTIFICATION-GROUP");
-    case MibDecl::ModuleCompliance:   return QStringLiteral("MODULE-COMPLIANCE");
-    case MibDecl::AgentCapabilities:  return QStringLiteral("AGENT-CAPABILITIES");
-    case MibDecl::ValueAssignment:    return QStringLiteral("OBJECT IDENTIFIER");
+    case MibDecl::ObjectType:         return QCoreApplication::translate("MibDescribe", "OBJECT-TYPE");
+    case MibDecl::ObjectIdentity:     return QCoreApplication::translate("MibDescribe", "OBJECT-IDENTITY");
+    case MibDecl::ModuleIdentity:     return QCoreApplication::translate("MibDescribe", "MODULE-IDENTITY");
+    case MibDecl::NotificationType:   return QCoreApplication::translate("MibDescribe", "NOTIFICATION-TYPE");
+    case MibDecl::TrapType:           return QCoreApplication::translate("MibDescribe", "TRAP-TYPE");
+    case MibDecl::ObjectGroup:        return QCoreApplication::translate("MibDescribe", "OBJECT-GROUP");
+    case MibDecl::NotificationGroup:  return QCoreApplication::translate("MibDescribe", "NOTIFICATION-GROUP");
+    case MibDecl::ModuleCompliance:   return QCoreApplication::translate("MibDescribe", "MODULE-COMPLIANCE");
+    case MibDecl::AgentCapabilities:  return QCoreApplication::translate("MibDescribe", "AGENT-CAPABILITIES");
+    case MibDecl::ValueAssignment:    return QCoreApplication::translate("MibDescribe", "OBJECT IDENTIFIER");
     case MibDecl::Unknown:           break;
     }
 
@@ -53,13 +54,13 @@ QString BaseTypeName(MibBaseType type)
 {
     switch (type)
     {
-    case MibBaseType::Integer32:        return QStringLiteral("INTEGER");
-    case MibBaseType::OctetString:      return QStringLiteral("OCTET STRING");
-    case MibBaseType::ObjectIdentifier: return QStringLiteral("OBJECT IDENTIFIER");
-    case MibBaseType::Unsigned32:       return QStringLiteral("Unsigned32");
-    case MibBaseType::Unsigned64:       return QStringLiteral("Counter64");
-    case MibBaseType::Enum:             return QStringLiteral("INTEGER");
-    case MibBaseType::Bits:             return QStringLiteral("BITS");
+    case MibBaseType::Integer32:        return QCoreApplication::translate("MibDescribe", "INTEGER");
+    case MibBaseType::OctetString:      return QCoreApplication::translate("MibDescribe", "OCTET STRING");
+    case MibBaseType::ObjectIdentifier: return QCoreApplication::translate("MibDescribe", "OBJECT IDENTIFIER");
+    case MibBaseType::Unsigned32:       return QCoreApplication::translate("MibDescribe", "Unsigned32");
+    case MibBaseType::Unsigned64:       return QCoreApplication::translate("MibDescribe", "Counter64");
+    case MibBaseType::Enum:             return QCoreApplication::translate("MibDescribe", "INTEGER");
+    case MibBaseType::Bits:             return QCoreApplication::translate("MibDescribe", "BITS");
     case MibBaseType::Unknown:         break;
     }
 
@@ -92,11 +93,11 @@ QString StatusName(MibStatus status)
 {
     switch (status)
     {
-    case MibStatus::Current:     return QStringLiteral("current");
-    case MibStatus::Deprecated:  return QStringLiteral("deprecated");
-    case MibStatus::Mandatory:   return QStringLiteral("mandatory");
-    case MibStatus::Optional:    return QStringLiteral("optional");
-    case MibStatus::Obsolete:    return QStringLiteral("obsolete");
+    case MibStatus::Current:     return QCoreApplication::translate("MibDescribe", "current");
+    case MibStatus::Deprecated:  return QCoreApplication::translate("MibDescribe", "deprecated");
+    case MibStatus::Mandatory:   return QCoreApplication::translate("MibDescribe", "mandatory");
+    case MibStatus::Optional:    return QCoreApplication::translate("MibDescribe", "optional");
+    case MibStatus::Obsolete:    return QCoreApplication::translate("MibDescribe", "obsolete");
     case MibStatus::Unknown:     break;
     }
 

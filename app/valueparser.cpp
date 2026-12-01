@@ -3,6 +3,7 @@
 
 #include "valueparser.h"
 
+#include <QCoreApplication>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QVector>
@@ -95,12 +96,12 @@ QString RangeError(const QString &text, const QVector<MibRange> &ranges,
     for (const MibRange &range : ranges)
         parts << QStringLiteral("%1..%2").arg(range.min).arg(range.max);
 
-    return QStringLiteral("%1 is outside the range this type allows (%2)."
+    return QCoreApplication::translate("SnmpBValueParser", "%1 is outside the range this type allows (%2)."
                           " Type a value between them, or a named value."
                           "%3")
         .arg(StripGrouping(text), parts.join(QStringLiteral(", ")),
              typeName.isEmpty() ? QString()
-                                : QStringLiteral(" The type is %1.")
+                                : QCoreApplication::translate("SnmpBValueParser", " The type is %1.")
                                       .arg(typeName));
 }
 
@@ -126,7 +127,7 @@ QString WireBoundError(const QString &text, const QString &wireName,
 // user can reasonably type ("500d") but no agent can carry.
 QString TimeTicksOverflowError(const QString &text)
 {
-    return QStringLiteral("%1 is longer than TimeTicks can carry. The"
+    return QCoreApplication::translate("SnmpBValueParser", "%1 is longer than TimeTicks can carry. The"
                           " counter holds hundredths of a second, 0 to"
                           " 4294967295 -- about 497 days -- so a longer"
                           " duration cannot be set.")
@@ -135,7 +136,7 @@ QString TimeTicksOverflowError(const QString &text)
 
 QString HexError()
 {
-    return QStringLiteral("Hex must be even-length digits after 0x,"
+    return QCoreApplication::translate("SnmpBValueParser", "Hex must be even-length digits after 0x,"
                           " for example 0x00a1ff. Plain text is also"
                           " accepted and is sent as its UTF-8 bytes.");
 }
@@ -239,14 +240,14 @@ Result ParseInteger(const QString &text, const MibTypeInfo *type,
                               .arg(entry.name)
                               .arg(entry.value);
             result.error =
-                QStringLiteral("%1 is not a named value of this type."
+                QCoreApplication::translate("SnmpBValueParser", "%1 is not a named value of this type."
                                " The named values are: %2.")
                     .arg(m.captured(1), labels.join(QStringLiteral(", ")));
         }
         else
         {
             result.error =
-                QStringLiteral("%1 and %2 name different values."
+                QCoreApplication::translate("SnmpBValueParser", "%1 and %2 name different values."
                                " Type the label alone, the number alone,"
                                " or fix the number in brackets.")
                     .arg(m.captured(1),
@@ -280,7 +281,7 @@ Result ParseInteger(const QString &text, const MibTypeInfo *type,
             labels << QStringLiteral("%1 (%2)").arg(entry.name)
                           .arg(entry.value);
         result.error =
-            QStringLiteral("%1 is not a named value of this type."
+            QCoreApplication::translate("SnmpBValueParser", "%1 is not a named value of this type."
                            " The named values are: %2. A plain number is"
                            " also accepted.")
                 .arg(body, labels.join(QStringLiteral(", ")));
@@ -294,7 +295,7 @@ Result ParseInteger(const QString &text, const MibTypeInfo *type,
         if (!TryUnsigned(text, &value))
         {
             result.error =
-                QStringLiteral("%1 is not a non-negative number."
+                QCoreApplication::translate("SnmpBValueParser", "%1 is not a non-negative number."
                                " Counters count up: type a value from 0"
                                " to 4294967295.").arg(body);
             return result;
@@ -308,7 +309,7 @@ Result ParseInteger(const QString &text, const MibTypeInfo *type,
         if (!TrySigned(text, &value))
         {
             result.error =
-                QStringLiteral("%1 is not a whole number."
+                QCoreApplication::translate("SnmpBValueParser", "%1 is not a whole number."
                                " Type a number, or a named value in the"
                                " form \"label (number)\".").arg(body);
             return result;
@@ -371,13 +372,13 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
     {
     case Wire::Integer32:
         return ParseInteger(text, type, false,
-                            QStringLiteral("Integer32"));
+                            QCoreApplication::translate("SnmpBValueParser", "Integer32"));
     case Wire::Counter32:
         return ParseInteger(text, type, true,
-                            QStringLiteral("Counter32"));
+                            QCoreApplication::translate("SnmpBValueParser", "Counter32"));
     case Wire::Gauge32:
         return ParseInteger(text, type, true,
-                            QStringLiteral("Gauge32"));
+                            QCoreApplication::translate("SnmpBValueParser", "Gauge32"));
 
     case Wire::Counter64:
     {
@@ -385,7 +386,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
         if (!TryUnsigned(text, &value))
         {
             result.error =
-                QStringLiteral("%1 is not a 64-bit counter value."
+                QCoreApplication::translate("SnmpBValueParser", "%1 is not a 64-bit counter value."
                                " Type a number from 0 to"
                                " 18446744073709551615.")
                     .arg(StripGrouping(text));
@@ -426,7 +427,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
         }
 
         result.error =
-            QStringLiteral("%1 is not a duration. Type the form this"
+            QCoreApplication::translate("SnmpBValueParser", "%1 is not a duration. Type the form this"
                            " application shows (for example"
                            " \"14d 06:56:07.89\" or \"7.89\") or the raw"
                            " hundredths of a second.").arg(text.trimmed());
@@ -533,7 +534,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
                     if (tooHigh)
                     {
                         result.error =
-                            QStringLiteral("%1 is too high. This form"
+                            QCoreApplication::translate("SnmpBValueParser", "%1 is too high. This form"
                                            " accepts bit numbers up to 1023,"
                                            " and no MIB names bits beyond a"
                                            " few dozen; a longer value goes"
@@ -546,7 +547,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
                     for (const MibNamedNumber &entry : named)
                         labels << entry.name;
                     result.error =
-                        QStringLiteral("%1 is not a bit name of this type."
+                        QCoreApplication::translate("SnmpBValueParser", "%1 is not a bit name of this type."
                                        " The named bits are: %2. Bit"
                                        " numbers and 0x hex are also"
                                        " accepted.")
@@ -585,7 +586,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
         }
 
         result.error =
-            QStringLiteral("%1 is not an OBJECT IDENTIFIER value."
+            QCoreApplication::translate("SnmpBValueParser", "%1 is not an OBJECT IDENTIFIER value."
                            " Type it dotted and numeric"
                            " (for example 1.3.6.1.2.1.1.5.0); the raw"
                            " column of a result row is exactly this"
@@ -622,7 +623,7 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
             if (hex.size() != 4)
             {
                 result.error =
-                    QStringLiteral("%1 does not have four bytes."
+                    QCoreApplication::translate("SnmpBValueParser", "%1 does not have four bytes."
                                    " An IPv4 address is four bytes:"
                                    " type it dotted (192.0.2.10), or"
                                    " give exactly four hex bytes"
@@ -635,14 +636,14 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
         }
 
         result.error =
-            QStringLiteral("%1 is not an IPv4 address."
+            QCoreApplication::translate("SnmpBValueParser", "%1 is not an IPv4 address."
                            " Type it dotted (for example 192.0.2.10).").arg(
                 text.trimmed());
         return result;
     }
     }
 
-    result.error = QStringLiteral("This syntax cannot be set.");
+    result.error = QCoreApplication::translate("SnmpBValueParser", "This syntax cannot be set.");
     return result;
 }
 
@@ -654,12 +655,12 @@ QString ValidateOid(const QString &text)
 
     const QString trimmed = text.trimmed();
     if (trimmed.isEmpty())
-        return QStringLiteral("The OID is empty. Type it dotted and"
+        return QCoreApplication::translate("SnmpBValueParser", "The OID is empty. Type it dotted and"
                               " numeric (for example 1.3.6.1.2.1.1.5.0).");
 
     const QStringList arcs = trimmed.split(QLatin1Char('.'));
     if (arcs.size() < 2 || arcs.size() > 128)
-        return QStringLiteral("%1 is not an OBJECT IDENTIFIER value."
+        return QCoreApplication::translate("SnmpBValueParser", "%1 is not an OBJECT IDENTIFIER value."
                               " Type it dotted and numeric (for example"
                               " 1.3.6.1.2.1.1.5.0), with at most 128"
                               " arcs.").arg(trimmed);
@@ -669,7 +670,7 @@ QString ValidateOid(const QString &text)
     {
         const QString &part = arcs.at(i);
         if (!arc.match(part).hasMatch())
-            return QStringLiteral("%1 is not an OBJECT IDENTIFIER value:"
+            return QCoreApplication::translate("SnmpBValueParser", "%1 is not an OBJECT IDENTIFIER value:"
                                   " arc %2 is not a number. Type it"
                                   " dotted and numeric (for example"
                                   " 1.3.6.1.2.1.1.5.0).")
@@ -678,7 +679,7 @@ QString ValidateOid(const QString &text)
         bool ok = false;
         const qulonglong value = part.toULongLong(&ok);
         if (!ok)
-            return QStringLiteral("%1 is not an OBJECT IDENTIFIER value:"
+            return QCoreApplication::translate("SnmpBValueParser", "%1 is not an OBJECT IDENTIFIER value:"
                                   " arc %2 does not fit an unsigned"
                                   " subidentifier.")
                 .arg(trimmed, QString::number(i + 1));
@@ -686,13 +687,13 @@ QString ValidateOid(const QString &text)
         if (i == 0)
             first = value;
         if (i == 1 && first < 2 && value > 39)
-            return QStringLiteral("%1 is not an OBJECT IDENTIFIER value:"
+            return QCoreApplication::translate("SnmpBValueParser", "%1 is not an OBJECT IDENTIFIER value:"
                                   " under %2 the second arc is at most 39"
                                   " (RFC 2578 section 3.5).")
                 .arg(trimmed, QString::number(first));
     }
     if (first > 2)
-        return QStringLiteral("%1 is not an OBJECT IDENTIFIER value: the"
+        return QCoreApplication::translate("SnmpBValueParser", "%1 is not an OBJECT IDENTIFIER value: the"
                               " first arc is at most 2 (RFC 2578"
                               " section 3.5).").arg(trimmed);
     return QString();
