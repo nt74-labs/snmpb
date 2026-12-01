@@ -151,7 +151,7 @@ void TestQueryModels::cellsCarryTheExpectedColumns()
 {
     QueryResultModel model;
     model.appendEntry(entry(".1.3.6.1.2.1.1.5.0", "sysName.0", "DisplayString",
-                            "snmp-test-01"));
+                            "lab-agent"));
     model.appendEntry(entry(".1.3.6.1.2.1.1.6.0", "sysLocation.0", "DisplayString",
                             "rack 1"));
 
@@ -173,7 +173,7 @@ void TestQueryModels::cellsCarryTheExpectedColumns()
     QCOMPARE(model.data(model.index(0, QueryResultModel::TypeColumn)).toString(),
              QStringLiteral("DisplayString"));
     QCOMPARE(model.data(model.index(0, QueryResultModel::ValueColumn)).toString(),
-             QStringLiteral("snmp-test-01"));
+             QStringLiteral("lab-agent"));
     QCOMPARE(model.data(model.index(0, QueryResultModel::StatusColumn)).toString(),
              QString());
 }
@@ -211,14 +211,14 @@ void TestQueryModels::proxyMatchesEveryColumn()
     proxy.setSourceModel(&model);
 
     model.appendEntry(entry("1.3.6.1.2.1.1.5.0", "sysName.0", "DisplayString",
-                            "snmp-test-01"));
+                            "lab-agent"));
     model.appendEntry(entry("1.3.6.1.2.1.2.1.0", "ifNumber.0", "Integer32", "2"));
     model.appendEntry(entry("1.3.6.1.2.1.31.1.1.1.1.7", "ifName.7", "DisplayString",
                             "GigabitEthernet0/7"));
 
     // One row matches in the value column, one in the name column and one in
     // the OID column: filtering must look at all of them.
-    proxy.setFilterText(QStringLiteral("snmp-test"));
+    proxy.setFilterText(QStringLiteral("lab-agent"));
     QCOMPARE(proxy.rowCount(), 1);
 
     proxy.setFilterText(QStringLiteral("ifNumber"));
@@ -282,7 +282,7 @@ void TestQueryModels::proxyFiltersRowsAddedAfterTheFilter()
     model.appendEntry(entry("1.3.6.1.2.1.31.1.1.1.1.1", "ifName.1",
                             "DisplayString", "eth0"));
     model.appendEntry(entry("1.3.6.1.2.1.1.5.0", "sysName.0",
-                            "DisplayString", "snmp-test-01"));
+                            "DisplayString", "lab-agent"));
 
     QCOMPARE(proxy.rowCount(), 1);
     QCOMPARE(proxy.index(0, QueryResultModel::ObjectColumn).data().toString(),

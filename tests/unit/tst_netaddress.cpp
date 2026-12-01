@@ -30,7 +30,7 @@ private slots:
 
 void TestNetAddress::classifiesLiterals()
 {
-    QCOMPARE(NetAddress::Classify(QStringLiteral("10.23.23.19")),
+    QCOMPARE(NetAddress::Classify(QStringLiteral("192.0.2.10")),
              NetAddress::Kind::Ipv4);
     QCOMPARE(NetAddress::Classify(QStringLiteral("255.255.255.255")),
              NetAddress::Kind::Ipv4);
@@ -42,9 +42,9 @@ void TestNetAddress::classifiesLiterals()
              NetAddress::Kind::Ipv6);
 
     // A numeric group above 255 is a mistyped address, not a host name.
-    QCOMPARE(NetAddress::Classify(QStringLiteral("10.23.23.300")),
+    QCOMPARE(NetAddress::Classify(QStringLiteral("192.0.2.300")),
              NetAddress::Kind::Invalid);
-    QCOMPARE(NetAddress::Classify(QStringLiteral("10.23.23")),
+    QCOMPARE(NetAddress::Classify(QStringLiteral("192.0.2")),
              NetAddress::Kind::Invalid);
 }
 
@@ -107,7 +107,7 @@ void TestNetAddress::problemNamesTheCause()
     // Each failure mode names its specific cause, not one generic sentence.
     const QString empty = NetAddress::DescribeProblem(QString());
     QVERIFY(empty.contains(QStringLiteral("empty")));
-    QVERIFY(empty.contains(QStringLiteral("10.23.23.19")));
+    QVERIFY(empty.contains(QStringLiteral("192.0.2.10")));
 
     const QString spaces = NetAddress::DescribeProblem(QStringLiteral("a b"));
     QVERIFY(spaces.contains(QStringLiteral("space")));
@@ -118,11 +118,11 @@ void TestNetAddress::problemNamesTheCause()
     QVERIFY(slash.contains(QStringLiteral("port"), Qt::CaseInsensitive));
 
     const QString range =
-        NetAddress::DescribeProblem(QStringLiteral("10.23.23.300"));
+        NetAddress::DescribeProblem(QStringLiteral("192.0.2.300"));
     QVERIFY(range.contains(QStringLiteral("0 and 255")));
 
     // A literal is usable and produces no complaint.
-    QVERIFY(NetAddress::DescribeProblem(QStringLiteral("10.23.23.19")).isEmpty());
+    QVERIFY(NetAddress::DescribeProblem(QStringLiteral("192.0.2.10")).isEmpty());
     QVERIFY(NetAddress::DescribeProblem(QStringLiteral("::1")).isEmpty());
 }
 

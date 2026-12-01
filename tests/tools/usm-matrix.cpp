@@ -35,7 +35,7 @@
 //
 // Build and run: see usm-matrix.sh next to this file.
 //
-//     usm-matrix 10.23.23.19 161 authpass123 privpass123
+//     usm-matrix 192.0.2.10 161 authpass123 privpass123
 
 #include <snmp_pp/snmp_pp.h>
 #include <snmp_pp/mp_v3.h>
@@ -170,7 +170,7 @@ int main(int argc, char **argv)
     if (argc < 3) {
         std::fprintf(stderr,
                      "usage: %s <host> <port> [authpass] [privpass]\n"
-                     "  e.g. %s 10.23.23.19 161 authpass123 privpass123\n",
+                     "  e.g. %s 192.0.2.10 161 authpass123 privpass123\n",
                      argv[0], argv[0]);
         return 2;
     }

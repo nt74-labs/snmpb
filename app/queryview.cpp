@@ -108,7 +108,7 @@ QueryView::QueryView(QWidget *parent)
 
     m_table_view = new QTableView(this);
     setupView(m_table_view, m_table_proxy);
-    // A table instance is an OID suffix ("10.23.23.19", "1.3"), so column
+    // A table instance is an OID suffix ("192.0.2.10", "1.3"), so column
     // sorting would order rows lexicographically. Rows stay in walk order,
     // which is the order the table defines.
     m_table_view->setSortingEnabled(false);

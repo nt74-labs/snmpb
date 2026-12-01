@@ -30,7 +30,7 @@ dumped cleanly on the Debian lab, differently per locale). The patch
 replaces the locale call with the fixed ASCII range 0x20–0x7E, which is
 what a hexdump's ASCII column means; `nonprintable_char` ('.') already
 covers everything else. Verified 2026-11-26: a v3 walk against
-10.23.23.19:161 logs the engine ID as hex + dots only, on both the macOS
+192.0.2.10:161 logs the engine ID as hex + dots only, on both the macOS
 locale and the lab's `C.UTF-8`.
 
 ## 0006-msvc-transport-includes.patch (4.0.2)
@@ -53,8 +53,8 @@ Fixes four defects in `TcpTransportMapping`, all in the client role:
 1. **A second target was served by the first connection.** `send()` called
    `connect()` on an already-connected socket; the kernel answers `EISCONN`,
    which the code treats as success, so the datagram went to the previous
-   agent. Measured 2026-11-20: after a successful GET to 10.23.23.19:161, a
-   GET to 10.23.23.17:16999 (no listener) returned `snmp-test-01`'s sysName.
+   agent. Measured 2026-11-20: after a successful GET to 192.0.2.10:161, a
+   GET to 192.0.2.11:16999 (no listener) returned `the lab agent`'s sysName.
 2. **Connect blocked the caller for the kernel's SYN timeout.** Against a
    filtered port on the same LAN that was 75 s inside `Snmp::get()`, which in
    a GUI is a frozen window. The patch makes the connect non-blocking with a
@@ -78,10 +78,10 @@ the previous one was closed, which is what the profile switch and the
 agent-restart cases need.
 
 Measured with `tests/tools/tcp-probe` on 2026-11-20: GET, GETNEXT, GETBULK,
-WALK (38 rows) and SET over TCP against net-snmp on 10.23.23.19:161; a switch
+WALK (38 rows) and SET over TCP against net-snmp on 192.0.2.10:161; a switch
 to a refused target fails with `SNMP_CLASS_TL_FAILED`; the switch back works.
 
-Upstream report: `~/projects/agent-reports/2026-11-20-snmpb-tcp-transport.md`.
+Upstream report: the 2026-11-20 TCP transport report (sent upstream).
 
 ## 0002-tls-client.patch (4.0.2)
 
@@ -124,7 +124,7 @@ fatal read or write, so the next request reconnects instead of writing into a
 half-closed socket.
 
 Measured with `tests/tools/tls-probe` on 2026-11-20 against net-snmp 5.9.4
-with a throwaway CA (test-host, `tlstcp:1161`): GET, GETNEXT, GETBULK, WALK and SET
+with a throwaway CA (the lab TLS agent, `tlstcp:1161`): GET, GETNEXT, GETBULK, WALK and SET
 over TLS; a wrong trust store, a wrong identity, a missing client certificate
 and a pinned-fingerprint mismatch each report their own reason.
 
@@ -135,7 +135,7 @@ response or REPORT with the outstanding request by comparing the security
 name. For USM the same user name appears on both sides; for TSM the incoming
 securityName is the *sender's* certificate identity (RFC 5591 §5.2), so a
 client called `snmpb-client` receives a response derived from the agent's
-certificate (`snmp-test-01`) and every reply was rejected with
+certificate (`the lab agent`) and every reply was rejected with
 `SNMPv3_MP_MATCH_ERROR`. The check is now skipped for TSM only; USM keeps it.
 Correlation remains by msgID/reqID, and the TLS session has already
 authenticated the peer.

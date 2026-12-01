@@ -294,11 +294,11 @@ void TestValue::oidKeepsBothForms()
 
 void TestValue::addressIsDotted()
 {
-    const auto view = ValueFormatting::Address(Bytes({10, 23, 23, 19}));
+    const auto view = ValueFormatting::Address(Bytes({192, 0, 2, 10}));
 
     QCOMPARE(view.kind, ValueFormatting::Kind::Address);
-    QCOMPARE(view.pretty, QStringLiteral("10.23.23.19"));
-    QCOMPARE(view.raw, QStringLiteral("10.23.23.19"));
+    QCOMPARE(view.pretty, QStringLiteral("192.0.2.10"));
+    QCOMPARE(view.raw, QStringLiteral("192.0.2.10"));
 }
 
 void TestValue::bitsAreNamed()

@@ -26,7 +26,7 @@ bool IsAsciiDigit(const QChar ch)
 }
 
 // Dotted quad, checked by hand rather than by a regex so the 0..255 range can
-// be reported precisely ("10.23.23.300" is not a name either).
+// be reported precisely ("192.0.2.300" is not a name either).
 bool IsIpv4Literal(const QString &text, bool *lookedNumeric)
 {
     const QStringList parts = text.split(QLatin1Char('.'));
@@ -202,7 +202,7 @@ QString DescribeProblem(const QString &text, bool allowUnresolved)
     case Kind::Empty:
         return QStringLiteral(
             "The agent address is empty. Enter an IP address (for example "
-            "10.23.23.19) or a DNS name (for example switch-01.example.net).");
+            "192.0.2.10) or a DNS name (for example switch-01.example.net).");
 
     case Kind::Ipv4:
     case Kind::Ipv6:
@@ -218,7 +218,7 @@ QString DescribeProblem(const QString &text, bool allowUnresolved)
         return QStringLiteral(
                    "\"%1\" is a valid DNS name but this machine cannot resolve "
                    "it. Check the spelling, or enter the numeric address "
-                   "(for example 10.23.23.19).")
+                   "(for example 192.0.2.10).")
             .arg(value);
 
     case Kind::Invalid:

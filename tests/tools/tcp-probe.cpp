@@ -17,7 +17,7 @@
 //
 // Build and run: see tcp-probe.sh next to this file.
 //
-//     tcp-probe 10.23.23.19 161 public
+//     tcp-probe 192.0.2.10 161 public
 
 #include <snmp_pp/snmp_pp.h>
 #include <snmp_pp/tcp_transport_mapping.h>

@@ -9,11 +9,11 @@
 # the question is whether TCP works under *our* event loop, not under a
 # reference client.
 #
-#     ./tcp-probe.sh 10.23.23.19 161 public
-#     SNMPPP_PREFIX=$HOME/snmpb-deps-4 ./tcp-probe.sh 10.23.23.19 161 public
+#     ./tcp-probe.sh <lab-agent-address> 161 public
+#     SNMPPP_PREFIX=$HOME/snmpb-deps-4 ./tcp-probe.sh <lab-agent-address> 161 public
 #
 # The lab agent listens on udp:161 and tcp:161 (see
-# ~/projects/homelab-ops/fleet-infra/ct161-snmp-test-01/README.md).
+# the lab agent documentation).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -5,7 +5,7 @@ what it means, and what to do about it. Phase 6 requires this to be written
 down once instead of paraphrased per dialog; Phase 8's manual draws its
 troubleshooting table from here.
 
-Strings are quoted exactly as rendered (measured 2026-11-20 on test-host against
+Strings are quoted exactly as rendered (measured 2026-11-20 on the lab host against
 the lab agent, unless the row says otherwise). Placeholders that depend on the
 user's data are shown as `⟨…⟩`.
 
@@ -36,7 +36,7 @@ was sent and this is what came back".
 | TCP port closed, TCP not enabled on the agent | Results status | `Transport error: SNMP++: Transport operation failed — connect failed: Connection refused` | The profile is on TCP (`Transport: TCP`) but the agent only serves UDP, or the port is wrong. |
 | Address is not an IP literal or a DNS name | Modal, on Accept of the agent profile | `Profile "⟨name⟩" cannot be used yet:` then `"⟨address⟩" is neither an IP address nor a DNS name. A DNS name is made of letters, digits, hyphens and underscores, separated by dots (for example switch-01.example.net).` | The request was never attempted. Correct the address; the dialog stays open with the other edits intact. |
 | Dotted address out of range | Modal, on Accept | `"⟨address⟩" is not a valid IPv4 address: each of the four parts must be a number between 0 and 255.` | A four-group numeric string is treated as an IPv4 attempt, not as a host name, so the message points at the octet that is wrong. |
-| A valid host name this machine cannot resolve | Modal, on Accept | `"⟨address⟩" is a valid DNS name but this machine cannot resolve it. Check the spelling, or enter the numeric address (for example 10.23.23.19).` | A profile pointing at a name that does not resolve has no use; refusing it here is better than a query-time `Timeout` that names neither the profile nor the field. |
+| A valid host name this machine cannot resolve | Modal, on Accept | `"⟨address⟩" is a valid DNS name but this machine cannot resolve it. Check the spelling, or enter the numeric address (for example 192.0.2.10).` | A profile pointing at a name that does not resolve has no use; refusing it here is better than a query-time `Timeout` that names neither the profile nor the field. |
 | Space or `/` in the address | Modal, on Accept | `The agent address contains a space...` / `The agent address contains "/". The port has its own field; remove the "/" and the number after it.` | The library splits the address on `/`; a pasted `10.0.0.1/161` would be read as a different target. |
 | Port not 1..65535 | Modal, on Accept | `Profile "⟨name⟩" has an invalid port "⟨value⟩".` then `A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for notifications.` | Fix the port or leave it empty only for a template profile with no address. |
 | TLS profile whose security name is empty | Modal | `The TLS settings of profile "⟨name⟩" cannot be used:` then `The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.` | A TLS profile needs the TSM security name the agent will derive from the certificate (net-snmp: `certSecName`). Fill it in the profile. |
