@@ -1974,17 +1974,23 @@ iteration; parked until the next packaging pass).
   template is stale; user-visible strings outside `tr()` in
   `netaddress.cpp`, `valueparser.cpp`, `tlssupport.cpp`,
   `mibdescribe.cpp`.
-- New translations for the professional-application set: zh_CN, ru_RU,
-  sv_SE, el_GR, fr_FR, it_IT, es_ES, pt_PT (English is the source
-  language, not a target). Phased: first regenerate the stale template
-  with `lupdate`, finish uk_UA as the pilot that proves the workflow
-  (905 of 912 messages today), then add the rest - each new language is
-  a `.ts` file plus a CMake `qt_add_translations` entry once the
-  pipeline exists. Every string must sit inside `tr()` (the four files
-  named above still have user-visible strings outside it); translations
-  need native-speaker review before shipping - a raw machine pass is a
-  starting draft, not a release. Wire encoding is unaffected: `tr()`
-  works on `QString`, and the wire conversion (UTF-8) happens after.
+- New translations for the professional-application set. Done
+  (2026-12-01): the template regenerated with `lupdate` (1050 strings),
+  the four files with user-visible strings outside `tr()` wrapped
+  (`QCoreApplication::translate` in the widget-free namespaces), and a
+  batch pipeline in `tools/translate-ts.py` (Clankers: DeepSeek
+  drafts, GLM reviews each chunk, placeholder parity is checked per
+  string) produced machine drafts for uk_UA, zh_CN, ru_RU, sv_SE,
+  el_GR, fr_FR, it_IT, es_ES, pt_PT - 1010..1050 of 1050 strings each,
+  zero placeholder mismatches, all compiled by lrelease. English is the
+  default language: the application loads a translation only when
+  `SNMPB_LANG` is set, never from the system locale (a future
+  in-application picker can build on that gate). The drafts still need
+  native-speaker review before any locale is advertised as shipped -
+  they sit behind the `SNMPB_LANG` gate until then; a raw machine pass
+  is a starting draft, not a release. Wire encoding is unaffected:
+  `tr()` works on `QString`, and the wire conversion (UTF-8) happens
+  after.
 
 - Input validation, whole-app pass (done 2026-12-01; the 2026-11-30
   audit lives in `input-validation-audit.md` in the working notes):

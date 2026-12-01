@@ -121,22 +121,34 @@ int main( int argc, char ** argv )
     if (!positional.isEmpty())
         file_to_open = positional.first();
 
-    // Qt translations. load() is [[nodiscard]]: a missing catalog is normal
-    // on minimal installs, but it stays observable at debug level instead of
-    // being swallowed.
-    QTranslator l10n_qt;
-    if (!l10n_qt.load("qt_" + QLocale::system().name(),
-                      QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
-        qDebug() << "SnmpB: no Qt translation catalog for"
-                 << QLocale::system().name();
-    app.installTranslator(&l10n_qt);
+    // English is the default language. The application never follows the
+    // system locale on its own: a translation loads only when asked for
+    // with SNMPB_LANG=<locale> (the same variable TRANSLATOR_HOWTO.md
+    // documents for testing a translation). The shipped catalogs are
+    // machine drafts; they stay behind this gate until their
+    // fluent-speaker review, and an in-application language picker can
+    // build on the same gate later.
+    const QByteArray l10n_lang = qgetenv("SNMPB_LANG");
+    if (!l10n_lang.isEmpty())
+    {
+        // Qt translations. load() is [[nodiscard]]: a missing catalog is
+        // normal on minimal installs, but it stays observable at debug
+        // level instead of being swallowed.
+        QTranslator *l10n_qt = new QTranslator(&app);
+        if (!l10n_qt->load("qt_" + l10n_lang,
+                           QLibraryInfo::path(
+                               QLibraryInfo::TranslationsPath)))
+            qDebug() << "SnmpB: no Qt translation catalog for"
+                     << l10n_lang;
+        app.installTranslator(l10n_qt);
 
-    // SnmpB translations
-    QTranslator l10n_app;
-    if (!l10n_app.load(":/i18n/snmpb." + QLocale::system().name()))
-        qDebug() << "SnmpB: no SnmpB translation catalog for"
-                 << QLocale::system().name();
-    app.installTranslator(&l10n_app);
+        // SnmpB translations
+        QTranslator *l10n_app = new QTranslator(&app);
+        if (!l10n_app->load(":/i18n/snmpb." + l10n_lang))
+            qDebug() << "SnmpB: no SnmpB translation catalog for"
+                     << l10n_lang;
+        app.installTranslator(l10n_app);
+    }
 
     // Keyboard operability hook. With SNMPB_FOCUS_TRACE=1 every focus stop
     // is printed with the dialog it belongs to, so "operable without a mouse"
