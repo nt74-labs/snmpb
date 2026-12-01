@@ -1995,17 +1995,17 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location line="+1" />
         <source>mandatory</source>
-        <translation>mandatory</translation>
+        <translation>обов'язковий</translation>
     </message>
     <message>
         <location line="+1" />
         <source>optional</source>
-        <translation>optional</translation>
+        <translation>необов'язковий</translation>
     </message>
     <message>
         <location line="+1" />
         <source>obsolete</source>
-        <translation>obsolete</translation>
+        <translation>застарілий</translation>
     </message>
 </context>
 <context>
@@ -3038,13 +3038,13 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../mibview.cpp" line="+18" />
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Обхід</translation>
     </message>
     <message>
         <location line="+5" />
         <location line="+268" />
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Отримати</translation>
     </message>
     <message>
         <location line="-266" />
@@ -3062,7 +3062,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location line="-250" />
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Встановити…</translation>
     </message>
     <message>
         <location line="+7" />

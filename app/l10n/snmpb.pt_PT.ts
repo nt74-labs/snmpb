@@ -1985,12 +1985,12 @@ A porta é um número entre 1 e 65535: o SNMP utiliza a 161 para consultas e a 1
     <message>
         <location line="+33" />
         <source>current</source>
-        <translation>current</translation>
+        <translation>atual</translation>
     </message>
     <message>
         <location line="+1" />
         <source>deprecated</source>
-        <translation>deprecated</translation>
+        <translation>obsoleto</translation>
     </message>
     <message>
         <location line="+1" />
@@ -3100,7 +3100,7 @@ Tentar carregar o módulo MIB %2 onde este OID está definido?</translation>
         <location line="-14" />
         <location line="+263" />
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Obter seguinte</translation>
     </message>
     <message>
         <location line="-243" />
@@ -3273,7 +3273,7 @@ Tentar carregar o módulo MIB %2 onde este OID está definido?</translation>
     <message>
         <location line="+2" />
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Obter</translation>
     </message>
     <message>
         <location line="+1" />
@@ -3283,7 +3283,7 @@ Tentar carregar o módulo MIB %2 onde este OID está definido?</translation>
     <message>
         <location line="+2" />
         <source>Next</source>
-        <translation>Next</translation>
+        <translation>Seguinte</translation>
     </message>
     <message>
         <location line="+1" />
@@ -3303,7 +3303,7 @@ Tentar carregar o módulo MIB %2 onde este OID está definido?</translation>
     <message>
         <location line="+2" />
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Percorrer</translation>
     </message>
     <message>
         <location line="+1" />
@@ -4621,12 +4621,12 @@ A abortar.</translation>
     <message>
         <location line="+2" />
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Obter</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Obter seguinte</translation>
     </message>
     <message>
         <location line="+1" />
@@ -4641,7 +4641,7 @@ A abortar.</translation>
     <message>
         <location line="+2" />
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Definir…</translation>
     </message>
     <message>
         <location line="+1" />
@@ -5644,52 +5644,52 @@ Os perfis, os caminhos das MIB e a disposição da janela serão perdidos quando
     <message>
         <location line="+10" />
         <source>Nothing to refresh. Add a watch first.</source>
-        <translation>[WatchPanel] Nada para atualizar. Adicione primeiro uma monitorização.</translation>
+        <translation>Nada para atualizar. Adicione primeiro uma monitorização.</translation>
     </message>
     <message>
         <location line="+7" />
         <source>The SNMP session is not ready. Check the startup message in the Log tab, then refresh again.</source>
-        <translation>[WatchPanel] A sessão SNMP não está pronta. Verifique a mensagem de inicialização no separador Registo e volte a atualizar.</translation>
+        <translation>A sessão SNMP não está pronta. Verifique a mensagem de inicialização no separador Registo e volte a atualizar.</translation>
     </message>
     <message>
         <location line="+54" />
         <source>%1 answered</source>
-        <translation>[WatchPanel] %1 respondeu</translation>
+        <translation>%1 respondeu</translation>
     </message>
     <message>
         <location line="+1" />
         <source>%1 failed</source>
-        <translation>[WatchPanel] %1 falhou</translation>
+        <translation>%1 falhou</translation>
     </message>
     <message>
         <location line="+1" />
         <source>%1 changed</source>
-        <translation>[WatchPanel] %1 mudou</translation>
+        <translation>%1 mudou</translation>
     </message>
     <message>
         <location line="+2" />
         <source>%1 not queried: the request failed and the remaining watches go to the same agent.</source>
-        <translation>[WatchPanel] %1 não consultado: o pedido falhou e as restantes monitorizações vão para o mesmo agente.</translation>
+        <translation>%1 não consultado: o pedido falhou e as restantes monitorizações vão para o mesmo agente.</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Refreshed %1 watches: %2.</source>
-        <translation>[WatchPanel] Atualizadas %1 monitorizações: %2.</translation>
+        <translation>Atualizadas %1 monitorizações: %2.</translation>
     </message>
     <message>
         <location line="+1" />
         <source>, </source>
-        <translation>[WatchPanel] , </translation>
+        <translation>, </translation>
     </message>
     <message>
         <location line="+19" />
         <source>No watch selected. Click or arrow onto a row, then remove it.</source>
-        <translation>[WatchPanel] Nenhuma monitorização selecionada. Clique ou navegue com as setas até uma linha e remova-a.</translation>
+        <translation>Nenhuma monitorização selecionada. Clique ou navegue com as setas até uma linha e remova-a.</translation>
     </message>
     <message>
         <location line="+9" />
         <source>Removed the watch for %1.</source>
-        <translation>[WatchPanel] Removida a monitorização de %1.</translation>
+        <translation>Removida a monitorização de %1.</translation>
     </message>
 </context>
 </TS>

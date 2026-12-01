@@ -251,7 +251,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location line="+14" />
         <source>End of MIB View</source>
-        <translation>End of MIB View</translation>
+        <translation>Fine della vista MIB</translation>
     </message>
     <message>
         <location line="+208" />
@@ -430,14 +430,14 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
         <location line="+581" />
         <location line="+190" />
         <source>No Such Object</source>
-        <translation>No Such Object</translation>
+        <translation>Oggetto inesistente</translation>
     </message>
     <message>
         <location line="-768" />
         <location line="+580" />
         <location line="+190" />
         <source>No Such Instance</source>
-        <translation>No Such Instance</translation>
+        <translation>Istanza inesistente</translation>
     </message>
     <message>
         <location line="+804" />
@@ -1257,7 +1257,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa la 161 per le query e la
     <message>
         <location line="+207" />
         <source>Uptime</source>
-        <translation>Uptime</translation>
+        <translation>Tempo di attività</translation>
     </message>
     <message>
         <location line="+74" />
@@ -1564,7 +1564,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa la 161 per le query e la
     <message>
         <location line="+36" />
         <source>Log</source>
-        <translation>Log</translation>
+        <translation>Registro</translation>
     </message>
     <message>
         <location line="+38" />
@@ -3548,7 +3548,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location line="+0" />
         <source>Poll</source>
-        <translation>Poll</translation>
+        <translation>Interroga</translation>
     </message>
     <message>
         <location line="+0" />
@@ -4902,7 +4902,7 @@ Interruzione.</translation>
     <message>
         <location line="+1" />
         <source>Log</source>
-        <translation>Log</translation>
+        <translation>Registro</translation>
     </message>
     <message>
         <location line="+1" />
@@ -5432,82 +5432,82 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location line="+84" />
         <source>&amp;Close</source>
-        <translation>[Varbinds] &amp;Chiudi</translation>
+        <translation>&amp;Chiudi</translation>
     </message>
     <message>
         <location line="+17" />
         <source>SNMP Operation</source>
-        <translation>[Varbinds] Operazione SNMP</translation>
+        <translation>Operazione SNMP</translation>
     </message>
     <message>
         <location line="-95" />
         <source>&amp;New</source>
-        <translation>[Varbinds] &amp;Nuovo</translation>
+        <translation>&amp;Nuovo</translation>
     </message>
     <message>
         <location line="+14" />
         <source>&amp;Edit</source>
-        <translation>[Varbinds] &amp;Modifica</translation>
+        <translation>&amp;Modifica</translation>
     </message>
     <message>
         <location line="+14" />
         <source>&amp;Delete</source>
-        <translation>[Varbinds] &amp;Elimina</translation>
+        <translation>&amp;Elimina</translation>
     </message>
     <message>
         <location line="+11" />
         <source>Delete A&amp;ll</source>
-        <translation>[Varbinds] Elimina &amp;tutti</translation>
+        <translation>Elimina &amp;tutti</translation>
     </message>
     <message>
         <location line="+14" />
         <source>Move &amp;Up</source>
-        <translation>[Varbinds] Sposta &amp;su</translation>
+        <translation>Sposta &amp;su</translation>
     </message>
     <message>
         <location line="+14" />
         <source>Move Do&amp;wn</source>
-        <translation>[Varbinds] Sposta &amp;giù</translation>
+        <translation>Sposta &amp;giù</translation>
     </message>
     <message>
         <location line="+34" />
         <source>&amp;Get</source>
-        <translation>[Varbinds] &amp;Get</translation>
+        <translation>&amp;Get</translation>
     </message>
     <message>
         <location line="+11" />
         <source>Get &amp;Next</source>
-        <translation>[Varbinds] Get &amp;Next</translation>
+        <translation>Get &amp;Next</translation>
     </message>
     <message>
         <location line="+11" />
         <source>Get &amp;Bulk</source>
-        <translation>[Varbinds] Get &amp;Bulk</translation>
+        <translation>Get &amp;Bulk</translation>
     </message>
     <message>
         <location line="+11" />
         <source>&amp;Set</source>
-        <translation>[Varbinds] &amp;Set</translation>
+        <translation>&amp;Set</translation>
     </message>
     <message>
         <location line="+27" />
         <source>Name</source>
-        <translation>[Varbinds] Nome</translation>
+        <translation>Nome</translation>
     </message>
     <message>
         <location line="+5" />
         <source>OID</source>
-        <translation>[Varbinds] OID</translation>
+        <translation>OID</translation>
     </message>
     <message>
         <location line="+5" />
         <source>Syntax</source>
-        <translation>[Varbinds] Sintassi</translation>
+        <translation>Sintassi</translation>
     </message>
     <message>
         <location line="+5" />
         <source>Value</source>
-        <translation>[Varbinds] Valore</translation>
+        <translation>Valore</translation>
     </message>
 </context>
 <context>
@@ -5516,18 +5516,18 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
         <location filename="../varbindsdialog.cpp" line="+74" />
         <location line="+44" />
         <source>New VarBind</source>
-        <translation>[VarbindsDialog] Nuovo VarBind</translation>
+        <translation>Nuovo VarBind</translation>
     </message>
     <message>
         <location line="+34" />
         <location line="+6" />
         <source>Edit VarBind</source>
-        <translation>[VarbindsDialog] Modifica VarBind</translation>
+        <translation>Modifica VarBind</translation>
     </message>
     <message>
         <location line="-5" />
         <source>Select a single variable binding</source>
-        <translation>[VarbindsDialog] Seleziona una singola associazione di variabile</translation>
+        <translation>Seleziona una singola associazione di variabile</translation>
     </message>
 </context>
 <context>
@@ -5535,32 +5535,32 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../watchmodel.cpp" line="+49" />
         <source>changed</source>
-        <translation>[WatchModel] modificato</translation>
+        <translation>modificato</translation>
     </message>
     <message>
         <location line="+33" />
         <source>previous: %1</source>
-        <translation>[WatchModel] precedente: %1</translation>
+        <translation>precedente: %1</translation>
     </message>
     <message>
         <location line="+34" />
         <source>Object</source>
-        <translation>[WatchModel] Oggetto</translation>
+        <translation>Oggetto</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Value</source>
-        <translation>[WatchModel] Valore</translation>
+        <translation>Valore</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Status</source>
-        <translation>[WatchModel] Stato</translation>
+        <translation>Stato</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Changed</source>
-        <translation>[WatchModel] Modificato</translation>
+        <translation>Modificato</translation>
     </message>
 </context>
 <context>
@@ -5568,77 +5568,77 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../watchpanel.cpp" line="+28" />
         <source>Add Current</source>
-        <translation>[WatchPanel] Aggiungi quello corrente</translation>
+        <translation>Aggiungi quello corrente</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Pin the OID currently shown in the address bar</source>
-        <translation>[WatchPanel] Fissa l'OID attualmente visualizzato nella barra degli indirizzi</translation>
+        <translation>Fissa l'OID attualmente visualizzato nella barra degli indirizzi</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Add watch</source>
-        <translation>[WatchPanel] Aggiungi monitoraggio</translation>
+        <translation>Aggiungi monitoraggio</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Remove</source>
-        <translation>[WatchPanel] Rimuovi</translation>
+        <translation>Rimuovi</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Remove the selected watch (Delete)</source>
-        <translation>[WatchPanel] Rimuovi il monitoraggio selezionato (Canc)</translation>
+        <translation>Rimuovi il monitoraggio selezionato (Canc)</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Remove watch</source>
-        <translation>[WatchPanel] Rimuovi monitoraggio</translation>
+        <translation>Rimuovi monitoraggio</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Refresh</source>
-        <translation>[WatchPanel] Aggiorna</translation>
+        <translation>Aggiorna</translation>
     </message>
     <message>
         <location line="+2" />
         <source>Query every watch against the currently selected agent</source>
-        <translation>[WatchPanel] Interroga tutti i monitoraggi sull'agente attualmente selezionato</translation>
+        <translation>Interroga tutti i monitoraggi sull'agente attualmente selezionato</translation>
     </message>
     <message>
         <location line="+1" />
         <source>Refresh watches</source>
-        <translation>[WatchPanel] Aggiorna monitoraggi</translation>
+        <translation>Aggiorna monitoraggi</translation>
     </message>
     <message>
         <location line="+14" />
         <source>Watches</source>
-        <translation>[WatchPanel] Monitoraggi</translation>
+        <translation>Monitoraggi</translation>
     </message>
     <message>
         <location line="+92" />
         <source>No watches pinned yet. Add one from the address bar.</source>
-        <translation>[WatchPanel] Nessun monitoraggio fissato. Aggiungine uno dalla barra degli indirizzi.</translation>
+        <translation>Nessun monitoraggio fissato. Aggiungine uno dalla barra degli indirizzi.</translation>
     </message>
     <message>
         <location line="+22" />
         <source>%1 watches restored from the previous session.</source>
-        <translation>[WatchPanel] %1 monitoraggi ripristinati dalla sessione precedente.</translation>
+        <translation>%1 monitoraggi ripristinati dalla sessione precedente.</translation>
     </message>
     <message>
         <location line="+9" />
         <source>The OID field is empty. Select an object in the MIB tree or a result row, or type an OID, then add the watch again.</source>
-        <translation>[WatchPanel] Il campo OID è vuoto. Seleziona un oggetto nell'albero MIB o una riga dei risultati, oppure digita un OID, quindi aggiungi di nuovo il monitoraggio.</translation>
+        <translation>Il campo OID è vuoto. Seleziona un oggetto nell'albero MIB o una riga dei risultati, oppure digita un OID, quindi aggiungi di nuovo il monitoraggio.</translation>
     </message>
     <message>
         <location line="+13" />
         <source>%1 is already pinned. A watch answers a question once, not twice.</source>
-        <translation>[WatchPanel] %1 è già fissato. Un monitoraggio risponde a una domanda una volta, non due.</translation>
+        <translation>%1 è già fissato. Un monitoraggio risponde a una domanda una volta, non due.</translation>
     </message>
     <message>
         <location line="+6" />
         <source>Pinned %1. Press Refresh to query it.</source>
-        <translation>[WatchPanel] Fissato %1. Premi Aggiorna per interrogarlo.</translation>
+        <translation>Fissato %1. Premi Aggiorna per interrogarlo.</translation>
     </message>
     <message>
         <location line="+10" />

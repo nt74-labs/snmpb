@@ -1594,7 +1594,7 @@ Un puerto es un número entre 1 y 65535: SNMP usa 161 para consultas y 162 para 
     <message>
         <location line="+13" />
         <source>Info</source>
-        <translation>Info</translation>
+        <translation>Información</translation>
     </message>
     <message>
         <location line="+13" />
