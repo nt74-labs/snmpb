@@ -2206,19 +2206,19 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+1" />
         <source>%n errors</source>
-        <translation>%n помилок<numerusform />
+        <translation><numerusform>%n помилок</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n warnings</source>
-        <translation>%n попереджень<numerusform />
+        <translation><numerusform>%n попереджень</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n infos</source>
-        <translation>%n інформаційних повідомлень<numerusform />
+        <translation><numerusform>%n інформаційних повідомлень</numerusform>
         </translation>
     </message>
     <message>
@@ -2239,13 +2239,13 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+6" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation>%n приміток -- натисніть F7, щоб переглянути їх.<numerusform />
+        <translation><numerusform>%n приміток -- натисніть F7, щоб переглянути їх.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>Lint: %n problem(s)</source>
-        <translation>Lint: %n проблем<numerusform />
+        <translation><numerusform>Lint: %n проблем</numerusform>
         </translation>
     </message>
     <message>
@@ -2370,7 +2370,7 @@ Save a copy into your MIB collection instead.</source>
         <location line="+128" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation>Видобуто модулів MIB: %n. Створено такі модулі MIB: %1<numerusform />
+        <translation><numerusform>Видобуто модулів MIB: %n. Створено такі модулі MIB: %1</numerusform>
         </translation>
     </message>
     <message>
@@ -2459,19 +2459,19 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location line="+27" />
         <source>%n file(s) selected</source>
-        <translation>Вибрано файлів: %n<numerusform />
+        <translation><numerusform>Вибрано файлів: %n</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation>%n файл(ів) буде пропущено (не MIB)<numerusform />
+        <translation><numerusform>%n файл(ів) буде пропущено (не MIB)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2" />
         <source>%n module(s) to import</source>
-        <translation>%n модул(ів) буде імпортовано<numerusform />
+        <translation><numerusform>%n модул(ів) буде імпортовано</numerusform>
         </translation>
     </message>
     <message>
@@ -2806,7 +2806,7 @@ Replace it?</source>
     <message numerus="yes">
         <location line="+33" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation>Уже завантажено %n модуль(ів) під час кожного запуску.<numerusform />
+        <translation><numerusform>Уже завантажено %n модуль(ів) під час кожного запуску.</numerusform>
         </translation>
     </message>
     <message>
@@ -2851,7 +2851,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location line="+18" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation>Перемістити %n файл(ів) модулів у кошик?<numerusform />
+        <translation><numerusform>Перемістити %n файл(ів) модулів у кошик?</numerusform>
         </translation>
     </message>
     <message>
@@ -2884,7 +2884,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location line="+388" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation>Повторна спроба для %n модуль(ів) перед рештою: компілятор читає їх лише на чистому дереві.<numerusform />
+        <translation><numerusform>Повторна спроба для %n модуль(ів) перед рештою: компілятор читає їх лише на чистому дереві.</numerusform>
         </translation>
     </message>
     <message>

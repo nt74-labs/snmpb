@@ -148,6 +148,10 @@ int main( int argc, char ** argv )
             qDebug() << "SnmpB: no SnmpB translation catalog for"
                      << l10n_lang;
         app.installTranslator(l10n_app);
+        // Debug-level: what the loaded catalog actually returns for a
+        // tab title, so a silently empty catalog is observable.
+        qDebug() << "SnmpB: catalog lookup of the trap tab:"
+                 << l10n_app->translate("MainW", "Trap Receiver");
     }
 
     // Keyboard operability hook. With SNMPB_FOCUS_TRACE=1 every focus stop

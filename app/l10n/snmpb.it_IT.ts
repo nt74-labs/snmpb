@@ -2206,19 +2206,19 @@ Salvarne invece una copia nella raccolta MIB.</translation>
     <message numerus="yes">
         <location line="+1" />
         <source>%n errors</source>
-        <translation>%n errori<numerusform />
+        <translation><numerusform>%n errori</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n warnings</source>
-        <translation>%n avvisi<numerusform />
+        <translation><numerusform>%n avvisi</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n infos</source>
-        <translation>%n informazioni<numerusform />
+        <translation><numerusform>%n informazioni</numerusform>
         </translation>
     </message>
     <message>
@@ -2239,13 +2239,13 @@ Salvarne invece una copia nella raccolta MIB.</translation>
     <message numerus="yes">
         <location line="+6" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation>%n nota/e -- premere F7 per elencarle.<numerusform />
+        <translation><numerusform>%n nota/e -- premere F7 per elencarle.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>Lint: %n problem(s)</source>
-        <translation>Lint: %n problema/i<numerusform />
+        <translation><numerusform>Lint: %n problema/i</numerusform>
         </translation>
     </message>
     <message>
@@ -2369,7 +2369,7 @@ Salvarne invece una copia nella raccolta MIB.</translation>
         <location line="+128" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation>%n modulo/i MIB estratti. Sono stati creati i seguenti moduli MIB: %1<numerusform />
+        <translation><numerusform>%n modulo/i MIB estratti. Sono stati creati i seguenti moduli MIB: %1</numerusform>
         </translation>
     </message>
     <message>
@@ -2458,19 +2458,19 @@ Salvarne invece una copia nella raccolta MIB.</translation>
     <message numerus="yes">
         <location line="+27" />
         <source>%n file(s) selected</source>
-        <translation>%n file selezionati<numerusform />
+        <translation><numerusform>%n file selezionati</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation>%n file verranno ignorati (non sono file MIB)<numerusform />
+        <translation><numerusform>%n file verranno ignorati (non sono file MIB)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2" />
         <source>%n module(s) to import</source>
-        <translation>%n moduli da importare<numerusform />
+        <translation><numerusform>%n moduli da importare</numerusform>
         </translation>
     </message>
     <message>
@@ -2805,7 +2805,7 @@ Sostituirlo?</translation>
     <message numerus="yes">
         <location line="+33" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation>%n modulo/i sono già caricati a ogni avvio.<numerusform />
+        <translation><numerusform>%n modulo/i sono già caricati a ogni avvio.</numerusform>
         </translation>
     </message>
     <message>
@@ -2850,7 +2850,7 @@ Usa Rimuovi per interrompere la compilazione di un modulo, oppure Importa una co
     <message numerus="yes">
         <location line="+18" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation>Spostare %n file di modulo nel cestino?<numerusform />
+        <translation><numerusform>Spostare %n file di modulo nel cestino?</numerusform>
         </translation>
     </message>
     <message>
@@ -2883,7 +2883,7 @@ Usa Rimuovi per interrompere la compilazione di un modulo, oppure Importa una co
     <message numerus="yes">
         <location line="+388" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation>Nuovo tentativo per %n modulo/i prima degli altri: il compilatore li legge solo su un albero appena creato.<numerusform />
+        <translation><numerusform>Nuovo tentativo per %n modulo/i prima degli altri: il compilatore li legge solo su un albero appena creato.</numerusform>
         </translation>
     </message>
     <message>

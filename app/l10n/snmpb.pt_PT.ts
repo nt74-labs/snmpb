@@ -2206,19 +2206,19 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
     <message numerus="yes">
         <location line="+1" />
         <source>%n errors</source>
-        <translation>%n erros<numerusform />
+        <translation><numerusform>%n erros</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n warnings</source>
-        <translation>%n avisos<numerusform />
+        <translation><numerusform>%n avisos</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1" />
         <source>%n infos</source>
-        <translation>%n informações<numerusform />
+        <translation><numerusform>%n informações</numerusform>
         </translation>
     </message>
     <message>
@@ -2239,13 +2239,13 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
     <message numerus="yes">
         <location line="+6" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation>%n nota(s) -- prima F7 para as listar.<numerusform />
+        <translation><numerusform>%n nota(s) -- prima F7 para as listar.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>Lint: %n problem(s)</source>
-        <translation>Lint: %n problema(s)<numerusform />
+        <translation><numerusform>Lint: %n problema(s)</numerusform>
         </translation>
     </message>
     <message>
@@ -2370,7 +2370,7 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
         <location line="+128" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation>Foram extraídos %n módulo(s) MIB. Foram criados os seguintes módulos MIB: %1<numerusform />
+        <translation><numerusform>Foram extraídos %n módulo(s) MIB. Foram criados os seguintes módulos MIB: %1</numerusform>
         </translation>
     </message>
     <message>
@@ -2459,19 +2459,19 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
     <message numerus="yes">
         <location line="+27" />
         <source>%n file(s) selected</source>
-        <translation>%n ficheiro(s) selecionado(s)<numerusform />
+        <translation><numerusform>%n ficheiro(s) selecionado(s)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+5" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation>%n ficheiro(s) serão ignorados (não são MIBs)<numerusform />
+        <translation><numerusform>%n ficheiro(s) serão ignorados (não são MIBs)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2" />
         <source>%n module(s) to import</source>
-        <translation>%n módulo(s) a importar<numerusform />
+        <translation><numerusform>%n módulo(s) a importar</numerusform>
         </translation>
     </message>
     <message>
@@ -2806,7 +2806,7 @@ Substituir?</translation>
     <message numerus="yes">
         <location line="+33" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation>%n módulo(s) já estão carregados em cada arranque.<numerusform />
+        <translation><numerusform>%n módulo(s) já estão carregados em cada arranque.</numerusform>
         </translation>
     </message>
     <message>
@@ -2851,7 +2851,7 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
     <message numerus="yes">
         <location line="+18" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation>Mover %n ficheiro(s) de módulo para o lixo?<numerusform />
+        <translation><numerusform>Mover %n ficheiro(s) de módulo para o lixo?</numerusform>
         </translation>
     </message>
     <message>
@@ -2884,7 +2884,7 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
     <message numerus="yes">
         <location line="+388" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation>A tentar novamente %n módulo(s) antes dos restantes: o compilador só os lê numa árvore nova.<numerusform />
+        <translation><numerusform>A tentar novamente %n módulo(s) antes dos restantes: o compilador só os lê numa árvore nova.</numerusform>
         </translation>
     </message>
     <message>
