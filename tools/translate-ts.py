@@ -17,6 +17,7 @@
 
 import concurrent.futures
 import json
+import html
 import re
 import sys
 import time
@@ -106,6 +107,38 @@ def parse_json_array(text, expected):
 
 def placeholders(s):
     return sorted(re.findall(r"%L?\d+", s))
+
+
+TAG_RE = re.compile(r"<[a-zA-Z/!][^>]*>")
+
+
+def normalize_richtext(text):
+    # Escape angle brackets that sit BETWEEN tags: those are displayed
+    # characters (e.g. "Name <mail>"), not markup.
+    parts = TAG_RE.split(text)
+    tags = TAG_RE.findall(text)
+    out = []
+    for i, part in enumerate(parts):
+        out.append(part.replace("<", "&lt;").replace(">", "&gt;"))
+        if i < len(tags):
+            out.append(tags[i])
+    return "".join(out)
+
+
+def sanitize(src, text):
+    # Models tend to echo markup HTML-escaped inside their JSON strings
+    # ("&lt;span ..."), which Qt then renders as visible code. Undo the
+    # escaping when the source carries markup, or when the text itself
+    # came back escaped.
+    if re.search(r"<[a-zA-Z/][^>]*>", src) or "&lt;" in text or "&gt;" in text:
+        for _ in range(3):
+            new = html.unescape(text)
+            if new == text:
+                break
+            text = new
+    if TAG_RE.search(src):
+        text = normalize_richtext(text)
+    return text
 
 
 def load_template(path):
@@ -216,7 +249,9 @@ def main():
                 tr = ET.SubElement(msg, "translation")
             text = flat[k] if k < len(flat) else None
             k += 1
+            src = msg.findtext("source") or ""
             if text:
+                text = sanitize(src, text)
                 # Plural messages carry <numerusform> children, not text;
                 # lrelease rejects raw %n in a plain translation.
                 if msg.get("numerus") == "yes":
