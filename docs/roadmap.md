@@ -1818,7 +1818,13 @@ behaviour change:
    list is a plain parameter now)
 3. Capture the profile when an operation starts; give each operation a
    heap context passed as the callback data and owned past
-   `SESSION_DESTROYED`.
+   `SESSION_DESTROYED`. **done 2026-11-30** (every operation carries an
+   `OperationContext` - root, budget, walk seed, page profile, loading
+   policy, counters - as the snmp++ callback data; the mid-walk profile
+   re-read is gone; the synchronous TCP/TLS page loop borrows its context
+   with `own=false`; repairs step 2's stale-`theoid` walk regression;
+   verified live: walk 36/35 objects, Get/Next/Bulk after, summary from
+   the context counters)
 4. Then `SnmpSession` (owning the trap receiver), `TableWalker` made
    asynchronous, `VarbindsDialog`; `Agent` stays as a thin controller.
 
