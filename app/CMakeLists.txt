@@ -332,8 +332,55 @@ if(TARGET Qt6::lupdate)
     qt_add_translations(snmpb
         TS_FILES ${SNMPB_TS_PATHS}
         RESOURCE_PREFIX /i18n)
+
+    # Qt's own strings (standard buttons, line-edit context menus, file
+    # dialogs) live in qtbase_<locale>.qm. Embed the ones matching our
+    # locales so a translated UI does not mix English standard dialogs.
+    # Soft-missing: a Qt install without the qttranslations component
+    # only loses those strings, the application still builds.
+    # Qt names its catalogs without the country part where the language
+    # alone is unambiguous (uk, sv, el...), and ships pt_BR only. Alias
+    # each found catalog to our locale name so main.cpp loads them
+    # beside the SnmpB ones under /i18n/qtbase.<locale>.qm.
+    set(SNMPB_QTBASE_ENTRIES "")
+    set(SNMPB_QTBASE_MISSES "")
+    foreach(lang ${SNMPB_TS_FILES})
+        if(lang STREQUAL "zh_CN")
+            set(SNMPB_QTLANG "zh_CN")
+        elseif(lang STREQUAL "pt_PT")
+            set(SNMPB_QTLANG "pt_BR")
+        elseif(lang MATCHES "^(uk|ru|sv|el|fr|it|es)_[A-Z][A-Z]$")
+            set(SNMPB_QTLANG "${CMAKE_MATCH_1}")
+        else()
+            set(SNMPB_QTLANG "${lang}")
+        endif()
+        file(GLOB SNMPB_QTBASE_QM
+            "${Qt6_DIR}/../../../translations/qtbase_${SNMPB_QTLANG}.qm"
+            "/usr/share/qt6/translations/qtbase_${SNMPB_QTLANG}.qm"
+            "/usr/lib64/qt6/translations/qtbase_${SNMPB_QTLANG}.qm")
+        if(SNMPB_QTBASE_QM)
+            list(GET SNMPB_QTBASE_QM 0 SNMPB_QTBASE_ONE)
+            string(APPEND SNMPB_QTBASE_ENTRIES
+                "  <file alias=\"qtbase.${lang}.qm\">${SNMPB_QTBASE_ONE}</file>\n")
+        else()
+            string(APPEND SNMPB_QTBASE_MISSES "${lang}:${SNMPB_QTLANG} ")
+        endif()
+        unset(SNMPB_QTBASE_QM)
+    endforeach()
+    if(SNMPB_QTBASE_ENTRIES)
+        file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/snmpb_qttranslations.qrc"
+            "<RCC>\n  <qresource prefix=\"/i18n\">\n"
+            "${SNMPB_QTBASE_ENTRIES}"
+            "  </qresource>\n</RCC>\n")
+        target_sources(snmpb PRIVATE
+            "${CMAKE_CURRENT_BINARY_DIR}/snmpb_qttranslations.qrc")
+    endif()
+    if(SNMPB_QTBASE_MISSES)
+        message(STATUS "No Qt standard-dialog catalogs for: "
+                "${SNMPB_QTBASE_MISSES}(those dialogs stay English)")
+    endif()
 else()
-    message(STATUS "Qt6 LinguistTools not found: translations will not be built")
+    message(STATUS "Qt6_DIR is ${Qt6_DIR}: Qt6 LinguistTools not found: translations will not be built")
 endif()
 
 # ---------------------------------------------------------------------------

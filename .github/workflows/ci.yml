@@ -100,7 +100,7 @@ jobs:
         run: |
           tools/qt-archive-install.sh \
             linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg icu --prefix "$PWD/qt-6.12.1"
+            qtbase qtsvg qttools qttranslations icu --prefix "$PWD/qt-6.12.1"
 
       - name: Configure, build, test
         run: |
@@ -147,7 +147,7 @@ jobs:
         run: |
           tools/qt-archive-install.sh \
             linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg icu --prefix "$PWD/qt-6.12.1"
+            qtbase qtsvg qttools qttranslations icu --prefix "$PWD/qt-6.12.1"
 
       - name: Configure, build, test
         env:
@@ -224,7 +224,7 @@ jobs:
         run: |
           tools/qt-archive-install.sh \
             windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64 \
-            qtbase qtsvg --prefix /c/Qt/6.12.1/msvc2022_64
+            qtbase qtsvg qttools qttranslations --prefix /c/Qt/6.12.1/msvc2022_64
 
       - name: Cache vcpkg binaries (x64-windows)
         id: cache-vcpkg

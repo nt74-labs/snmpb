@@ -155,6 +155,16 @@ int main( int argc, char ** argv )
             qDebug() << "SnmpB: no SnmpB translation catalog for"
                      << l10n_lang;
         app.installTranslator(l10n_app);
+
+        // Qt's own strings (standard buttons, line-edit context menus,
+        // file dialogs). Embedded beside the SnmpB catalogs when the
+        // build found them; a missing catalog is normal on minimal
+        // installs and stays observable at debug level.
+        QTranslator *l10n_qtbase = new QTranslator(&app);
+        if (!l10n_qtbase->load(":/i18n/qtbase." + l10n_lang))
+            qDebug() << "SnmpB: no Qt standard-dialog catalog for"
+                     << l10n_lang;
+        app.installTranslator(l10n_qtbase);
         // Debug-level: what the loaded catalog actually returns for a
         // tab title, so a silently empty catalog is observable.
         qDebug() << "SnmpB: catalog lookup of the trap tab:"

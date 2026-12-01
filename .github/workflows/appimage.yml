@@ -79,7 +79,7 @@ jobs:
         run: |
           tools/qt-archive-install.sh \
             linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg icu --prefix "$QT_PREFIX"
+            qtbase qtsvg qttools qttranslations icu --prefix "$QT_PREFIX"
 
       - name: Configure, build
         run: |
