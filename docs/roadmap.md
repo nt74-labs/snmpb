@@ -1954,6 +1954,37 @@ only as the original 2004-2017 credit.
   template is stale; user-visible strings outside `tr()` in
   `netaddress.cpp`, `valueparser.cpp`, `tlssupport.cpp`,
   `mibdescribe.cpp`.
+- New translations for the professional-application set: zh_CN, ru_RU,
+  sv_SE, el_GR, fr_FR, it_IT, es_ES, pt_PT (English is the source
+  language, not a target). Phased: first regenerate the stale template
+  with `lupdate`, finish uk_UA as the pilot that proves the workflow
+  (905 of 912 messages today), then add the rest - each new language is
+  a `.ts` file plus a CMake `qt_add_translations` entry once the
+  pipeline exists. Every string must sit inside `tr()` (the four files
+  named above still have user-visible strings outside it); translations
+  need native-speaker review before shipping - a raw machine pass is a
+  starting draft, not a release. Wire encoding is unaffected: `tr()`
+  works on `QString`, and the wire conversion (UTF-8) happens after.
+
+- Input validation, whole-app pass (2026-11-30 audit,
+  `input-validation-audit.md` in the working notes): the 2026-11-30
+  community work established the pattern (validate at the trust boundary,
+  refuse with a field-named message); extend it. Real bugs: an invalid
+  OID ("foo", "1.3..2") sends a zero-length-OID PDU and fails with a
+  library error instead of naming the field (validate at request time,
+  `agent.cpp` SetupForProfile path); USM passphrases lack the RFC 3414
+  8-octet minimum and the USM registration is now UTF-8; USM user name
+  and context name lack the SnmpAdminString 255-byte cap; the context
+  engine ID lacks the RFC 3411 5..32-octet hex check. Weaknesses:
+  inline QIntValidator on the agent port (range is checked only at
+  accept); clamp trap ports on settings load (bare `toInt()` can yield
+  0); report an unparsable OID-typed varbind value instead of silently
+  sending "0"; share the byte-counted community check with the test
+  agent (its `maxLength` counts chars); explicit `.ui` maxima for
+  MaxRepetitions/NonRepeaters; length caps on TlsSecName/TlsIdentity.
+  Already OK, audited: trap ports, timeout/retries/poll bounds, test
+  agent knobs, TLS paths/pin/min-version, agent address, engine ID
+  generation, discovery range checks.
 
 ### 12.8 Order
 

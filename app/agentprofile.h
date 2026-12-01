@@ -14,6 +14,7 @@
 
 class QFile;
 
+class QLineEdit;
 class AgentProfile: public QObject
 {
     Q_OBJECT
@@ -75,6 +76,7 @@ public:
     int GetTimeout();
     void SetRetriesTimeout(int r, int t);
     
+    bool SetComm(QLineEdit *edit, QString &dest);
     void SetReadComm();
     QString GetReadComm();
     void SetWriteComm();

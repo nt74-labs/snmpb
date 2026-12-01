@@ -920,7 +920,7 @@ public:
         }
         else
         {
-            const QByteArray name = nameOrFile.toLatin1();
+            const QByteArray name = nameOrFile.toLocal8Bit();
             netsnmp_read_module(name.constData());
 
             if (which_module(name.constData()) >= 0)

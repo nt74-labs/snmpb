@@ -152,13 +152,17 @@ void USMProfileManager::Execute ()
         // ... then rebuild it, using the stored profiles
         for (int i = 0; i < users.size(); i++)
         {
-            usm->add_usm_user(OctetStr(users[i]->GetName().toLatin1().data()),
+            // RFC 3414: passphrases are localized to a key from their
+            // UTF-8 encoding; the security name is an SnmpAdminString,
+            // also UTF-8 (RFC 3411). Must match the target-side
+            // conversion in agent.cpp.
+            usm->add_usm_user(OctetStr(users[i]->GetName().toUtf8().constData()),
                               UiAuthToLibAuth(users[i]->GetAuthProto()),
                               UiPrivToLibPriv(users[i]->GetPrivProto()),
-                              OctetStr((const unsigned char *)users[i]->GetAuthPass().toLatin1().data(), 
-                                       users[i]->GetAuthPass().toLatin1().length()), 
-                              OctetStr((const unsigned char *)users[i]->GetPrivPass().toLatin1().data(), 
-                                       users[i]->GetPrivPass().toLatin1().length()));
+                              OctetStr((const unsigned char *)users[i]->GetAuthPass().toUtf8().constData(), 
+                                       users[i]->GetAuthPass().toUtf8().length()), 
+                              OctetStr((const unsigned char *)users[i]->GetPrivPass().toUtf8().constData(), 
+                                       users[i]->GetPrivPass().toUtf8().length()));
         }
 
         // ... then save it to file. save_users writes "<file>.tmp" and
@@ -177,7 +181,7 @@ void USMProfileManager::Execute ()
             const QString plainPath = workdir.path()
                                           + QLatin1String("/usm_users.txt");
             const int saved = usm->save_users(
-                plainPath.toLatin1().constData());
+                plainPath.toLocal8Bit().constData());
             if (saved != SNMPv3_USM_OK)
             {
                 qWarning("SnmpB: could not store the USM users (snmp++ "

@@ -101,7 +101,7 @@ void MibTextEdit::insertFromMimeData( const QMimeData *source )
         QString fileName = url_list[i].toLocalFile();
 
         // Accept only .smi, mib, .pib, or no extension files
-        QString ext = QFileInfo(fileName.toLatin1()).suffix();
+        QString ext = QFileInfo(fileName).suffix();
         if (!fileName.isEmpty() && 
             (ext.isEmpty() || (ext == "smi") || (ext == "mib") || (ext == "pib")))
         {

@@ -289,7 +289,7 @@ void DiscoverySnmp::discover(const UdpAddress &start_addr, unsigned long long nu
 
         if (version != version3)
         {
-            get_community = readcomm.toLatin1().data();
+            get_community = readcomm.toUtf8().constData();
         }
         else
         {
@@ -301,8 +301,8 @@ void DiscoverySnmp::discover(const UdpAddress &start_addr, unsigned long long nu
             else
                 pdu.set_security_level(SNMP_SECURITY_LEVEL_AUTH_PRIV);
 
-            pdu.set_context_name(ctxname.toLatin1().data());
-            pdu.set_context_engine_id(ctxengineid.toLatin1().data());
+            pdu.set_context_name(ctxname.toUtf8().constData());
+            pdu.set_context_engine_id(ctxengineid.toUtf8().constData());
         }
     }
 
@@ -353,7 +353,7 @@ void DiscoverySnmp::discover(const UdpAddress &start_addr, unsigned long long nu
 
                 snmpmsg = new SnmpMessage();
                 if (snmpmsg->loadv3( v3MP::I, pdu, engine_id,
-                                     OctetStr(secname.toLatin1().data()),
+                                     OctetStr(secname.toUtf8().constData()),
                                      SNMP_SECURITY_MODEL_USM,
                                      version) != SNMP_CLASS_SUCCESS)
                     goto next_addr;

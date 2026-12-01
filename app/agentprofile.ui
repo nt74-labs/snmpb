@@ -447,6 +447,9 @@
             <property name="text">
              <string/>
             </property>
+            <property name="maxLength">
+             <number>255</number>
+            </property>
            </widget>
           </item>
           <item row="0" column="0">
@@ -464,6 +467,9 @@
            <widget class="QLineEdit" name="WriteComm">
             <property name="text">
              <string/>
+            </property>
+            <property name="maxLength">
+             <number>255</number>
             </property>
            </widget>
           </item>
