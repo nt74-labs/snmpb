@@ -1291,7 +1291,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+330"/>
+        <location line="+332"/>
+        <source>&amp;Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>&amp;Bookmarks</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1528,7 +1533,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-717"/>
+        <location line="-724"/>
         <source>Trap content</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1593,7 +1598,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+37"/>
         <source>&amp;MIB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1603,7 +1608,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-44"/>
+        <location line="-51"/>
         <source>&amp;Tools</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1613,7 +1618,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+114"/>
+        <location line="+121"/>
         <source>New</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1740,6 +1745,56 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location line="+16"/>
         <source>Esc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../snmpb.cpp" line="+151"/>
+        <source>English</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Українська</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>简体中文</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Русский</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Svenska</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ελληνικά</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Français</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Italiano</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Español</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Português</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3706,7 +3761,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="+113"/>
+        <location filename="../main.cpp" line="+114"/>
         <source>SNMP MIB browser, editor and trap receiver</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4761,7 +4816,7 @@ Aborting.</source>
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="+97"/>
+        <location filename="../snmpb.cpp" line="-63"/>
         <location line="+10"/>
         <source>Unable to drop root privileges: %1</source>
         <translation type="unfinished"></translation>
@@ -4769,12 +4824,13 @@ Aborting.</source>
     <message>
         <location line="+13"/>
         <location line="+16"/>
-        <location line="+446"/>
+        <location line="+483"/>
+        <location line="+57"/>
         <source>SnmpB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-199"/>
+        <location line="-256"/>
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4826,7 +4882,12 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+64"/>
+        <source>The language change takes effect after the application is restarted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+46"/>
         <source>The bookmark&apos;s agent &quot;%1&quot; no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation type="unfinished"></translation>
     </message>

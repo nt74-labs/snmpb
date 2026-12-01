@@ -10,6 +10,7 @@
 #include <QTimer>
 #include <QTranslator>
 #include <QLibraryInfo>
+#include <QSettings>
 #include <csignal>
 #include <cstdio>
 #include <QWidget>
@@ -128,7 +129,13 @@ int main( int argc, char ** argv )
     // machine drafts; they stay behind this gate until their
     // fluent-speaker review, and an in-application language picker can
     // build on the same gate later.
-    const QByteArray l10n_lang = qgetenv("SNMPB_LANG");
+    // The in-application choice (Tools -> Language) wins; SNMPB_LANG stays
+    // as the testing override for when no choice has been made yet.
+    QSettings l10n_settings;
+    const QString l10n_stored =
+        l10n_settings.value("app/language").toString();
+    const QByteArray l10n_lang = l10n_stored.isEmpty()
+        ? qgetenv("SNMPB_LANG") : l10n_stored.toUtf8();
     if (!l10n_lang.isEmpty())
     {
         // Qt translations. load() is [[nodiscard]]: a missing catalog is

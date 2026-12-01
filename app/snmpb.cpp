@@ -140,6 +140,43 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     w.setupUi(mw);
     mainwin = mw;
 
+    // Tools -> Language: one entry per embedded catalog plus English.
+    // The names are native; the label goes through the MainW context so the
+    // menu reads like the rest of the UI. The choice lands in the settings
+    // and takes effect on the next start; live retranslation would need a
+    // retranslate pass over every widget.
+    {
+        struct LangEntry { const char *code, *name; };
+        static const LangEntry langs[] = {
+            {"",      QT_TRANSLATE_NOOP("MainW", "English")},
+            {"uk_UA", QT_TRANSLATE_NOOP("MainW", "\u0423\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430")},
+            {"zh_CN", QT_TRANSLATE_NOOP("MainW", "\u7B80\u4F53\u4E2D\u6587")},
+            {"ru_RU", QT_TRANSLATE_NOOP("MainW", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439")},
+            {"sv_SE", QT_TRANSLATE_NOOP("MainW", "Svenska")},
+            {"el_GR", QT_TRANSLATE_NOOP("MainW", "\u0395\u03BB\u03BB\u03B7\u03BD\u03B9\u03BA\u03AC")},
+            {"fr_FR", QT_TRANSLATE_NOOP("MainW", "Fran\u00E7ais")},
+            {"it_IT", QT_TRANSLATE_NOOP("MainW", "Italiano")},
+            {"es_ES", QT_TRANSLATE_NOOP("MainW", "Espa\u00F1ol")},
+            {"pt_PT", QT_TRANSLATE_NOOP("MainW", "Portugu\u00EAs")},
+        };
+        const QString current =
+            QSettings().value("app/language").toString();
+        auto *group = new QActionGroup(w.menuLanguage);
+        for (const LangEntry &lang : langs)
+        {
+            auto *action = w.menuLanguage->addAction(
+                QCoreApplication::translate("MainW", lang.name));
+            action->setCheckable(true);
+            action->setChecked(current == QString::fromUtf8(lang.code));
+            action->setData(QString::fromUtf8(lang.code));
+            group->addAction(action);
+            connect(action, &QAction::triggered, this, [this, action]
+            {
+                ChangeLanguage(action->data().toString());
+            });
+        }
+    }
+
     // F1 anywhere opens the manual page for what is focused (ADR 0009).
     HelpBroker::Install();
 
@@ -630,6 +667,15 @@ void Snmpb::ManageAgentProfiles(bool)
 void Snmpb::ManageUSMProfiles(bool)
 {
     upm->Execute();
+}
+
+void Snmpb::ChangeLanguage(const QString &locale)
+{
+    QSettings settings;
+    settings.setValue("app/language", locale);
+    QMessageBox::information(nullptr, tr("SnmpB"),
+        tr("The language change takes effect after the application is "
+           "restarted."));
 }
 
 void Snmpb::ManagePreferences(bool)
