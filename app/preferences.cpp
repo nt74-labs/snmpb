@@ -54,9 +54,11 @@ Preferences::Preferences(Snmpb *snmpb)
     QSettings settings;
     settings.beginGroup("network");
     enableipv4 = settings.value("enableipv4", true).toBool();
-    trapport4 = settings.value("trapport4", 162).toInt();
     enableipv6 = settings.value("enableipv6", true).toBool();
-    trapport6 = settings.value("trapport6", 162).toInt();
+    // A hand-edited settings file can carry anything; clamp to the spin
+    // boxes' 1..65535 so a bad value cannot disable the receiver silently.
+    trapport4 = qBound(1, settings.value("trapport4", 162).toInt(), 65535);
+    trapport6 = qBound(1, settings.value("trapport6", 162).toInt(), 65535);
 }
 
 // The preferences form's Ui struct is allocated in Init(); nothing else

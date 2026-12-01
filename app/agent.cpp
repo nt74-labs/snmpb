@@ -13,6 +13,7 @@
 #include "agent.h"
 #include "vbview.h"
 #include "valueformatter.h"
+#include "valueparser.h"
 #include "syntaxnames.h"
 #include "mibbackend.h"
 #include "mibmodule.h"
@@ -675,6 +676,22 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
         return false;
     }
 
+    // The OID text is the user's field, and every request path funnels
+    // through here: reject an unusable one before any PDU is built, with
+    // the cause named, instead of sending a zero-length-OID PDU and
+    // failing inside the library. With explicit varbinds the OID text is
+    // not what goes on the wire (ConfigPduFromSettings skips it).
+    if (vbs == nullptr || vbs->isEmpty())
+    {
+        const QString oid_error = SnmpBValueParser::ValidateOid(oid);
+        if (!oid_error.isEmpty())
+        {
+            *error = tr("The OID of this request is not valid: %1")
+                         .arg(oid_error);
+            return false;
+        }
+    }
+
     // Create an address object from the entered values. The address type
     // selects the snmp++ transport mapping: UdpAddress picks the datagram
     // mapping, TcpAddress the RFC 3430 client mapping (ADR 0006). Nothing
@@ -1333,7 +1350,18 @@ Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
 
         // Not needed, as snmp++ will set it, if the user does not set it
         p->set_context_name(ap->GetContextName().toUtf8().constData());
-        p->set_context_engine_id(ap->GetContextEngineID().toUtf8().constData());
+        // The profile stores the context engine ID as hex text (the same
+        // way the app's own engine ID and the TLS discovery result are
+        // shown); the wire wants the decoded octets, like the TLS path.
+        // A value that is not clean hex (a profile from before the
+        // boundary validation) decodes to nothing and discovery fills it.
+        const QByteArray ctx_engine_id = QByteArray::fromHex(
+            ap->GetContextEngineID().toLatin1());
+        if (!ctx_engine_id.isEmpty())
+            p->set_context_engine_id(OctetStr(
+                reinterpret_cast<const unsigned char *>(
+                    ctx_engine_id.constData()),
+                static_cast<unsigned long>(ctx_engine_id.size())));
     }
 
     return oidobj;

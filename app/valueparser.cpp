@@ -646,4 +646,56 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
     return result;
 }
 
+// See valueparser.h. The per-arc regex also rejects signs, whitespace and
+// any non-ASCII digit form toULongLong might otherwise accept.
+QString ValidateOid(const QString &text)
+{
+    static const QRegularExpression arc(QStringLiteral("^\\d+$"));
+
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty())
+        return QStringLiteral("The OID is empty. Type it dotted and"
+                              " numeric (for example 1.3.6.1.2.1.1.5.0).");
+
+    const QStringList arcs = trimmed.split(QLatin1Char('.'));
+    if (arcs.size() < 2 || arcs.size() > 128)
+        return QStringLiteral("%1 is not an OBJECT IDENTIFIER value."
+                              " Type it dotted and numeric (for example"
+                              " 1.3.6.1.2.1.1.5.0), with at most 128"
+                              " arcs.").arg(trimmed);
+
+    qulonglong first = 0;
+    for (int i = 0; i < arcs.size(); ++i)
+    {
+        const QString &part = arcs.at(i);
+        if (!arc.match(part).hasMatch())
+            return QStringLiteral("%1 is not an OBJECT IDENTIFIER value:"
+                                  " arc %2 is not a number. Type it"
+                                  " dotted and numeric (for example"
+                                  " 1.3.6.1.2.1.1.5.0).")
+                .arg(trimmed, QString::number(i + 1));
+
+        bool ok = false;
+        const qulonglong value = part.toULongLong(&ok);
+        if (!ok)
+            return QStringLiteral("%1 is not an OBJECT IDENTIFIER value:"
+                                  " arc %2 does not fit an unsigned"
+                                  " subidentifier.")
+                .arg(trimmed, QString::number(i + 1));
+
+        if (i == 0)
+            first = value;
+        if (i == 1 && first < 2 && value > 39)
+            return QStringLiteral("%1 is not an OBJECT IDENTIFIER value:"
+                                  " under %2 the second arc is at most 39"
+                                  " (RFC 2578 section 3.5).")
+                .arg(trimmed, QString::number(first));
+    }
+    if (first > 2)
+        return QStringLiteral("%1 is not an OBJECT IDENTIFIER value: the"
+                              " first arc is at most 2 (RFC 2578"
+                              " section 3.5).").arg(trimmed);
+    return QString();
+}
+
 }  // namespace SnmpBValueParser

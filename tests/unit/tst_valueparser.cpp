@@ -80,6 +80,9 @@ private slots:
     void bitsRejectUnknownNames();
     void bitsRejectHugeBitNumbers();
     void oidTakesDottedNumericOnly();
+    void validateOidAcceptsRegistryShapes();
+    void validateOidNamesTheBadArc();
+    void validateOidEnforcesRegistryAndCountBounds();
     void ipAddressTakesDottedQuad();
     void ipAddressTakesHexBytes();
 };
@@ -406,6 +409,52 @@ void TestValueParser::oidTakesDottedNumericOnly()
     const Result bad = Parse(Wire::Oid, QStringLiteral("sysName.0"), nullptr);
     QVERIFY(!bad.error.isEmpty());
     QVERIFY(bad.error.contains(QStringLiteral("dotted and numeric")));
+}
+
+void TestValueParser::validateOidAcceptsRegistryShapes()
+{
+    // Request OIDs: the shapes every path sends today.
+    QCOMPARE(ValidateOid(QStringLiteral("1.3.6.1.2.1.1.5.0")), QString());
+    QCOMPARE(ValidateOid(QStringLiteral(" 1.3.6.1 ")), QString());
+    QCOMPARE(ValidateOid(QStringLiteral("0.0")), QString());
+    QCOMPARE(ValidateOid(QStringLiteral("2.100.3")), QString());
+    // An arc longer than one byte packs into continuation octets: legal.
+    QCOMPARE(ValidateOid(QStringLiteral("2.257.1")), QString());
+
+    QVERIFY(!ValidateOid(QString()).isEmpty());
+    QVERIFY(ValidateOid(QString()).contains(QStringLiteral("empty")));
+    QVERIFY(!ValidateOid(QStringLiteral("1.3..2")).isEmpty());
+    QVERIFY(!ValidateOid(QStringLiteral("1.3.6.")).isEmpty());
+    QVERIFY(!ValidateOid(QStringLiteral("sysName.0")).isEmpty());
+    QVERIFY(!ValidateOid(QStringLiteral("+1.3")).isEmpty());
+}
+
+void TestValueParser::validateOidNamesTheBadArc()
+{
+    const QString error = ValidateOid(QStringLiteral("1.3.x.1"));
+    QVERIFY(error.contains(QStringLiteral("arc 3")));
+    QVERIFY(error.contains(QStringLiteral("not a number")));
+    // A subidentifier beyond 64 bits cannot ride the wire at all.
+    const QString huge = ValidateOid(QStringLiteral(
+        "2.99999999999999999999.1"));
+    QVERIFY(huge.contains(QStringLiteral("subidentifier")));
+}
+
+void TestValueParser::validateOidEnforcesRegistryAndCountBounds()
+{
+    // RFC 2578 section 3.5: first arc 0..2; under 0 or 1 the second arc
+    // is 0..39.
+    QVERIFY(ValidateOid(QStringLiteral("3.6.1")).contains(
+        QStringLiteral("first arc")));
+    QVERIFY(ValidateOid(QStringLiteral("1.40.1")).contains(
+        QStringLiteral("at most 39")));
+    QVERIFY(ValidateOid(QStringLiteral("2.39.1")).isEmpty());
+
+    // A request OID longer than 128 arcs is not an object identifier.
+    QString long_oid = QStringLiteral("2.999");
+    for (int i = 0; i < 130; ++i)
+        long_oid += QStringLiteral(".1");
+    QVERIFY(ValidateOid(long_oid).contains(QStringLiteral("128")));
 }
 
 void TestValueParser::ipAddressTakesDottedQuad()

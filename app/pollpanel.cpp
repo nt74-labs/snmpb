@@ -15,6 +15,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QRegularExpression>
+#include <QRegularExpressionValidator>
 #include <QSettings>
 #include <QShortcut>
 #include <QShowEvent>
@@ -131,6 +132,9 @@ public:
         m_oid = new QLineEdit(currentOid, this);
         m_oid->setPlaceholderText(QObject::tr("1.3.6.1.2.1.1.3.0"));
         m_oid->setAccessibleName(QObject::tr("Object identifier to add"));
+        // Same dotted-numeric rule the request path enforces.
+        m_oid->setValidator(new QRegularExpressionValidator(
+            QRegularExpression(QStringLiteral("^\\d*(\\.\\d*)*$")), m_oid));
         // A dotted OID with room to read it, not one character per click.
         m_oid->setMinimumWidth(fm.horizontalAdvance(
             QStringLiteral("1.3.6.1.2.1.2.2.1.10.2")) + 24);

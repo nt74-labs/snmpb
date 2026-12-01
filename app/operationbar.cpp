@@ -7,6 +7,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QRegularExpressionValidator>
 
 OperationBar::OperationBar(QWidget *parent)
     : QWidget(parent)
@@ -14,6 +15,12 @@ OperationBar::OperationBar(QWidget *parent)
     m_oid = new QLineEdit(this);
     m_oid->setPlaceholderText(tr("1.3.6.1.2.1.1.5.0 — select a tree node or a "
                                  "result row, or type an OID"));
+    // Dotted and numeric, with room for a snmpwalk-style leading dot: the
+    // request path (Agent::SetupForProfile) enforces the RFC 2578 shape
+    // with a named message; this catches a stray letter while typing.
+    m_oid->setValidator(new QRegularExpressionValidator(
+        QRegularExpression(QStringLiteral("^\\.{0,1}\\d*(\\.\\d*)*$")),
+        m_oid));
     m_oid->setClearButtonEnabled(true);
     m_oid->setAccessibleName(tr("OID to operate on"));
 

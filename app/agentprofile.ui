@@ -572,6 +572,9 @@
           </property>
           <item row="1" column="1">
            <widget class="QSpinBox" name="MaxRepetitions">
+            <property name="maximum">
+             <number>99</number>
+            </property>
             <property name="value">
              <number>10</number>
             </property>
@@ -579,6 +582,9 @@
           </item>
           <item row="0" column="1">
            <widget class="QSpinBox" name="NonRepeaters">
+            <property name="maximum">
+             <number>99</number>
+            </property>
             <property name="value">
              <number>0</number>
             </property>
@@ -655,7 +661,11 @@
            <number>6</number>
           </property>
           <item row="0" column="1">
-           <widget class="QLineEdit" name="ContextName"/>
+           <widget class="QLineEdit" name="ContextName">
+            <property name="maxLength">
+             <number>255</number>
+            </property>
+           </widget>
           </item>
           <item row="1" column="1">
            <widget class="QLineEdit" name="ContextEngineID"/>
@@ -924,7 +934,11 @@
            </widget>
           </item>
           <item row="4" column="1" colspan="2">
-           <widget class="QLineEdit" name="TlsSecName"/>
+           <widget class="QLineEdit" name="TlsSecName">
+            <property name="maxLength">
+             <number>255</number>
+            </property>
+           </widget>
           </item>
          </layout>
         </widget>
@@ -964,6 +978,9 @@
            <widget class="QLineEdit" name="TlsIdentity">
             <property name="placeholderText">
              <string>profile address when empty</string>
+            </property>
+            <property name="maxLength">
+             <number>255</number>
             </property>
            </widget>
           </item>

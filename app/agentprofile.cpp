@@ -15,6 +15,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QIntValidator>
 #include <QRegularExpressionValidator>
 #include <QFileInfo>
 
@@ -212,6 +213,10 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     ap.Address->setToolTip(
         tr("IP address, IPv6 literal ([::1]), or DNS name "
            "(switch-01.example.net)"));
+    // The port is numeric by definition: catch a typo while typing instead
+    // of at accept (the full 1..65535 check still runs on accept, and
+    // privileged ports stay allowed -- binding them is the OS's business).
+    ap.Port->setValidator(new QIntValidator(1, 65535, ap.Port));
     connect(ap.Port, &QLineEdit::editingFinished,
             this, &AgentProfileManager::SetPortNumber);
     connect(ap.Transport, &QComboBox::currentIndexChanged,
@@ -1521,7 +1526,34 @@ QString AgentProfile::GetContextName()
 
 void AgentProfile::SetContextEngineID()
 {
-    contextengineid = ap->ContextEngineID->text();
+    // RFC 3411 section 3.2: snmpEngineID is 5..32 octets. The field holds
+    // hex text (the app's own engine ID and the TLS discovery result are
+    // shown the same way); the send site decodes it to the octets that go
+    // on the wire. Empty stays legal: snmp++ then fills the context
+    // engine ID from discovery.
+    const QString text = ap->ContextEngineID->text().trimmed();
+    QString why;
+    if (!text.isEmpty())
+    {
+        static const QRegularExpression hex(
+            QStringLiteral("^([0-9a-fA-F]{2})+$"));
+        if (!hex.match(text).hasMatch())
+            why = tr("The context engine ID must be an even number of"
+                     " hexadecimal digits (for example"
+                     " 80001f8880e9c1f96b132c0600000000).");
+        else if (QByteArray::fromHex(text.toLatin1()).size() < 5 ||
+                 QByteArray::fromHex(text.toLatin1()).size() > 32)
+            why = tr("The context engine ID decodes to %1 octets but"
+                     " RFC 3411 bounds snmpEngineID at 5..32.")
+                      .arg(QByteArray::fromHex(text.toLatin1()).size());
+    }
+    if (!why.isEmpty())
+    {
+        QMessageBox::warning(nullptr, tr("SnmpB"), why, QMessageBox::Ok);
+        ap->ContextEngineID->setText(contextengineid);  // value in force
+        return;
+    }
+    contextengineid = text;
 }
 
 QString AgentProfile::GetContextEngineID()
