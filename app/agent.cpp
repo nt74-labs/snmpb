@@ -26,14 +26,6 @@
 #include <QSocketNotifier>
 #include <climits>
 
-typedef struct
-{
-    Vb vb;
-    int syntax;
-    QString val;
-} vb_data;
-
-Q_DECLARE_METATYPE(vb_data);
 
 // C Callback functions for snmp++
 // The snmp++ C trampolines. The callback data is the operation's heap
@@ -193,7 +185,7 @@ Agent::~Agent()
     delete traps;
     delete snmp;
     delete v3mp;
-    delete vbui;
+    delete varbinds;
 }
 
 bool Agent::GetStartupResult(QString &err)
@@ -371,6 +363,8 @@ void Agent::Init()
 {
     int status;
 
+    // The varbinds dialog before any connect that names it as receiver.
+    varbinds = new VarbindsDialog(s);
     // Connect some signals
     connect(s->MainUI()->MIBTree, &MibView::WalkFromOid,
             this, &Agent::WalkFrom);
@@ -386,7 +380,7 @@ void Agent::Init()
     connect(s->MainUI()->MIBTree, &MibView::TableViewFromOid,
             this, &Agent::TableViewFrom);
     connect(s->MainUI()->MIBTree, &MibView::VarbindsFromOid,
-            this, &Agent::VarbindsFrom);
+            varbinds, &VarbindsDialog::RunFrom);
     connect(s->MainUI()->AgentSettings, &QPushButton::clicked,
             this, &Agent::ShowAgentSettings);
     connect(s->APManagerObj(), &AgentProfileManager::AgentProfileListChanged,
@@ -401,7 +395,7 @@ void Agent::Init()
             s->MainUI()->MIBTree, &MibView::SetWalkInProgress);
     connect(s->MainUI()->actionStop, &QAction::triggered, this, &Agent::Stop);
     connect(s->MainUI()->actionMultipleVarbinds, &QAction::triggered,
-            this, &Agent::Varbinds);
+            varbinds, &VarbindsDialog::Run);
 
     // Select the default profile from preferences
     QString cp;
@@ -426,24 +420,6 @@ void Agent::Init()
     connect(s->MainUI()->AgentProtoV3, &QCheckBox::toggled,
             this, &Agent::SelectAgentProto);
 
-    vbui = new Ui_Varbinds();
-    vbd = new QDialog(s->MainUI()->MIBTree); 
-    vbui->setupUi(vbd);
-    connect(vbui->NewOp, &QPushButton::clicked, this, &Agent::VarbindsNew);
-    connect(vbui->EditOp, &QPushButton::clicked, this, &Agent::VarbindsEdit);
-    connect(vbui->DeleteOp, &QPushButton::clicked, this, &Agent::VarbindsDelete);
-    connect(vbui->DeleteAllOp, &QPushButton::clicked, this, &Agent::VarbindsDeleteAll);
-    connect(vbui->MoveUpOp, &QPushButton::clicked, this, &Agent::VarbindsMoveUp);
-    connect(vbui->MoveDownOp, &QPushButton::clicked, this, &Agent::VarbindsMoveDown);
-    connect(vbui->QuitOp, &QPushButton::clicked, this, &Agent::VarbindsQuit);
-    connect(vbui->GetOp, &QPushButton::clicked, this, &Agent::VarbindsGet);
-    connect(vbui->GetNextOp, &QPushButton::clicked, this, &Agent::VarbindsGetNext);
-    connect(vbui->GetBulkOp, &QPushButton::clicked, this, &Agent::VarbindsGetBulk);
-    connect(vbui->SetOp, &QPushButton::clicked, this, &Agent::VarbindsSet);
-    connect(vbui->VarbindsList, &QTreeWidget::itemSelectionChanged,
-            this, &Agent::VarbindsSelected);
-    connect(vbui->VarbindsList, &QTreeWidget::itemDoubleClicked,
-            this, &Agent::VarbindsEdit);
 
     connect(&deadline_timer, &QTimer::timeout, this, &Agent::PumpEvents);
     
@@ -2588,7 +2564,8 @@ const char *Agent::RequestNoun(SnmpOp op) const
     return "";
 }
 
-void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
+void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
+                        SnmpOp op)
 {
     // A Get addresses one instance (RFC 2578 s7.1.13: a scalar OBJECT-TYPE
     // is instantiated as its OID plus ".0"; RFC 3416 carries the instance
@@ -2609,7 +2586,7 @@ void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
 
     // Initialize agent & pdu objects
     Request req;
-    if (Setup(request_oid, &req, usevblist ? &vblist : nullptr) < 0)
+    if (Setup(request_oid, &req, vbs) < 0)
         return;
 
     // The operation's own context (12.4 step 3): the request OID and the
@@ -2655,24 +2632,41 @@ void Agent::SendRequest(const QString &oid, bool usevblist, SnmpOp op)
         RearmPump();
 }
 
-void Agent::Get(const QString& oid, bool usevblist)
+void Agent::Get(const QString& oid)
 {
-    SendRequest(oid, usevblist, SnmpOp::Get);
+    SendRequest(oid, nullptr, SnmpOp::Get);
 }
 
-void Agent::GetNext(const QString& oid, bool usevblist)
+void Agent::GetNext(const QString& oid)
 {
-    SendRequest(oid, usevblist, SnmpOp::GetNext);
+    SendRequest(oid, nullptr, SnmpOp::GetNext);
 }
 
-void Agent::GetBulk(const QString& oid, bool usevblist)
+void Agent::GetBulk(const QString& oid)
 {
-    SendRequest(oid, usevblist, SnmpOp::GetBulk);
+    SendRequest(oid, nullptr, SnmpOp::GetBulk);
 }
 
-void Agent::Set(const QString& oid, bool usevblist)
+// The multi-varbind forms (12.4 step 4): the list travels with the
+// request; the OID stays empty because each varbind names its own.
+void Agent::Get(const QVector<Vb> &vbs)
 {
-    SendRequest(oid, usevblist, SnmpOp::Set);
+    SendRequest("", &vbs, SnmpOp::Get);
+}
+
+void Agent::GetNext(const QVector<Vb> &vbs)
+{
+    SendRequest("", &vbs, SnmpOp::GetNext);
+}
+
+void Agent::GetBulk(const QVector<Vb> &vbs)
+{
+    SendRequest("", &vbs, SnmpOp::GetBulk);
+}
+
+void Agent::Set(const QVector<Vb> &vbs)
+{
+    SendRequest("", &vbs, SnmpOp::Set);
 }
 
 void Agent::SetFrom(const QString& oid)
@@ -2684,11 +2678,7 @@ void Agent::SetFrom(const QString& oid)
     {
         Vb *vb = ms.GetVarbind();
         if (vb)
-        {
-            vblist.clear();
-            vblist += *vb;
-            Set(ms.GetOid(), true);
-        }
+            Set(QVector<Vb>{*vb});
     }
 }
 
@@ -2707,9 +2697,7 @@ void Agent::SetFromValue(const QString& oid, int syntax, const QString& value)
         Vb *vb = ms.GetVarbind();
         if (vb)
         {
-            vblist.clear();
-            vblist += *vb;
-            Set(ms.GetOid(), true);
+            Set(QVector<Vb>{*vb});
         }
     }
 }
@@ -2975,310 +2963,17 @@ void Agent::TableViewFrom(const QString& oid)
         table->setStatus(tr("Finished: %1 row(s)").arg(rows));
 }
 
-QString Agent::GetValueString(MibSelection &ms, Vb* vb)
-{
-    // Get the printable value, with an exception for the ENUMs and C64
-    if (!ms.GetValue().isEmpty())
-    {
-        const MibTypeInfo *type = ms.GetNode() ? ms.GetNode()->Type() : nullptr;
-
-        if (type && (type->BaseType() == MibBaseType::Enum) && 
-            (ms.GetSyntaxCode() == sNMP_SYNTAX_INT32))
-        {
-            return GetPrintableValue(ms.GetNode(), vb);
-        }
-        else
-            if (ms.GetSyntaxCode() == sNMP_SYNTAX_CNTR64)
-            {    
-                Counter64 cntr64;
-                if (vb->get_value(cntr64) == SNMP_CLASS_SUCCESS)
-                {
-                    MibValue value;
-                    value.type = MibBaseType::Unsigned64;
-                    value.unsignedValue = snmpb::Counter64ToULL(cntr64);
-                    return Mib()->RenderValue(value, nullptr).pretty;
-                }
-            }
-            else
-                return vb->get_printable_value();
-    }
-
-    return "";
-}
-
+// The varbinds dialog is a class of its own (12.4 step 4); these two are
+// the entry points the MIB tree and the Tools menu were wired to.
 void Agent::Varbinds()
 {
-    vbui->GetBulkOp->setEnabled(s->MainUI()->AgentProtoV1->isChecked()!=true);
-    vbd->exec(); 
+    varbinds->Run();
 }
 
 void Agent::VarbindsFrom(const QString& oid)
 {
-    // Do a background run of the mib selection dialog
-    MibSelection ms(s, vbd, tr("New VarBind"), MibSelectionFlags());
-
-    ms.bgrun(oid);
-
-    Vb *vb = ms.GetVarbind();
-    if (vb)
-    {
-        QStringList sl;
-        sl << ms.GetName() << ms.GetOid() 
-           << ms.GetSyntaxLabel() << GetValueString(ms, vb);
-
-        vb_data data;
-        data.vb = *vb;
-        data.syntax = ms.GetSyntaxCode();
-        data.val = ms.GetValue();
-        QTreeWidgetItem *qtwi = new QTreeWidgetItem(sl);
-        QVariant qv;
-        qv.setValue(data);
-        qtwi->setData(0, Qt::UserRole, qv);
-        vbui->VarbindsList->addTopLevelItem(qtwi);
-        
-        vbui->VarbindsList->setCurrentItem(qtwi); 
-
-        vbui->SNMPOps->setEnabled(true);
-        vbui->GetBulkOp->setEnabled(s->MainUI()->AgentProtoV1->isChecked()!=true);
-    }
-
-    vbd->exec(); 
+    varbinds->RunFrom(oid);
 }
-
-void Agent::VarbindsNew()
-{
-    // Create and run the mib selection dialog
-    MibSelection ms(s, vbd, tr("New VarBind"), MibSelectionFlag::Set | MibSelectionFlag::Value);
-
-    if (ms.run())
-    {
-        Vb *vb = ms.GetVarbind();
-        if (vb)
-        {
-            QStringList sl;
-            sl << ms.GetName() << ms.GetOid() 
-               << ms.GetSyntaxLabel() << GetValueString(ms, vb);
-
-            vb_data data;
-            data.vb = *vb;
-            data.syntax = ms.GetSyntaxCode();
-            data.val = ms.GetValue();
-            QTreeWidgetItem *qtwi = new QTreeWidgetItem(sl);
-            QVariant qv;
-            qv.setValue(data);
-            qtwi->setData(0, Qt::UserRole, qv);
-            vbui->VarbindsList->addTopLevelItem(qtwi);
-
-            vbui->SNMPOps->setEnabled(true);
-            vbui->GetBulkOp->setEnabled(s->MainUI()->AgentProtoV1->isChecked()!=true);
-        }
-    }
-}
-
-void Agent::VarbindsEdit()
-{
-    QTreeWidget *vbl = vbui->VarbindsList;
-    QList<QTreeWidgetItem *> items = vbl->selectedItems();
-    if (items.size() != 1)
-    {
-        QMessageBox::critical( nullptr, tr("Edit VarBind"),
-                tr("Select a single variable binding"), QMessageBox::Ok);
-        return;
-    }
-
-    // Create and run the mib selection dialog
-    MibSelection ms(s, vbd, tr("Edit VarBind"), MibSelectionFlag::Set | MibSelectionFlag::Value);
-
-    vb_data data = items[0]->data(0, Qt::UserRole).value<vb_data>();
-
-    if (ms.run(items[0]->text(1), data.syntax, data.val))
-    {
-        Vb *vb = ms.GetVarbind();
-        if (vb)
-        {
-            items[0]->setText(0, ms.GetName());
-            items[0]->setText(1, ms.GetOid());
-            items[0]->setText(2, ms.GetSyntaxLabel());
-            items[0]->setText(3, GetValueString(ms, vb));
- 
-            data.vb = *vb;
-            data.syntax = ms.GetSyntaxCode();
-            data.val = ms.GetValue();
-            QVariant qv;
-            qv.setValue(data);
-            items[0]->setData(0, Qt::UserRole, qv);
-        }
-    }
-}
-
-void Agent::VarbindsDelete()
-{
-    QTreeWidget *vbl = vbui->VarbindsList;
-    QList<QTreeWidgetItem *> items = vbl->selectedItems();
-
-    QTreeWidgetItem *next = vbl->itemBelow(items[items.size()-1]);
-    if (!next)
-        next = vbl->itemAbove(items[items.size()-1]);
-
-    for (int i = 0; i < items.size(); i++)
-        delete vbl->takeTopLevelItem(vbl->indexOfTopLevelItem(items[i]));
-
-    if (next)
-        vbl->setCurrentItem(next); 
-
-    if (vbui->VarbindsList->topLevelItemCount() == 0)
-        vbui->SNMPOps->setEnabled(false);
-}
-
-void Agent::VarbindsDeleteAll()
-{
-    vbui->VarbindsList->clear();
-
-    if (vbui->VarbindsList->topLevelItemCount() == 0)
-        vbui->SNMPOps->setEnabled(false);
-}
-
-// External C function
-bool CompareItemPositions(QTreeWidgetItem *i1, QTreeWidgetItem *i2)
-{
-    return (i1->treeWidget()->indexOfTopLevelItem(i1) < 
-            i1->treeWidget()->indexOfTopLevelItem(i2));
-}
-
-void Agent::VarbindsMoveUp()
-{
-    QTreeWidget *vbl = vbui->VarbindsList;
-    QList<QTreeWidgetItem *> items = vbl->selectedItems();
-    bool cleared = false;
-
-    std::sort(items.begin(), items.end(), CompareItemPositions);
-
-    for (int i = 0; i < items.size(); i++)
-    {
-        int idx = vbl->indexOfTopLevelItem(items[i]);
-        int previdx = vbl->indexOfTopLevelItem(vbl->itemAbove(items[i]));
-
-        if (previdx >= 0)
-        {
-            if (!cleared)
-            {
-                vbl->clearSelection();
-                cleared = true;
-            }
-
-            QTreeWidgetItem *item = vbl->takeTopLevelItem(idx);
-
-            vbl->insertTopLevelItem(previdx, item);
-            item->setSelected(true);
-        }
-        else
-            break;
-    }
-}
-
-void Agent::VarbindsMoveDown()
-{
-    QTreeWidget *vbl = vbui->VarbindsList;
-    QList<QTreeWidgetItem *> items = vbl->selectedItems();
-    bool cleared = false;
-
-    std::sort(items.begin(), items.end(), CompareItemPositions);
-
-    for (int i = items.size()-1; i >= 0; i--)
-    {
-        int idx = vbl->indexOfTopLevelItem(items[i]);
-        int nextidx = vbl->indexOfTopLevelItem(vbl->itemBelow(items[i]));
-
-        if (nextidx > 0)
-        {
-            if (!cleared)
-            {
-                vbl->clearSelection();
-                cleared = true;
-            }
-
-            QTreeWidgetItem *item = vbl->takeTopLevelItem(idx);
-
-            vbl->insertTopLevelItem(nextidx, item);
-            item->setSelected(true);
-        }
-        else
-            break;
-    }
-}
-
-void Agent::VarbindsQuit()
-{
-    vbd->accept();
-}
-
-void Agent::VarbindsBuildList()
-{
-    QTreeWidget *vbl = vbui->VarbindsList;
-
-    vblist.clear();
-
-    for(int i = 0; i < vbl->topLevelItemCount(); i++)
-        vblist += vbl->topLevelItem(i)->data(0, Qt::UserRole).value<vb_data>().vb; 
-}
-
-void Agent::VarbindsGet()
-{
-    // Build the vblist
-    VarbindsBuildList();
-
-    // Do the operation 
-    Get("", true);
-}
-
-void Agent::VarbindsGetNext()
-{
-    // Build the vblist
-    VarbindsBuildList();
-
-    // Do the operation 
-    GetNext("", true);
-}
-
-void Agent::VarbindsGetBulk()
-{
-    // Build the vblist
-    VarbindsBuildList();
-
-    // Do the operation 
-    GetBulk("", true);
-}
-
-void Agent::VarbindsSet()
-{
-    // Build the vblist
-    VarbindsBuildList();
-
-    // Do the operation 
-    Set("", true);
-}
-
-// Controls buttons to gray out
-void Agent::VarbindsSelected()
-{
-    QList<QTreeWidgetItem *> items = vbui->VarbindsList->selectedItems();
-
-    if (items.isEmpty())
-    {
-        vbui->EditOp->setEnabled(false);
-        vbui->DeleteOp->setEnabled(false);
-        vbui->MoveUpOp->setEnabled(false);
-        vbui->MoveDownOp->setEnabled(false);
-    }
-    else
-    {
-        vbui->EditOp->setEnabled(true);
-        vbui->DeleteOp->setEnabled(true);
-        vbui->MoveUpOp->setEnabled(true);
-        vbui->MoveDownOp->setEnabled(true);
-    }
-}
-
 int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
 {
     // Initialize agent & pdu objects
