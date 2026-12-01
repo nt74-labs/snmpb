@@ -36,6 +36,7 @@
 #include "agentprofile.h"
 #include "usmprofile.h"
 #include "preferences.h"
+#include "testagent.h"
 
 // The snmp++ log singleton owns our AgentLog subclass and has an SDK-mandated
 // release call, run from the destructor.
@@ -210,6 +211,8 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             this, &Snmpb::ManageUSMProfiles);
     connect(w.actionPreferences, &QAction::triggered,
             this, &Snmpb::ManagePreferences);
+    connect(w.actionTestAgent, &QAction::triggered,
+            this, &Snmpb::ShowTestAgent);
 
     // Tools -> Trap Receiver: releases or re-opens the notification ports
     // without quitting, which is what a user needs when another tool wants
@@ -760,6 +763,15 @@ void Snmpb::BookmarkCurrentOid()
 void Snmpb::CreatePoll()
 {
     pollpanel->createPoll();
+}
+
+void Snmpb::ShowTestAgent()
+{
+    if (!testagent)
+        testagent = new TestAgentDialog(mainwin);
+    testagent->show();
+    testagent->raise();
+    testagent->activateWindow();
 }
 
 void Snmpb::FindNext()

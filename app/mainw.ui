@@ -1337,6 +1337,7 @@
     <addaction name="actionManageAgentProfiles"/>
     <addaction name="actionManageUSMProfiles"/>
     <addaction name="separator"/>
+    <addaction name="actionTestAgent"/>
     <addaction name="actionTrapReceiver"/>
     <addaction name="actionPreferences"/>
    </widget>
@@ -1669,6 +1670,11 @@
   <action name="actionManageUSMProfiles">
    <property name="text">
     <string extracomment="&quot;USM Profiles&quot; are just accounts, username-password pairs">SNMPv3 &amp;USM Profiles…</string>
+   </property>
+  </action>
+  <action name="actionTestAgent">
+   <property name="text">
+    <string>SNMP &amp;Test Agent…</string>
    </property>
   </action>
   <action name="actionTrapReceiver">

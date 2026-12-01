@@ -123,6 +123,16 @@ target_link_libraries(tst_tablewalk PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-tablewalk COMMAND tst_tablewalk)
 
+# The test agent's responder (testagent.h): GET/GETNEXT/GETBULK semantics
+# without sockets, because every fault test built on the tool measures
+# against these.
+add_executable(tst_testagent unit/tst_testagent.cpp)
+target_link_libraries(tst_testagent PRIVATE
+    Qt6::Test
+    snmpb_testagentresponder
+    SnmpB::warnings)
+add_test(NAME unit-testagent COMMAND tst_testagent)
+
 # The varbind decoder must refuse integers a long cannot hold (patch 0009):
 # hand-built BER blobs straight into snmp_parse_vb, the same call the
 # message decoder makes.
