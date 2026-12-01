@@ -261,7 +261,7 @@ void TestAgentDialog::ReadTcp()
 
         const QByteArray message = buf.left(header + int(length));
         buf.remove(0, header + int(length));
-        Handle(message, [this, socket](const QByteArray &answer)
+        Handle(message, [socket](const QByteArray &answer)
                { socket->write(answer); });
     }
 }
