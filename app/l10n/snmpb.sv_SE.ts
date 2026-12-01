@@ -1810,6 +1810,10 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
         <source>Português</source>
         <translation>Português</translation>
     </message>
+    <message>
+        <source>Listen for &amp;Traps</source>
+        <translation>Lyssna efter &amp;traps</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -4943,6 +4947,10 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
     <message>
         <source>The language change takes effect after the application is restarted.</source>
         <translation>Språkändringen träder i kraft efter att programmet startats om.</translation>
+    </message>
+    <message>
+        <source>Switch the interface language to %1? The application will restart.</source>
+        <translation>Växla gränssnittsspråk till %1? Programmet startas om.</translation>
     </message>
 </context>
 <context>

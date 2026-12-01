@@ -1810,6 +1810,10 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Português</source>
         <translation>Português</translation>
     </message>
+    <message>
+        <source>Listen for &amp;Traps</source>
+        <translation>Слушать &amp;трапы</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -4943,6 +4947,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>The language change takes effect after the application is restarted.</source>
         <translation>Изменение языка вступит в силу после перезапуска приложения.</translation>
+    </message>
+    <message>
+        <source>Switch the interface language to %1? The application will restart.</source>
+        <translation>Переключить язык интерфейса на %1? Приложение будет перезапущено.</translation>
     </message>
 </context>
 <context>

@@ -1291,7 +1291,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+332"/>
+        <location line="+342"/>
+        <source>&amp;Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>&amp;Language</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1302,7 +1307,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
     <message>
         <location line="+7"/>
-        <location line="+279"/>
+        <location line="+260"/>
         <source>Po&amp;lls</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1473,12 +1478,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
-        <source>&amp;Trap Receiver</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+13"/>
         <source>&amp;Preferences…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1533,7 +1533,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-724"/>
+        <location line="-722"/>
         <source>Trap content</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1583,7 +1583,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+56"/>
         <source>&amp;Edit</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1593,32 +1593,27 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+16"/>
         <source>&amp;Operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+37"/>
-        <source>&amp;MIB</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+19"/>
+        <location line="+47"/>
         <source>&amp;Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="-42"/>
         <source>&amp;Tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-43"/>
+        <location line="-50"/>
         <source>&amp;File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+119"/>
         <source>New</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1718,7 +1713,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+23"/>
+        <source>Listen for &amp;Traps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>Ctrl+R</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1748,7 +1748,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="+151"/>
+        <location filename="../snmpb.cpp" line="+152"/>
         <source>English</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4824,13 +4824,13 @@ Aborting.</source>
     <message>
         <location line="+13"/>
         <location line="+16"/>
-        <location line="+483"/>
-        <location line="+57"/>
+        <location line="+491"/>
+        <location line="+63"/>
         <source>SnmpB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-256"/>
+        <location line="-262"/>
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4882,12 +4882,12 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+64"/>
-        <source>The language change takes effect after the application is restarted.</source>
+        <location line="+70"/>
+        <source>Switch the interface language to %1? The application will restart.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+54"/>
         <source>The bookmark&apos;s agent &quot;%1&quot; no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation type="unfinished"></translation>
     </message>

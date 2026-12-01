@@ -1291,8 +1291,16 @@
     <property name="title">
      <string>&amp;File</string>
     </property>
-    <addaction name="fileExportTrapsAction"/>
+    <addaction name="fileNewAction"/>
+    <addaction name="fileOpenAction"/>
+    <addaction name="fileSaveAction"/>
+    <addaction name="fileSaveAsAction"/>
+    <addaction name="separator"/>
+    <addaction name="actionImportMibs"/>
+    <addaction name="actionReloadMibs"/>
+    <addaction name="separator"/>
     <addaction name="fileExportResultsAction"/>
+    <addaction name="fileExportTrapsAction"/>
     <addaction name="separator"/>
     <addaction name="fileExitAction"/>
    </widget>
@@ -1320,7 +1328,6 @@
     <addaction name="actionViewDiscovery"/>
     <addaction name="actionViewTraps"/>
     <addaction name="actionViewLog"/>
-    <addaction name="actionViewWatches"/>
     <addaction name="separator"/>
     <addaction name="actionExpandAll"/>
     <addaction name="actionCollapseAll"/>
@@ -1334,14 +1341,24 @@
     <property name="title">
      <string>&amp;Tools</string>
     </property>
+    <addaction name="actionTestAgent"/>
+    <addaction name="actionTrapReceiver"/>
+    <addaction name="separator"/>
     <addaction name="actionManageAgentProfiles"/>
     <addaction name="actionManageUSMProfiles"/>
     <addaction name="separator"/>
-    <addaction name="actionTestAgent"/>
-    <addaction name="actionTrapReceiver"/>
-    <addaction name="actionPreferences"/>
-    <addaction name="separator"/>
+    <addaction name="actionCheckMibSyntax"/>
+    <addaction name="actionFormatMib"/>
+    <addaction name="actionVerifyMIB"/>
+    <addaction name="actionExtractMIBfromRFC"/>
+    <addaction name="actionMibLibrary"/>
+   </widget>
+   <widget class="QMenu" name="menuSettings">
+    <property name="title">
+     <string>&amp;Settings</string>
+    </property>
     <addaction name="menuLanguage"/>
+    <addaction name="actionPreferences"/>
    </widget>
    <widget class="QMenu" name="menuLanguage">
     <property name="title">
@@ -1362,25 +1379,6 @@
     <addaction name="actionCreatePoll"/>
     <addaction name="actionManagePolls"/>
    </widget>
-   <widget class="QMenu" name="mibMenu">
-    <property name="title">
-     <string>&amp;MIB</string>
-    </property>
-    <addaction name="fileNewAction"/>
-    <addaction name="fileOpenAction"/>
-    <addaction name="fileSaveAction"/>
-    <addaction name="fileSaveAsAction"/>
-    <addaction name="separator"/>
-    <addaction name="actionImportMibs"/>
-    <addaction name="actionMibLibrary"/>
-    <addaction name="separator"/>
-    <addaction name="actionCheckMibSyntax"/>
-    <addaction name="actionFormatMib"/>
-    <addaction name="actionVerifyMIB"/>
-    <addaction name="actionExtractMIBfromRFC"/>
-    <addaction name="separator"/>
-    <addaction name="actionReloadMibs"/>
-   </widget>
    <widget class="QMenu" name="helpMenu">
     <property name="title">
      <string>&amp;Help</string>
@@ -1395,10 +1393,10 @@
    <addaction name="editMenu"/>
    <addaction name="viewMenu"/>
    <addaction name="menuOperations"/>
-   <addaction name="menuTools"/>
    <addaction name="menuBookmarks"/>
    <addaction name="menuPolls"/>
-   <addaction name="mibMenu"/>
+   <addaction name="menuTools"/>
+   <addaction name="menuSettings"/>
    <addaction name="helpMenu"/>
   </widget>
   <action name="fileNewAction">
@@ -1689,7 +1687,7 @@
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>&amp;Trap Receiver</string>
+    <string>Listen for &amp;Traps</string>
    </property>
   </action>
   <action name="actionPreferences">

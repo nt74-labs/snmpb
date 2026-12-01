@@ -1810,6 +1810,10 @@ Un puerto es un número entre 1 y 65535: SNMP usa 161 para consultas y 162 para 
         <source>Português</source>
         <translation>Português</translation>
     </message>
+    <message>
+        <source>Listen for &amp;Traps</source>
+        <translation>Escuchar &amp;traps</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -4943,6 +4947,10 @@ Los perfiles, las rutas de MIB y la disposición de la ventana se perderán al s
     <message>
         <source>The language change takes effect after the application is restarted.</source>
         <translation>El cambio de idioma surtirá efecto después de reiniciar la aplicación.</translation>
+    </message>
+    <message>
+        <source>Switch the interface language to %1? The application will restart.</source>
+        <translation>¿Cambiar el idioma de la interfaz a %1? La aplicación se reiniciará.</translation>
     </message>
 </context>
 <context>

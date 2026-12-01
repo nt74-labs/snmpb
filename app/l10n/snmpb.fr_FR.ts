@@ -1810,6 +1810,10 @@ Un port est un nombre compris entre 1 et 65535 : SNMP utilise 161 pour les requ�
         <source>Português</source>
         <translation>Português</translation>
     </message>
+    <message>
+        <source>Listen for &amp;Traps</source>
+        <translation>Écouter les &amp;traps</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -4941,6 +4945,10 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
     <message>
         <source>The language change takes effect after the application is restarted.</source>
         <translation>Le changement de langue prendra effet au redémarrage de l'application.</translation>
+    </message>
+    <message>
+        <source>Switch the interface language to %1? The application will restart.</source>
+        <translation>Passer la langue de l'interface en %1 ? L'application va redémarrer.</translation>
     </message>
 </context>
 <context>
