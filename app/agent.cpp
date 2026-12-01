@@ -63,95 +63,30 @@ Agent::Agent(Snmpb *snmpb)
 {
     s = snmpb;
 
-    int status, status2;
-
-
     tls_configured = false;
-    traps = nullptr;
-    v3mp = nullptr;
     trapcount = 1;
 
     Snmp::socket_startup();  // Initialize socket subsystem
 
-    bool v4 = s->PreferencesObj()->GetEnableIPv4();
-    bool v6 = s->PreferencesObj()->GetEnableIPv6();
-
-    start_err = ""; 
+    start_err = "";
     start_result = true;
 
-    // Create our SNMP session object
-    if (v4 && v6)
-    {
-        snmp = new SnmpbSession(status, UdpAddress("0.0.0.0"), UdpAddress("::"));
-        if (status != SNMP_CLASS_SUCCESS)
-        {
-            status2 = status;
-            // Try dropping IPv6. A construction that reported failure has
-            // still allocated its object; reassigning the pointer without
-            // deleting it would leak it.
-            delete snmp;
-            snmp = new SnmpbSession(status, UdpAddress("0.0.0.0"));
-            if (status != SNMP_CLASS_SUCCESS)
-            {
-                start_err = tr("Could not create IPv4 session.\n%1")
-                                    .arg(Snmp::error_msg(status));
-                // Disable IPv4, for the current run only
-                s->PreferencesObj()->SetEnableIPv4(false);
-                // Try dropping IPv4
-                delete snmp;
-                snmp = new SnmpbSession(status, UdpAddress("::"));
-                if (status != SNMP_CLASS_SUCCESS)
-                {
-                    start_err = tr("Could not create IPv4 and IPv6 sessions.\n%1\nAborting.")
-                                        .arg(Snmp::error_msg(status));
-                    start_result = false;
-                    return;
-                }
-            }
-            else
-            {
-                start_err = tr("Could not create IPv6 session.\n%1")
-                                    .arg(Snmp::error_msg(status2));
-                // Disable IPv6, for the current run only
-                s->PreferencesObj()->SetEnableIPv6(false);
-            }
-        }
-    }
-    else if (v4)
-    {
-        snmp = new SnmpbSession(status, UdpAddress("0.0.0.0"));
-        if (status != SNMP_CLASS_SUCCESS)
-        {
-            start_err = tr("Could not create IPv4 session.\n%1\nAborting.")
-                                .arg(Snmp::error_msg(status));
-            start_result = false;
-            return;
-        }
-    }
-    else if (v6)
-    {
-        snmp = new SnmpbSession(status, UdpAddress("::"));
-        if (status != SNMP_CLASS_SUCCESS)
-        {
-            start_err = tr("Could not create IPv6 session.\n%1\nAborting.")
-                                .arg(Snmp::error_msg(status));
-            start_result = false;
-            return;
-        }
-    }
-    else
-    {
-        start_err = tr("No transport protocol enabled. Aborting.");
-        start_result = false;
-        return;
-    }
+    session = new SnmpSession(this);
 
-    // Notification reception runs on sockets we own -- see the comment at the
-    // top of app/trapreceiver.h for why Snmp::notify_register() cannot be used
-    // with snmp++ 4.0.x. A failure here is not fatal: the browser works
-    // without traps, and the reason is kept for the trap panel.
-    traps = new TrapReceiver(snmp, this);
-    traps->SetCallbacks(&Agent::TrapNotificationCallback,
+    // Create the SNMP session object. The transport ladder (try both
+    // stacks, fall back per stack) lives in SnmpSession; a stack it had
+    // to drop is disabled here for the current run only.
+    bool v4 = s->PreferencesObj()->GetEnableIPv4();
+    bool v6 = s->PreferencesObj()->GetEnableIPv6();
+    start_result = session->Create(v4, v6, &start_err);
+    if (!start_result)
+        return;
+    s->PreferencesObj()->SetEnableIPv4(v4);
+    s->PreferencesObj()->SetEnableIPv6(v6);
+
+    // The trap panel's callbacks: the receiver is owned by the session
+    // (roadmap 12.4 step 4b), the decoded traps belong to this controller.
+    session->Traps()->SetCallbacks(&Agent::TrapNotificationCallback,
                         &Agent::TrapRejectCallback, this);
 
     QString traperr;
@@ -170,21 +105,20 @@ Agent::~Agent()
     // in ~Snmpb is then a no-op.
     DefaultLog::cleanup();
 
-    // The notification sockets first (they use the session), then the
-    // session -- the snmp++ graph behind it (transport mappings, which close
-    // their sockets, the event list, the notify queues) goes with it -- then
-    // the v3 message processor, which owns the USM and the security models.
+    // The session next: ~SnmpSession tears down the notification sockets
+    // (they use the session), then the session -- the snmp++ graph behind
+    // it (transport mappings, which close their sockets, the event list,
+    // the notify queues) goes with it -- then the v3 message processor,
+    // which owns the USM and the security models.
+    //
+    // Inside ~SnmpSession, before the session dies: ~Snmp answers every
+    // still-outstanding request with a SESSION_DESTROYED callback, and the
+    // callbacks touch the query view -- already freed, because the main
+    // window is gone by the time ~Snmpb runs. Responses have no reader
+    delete session;
+
     // The varbinds form's Ui struct is ours (the dialog itself is parented
     // to the tree and goes with the window).
-    //
-    // Before the session dies: ~Snmp answers every still-outstanding
-    // request with a SESSION_DESTROYED callback, and the callbacks touch
-    // the query view -- already freed, because the main window is gone by
-    // the time ~Snmpb runs. Responses have no reader left; drop them.
-    shutting_down = true;
-    delete traps;
-    delete snmp;
-    delete v3mp;
     delete varbinds;
 }
 
@@ -211,7 +145,7 @@ bool Agent::StartTrapReceiver(QString *error)
         addresses.append(address);
     }
 
-    return traps->Start(addresses, error);
+    return session->Traps()->Start(addresses, error);
 }
 
 void Agent::RestartTrapReceiver()
@@ -230,12 +164,12 @@ void Agent::RestartTrapReceiver()
 
 void Agent::SetTrapReceiverEnabled(bool enabled)
 {
-    if (!traps)
+    if (!session->Traps())
         return;
 
     if (!enabled)
     {
-        traps->Stop();
+        session->Traps()->Stop();
         trap_error.clear();
         emit TrapReceiverChanged();
         return;
@@ -252,17 +186,17 @@ void Agent::SetTrapReceiverEnabled(bool enabled)
 
 bool Agent::IsTrapReceiverEnabled() const
 {
-    return traps && traps->IsRunning();
+    return session->Traps() && session->Traps()->IsRunning();
 }
 
 QString Agent::GetTrapReceiverStatus() const
 {
-    if (!traps || !traps->IsRunning())
+    if (!session->Traps() || !session->Traps()->IsRunning())
     {
         return trap_error.isEmpty() ? tr("not listening")
                                     : tr("reception disabled: %1").arg(trap_error);
     }
-    return tr("listening on %1").arg(traps->Describe());
+    return tr("listening on %1").arg(session->Traps()->Describe());
 }
 
 // Two plain C thunks, because TrapReceiver has no business knowing about Qt
@@ -320,7 +254,7 @@ void Agent::StartTrapTimer()
     // app/trapreceiver.h), so there is nothing periodic to start. The trap
     // receiver changed its ports just now; re-derive the pump's wake-up
     // sources in case the change touched the session's fd set.
-    RearmPump();
+    session->RearmPump();
 }
 
 void Agent::StopTimer()
@@ -330,7 +264,7 @@ void Agent::StopTimer()
     // notifiers stay enabled on purpose: a response arriving during the
     // dialog is processed by the next pump instead of waiting for the
     // dialog to close.
-    deadline_timer.stop();
+    session->SuspendDeadline();
 }
 
 // The snmp++ boot-counter functions answer with one of half a dozen negative
@@ -421,7 +355,7 @@ void Agent::Init()
             this, &Agent::SelectAgentProto);
 
 
-    connect(&deadline_timer, &QTimer::timeout, this, &Agent::PumpEvents);
+    // (The pump's wake-up wiring lives in SnmpSession.)
     
     // This installation's SNMPv3 engine identity: generated once, kept
     // in the settings (RFC 3411 wants an engine to retain it across
@@ -469,7 +403,8 @@ void Agent::Init()
     }
     
     // If _SNMPv3 is enabled we MUST create ONE v3MP object!
-    v3mp = new v3MP(engineId, snmpEngineBoots, status);
+    v3MP *v3mp = new v3MP(engineId, snmpEngineBoots, status);
+    session->AdoptV3MP(v3mp);
     if (status != SNMPv3_MP_OK)
     {
         const QString err = tr("The SNMPv3 message processing model could not "
@@ -485,10 +420,10 @@ void Agent::Init()
     // existed, so it holds no v3MP. Without this the first v3 request
     // dereferences a null engine (v3MP::get_security_model) and the process
     // dies; v2c never looks at the pointer, which is why it went unnoticed.
-    snmp->set_mpv3(v3mp);
+    Sess()->set_mpv3(v3mp);
 
     // The v3MP creates a USM object, get the pointer to it
-    USM *usm = v3mp->get_usm();
+    USM *usm = session->GetUSMObj();
     
     // Load the USM users from a file, if any. The stored file may be an
     // encrypted envelope, which load_users cannot read: materialize it into
@@ -689,7 +624,7 @@ void Agent::EndOperation(OperationContext *ctx)
 
 int Agent::Setup(const QString& oid, Request *req, const QVector<Vb> *vbs)
 {
-    if (!snmp)
+    if (!Sess())
         return -1;
 
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile
@@ -724,7 +659,7 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
                             const QVector<Vb> *vbs, Request *req,
                             QString *error)
 {
-    if (!snmp)
+    if (!Sess())
     {
         *error = tr("The SNMP session is not ready. Check the startup "
                     "message in the Log tab.");
@@ -879,12 +814,12 @@ void Agent::NoteTransportFailure(int status)
     default:
         return;
     }
-    if (!snmp || !TlsProfileSelected())
+    if (!Sess() || !TlsProfileSelected())
         return;
     // The dead TLS socket was watched by a notifier; drop it now (this is a
     // failure path -- no send follows that would re-derive the fd set).
-    snmp->RemoveTlsMappings();
-    RearmPump();
+    Sess()->RemoveTlsMappings();
+    session->RearmPump();
     tls_configured = false;
     tls_engine_ids.clear();
 }
@@ -931,7 +866,7 @@ void Agent::WalkTls(const QString &oid)
     if (WalkIsSingleObject(oid))
     {
         OperationContext *ctx = NewOperation(req);
-        const int status = snmp->get(*req.pdu, *req.target);
+        const int status = Sess()->get(*req.pdu, *req.target);
         // The blocking-call convention (see SendRequest): an answer comes
         // back as 0 or as the response PDU's error-status. A REPORT PDU or
         // an out-of-range MP/USM code is not an answer (see Answered).
@@ -989,7 +924,7 @@ void Agent::WalkTls(const QString &oid)
     Oid walk_seed(root);
     while (!stop)
     {
-        const int status = snmp->get_bulk(
+        const int status = Sess()->get_bulk(
             *req.pdu, *req.target, ctx->nonrepeaters,
             ctx->maxrepetitions);
         if (status < 0) // transport or session failure; see SendRequest
@@ -1080,7 +1015,7 @@ void Agent::WalkTls(const QString &oid)
 
 void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
 {
-    if (!snmp || (!ap->UsesTcp() && !ap->UsesTls()))
+    if (!Sess() || (!ap->UsesTcp() && !ap->UsesTls()))
         return;
 
     // The session owns one stream mapping per bound address family. Give the
@@ -1094,7 +1029,7 @@ void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
         ap->UsesTls() ? Address::type_tls : Address::type_tcp;
 
     const std::vector<TransportMapping *> &mappings =
-        snmp->get_transport_mappings();
+        Sess()->get_transport_mappings();
     for (TransportMapping *mapping : mappings)
     {
         if (mapping && (mapping->get_addr_type() == type) &&
@@ -1156,11 +1091,11 @@ bool Agent::ConfigureTls(AgentProfile *ap, QString *error)
         mappings.push_back(tls);
     }
 
-    snmp->ReplaceTlsMappings(mappings);
+    Sess()->ReplaceTlsMappings(mappings);
     // The new connection's socket joins the session's fd set; the next send
     // would arm it anyway, but a TLS reconfiguration without an immediate
     // send is possible and the old fd must not linger.
-    RearmPump();
+    session->RearmPump();
     tls_settings = wanted;
     tls_configured = true;
     return true;
@@ -1168,9 +1103,9 @@ bool Agent::ConfigureTls(AgentProfile *ap, QString *error)
 
 QString Agent::TlsLastError() const
 {
-    if (!snmp)
+    if (!Sess())
         return QString();
-    for (TransportMapping *mapping : snmp->get_transport_mappings())
+    for (TransportMapping *mapping : Sess()->get_transport_mappings())
     {
         if (!mapping || mapping->get_addr_type() != Address::type_tls)
             continue;
@@ -1220,7 +1155,7 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
     probe.set_security_model(SNMP_SECURITY_MODEL_TSM);
     probe.set_security_name(ap->GetTlsSecName().toLatin1().constData());
 
-    const int status = snmp->get(discovery, probe);
+    const int status = Sess()->get(discovery, probe);
     if (status != SNMP_CLASS_SUCCESS)
     {
         // A generic timeout is ambiguous: the connection may never have come
@@ -1389,107 +1324,9 @@ Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
     return oidobj;
 }
 
-// The event-driven pump. snmp++ keeps every outstanding request on its
-// message queue and documents that an application driving it from an event
-// loop must call SNMPProcessPendingEvents() while waiting for responses.
-// A poll timer burning idle CPU and putting a fixed floor under every
-// response is the wrong shape; instead a QSocketNotifier per session socket
-// wakes the pump when a response arrives, and a QTimer armed from snmp++'s
-// own next-timeout answer fires only when a retry or timeout is actually
-// pending. With nothing outstanding, neither exists.
-void Agent::PumpEvents()
-{
-    // snmp++ holds pevents_mutex across the whole pump, so a nested call
-    // would deadlock inside the library rather than merely re-enter here:
-    // a modal dialog's event loop can run while a callback is on the
-    // stack, and the old poll timer happily fired inside it.
-    if (pumping)
-        return;
-    pumping = true;
-    snmp->get_eventListHolder()->SNMPProcessPendingEvents();
-    pumping = false;
-
-    // The message queue just changed (responses consumed, retries
-    // re-armed, possibly a walk's next request sent from a callback):
-    // re-derive both wake-up sources from snmp++'s state.
-    RearmPump();
-}
-
-void Agent::RearmPump()
-{
-    SyncNotifiers();
-    ArmDeadline();
-}
-
-void Agent::SyncNotifiers()
-{
-    fd_set readfds, writefds, exceptfds;
-    int maxfds = 0;
-    FD_ZERO(&readfds);
-    FD_ZERO(&writefds);
-    FD_ZERO(&exceptfds);
-    snmp->get_eventListHolder()->SNMPGetFdSets(maxfds, readfds, writefds,
-                                              exceptfds);
-
-    // snmp++'s message queue fills readfds only (its write/except sets are
-    // ignored), and lists a socket only while messages for it are
-    // outstanding -- so with an empty queue the app has no snmp wake-ups
-    // at all. The numeric iteration mirrors snmp++'s own HandleEvents(),
-    // which walks the same range.
-    QSet<int> wanted;
-    for (int fd = 0; fd < maxfds; ++fd)
-        if (FD_ISSET(fd, &readfds))
-            wanted.insert(fd);
-
-    for (int fd : wanted)
-    {
-        if (read_notifiers.contains(fd))
-            continue;
-        QSocketNotifier *notifier =
-            new QSocketNotifier(fd, QSocketNotifier::Read, this);
-        connect(notifier, &QSocketNotifier::activated,
-                this, &Agent::PumpEvents);
-        read_notifiers.insert(fd, notifier);
-    }
-
-    for (auto it = read_notifiers.begin(); it != read_notifiers.end();)
-    {
-        if (!wanted.contains(it.key()))
-        {
-            // deleteLater, not delete: a sync can run from the tail of a
-            // pump that an activation of the very notifier being removed
-            // started.
-            it.value()->setEnabled(false);
-            it.value()->deleteLater();
-            it = read_notifiers.erase(it);
-        }
-        else
-        {
-            ++it;
-        }
-    }
-}
-
-void Agent::ArmDeadline()
-{
-    // snmp++ answers in hundredths of seconds (an old units accident: the
-    // target-class timeouts are centiseconds), with UINT_MAX for "nothing
-    // pending" and 0 for "already due". The pump processes everything due
-    // right before this runs, so 0 can only be a rounding artifact; one
-    // more tick is the cheapest safe answer.
-    const unsigned long centisecs =
-        snmp->get_eventListHolder()->SNMPGetNextTimeout();
-    if (centisecs == UINT_MAX)
-    {
-        deadline_timer.stop();
-        return;
-    }
-
-    qint64 msecs = static_cast<qint64>(centisecs) * 10;
-    if (msecs < 1)
-        msecs = 1;
-    deadline_timer.start(static_cast<int>(qMin<qint64>(msecs, INT_MAX)));
-}
+// The event-driven pump moved into SnmpSession (roadmap 12.4 step 4b):
+// it only touches session state. Agent calls session->RearmPump() after
+// every send and callback, exactly where PumpEvents() used to be called.
 
 // Rendered value/name layer, shared with the trap log, the MIB selection
 // dialog and the panels: the bodies live in vbview.cpp, widget-free and
@@ -1574,7 +1411,7 @@ Agent::SingleResult Agent::SingleGet(Request req,
                                      ValueFormatting::View *view,
                                      QString *error)
 {
-    const int status = snmp->get(*req.pdu, *req.target);
+    const int status = Sess()->get(*req.pdu, *req.target);
     // The blocking call returns the PDU's error-status when the agent
     // answered and a negative class code when it did not (see
     // SendRequest). A REPORT PDU or an out-of-range MP/USM code is no
@@ -1658,7 +1495,7 @@ int Agent::AnswerInform(SnmpSocket fd, Pdu &pdu, SnmpTarget &target)
     for (int i=0; i < pdu.get_vb_count(); i++)
         ipdu += pdu[i];
 
-    return traps->Reply(fd, ipdu, target);
+    return session->Traps()->Reply(fd, ipdu, target);
 }
 
 void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
@@ -2122,7 +1959,7 @@ Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
 void Agent::AsyncCallback(int reason, Pdu &pdu,
                           SnmpTarget &target, OperationContext *ctx)
 {
-    if (shutting_down)
+    if (session->ShuttingDown())
         return;
     QueryResultModel *results = s->MainUI()->Query->results();
     int vb_error = 0;
@@ -2261,14 +2098,14 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         // context, captured when the walk started (12.4 step 3): the
         // continuation must not re-read the profile combo box, because
         // the user may have switched profiles while the walk runs.
-        status = snmp->get_bulk(pdu, target, ctx->nonrepeaters,
+        status = Sess()->get_bulk(pdu, target, ctx->nonrepeaters,
                                 ctx->maxrepetitions,
                                 callback_walk, ctx);
 
         // Could we send it?
         if (status == SNMP_CLASS_SUCCESS)
         {
-            RearmPump();
+            session->RearmPump();
             return;
         }
 
@@ -2322,7 +2159,7 @@ cleanup:
     // The pump re-derives its wake-up sources after every pump; a completed
     // request just means the next re-derivation finds nothing pending and
     // the app goes silent until the user asks for more.
-    RearmPump();
+    session->RearmPump();
 
     // A walk disabled automatic MIB loading for its own duration; put the
     // configured policy back. Other operations still discard the "Yes to All"
@@ -2339,7 +2176,7 @@ cleanup:
 void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target,
                              OperationContext *ctx)
 {
-    if (shutting_down)
+    if (session->ShuttingDown())
         return;
     QueryResultModel *results = s->MainUI()->Query->results();
     int vb_error = 0;
@@ -2398,7 +2235,7 @@ cleanup:
     // The pump re-derives its wake-up sources after every pump; a completed
     // request just means the next re-derivation finds nothing pending and
     // the app goes silent until the user asks for more.
-    RearmPump();
+    session->RearmPump();
 }
 
 void Agent::WalkFrom(const QString& oid)
@@ -2425,7 +2262,7 @@ void Agent::WalkFrom(const QString& oid)
     if (WalkIsSingleObject(oid))
     {
         OperationContext *ctx = NewOperation(req);
-        const int status = snmp->get(*req.pdu, *req.target);
+        const int status = Sess()->get(*req.pdu, *req.target);
         if (status == SNMP_CLASS_SUCCESS)
         {
             AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
@@ -2472,14 +2309,14 @@ void Agent::WalkFrom(const QString& oid)
     s->MainUI()->actionStop->setEnabled(true);
 
     // Now do an async get_bulk
-    status = snmp->get_bulk(*req.pdu, *req.target, ctx->nonrepeaters,
+    status = Sess()->get_bulk(*req.pdu, *req.target, ctx->nonrepeaters,
                             ctx->maxrepetitions,
                             callback_walk, ctx);
 
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
     {
-        RearmPump();
+        session->RearmPump();
     }
     else
     {
@@ -2517,15 +2354,15 @@ int Agent::SendBlocking(Request &req, SnmpOp op)
     switch(op)
     {
     case SnmpOp::Get:
-        return snmp->get(*req.pdu, *req.target);
+        return Sess()->get(*req.pdu, *req.target);
     case SnmpOp::GetNext:
-        return snmp->get_next(*req.pdu, *req.target);
+        return Sess()->get_next(*req.pdu, *req.target);
     case SnmpOp::GetBulk:
-        return snmp->get_bulk(*req.pdu, *req.target,
+        return Sess()->get_bulk(*req.pdu, *req.target,
                               ap ? ap->GetNonRepeaters() : 0,
                               ap ? ap->GetMaxRepetitions() : 10);
     case SnmpOp::Set:
-        return snmp->set(*req.pdu, *req.target);
+        return Sess()->set(*req.pdu, *req.target);
     }
     return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
 }
@@ -2539,15 +2376,15 @@ int Agent::SendAsync(Request &req, SnmpOp op, OperationContext *ctx)
     switch(op)
     {
     case SnmpOp::Get:
-        return snmp->get(*req.pdu, *req.target, cb, ctx);
+        return Sess()->get(*req.pdu, *req.target, cb, ctx);
     case SnmpOp::GetNext:
-        return snmp->get_next(*req.pdu, *req.target, cb, ctx);
+        return Sess()->get_next(*req.pdu, *req.target, cb, ctx);
     case SnmpOp::GetBulk:
-        return snmp->get_bulk(*req.pdu, *req.target,
+        return Sess()->get_bulk(*req.pdu, *req.target,
                               ap ? ap->GetNonRepeaters() : 0,
                               ap ? ap->GetMaxRepetitions() : 10, cb, ctx);
     case SnmpOp::Set:
-        return snmp->set(*req.pdu, *req.target, cb, ctx);
+        return Sess()->set(*req.pdu, *req.target, cb, ctx);
     }
     return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
 }
@@ -2629,7 +2466,7 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
                           ctx);
     }
     else
-        RearmPump();
+        session->RearmPump();
 }
 
 void Agent::Get(const QString& oid)
@@ -2786,7 +2623,7 @@ void Agent::TableViewFrom(const QString& oid)
     // report "Finished: 0 row(s)", which reads like an empty table instead of
     // a failure.
     QString stop_reason;
-    int next_status = snmp->get_next(*req.pdu, *req.target);
+    int next_status = Sess()->get_next(*req.pdu, *req.target);
     while (next_status == SNMP_CLASS_SUCCESS)
     {
         if (req.pdu->get_type() == sNMP_PDU_REPORT)
@@ -2853,7 +2690,7 @@ void Agent::TableViewFrom(const QString& oid)
         }
 
         req.pdu->set_vblist(row_vbs.data(), row_vbs.size());
-        int status = snmp->get(*req.pdu, *req.target);
+        int status = Sess()->get(*req.pdu, *req.target);
 
         if (req.pdu->get_type() == sNMP_PDU_REPORT)
         {
@@ -2888,7 +2725,7 @@ void Agent::TableViewFrom(const QString& oid)
                 svb.set_oid(toid);
                 req.pdu->set_vblist(&svb, 1);
 
-                const int cell_status = snmp->get(*req.pdu, *req.target);
+                const int cell_status = Sess()->get(*req.pdu, *req.target);
                 req.pdu->get_vb(svb, 0);
 
                 if ((req.pdu->get_error_status() == SNMP_ERROR_NO_SUCH_NAME) ||
@@ -2946,7 +2783,7 @@ void Agent::TableViewFrom(const QString& oid)
 
         // Next get_next round trip
         req.pdu->set_vblist(&tvb, 1);
-        next_status = snmp->get_next(*req.pdu, *req.target);
+        next_status = Sess()->get_next(*req.pdu, *req.target);
     }
 
     if (!stop_reason.isEmpty())
@@ -3029,7 +2866,7 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
 
     // Walk the column with sync get_next calls while the dialog collects
     // one row per instance.
-    while (snmp->get_next(*req.pdu, *req.target) == SNMP_CLASS_SUCCESS)
+    while (Sess()->get_next(*req.pdu, *req.target) == SNMP_CLASS_SUCCESS)
     {
         req.pdu->get_vb(tvb, 0);
         toid = tvb.get_oid();

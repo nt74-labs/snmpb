@@ -101,6 +101,8 @@ set(GUI_SOURCES
     usmprofile.ui
     varbindsdialog.cpp
     varbindsdialog.h
+    snmpsession.cpp
+    snmpsession.h
     varbinds.ui
     )
 

@@ -1828,6 +1828,14 @@ behaviour change:
    16999: "after 3s x 1 retries") straight from the context budget)
 4. Then `SnmpSession` (owning the trap receiver), `TableWalker` made
    asynchronous, `VarbindsDialog`; `Agent` stays as a thin controller.
+   4b done 2026-12-01: `SnmpSession` extracted - the SnmpbSession, the
+   v3MP, the trap receiver and the event pump (notifiers + deadline
+   timer) live and die with it; the transport ladder moved in verbatim
+   and reports a dropped stack by clearing a flag instead of writing the
+   settings. The rule from 4a's crash held: the session is constructed
+   first thing in Init. Verified live: boot, walk 2548/2548 objects
+   through the pump, Get, the timeout wording from the context budget,
+   and the trap log binding udp:162 + udp6:162.
    4a done 2026-12-01: `VarbindsDialog` extracted, the dialog's list is a
    parameter, `usevblist`/`vblist`/`VarbindsBuildList` are gone. (A
    startup crash taught the ordering rule: a member moved into a
