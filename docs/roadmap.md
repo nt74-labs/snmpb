@@ -1811,6 +1811,11 @@ behaviour change:
    against the shipped MIB tree)
 2. Make the setup path take its inputs: the walk root in `Request`, the
    varbind list as a parameter, no member reads or writes.
+   **done 2026-11-30** (Request carries `oid`/`timeout`/`retries`; the
+   setup writes only the caller's Request; the controller bridge in
+   SendRequest mirrors the budget until step 3; the `vblist` member
+   turned out to be vestigial - read but never written anywhere - so the
+   list is a plain parameter now)
 3. Capture the profile when an operation starts; give each operation a
    heap context passed as the callback data and owned past
    `SESSION_DESTROYED`.
