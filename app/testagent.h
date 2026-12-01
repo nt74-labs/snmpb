@@ -23,6 +23,8 @@
 
 class QCheckBox;
 class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
 class QSpinBox;
 class QUdpSocket;
 class QTcpServer;
@@ -44,6 +46,9 @@ private slots:
     void AcceptTcp();
     void ReadTcp();
     void TcpGone(QObject *socket);
+    // Rebinds per the port / protocol knobs; the status row reports the
+    // result. The community needs no restart: it is read per request.
+    void RestartListener();
 
 private:
     // Decodes one datagram and hands the encoded answer to `send` (with
@@ -68,9 +73,18 @@ private:
     QSpinBox *delay_min_ = nullptr;
     QSpinBox *delay_max_ = nullptr;
     QSpinBox *bulk_cap_ = nullptr;
+    QSpinBox *port_ = nullptr;
+    QCheckBox *udp_on_ = nullptr;
+    QCheckBox *tcp_on_ = nullptr;
+    QLineEdit *community_ = nullptr;
     QSpinBox *dropEvery_ = nullptr;
     QCheckBox *truncate_ = nullptr;
-    QLabel *log_ = nullptr;
+    // The three zones that answer "is it active" at a glance: a persistent
+    // status row (green when listening, red when a bind failed), a counter
+    // row, and a scrollable event log.
+    QLabel *status_ = nullptr;
+    QLabel *counters_ = nullptr;
+    QPlainTextEdit *events_ = nullptr;
     long requests_ = 0;
     long answers_ = 0;
 };

@@ -43,6 +43,9 @@ private slots:
     void getBulkRepeatsAndStops();
     void getBulkNonRepeatersAnswerOnce();
     void theResponseEchoesTheRequestId();
+    void v1GetMissingIsAPduLevelNoSuchName();
+    void v1getNextPastEndIsNoSuchName();
+    void setGetsNotWritable();
 };
 
 void TestTestAgent::getAnswersTheExactInstance()
@@ -153,6 +156,50 @@ void TestTestAgent::theResponseEchoesTheRequestId()
     request.set_request_id(4711);
     Pdu response = sta::Respond(request, view, 7);
     QCOMPARE(response.get_request_id(), 4711ul);
+}
+
+void TestTestAgent::v1GetMissingIsAPduLevelNoSuchName()
+{
+    // RFC 1157 4.1.2: v1 has no per-varbind exceptions. A missing object
+    // is a PDU-level noSuchName with the 1-based index and the request's
+    // varbinds mirrored with null values.
+    const auto view = sta::BuildView(10);
+    Pdu response = sta::Respond(
+        Request(sNMP_PDU_GET, "1.3.6.1.4.1.4711.1.1.1.99"), view, 7,
+        100, version1);
+
+    QCOMPARE(response.get_error_status(), SNMP_ERROR_NO_SUCH_NAME);
+    QCOMPARE(response.get_error_index(), 1);
+    QCOMPARE(response.get_vb_count(), 1);
+    Vb vb;
+    response.get_vb(vb, 0);
+    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_NULL);
+}
+
+void TestTestAgent::v1getNextPastEndIsNoSuchName()
+{
+    // v1 has no endOfMibView: stepping past the view is noSuchName.
+    const auto view = sta::BuildView(10);
+    Pdu response = sta::Respond(
+        Request(sNMP_PDU_GETNEXT, "1.3.6.1.4.1.4711.1.4.10"), view, 7,
+        100, version1);
+
+    QCOMPARE(response.get_error_status(), SNMP_ERROR_NO_SUCH_NAME);
+    QCOMPARE(response.get_error_index(), 1);
+}
+
+void TestTestAgent::setGetsNotWritable()
+{
+    // A read-only agent answers SET with notWritable (RFC 3416 s3;
+    // net-snmp's read_only helper does the same) instead of leaving the
+    // client in a timeout.
+    const auto view = sta::BuildView(10);
+    Pdu response = sta::Respond(
+        Request(sNMP_PDU_SET, kRow1Col1), view, 7);
+
+    QCOMPARE(response.get_type(), sNMP_PDU_RESPONSE);
+    QCOMPARE(response.get_error_status(), SNMP_ERROR_NOT_WRITEABLE);
+    QCOMPARE(response.get_error_index(), 1);
 }
 
 QTEST_MAIN(TestTestAgent)
