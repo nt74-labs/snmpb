@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Testagenten</title>
+</head>
+<body>
+<h1>Testagenten</h1>
+<p class="purpose">En liten skrivskyddad SNMP-agent inbyggd i
+programmet, så att du kan prova förfrågningar, transportprotokoll och felhantering
+mot ett välartat men busigt mål utan att röra en riktig
+enhet. Den svarar på GET, GETNEXT och GETBULK för SNMPv1 och SNMPv2c över
+UDP, TCP och TLS, och kan ställas in på att svara långsamt, släppa förfrågningar eller
+korta av svar.</p>
+
+<p><img src="images/TestAgentDialog.png"> alt="Dialogrutan för testagenten som lyssnar på sina transportprotokoll</p>
+
+<h2>Vad den är till för</h2>
+<ul>
+    <li>Prova <a href="first-get.html">din första GET</a> när ingen riktig
+    agent finns till hands.</li>
+    <li>Kontrollera hur ett övervakningssystem beter sig när svar kommer sent,
+    aldrig eller i delar – samma fel som
+    <a href="troubleshooting.html">felsökningssidan</a> förklarar
+    från klientsidan.</li>
+    <li>Öva <a href="credentials.html">transportsäkerhet</a> med
+    certifikat innan du riktar något mot produktion.</li>
+</ul>
+
+<h2>Procedur</h2>
+<ol>
+    <li>Öppna den med <em>Verktyg → SNMP-testagent…</em>. Fönstret
+    förblir öppet bredvid webbläsaren; om du stänger det stoppas agenten och
+    portarna frigörs.</li>
+    <li>Välj transporterna. Var och en är en oberoende lyssnare med sin
+    egen port: UDP och TCP kan dela ett portnummer (de är olika
+    IP-protokoll), men TLS går över TCP och kan inte dela port med
+    TCP-lyssnaren — statusraden markerar konflikten i rött och anger
+    dess namn.</li>
+    <li>För TLS, peka dialogrutan mot ett PEM-servercertifikat och dess
+    privata nyckel (ett fält för lösenfras hanterar krypterade nycklar). Ange ett CA-
+    paket för att få klientcertifikat verifierade, och markera <em>Kräv ett
+    klientcertifikat</em> för att göra ett klientcertifikat obligatoriskt.</li>
+    <li>Ange community (agenten svarar endast på v1 och v2c) och
+    tabellformen — rader, fördröjning, GETBULK-gräns.</li>
+    <li>Rikta webbläsaren mot <code>localhost</code> och porten, och
+    kör förfrågningar. Händelseloggen visar varje förfrågan, svar och fel allteftersom
+    det inträffar.</li>
+</ol>
+
+<h2>Fel</h2>
+<p>Felreglagen finns för att testa klientens vägar för timeout, återförsök och
+partiell läsning: <em>Kasta bort var N:te förfrågan</em> hoppar över ett svar,
+<em>Skicka bara halva varje svar</em> trunkerar ett svar mitt i meddelandet
+(så som en delad TCP- eller TLS-ström ser ut), och fördröjningsreglagen sprider
+svarstiderna mellan ett minimum och ett maximum.</p>
+
+<h2>Anteckningar</h2>
+<ul>
+    <li>Agenten är skrivskyddad: SET-förfrågningar får inget svar, precis som
+    en skrivskyddad community på en riktig agent skulle bete sig.</li>
+    <li>Den stödjer SNMPv1 och v2c. TLS krypterar här transporten; den
+    certifikatbaserade säkerhetsmodellen i RFC 6353 (TSM) är en funktion på klientsidan
+    — se <a href="credentials.html">Hur autentiseringsuppgifter
+    lagras</a> och agentprofilens TLS-transport i
+    <a href="profiles.html">Agentprofiler och transporter</a>.</li>
+    <li>Portar under 1024 kräver privilegier på vissa operativsystem; standardvärdena
+    (10161 för UDP och TCP, 10162 för TLS) gör det inte.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The test agent</title>
+</head>
+<body>
+<h1>The test agent</h1>
+<p class="purpose">A small read-only SNMP agent built into the
+application, so you can try requests, transports and error handling
+against a well-behaved but mischievous target without touching a real
+device. It answers GET, GETNEXT and GETBULK for SNMPv1 and SNMPv2c over
+UDP, TCP and TLS, and can be told to answer slowly, drop requests or
+truncate answers.</p>
+
+<p><img src="images/TestAgentDialog.png" alt="The test agent dialog listening on its transports"></p>
+
+<h2>What it is for</h2>
+<ul>
+    <li>Try <a href="first-get.html">your first GET</a> when no real
+    agent is at hand.</li>
+    <li>Check how a monitoring system behaves when answers come late,
+    never, or in pieces — the same faults the
+    <a href="troubleshooting.html">troubleshooting</a> page explains
+    from the client side.</li>
+    <li>Rehearse <a href="credentials.html">transport security</a> with
+    certificates before pointing anything at production.</li>
+</ul>
+
+<h2>Procedure</h2>
+<ol>
+    <li>Open it with <em>Tools → SNMP Test Agent…</em>. The window
+    stays open beside the browser; closing it stops the agent and
+    releases the ports.</li>
+    <li>Pick the transports. Each is an independent listener with its
+    own port: UDP and TCP may share one port number (they are different
+    IP protocols), but TLS rides on TCP and cannot share a port with the
+    TCP listener — the status line marks the conflict in red and names
+    it.</li>
+    <li>For TLS, point the dialog at a PEM server certificate and its
+    private key (a passphrase field covers encrypted keys). Give a CA
+    bundle to have client certificates verified, and tick <em>Require a
+    client certificate</em> to make a client certificate mandatory.</li>
+    <li>Set the community (the agent answers v1 and v2c only) and the
+    table shape — rows, delay, GETBULK cap.</li>
+    <li>Point the browser at <code>localhost</code> and the port, and
+    run requests. The event log shows every request, answer and fault as
+    it happens.</li>
+</ol>
+
+<h2>Faults</h2>
+<p>The fault knobs exist to exercise the client's timeout, retry and
+partial-read paths: <em>Drop every Nth request</em> skips an answer,
+<em>Send only half of each answer</em> truncates a response mid-message
+(what a TCP or TLS stream split looks like), and the delay knobs spread
+answer times between a minimum and a maximum.</p>
+
+<h2>Notes</h2>
+<ul>
+    <li>The agent is read-only: SET requests get no answer, exactly as
+    a read-only community on a real agent would behave.</li>
+    <li>It serves SNMPv1 and v2c. TLS here encrypts the transport; the
+    certificate-based security model of RFC 6353 (TSM) is a client-side
+    feature — see <a href="credentials.html">How credentials are
+    stored</a> and the agent profile's TLS transport in
+    <a href="profiles.html">Agent profiles and transports</a>.</li>
+    <li>Ports below 1024 need a privilege on some operating systems; the
+    defaults (10161 for UDP and TCP, 10162 for TLS) do not.</li>
+</ul>
+</body>
+</html>
