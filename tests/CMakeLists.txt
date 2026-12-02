@@ -373,6 +373,15 @@ else()
     message(STATUS "Python 3 not found: MIB closure test disabled")
 endif()
 
+
+# Catalog audit: a plural form lost by an edit, or a translation refill
+# that stopped halfway, is invisible until one locale renders the wrong
+# plural at runtime. Same soft-missing rule as the MIB closure test.
+if(Python3_Interpreter_FOUND)
+    add_test(NAME ts-l10n-audit
+        COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/ts-audit.py"
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+endif()
 # Whole-tree dump used to diff two MIB compilers against each other.  Not a
 # test: it is the input to tools/mib-golden-diff.py, which is what decides
 # whether the replacement backend is actually equivalent.

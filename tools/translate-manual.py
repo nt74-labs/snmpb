@@ -36,7 +36,12 @@ class Extractor(html.parser.HTMLParser):
     """Splits a page into (translatable text | verbatim markup) segments."""
 
     def __init__(self):
-        super().__init__(convert_charrefs=True)
+        # convert_charrefs=False: an entity must survive the round trip.
+        # With decoding on, "&lt;object&gt;" arrived in handle_data as a
+        # literal "<object>", was emitted as plain text and came back as a
+        # real <object> tag in the translated page -- which the browser
+        # then swallowed. Entities are re-emitted verbatim instead.
+        super().__init__(convert_charrefs=False)
         self.parts = []          # list of (kind, text); kind: t|v
         self.skip_depth = 0
         self.skip_tag = None
@@ -86,6 +91,12 @@ class Extractor(html.parser.HTMLParser):
 
     def handle_comment(self, data):
         self.parts.append(("v", "<!--%s-->" % data))
+    def handle_entityref(self, name):
+        self.parts.append(("v" if self.skip_depth else "t", "&%s;" % name))
+
+    def handle_charref(self, name):
+        self.parts.append(("v" if self.skip_depth else "t", "&#%s;" % name))
+
 
     def handle_decl(self, decl):
         self.parts.append(("v", "<!%s>" % decl))
@@ -109,7 +120,7 @@ def translate_page(lang, page):
     import os
     chunk_size = int(os.environ.get('SNMPB_MANUAL_CHUNK', '10'))
     for c in range(0, len(texts), chunk_size):
-        chunk = texts[c:c + 30]
+        chunk = texts[c:c + chunk_size]
         user = json.dumps({"strings": chunk}, ensure_ascii=False)
         drafts = None
         for attempt in range(3):
