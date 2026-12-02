@@ -94,10 +94,16 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
         QString _name(v3user->usmUserSecurityName.get_printable());
         USMProfile *newuser = new USMProfile(&up, &_name);
 
-        QString ap = QString::fromLatin1((const char*)v3user->authPassword, 
-                                         v3user->authPasswordLength);
-        QString pp = QString::fromLatin1((const char*)v3user->privPassword, 
-                                         v3user->privPasswordLength);
+        // The store writes passphrases as UTF-8 (see Execute()); decode
+        // them the same way. The old fromLatin1 read every byte as one
+        // character, and pressing OK re-encoded the mojibake to UTF-8 --
+        // doubling every non-ASCII byte sequence and silently breaking
+        // USM authentication (the localized key is derived from the
+        // passphrase).
+        QString ap = QString::fromUtf8((const char*)v3user->authPassword,
+                                       v3user->authPasswordLength);
+        QString pp = QString::fromUtf8((const char*)v3user->privPassword,
+                                       v3user->privPasswordLength);
         newuser->SetSecurity(LibAuthToUiAuth(v3user->usmUserAuthProtocol), ap,
                              LibPrivToUiPriv(v3user->usmUserPrivProtocol), pp);
 

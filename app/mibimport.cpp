@@ -10,6 +10,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileDialog>
+#include <QSaveFile>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHash>
@@ -270,8 +271,17 @@ int MibImportDialog::ImportOne(const QString &path, QStringList &imported,
 
         if (QFileInfo(path).absoluteFilePath() != target)
         {
-            QFile::remove(target);
-            if (!QFile::copy(path, target))
+            // Stage through QSaveFile: the previous good file in the
+            // collection is replaced atomically on commit(), so a failed
+            // copy (disk full, source vanished) leaves it intact. The
+            // old remove-then-copy destroyed it before the copy was
+            // known to succeed.
+            QFile source_file(path);
+            QSaveFile out(target);
+            if (!source_file.open(QIODevice::ReadOnly) ||
+                !out.open(QIODevice::WriteOnly) ||
+                out.write(source_file.readAll()) == -1 ||
+                !out.commit())
             {
                 failed << tr("%1 — cannot copy to %2").arg(source.file, target);
                 outcomes.insert(path, tr("failed — cannot copy to %1").arg(target));

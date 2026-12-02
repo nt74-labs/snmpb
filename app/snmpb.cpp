@@ -120,13 +120,17 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     {
         QMessageBox::critical(nullptr, tr("SnmpB"), start_msg, QMessageBox::Ok);
 
-        // Desperate measures: drop the stored preferences so the next
-        // startup has a chance to work. clear() is used rather than removing
-        // QSettings::fileName(), because with the native backends that name is
-        // a plist on macOS but a registry key on Windows -- not a file.
+        // The old "desperate measures" wiped ALL of QSettings here --
+        // bookmarks, MIB paths, the engine ID, the UI state -- because one
+        // session construction failed (a transient socket error was
+        // enough), while the files a restart actually needs (agents.ini,
+        // usm_users.dat) live in the data directory and were never
+        // touched. The only stored state that can block a restart is the
+        // two transport flags; reset exactly those and keep the rest.
         {
             QSettings settings;
-            settings.clear();
+            settings.setValue("network/enableipv4", true);
+            settings.setValue("network/enableipv6", true);
             settings.sync();
         }
         exit (-1);
