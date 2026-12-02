@@ -4992,11 +4992,6 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Обмеження відповіді GETBULK (змінні прив'язки)</translation>
     </message>
     <message>
-        <location line="+4" />
-        <source>Port (UDP and TCP)</source>
-        <translation>Порт (UDP і TCP)</translation>
-    </message>
-    <message>
         <location line="+1" />
         <source>Listen on UDP</source>
         <translation>Слухати UDP</translation>
@@ -5057,16 +5052,6 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Не прослуховується: спільнота займає %1 байтів у мережі, це понад 255 із RFC 3584 (символи поза ASCII займають більше одного байта кожен).</translation>
     </message>
     <message>
-        <location line="+28" />
-        <source>Listening on %1, port %2, community "%3"</source>
-        <translation>Прослуховується на %1, порт %2, спільнота "%3"</translation>
-    </message>
-    <message>
-        <location line="+8" />
-        <source>Not listening: udp %1, tcp %2</source>
-        <translation>Не прослуховується: udp %1, tcp %2</translation>
-    </message>
-    <message>
         <location line="+9" />
         <source>Cannot listen on udp:%1: %2</source>
         <translation>Не вдалося прослуховувати udp:%1: %2</translation>
@@ -5116,7 +5101,184 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Request %1: dropped on purpose</source>
         <translation>Запит %1: відкинуто навмисно</translation>
     </message>
-</context>
+
+    <message>
+        <location line="+10" />
+        <location line="+13" />
+        <location line="+14" />
+        <source>...</source>
+        <translation>...</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
+        <translation>Не вдається прослуховувати tls:%1: порт використовується TCP-прослуховувачем</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Client CA bundle</source>
+        <translation>Набір CA клієнта</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Client CA bundle (PEM)</source>
+        <translation>Набір CA клієнта (PEM)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Key passphrase</source>
+        <translation>Парольна фраза ключа</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Listen on TLS (SNMP over TLS)</source>
+        <translation>Прослуховувати TLS (SNMP через TLS)</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Listening on %1, community "%2"</source>
+        <translation>Прослуховування на %1, спільнота &quot;%2&quot;</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>PEM CA bundle used to verify client certificates</source>
+        <translation>Набір CA у форматі PEM для перевірки сертифікатів клієнтів</translation>
+    </message>
+    <message>
+        <location line="-26" />
+        <source>PEM certificate file</source>
+        <translation>Файл сертифіката PEM</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>PEM private key file</source>
+        <translation>Файл закритого ключа PEM</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Require a client certificate</source>
+        <translation>Вимагати сертифікат клієнта</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Server certificate</source>
+        <translation>Сертифікат сервера</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Server certificate (PEM)</source>
+        <translation>Сертифікат сервера (PEM)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Server key</source>
+        <translation>Ключ сервера</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Server private key (PEM)</source>
+        <translation>Закритий ключ сервера (PEM)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>TCP port</source>
+        <translation>Порт TCP</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>TLS %1:%2: %3</source>
+        <translation>TLS %1:%2: %3</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <source>TLS connection from %1:%2</source>
+        <translation>TLS-з&#x27;єднання від %1:%2</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>TLS listening on port %1</source>
+        <translation>TLS прослуховує порт %1</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>TLS port</source>
+        <translation>Порт TLS</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>UDP port</source>
+        <translation>Порт UDP</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>a client CA bundle is needed to verify client certificates</source>
+        <translation>для перевірки сертифікатів клієнтів потрібен набір CA клієнта</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>certificate file not readable</source>
+        <translation>файл сертифіката не читається</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>certificate is not a valid PEM certificate</source>
+        <translation>сертифікат не є дійсним сертифікатом PEM</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>client CA file holds no PEM certificates</source>
+        <translation>файл CA клієнта не містить сертифікатів PEM</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>client CA file not readable</source>
+        <translation>файл CA клієнта не читається</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>key file not readable</source>
+        <translation>файл ключа не читається</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>key is not a readable PEM key (wrong passphrase?)</source>
+        <translation>ключ не читається як ключ PEM (неправильна парольна фраза?)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>tcp port %1</source>
+        <translation>порт tcp %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>tcp port %1: %2</source>
+        <translation>порт tcp %1: %2</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>tls port %1</source>
+        <translation>порт tls %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>tls port %1: %2</source>
+        <translation>порт tls %1: %2</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
+        <translation>порт tls %1: TCP і TLS обидва працюють через TCP і не можуть ділити цей порт; вкажіть для одного з них інший порт</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source>udp port %1</source>
+        <translation>порт udp %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>udp port %1: %2</source>
+        <translation>порт udp %1: %2</translation>
+    </message></context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
