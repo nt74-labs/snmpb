@@ -68,15 +68,57 @@ for path in sorted(glob.glob("app/*.ui")):
             continue
         findings.append(f"icon-only control without name/tooltip: {name}")
 
-    # Mnemonics are scoped to one menu, not to the file: the same letter may
-    # legitimately start an item in File and in View.
-    for menu in re.findall(r'<widget class="QMenu" name="(\w+)">(.*?)</widget>', src, re.S):
-        name, body = menu
-        letters = re.findall(r'<string>&amp;([A-Za-z])[^<]*</string>', body)
-        dupes = sorted({c for c in letters if letters.count(c) > 1})
-        if dupes:
-            findings.append(f"duplicate mnemonic in menu {name}: " + ", ".join(dupes))
+    # Duplicate mnemonics, resolved the way Qt resolves them: the items
+    # inside one open menu compete with each other, and a submenu's title
+    # competes inside its parent menu (the menubar is just the parent of
+    # the top-level menus). Item texts live in <action> elements; a menu
+    # body only references them by <addaction name=...>, so the map has
+    # to be resolved first. The old check scanned the menu body alone and
+    # never saw an item's text at all -- it could not see a duplicate.
+    actions = {}
+    for name, body in re.findall(
+            r'<action name="(\w+)">(.*?)</action>', src, re.S):
+        m = re.search(r'<property name="text">\s*<string>(.*?)</string>',
+                      body, re.S)
+        if m:
+            actions[name] = m.group(1)
 
+    menus = {}
+    for name, body in re.findall(
+            r'<widget class="QMenu" name="(\w+)">(.*?)</widget>', src, re.S):
+        m = re.search(r'<property name="title">\s*<string>(.*?)</string>',
+                      body, re.S)
+        menus[name] = (m.group(1) if m else "",
+                       re.findall(r'<addaction name="(\w+)"/>', body))
+
+    def menu_entry_text(entry):
+        # A submenu contributes its title, an action its text.
+        if entry in menus:
+            return menus[entry][0]
+        return actions.get(entry, "")
+
+    def duplicate_letters(texts):
+        letters = []
+        for text in texts:
+            m = re.search(r'&amp;([A-Za-z])', text or "")
+            if m:
+                letters.append(m.group(1).lower())
+        return sorted({c for c in letters if letters.count(c) > 1})
+
+    bar = re.search(
+        r'<widget class="QMenuBar" name="(\w+)">(.*?)</widget>', src, re.S)
+    if bar:
+        entries = re.findall(r'<addaction name="(\w+)"/>', bar.group(2))
+        dupes = duplicate_letters(menu_entry_text(e) for e in entries)
+        if dupes:
+            findings.append("duplicate mnemonic in the menubar: "
+                            + ", ".join(dupes))
+
+    for name, (_, entries) in menus.items():
+        dupes = duplicate_letters(menu_entry_text(e) for e in entries)
+        if dupes:
+            findings.append(f"duplicate mnemonic in menu {name}: "
+                            + ", ".join(dupes))
     for m in re.finditer(r'<property name="(minimumSize|maximumSize)">\s*<size>(.*?)</size>',
                          src, re.S):
         body = m.group(2)

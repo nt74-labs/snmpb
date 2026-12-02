@@ -58,7 +58,7 @@ FOCUSABLE = {
 # and then keeps typing into a window it thinks is still modal.
 CASES = [
     ("AgentProfile", "agentprofile.ui", ["alt+t", "a"], 60, "AgentProfile"),
-    ("Preferences", "preferences.ui", ["alt+t", "p"], 45, "Preferences"),
+    ("Preferences", "preferences.ui", ["alt+s", "p"], 45, "Preferences"),
     ("USMProfile", "usmprofile.ui", ["alt+t", "u"], 30, "USMProfile"),
     ("FindDialog", "find.ui", ["ctrl+f"], 20, "FindDialog"),
     ("ReplaceDialog", "replace.ui", ["ctrl+r"], 25, "ReplaceDialog"),

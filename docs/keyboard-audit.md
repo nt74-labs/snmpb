@@ -50,7 +50,7 @@ Exit status is non-zero if any check fails.
 | Dialog | Opened with | Stops | Focus cycle |
 |---|---|---|---|
 | `AgentProfile` | `Alt+T`, `A` | 61 | `ProfileTree → ProfileName → Address → Port → Transport → Retries → Timeout` |
-| `Preferences` | `Alt+T`, `P` | 46 | `PreferencesTree → EnableIPv4 → EnableIPv6` |
+| `Preferences` | `Alt+S`, `P` | 46 | `PreferencesTree → EnableIPv4 → EnableIPv6` |
 | `USMProfile` | `Alt+T`, `U` | 31 | `ProfileTree → SecName → AuthProtocol → AuthPass → PrivProtocol → PrivPass` |
 | `FindDialog` | `Ctrl+F` | 21 | `comboFind → checkWords → checkCase → checkBackward → buttonFindNext → buttonClose` |
 | `ReplaceDialog` | `Ctrl+R` | 26 | `comboFind → comboReplace → checkWords → checkCase → checkBackward → buttonReplace → buttonFindNext → buttonReplaceAll → buttonClose` |
