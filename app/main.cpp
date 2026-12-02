@@ -129,7 +129,7 @@ int main( int argc, char ** argv )
     // machine drafts; they stay behind this gate until their
     // fluent-speaker review, and an in-application language picker can
     // build on the same gate later.
-    // The in-application choice (Tools -> Language) wins; SNMPB_LANG stays
+    // The in-application choice (Settings -> Language) wins; SNMPB_LANG stays
     // as the testing override for when no choice has been made yet.
     QSettings l10n_settings;
     const QString l10n_stored =
