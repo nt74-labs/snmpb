@@ -16,6 +16,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileDialog>
+#include <QSaveFile>
 #include <QJsonArray>
 #include <QSettings>
 #include <QJsonDocument>
@@ -602,8 +603,12 @@ void Trap::Export(const QList<TrapItem *> &traps)
     if (!filename.contains(QLatin1Char('.')))
         filename += asJson ? QStringLiteral(".json") : QStringLiteral(".csv");
 
-    QFile file(filename);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    // QSaveFile stages to a temporary file and renames it over the
+    // target on commit(): a short write or a full disk leaves any
+    // previous export intact instead of a truncated file (the export is
+    // often the only copy of the log if the user then clears it).
+    QSaveFile file(filename);
+    if (!file.open(QIODevice::WriteOnly))
     {
         QMessageBox::critical(s->MainWindow(), tr("Export traps"),
                               tr("Cannot write %1: %2")
@@ -652,6 +657,11 @@ void Trap::Export(const QList<TrapItem *> &traps)
         data = SnmpBExport::toCsv(header, rows);
     }
 
-    file.write(data);
-    file.close();
+    if (file.write(data) != data.size() || !file.commit())
+    {
+        QMessageBox::critical(s->MainWindow(), tr("Export traps"),
+                              tr("Cannot write %1: %2")
+                              .arg(filename, file.errorString()));
+        return;
+    }
 }
