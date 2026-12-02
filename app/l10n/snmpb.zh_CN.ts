@@ -1100,6 +1100,11 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>MainW</name>
     <message>
+        <location filename="../mainw.ui" line="+1356"/>
+        <source>&amp;Settings</source>
+        <translation>设置(&amp;S)</translation>
+    </message>
+    <message>
         <location filename="../mainw.ui" line="+114" />
         <source>Remote SNMP Agent</source>
         <translation>远程 SNMP 代理</translation>

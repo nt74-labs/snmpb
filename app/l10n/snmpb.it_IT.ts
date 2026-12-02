@@ -1100,6 +1100,11 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa la 161 per le query e la
 <context>
     <name>MainW</name>
     <message>
+        <location filename="../mainw.ui" line="+1356"/>
+        <source>&amp;Settings</source>
+        <translation>&amp;Impostazioni</translation>
+    </message>
+    <message>
         <location filename="../mainw.ui" line="+114" />
         <source>Remote SNMP Agent</source>
         <translation>Agente SNMP remoto</translation>

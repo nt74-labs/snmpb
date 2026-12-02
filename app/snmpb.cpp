@@ -148,17 +148,19 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // pass over every widget.
     {
         struct LangEntry { const char *code, *name; };
+        // Names stay in their native language on purpose: the menu has
+        // to stay readable no matter which language the UI uses.
         static const LangEntry langs[] = {
-            {"",      QT_TRANSLATE_NOOP("MainW", "English")},
-            {"uk_UA", QT_TRANSLATE_NOOP("MainW", "\u0423\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430")},
-            {"zh_CN", QT_TRANSLATE_NOOP("MainW", "\u7B80\u4F53\u4E2D\u6587")},
-            {"ru_RU", QT_TRANSLATE_NOOP("MainW", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439")},
-            {"sv_SE", QT_TRANSLATE_NOOP("MainW", "Svenska")},
-            {"el_GR", QT_TRANSLATE_NOOP("MainW", "\u0395\u03BB\u03BB\u03B7\u03BD\u03B9\u03BA\u03AC")},
-            {"fr_FR", QT_TRANSLATE_NOOP("MainW", "Fran\u00E7ais")},
-            {"it_IT", QT_TRANSLATE_NOOP("MainW", "Italiano")},
-            {"es_ES", QT_TRANSLATE_NOOP("MainW", "Espa\u00F1ol")},
-            {"pt_PT", QT_TRANSLATE_NOOP("MainW", "Portugu\u00EAs")},
+            {"",      "English"},
+            {"uk_UA", "\u0423\u043A\u0440\u0430\u0457\u043D\u0441\u044C\u043A\u0430"},
+            {"zh_CN", "\u7B80\u4F53\u4E2D\u6587"},
+            {"ru_RU", "\u0420\u0443\u0441\u0441\u043A\u0438\u0439"},
+            {"sv_SE", "Svenska"},
+            {"el_GR", "\u0395\u03BB\u03BB\u03B7\u03BD\u03B9\u03BA\u03AC"},
+            {"fr_FR", "Fran\u00E7ais"},
+            {"it_IT", "Italiano"},
+            {"es_ES", "Espa\u00F1ol"},
+            {"pt_PT", "Portugu\u00EAs"},
         };
         const QString current =
             QSettings().value("app/language").toString();
@@ -166,7 +168,7 @@ void Snmpb::BindToGUI(QMainWindow* mw)
         for (const LangEntry &lang : langs)
         {
             auto *action = w.menuLanguage->addAction(
-                QCoreApplication::translate("MainW", lang.name));
+                QString::fromUtf8(lang.name));
             action->setCheckable(true);
             action->setChecked(current == QString::fromUtf8(lang.code));
             action->setData(QString::fromUtf8(lang.code));
