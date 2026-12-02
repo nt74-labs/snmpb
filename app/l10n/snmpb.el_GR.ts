@@ -4992,11 +4992,6 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Όριο απόκρισης GETBULK (varbinds)</translation>
     </message>
     <message>
-        <location line="+4" />
-        <source>Port (UDP and TCP)</source>
-        <translation>Θύρα (UDP και TCP)</translation>
-    </message>
-    <message>
         <location line="+1" />
         <source>Listen on UDP</source>
         <translation>Ακρόαση σε UDP</translation>
@@ -5057,16 +5052,6 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Δεν γίνεται ακρόαση: η κοινότητα είναι %1 byte στο δίκτυο, πάνω από τους 255 του RFC 3584 (οι μη ASCII χαρακτήρες μετρούν περισσότερα από ένα byte ο καθένας).</translation>
     </message>
     <message>
-        <location line="+28" />
-        <source>Listening on %1, port %2, community "%3"</source>
-        <translation>Ακρόαση στο %1, θύρα %2, κοινότητα "%3"</translation>
-    </message>
-    <message>
-        <location line="+8" />
-        <source>Not listening: udp %1, tcp %2</source>
-        <translation>Δεν γίνεται ακρόαση: udp %1, tcp %2</translation>
-    </message>
-    <message>
         <location line="+9" />
         <source>Cannot listen on udp:%1: %2</source>
         <translation>Αδυναμία ακρόασης στο udp:%1: %2</translation>
@@ -5116,7 +5101,184 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Request %1: dropped on purpose</source>
         <translation>Αίτηση %1: απορρίφθηκε σκόπιμα</translation>
     </message>
-</context>
+
+    <message>
+        <location line="+10" />
+        <location line="+13" />
+        <location line="+14" />
+        <source>...</source>
+        <translation>...</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
+        <translation>Αδυναμία ακρόασης στο tls:%1: η θύρα χρησιμοποιείται από τον ακροατή TCP</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Client CA bundle</source>
+        <translation>Δέσμη CA πελάτη</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Client CA bundle (PEM)</source>
+        <translation>Δέσμη CA πελάτη (PEM)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Key passphrase</source>
+        <translation>Φράση πρόσβασης κλειδιού</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Listen on TLS (SNMP over TLS)</source>
+        <translation>Ακρόαση σε TLS (SNMP μέσω TLS)</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Listening on %1, community "%2"</source>
+        <translation>Ακρόαση στο %1, κοινότητα &quot;%2&quot;</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>PEM CA bundle used to verify client certificates</source>
+        <translation>Δέσμη CA PEM που χρησιμοποιείται για επαλήθευση πιστοποιητικών πελάτη</translation>
+    </message>
+    <message>
+        <location line="-26" />
+        <source>PEM certificate file</source>
+        <translation>Αρχείο πιστοποιητικού PEM</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>PEM private key file</source>
+        <translation>Αρχείο ιδιωτικού κλειδιού PEM</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Require a client certificate</source>
+        <translation>Απαίτηση πιστοποιητικού πελάτη</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Server certificate</source>
+        <translation>Πιστοποιητικό διακομιστή</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Server certificate (PEM)</source>
+        <translation>Πιστοποιητικό διακομιστή (PEM)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Server key</source>
+        <translation>Κλειδί διακομιστή</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Server private key (PEM)</source>
+        <translation>Ιδιωτικό κλειδί διακομιστή (PEM)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>TCP port</source>
+        <translation>Θύρα TCP</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>TLS %1:%2: %3</source>
+        <translation>TLS %1:%2: %3</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <source>TLS connection from %1:%2</source>
+        <translation>Σύνδεση TLS από %1:%2</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>TLS listening on port %1</source>
+        <translation>Ακρόαση TLS στη θύρα %1</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>TLS port</source>
+        <translation>Θύρα TLS</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>UDP port</source>
+        <translation>Θύρα UDP</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>a client CA bundle is needed to verify client certificates</source>
+        <translation>απαιτείται δέσμη CA πελάτη για επαλήθευση πιστοποιητικών πελάτη</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>certificate file not readable</source>
+        <translation>το αρχείο πιστοποιητικού δεν είναι αναγνώσιμο</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>certificate is not a valid PEM certificate</source>
+        <translation>το πιστοποιητικό δεν είναι έγκυρο πιστοποιητικό PEM</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>client CA file holds no PEM certificates</source>
+        <translation>το αρχείο CA πελάτη δεν περιέχει πιστοποιητικά PEM</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>client CA file not readable</source>
+        <translation>το αρχείο CA πελάτη δεν είναι αναγνώσιμο</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>key file not readable</source>
+        <translation>το αρχείο κλειδιού δεν είναι αναγνώσιμο</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>key is not a readable PEM key (wrong passphrase?)</source>
+        <translation>το κλειδί δεν είναι αναγνώσιμο κλειδί PEM (λάθος φράση πρόσβασης;)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>tcp port %1</source>
+        <translation>θύρα TCP %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>tcp port %1: %2</source>
+        <translation>θύρα TCP %1: %2</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>tls port %1</source>
+        <translation>θύρα TLS %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>tls port %1: %2</source>
+        <translation>θύρα TLS %1: %2</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
+        <translation>θύρα TLS %1: Τα TCP και TLS βασίζονται και τα δύο στο TCP και δεν μπορούν να μοιράζονται αυτή τη θύρα· δώστε σε ένα από αυτά άλλη θύρα</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source>udp port %1</source>
+        <translation>θύρα UDP %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>udp port %1: %2</source>
+        <translation>θύρα UDP %1: %2</translation>
+    </message></context>
 <context>
     <name>TimeSeriesChart</name>
     <message>

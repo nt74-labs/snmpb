@@ -853,6 +853,10 @@ void Snmpb::ShowTestAgent()
             qEnvironmentVariable("SNMPB_TEST_AGENT_TLS") == "1",
             qEnvironmentVariable("SNMPB_TEST_AGENT_CERT"),
             qEnvironmentVariable("SNMPB_TEST_AGENT_KEY"));
+        testagent->SetFixturePorts(
+            qEnvironmentVariable("SNMPB_TEST_AGENT_UDP_PORT").toInt(),
+            qEnvironmentVariable("SNMPB_TEST_AGENT_TCP_PORT").toInt(),
+            qEnvironmentVariable("SNMPB_TEST_AGENT_TLS_PORT").toInt());
         testagent->show();
         return;
     }
@@ -923,6 +927,7 @@ void Snmpb::ScheduleShot(int index)
         { QStringLiteral("Preferences"),     w.actionPreferences,         nullptr },
         { QStringLiteral("Varbinds"),        w.actionMultipleVarbinds,    nullptr },
         { QStringLiteral("MibImportDialog"), w.actionImportMibs,          nullptr },
+        { QStringLiteral("TestAgentDialog"), w.actionTestAgent,           nullptr },
         { QStringLiteral("MibEditorWindow"), w.actionViewEditor,          nullptr },
         { QStringLiteral("ManualBrowser"),   w.actionHelpManual,          nullptr },
         { QStringLiteral("MibLibrary"),      nullptr,                     library },

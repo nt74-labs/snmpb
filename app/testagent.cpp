@@ -74,6 +74,9 @@ protected:
 TestAgentDialog::TestAgentDialog(QWidget *parent)
     : QDialog(parent)
 {
+    // Named for the F1 focus map and the manual screenshot hook; a
+    // programmatic dialog has no .ui file to set it.
+    setObjectName(QStringLiteral("TestAgentDialog"));
     setWindowTitle(tr("SnmpB Test Agent"));
     setModal(false);
 
@@ -210,6 +213,9 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     form->addRow(tr("Faults"), truncate_);
 
     status_ = new QLabel(this);
+    // Per-transport colouring: a rich-text label lets the working
+    // transports stay green while only the broken one is red.
+    status_->setTextFormat(Qt::RichText);
     counters_ = new QLabel(this);
     events_ = new QPlainTextEdit(this);
     events_->setReadOnly(true);
@@ -259,12 +265,21 @@ void TestAgentDialog::SetTlsFixture(bool on, const QString &cert,
     tls_key_->setText(key);
 }
 
+void TestAgentDialog::SetFixturePorts(int udp, int tcp, int tls)
+{
+    if (udp > 0)
+        udp_port_->setValue(udp);
+    if (tcp > 0)
+        tcp_port_->setValue(tcp);
+    if (tls > 0)
+        tls_port_->setValue(tls);
+}
+
 void TestAgentDialog::RestartListener()
 {
     udp_->close();
     tcp_->close();
     tls_->close();
-    const QString tls_state = TlsBind();
     // The maxLength above counts QChars, but the wire (and AgentProfile's
     // SetComm) count UTF-8 octets: a 255-character non-ASCII community
     // would exceed RFC 3584's bound. The red LED names the real limit.
@@ -285,71 +300,77 @@ void TestAgentDialog::RestartListener()
                             " each).").arg(community.toUtf8().size()));
         return;
     }
+    const quint16 udp = static_cast<quint16>(udp_port_->value());
+    const quint16 tcp = static_cast<quint16>(tcp_port_->value());
+    const quint16 tls = static_cast<quint16>(tls_port_->value());
+
     // TLS runs over TCP, so the two TCP-based listeners cannot share a
     // port number. The OS would reject the second bind anyway; naming
     // the conflict beats a generic "bind failed". UDP may legally share
     // its port number with both: different IP protocol.
-    if (tcp_on_->isChecked() && tls_on_->isChecked() &&
-        tcp_port_->value() == tls_port_->value())
-    {
-        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
-        status_->setText(tr("Not listening: TCP and TLS are both TCP-"
-                            "based and cannot share port %1; give one "
-                            "of them another port.")
-                             .arg(tcp_port_->value()));
-        return;
-    }
-    const quint16 udp = static_cast<quint16>(udp_port_->value());
-    const quint16 tcp = static_cast<quint16>(tcp_port_->value());
+    QString tls_state;
+    const bool tls_port_conflict = tls_on_->isChecked() &&
+        tcp_on_->isChecked() && tcp == tls;
+    if (tls_on_->isChecked() && !tls_port_conflict)
+        tls_state = TlsBind();
+
     const bool udp_ok = udp_on_->isChecked() &&
                         udp_->bind(QHostAddress::AnyIPv4, udp);
     const bool tcp_ok = tcp_on_->isChecked() &&
                         tcp_->listen(QHostAddress::AnyIPv4, tcp);
-    const bool tls_ok = tls_state.isEmpty();
+    const bool tls_ok = tls_on_->isChecked() && !tls_port_conflict &&
+                        tls_state.isEmpty();
 
-    // The status row is the agent's LED: green when every enabled
-    // transport is bound, red with the reason when one is not.
-    if (udp_ok && tcp_ok && tls_ok)
+    // The status row is the agent's LED: every enabled transport is
+    // listed with its port, green when bound, red with the reason when
+    // not -- so a conflict never hides the transports that do work.
+    const auto span = [](bool ok, const QString &text)
     {
-        // Build the transport list first: QString::arg chains fill
-        // placeholders in order, not by number, so a five-arg chain on a
-        // four-placeholder string shifts every value (this exact bug
-        // shipped once).
-        QString transports;
-        if (udp_on_->isChecked())
-            transports = tr("udp port %1").arg(udp);
-        if (tcp_on_->isChecked())
-            transports += transports.isEmpty()
-                              ? tr("tcp port %1").arg(tcp)
-                              : tr(" and tcp port %1").arg(tcp);
-        if (tls_on_->isChecked())
-            transports += transports.isEmpty()
-                              ? tr("tls port %1").arg(tls_port_->value())
-                              : tr(" and tls port %1").arg(tls_port_->value());
-        status_->setStyleSheet("color: #2e7d32; font-weight: bold;");
-        status_->setText(tr("Listening on %1, community \"%2\"")
-                             .arg(transports)
-                             .arg(community_->text()));
-    }
-    else
+        return QStringLiteral("<span style=\"color:%1;\">%2</span>")
+            .arg(ok ? "#2e7d32" : "#b71c1c", text);
+    };
+    QStringList parts;
+    if (udp_on_->isChecked())
+        parts << (udp_ok
+            ? span(true, tr("udp port %1").arg(udp))
+            : span(false, tr("udp port %1: %2")
+                             .arg(udp).arg(udp_->errorString())));
+    if (tcp_on_->isChecked())
+        parts << (tcp_ok
+            ? span(true, tr("tcp port %1").arg(tcp))
+            : span(false, tr("tcp port %1: %2")
+                             .arg(tcp).arg(tcp_->errorString())));
+    if (tls_on_->isChecked())
     {
-        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
-        status_->setText(tr("Not listening: udp %1, tcp %2, tls %3")
-                             .arg(udp_on_->isChecked()
-                                      ? (udp_ok ? "ok" : udp_->errorString())
-                                      : "off")
-                             .arg(tcp_on_->isChecked()
-                                      ? (tcp_ok ? "ok" : tcp_->errorString())
-                                      : "off")
-                             .arg(tls_state.isEmpty()
-                                      ? "ok" : tls_state));
+        if (tls_port_conflict)
+            parts << span(false, tr("tls port %1: TCP and TLS are both "
+                "TCP-based and cannot share this port; give one of them "
+                "another port").arg(tls));
+        else
+            parts << (tls_ok
+                ? span(true, tr("tls port %1").arg(tls))
+                : span(false, tr("tls port %1: %2")
+                                 .arg(tls).arg(tls_state)));
     }
+    const bool all_ok = (!udp_on_->isChecked() || udp_ok) &&
+                        (!tcp_on_->isChecked() || tcp_ok) &&
+                        (!tls_on_->isChecked() || tls_ok);
+    status_->setStyleSheet(all_ok
+        ? "color: #2e7d32; font-weight: bold;"
+        : "font-weight: bold;");
+    status_->setText(tr("Listening on %1, community \"%2\"")
+                         .arg(parts.join(", "))
+                         .arg(community_->text()));
+    MirrorToFixtureLog(status_->text());
     if (!udp_ok && udp_on_->isChecked())
         Count(tr("Cannot listen on udp:%1: %2")
                   .arg(udp).arg(udp_->errorString()));
     if (!tcp_ok && tcp_on_->isChecked())
         Count(tr("Cannot listen on tcp:%1: %2")
                   .arg(tcp).arg(tcp_->errorString()));
+    if (tls_port_conflict)
+        Count(tr("Cannot listen on tls:%1: the port is in use by the "
+                 "TCP listener").arg(tls));
 }
 
 // Loads the certificate material and binds the TLS listener. Returns an
@@ -448,23 +469,27 @@ void TestAgentDialog::AcceptTls()
     }
 }
 
+void TestAgentDialog::MirrorToFixtureLog(const QString &line)
+{
+    // Automated-verification hook (SNMPB_TEST_AGENT family): mirror log
+    // and status lines to a file so a harness reads results without
+    // screen scraping.
+    const QByteArray log_path = qgetenv("SNMPB_TEST_AGENT_LOG");
+    if (log_path.isEmpty())
+        return;
+    QFile log(QString::fromLocal8Bit(log_path));
+    if (log.open(QIODevice::WriteOnly | QIODevice::Append
+                 | QIODevice::Text))
+    {
+        log.write(line.toUtf8());
+        log.write("\n");
+    }
+}
+
 void TestAgentDialog::Count(const QString &line)
 {
     events_->appendPlainText(line);
-    // Automated-verification hook (SNMPB_TEST_AGENT family): mirror the
-    // event log to a file so a harness reads results without screen
-    // scraping.
-    const QByteArray log_path = qgetenv("SNMPB_TEST_AGENT_LOG");
-    if (!log_path.isEmpty())
-    {
-        QFile log(QString::fromLocal8Bit(log_path));
-        if (log.open(QIODevice::WriteOnly | QIODevice::Append
-                     | QIODevice::Text))
-        {
-            log.write(line.toUtf8());
-            log.write("\n");
-        }
-    }
+    MirrorToFixtureLog(line);
     counters_->setText(tr("Requests: %1, answered: %2, dropped: %3")
                            .arg(requests_)
                            .arg(answers_)

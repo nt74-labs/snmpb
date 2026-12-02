@@ -4990,11 +4990,6 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
         <translation>Limite de réponse GETBULK (varbinds)</translation>
     </message>
     <message>
-        <location line="+4" />
-        <source>Port (UDP and TCP)</source>
-        <translation>Port (UDP et TCP)</translation>
-    </message>
-    <message>
         <location line="+1" />
         <source>Listen on UDP</source>
         <translation>Écouter sur UDP</translation>
@@ -5055,16 +5050,6 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
         <translation>Aucune écoute : la communauté occupe %1 octets sur le fil, au-delà des 255 de la RFC 3584 (les caractères non ASCII comptent pour plus d'un octet chacun).</translation>
     </message>
     <message>
-        <location line="+28" />
-        <source>Listening on %1, port %2, community "%3"</source>
-        <translation>Écoute sur %1, port %2, communauté "%3"</translation>
-    </message>
-    <message>
-        <location line="+8" />
-        <source>Not listening: udp %1, tcp %2</source>
-        <translation>Aucune écoute : UDP %1, TCP %2</translation>
-    </message>
-    <message>
         <location line="+9" />
         <source>Cannot listen on udp:%1: %2</source>
         <translation>Impossible d'écouter sur UDP:%1 : %2</translation>
@@ -5114,7 +5099,184 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
         <source>Request %1: dropped on purpose</source>
         <translation>Requête %1 : abandonnée volontairement</translation>
     </message>
-</context>
+
+    <message>
+        <location line="+10" />
+        <location line="+13" />
+        <location line="+14" />
+        <source>...</source>
+        <translation>...</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
+        <translation>Impossible d’écouter sur tls:%1 : le port est utilisé par l’écouteur TCP</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Client CA bundle</source>
+        <translation>Bundle de CA client</translation>
+    </message>
+    <message>
+        <location line="+6" />
+        <source>Client CA bundle (PEM)</source>
+        <translation>Bundle de CA client (PEM)</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>Key passphrase</source>
+        <translation>Phrase secrète de la clé</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Listen on TLS (SNMP over TLS)</source>
+        <translation>Écouter en TLS (SNMP sur TLS)</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>Listening on %1, community "%2"</source>
+        <translation>En écoute sur %1, communauté &quot;%2&quot;</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>PEM CA bundle used to verify client certificates</source>
+        <translation>Bundle de CA PEM utilisé pour vérifier les certificats client</translation>
+    </message>
+    <message>
+        <location line="-26" />
+        <source>PEM certificate file</source>
+        <translation>Fichier de certificat PEM</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>PEM private key file</source>
+        <translation>Fichier de clé privée PEM</translation>
+    </message>
+    <message>
+        <location line="+2" />
+        <source>Require a client certificate</source>
+        <translation>Exiger un certificat client</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Server certificate</source>
+        <translation>Certificat du serveur</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Server certificate (PEM)</source>
+        <translation>Certificat du serveur (PEM)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>Server key</source>
+        <translation>Clé du serveur</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>Server private key (PEM)</source>
+        <translation>Clé privée du serveur (PEM)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>TCP port</source>
+        <translation>Port TCP</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>TLS %1:%2: %3</source>
+        <translation>TLS %1:%2 : %3</translation>
+    </message>
+    <message>
+        <location line="+16" />
+        <source>TLS connection from %1:%2</source>
+        <translation>Connexion TLS depuis %1:%2</translation>
+    </message>
+    <message>
+        <location line="+8" />
+        <source>TLS listening on port %1</source>
+        <translation>Écoute TLS sur le port %1</translation>
+    </message>
+    <message>
+        <location line="+9" />
+        <source>TLS port</source>
+        <translation>Port TLS</translation>
+    </message>
+    <message>
+        <location line="+7" />
+        <source>UDP port</source>
+        <translation>Port UDP</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>a client CA bundle is needed to verify client certificates</source>
+        <translation>un bundle de CA client est nécessaire pour vérifier les certificats client</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>certificate file not readable</source>
+        <translation>fichier de certificat illisible</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>certificate is not a valid PEM certificate</source>
+        <translation>le certificat n’est pas un certificat PEM valide</translation>
+    </message>
+    <message>
+        <location line="+3" />
+        <source>client CA file holds no PEM certificates</source>
+        <translation>le fichier de CA client ne contient aucun certificat PEM</translation>
+    </message>
+    <message>
+        <location line="+10" />
+        <source>client CA file not readable</source>
+        <translation>fichier de CA client illisible</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>key file not readable</source>
+        <translation>fichier de clé illisible</translation>
+    </message>
+    <message>
+        <location line="+12" />
+        <source>key is not a readable PEM key (wrong passphrase?)</source>
+        <translation>la clé n’est pas une clé PEM lisible (phrase secrète incorrecte ?)</translation>
+    </message>
+    <message>
+        <location line="+4" />
+        <source>tcp port %1</source>
+        <translation>port tcp %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>tcp port %1: %2</source>
+        <translation>port tcp %1 : %2</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>tls port %1</source>
+        <translation>port tls %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>tls port %1: %2</source>
+        <translation>port tls %1 : %2</translation>
+    </message>
+    <message>
+        <location line="+5" />
+        <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
+        <translation>port tls %1 : TCP et TLS sont tous deux basés sur TCP et ne peuvent pas partager ce port ; attribuez un autre port à l’un des deux</translation>
+    </message>
+    <message>
+        <location line="+38" />
+        <source>udp port %1</source>
+        <translation>port udp %1</translation>
+    </message>
+    <message>
+        <location line="+1" />
+        <source>udp port %1: %2</source>
+        <translation>port udp %1 : %2</translation>
+    </message></context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
