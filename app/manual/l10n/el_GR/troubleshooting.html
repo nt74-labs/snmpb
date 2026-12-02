@@ -5,70 +5,70 @@
 <title>Αντιμετώπιση προβλημάτων</title>
 </head>
 <body>
-<h1>Αντιμέτώπιση προβλημάτων</h1>
-<p class="purpose">Κάθε µήνυµα που µπορεί να σας παρουσιάσει η εφαρµογή:
-τι σηµαίνει και τι να κάνετε γι’ αυτό. Τα κείµενα παρατίθενται ακριβώς όπως
-τα αποδίδει η εφαρµογή· το ⟨…⟩ σηµαίνει τµήµα που εξαρτάται από τα
-δεδοµένα σας.</p>
+<h1>Αντιμετώπιση προβλημάτων</h1>
+<p class="purpose">Κάθε μήνυμα που μπορεί να εμφανίσει η εφαρμογή μπροστά σας:
+τι σημαίνει και τι να κάνετε γι’ αυτό. Οι συμβολοσειρές παρατίθενται ακριβώς όπως
+τις αποδίδει η εφαρμογή· το ⟨…⟩ σημειώνει τμήμα που εξαρτάται από τα
+δεδομένα σας.</p>
 
-<h2>Πού εµφαίνεται ένα µήνυµα</h2>
+<h2>Πού εμφανίζεται ένα μήνυμα</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>Σηµείο</th><th>Χρήση</th></tr>
-    <tr><td>Προειδοποίηση modal</td><td>κατάσταση εκκίνησης, επικύρωση προφίλ, αίτηµα
-    που δεν µπορεί καν να επιχειρηθεί</td></tr>
-    <tr><td>Γραµµή κατάστασης κάτω από τα αποτελέσµατα</td><td>µια λειτουργία που
+    <tr><th>Σημείο εμφάνισης</th><th>Χρησιμοποιείται για</th></tr>
+    <tr><td>Προειδοποίηση σε τροπικό παράθυρο</td><td>κατάσταση εκκίνησης, επικύρωση προφίλ, ένα
+    αίτημα που δεν μπορεί καν να επιχειρηθεί</td></tr>
+    <tr><td>Γραμμή κατάστασης κάτω από τα αποτελέσματα</td><td>μια λειτουργία που
     επιχειρήθηκε και απέτυχε</td></tr>
-    <tr><td>Γραµµή κατάστασης κάτω από την προβολή πίνακα</td><td>ανάγνωση πίνακα που
+    <tr><td>Γραμμή κατάστασης κάτω από την προβολή πίνακα</td><td>ανάγνωση πίνακα που
     απέτυχε</td></tr>
-    <tr><td>Τίτλος καρτέλας Trap</td><td>αν η υποδοχή ειδοποιήσεων
-    είναι σε λειτουργία ακρόασης</td></tr>
-    <tr><td>Καταγραφή MIB</td><td>διαγνωστικά µεταγλωττιστή και εισαγωγής</td></tr>
-    <tr><td>Καρτέλα καταγραφής</td><td>ευρήµατα εκκίνησης και το αρχείο καταγραφής της στοίβας
-    SNMP</td></tr>
+    <tr><td>Τίτλος καρτέλας παγίδων</td><td>αν η υποδοχή ειδοποιήσεων
+    ακούει</td></tr>
+    <tr><td>Αρχείο καταγραφής MIB</td><td>διαγνωστικά μεταγλωττιστή και εισαγωγής</td></tr>
+    <tr><td>Καρτέλα καταγραφής</td><td>ευρήματα εκκίνησης και το αρχείο καταγραφής
+    της στοίβας SNMP</td></tr>
 </table>
-<p>Εµπειρικός κανόνας: ένα <em>modal</em> σηµαίνει ότι δεν στάλθηκε τίποτα· µια <em>γραµµή
-κατάστασης</em> σηµαίνει ότι στάλθηκε και αυτό είναι το αποτέλεσµα.</p>
+<p>Εμπειρικός κανόνας: ένα <em>τροπικό</em> σημαίνει ότι δεν στάλθηκε τίποτα· μια <em>γραμμή
+κατάστασης</em> σημαίνει ότι στάλθηκε και αυτό που επέστρεψε ως απάντηση.</p>
 
-<h2>Πρόσβαση στον agent</h2>
+<h2>Επικοινωνία με τον agent</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Βλέπετε</th><th width="54%">Σηµασία και αντιµετώπιση</th></tr>
+    <tr><th width="46%">Βλέπετε</th><th width="54%">Σημασία και αντιμετώπιση</th></tr>
     <tr><td><code>Timeout: no response from <em>address/port</em> after
     <em>budget</em>s x <em>retries</em> retries</code></td><td>
-    τίποτα δεν απάντησε εντός timeout × (retries + 1): ο agent είναι εκτός λειτουργίας, λάθος
-    διεύθυνση ή θύρα, φιλτραρισµένο UDP — ή λάθος community v1/v2c, το οποίο είναι
-    δυσδιάκριτο από νεκρό agent λόγω σχεδιασµού πρωτοκόλλου. Ελέγξτε το
-    community ή µεταβείτε σε SNMPv3, όπου ο agent αναφέρει το σφάλµα.</td></tr>
+    τίποτα δεν απάντησε εντός timeout × (retries + 1): ο agent είναι κάτω, λάθος
+    διεύθυνση ή θύρα, φιλτραρισμένο UDP — ή λάθος community v1/v2c, το οποίο είναι
+    δυσδιάκριτο από νεκρό agent εκ σχεδιασμού του πρωτοκόλλου. Ελέγξτε το
+    community ή μεταβείτε σε SNMPv3, όπου ο agent αναφέρει το σφάλμα.</td></tr>
     <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>τα ίδια σφάλµατα, σε ανάγνωση πίνακα· η κεφαλίδα είναι
-    από το MIB, οι γραµµές δεν υπάρχουν</td></tr>
+    out</code></td><td>τα ίδια σφάλματα, σε ανάγνωση πίνακα· η κεφαλίδα είναι
+    από το MIB, οι γραμμές δεν υπάρχουν</td></tr>
     <tr><td><code>Transport error: SNMP++: Transport operation failed —
     connect failed: Connection refused</code></td><td>το προφίλ είναι σε
-    TCP ή TLS αλλά εκεί ο agent εξυπηρετεί μόνο UDP, ή η θύρα είναι
+    TCP ή TLS αλλά ο agent εξυπηρετεί εκεί μόνο UDP, ή η θύρα είναι
     λάθος</td></tr>
 </table>
-<p>Τα παράθυρα διαλόγου προφίλ απορρίπτουν µια ακατάλληλη διεύθυνση ή θύρα όταν πατάτε OK,
-µε µήνυµα που αναφέρει το πεδίο· το αίτηµα παραπάνω είναι αυτό που συµβαίνει όταν
-ο στόχος δεν µπορεί να προσεγγιστεί τη στιγµή του ερωτήµατος.</p>
+<p>Τα παράθυρα διαλόγου προφίλ απορρίπτουν μη έγκυρη διεύθυνση ή θύρα όταν πατάτε OK,
+με μήνυμα που κατονομάζει το πεδίο· το παραπάνω αίτημα δείχνει τι συμβαίνει όταν
+ο προορισμός δεν είναι προσβάσιμος τη στιγμή του ερωτήματος.</p>
 
-<h2>SNMPv3 rejections</h2>
-<p>The status line says <code>The agent rejected the request: ⟨name of
-what failed⟩</code> — the agent's own REPORT, never rendered as data:</p>
+<h2>Απορρίψεις SNMPv3</h2>
+<p>Η γραμμή κατάστασης λέει <code>The agent rejected the request: ⟨name of
+what failed⟩</code> — το ίδιο το REPORT του πράκτορα, ποτέ δεν αποδίδεται ως δεδομένα:</p>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Shown as</th><th width="54%">Meaning and remedy</th></tr>
+    <tr><th width="46%">Εμφανίζεται ως</th><th width="54%">Σημασία και αντιμετώπιση</th></tr>
     <tr><td><code>SNMPv3: USM: Authentication failure</code></td><td>
-    authentication passphrase or protocol does not match the agent's
-    key</td></tr>
-    <tr><td><code>SNMPv3: USM: Unknown SecurityName</code></td><td>no
-    such user on the agent; the name is case-sensitive</td></tr>
+    η φράση πρόσβασης ή το πρωτόκολλο ελέγχου ταυτότητας δεν ταιριάζει με το
+    κλειδί του πράκτορα</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown SecurityName</code></td><td>δεν
+    υπάρχει τέτοιος χρήστης στον πράκτορα· το όνομα κάνει διάκριση πεζών-κεφαλαίων</td></tr>
     <tr><td><code>SNMPv3: USM: Message not in TimeWindow</code></td><td>
-    engine boots/time disagree — typically after an agent restart with a
-    lost boot counter; retry once, then check the agent's
+    οι τιμές engine boots/time δεν συμφωνούν — συνήθως μετά από επανεκκίνηση του πράκτορα με
+    χαμένο μετρητή εκκίνησης· δοκιμάστε ξανά μία φορά και μετά ελέγξτε του πράκτορα το
     <code>snmpEngineBoots</code></td></tr>
     <tr><td><code>SNMPv3: USM: Unsupported SecurityLevel</code></td><td>
-    the profile asks authPriv but the user on the agent has no privacy
-    protocol (or the reverse)</td></tr>
-    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>stale
-    cache after an agent rebuild</td></tr>
+    το προφίλ ζητά authPriv, αλλά ο χρήστης στον πράκτορα δεν έχει πρωτόκολλο
+    απορρήτου (ή το αντίστροφο)</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>παρωχημένη
+    cache μετά από ανακατασκευή του πράκτορα</td></tr>
     <tr><td><code>SNMPv3: USM: Decryption error</code></td><td>wrong
     privacy passphrase, or a different privacy protocol — the agent
     cannot say which</td></tr>
@@ -91,84 +91,84 @@ failed:</p>
     <li><code>The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343
     engine-ID request</code> — the transport came up but the engine-ID
     discovery did not: the agent may not answer <code>snmpEngineID.0</code>;
-    enter the engine ID manually in the profile.</li>
-    <li>Server certificate problems are named:
-    <code>self-signed certificate in certificate chain</code> (issuer not
-    in your trust store), <code>hostname mismatch</code>, <code>the
+    εισαγάγετε χειροκίνητα το engine ID στο προφίλ.</li>
+    <li>Τα προβλήματα πιστοποιητικού διακομιστή ονομάζονται:
+    <code>self-signed certificate in certificate chain</code> (ο εκδότης δεν
+    βρίσκεται στην αποθήκη εμπιστοσύνης σας), <code>hostname mismatch</code>, <code>the
     server certificate does not match the pinned fingerprint</code>.</li>
 </ul>
 
-<h2>MIB files</h2>
+<h2>Αρχεία MIB</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">You see</th><th width="54%">Meaning and remedy</th></tr>
-    <tr><td><code>Error (level 0), line ⟨n⟩: …</code> in the MIB
-    Log</td><td>a compiler diagnostic; the line number is the
-    compiler's. Verify compiles the saved copy, not the buffer.</td></tr>
+    <tr><th width="46%">Βλέπετε</th><th width="54%">Σημασία και αντιμετώπιση</th></tr>
+    <tr><td><code>Error (level 0), line ⟨n⟩: …</code> στο MIB
+    Log</td><td>ένα διαγνωστικό μήνυμα του μεταγλωττιστή· ο αριθμός γραμμής είναι του
+    μεταγλωττιστή. Η λειτουργία Verify (Επαλήθευση) μεταγλωττίζει το αποθηκευμένο αντίγραφο, όχι την ενδιάμεση μνήμη (buffer).</td></tr>
     <tr><td><code>Lint: ⟨n⟩ problem(s)</code></td><td>ένας δομικός έλεγχος
-    (άγκιστρα, συμβολοσειρές, IMPORTS, γονείς OID) εντόπισε κάτι πριν
-    από τη μεταγλώττιση· εκτελέστε τη λειτουργία <em>Έλεγχος σύνταξης</em> για τη λίστα</td></tr>
+    (αγκύλες, συμβολοσειρές, IMPORTS, γονικά OID) εντόπισε κάτι πριν
+    από τη μεταγλώττιση· πατήστε «<em>Έλεγχος σύνταξης</em>» για τη λίστα</td></tr>
     <tr><td><code>The MIB compiler read ⟨path⟩ but produced no module for
     it.</code></td><td>συνήθως ένα MIB προμηθευτή που χρειάζεται νεότερο net-snmp· η
-    βιβλιοθήκη δοκιμάζει ξανά τέτοια αρχεία πρώτα σε επόμενες εκκινήσεις</td></tr>
+    βιβλιοθήκη επαναδοκιμάζει πρώτα τέτοια αρχεία σε επόμενες εκκινήσεις</td></tr>
     <tr><td><code>No file on the MIB search paths declares ⟨module⟩.</code></td>
-    <td>εισαγάγετε το αρχείο ή αφαιρέστε τη μονάδα από τη λίστα προφόρτωσης</td></tr>
+    <td>εισαγάγετε το αρχείο ή αφαιρέστε το άρθρωμα από τη λίστα προφόρτωσης</td></tr>
     <tr><td><code>Not in use: the module is already defined by ⟨path⟩ …
-    (Shadowed)</code></td><td>δεν έχει πάει τίποτα στραβά· υπερισχύει το πρώτο αντίγραφο στη
-    διαδρομή αναζήτησης</td></tr>
+    (Shadowed)</code></td><td>δεν έχει χαλάσει τίποτα· το πρώτο αντίγραφο στη
+    διαδρομή αναζήτησης υπερισχύει</td></tr>
     <tr><td><code>These modules are imported but not in the MIB
-    library: …</code></td><td>μία μονάδα της οποίας λείπουν εισαγωγές δεν μπορεί
-    να μεταγλωττιστεί· εισαγάγετε και αυτές, ή χρησιμοποιήστε το «Εντοπισμός…» για αυτές</td></tr>
+    library: …</code></td><td>ένα άρθρωμα του οποίου λείπουν οι εισαγωγές δεν μπορεί
+    να μεταγλωττιστεί· εισαγάγετε και τις εναπομένουσες ή χρησιμοποιήστε το «Εντοπισμός…» για αυτές</td></tr>
 </table>
 
 <h2>Τοπική κατάσταση και εκκίνηση</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">Βλέπετε</th><th width="54%">Σημασία και αντιμετώπιση</th></tr>
     <tr><td><code>Settings cannot be saved: ⟨dir⟩ is not
-    writable.</code></td><td>διορθώστε τα δικαιώματα του καταλόγου
-    ρυθμίσεων (βλ. <a href="files.html">Πού αποθηκεύει αρχεία το SnmpB</a>)</td></tr>
+    writable.</code></td><td>Διορθώστε τα δικαιώματα του καταλόγου
+    διαμόρφωσης (βλ. <a href="files.html">Πού αποθηκεύει αρχεία το SnmpB</a>)</td></tr>
     <tr><td><code>The SNMPv3 engine boot counter could not be read/written
-    to ⟨path⟩ …</code></td><td>ο μετρητής προστατεύει από επιθέσεις επανάληψης· διορθώστε
-    τα δικαιώματα του καταλόγου, αλλιώς οι agents ενδέχεται να απορρίπτουν αιτήματα μετά από
-    επανεκκίνηση, μέχρι να ενημερωθεί ξανά ο μετρητής</td></tr>
+    to ⟨path⟩ …</code></td><td>ο μετρητής προστατεύει από επαναλήψεις· διορθώστε
+    τα δικαιώματα του καταλόγου, αλλιώς οι πράκτορες ενδέχεται να απορρίψουν αιτήματα μετά από
+    επανεκκίνηση έως ότου ο μετρητής ενημερωθεί ξανά</td></tr>
     <tr><td><code>No transport protocol enabled. Aborting.</code></td>
-    <td>το προφίλ σε χρήση δεν ενεργοποιεί κανένα από τα v1/v2c/v3· επιλέξτε τουλάχιστον
+    <td>το προφίλ που χρησιμοποιείται δεν ενεργοποιεί κανένα από τα v1/v2c/v3· επιλέξτε τουλάχιστον
     ένα</td></tr>
-    <tr><td><code>Could not create IPv4/IPv6 session.</code></td><td>η
-    οικογένεια αυτή είναι απενεργοποιημένη μόνο για τη συγκεκριμένη εκτέλεση· η προτίμηση δεν
+    <tr><td><code>Could not create IPv4/IPv6 session.</code></td><td>αυτή
+    η οικογένεια είναι απενεργοποιημένη μόνο για αυτή την εκτέλεση· η προτίμηση δεν
     αλλάζει</td></tr>
 </table>
 
 <h2>Ειδοποιήσεις</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Βλέπετε (τίτλος καρτέλας trap)</th><th width="54%">Σημασία και αντιμετώπιση</th></tr>
+    <tr><th width="46%">Βλέπετε (τίτλος καρτέλας trap)</th><th width="54%">Ερμηνεία και αντιμετώπιση</th></tr>
     <tr><td><code>… Cannot listen on udp:162: the port is already in use
-    by another process</code></td><td>κάποιος άλλος ακροατής κρατά τη θύρα
+    by another process</code></td><td>κάποιος άλλος ακροατής χρησιμοποιεί τη θύρα
     (snmptrapd, ένα δεύτερο SnmpB)· σταματήστε τον ή αλλάξτε τη θύρα στις
     Προτιμήσεις</td></tr>
     <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>χρησιμοποιήστε θύρα άνω του 1024 ή παραχωρήστε
+    (ports below 1024)</code></td><td>χρησιμοποιήστε θύρα πάνω από 1024 ή παραχωρήστε
     το δικαίωμα</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
     <td>διορθώστε τη διεύθυνση ακρόασης στις Προτιμήσεις</td></tr>
     <tr><td><code>Notification rejected: ⟨reason⟩</code></td><td>έφτασε
-    μια ειδοποίηση αλλά δεν αποκωδικοποιήθηκε· ο λόγος ανήκει στην ίδια κατηγορία
+    μια ειδοποίηση αλλά δεν αποκωδικοποιήθηκε· ο λόγος είναι της ίδιας κατηγορίας
     με τις απορρίψεις SNMPv3 παραπάνω</td></tr>
 </table>
 
-<h2>Τι είναι εσκεμμένα αδύνατο να διακριθεί</h2>
+<h2>Τι είναι σκόπιμα αδύνατο να διακριθεί</h2>
 <ul>
-    <li>Λανθασμένη community v1/v2c και νεκρός agent: το πρωτόκολλο δεν μπορεί να σας
+    <li>Λάθος community v1/v2c και νεκρός agent: το πρωτόκολλο δεν μπορεί να σας
     το πει· το SNMPv3 μπορεί.</li>
-    <li>Λανθασμένη passphrase απορρήτου και λανθασμένο πρωτόκολλο απορρήτου δείχνουν και τα δύο
+    <li>Λάθος φράση πρόσβασης απορρήτου και λάθος πρωτόκολλο απορρήτου λένε και τα δύο
     <code>Decryption error</code>.</li>
 </ul>
 
-<h2>Βλέπε επίσης</h2>
+<h2>Δείτε επίσης</h2>
 <ul>
     <li><a href="profiles.html">Προφίλ agent και μεταφορές</a></li>
     <li><a href="usm.html">Χρήστες και ασφάλεια SNMPv3</a></li>
-    <li><a href="traps.html">Παγίδες και INFORM</a></li>
-    <li><a href="files.html">Πού αποθηκεύει τα αρχεία το SnmpB</a></li>
+    <li><a href="traps.html">Traps και INFORMs</a></li>
+    <li><a href="files.html">Πού αποθηκεύει αρχεία το SnmpB</a></li>
 </ul>
 </body>
 </html>
