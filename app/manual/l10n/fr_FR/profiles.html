@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Profils d'agent et transports</title>
+</head>
+<body>
+<h1>Profils d'agent et transports</h1>
+<p class="purpose">Enregistrez l'adresse, la version du protocole et le transport d'un
+agent sous forme de profil, pour que toute opération ultérieure sur cet agent reprenne les
+mêmes paramètres depuis une seule boîte de dialogue.</p>
+<p><img src="images/AgentProfile.png"> alt="La boîte de dialogue des profils d'agent avec trois profils d'exemple</p>
+
+<h2>Prérequis</h2>
+<ul>
+    <li>L'adresse et le port de l'agent (les requêtes SNMP utilisent normalement le port
+    <code>161</code>).</li>
+    <li>Pour SNMPv1/v2c : les chaînes de communauté (lecture, et écriture si vous
+    prévoyez des SET).</li>
+    <li>Pour SNMPv3 : un utilisateur USM — voir <a href="usm.html">Utilisateurs SNMPv3 et
+    sécurité</a>.</li>
+    <li>Pour TLS : les fichiers de certificat listés ci-dessous.</li>
+</ul>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Ouvrez <em>Outils → Profils d'agent</em>.</li>
+    <li>Avant même qu'un premier profil ne soit nécessaire, l'application
+    propose déjà un <em>localhost</em> profil (127.0.0.1) et un
+    <em>localhostipv6</em> profil ([::1]) : port 161, SNMPv1 et v2c,
+    communauté <code>public</code> -- assez pour tester un agent
+    s'exécutant sur le même hôte. Ils réapparaissent chaque fois que la liste de profils
+    est vide au chargement, si bien qu'un fichier de profils perdu ou vide laisse encore
+    l'application utilisable ; modifiez-les et votre propre liste persistera.</li>
+    <li>Appuyez sur <em>Nouveau</em> et donnez un nom au profil.</li>
+    <li>Saisissez l'adresse. Une adresse IP littérale ou un nom DNS est
+    accepté ; la boîte de dialogue refuse une adresse inutilisable, conserve vos
+    autres modifications et indique ce qui ne va pas.</li>
+    <li>Saisissez le port ou laissez la valeur par défaut.</li>
+    <li>Choisissez le transport :
+        <table border="1" cellspacing="0" cellpadding="4">
+            <tr><th>Transport</th><th>À utiliser quand</th><th>Nécessite</th></tr>
+            <tr><td>UDP</td><td>par défaut ; tous les agents le prennent en charge</td>
+            <td>rien d'autre que l'adresse et le port</td></tr>
+            <tr><td>TCP</td><td>l'agent prend en charge SNMP sur TCP
+            (RFC 3430)</td><td>un écouteur TCP sur l'agent</td></tr>
+            <tr><td>TLS</td><td>l'agent prend en charge SNMP sur TLS
+            (RFC 6353)</td><td>SNMPv3 avec le modèle de sécurité de transport ;
+            les champs utilisateur USM ne s'appliquent pas</td></tr>
+        </table></li>
+    <li>Cochez les versions du protocole que l'agent prend en charge (v1, v2c, v3). Les
+    cases des versions qu'il ne prend pas en charge sont alors ignorées.</li>
+    <li>Pour TLS, remplissez la section de sécurité :
+        <ul>
+            <li><em>Certificat</em> et <em>Clé privée</em> : l'identité du client,
+            fichiers PEM.</li>
+            <li><em>Mot de passe de la clé</em> : uniquement si le fichier de clé est
+            chiffré.</li>
+            <li><em>CA</em> : l'autorité de certification à laquelle le
+            certificat de l'agent doit se rattacher — un fichier ou un répertoire PEM.</li>
+            <li><em>Nom de sécurité</em> : le nom que l'agent extrait de
+            votre certificat et utilise pour le contrôle d'accès (net-snmp
+            le nomme avec <code>certSecName</code>). Il ne peut pas être
+            vide.</li>
+            <li><em>Vérifier le serveur</em> : la vérification d'identité reste active ; le
+            paramètre facultatif <em>épinglage</em> fixe le certificat exact que le serveur
+            doit présenter.</li>
+            <li><em>Version minimale</em> : TLS 1.2 ou TLS 1.3.</li>
+        </ul></li>
+    <li>Définissez le délai d'attente (secondes par tentative) et le nombre de reprises ; un délai d'attente × (reprises + 1)
+    est accordé avant l'abandon de la requête.</li>
+    <li>Cliquez sur OK. Le profil est enregistré et apparaît dans la zone de profils de
+    l'explorateur MIB.</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>La sélection du profil dans l'explorateur MIB dirige chaque opération Get, Walk, Set et
+de table vers cet agent. Les paramètres sont enregistrés pour la prochaine
+session ; l'emplacement où ils sont conservés sur votre système d'exploitation est indiqué dans
+<a href="files.html">Où SnmpB conserve ses fichiers</a>, et comment les champs
+d'authentification sont protégés dans <a href="credentials.html">Comment les identifiants sont
+stockés</a>.</p>
+
+<h2>Dépannage</h2>
+<p>Un profil dont l'adresse ou le port ne peut pas être utilisé est refusé à la validation par OK, avec un
+message qui indique le champ. Une requête refusée plus tard (agent hors service,
+communauté erronée, nom TLS erroné) est un échec au moment de la requête — voir
+<a href="troubleshooting.html">Dépannage</a>, section « Atteindre
+l'agent ».</p>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="first-get.html">Votre premier GET</a></li>
+    <li><a href="usm.html">Utilisateurs et sécurité SNMPv3</a></li>
+    <li><a href="networking.html">Cheminement des requêtes</a></li>
+    <li><a href="credentials.html">Comment les identifiants sont stockés</a></li>
+</ul>
+</body>
+</html>

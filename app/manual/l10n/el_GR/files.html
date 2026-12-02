@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Πού διατηρεί αρχεία το SnmpB</title>
+</head>
+<body>
+<h1>Πού διατηρεί αρχεία το SnmpB</h1>
+<p class="purpose">Οι ακριβείς τοποθεσίες των ρυθμίσεων, των αρχείων
+διαπιστευτηρίων, της συλλογής MIB και των αρχείων καταγραφής, ανά λειτουργικό σύστημα — για
+αντίγραφα ασφαλείας, scripts ανάπτυξης και ερωτήσεις υποστήριξης.</p>
+
+<h2>Τοποθεσίες</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="28%">Τι</th><th width="24%">Windows</th><th width="24%">macOS</th><th width="24%">Linux</th></tr>
+    <tr><td>Προτιμήσεις (χώρος αποθήκευσης ρυθμίσεων)</td>
+        <td>Μητρώο: <code>HKEY_CURRENT_USER\Software\SnmpB\SnmpB</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td></tr>
+    <tr><td>Φάκελος δεδομένων</td>
+        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td></tr>
+    <tr><td>Προφίλ πρακτόρων (<code>agents.ini</code>)</td>
+        <td colspan="3">στον φάκελο δεδομένων</td></tr>
+    <tr><td>Χρήστες USM (<code>usm_users.dat</code>)</td>
+        <td colspan="3">στον φάκελο δεδομένων</td></tr>
+    <tr><td>Μετρητής εκκίνησης (<code>boot_counter.dat</code>)</td>
+        <td colspan="3">στον φάκελο δεδομένων</td></tr>
+    <tr><td>Ρυθμίσεις καταγραφής (<code>log.ini</code>)</td>
+        <td colspan="3">στον φάκελο δεδομένων</td></tr>
+    <tr><td>Συλλογή MIB</td>
+        <td colspan="3">στον φάκελο δεδομένων, κάτω από <code>mibs</code></td></tr>
+    <tr><td>Εγκατεστημένα πακέτα MIB (μόνο για ανάγνωση)</td>
+        <td colspan="3">δίπλα στην εφαρμογή, κάτω από
+        <code>share/snmpb/mibs</code></td></tr>
+</table>
+
+<h2>Σημειώσεις</h2>
+<ul>
+    <li><code>agents.ini</code> και <code>usm_users.dat</code> μεταφέρουν
+    διαπιστευτήρια και αποθηκεύονται ως κρυπτογραφημένα περιβλήματα — βλ.
+    <a href="credentials.html">Πώς αποθηκεύονται τα διαπιστευτήρια</a>.</li>
+    <li>Ρυθμίσεις που έχουν γραφτεί από το SnmpB 1.x (αρχεία INI δίπλα στο
+    <code>agents.conf</code> και τα συναφή, με την παλιά ταυτότητα
+    εφαρμογής) εισάγονται μία φορά κατά την πρώτη εκκίνηση μιας έκδοσης 2.x και παραμένουν
+    ανέγγιχτες· τα παλιά αρχεία μετονομάζονται στα τρέχοντα ονόματα αν
+    τα τρέχοντα αντίστοιχά τους δεν υπάρχουν ακόμη.</li>
+    <li><code>boot_counter.dat</code> αυξάνεται μία φορά ανά εκκίνηση μιας μηχανής SNMPv3,
+    όπως απαιτεί το RFC 3414· δημιουργήστε αντίγραφο ασφαλείας του μαζί με τους χρήστες USM
+    αν μετακινήσετε μια εγκατάσταση, διαφορετικά οι agents θα απορρίπτουν αιτήματα v3 μέχρι
+    να προλάβει ο μετρητής επανεκκινήσεων της μηχανής.</li>
+    <li>Η συλλογή MIB στον φάκελο δεδομένων είναι δική σας για επεξεργασία· τα
+    εγκατεστημένα πακέτα δίπλα στην εφαρμογή αντικαθίστανται από
+    τις αναβαθμίσεις.</li>
+</ul>
+
+<h2>Δείτε επίσης</h2>
+<ul>
+    <li><a href="credentials.html">Πώς αποθηκεύονται τα διαπιστευτήρια</a></li>
+    <li><a href="mib-library.html">Η βιβλιοθήκη MIB</a></li>
+</ul>
+</body>
+</html>

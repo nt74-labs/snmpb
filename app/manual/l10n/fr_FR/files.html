@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Où SnmpB stocke ses fichiers</title>
+</head>
+<body>
+<h1>Où SnmpB stocke ses fichiers</h1>
+<p class="purpose">Les emplacements exacts des paramètres, des fichiers
+d'identifiants, de la collection de MIB et des journaux, par système d'exploitation — pour
+les sauvegardes, les scripts de déploiement et les questions d'assistance.</p>
+
+<h2>Emplacements</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="28%">Quoi</th><th width="24%">Windows</th><th width="24%">macOS</th><th width="24%">Linux</th></tr>
+    <tr><td>Préférences (stockage des paramètres)</td>
+        <td>registre : <code>HKEY_CURRENT_USER\Software\SnmpB\SnmpB</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td></tr>
+    <tr><td>Dossier de données</td>
+        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td></tr>
+    <tr><td>Profils d'agent (<code>agents.ini</code>)</td>
+        <td colspan="3">dans le dossier de données</td></tr>
+    <tr><td>Utilisateurs USM (<code>usm_users.dat</code>)</td>
+        <td colspan="3">dans le dossier de données</td></tr>
+    <tr><td>Compteur de démarrages (<code>boot_counter.dat</code>)</td>
+        <td colspan="3">dans le dossier de données</td></tr>
+    <tr><td>Paramètres des journaux (<code>log.ini</code>)</td>
+        <td colspan="3">dans le dossier de données</td></tr>
+    <tr><td>Collection de MIB</td>
+        <td colspan="3">dans le dossier de données, sous <code>mibs</code></td></tr>
+    <tr><td>Packs MIB installés (lecture seule)</td>
+        <td colspan="3">à côté de l'application, sous
+        <code>share/snmpb/mibs</code></td></tr>
+</table>
+
+<h2>Remarques</h2>
+<ul>
+    <li><code>agents.ini</code> et <code>usm_users.dat</code> contiennent
+    des identifiants et sont stockés sous forme d'enveloppes chiffrées — voir
+    <a href="credentials.html">Stockage des identifiants</a>.</li>
+    <li>Paramètres écrits par SnmpB 1.x (fichiers INI à côté de
+    <code>agents.conf</code> et apparentés, sous l’ancienne identité
+    d’application) sont importés une seule fois au premier démarrage d’une version 2.x et laissés
+    intacts ; les anciens fichiers sont renommés avec les noms actuels si leurs
+    équivalents actuels n’existent pas encore.</li>
+    <li><code>boot_counter.dat</code> avance d’une unité à chaque démarrage d’un moteur SNMPv3,
+    comme l’exige la RFC 3414 ; sauvegardez-le avec les utilisateurs USM
+    si vous déplacez une installation, sinon les agents rejetteront les requêtes v3 jusqu’à
+    ce que le compteur de redémarrages du moteur rattrape son retard.</li>
+    <li>La collection MIB du dossier de données est modifiable par vos soins ; les
+    paquets installés à côté de l’application sont remplacés par
+    les mises à niveau.</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="credentials.html">Stockage des identifiants</a></li>
+    <li><a href="mib-library.html">La bibliothèque MIB</a></li>
+</ul>
+</body>
+</html>

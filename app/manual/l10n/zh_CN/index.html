@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>SnmpB 手册</title>
+</head>
+<body>
+<h1>SnmpB 手册</h1>
+<p class="purpose">SnmpB 是一个图形化 SNMP 客户端：它加载 MIB 模块，
+向 SNMP 代理发送请求，显示应答，并接收
+通知。本手册面向使用该应用程序的人员；
+每个主题涵盖一项任务且独立成篇，因此在任意对话框按 F1
+即可打开回答该问题的页面。</p>
+
+<p>SnmpB 支持 SNMPv1、SNMPv2c 和 SNMPv3 (USM)，可通过 UDP、TCP 和 TLS
+传输，并可充当 Trap 和 INFORM 的接收器。最快的入门方式
+是 <a href="first-get.html">你的第一个 GET</a>。</p>
+
+<h2>入门</h2>
+<ul>
+    <li><a href="first-get.html">你的第一个 GET</a> — 查询代理、遍历
+    子树并读取结果。</li>
+</ul>
+
+<h2>操作指南</h2>
+<ul>
+    <li><a href="mib-explorer.html">浏览 MIB 树</a> — 在模块间导航，
+    读取对象详情，运行操作菜单。</li>
+    <li><a href="profiles.html">代理配置与传输</a> — 将
+    地址、协议和传输方式（UDP、TCP、TLS）保存为可复用的
+    配置文件。</li>
+    <li><a href="usm.html">SNMPv3 用户与安全</a> — USM 用户、
+    认证与加密，SHA-2/AES 矩阵。</li>
+    <li><a href="tables-and-walks.html">表与遍历</a> — 读取 SNMP
+    表、遍历子树、检查和导出各行。</li>
+    <li><a href="varbinds.html">多个变量绑定</a> — 构建包含
+    多个 OID 的请求。</li>
+    <li><a href="mib-library.html">MIB 库</a> — 导入模块、
+    管理模块集合、自动加载。</li>
+    <li><a href="mib-editor.html">MIB 编辑器</a> — 读取和编辑模块
+    文件、语法检查、查找和替换。</li>
+    <li><a href="traps.html">Trap 与 INFORM</a> — 接收通知
+    并读取内容。</li>
+    <li><a href="discovery.html">发现</a> — 在网络中查找代理及其
+    协议版本。</li>
+    <li><a href="watches.html">监视与轮询</a> — 随时间跟踪
+    OID，绘制图表并导出读数。</li>
+    <li><a href="bookmarks.html">书签</a> — 将 OID 与
+    用于查询它的配置文件一同保存。</li>
+    <li><a href="preferences.html">首选项</a> — 应用程序
+    存储的设置。</li>
+</ul>
+
+<h2>参考</h2>
+<ul>
+    <li><a href="networking.html">请求如何传输</a> — 传输、
+    会话，以及空闲的 SnmpB 为何不占用 CPU。</li>
+    <li><a href="files.html">SnmpB 的文件存放位置</a> — 各操作系统上的配置、
+    数据和日志。</li>
+    <li><a href="credentials.html">凭据如何存储</a> — 静态加密封装、
+    操作系统凭据存储以及回退方案。</li>
+    <li><a href="shortcuts.html">键盘快捷键</a> — 所有快捷键尽在
+    一张表中。</li>
+</ul>
+
+<h2>故障排除</h2>
+<ul>
+    <li><a href="troubleshooting.html">故障排除</a> — 应用程序可能呈现给你的每条消息、
+    其含义以及该怎么做。</li>
+</ul>
+
+<h2>术语</h2>
+<ul>
+    <li><a href="glossary.html">术语</a> — 每个概念一个名称，
+    对应本手册使用的词语。</li>
+</ul>
+
+<h2>另请参见</h2>
+<ul>
+    <li>项目 README 介绍了安装和打包。</li>
+    <li>帮助 → 关于显示版本和许可证。</li>
+</ul>
+</body>
+</html>

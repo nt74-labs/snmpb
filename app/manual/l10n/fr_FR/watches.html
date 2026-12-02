@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Surveillances et interrogation</title>
+</head>
+<body>
+<h1>Surveillances et interrogation</h1>
+<p class="purpose">Suivez la valeur d'un OID au fil du temps : une surveillance fige l'instance d'un
+objet et l'actualise auprès de son agent ; une interrogation enregistre une
+série à intervalle régulier et la trace dans un graphique.</p>
+
+<h2>Prérequis</h2>
+<p>Un profil d'agent et un objet scalaire à suivre (les surveillances acceptent l'instance
+d'un scalaire, par ex. <code>sysUpTime.0</code>).</p>
+
+<h2>Surveillances</h2>
+<ol>
+    <li>Sélectionnez un scalaire dans l'arborescence MIB et choisissez <em>Ajouter aux surveillances</em>
+    dans son menu contextuel.</li>
+    <li>La liste des surveillances affiche l'objet avec son profil d'agent et sa
+    valeur actuelle, actualisée à l'intervalle de la surveillance pendant
+    l'exécution de l'application.</li>
+    <li>Utilisez la boîte de dialogue d'interrogation (<em>Ajouter la valeur actuelle</em> prend l'OID actuellement
+    présent dans la barre d'adresse) pour enregistrer le même objet comme série temporelle.</li>
+</ol>
+
+<h2>Interrogations</h2>
+<ol>
+    <li>Ouvrez le panneau des interrogations (<em>Affichage → Interrogations</em> ou <em>Interrogations → Créer
+    une interrogation…</em>).</li>
+    <li>Donnez un nom à l'interrogation, un intervalle en secondes, un ou plusieurs profils
+    d'agent et les variables (OID) à lire à chaque cycle.</li>
+    <li>Cochez <em>Démarrer immédiatement</em>, ou démarrez-la plus tard depuis la liste
+    des interrogations.</li>
+    <li>Consultez le graphique et le tableau de statistiques ; exportez la série pour
+    une analyse plus poussée.</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>Le graphique affiche une série par variable interrogée au fil du temps ; le
+tableau de statistiques indique la valeur actuelle, le minimum, le maximum et la moyenne par
+série. Une interrogation qui ne peut pas joindre son agent enregistre l'échec et garde
+la série sans trou — les cycles manquants sont simplement absents du
+graphique.</p>
+
+<h2>Dépannage</h2>
+<ul>
+    <li>Une surveillance affichant une valeur obsolète : l'agent qu'elle cible est peut-être
+    injoignable — l'état de la dernière actualisation est affiché avec la
+    surveillance.</li>
+    <li>Voir aussi <a href="troubleshooting.html">Dépannage</a>.</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="first-get.html">Votre premier GET</a></li>
+    <li><a href="profiles.html">Profils d'agent et transports</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Préférences</title>
+</head>
+<body>
+<h1>Préférences</h1>
+<p class="purpose">Les paramètres que l’application conserve entre les sessions,
+regroupés dans une seule boîte de dialogue : transport, arborescence MIB, chemins des modules et récepteur de traps.</p>
+<p><img src="images/Preferences.png"> alt="La boîte de dialogue Préférences</p>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Ouvrez <em>Outils → Préférences</em>.</li>
+    <li>Choisissez une page dans l’arborescence à gauche ; les paramètres apparaissent à
+droite.</li>
+    <li>Cliquez sur OK pour les enregistrer — la modification prend effet immédiatement et
+persiste après un redémarrage.</li>
+</ol>
+
+<h2>Les pages</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Page</th><th>Paramètres</th></tr>
+    <tr><td>Transport</td><td>activez IPv4 et/ou IPv6 ; la découverte et
+les écouteurs utilisent ce qui est activé ici</td></tr>
+    <tr><td>Arborescence MIB</td><td>la politique de chargement automatique — <em>tout charger</em>,
+    <em>charger et demander confirmation</em>, ou <em>aucun chargement automatique</em> (voir
+    <a href="mib-library.html">La bibliothèque MIB</a>)</td></tr>
+    <tr><td>Modules</td><td>les chemins de recherche des modules : dossiers à partir desquels la bibliothèque
+compile ; ajoutez, supprimez ou rétablissez les valeurs par défaut</td></tr>
+    <tr><td>Traps</td><td>les ports de notification IPv4 et IPv6 ; afficher le
+nom de l’agent dans le journal des traps ; développer les liaisons des traps par défaut</td></tr>
+</table>
+
+<h2>Résultat</h2>
+<p>Les paramètres résident dans le magasin de configuration natif de la plateforme ; les
+emplacements propres à chaque OS sont indiqués dans <a href="files.html">Où SnmpB stocke
+ses fichiers</a>. Les champs d’identification ne sont pas stockés ici — les mots de passe appartiennent aux
+utilisateurs et profils USM, et sont protégés comme décrit dans
+<a href="credentials.html">Comment les identifiants sont stockés</a>.</p>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="mib-library.html">La bibliothèque MIB</a></li>
+    <li><a href="traps.html">Traps et INFORMs</a></li>
+    <li><a href="files.html">Où SnmpB conserve les fichiers</a></li>
+</ul>
+</body>
+</html>

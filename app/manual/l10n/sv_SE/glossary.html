@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Terminologi</title>
+</head>
+<body>
+<h1>Terminologi</h1>
+<p class="purpose">Ett namn per begrepp, för de ord den här handboken (och
+dialogrutorna) använder. Handboken inför aldrig en synonym för en post
+här.</p>
+
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Term</th><th>Betydelse</th></tr>
+    <tr><td>Agent</td><td>enheten eller processen som besvarar SNMP-förfrågningar
+    och kan skicka notifieringar</td></tr>
+    <tr><td>Profil</td><td>en sparad agentinställning: adress, port,
+    transport, versioner, autentiseringsuppgifter. Två typer: agentprofil (frågor)
+    och USM-profil (SNMPv3-användare)</td></tr>
+    <tr><td>OID</td><td>objektidentifierare: det punktseparerade numret som namnger ett
+    objekt, t.ex. <code>1.3.6.1.2.1.1.5.0</code></td></tr>
+    <tr><td>Instans</td><td>suffixet i en OID som väljer ett specifikt
+    värde; instansen av en skalär är <code>.0</code></td></tr>
+    <tr><td>Skalär</td><td>ett objekt med ett enda värde, adresserat som
+    <code><OID>.0</code></td></tr>
+    <tr><td>Tabell / Rad / Kolumn</td><td>en konceptuell tabell och dess delar;
+    en rad finns för varje post som är relevant för agenten (t.ex. per gränssnitt)</td></tr>
+    <tr><td>Walk (Get Subtree)</td><td>läser allt vid eller under en
+    OID, ett svar i taget (eller i GETBULK-block)</td></tr>
+    <tr><td>Varbind</td><td>variabelbindning: en OID parad med sitt värde
+    (eller med ett värde som ska sättas med SET)</td></tr>
+    <tr><td>MIB</td><td>Management Information Base: en modul med objekt-
+    definitioner i SMI-syntax; samlingen av inlästa moduler bildar
+    trädet</td></tr>
+    <tr><td>Notifiering</td><td>ett opåkallat meddelande från en agent: en
+    trap (obekräftad) eller en INFORM (bekräftad)</td></tr>
+    <tr><td>Community</td><td>v1/v2c-lösenordet som sänds i klartext;
+    ett för läsning, ett för skrivning</td></tr>
+    <tr><td>USM</td><td>User-based Security Model (RFC 3414): SNMPv3:s
+    användare, autentisering och sekretess</td></tr>
+    <tr><td>Engine ID</td><td>SNMPv3-motorns identitet, upptäckt vid
+    första kontakt och använd för nycklar och tidsfönster</td></tr>
+    <tr><td>TSM</td><td>Transport Security Model (RFC 5591): SNMPv3 över
+    TLS, där certifikatet är identiteten</td></tr>
+    <tr><td>Förtroendelager</td><td>CA-certifikatet/-certifikaten som en TLS-profil kontrollerar
+    agentens certifikat mot</td></tr>
+    <tr><td>Pinning</td><td>låser fast det exakta SHA-256-fingeravtrycket som
+    servercertifikatet måste ha</td></tr>
+    <tr><td>Boot-räknare</td><td>SNMPv3-motorns boots-värde, bevarat
+    över omstarter så att en agent kan avvisa återuppspelningar</td></tr>
+</table>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="index.html">Innehåll</a></li>
+</ul>
+</body>
+</html>

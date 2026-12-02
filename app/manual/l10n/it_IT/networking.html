@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Come viaggiano le richieste</title>
+</head>
+<body>
+<h1>Come viaggiano le richieste</h1>
+<p class="purpose">Cosa succede tra la pressione di <em>Get</em> e la comparsa della riga
+— i trasporti, il modello di sessione e perché un SnmpB inattivo non
+usa tempo di CPU. Riferimento per i curiosi; non c'è nulla su cui
+intervenire.</p>
+
+<h2>Trasporti</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Trasporto</th><th>Standard</th><th>Note</th></tr>
+    <tr><td>UDP</td><td>RFC 3417</td><td>il predefinito; un datagramma per
+    richiesta e risposta, i tentativi sono gestiti dall'applicazione (timeout ×
+    tentativi nel profilo)</td></tr>
+    <tr><td>TCP</td><td>RFC 3430</td><td>viene aperta una connessione per
+    destinazione; una connessione interrotta viene ristabilita in modo trasparente alla
+    richiesta successiva</td></tr>
+    <tr><td>TLS su TCP</td><td>RFC 6353</td><td>SNMPv3 con il
+    Transport Security Model: il certificato client è l'identità,
+    il certificato dell'agente viene verificato e i campi USM non
+    si applicano</td></tr>
+</table>
+
+<h2>Sessioni</h2>
+<p>Ogni profilo agente corrisponde a una sessione verso l'engine. La scoperta dell'engine SNMPv3
+(engine ID, engine boots e time) avviene al primo
+contatto, viene messa in cache per destinazione e si risincronizza dopo un
+riavvio dell'agente. Una sola connessione in uscita alla volta per destinazione TLS — un secondo
+profilo rivolto allo stesso endpoint TLS è una sessione a sé stante, serializzata
+dall'engine.</p>
+
+<h2>Il ciclo guidato dagli eventi</h2>
+<p>Richieste e risposte sono guidate dalla segnalazione di disponibilità
+del sistema operativo, non da un timer di polling: i socket sono osservati con
+<code>QSocketNotifier</code>, e l'engine SNMP viene fatto avanzare esattamente quando
+un socket ha qualcosa da leggere o quando scade un timeout. Conseguenze che puoi
+osservare:</p>
+<ul>
+    <li>Un SnmpB inattivo — nessuna richiesta in corso, ricevitore in esecuzione o meno —
+    non consuma tempo di CPU misurabile.</li>
+    <li>Aggiungere traffico (una tempesta di trap, una walk completa della tabella) aumenta
+    l'attività solo mentre i dati sono in transito.</li>
+    <li>Le risposte non possono andare "perse" per colpa di un timer che si è svegliato in ritardo; un
+datagramma che arriva mentre il thread dell'interfaccia è occupato viene comunque
+letto appena è di nuovo pronto.</li>
+</ul>
+
+<h2>Notifiche</h2>
+<p>Il ricevitore di trap gestisce i propri socket in ascolto (UDP, le porte impostate in
+Preferenze) e li svuota allo stesso modo guidato dagli eventi; la decodifica riutilizza
+il livello messaggi dell'engine, quindi l'autenticazione USM e il controllo della finestra temporale
+sono lo stesso codice delle richieste. Vedi
+<a href="traps.html">Trap e INFORM</a>.</p>
+
+<h2>Vedi anche</h2>
+<ul>
+    <li><a href="profiles.html">Profili agente e trasporti</a></li>
+    <li><a href="networking.html">Come viaggiano le richieste</a> (questa pagina)</li>
+    <li><a href="traps.html">Trap e INFORM</a></li>
+</ul>
+</body>
+</html>

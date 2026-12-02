@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>首选项</title>
+</head>
+<body>
+<h1>首选项</h1>
+<p class="purpose">应用程序在会话之间保存的设置，
+集中在一个对话框中：传输、MIB 树、模块路径和 Trap
+接收器。</p>
+<p><img src="images/Preferences.png"> alt="首选项对话框</p>
+
+<h2>步骤</h2>
+<ol>
+    <li>打开 <em>工具 → 首选项</em>。</li>
+    <li>在左侧的树中选择一个页面；设置会显示在
+    右侧。</li>
+    <li>按“确定”保存这些设置 — 更改会立即生效，并在
+    重启后依然保留。</li>
+</ol>
+
+<h2>页面</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>页面</th><th>设置</th></tr>
+    <tr><td>传输</td><td>启用 IPv4 和/或 IPv6；发现和
+    监听器将使用此处启用的协议</td></tr>
+    <tr><td>MIB 树</td><td>自动加载策略 — <em>全部加载</em>，
+    <em>加载并提示</em>，或 <em>不自动加载</em>（参见
+    <a href="mib-library.html">MIB 库</a>）</td></tr>
+    <tr><td>模块</td><td>模块搜索路径：MIB 库
+    编译模块所用的文件夹；可添加、移除或重置为默认值</td></tr>
+    <tr><td>Trap</td><td>IPv4 和 IPv6 通知端口；在 Trap 日志中显示
+    代理名称；默认展开 Trap 绑定</td></tr>
+</table>
+
+<h2>结果</h2>
+<p>设置保存在平台的原生配置存储中；
+各操作系统的位置列于 <a href="files.html">SnmpB 文件
+存放位置</a>。凭据字段不在此处存储——密码属于
+USM 用户和配置文件，并按下文所述方式保护
+<a href="credentials.html">凭据的存储方式</a>。</p>
+
+<h2>另请参阅</h2>
+<ul>
+    <li><a href="mib-library.html">MIB 库</a></li>
+    <li><a href="traps.html">Trap 和 INFORM</a></li>
+    <li><a href="files.html">SnmpB 文件存放位置</a></li>
+</ul>
+</body>
+</html>

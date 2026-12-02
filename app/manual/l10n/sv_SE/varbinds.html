@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Flera variabelbindningar</title>
+</head>
+<body>
+<h1>Flera variabelbindningar</h1>
+<p class="purpose">Bygg en förfrågan av flera OID:n, var och en med sitt eget
+värde, och skicka den som Get, Get Next, GETBULK eller Set. En enda SET kan
+beröra flera objekt atomärt — agenten tillämpar antingen alla bindningar i en SET
+eller ingen av dem.</p>
+<p><img src="images/Varbinds.png"> alt="Dialogrutan för flera variabelbindningar</p>
+
+<h2>Förutsättningar</h2>
+<p>En agentprofil; för en SET krävs skrivbehörighet till objekten och rätt
+inloggningsuppgifter — se <a href="profiles.html">Agentprofiler och
+transporter</a>.</p>
+
+<h2>Gör så här</h2>
+<ol>
+    <li>Öppna dialogrutan med <em>Åtgärder → Flera variabel
+    bindningar…</em>.</li>
+    <li>Klicka på <em>Ny</em> för att lägga till en bindning: välj OID:n i MIB-
+    trädet (väljaren markerar de kontroller du behöver) och ange för en SET
+    det värde som ska skrivas.</li>
+    <li>Upprepa för varje OID. <em>Redigera</em>, <em>Ta bort</em>, <em>Ta bort
+    alla</em>, <em>Flytta upp</em> och <em>Flytta ned</em> ordnar
+    listan.</li>
+    <li>Klicka på <em>Get</em>, <em>Get Next</em>, <em>GETBULK</em> eller
+    <em>Set</em>. Förfrågan innehåller bindningarna i exakt den ordning
+    som visas.</li>
+</ol>
+
+<h2>Resultat</h2>
+<p>Svaret visas i resultatvyn, en rad per bindning. Ett SET
+svarar med de tillämpade värdena; om agenten avvisar SET:et
+rapporterar statusraden felet och inget värde ändras.</p>
+
+<h2>Anmärkningar</h2>
+<ul>
+    <li>GETBULK gäller endast v2c och v3; profilens inställningar för
+    non-repeaters och max-repetitions styr beteendet.</li>
+    <li>Värden du skriver tolkas enligt objektets syntax – väljarens
+    värdefält anger förväntat format, och ett värde som inte kan
+    tolkas enligt syntaxen avvisas innan något skickas.</li>
+</ul>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="first-get.html">Din första GET</a></li>
+    <li><a href="tables-and-walks.html">Tabeller och walks</a></li>
+    <li><a href="troubleshooting.html">Felsökning</a></li>
+</ul>
+</body>
+</html>

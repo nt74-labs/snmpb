@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Var SnmpB lagrar filer</title>
+</head>
+<body>
+<h1>Var SnmpB lagrar filer</h1>
+<p class="purpose">De exakta platserna för inställningarna, autentiseringsfilerna,
+MIB-samlingen och loggarna, per operativsystem — för
+säkerhetskopior, distributionsskript och supportfrågor.</p>
+
+<h2>Platser</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="28%">Vad</th><th width="24%">Windows</th><th width="24%">macOS</th><th width="24%">Linux</th></tr>
+    <tr><td>Inställningar (inställningslager)</td>
+        <td>registret: <code>HKEY_CURRENT_USER\Software\SnmpB\SnmpB</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td></tr>
+    <tr><td>Datamapp</td>
+        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td></tr>
+    <tr><td>Agentprofiler (<code>agents.ini</code>)</td>
+        <td colspan="3">i datamappen</td></tr>
+    <tr><td>USM-användare (<code>usm_users.dat</code>)</td>
+        <td colspan="3">i datamappen</td></tr>
+    <tr><td>Starträknare (<code>boot_counter.dat</code>)</td>
+        <td colspan="3">i datamappen</td></tr>
+    <tr><td>Logginställningar (<code>log.ini</code>)</td>
+        <td colspan="3">i datamappen</td></tr>
+    <tr><td>MIB-samling</td>
+        <td colspan="3">i datamappen, under <code>mibs</code></td></tr>
+    <tr><td>Installerade MIB-paket (skrivskyddade)</td>
+        <td colspan="3">bredvid programmet, under
+        <code>share/snmpb/mibs</code></td></tr>
+</table>
+
+<h2>Anteckningar</h2>
+<ul>
+    <li><code>agents.ini</code> och <code>usm_users.dat</code> innehåller
+    autentiseringsuppgifter och lagras som krypterade kuvert — se
+    <a href="credentials.html">Hur autentiseringsuppgifter lagras</a>.</li>
+    <li>Inställningar skrivna av SnmpB 1.x (INI-filer bredvid
+    <code>agents.conf</code> och liknande, under den gamla applikationens
+    identitet) importeras en gång vid första start av en 2.x-version och lämnas
+    orörda; de gamla filerna döps om till de aktuella namnen om deras
+    nuvarande motsvarigheter ännu inte finns.</li>
+    <li><code>boot_counter.dat</code> ökar en gång per start av en SNMPv3-
+    motor, enligt vad RFC 3414 kräver; säkerhetskopiera den tillsammans med USM-användarna
+    om du flyttar en installation, annars avvisar agenterna v3-förfrågningar tills
+    motorns omstartsräknare har hunnit ikapp.</li>
+    <li>MIB-samlingen i datamappen är din att redigera; de
+    installerade paketen intill programmet ersätts vid
+    uppgraderingar.</li>
+</ul>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="credentials.html">Hur autentiseringsuppgifter lagras</a></li>
+    <li><a href="mib-library.html">MIB-biblioteket</a></li>
+</ul>
+</body>
+</html>

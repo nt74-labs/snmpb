@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Comment circulent les requêtes</title>
+</head>
+<body>
+<h1>Comment circulent les requêtes</h1>
+<p class="purpose">Ce qui se passe entre l'appui sur <em>Get</em> et l'apparition de la ligne
+— les transports, le modèle de session, et pourquoi un SnmpB inactif n'utilise
+aucun temps processeur. Référence pour les curieux ; rien ici ne requiert
+d'action.</p>
+
+<h2>Transports</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Transport</th><th>Standard</th><th>Remarques</th></tr>
+    <tr><td>UDP</td><td>RFC 3417</td><td>le mode par défaut ; un datagramme par
+    requête et réponse, les nouvelles tentatives étant gérées par l'application (timeout ×
+    retries du profil)</td></tr>
+    <tr><td>TCP</td><td>RFC 3430</td><td>une connexion est ouverte par
+    cible ; une connexion perdue est rétablie de façon transparente à la
+    requête suivante</td></tr>
+    <tr><td>TLS sur TCP</td><td>RFC 6353</td><td>SNMPv3 avec le
+    Transport Security Model : votre certificat client est l'identité,
+    le certificat de l'agent est vérifié, et les champs USM ne
+    s'appliquent pas</td></tr>
+</table>
+
+<h2>Sessions</h2>
+<p>Chaque profil d'agent correspond à une session avec le moteur. La découverte du moteur SNMPv3
+(engine ID, engine boots et time) a lieu au premier
+contact, est mise en cache par cible et se resynchronise après un redémarrage de l'agent.
+Une seule connexion sortante à la fois par cible TLS — un second
+profil visant le même point de terminaison TLS constitue sa propre session, sérialisée par
+le moteur.</p>
+
+<h2>La pompe événementielle</h2>
+<p>Les requêtes et réponses sont pilotées par les rapports de disponibilité
+du système d'exploitation, et non par un minuteur de scrutation : les sockets sont surveillées avec
+<code>QSocketNotifier</code>, et le moteur SNMP avance exactement lorsqu'
+une socket a quelque chose à lire ou qu'un timeout arrive à échéance. Conséquences que vous pouvez
+observer :</p>
+<ul>
+    <li>Un SnmpB inactif — aucune requête en cours, récepteur actif ou non —
+    n'utilise aucun temps processeur mesurable.</li>
+    <li>L'ajout de trafic (une tempête de traps, un parcours de table complet) n'accroît
+    l'activité que tant que des données transitent.</li>
+    <li>Les réponses ne peuvent pas être « manquées » par un minuteur réveillé en retard ; un
+    datagramme qui arrive pendant que le thread d'interface est occupé est tout de même
+    lu lorsqu'il est de nouveau prêt.</li>
+</ul>
+
+<h2>Notifications</h2>
+<p>Le récepteur de traps possède ses sockets d'écoute (UDP, les ports définis dans
+Préférences) et les vide de la même façon événementielle ; le décodage réutilise
+la couche de messages du moteur, de sorte que l'authentification USM et le contrôle de la fenêtre
+temporelle sont le même code que pour les requêtes. Voir
+<a href="traps.html">Traps et INFORMs</a>.</p>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="profiles.html">Profils d'agent et transports</a></li>
+    <li><a href="networking.html">Cheminement des requêtes</a> (cette page)</li>
+    <li><a href="traps.html">Traps et INFORMs</a></li>
+</ul>
+</body>
+</html>

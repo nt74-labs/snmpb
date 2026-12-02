@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tables et parcours</title>
+</head>
+<body>
+<h1>Tables et parcours</h1>
+<p class="purpose">Lisez une table SNMP comme une table, parcourez un sous-arbre et utilisez
+la vue des résultats : tri, filtrage, inspecteur de ligne et export
+CSV.</p>
+
+<h2>Prérequis</h2>
+<p>Un profil ciblant un agent, et le module qui définit les objets —
+voir <a href="first-get.html">Votre premier GET</a> et
+<a href="mib-library.html">La bibliothèque MIB</a>.</p>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Sélectionnez la table ou l'une de ses colonnes dans l'arborescence MIB.</li>
+    <li>Choisissez <em>Parcourir</em> pour lire tout ce qui se trouve à l'OID ou en dessous, ou
+    <em>Vue tableau</em> (nœud table ou ligne) pour la lire comme un tableau avec une
+    ligne par instance d'agent.</li>
+    <li>Laissez le parcours se terminer, ou appuyez sur Échap pour l'arrêter. La ligne d'état
+    sous les résultats indique combien de requêtes ont été envoyées et combien
+    d'objets sont arrivés.</li>
+    <li>Dans la vue des résultats : cliquez sur un en-tête de colonne pour trier ; saisissez dans le
+    champ de filtre pour restreindre les lignes à celles qui correspondent ; sélectionnez une ligne pour
+    ouvrir l'inspecteur de ligne.</li>
+    <li>Appuyez sur <em>Exporter CSV</em> pour écrire les lignes visibles dans un fichier CSV
+    (RFC 4180).</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>La vue des résultats contient une ligne par objet retourné : l'index dans
+l'exécution, le nom de l'objet avec son instance, l'OID numérique, le type, la
+valeur et une colonne de statut remplie uniquement lorsqu'un objet est une
+exception ou que la requête s'est terminée par une erreur. Le champ de filtre restreint les
+lignes visibles sans rien écarter — le vider rétablit l'intégralité du
+résultat.</p>
+
+<h2>L'inspecteur de ligne</h2>
+<p>Double-cliquez sur une ligne (ou appuyez sur le bouton de l'inspecteur) pour ouvrir
+<strong>l'inspecteur de ligne</strong> -- la fenêtre intitulée
+"<em><object> - Variable Binding</em>", le nom donné par le protocole à
+un OID associé à sa valeur : l'OID séparé en objet et instance,
+le module MIB qui définit l'objet (et tout autre module qui définit
+le même OID), la syntaxe et le type de base, l'accès, le statut, la valeur par défaut,
+les clauses d'index de la table à laquelle il appartient, la valeur brute et ses octets.
+<em>Copier l'OID</em> place l'OID d'instance numérique dans le presse-papiers, et
+<em>Get</em>/<em>Get Next</em> réinterrogent l'agent pour exactement cette
+instance.</p>
+
+<h2>Parcours sans rien à parcourir</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Vous avez parcouru</th><th>La ligne d'état indique</th><th>Pourquoi</th></tr>
+    <tr><td>une feuille, par ex. <code>sysName.0</code></td><td>un objet — un
+    GET a été utilisé</td><td>rien ne peut se trouver sous une instance, donc le parcours
+    répond par un GET au lieu d'un tableau vide</td></tr>
+    <tr><td>un OID sous lequel l'agent n'a rien</td><td>l'objet suivant de l'agent
+    est …</td><td>l'agent a répondu ; son objet suivant se trouve hors du
+    sous-arbre — vérifiez que l'OID ne contient pas de faute de frappe</td></tr>
+    <tr><td>au-delà de la fin de la vue MIB de l'agent</td><td>l'agent
+    n'a rien renvoyé à ce niveau ni en dessous de …</td><td>la première réponse était
+    <code>endOfMibView</code></td></tr>
+    <tr><td>un agent qui répond à chaque requête avec le même OID</td>
+    <td>OID non croissant -- le parcours s'est arrêté à ...</td><td>le parcours
+    n'avance jamais, il s'arrête donc là au lieu d'attendre que vous appuyiez sur
+    Arrêter ; <code>snmpwalk</code> utilise les mêmes mots</td></tr>
+</table>
+
+<h2>Dépannage</h2>
+<ul>
+    <li>Une lecture de table en échec conserve l'en-tête (il provient de la MIB) et
+    indique pourquoi les lignes manquent — voir
+    <a href="troubleshooting.html">Dépannage</a>.</li>
+    <li>Un parcours d'une cible v1 émet des requêtes GETNEXT ; il ne peut pas utiliser GET
+    BULK.</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="first-get.html">Votre premier GET</a></li>
+    <li><a href="mib-explorer.html">Parcourir l'arbre MIB</a></li>
+    <li><a href="varbinds.html">Liaisons de variables multiples</a></li>
+    <li><a href="troubleshooting.html">Dépannage</a></li>
+</ul>
+</body>
+</html>

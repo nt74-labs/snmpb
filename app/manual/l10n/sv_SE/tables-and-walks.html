@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Tabeller och traverseringar</title>
+</head>
+<body>
+<h1>Tabeller och traverseringar</h1>
+<p class="purpose">Läs en SNMP-tabell som en tabell, traversera ett delträd och använd
+resultatvyn: sortering, filtrering, radgranskaren och CSV-
+export.</p>
+
+<h2>Förutsättningar</h2>
+<p>En profil riktad mot en agent, och modulen som definierar objekten —
+se <a href="first-get.html">Din första GET</a> och
+<a href="mib-library.html">MIB-biblioteket</a>.</p>
+
+<h2>Procedur</h2>
+<ol>
+    <li>Välj tabellen eller en av dess kolumner i MIB-trädet.</li>
+    <li>Välj <em>Walk</em> för att läsa allt på eller under OID:n, eller
+    <em>Tabellvy</em> (tabell- eller radnod) för att läsa den som en tabell med en
+    rad per agentinstans.</li>
+    <li>Låt traverseringen slutföras, eller tryck Esc för att stoppa den. Statusraden
+    under resultaten anger hur många förfrågningar som skickades och hur många
+    objekt som kom in.</li>
+    <li>I resultatvyn: klicka på en kolumnrubrik för att sortera; skriv i
+    filterfältet för att begränsa raderna till de som matchar; markera en rad för att
+    öppna radgranskaren.</li>
+    <li>Tryck på <em>Exportera CSV</em> för att skriva de synliga raderna till en CSV-fil
+    (RFC 4180).</li>
+</ol>
+
+<h2>Resultat</h2>
+<p>Resultatvyn innehåller en rad per returnerat objekt: indexet inom
+körningen, objektnamnet med dess instans, den numeriska OID:n, typen,
+värdet och en statuskolumn som bara fylls i när ett objekt är ett
+undantag eller förfrågan avslutades med ett fel. Filterfältet begränsar de
+synliga raderna utan att kasta bort något — rensar du det visas hela
+resultatet igen.</p>
+
+<h2>Radgranskaren</h2>
+<p>Dubbelklicka på en rad (eller tryck på granskningsknappen) för att öppna
+<strong>radgranskaren</strong> -- fönstret med titeln
+"<em><object> - Variable Binding</em>", protokollets eget namn för
+en OID kopplad till dess värde: OID:n uppdelad i objekt och instans,
+MIB-modulen som definierar objektet (och eventuella andra moduler som definierar
+samma OID), syntaxen och bastypen, åtkomst, status, standardvärde,
+indexklausulerna i tabellen som den tillhör, råvärdet och dess byte.
+<em>Kopiera OID</em> lägger den numeriska instans-OID:en i urklippet, och
+<em>Hämta</em>/<em>Hämta nästa</em> frågar agenten igen, exakt om den
+instansen.</p>
+
+<h2>Walkar som inte har något att gå igenom</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Du walkade</th><th>Statusraden säger</th><th>Varför</th></tr>
+    <tr><td>ett löv, t.ex. <code>sysName.0</code></td><td>ett objekt — en
+    GET användes</td><td>inget kan ligga under en instans, så walken
+    svarar med en GET i stället för en tom tabell</td></tr>
+    <tr><td>en OID som agenten inte har något under</td><td>agentens nästa
+    objekt är …</td><td>agenten svarade; dess nästa objekt ligger utanför
+    underträdet — kontrollera om det finns ett skrivfel i OID:en</td></tr>
+    <tr><td>förbi slutet av agentens MIB-vy</td><td>agenten
+    returnerade inget vid eller under …</td><td>det första svaret var
+    <code>endOfMibView</code></td></tr>
+    <tr><td>en agent som svarar på varje begäran med samma OID</td>
+    <td>OID:en ökar inte -- walken stannade vid ...</td><td>walken
+    går aldrig framåt, så den avslutas där i stället för att vänta på att du trycker på
+    Stopp; <code>snmpwalk</code> använder samma ord</td></tr>
+</table>
+
+<h2>Felsökning</h2>
+<ul>
+    <li>En misslyckad tabelläsning behåller rubriken (den kommer från MIB) och
+    rapporterar varför raderna saknas — se
+    <a href="troubleshooting.html">Felsökning</a>.</li>
+    <li>En walk mot ett v1-mål skickar GETNEXT-begäranden; den kan inte använda GET
+    BULK.</li>
+</ul>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="first-get.html">Din första GET</a></li>
+    <li><a href="mib-explorer.html">Bläddra i MIB-trädet</a></li>
+    <li><a href="varbinds.html">Flera variabelbindningar</a></li>
+    <li><a href="troubleshooting.html">Felsökning</a></li>
+</ul>
+</body>
+</html>

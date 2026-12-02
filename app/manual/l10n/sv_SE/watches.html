@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Bevakningar och pollning</title>
+</head>
+<body>
+<h1>Bevakningar och pollning</h1>
+<p class="purpose">Följ värdet för en OID över tid: en bevakning fäster en
+objektsinstans och uppdaterar den mot sin agent; en pollning registrerar en
+serie med ett intervall och ritar upp den i ett diagram.</p>
+
+<h2>Förutsättningar</h2>
+<p>En agentprofil och ett skalärt objekt att följa (bevakningar accepterar en
+instans av en skalär, t.ex. <code>sysUpTime.0</code>).</p>
+
+<h2>Bevakningar</h2>
+<ol>
+    <li>Välj ett skalärt objekt i MIB-trädet och välj <em>Lägg till i bevakningar</em>
+    i dess snabbmeny.</li>
+    <li>Bevakningslistan visar objektet med dess agentprofil och
+    aktuella värde, uppdaterat med bevakningens intervall medan
+    programmet körs.</li>
+    <li>Använd pollningsdialogen (<em>Lägg till aktuell OID</em> hämtar den OID som för närvarande finns
+    i adressfältet) för att registrera samma objekt som en tidsserie.</li>
+</ol>
+
+<h2>Pollningar</h2>
+<ol>
+    <li>Öppna pollningspanelen (<em>Visa → Pollningar</em> eller <em>Pollningar → Skapa
+    pollning…</em>).</li>
+    <li>Ge pollningen ett namn, ett intervall i sekunder, en eller flera
+    agentprofiler och variablerna (OID:er) som ska läsas varje cykel.</li>
+    <li>Markera <em>Starta omedelbart</em>, eller starta den senare från
+    pollningslistan.</li>
+    <li>Läs diagrammet och statistiktabellen; exportera serien för
+    vidare analys.</li>
+</ol>
+
+<h2>Resultat</h2>
+<p>Diagrammet visar en serie per pollad variabel över tid;
+    statistiktabellen redovisar aktuellt värde, minimum, maximum och medelvärde per
+    serie. En pollning som inte kan nå sin agent registrerar felet och håller
+    serien utan luckor – de saknade cyklerna saknas helt enkelt i
+    diagrammet.</p>
+
+<h2>Felsökning</h2>
+<ul>
+    <li>En bevakning som visar ett föråldrat värde: agenten som den pekar på kan vara
+    onåbar – statusen för den senaste uppdateringen visas tillsammans med
+    bevakningen.</li>
+    <li>Se även <a href="troubleshooting.html">Felsökning</a>.</li>
+</ul>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="first-get.html">Din första GET</a></li>
+    <li><a href="profiles.html">Agentprofiler och transportprotokoll</a></li>
+</ul>
+</body>
+</html>

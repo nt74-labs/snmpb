@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Explorar a árvore MIB</title>
+</head>
+<body>
+<h1>Explorar a árvore MIB</h1>
+<p class="purpose">Navegue pelos módulos MIB carregados como uma única árvore, leia a
+definição de um objeto e execute uma operação contra um agente a partir do
+objeto que está a visualizar.</p>
+
+<h2>Pré-requisitos</h2>
+<p>Os módulos são carregados e aparecem sob as suas próprias raízes. Se a árvore parecer
+vazia, importe primeiro os módulos — consulte <a href="mib-library.html">A biblioteca
+de MIB</a>.</p>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Abra o Explorador de MIB (o primeiro separador, ou <em>Ver → Árvore MIB</em>). A árvore mostra todos os módulos
+    carregados sob a <code>iso</code> raiz; F5 recarrega o índice depois de
+    ter adicionado ou removido ficheiros.</li>
+    <li>Clique num nó para o selecionar. O painel de detalhes ao lado da árvore mostra
+    o nome do objeto, OID, módulo, tipo, acesso e descrição.</li>
+    <li>Clique com o botão direito no nó para abrir o menu de operações — <em>Get</em>,
+    <em>Get Next</em>, <em>Get Bulk</em>, <em>Set</em>, <em>Walk</em>,
+    <em>Vista de Tabela</em>, <em>Adicionar às Vigilâncias</em>, <em>Varbinds</em>,
+    <em>Localizar</em>, e <em>Expandir</em>/<em>Recolher</em> para a
+    subárvore.</li>
+    <li>Faça duplo clique num nó para expandir ou recolher o respetivo ramo.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>A operação é executada contra o agente do perfil atualmente selecionado,
+e o respetivo resultado aparece na vista de consulta junto à árvore. O tipo de nó
+(escalar, tabela, coluna, ...) determina que operações estão ativadas: um
+escalar pode ser lido, obtido com get-next e percorrido, uma coluna de tabela pode ser lida, alterada com SET
+e aberta como tabela, uma linha de tabela pode ser aberta como tabela, e apenas um
+escalar pode ser adicionado às monitorizações. <em>Parar</em> aparece enquanto um walk está
+em curso.</p>
+
+<h2>Tipos de nó e ícones</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Tipo</th><th>Significado</th><th>Utilização típica</th></tr>
+    <tr><td>Escalar</td><td>um único valor, normalmente uma instância
+    <code>.0</code></td><td>GET, monitorizar</td></tr>
+    <tr><td>Tabela</td><td>uma tabela conceptual (SEQUENCE OF linhas)</td>
+    <td>vista de tabela, walk</td></tr>
+    <tr><td>Coluna</td><td>uma coluna de uma tabela</td><td>vista de tabela,
+    SET</td></tr>
+    <tr><td>Notificação</td><td>uma definição de trap ou INFORM</td><td>
+    referência durante a leitura de <a href="traps.html">traps</a></td></tr>
+    <tr><td>Nó</td><td>um OID estrutural, não endereçável por si só</td>
+    <td>percorrer o ramo abaixo dele</td></tr>
+    <tr><td>Grupo / Conformidade / Capacidades</td><td>declarações
+    de conformidade</td><td>apenas referência</td></tr>
+</table>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="first-get.html">O seu primeiro GET</a></li>
+    <li><a href="tables-and-walks.html">Tabelas e percursos</a></li>
+    <li><a href="mib-library.html">A biblioteca de MIBs</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Terminologie</title>
+</head>
+<body>
+<h1>Terminologie</h1>
+<p class="purpose">Un nom par concept, pour les mots que ce manuel (et
+les boîtes de dialogue) emploie. Le manuel n'introduit jamais de synonyme pour une entrée
+ici.</p>
+
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Terme</th><th>Signification</th></tr>
+    <tr><td>Agent</td><td>l'appareil ou le processus qui répond aux requêtes SNMP
+    et peut envoyer des notifications</td></tr>
+    <tr><td>Profil</td><td>un paramètre d'agent enregistré : adresse, port,
+    transport, versions, identifiants. Deux types : profil d'agent (requêtes)
+    et profil USM (utilisateur SNMPv3)</td></tr>
+    <tr><td>OID</td><td>identifiant d'objet : le numéro en points nommant un
+    objet, par ex. <code>1.3.6.1.2.1.1.5.0</code></td></tr>
+    <tr><td>Instance</td><td>le suffixe d'un OID sélectionnant une
+    valeur spécifique ; l'instance d'un scalaire est <code>.0</code></td></tr>
+    <tr><td>Scalaire</td><td>un objet à valeur unique, adressé comme
+    <code><OID>.0</code></td></tr>
+    <tr><td>Table / Ligne / Colonne</td><td>une table conceptuelle et ses parties ;
+    une ligne existe par entrée pertinente pour l'agent (par ex. par interface)</td></tr>
+    <tr><td>Parcours (Get Subtree)</td><td>lire tout ce qui se trouve à un
+    OID ou en dessous, une réponse à la fois (ou par blocs BULK)</td></tr>
+    <tr><td>Varbind</td><td>liaison de variable : un OID associé à sa valeur
+    (ou à une valeur à SET)</td></tr>
+    <tr><td>MIB</td><td>Base d'informations de gestion : un module de définitions
+    d'objets en syntaxe SMI ; l'ensemble des modules chargés forme
+    l'arbre</td></tr>
+    <tr><td>Notification</td><td>un message non sollicité envoyé par un agent : un
+    trap (non confirmé) ou un INFORM (avec accusé de réception)</td></tr>
+    <tr><td>Communauté</td><td>le mot de passe v1/v2c transmis en clair ;
+    un pour la lecture, un pour l'écriture</td></tr>
+    <tr><td>USM</td><td>Modèle de sécurité basé sur l'utilisateur (RFC 3414) : utilisateurs,
+    authentification et confidentialité de SNMPv3</td></tr>
+    <tr><td>Engine ID</td><td>l'identité du moteur SNMPv3, découverte au
+    premier contact et utilisée pour les clés et les fenêtres temporelles</td></tr>
+    <tr><td>TSM</td><td>Modèle de sécurité de transport (RFC 5591) : SNMPv3 sur
+    TLS, où le certificat constitue l'identité</td></tr>
+    <tr><td>Magasin de confiance</td><td>le ou les certificats CA par rapport auxquels un profil TLS
+    vérifie le certificat de l'agent</td></tr>
+    <tr><td>Épinglage</td><td>fixer l'empreinte SHA-256 exacte que
+    le certificat du serveur doit avoir</td></tr>
+    <tr><td>Compteur de démarrage</td><td>la valeur de démarrage (engineBoots) du moteur SNMPv3, conservée
+    entre les redémarrages afin qu'un agent puisse rejeter les rejeux</td></tr>
+</table>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="index.html">Sommaire</a></li>
+</ul>
+</body>
+</html>

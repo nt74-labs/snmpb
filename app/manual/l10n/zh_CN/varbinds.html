@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>多个变量绑定</title>
+</head>
+<body>
+<h1>多个变量绑定</h1>
+<p class="purpose">用多个 OID（每个都有自己的
+值）构建一个请求，并以 Get、Get Next、GETBULK 或 Set 发送。单个 SET 可以
+原子地操作多个对象——代理会应用 SET 的所有绑定，
+或一个也不应用。</p>
+<p><img src="images/Varbinds.png"> alt="“多个变量绑定”对话框</p>
+
+<h2>前提条件</h2>
+<p>一个代理配置文件；对于 SET，需要对对象具有写访问权限以及正确的
+凭据——参见 <a href="profiles.html">代理配置文件与
+传输</a>。</p>
+
+<h2>步骤</h2>
+<ol>
+    <li>用以下菜单项打开对话框： <em>操作 → 多个变量绑定…</em>。</li>
+    <li>按 <em>新建</em> 添加绑定：从 MIB
+    树中选择 OID（选择器会标记所需的控件），对于 SET，输入
+    要写入的值。</li>
+    <li>对每个 OID 重复此操作。 <em>编辑</em>、<em>删除</em>、<em>全部删除</em>、<em>上移</em>和<em>下移</em>用于排列
+    列表。</li>
+    <li>按 <em>Get</em>、<em>Get Next</em>、<em>GETBULK</em> 或
+    <em>SET</em>。请求会完全按照
+    显示的顺序携带绑定。</li>
+</ol>
+
+<h2>结果</h2>
+<p>应答会显示在结果视图中，每个绑定一行。SET
+应答会返回已应用的值；如果代理拒绝该 SET，
+状态行会报告错误，且不会更改任何值。</p>
+
+<h2>说明</h2>
+<ul>
+    <li>GETBULK 仅适用于 v2c 和 v3；配置文件的 non-repeaters 和
+    max-repetitions 设置控制其行为。</li>
+    <li>键入的值会按对象的语法解析——选择器的
+    值字段会说明预期格式，而无法按该语法
+    解析的值会在发送任何内容前被拒绝。</li>
+</ul>
+
+<h2>另请参阅</h2>
+<ul>
+    <li><a href="first-get.html">首次 GET</a></li>
+    <li><a href="tables-and-walks.html">表与遍历</a></li>
+    <li><a href="troubleshooting.html">故障排除</a></li>
+</ul>
+</body>
+</html>

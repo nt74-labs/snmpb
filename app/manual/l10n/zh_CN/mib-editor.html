@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>MIB 编辑器</title>
+</head>
+<body>
+<h1>MIB 编辑器</h1>
+<p class="purpose">以语法高亮方式阅读和编辑 MIB 模块文件，检查模块语法，并在 MIB 日志中
+查看编译器的
+诊断信息。</p>
+<p><img src="images/MibEditorWindow.png"> alt="MIB 编辑器窗口</p>
+
+<h2>前提条件</h2>
+<p>要打开的模块文件 — 来自库（<em>编辑</em> MIB
+模块选项卡中的模块）或磁盘上的任意位置。</p>
+
+<h2>步骤</h2>
+<ol>
+    <li>打开 MIB 编辑器窗口（<em>视图 → MIB 编辑器</em>），或直接从
+    模块列表打开模块。</li>
+    <li>使用常用按键编辑：<em>Ctrl/Cmd+N</em> 新建文件，
+    <em>Ctrl/Cmd+O</em> 打开， <em>Ctrl/Cmd+S</em> 保存； <em>Ctrl/Cmd+F</em>
+    查找， <em>F3</em> 查找下一个， <em>Ctrl/Cmd+R</em> 替换，
+    <em>Ctrl/Cmd+G</em> 转到行。</li>
+    <li>按 <em>验证 MIB 语法</em> (Ctrl/Cmd+Shift+V)，要求
+    编译器尽可能报告关于该文件的所有信息 — 错误、警告
+    和信息。MIB 日志会列出发现项及其模块和
+    行号。</li>
+</ol>
+
+<h2>结果</h2>
+<p>已保存且编译无误的模块可从
+模块列表加载到树中。 <em>验证</em> 报告所有严重级别；加载本身
+仅报告错误，因此带警告的模块仍会加载。</p>
+
+<h2>说明</h2>
+<ul>
+    <li>语法高亮器会为 SMI 语法着色；颜色只是提示，绝非
+    唯一信号——MIB 日志和状态才是事实依据。</li>
+    <li>编辑集合中的文件会更改磁盘上的文件；树会在
+    下次加载 (F5) 后反映此编辑。</li>
+</ul>
+
+<h2>另见</h2>
+<ul>
+    <li><a href="mib-library.html">MIB 库</a></li>
+    <li><a href="shortcuts.html">键盘快捷键</a></li>
+</ul>
+</body>
+</html>

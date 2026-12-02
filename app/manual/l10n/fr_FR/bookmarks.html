@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Signets</title>
+</head>
+<body>
+<h1>Signets</h1>
+<p class="purpose">Enregistrez un OID avec le profil d'agent à utiliser pour l'interroger,
+afin qu'une vérification récurrente se fasse en un clic plutôt qu'en une recherche.</p>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Sélectionnez l'objet (ou saisissez son OID dans la barre d'adresse) et choisissez
+    <em>Signets → Créer un signet pour cet OID</em>.</li>
+    <li>Donnez un nom au signet ; l'OID et le profil d'agent actuel
+    sont préremplis et peuvent être modifiés.</li>
+    <li>Appuyez sur <em>Ajouter aux signets</em>. Le signet apparaît dans le menu
+    Signets.</li>
+    <li>Choisissez le signet dans le menu pour lancer un GET de son OID
+    auprès de son agent — le profil est sélectionné automatiquement.</li>
+    <li>Nettoyez avec <em>Signets → Gérer les signets…</em> : renommez,
+    réaffectez à un autre profil, réordonnez ou supprimez.</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>La requête s'exécute exactement comme tout autre GET — vue des résultats, ligne d'état,
+inspecteur. Un signet stocke l'OID et le profil par nom ; renommer ou
+supprimer le profil dans le gestionnaire de profils laisse le signet pointer
+vers un nom qui n'existe plus, et c'est dans Gérer les signets que vous le
+réaffectez.</p>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="first-get.html">Votre premier GET</a></li>
+    <li><a href="profiles.html">Profils d'agent et transports</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Где SnmpB хранит файлы</title>
+</head>
+<body>
+<h1>Где SnmpB хранит файлы</h1>
+<p class="purpose">Точные расположения настроек, файлов
+учётных данных, коллекции MIB и журналов в каждой операционной системе — для
+резервных копий, скриптов развёртывания и вопросов поддержки.</p>
+
+<h2>Расположения</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="28%">Что</th><th width="24%">Windows</th><th width="24%">macOS</th><th width="24%">Linux</th></tr>
+    <tr><td>Настройки (хранилище настроек)</td>
+        <td>реестр: <code>HKEY_CURRENT_USER\Software\SnmpB\SnmpB</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td></tr>
+    <tr><td>Папка данных</td>
+        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td></tr>
+    <tr><td>Профили агентов (<code>agents.ini</code>)</td>
+        <td colspan="3">в папке данных</td></tr>
+    <tr><td>Пользователи USM (<code>usm_users.dat</code>)</td>
+        <td colspan="3">в папке данных</td></tr>
+    <tr><td>Счётчик загрузок (<code>boot_counter.dat</code>)</td>
+        <td colspan="3">в папке данных</td></tr>
+    <tr><td>Настройки журнала (<code>log.ini</code>)</td>
+        <td colspan="3">в папке данных</td></tr>
+    <tr><td>Коллекция MIB</td>
+        <td colspan="3">в папке данных, в подкаталоге <code>mibs</code></td></tr>
+    <tr><td>Установленные пакеты MIB (только чтение)</td>
+        <td colspan="3">рядом с приложением, в подкаталоге
+        <code>share/snmpb/mibs</code></td></tr>
+</table>
+
+<h2>Примечания</h2>
+<ul>
+    <li><code>agents.ini</code> и <code>usm_users.dat</code> содержат
+    учётные данные и хранятся в виде зашифрованных конвертов — см.
+    <a href="credentials.html">Как хранятся учётные данные</a>.</li>
+    <li>Настройки, записанные SnmpB 1.x (INI-файлы рядом с
+    <code>agents.conf</code>исполняемым файлом и другими файлами, под старым идентификатором
+    приложения), импортируются один раз при первом запуске сборки 2.x и остаются
+    без изменений; старые файлы переименовываются в соответствии с текущими именами, если их
+    текущие эквиваленты ещё не существуют.</li>
+    <li><code>boot_counter.dat</code> увеличивается при каждом запуске движка SNMPv3, как требует RFC 3414; сохраняйте его резервную копию вместе с пользователями USM,
+    если переносите установку, иначе агенты будут отклонять запросы v3, пока
+    счётчик перезапусков движка не достигнет нужного значения.</li>
+    <li>Коллекция MIB в папке данных доступна вам для редактирования; установленные
+    рядом с приложением пакеты заменяются при
+    обновлениях.</li>
+</ul>
+
+<h2>См. также</h2>
+<ul>
+    <li><a href="credentials.html">Как хранятся учётные данные</a></li>
+    <li><a href="mib-library.html">Библиотека MIB</a></li>
+</ul>
+</body>
+</html>

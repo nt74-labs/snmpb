@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Associazioni di variabili multiple</title>
+</head>
+<body>
+<h1>Associazioni di variabili multiple</h1>
+<p class="purpose">Crea un'unica richiesta da più OID, ciascuno con il proprio
+valore, e inviala come Get, Get Next, GETBULK o Set. Un singolo SET può
+interessare più oggetti in modo atomico: l'agente applica tutte le associazioni di un SET
+o nessuna di esse.</p>
+<p><img src="images/Varbinds.png"> alt="La finestra di dialogo Associazioni di variabili multiple</p>
+
+<h2>Prerequisiti</h2>
+<p>Un profilo agente; per un SET, accesso in scrittura agli oggetti e le
+credenziali appropriate — vedi <a href="profiles.html">Profili agente e
+trasporti</a>.</p>
+
+<h2>Procedura</h2>
+<ol>
+    <li>Apri la finestra di dialogo con <em>Operazioni → Associazioni di variabili
+    multiple…</em>.</li>
+    <li>Premi <em>Nuova</em> per aggiungere un'associazione: scegli l'OID dall'albero
+    MIB (il selettore contrassegna i controlli necessari) e, per un SET, inserisci
+    il valore da scrivere.</li>
+    <li>Ripeti per ogni OID. <em>Modifica</em>, <em>Elimina</em>, <em>Elimina
+    tutto</em>, <em>Sposta su</em> e <em>Sposta giù</em> riordinano
+    l'elenco.</li>
+    <li>Premi <em>Get</em>, <em>Get Next</em>, <em>GETBULK</em> o
+    <em>Set</em>. La richiesta trasporta i binding nell'ordine esatto
+    mostrato.</li>
+</ol>
+
+<h2>Risultato</h2>
+<p>La risposta appare nella vista dei risultati, una riga per binding. Un SET
+risponde con i valori applicati; se l'agente rifiuta il SET, la
+riga di stato riporta l'errore e nessun valore viene modificato.</p>
+
+<h2>Note</h2>
+<ul>
+    <li>GETBULK si applica solo a v2c e v3; le impostazioni non-repeaters e
+    max-repetitions del profilo ne controllano il comportamento.</li>
+    <li>I valori immessi vengono interpretati secondo la sintassi dell'oggetto — il valore del campo del selettore indica la forma attesa, e un valore non interpretabile secondo tale sintassi viene rifiutato prima dell'invio di qualsiasi dato.</li>
+</ul>
+
+<h2>Vedi anche</h2>
+<ul>
+    <li><a href="first-get.html">La tua prima GET</a></li>
+    <li><a href="tables-and-walks.html">Tabelle e walk</a></li>
+    <li><a href="troubleshooting.html">Risoluzione dei problemi</a></li>
+</ul>
+</body>
+</html>

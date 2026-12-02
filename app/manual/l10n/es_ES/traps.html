@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Traps e INFORMs</title>
+</head>
+<body>
+<h1>Traps e INFORMs</h1>
+<p class="purpose">Recibir notificaciones no solicitadas (traps e INFORMs)
+de los agentes y leerlas a medida que llegan. El receptor enlaza los puertos UDP
+162 (u otro puerto) y decodifica las notificaciones v1, v2c y v3 con el
+mismo código de seguridad que usa el motor de solicitudes.</p>
+<p><img src="images/TrapsTab.png"> alt="La pestaña del receptor de traps, a la escucha en los puertos de notificación</p>
+
+<h2>Requisitos previos</h2>
+<ul>
+    <li>Los agentes deben estar configurados para enviar notificaciones a este
+    equipo (dirección de destino y puerto 162).</li>
+    <li>Para notificaciones SNMPv3: un usuario USM que coincida con el que usa el agente
+    para enviar — véase <a href="usm.html">Usuarios y
+    seguridad de SNMPv3</a>.</li>
+    <li>El puerto de traps se configura en <a href="preferences.html">Preferencias</a>
+    (puertos IPv4 e IPv6 separados). Los puertos por debajo de 1024 requieren privilegios en
+    algunos sistemas operativos.</li>
+    <li>Para INFORMs SNMPv3: el agente emisor debe conocer el engine ID de esta
+    aplicación. Los agentes que admiten el descubrimiento de RFC 5343
+    lo obtienen automáticamente — el receptor responde a una solicitud de descubrimiento;
+    los demás deben configurarse con él (véanse las notas siguientes). Los traps no necesitan
+    configuración de engine ID: el emisor es el motor autoritativo y
+    se identifica en cada mensaje.</li>
+</ul>
+
+<h2>Procedimiento</h2>
+<ol>
+    <li>Iniciar el receptor: <em>Herramientas → Receptor de traps</em> (una acción
+    marcable). El título de la pestaña Trap muestra el estado de escucha.</li>
+    <li>Dejar que lleguen las notificaciones. Cada una se añade al registro
+    de traps con origen, versión del protocolo, tiempo de actividad y nombre; al seleccionar un trap
+    se muestran sus vínculos de variables debajo del registro.</li>
+    <li>Exportar lo que haya con <em>Archivo → Exportar traps…</em>, o
+    hacer clic con el botón derecho en el registro para exportar la selección o borrarla.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>Los traps se registran a medida que llegan. Los INFORMs además se confirman
+al emisor, como exige el protocolo — un reintento que llegue entretanto
+se responde de nuevo. Una notificación v3 que no supere la autenticación se descarta
+y se registra el motivo; la línea del registro indica el contador.</p>
+
+<h2>Notas</h2>
+<ul>
+    <li>Las notificaciones llegan por sí solas — el receptor escucha; no
+    sondea nada.</li>
+    <li>El OID de la notificación se resuelve contra la biblioteca de MIB; un
+    módulo que define la notificación hace que el registro muestre su nombre y
+    sus vínculos definidos — véase <a href="mib-library.html">La biblioteca
+    de MIB</a>.</li>
+    <li>Esta aplicación es su propio motor SNMPv3. Su engine ID se
+    genera la primera vez que se inicia la aplicación, se conserva en la
+    configuración de la aplicación y nunca cambia después — por lo tanto, dos
+    instalaciones nunca se presentan como el mismo
+    motor. Un motor arranca una vez por inicio; el contador está en
+    <code>boot_counter.dat</code> (véase <a
+    href="files.html">Dónde residen la configuración y los datos</a>) y deben
+    moverse con cualquier copia de la carpeta de datos <em>junto con la
+    configuración</em>, o los agentes que recuerdan este motor responden
+    <em>Mensaje fuera de TimeWindow</em> hasta que lo vuelvan a aprender.</li>
+    <li>El receptor solo se enlaza a UDP; los servicios de escucha de notificaciones TCP y TLS
+    no forman parte de esta versión.</li>
+    <li>La <em>Mostrar nombres de agentes</em> preferencia es una decisión deliberada:
+    si está activada, el receptor resuelve la dirección de origen de cada
+    notificación a un nombre en el hilo de la aplicación, por lo que un servidor
+    de nombres lento ralentiza la lista de traps. Está desactivada de forma predeterminada.</li>
+</ul>
+
+<h2>Solución de problemas</h2>
+<ul>
+    <li><em>No se puede escuchar en …: el puerto ya lo está usando otro
+    proceso</em> — otro receptor de traps (o esta aplicación dos veces) está
+    enlazado al puerto; elija otro puerto en Preferencias.</li>
+    <li><em>… el puerto necesita un privilegio que este usuario no tiene</em> —
+    enlazar un puerto privilegiado requiere el permiso del sistema operativo; es preferible usar un puerto
+    superior a 1024, o bien otorgar la capacidad.</li>
+    <li>No llega nada en absoluto: compruebe que el agente está realmente
+    configurado para enviar aquí, y que ningún firewall descarta paquetes UDP dirigidos al puerto
+    162.</li>
+    <li>Todos los mensajes de fallo: <a href="troubleshooting.html">Solución de problemas</a>.</li>
+</ul>
+
+<h2>Véase también</h2>
+<ul>
+    <li><a href="usm.html">Usuarios y seguridad de SNMPv3</a></li>
+    <li><a href="preferences.html">Preferencias</a></li>
+    <li><a href="glossary.html">Terminología</a></li>
+</ul>
+</body>
+</html>

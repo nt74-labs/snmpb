@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>SNMPv3 用户与安全</title>
+</head>
+<body>
+<h1>SNMPv3 用户与安全</h1>
+<p class="purpose">定义带认证和加密密钥的 USM（基于用户的安全模型）用户，并在 SNMPv3 配置文件和 Trap 源中使用它们。经过认证的请求可证明发送者身份；加密请求在传输线路上以密文传输。</p>
+<p><img src="images/USMProfile.png"> alt="SNMPv3 USM 用户对话框</p>
+
+<h2>前提条件</h2>
+<ul>
+    <li>用户密码，须与代理配置时
+    使用的密码一致。</li>
+    <li>为使认证和加密算法能够互操作，
+    代理必须支持这些算法——下面的矩阵已针对
+    net-snmp 使用 SHA-2（RFC 7860）和
+    Blumenthal-AES 选项完成端到端验证。</li>
+</ul>
+
+<h2>操作步骤</h2>
+<ol>
+    <li>打开 <em>工具 → SNMPv3 USM 配置文件</em>。</li>
+    <li>按 <em>新建</em>，并为该用户设置安全名称——即
+    代理识别该用户所用的名称。</li>
+    <li>选择认证协议并输入认证
+    口令。可选：MD5、SHA-1、SHA-224、SHA-256、SHA-384、SHA-512。
+    推荐使用 SHA-2 算法。</li>
+    <li>可选择加密协议并输入加密
+    口令。可选：无（authNoPriv）、DES、3DES、IDEA、AES-128、
+    AES-192、AES-256。AES-128 和 AES-256 是部署最广泛的。</li>
+    <li>按“确定”。用户将被保存，并可在任意 SNMPv3
+    代理配置文件中选用。</li>
+    <li>在代理配置文件中，将安全级别设为匹配项：noAuth/
+    noPriv、auth/noPriv 或 auth/Priv。</li>
+</ol>
+
+<h2>结果</h2>
+<p>通过 SNMPv3 进行的查询、遍历和 SET 会针对代理的
+USM 进行认证；引擎发现（engine ID、engine boots）在首次联系时发生，
+并在代理重启后重新同步。</p>
+
+<h2>SHA-2 / AES 矩阵</h2>
+<p>SHA-2 认证（224、256、384、
+512）与 authNoPriv、AES-128 和 AES-256 加密的全部三十六种组合，均已通过 GET、WALK 和 SET 针对
+net-snmp 代理完成验证。可从该矩阵中自由选择算法；
+实用建议如下：</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>强度</th><th>认证</th><th>加密</th></tr>
+    <tr><td>常用</td><td>SHA-256</td><td>AES-128</td></tr>
+    <tr><td>高</td><td>SHA-384 或 SHA-512</td><td>AES-256</td></tr>
+    <tr><td>旧版互操作</td><td>MD5 或 SHA-1</td><td>DES</td></tr>
+</table>
+
+<h2>故障排除</h2>
+<ul>
+    <li>认证口令错误会被报告为认证失败，并指明具体的计数器 — 请参阅
+    <a href="troubleshooting.html">故障排除</a>，第
+    “认证”节。</li>
+    <li>SNMPv1/v2c 没有错误团体名的概念：未认证的请求会被代理静默丢弃，因此错误的团体名的表现与代理已宕机完全相同。优先使用 SNMPv3，因为代理会指出具体故障。</li>
+    <li>用户文件以静态加密方式存储 — 请参阅
+    <a href="credentials.html">凭据的存储方式</a>。</li>
+</ul>
+
+<h2>另请参阅</h2>
+<ul>
+    <li><a href="profiles.html">代理配置文件与传输</a></li>
+    <li><a href="credentials.html">凭据的存储方式</a></li>
+    <li><a href="troubleshooting.html">故障排除</a></li>
+</ul>
+</body>
+</html>

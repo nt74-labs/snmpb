@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Votre premier GET</title>
+</head>
+<body>
+<h1>Votre premier GET</h1>
+<p class="purpose">Envoyez une requête à un agent SNMP et lisez la réponse. C'est
+le chemin le plus court dans l'application : barre d'adresse, profil, bouton
+Get, résultat.</p>
+<p><img src="images/MainW.png"> alt="La fenêtre principale de SnmpB : arborescence MIB à gauche, résultats de requête à droite</p>
+
+<h2>Prérequis</h2>
+<ul>
+    <li>L'adresse et le port d'un agent que vous pouvez interroger. Le port SNMP
+    standard est <code>161</code>.</li>
+    <li>Pour SNMPv1/v2c : la chaîne de communauté de l'agent (souvent
+    <code>public</code> pour un accès en lecture seule).</li>
+    <li>Pour SNMPv3 : un utilisateur USM ; voir <a href="usm.html">Utilisateurs et
+    sécurité SNMPv3</a>.</li>
+</ul>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Saisissez l'OID dans la barre d'adresse en haut de l'explorateur MIB —
+    soit sous forme numérique (<code>1.3.6.1.2.1.1.5.0</code>) ou un nom d'un
+    module chargé (<code>sysName.0</code>). Vous pouvez aussi cliquer sur un nœud dans
+    l'arborescence MIB ; son OID remplit la barre.</li>
+    <li>Choisissez l'agent dans la zone de profil. Une installation neuve propose
+    <code>localhost</code> et <code>localhostipv6</code> profils : choisissez
+    l'un d'eux pour un agent exécuté sur cette machine. Pour tout autre
+    agent, choisissez <em>Nouveau</em> et saisissez l'adresse, le port et la version ; pour
+    SNMPv1/v2c, saisissez la communauté de lecture. Voir <a
+    href="profiles.html">Profils d'agent et transports</a>.</li>
+    <li>Appuyez sur <em>Get</em>.</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>La réponse apparaît dans la vue de requête sous l'arborescence MIB : une ligne avec
+l'OID, son type et sa valeur. La ligne d'état sous la vue indique combien
+de requêtes ont été envoyées et combien d'objets ont été renvoyés. Une ligne rouge signifie
+que la requête a échoué ; chaque message rouge est listé avec sa signification dans
+<a href="troubleshooting.html">Dépannage</a>.</p>
+
+<h2>Parcours d'un sous-arbre</h2>
+<p>Appuyez sur <em>Obtenir le sous-arbre</em> au lieu de <em>GET</em> pour lire tout ce qui se trouve à
+ou sous l'OID : une table d'interfaces, une branche, toute la vue MIB de
+l'agent. Une feuille telle que <code>sysName.0</code> n'a rien en dessous, donc
+l'application envoie un GET et l'indique dans la ligne d'état. Échap arrête un parcours en
+cours. Voir <a href="tables-and-walks.html">Tables et parcours</a>.</p>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="mib-explorer.html">Parcourir l'arbre MIB</a></li>
+    <li><a href="profiles.html">Profils d'agent et transports</a></li>
+    <li><a href="tables-and-walks.html">Tables et parcours</a></li>
+    <li><a href="troubleshooting.html">Dépannage</a></li>
+</ul>
+</body>
+</html>

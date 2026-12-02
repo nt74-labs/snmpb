@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Tabelas e percursos</title>
+</head>
+<body>
+<h1>Tabelas e percursos</h1>
+<p class="purpose">Leia uma tabela SNMP como tabela, percorra uma subárvore e utilize
+a vista de resultados: ordenação, filtragem, o inspetor de linhas e a exportação
+CSV.</p>
+
+<h2>Pré-requisitos</h2>
+<p>Um perfil orientado a um agente e o módulo que define os objetos —
+consulte <a href="first-get.html">O seu primeiro GET</a> e
+<a href="mib-library.html">A biblioteca MIB</a>.</p>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Selecione a tabela ou uma das suas colunas na árvore MIB.</li>
+    <li>Escolha <em>Percorrer</em> para ler tudo no OID ou abaixo dele, ou
+    <em>Vista de tabela</em> (nó de tabela ou de linha) para a ler como uma tabela com uma
+    linha por instância do agente.</li>
+    <li>Deixe o percurso terminar ou prima Esc para o parar. A linha de estado
+    sob os resultados indica quantos pedidos foram enviados e quantos
+    objetos chegaram.</li>
+    <li>Na vista de resultados: clique num cabeçalho de coluna para ordenar; escreva no
+    campo de filtro para restringir as linhas às que correspondem; selecione uma linha para
+    abrir o inspetor de linhas.</li>
+    <li>Prima <em>Exportar CSV</em> para escrever as linhas visíveis num ficheiro CSV
+    (RFC 4180).</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>A vista de resultados contém uma linha por objeto devolvido: o índice dentro da
+execução, o nome do objeto com a respetiva instância, o OID numérico, o tipo, o
+valor e uma coluna de estado que só é preenchida quando um objeto é uma
+exceção ou o pedido terminou com erro. O campo de filtro restringe as
+linhas visíveis sem descartar nada — limpá-lo repõe o resultado
+completo.</p>
+
+<h2>O inspetor de linhas</h2>
+<p>Faça duplo clique numa linha (ou prima o botão do inspetor) para abrir o
+<strong>inspetor de linhas</strong> -- a janela com o título
+"<em><object> - Variable Binding"</em>, o nome dado pelo próprio protocolo a
+um OID emparelhado com o respetivo valor: o OID dividido em objeto e instância,
+o módulo MIB que define o objeto (e quaisquer outros módulos que definam
+o mesmo OID), a sintaxe e o tipo base, o acesso, o estado, o valor predefinido,
+as cláusulas de índice da tabela a que pertence, o valor em bruto e os respetivos bytes.
+<em>Copiar OID</em> coloca o OID numérico da instância na área de transferência, e
+<em>Get</em>/<em>Get Next</em> volta a consultar o agente para exatamente essa
+instância.</p>
+
+<h2>Walks que não têm nada para percorrer</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Percorreu</th><th>A linha de estado diz</th><th>Porquê</th></tr>
+    <tr><td>uma folha, por exemplo, <code>sysName.0</code></td><td>um objeto — foi usado um
+    GET</td><td>não pode haver nada abaixo de uma instância, pelo que o walk
+    responde com um GET em vez de uma tabela vazia</td></tr>
+    <tr><td>um OID sob o qual o agente não tem nada</td><td>o próximo
+    objeto do agente é …</td><td>o agente respondeu; o seu próximo objeto está fora
+    da subárvore — verifique se o OID tem um erro de escrita</td></tr>
+    <tr><td>para além do fim da vista MIB do agente</td><td>o agente
+    não devolveu nada nesse ponto nem abaixo de …</td><td>a primeira resposta foi
+    <code>endOfMibView</code></td></tr>
+    <tr><td>um agente que responde a cada pedido com o mesmo OID</td>
+    <td>OID não está a aumentar -- o walk parou em ...</td><td>o walk
+    nunca avança, pelo que termina aí em vez de esperar que prima
+    Parar; <code>snmpwalk</code> usa as mesmas palavras</td></tr>
+</table>
+
+<h2>Resolução de problemas</h2>
+<ul>
+    <li>Quando a leitura de uma tabela falha, o cabeçalho mantém-se (vem da MIB) e
+    indica por que motivo faltam as linhas — consulte
+    <a href="troubleshooting.html">Resolução de problemas</a>.</li>
+    <li>Um walk a um destino v1 emite pedidos GETNEXT; não pode usar GET
+    BULK.</li>
+</ul>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="first-get.html">O seu primeiro GET</a></li>
+    <li><a href="mib-explorer.html">Navegar na árvore MIB</a></li>
+    <li><a href="varbinds.html">Múltiplos vínculos de variáveis</a></li>
+    <li><a href="troubleshooting.html">Resolução de problemas</a></li>
+</ul>
+</body>
+</html>

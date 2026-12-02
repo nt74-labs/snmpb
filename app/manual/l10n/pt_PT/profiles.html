@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Perfis e transportes de agentes</title>
+</head>
+<body>
+<h1>Perfis e transportes de agentes</h1>
+<p class="purpose">Guarde o endereço, a versão do protocolo e o transporte de um
+agente como um perfil, para que cada operação posterior sobre esse agente use
+as mesmas definições a partir de uma única caixa.</p>
+<p><img src="images/AgentProfile.png"> alt="A caixa de diálogo de perfis de agente com três perfis de exemplo</p>
+
+<h2>Pré-requisitos</h2>
+<ul>
+    <li>O endereço e a porta do agente (as consultas SNMP usam normalmente a porta
+    <code>161</code>).</li>
+    <li>Para SNMPv1/v2c: as comunidades (leitura e escrita, se
+    planear fazer SETs).</li>
+    <li>Para SNMPv3: um utilizador USM — ver <a href="usm.html">Utilizadores SNMPv3 e
+    segurança</a>.</li>
+    <li>Para TLS: os ficheiros de certificado indicados abaixo.</li>
+</ul>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Abra <em>Ferramentas → Perfis de agente</em>.</li>
+    <li>Antes de alguma vez precisar do primeiro perfil, a aplicação
+    já oferece um perfil <em>localhost</em> (127.0.0.1) e um perfil
+    <em>localhostipv6</em> ([::1]): porta 161, SNMPv1 e v2c,
+    comunidade <code>public</code> -- suficiente para testar um agente
+    a correr no mesmo anfitrião. Voltam a aparecer sempre que a lista de perfis
+    é carregada vazia, pelo que um ficheiro de perfis perdido ou vazio mantém a
+    aplicação utilizável; edite-os e a sua própria lista persiste.</li>
+    <li>Prima <em>Novo</em> e dê um nome ao perfil.</li>
+    <li>Introduza o endereço. Aceita-se um IP literal ou um nome DNS;
+    a caixa de diálogo recusa um endereço que não consiga utilizar, mantém as suas
+    outras alterações e indica o que está errado.</li>
+    <li>Introduza a porta ou deixe a predefinição.</li>
+    <li>Escolha o transporte:
+        <table border="1" cellspacing="0" cellpadding="4">
+            <tr><th>Transporte</th><th>Utilizar quando</th><th>Requer</th></tr>
+            <tr><td>UDP</td><td>o predefinido; todos os agentes o disponibilizam</td>
+            <td>nada além do endereço e da porta</td></tr>
+            <tr><td>TCP</td><td>o agente disponibiliza SNMP sobre TCP
+            (RFC 3430)</td><td>um serviço de escuta TCP no agente</td></tr>
+            <tr><td>TLS</td><td>o agente disponibiliza SNMP sobre TLS
+            (RFC 6353)</td><td>SNMPv3 com o Transport Security Model;
+            os campos de utilizador USM não se aplicam</td></tr>
+        </table></li>
+    <li>Assinale as versões do protocolo que o agente suporta (v1, v2c, v3). As
+    caixas das versões que não suporta são então ignoradas.</li>
+    <li>Para TLS, preencha a secção de segurança:
+        <ul>
+            <li><em>Certificado</em> e <em>Chave privada</em>: a identidade do
+            cliente, ficheiros PEM.</li>
+            <li><em>Palavra-passe da chave</em>: apenas se o ficheiro da chave estiver
+            encriptado.</li>
+            <li><em>CA</em>: a autoridade de certificação à qual o certificado
+            do agente tem de encadear — um ficheiro ou diretório PEM.</li>
+            <li><em>Nome de segurança</em>: o nome que o agente deriva
+            do seu certificado e usa para verificar o controlo de acesso (o net-snmp
+            designa-o com <code>certSecName</code>). Não pode estar
+            vazio.</li>
+            <li><em>Verificar servidor</em>: a verificação de identidade mantém-se ativa; o
+            opcional <em>pin</em> fixa o certificado exato que o servidor
+            tem de apresentar.</li>
+            <li><em>Versão mínima</em>: TLS 1.2 ou TLS 1.3.</li>
+        </ul></li>
+    <li>Defina o tempo limite (segundos por tentativa) e as repetições; o agente dispõe de
+    tempo limite × (repetições + 1) antes de o pedido ser abandonado.</li>
+    <li>Prima OK. O perfil é guardado e aparece na caixa de perfis do MIB Explorer.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>Selecionar o perfil no MIB Explorer encaminha todas as operações Get, Walk, Set e de tabela para esse agente. As definições são guardadas para a próxima sessão; o local onde são guardadas no seu sistema operativo é indicado em <a href="files.html">Onde o SnmpB guarda os ficheiros</a>, e como os campos de credenciais são protegidos em <a href="credentials.html">Como as credenciais são guardadas</a>.</p>
+
+<h2>Resolução de problemas</h2>
+<p>Um perfil cujo endereço ou porta não pode ser utilizado é recusado ao premir OK, com uma mensagem que identifica o campo. Um pedido recusado mais tarde (agente indisponível, community errada, nome TLS errado) é uma falha em tempo de consulta — ver <a href="troubleshooting.html">Resolução de problemas</a>, secção "Contactar o agente".</p>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="first-get.html">O seu primeiro GET</a></li>
+    <li><a href="usm.html">Utilizadores e segurança do SNMPv3</a></li>
+    <li><a href="networking.html">Como circulam os pedidos</a></li>
+    <li><a href="credentials.html">Como são guardadas as credenciais</a></li>
+</ul>
+</body>
+</html>

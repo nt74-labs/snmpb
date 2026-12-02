@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Bokmärken</title>
+</head>
+<body>
+<h1>Bokmärken</h1>
+<p class="purpose">Spara ett OID tillsammans med agentprofilen som det ska frågas mot,
+så att en återkommande kontroll blir ett klick i stället för en uppslagning.</p>
+
+<h2>Procedur</h2>
+<ol>
+    <li>Markera objektet (eller ange dess OID i adressfältet) och välj
+    <em>Bokmärken → Bokmärk detta OID</em>.</li>
+    <li>Ge bokmärket ett namn; OID:t och den aktuella agentprofilen
+    är förifyllda och kan ändras.</li>
+    <li>Tryck på <em>Bokmärk</em>. Bokmärket visas i menyn
+    Bokmärken.</li>
+    <li>Välj bokmärket i menyn för att köra en GET för dess OID
+    mot dess agent — profilen väljs automatiskt.</li>
+    <li>Rensa genom att välja <em>Bokmärken → Hantera bokmärken…</em>: byta namn,
+    rikta om mot en annan profil, sortera om eller ta bort.</li>
+</ol>
+
+<h2>Resultat</h2>
+<p>Förfrågan körs precis som en vanlig GET — resultatvy, statusrad,
+inspektionsvyn. Ett bokmärke lagrar OID:t och profilnamnet; att byta namn på
+eller ta bort profilen i profilhanteraren gör att bokmärket pekar
+på ett namn som inte längre finns, och under Hantera bokmärken kan du
+rikta om det.</p>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="first-get.html">Din första GET</a></li>
+    <li><a href="profiles.html">Agentprofiler och transportprotokoll</a></li>
+</ul>
+</body>
+</html>

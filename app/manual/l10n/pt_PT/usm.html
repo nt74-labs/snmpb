@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Utilizadores e segurança SNMPv3</title>
+</head>
+<body>
+<h1>Utilizadores e segurança SNMPv3</h1>
+<p class="purpose">Defina utilizadores USM (User-based Security Model) com
+chaves de autenticação e de privacidade e utilize-os em perfis SNMPv3 e em
+fontes de traps. Um pedido autenticado prova quem o enviou; um pedido privado é
+cifrado em trânsito.</p>
+<p><img src="images/USMProfile.png"> alt="A caixa de diálogo do utilizador USM SNMPv3</p>
+
+<h2>Pré-requisitos</h2>
+<ul>
+    <li>A(s) palavra(s)-passe do utilizador, iguais às configuradas
+    no agente.</li>
+    <li>Para que os algoritmos de autenticação e de privacidade possam interoperar,
+    o agente tem de os suportar — a matriz abaixo foi verificada
+    de ponta a ponta com o net-snmp, com as opções SHA-2 (RFC 7860) e
+    Blumenthal-AES.</li>
+</ul>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Abra <em>Ferramentas → Perfis USM SNMPv3</em>.</li>
+    <li>Prima <em>Novo</em> e atribua ao utilizador o respetivo nome de segurança — o nome
+    pelo qual o agente o conhece.</li>
+    <li>Escolha um protocolo de autenticação e introduza a frase-passe
+    de autenticação. Opções: MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512.
+    Os algoritmos SHA-2 são os recomendados.</li>
+    <li>Opcionalmente, escolha um protocolo de privacidade e introduza a
+    frase-passe de privacidade. Opções: nenhum (authNoPriv), DES, 3DES, IDEA, AES-128,
+    AES-192, AES-256. AES-128 e AES-256 são os amplamente implementados.</li>
+    <li>Prima OK. O utilizador é guardado e pode ser selecionado em qualquer
+    perfil de agente SNMPv3.</li>
+    <li>No perfil do agente, defina o nível de segurança correspondente: noAuth/
+    noPriv, auth/noPriv ou auth/Priv.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>As consultas, walks e SETs sobre SNMPv3 autenticam-se no USM do agente;
+a descoberta do engine (engine ID, engine boots) ocorre no primeiro contacto
+e ressincroniza-se após o reinício do agente.</p>
+
+<h2>A matriz SHA-2 / AES</h2>
+<p>Todas as trinta e seis combinações de autenticação SHA-2 (224, 256, 384,
+512) com privacidade authNoPriv, AES-128 e AES-256 foram verificadas com um
+agente net-snmp através de GET, WALK e SET. Escolha os seus algoritmos livremente
+a partir dessa matriz; a orientação prática:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Força</th><th>Autenticação</th><th>Privacidade</th></tr>
+    <tr><td>Comum</td><td>SHA-256</td><td>AES-128</td></tr>
+    <tr><td>Elevada</td><td>SHA-384 ou SHA-512</td><td>AES-256</td></tr>
+    <tr><td>Interoperabilidade legada</td><td>MD5 ou SHA-1</td><td>DES</td></tr>
+</table>
+
+<h2>Resolução de problemas</h2>
+<ul>
+    <li>Uma frase-passe de autenticação errada é comunicada como uma
+    falha de autenticação que indica o contador — consulte
+    <a href="troubleshooting.html">Resolução de problemas</a>, secção
+    "Autenticação".</li>
+    <li>O SNMPv1/v2c não tem noção de uma comunidade errada: um pedido não autenticado
+    é silenciosamente descartado pelo agente, pelo que uma comunidade errada
+    parece exatamente um agente inativo. Prefira SNMPv3, em que o agente indica
+    a falha.</li>
+    <li>O ficheiro de utilizador é armazenado encriptado em repouso — consulte
+    <a href="credentials.html">Como são armazenadas as credenciais</a>.</li>
+</ul>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="profiles.html">Perfis de agente e transportes</a></li>
+    <li><a href="credentials.html">Como são armazenadas as credenciais</a></li>
+    <li><a href="troubleshooting.html">Resolução de problemas</a></li>
+</ul>
+</body>
+</html>

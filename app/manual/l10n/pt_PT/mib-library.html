@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>A biblioteca de MIBs</title>
+</head>
+<body>
+<h1>A biblioteca de MIBs</h1>
+<p class="purpose">Importe ficheiros MIB, faça a gestão dos módulos que são compilados e
+carregados e controle quanto a aplicação carrega por si própria. A árvore e
+o índice nome→OID só sabem o que a biblioteca contém.</p>
+<p><img src="images/MibLibrary.png"> alt="A página da biblioteca de MIBs com a lista de módulos</p>
+
+<h2>Pré-requisitos</h2>
+<p>Ficheiros MIB em sintaxe SMIv1 ou SMIv2 (`.mib`, `.txt`, `.my`, `.mib.txt`
+e semelhantes), de um fornecedor de agente ou de um organismo de normalização.</p>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Abra o separador Módulos MIB (<em>Ver → Módulos MIB</em>). A lista de módulos mostra todos os
+    ficheiros da biblioteca com o respetivo estado (carregado ou não), idioma,
+    revisão e caminho.</li>
+    <li>Prima <em>Importar…</em> (Ctrl/Cmd+I) para adicionar ficheiros. Escolha
+    copiá-los para a coleção — a pasta própria da biblioteca, para que
+    sobrevivam a alterações externas — ou utilizá-los no local. O relatório de importação
+    indica, por ficheiro, o que foi compilado e o que falhou.</li>
+    <li>Selecione um módulo e prima <em>Carregar</em> para o compilar na
+    árvore e fazer com que seja recarregado em cada arranque; <em>Descarregar</em> remove-o
+    do conjunto de carregados (o ficheiro permanece na biblioteca).</li>
+    <li>Prima <em>Editar</em> para abrir o ficheiro do módulo no editor de MIB —
+    consulte <a href="mib-editor.html">O editor de MIB</a>.</li>
+    <li>Utilize o campo de filtro para encontrar um módulo por nome, ficheiro ou caminho e
+    <em>Apenas carregados</em> para restringir a lista.</li>
+</ol>
+
+<h2>Carregamento automático</h2>
+<p>Três políticas determinam o que é carregado sem premir <em>Carregar</em>,
+definidas em <a href="preferences.html">Preferências</a>:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Política</th><th>O que é carregado no arranque</th></tr>
+    <tr><td>Todos</td><td>todos os módulos da biblioteca</td></tr>
+    <tr><td>Predefinição</td><td>os módulos que carregou explicitamente; um módulo
+    cuja raiz cobre um OID indicado numa resposta mas que nada define é também
+    compilado a pedido</td></tr>
+    <tr><td>Nenhum</td><td>nada automático: apenas os módulos que carregar
+    manualmente</td></tr>
+</table>
+<p>Na <em>Predefinição</em>, quando uma resposta refere um OID que nada define,
+a aplicação encontra na biblioteca o módulo cuja raiz cobre esse
+OID e compila-o, para que a árvore possa nomear os objetos que o agente
+devolveu.</p>
+
+<p>Uma aplicação recentemente instalada facilita esse primeiro arranque: o
+esqueleto padrão -- interfaces, a pilha IP, ponte, host, entidade e
+módulos de notificação -- é carregado antes de ter mexido em qualquer coisa, para que
+um novo dispositivo responda com nomes em vez de números. A partir daí, a
+lista de pré-carregamento é sua: o que carregar ou descarregar é mantido exatamente como
+o deixar.</p>
+
+<h2>Resultado</h2>
+<p>Os módulos carregados aparecem na árvore MIB; os respetivos objetos resolvem-se por nome
+em todo o lado (barra de endereço, seletor de varbind, inspetor de linhas). F5 recarrega o
+índice e a árvore depois de alterar ficheiros fora da
+aplicação.</p>
+
+<h2>Resolução de problemas</h2>
+<ul>
+    <li>Os relatórios de importação indicam que ficheiro falhou e porquê — os diagnósticos
+do compilador indicam o módulo e a linha. Um ficheiro com uma dependência
+em falta só é importado se a dependência estiver na biblioteca ou na
+mesma pasta.</li>
+    <li>Onde reside a biblioteca no seu sistema operativo:
+    <a href="files.html">Onde o SnmpB guarda os ficheiros</a>.</li>
+</ul>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="mib-explorer.html">Explorar a árvore MIB</a></li>
+    <li><a href="mib-editor.html">O editor de MIB</a></li>
+    <li><a href="preferences.html">Preferências</a></li>
+</ul>
+</body>
+</html>
