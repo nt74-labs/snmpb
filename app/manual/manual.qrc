@@ -37,6 +37,7 @@
         <file>images/MibLibrary.png</file>
         <file>images/Preferences.png</file>
         <file>images/TrapsTab.png</file>
+        <file>images/TestAgentDialog.png</file>
         <file>images/USMProfile.png</file>
         <file>images/Varbinds.png</file>
     </qresource>
