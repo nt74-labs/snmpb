@@ -24,10 +24,14 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+import os
 
-BASE = "https://inference.example.invalid/v1/chat/completions"
-DRAFTER = "DeepSeek-V4.1-Flash"
-REVIEWER = "GLM-5.3"
+# Endpoint and models come from the environment; the script ships with no
+# default service, model or key (a committed endpoint is a leak and a
+# dependency on one provider's uptime).
+BASE = os.environ["SNMPB_TS_API"]
+DRAFTER = os.environ["SNMPB_TS_DRAFTER"]
+REVIEWER = os.environ["SNMPB_TS_REVIEWER"]
 CHUNK = 40
 WORKERS = 4
 
