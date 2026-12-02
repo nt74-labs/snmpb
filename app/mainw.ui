@@ -1465,7 +1465,7 @@
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
-    <string>E&amp;xport Traps…</string>
+    <string>Export &amp;Traps…</string>
    </property>
    <property name="iconText">
     <string>Export Traps</string>
@@ -1634,7 +1634,7 @@
   </action>
   <action name="actionViewPolls">
    <property name="text">
-    <string>Po&amp;lls</string>
+    <string>&amp;Polls</string>
    </property>
   </action>
   <action name="actionCreatePoll">
@@ -1679,7 +1679,7 @@
   </action>
   <action name="actionTestAgent">
    <property name="text">
-    <string>SNMP &amp;Test Agent…</string>
+    <string>SNMP Test A&amp;gent…</string>
    </property>
   </action>
   <action name="actionTrapReceiver">
@@ -1709,7 +1709,7 @@
      <normaloff>.</normaloff>.</iconset>
    </property>
    <property name="text">
-    <string>Find in &amp;Results…</string>
+    <string>Find in Res&amp;ults…</string>
    </property>
    <property name="iconText">
     <string>Find in Results</string>
