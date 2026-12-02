@@ -42,6 +42,8 @@ private slots:
     void getNextAtTheEndSaysEndOfMibView();
     void getBulkRepeatsAndStops();
     void getBulkNonRepeatersAnswerOnce();
+    void getBulkRepetitionsInterleave();
+    void getBulkTotalCapBoundsTheResponse();
     void theResponseEchoesTheRequestId();
     void v1GetMissingIsAPduLevelNoSuchName();
     void v1getNextPastEndIsNoSuchName();
@@ -147,6 +149,57 @@ void TestTestAgent::getBulkNonRepeatersAnswerOnce()
     vb.get_oid(answered);
     // The non-repeater produced exactly one successor.
     QCOMPARE(answered, Oid("1.3.6.1.2.1.1.7.0"));
+}
+
+void TestTestAgent::getBulkRepetitionsInterleave()
+{
+    // RFC 3416 4.2.3: the rounds interleave the repeaters -- one successor
+    // per live repeater per round -- instead of [all of column 1]
+    // [all of column 2].
+    Pdu request;
+    request.set_type(sNMP_PDU_GETBULK);
+    request.set_error_status(0);    // non-repeaters
+    request.set_error_index(3);     // max-repetitions
+    request += Vb(Oid(kRow1Col1));  // repeater 1: table row 1, col 1
+    request += Vb(Oid(kRow2Col1));  // repeater 2: table row 2, col 1
+
+    const auto view = sta::BuildView(3);
+    Pdu response = sta::Respond(request, view, 7);
+
+    // Round 1 answers .1.2 and .1.3, round 2 .1.3 and .2.1, round 3
+    // .2.1 and .2.2: both repeaters advance every round.
+    QCOMPARE(response.get_vb_count(), 6);
+    const char *expected[] = {
+        "1.3.6.1.4.1.4711.1.1.2", "1.3.6.1.4.1.4711.1.1.3",
+        "1.3.6.1.4.1.4711.1.1.3", "1.3.6.1.4.1.4711.1.2.1",
+        "1.3.6.1.4.1.4711.1.2.1", "1.3.6.1.4.1.4711.1.2.2",
+    };
+    for (int z = 0; z < 6; z++)
+    {
+        Vb vb;
+        response.get_vb(vb, z);
+        Oid answered;
+        vb.get_oid(answered);
+        QCOMPARE(answered, Oid(expected[z]));
+    }
+}
+
+void TestTestAgent::getBulkTotalCapBoundsTheResponse()
+{
+    // bulk_cap bounds the response's total varbinds, not each repeater's
+    // share (net-snmp's maxGetbulkResponses is a total, too): two
+    // repeaters with a cap of 6 answer 6 varbinds, not 12.
+    Pdu request;
+    request.set_type(sNMP_PDU_GETBULK);
+    request.set_error_status(0);
+    request.set_error_index(50);    // far more than the cap allows
+    request += Vb(Oid(kRow1Col1));
+    request += Vb(Oid("1.3.6.1.2.1.1.1.0"));    // repeater 2 from sysDescr
+
+    const auto view = sta::BuildView(10);
+    Pdu response = sta::Respond(request, view, 7, /*bulk_cap*/ 6);
+
+    QCOMPARE(response.get_vb_count(), 6);
 }
 
 void TestTestAgent::theResponseEchoesTheRequestId()

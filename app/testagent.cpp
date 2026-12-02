@@ -655,7 +655,8 @@ void TestAgentDialog::Handle(const QByteArray &datagram,
     }
 
     Pdu response = SnmpBTestAgent::Respond(
-        request, view_, long(uptime_.elapsed() / 10));
+        request, view_, long(uptime_.elapsed() / 10),
+        bulk_cap_->value(), version);
     if (response.get_vb_count() == 0 && response.get_type() == 0)
     {
         Count(tr("Request %1: unsupported PDU type %2, dropped")
