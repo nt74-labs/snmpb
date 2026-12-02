@@ -79,7 +79,7 @@ jobs:
         run: |
           tools/qt-archive-install.sh \
             linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg qttools qttranslations icu --prefix "$QT_PREFIX"
+            qtbase qtsvg qtdeclarative qttools qttranslations icu --prefix "$QT_PREFIX"
 
       - name: Configure, build
         run: |
@@ -117,7 +117,7 @@ jobs:
           # make-appimage.sh runs appimagetool with --no-appstream; validate
           # here so a broken metainfo fails loudly instead of the AppImage
           # shipping without update information.
-          appstreamcli validate dist/AppDir/share/metainfo/org.snmpb.SnmpB.metainfo.xml
+          appstreamcli validate dist/AppDir/usr/share/metainfo/org.snmpb.SnmpB.metainfo.xml
 
       - name: Build the AppImage
         env:

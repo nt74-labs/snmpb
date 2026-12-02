@@ -112,6 +112,7 @@ jobs:
 
   appimage:
     name: AppImage (Debian 12, oldest glibc)
+    needs: preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Pinned by digest: a moving tag is a supply-chain hole.
@@ -129,7 +130,7 @@ jobs:
           apt-get install -y --no-install-recommends \
             build-essential cmake ninja-build pkg-config \
             libsnmp-dev libssl-dev openssl zlib1g-dev \
-            libarchive-tools curl python3 ca-certificates git file \
+            libarchive-tools curl python3 ca-certificates git file appstream \
             libgl1 libegl1 libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 \
             libxcb-cursor0 libglib2.0-0 libdbus-1-3 libdrm2 \
             libsecret-1-0 libsecret-1-dev \
@@ -148,7 +149,7 @@ jobs:
         run: |
           tools/qt-archive-install.sh \
             linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg qttools qttranslations icu --prefix "$QT_PREFIX"
+            qtbase qtsvg qtdeclarative qttools qttranslations icu --prefix "$QT_PREFIX"
 
       - name: Configure, build
         run: |
@@ -156,6 +157,7 @@ jobs:
             -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++" \
             -DCMAKE_PREFIX_PATH="$QT_PREFIX"
           cmake --build --preset ci-linux --parallel "$(nproc)"
+          ctest --preset ci-linux --output-on-failure
 
       - name: Install into the AppDir
         run: |
@@ -181,6 +183,13 @@ jobs:
           chmod +x /opt/appimage-tools/*
           echo /opt/appimage-tools >> "$GITHUB_PATH"
 
+      - name: Validate the AppStream metadata
+        run: |
+          # make-appimage.sh runs appimagetool with --no-appstream; validate
+          # here so a broken metainfo fails loudly instead of the AppImage
+          # shipping without update information.
+          appstreamcli validate dist/AppDir/usr/share/metainfo/org.snmpb.SnmpB.metainfo.xml
+
       - name: Build the AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
@@ -188,7 +197,10 @@ jobs:
           LD_LIBRARY_PATH: /opt/qt-6.12.1/lib
           QT_QPA_PLATFORM: offscreen
         run: |
-          packaging/linux/make-appimage.sh dist/AppDir dist
+          # appimagetool stamps the squashfs with this epoch: the build
+          # becomes byte-reproducible for a given tree (same as appimage.yml).
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) \
+            packaging/linux/make-appimage.sh dist/AppDir dist
 
       - name: Smoke the artifact (boots on the bundled Qt, headless)
         env:
@@ -211,6 +223,7 @@ jobs:
   windows:
     name: windows MSI (MSVC 2022, Qt 6.12)
     runs-on: windows-2022
+    needs: preflight
     timeout-minutes: 60
     env:
       SNMPB_DEPS_PREFIX: C:/snmpb-deps
@@ -230,6 +243,23 @@ jobs:
           tools/qt-archive-install.sh \
             windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64 \
             qtbase qtsvg qttools qttranslations --prefix /c/Qt/6.12.1/msvc2022_64
+
+      - name: Resolve the vcpkg builtin-baseline
+        shell: pwsh
+        run: |
+          # Same guard as ci.yml: the manifest pins a builtin-baseline commit
+          # that can be newer than the runner image's pre-installed vcpkg
+          # checkout (or the checkout may be shallow); make it resolvable
+          # first, or vcpkg dies with "baseline.json does not exist in that
+          # commit".
+          $baseline = (Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          git -C $env:VCPKG_INSTALLATION_ROOT fetch --prune origin
+          git -C $env:VCPKG_INSTALLATION_ROOT cat-file -e "$baseline^{commit}"
+          if ($LASTEXITCODE -ne 0) {
+            git -C $env:VCPKG_INSTALLATION_ROOT fetch --depth=1 origin $baseline
+            git -C $env:VCPKG_INSTALLATION_ROOT cat-file -e "$baseline^{commit}"
+            if ($LASTEXITCODE -ne 0) { throw "vcpkg baseline $baseline is not resolvable" }
+          }
 
       - name: OpenSSL (vcpkg manifest)
         shell: pwsh
@@ -324,7 +354,8 @@ jobs:
 
   macos:
     name: macos dmg (Homebrew Qt 6.12)
-    runs-on: macos-latest
+    runs-on: macos-15
+    needs: preflight
     timeout-minutes: 30
     env:
       SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
@@ -338,6 +369,16 @@ jobs:
       - name: Homebrew dependencies
         run: |
           brew install cmake ninja pkg-config qt net-snmp openssl@3
+
+      - name: Qt version guard
+        run: |
+          # macos-15 is pinned, but Homebrew still bumps qt underneath it;
+          # turn a silent bump into a loud failure at the documented floor.
+          v="$(/opt/homebrew/opt/qt/bin/qmake -query QT_VERSION)"
+          case "$v" in
+            6.[89].*|6.1[0-9].*) ;;
+            *) echo "Homebrew qt is $v, expected >= 6.8" >&2; exit 1 ;;
+          esac
 
       - name: snmp++ 4.0.2 (pinned tarball, patches)
         run: |
@@ -368,6 +409,7 @@ jobs:
   source:
     name: source archive
     runs-on: ubuntu-24.04
+    needs: preflight
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

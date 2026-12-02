@@ -46,7 +46,7 @@ cd "$WORK"
 
 if [ ! -f "snmp++-$VERSION.tar.gz" ]; then
     echo "downloading $URL"
-    curl -fsSL --max-time 120 "$URL" -o "snmp++-$VERSION.tar.gz"
+    curl -fsSL --retry 3 --max-time 120 "$URL" -o "snmp++-$VERSION.tar.gz"
 fi
 
 if command -v shasum >/dev/null 2>&1; then
@@ -77,6 +77,7 @@ CMAKE_ARGS=(
     -DCMAKE_BUILD_TYPE=Release
     -DBUILD_SHARED_LIBS=OFF
     -DOPTION_NAMESPACE=OFF
+    -DOPTION_OPENSSL=ON
     -DCMAKE_INSTALL_PREFIX="$PREFIX"
     -DCMAKE_CXX_FLAGS="-DSNMP_PP_NO_POLL_SYSCALL"
 )

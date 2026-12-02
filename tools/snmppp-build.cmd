@@ -49,7 +49,7 @@ mkdir "%WORK%" 2>nul
 
 if not exist "%WORK%\snmp++-%VERSION%.tar.gz" (
   echo downloading %URL%
-  curl.exe -fsSL --max-time 120 "%URL%" -o "%WORK%\snmp++-%VERSION%.tar.gz" || exit /b 1
+  curl.exe -fsSL --retry 3 --max-time 120 "%URL%" -o "%WORK%\snmp++-%VERSION%.tar.gz" || exit /b 1
 )
 
 echo verifying SHA-256
