@@ -225,6 +225,17 @@ Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
     response.set_request_id(request.get_request_id());
 
     const int vb_count = request.get_vb_count();
+    // One entry per repeater varbind: where its walk stands (`cursor`),
+    // the request OID an endOfMibView answer keeps as its name (`name`),
+    // and whether the walk already ended.
+    struct Repeater
+    {
+        Oid name;
+        Oid cursor;
+        bool exhausted = false;
+    };
+    QVector<Repeater> repeaters;
+    repeaters.reserve(vb_count);
     for (int z = 0; z < vb_count; z++)
     {
         Vb req_vb;
@@ -286,8 +297,8 @@ Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
         }
 
         // GETBULK: the first non_repeaters varbinds answer like GETNEXT
-        // (one successor each); the rest are repeaters, each walking up
-        // to max_repetitions consecutive successors (RFC 3416 s3).
+        // (one successor each, RFC 3416 s3); the rest are repeaters,
+        // answered in interleaved rounds after this loop.
         if (z < non_repeaters)
         {
             const int i = Successor(view, req_oid);
@@ -303,21 +314,40 @@ Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
             continue;
         }
 
-        Oid cursor = req_oid;
-        int produced = 0;
-        while (produced < max_repetitions)
+        repeaters.append({req_oid, req_oid, false});
+    }
+
+    // The repeaters answer interleaved by iteration (RFC 3416 4.2.3):
+    // every round gives each live repeater one successor, so a client
+    // walking several columns sees them advance in lockstep instead of
+    // [all of column 1][all of column 2]. bulk_cap bounds the response's
+    // total varbinds, not each repeater's share -- the same total
+    // reading as net-snmp's maxGetbulkResponses.
+    int produced = 0;
+    for (int round = 0;
+         round < max_repetitions && produced < bulk_cap; round++)
+    {
+        for (Repeater &r : repeaters)
         {
-            const int i = Successor(view, cursor);
+            if (r.exhausted || produced >= bulk_cap)
+                continue;
+            const int i = Successor(view, r.cursor);
             if (i >= view.size())
             {
+                // RFC 3416 4.2.3: the endOfMibView varbind keeps the
+                // request's OID as its name; a repeater whose walk ended
+                // does not consume later rounds with filler.
                 Vb end;
-                end.set_oid(cursor);
+                end.set_oid(r.name);
                 end.set_syntax(sNMP_SYNTAX_ENDOFMIBVIEW);
                 response += end;
-                break;
+                r.exhausted = true;
             }
-            response += AnswerVb(view[i], view[i].oid, now);
-            cursor = view[i].oid;
+            else
+            {
+                response += AnswerVb(view[i], view[i].oid, now);
+                r.cursor = view[i].oid;
+            }
             produced++;
         }
     }
