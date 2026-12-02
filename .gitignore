@@ -29,3 +29,6 @@ __pycache__/
 
 # macOS Finder metadata
 .DS_Store
+
+# Generated translation catalogs (built, never committed).
+*.qm
