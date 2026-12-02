@@ -279,9 +279,13 @@ TrapItem* Trap::Add(Oid &id, const QStringList &values,
 
 void Trap::SelectedTrap(QTreeWidgetItem * item, QTreeWidgetItem *)
 {
+    // clear() (ClearLog) and the log eviction in Add() both emit
+    // currentItemChanged(nullptr, ...); dereferencing that crashed on
+    // "Clear Log" with a selection or during a storm at log capacity.
+    if (!item)
+        return;
     TrapItem *trap = (TrapItem*)item;
     QString text;
-    
     trap->PrintContent(s->MainUI()->TrapContent);
     trap->PrintProperties(text);
     emit TrapProperties(text);
