@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // The Tools menu's test agent (roadmap 12.4 follow-up): a small read-only
-// SNMPv2c agent the application can be pointed at. It exists because a
-// real agent (net-snmp on the test rig) will not misbehave on purpose;
+// SNMPv1/v2c agent the application can be pointed at. It exists because a
 // this one answers slowly, drops every Nth request or truncates a
 // response when told to, which is exactly what the client's timeout,
 // retry and TCP partial-read paths need as a counterpart.
@@ -55,7 +54,9 @@ private slots:
     void ReadTcp();
     void TcpGone(QObject *socket);
     // Rebinds per the port / protocol knobs; the status row reports the
-    // result. The community needs no restart: it is read per request.
+    // Rebinds per the port / protocol knobs; the status row reports the
+    // result. Community edits re-run it too: the RFC 3584 byte check and
+    // the LED live here.
     void RestartListener();
 
 private:

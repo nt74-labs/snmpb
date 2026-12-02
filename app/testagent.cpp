@@ -11,6 +11,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QHostAddress>
+#include <QPointer>
 #include <QLineEdit>
 #include <QUdpSocket>
 #include <QFileDialog>
@@ -49,6 +50,8 @@ const quint16 kPort = 10161;
 class TlsListener : public QTcpServer
 {
 public:
+    explicit TlsListener(QObject *parent = nullptr)
+        : QTcpServer(parent) {}
     QSslConfiguration cfg;
 
 protected:
@@ -251,7 +254,7 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     tcp_ = new QTcpServer(this);
     connect(tcp_, &QTcpServer::newConnection, this,
             &TestAgentDialog::AcceptTcp);
-    tls_ = new TlsListener;
+    tls_ = new TlsListener(this);
     connect(tls_, &QTcpServer::newConnection, this,
             &TestAgentDialog::AcceptTls);
     RestartListener();
@@ -327,7 +330,7 @@ void TestAgentDialog::RestartListener()
     const auto span = [](bool ok, const QString &text)
     {
         return QStringLiteral("<span style=\"color:%1;\">%2</span>")
-            .arg(ok ? "#2e7d32" : "#b71c1c", text);
+            .arg(ok ? "#2e7d32" : "#b71c1c", text.toHtmlEscaped());
     };
     QStringList parts;
     if (udp_on_->isChecked())
@@ -352,6 +355,15 @@ void TestAgentDialog::RestartListener()
                 : span(false, tr("tls port %1: %2")
                                  .arg(tls).arg(tls_state)));
     }
+    if (parts.isEmpty())
+    {
+        // Every transport checkbox is off: nothing is listening, and the
+        // all-ok computation below would call that success.
+        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+        status_->setText(tr("Not listening: no transport is enabled."));
+        MirrorToFixtureLog(status_->text());
+        return;
+    }
     const bool all_ok = (!udp_on_->isChecked() || udp_ok) &&
                         (!tcp_on_->isChecked() || tcp_ok) &&
                         (!tls_on_->isChecked() || tls_ok);
@@ -360,8 +372,10 @@ void TestAgentDialog::RestartListener()
         : "font-weight: bold;");
     status_->setText(tr("Listening on %1, community \"%2\"")
                          .arg(parts.join(", "))
-                         .arg(community_->text()));
-    MirrorToFixtureLog(status_->text());
+                         .arg(community_->text().toHtmlEscaped()));
+    // The mirrored fixture log must not carry the community: the file is
+    // world-readable by default. The GUI LED keeps showing it.
+    MirrorToFixtureLog(tr("Listening on %1").arg(parts.join(", ")));
     if (!udp_ok && udp_on_->isChecked())
         Count(tr("Cannot listen on udp:%1: %2")
                   .arg(udp).arg(udp_->errorString()));
@@ -377,8 +391,6 @@ void TestAgentDialog::RestartListener()
 // empty string on success, otherwise the reason (shown in the LED).
 QString TestAgentDialog::TlsBind()
 {
-    if (!tls_on_->isChecked())
-        return {};
     QFile cert_file(tls_cert_->text());
     if (tls_cert_->text().isEmpty() || !cert_file.open(QIODevice::ReadOnly))
         return tr("certificate file not readable");
@@ -525,7 +537,7 @@ void TestAgentDialog::AcceptTcp()
 
 void TestAgentDialog::ReadTcp()
 {
-    auto *socket = qobject_cast<QIODevice *>(sender());
+    auto *socket = qobject_cast<QTcpSocket *>(sender());
     if (!socket)
         return;
     tcp_buf_[socket] += socket->readAll();
@@ -534,17 +546,33 @@ void TestAgentDialog::ReadTcp()
     // (RFC 3417 s3); peel complete messages off the buffer. BER length:
     // short form (one byte, high bit clear) or long form (first byte's
     // low 7 bits count the length octets that follow).
+    //
+    // The peer is untrusted. A header that cannot open a real SNMP
+    // message (wrong tag, indefinite length, more than four length
+    // octets) or a declared length over 65535 -- more than a UDP
+    // datagram could even carry -- closes the connection: the previous
+    // code waited forever on a malformed header and reinterpreted a
+    // 2 GiB length as a negative int. The same bound keeps the
+    // partial-message buffer from growing without limit.
     QByteArray &buf = tcp_buf_[socket];
     while (buf.size() >= 2)
     {
-        quint64 length = 0;
+        const unsigned char tag = static_cast<unsigned char>(buf[0]);
         const unsigned char first = static_cast<unsigned char>(buf[1]);
+        quint64 length = 0;
         int header = 2;
         if (first & 0x80)
         {
             const int count = first & 0x7f;
-            if (count == 0 || count > 4 || buf.size() < 2 + count)
-                break;      // indefinite or not yet complete
+            if (count == 0 || count > 4)
+            {
+                Count(tr("tcp: malformed BER header, connection closed"));
+                buf.clear();
+                socket->close();
+                return;
+            }
+            if (buf.size() < 2 + count)
+                break;      // the length octets have not arrived yet
             for (int i = 0; i < count; i++)
                 length = (length << 8) +
                          static_cast<unsigned char>(buf[2 + i]);
@@ -554,13 +582,25 @@ void TestAgentDialog::ReadTcp()
         {
             length = first;
         }
+        if (tag != 0x30 || length > 65535)
+        {
+            Count(tr("tcp: not an SNMP message (tag %1, length %2), "
+                     "connection closed").arg(tag).arg(length));
+            buf.clear();
+            socket->close();
+            return;
+        }
         if (buf.size() < header + int(length))
             break;          // the rest of the message has not arrived
 
         const QByteArray message = buf.left(header + int(length));
         buf.remove(0, header + int(length));
-        Handle(message, [socket](const QByteArray &answer)
-               { socket->write(answer); });
+        // QPointer: the delayed-answer path below may outlive the socket
+        // (the peer can disconnect while the fault delay runs); a raw
+        // capture wrote into freed memory.
+        QPointer<QTcpSocket> peer(socket);
+        Handle(message, [peer](const QByteArray &answer)
+               { if (peer) peer->write(answer); });
     }
 }
 
@@ -607,10 +647,10 @@ void TestAgentDialog::Handle(const QByteArray &datagram,
     const OctetStr wanted(community_->text().toUtf8().constData());
     if (version == version3 || community != wanted)
     {
-        Count(tr("Request %1: refused (%2, community differs), dropped")
+        Count(tr("Request %1: refused (%2), dropped")
                   .arg(requests_)
-                  .arg(version == version3 ? "v3"
-                       : version == version2c ? "v2c" : "v1"));
+                  .arg(version == version3 ? tr("v3 is not served")
+                       : tr("wrong community")));
         return;
     }
 
@@ -630,6 +670,18 @@ void TestAgentDialog::Handle(const QByteArray &datagram,
         return;
     }
 
+    // The fault knobs. Drop uses the request counter: a dropped request
+    // is not answered, so answers_ must not tick for it (the counter row
+    // reads dropped = requests - answered). Delay reschedules the send;
+    // drop skips it; a truncated answer is exactly what the client's TCP
+    // partial-read path should survive.
+    if (dropEvery_->value() > 0 &&
+        (requests_ % dropEvery_->value()) == 0)
+    {
+        Count(tr("Request %1: dropped on purpose").arg(requests_));
+        return;
+    }
+
     answers_++;
     // The response's varbind count, not the request's: for a GETBULK the
     // interesting number is how many the agent actually returned.
@@ -641,15 +693,6 @@ void TestAgentDialog::Handle(const QByteArray &datagram,
               .arg(response.get_vb_count())
               .arg(answers_));
 
-    // The fault knobs. Delay reschedules the send; drop skips it; a
-    // truncated answer is exactly what the client's TCP partial-read
-    // path should survive.
-    if (dropEvery_->value() > 0 &&
-        (answers_ % dropEvery_->value()) == 0)
-    {
-        Count(tr("Request %1: dropped on purpose").arg(requests_));
-        return;
-    }
 
     QByteArray wire(reinterpret_cast<const char *>(answer.data()),
                     static_cast<int>(answer.len()));
