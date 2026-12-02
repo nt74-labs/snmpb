@@ -22,6 +22,7 @@
 #include <functional>
 
 class QCheckBox;
+class QIODevice;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
@@ -40,10 +41,15 @@ class TestAgentDialog : public QDialog
 
 public:
     explicit TestAgentDialog(QWidget *parent = nullptr);
+    // Automated-verification hook: enable TLS with a certificate pair
+    // before the dialog shows. Regular users configure the same fields
+    // in the UI.
+    void SetTlsFixture(bool on, const QString &cert, const QString &key);
 
 private slots:
     void ReadUdp();
     void AcceptTcp();
+    void AcceptTls();
     void ReadTcp();
     void TcpGone(QObject *socket);
     // Rebinds per the port / protocol knobs; the status row reports the
@@ -58,13 +64,20 @@ private:
     void Handle(const QByteArray &datagram,
                 const std::function<void(const QByteArray &)> &send);
     void Count(const QString &line);
+    // Loads the TLS certificate material and binds the TLS listener;
+    // empty return = bound, otherwise the reason for the LED.
+    QString TlsBind();
 
     QUdpSocket *udp_ = nullptr;
     QTcpServer *tcp_ = nullptr;
+    // A TlsListener (defined in testagent.cpp); held as the base
+    // because the header must stay free of the TLS includes.
+    QTcpServer *tls_ = nullptr;
     // SNMP over TCP has no framing (RFC 3417 s3): one message per
     // segment, but a sender may split it. Per-peer partial-message
-    // buffers.
-    QHash<QTcpSocket *, QByteArray> tcp_buf_;
+    // buffers; TLS sockets (QSslSocket is a QTcpSocket) share the same
+    // framing code.
+    QHash<QIODevice *, QByteArray> tcp_buf_;
 
     QVector<SnmpBTestAgent::ViewEntry> view_;
     QElapsedTimer uptime_;
@@ -76,6 +89,13 @@ private:
     QSpinBox *port_ = nullptr;
     QCheckBox *udp_on_ = nullptr;
     QCheckBox *tcp_on_ = nullptr;
+    QCheckBox *tls_on_ = nullptr;
+    QSpinBox *tls_port_ = nullptr;
+    QLineEdit *tls_cert_ = nullptr;
+    QLineEdit *tls_key_ = nullptr;
+    QLineEdit *tls_pass_ = nullptr;
+    QLineEdit *tls_ca_ = nullptr;
+    QCheckBox *tls_require_client_ = nullptr;
     QLineEdit *community_ = nullptr;
     QSpinBox *dropEvery_ = nullptr;
     QCheckBox *truncate_ = nullptr;

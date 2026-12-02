@@ -9,9 +9,11 @@
 
 #include <QCheckBox>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QHostAddress>
 #include <QLineEdit>
 #include <QUdpSocket>
+#include <QFileDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -24,6 +26,11 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+#include <QtNetwork/QSslCertificate>
+#include <QtNetwork/QSslConfiguration>
+#include <QtNetwork/QSslKey>
+#include <QtNetwork/QSslSocket>
+
 #include <snmp_pp/snmp_pp.h>
 #include <snmp_pp/snmpmsg.h>
 
@@ -33,6 +40,31 @@ namespace
 // does not collide with the rig's real agents on 161.
 const char *kCommunity = "public";
 const quint16 kPort = 10161;
+
+// A TCP server that upgrades every accepted socket to TLS with the
+// configured identity. QSslServer (Qt 6.4+) does the same, but it
+// delivered the encrypted connection non-deterministically on the test
+// rig (the handshake completed while newConnection() never fired), so
+// the listener uses the explicit incomingConnection path instead.
+class TlsListener : public QTcpServer
+{
+public:
+    QSslConfiguration cfg;
+
+protected:
+    void incomingConnection(qintptr descriptor) override
+    {
+        auto *socket = new QSslSocket(this);
+        if (!socket->setSocketDescriptor(descriptor))
+        {
+            delete socket;
+            return;
+        }
+        socket->setSslConfiguration(cfg);
+        addPendingConnection(socket);
+        socket->startServerEncryption();
+    }
+};
 }
 
 // ---------------------------------------------------------------------------
@@ -74,8 +106,68 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     udp_on_->setChecked(true);
     tcp_on_ = new QCheckBox(tr("Listen on TCP"), this);
     tcp_on_->setChecked(true);
+    tls_on_ = new QCheckBox(tr("Listen on TLS (SNMP over TLS)"), this);
     form->addRow(tr("Transports"), udp_on_);
     form->addRow(QString(), tcp_on_);
+    form->addRow(QString(), tls_on_);
+    // 10162, not the RFC 6353 port 10161: the TCP listener defaults to
+    // the same port number, and two TCP-based listeners cannot share it.
+    // Move TLS to 10161 when TCP is off.
+    tls_port_ = new QSpinBox(this);
+    tls_port_->setRange(1024, 65535);
+    tls_port_->setValue(10162);
+    form->addRow(tr("TLS port"), tls_port_);
+    // The server identity: clients validate this certificate against
+    // their trust anchor (RFC 6353 s5.3.1 server identity).
+    tls_cert_ = new QLineEdit(this);
+    tls_key_ = new QLineEdit(this);
+    tls_pass_ = new QLineEdit(this);
+    tls_pass_->setEchoMode(QLineEdit::Password);
+    tls_ca_ = new QLineEdit(this);
+    auto *cert_pick = new QHBoxLayout;
+    cert_pick->addWidget(tls_cert_);
+    QPushButton *browse = new QPushButton(tr("..."), this);
+    browse->setToolTip(tr("PEM certificate file"));
+    cert_pick->addWidget(browse);
+    connect(browse, &QPushButton::clicked, this, [this]
+    {
+        const QString f = QFileDialog::getOpenFileName(
+            this, tr("Server certificate (PEM)"), tls_cert_->text());
+        if (!f.isEmpty())
+            tls_cert_->setText(f);
+    });
+    form->addRow(tr("Server certificate"), cert_pick);
+    auto *key_pick = new QHBoxLayout;
+    key_pick->addWidget(tls_key_);
+    browse = new QPushButton(tr("..."), this);
+    browse->setToolTip(tr("PEM private key file"));
+    key_pick->addWidget(browse);
+    connect(browse, &QPushButton::clicked, this, [this]
+    {
+        const QString f = QFileDialog::getOpenFileName(
+            this, tr("Server private key (PEM)"), tls_key_->text());
+        if (!f.isEmpty())
+            tls_key_->setText(f);
+    });
+    form->addRow(tr("Server key"), key_pick);
+    form->addRow(tr("Key passphrase"), tls_pass_);
+    auto *ca_pick = new QHBoxLayout;
+    ca_pick->addWidget(tls_ca_);
+    browse = new QPushButton(tr("..."), this);
+    browse->setToolTip(tr("PEM CA bundle used to verify client "
+                          "certificates"));
+    ca_pick->addWidget(browse);
+    connect(browse, &QPushButton::clicked, this, [this]
+    {
+        const QString f = QFileDialog::getOpenFileName(
+            this, tr("Client CA bundle (PEM)"), tls_ca_->text());
+        if (!f.isEmpty())
+            tls_ca_->setText(f);
+    });
+    form->addRow(tr("Client CA bundle"), ca_pick);
+    tls_require_client_ = new QCheckBox(
+        tr("Require a client certificate"), this);
+    form->addRow(QString(), tls_require_client_);
     community_ = new QLineEdit(kCommunity, this);
     community_->setMaxLength(255);   // RFC 3584: snmpCommunityName 1..255
     form->addRow(tr("Community"), community_);
@@ -89,6 +181,17 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
             &TestAgentDialog::RestartListener);
     connect(tcp_on_, &QCheckBox::toggled, this,
             &TestAgentDialog::RestartListener);
+    connect(tls_on_, &QCheckBox::toggled, this,
+            &TestAgentDialog::RestartListener);
+    connect(tls_port_, &QSpinBox::valueChanged, this,
+            &TestAgentDialog::RestartListener);
+    connect(tls_require_client_, &QCheckBox::toggled, this,
+            &TestAgentDialog::RestartListener);
+    // Certificate material is reloaded on every restart, so edits to
+    // the paths re-evaluate the TLS listener too.
+    for (QLineEdit *field : {tls_cert_, tls_key_, tls_pass_, tls_ca_})
+        connect(field, &QLineEdit::textChanged, this,
+                &TestAgentDialog::RestartListener);
     dropEvery_ = new QSpinBox(this);
     dropEvery_->setRange(0, 100);
     dropEvery_->setValue(0);
@@ -133,13 +236,26 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     tcp_ = new QTcpServer(this);
     connect(tcp_, &QTcpServer::newConnection, this,
             &TestAgentDialog::AcceptTcp);
+    tls_ = new TlsListener;
+    connect(tls_, &QTcpServer::newConnection, this,
+            &TestAgentDialog::AcceptTls);
     RestartListener();
+}
+
+void TestAgentDialog::SetTlsFixture(bool on, const QString &cert,
+                                    const QString &key)
+{
+    tls_on_->setChecked(on);
+    tls_cert_->setText(cert);
+    tls_key_->setText(key);
 }
 
 void TestAgentDialog::RestartListener()
 {
     udp_->close();
     tcp_->close();
+    tls_->close();
+    const QString tls_state = TlsBind();
     // The maxLength above counts QChars, but the wire (and AgentProfile's
     // SetComm) count UTF-8 octets: a 255-character non-ASCII community
     // would exceed RFC 3584's bound. The red LED names the real limit.
@@ -165,10 +281,11 @@ void TestAgentDialog::RestartListener()
                         udp_->bind(QHostAddress::AnyIPv4, port);
     const bool tcp_ok = tcp_on_->isChecked() &&
                         tcp_->listen(QHostAddress::AnyIPv4, port);
+    const bool tls_ok = tls_state.isEmpty();
 
     // The status row is the agent's LED: green when every enabled
     // transport is bound, red with the reason when one is not.
-    if (udp_ok && tcp_ok)
+    if (udp_ok && tcp_ok && tls_ok)
     {
         // Build the transport list first: QString::arg chains fill
         // placeholders in order, not by number, so a five-arg chain on a
@@ -181,6 +298,10 @@ void TestAgentDialog::RestartListener()
             transports += transports.isEmpty()
                               ? QStringLiteral("tcp")
                               : QStringLiteral(" and tcp");
+        if (tls_on_->isChecked())
+            transports += transports.isEmpty()
+                              ? QStringLiteral("tls")
+                              : QStringLiteral(" and tls");
         status_->setStyleSheet("color: #2e7d32; font-weight: bold;");
         status_->setText(tr("Listening on %1, port %2, community \"%3\"")
                              .arg(transports)
@@ -190,13 +311,15 @@ void TestAgentDialog::RestartListener()
     else
     {
         status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
-        status_->setText(tr("Not listening: udp %1, tcp %2")
+        status_->setText(tr("Not listening: udp %1, tcp %2, tls %3")
                              .arg(udp_on_->isChecked()
                                       ? (udp_ok ? "ok" : udp_->errorString())
                                       : "off")
                              .arg(tcp_on_->isChecked()
                                       ? (tcp_ok ? "ok" : tcp_->errorString())
-                                      : "off"));
+                                      : "off")
+                             .arg(tls_state.isEmpty()
+                                      ? "ok" : tls_state));
     }
     if (!udp_ok && udp_on_->isChecked())
         Count(tr("Cannot listen on udp:%1: %2")
@@ -206,9 +329,119 @@ void TestAgentDialog::RestartListener()
                   .arg(port).arg(tcp_->errorString()));
 }
 
+// Loads the certificate material and binds the TLS listener. Returns an
+// empty string on success, otherwise the reason (shown in the LED).
+QString TestAgentDialog::TlsBind()
+{
+    if (!tls_on_->isChecked())
+        return {};
+    QFile cert_file(tls_cert_->text());
+    if (tls_cert_->text().isEmpty() || !cert_file.open(QIODevice::ReadOnly))
+        return tr("certificate file not readable");
+    const QSslCertificate cert(&cert_file, QSsl::Pem);
+    if (cert.isNull())
+        return tr("certificate is not a valid PEM certificate");
+
+    QFile key_file(tls_key_->text());
+    if (tls_key_->text().isEmpty() || !key_file.open(QIODevice::ReadOnly))
+        return tr("key file not readable");
+    const QSslKey key(&key_file, QSsl::Rsa, QSsl::Pem,
+                      QSsl::PrivateKey, tls_pass_->text().toUtf8());
+    QSslKey any_key;
+    if (key.isNull())
+    {
+        // The first parse assumed RSA; EC keys are the common modern
+        // alternative. One retry, not a format matrix.
+        key_file.seek(0);
+        any_key = QSslKey(&key_file, QSsl::Ec, QSsl::Pem,
+                          QSsl::PrivateKey, tls_pass_->text().toUtf8());
+        if (any_key.isNull())
+            return tr("key is not a readable PEM key (wrong passphrase?)");
+    }
+
+    QSslConfiguration cfg = QSslConfiguration::defaultConfiguration();
+    cfg.setLocalCertificateChain({cert});
+    cfg.setPrivateKey(key.isNull() ? any_key : key);
+    if (!tls_ca_->text().isEmpty())
+    {
+        QFile ca_file(tls_ca_->text());
+        if (!ca_file.open(QIODevice::ReadOnly))
+            return tr("client CA file not readable");
+        const auto cas = QSslCertificate::fromDevice(&ca_file, QSsl::Pem);
+        if (cas.isEmpty())
+            return tr("client CA file holds no PEM certificates");
+        cfg.setCaCertificates(cas);
+        // QueryPeer asks for a client certificate but accepts its
+        // absence; only the explicit checkbox turns absence into a
+        // handshake failure.
+        cfg.setPeerVerifyMode(tls_require_client_->isChecked()
+                                  ? QSslSocket::VerifyPeer
+                                  : QSslSocket::QueryPeer);
+    }
+    else if (tls_require_client_->isChecked())
+        return tr("a client CA bundle is needed to verify client "
+                  "certificates");
+    cfg.setPeerVerifyDepth(4);
+    static_cast<TlsListener *>(tls_)->cfg = cfg;
+
+    if (!tls_->listen(QHostAddress::AnyIPv4,
+                      static_cast<quint16>(tls_port_->value())))
+        return tls_->errorString();
+    Count(tr("TLS listening on port %1").arg(tls_port_->value()));
+    return {};
+}
+
+void TestAgentDialog::AcceptTls()
+{
+    // Sockets are queued at TCP accept; the handshake then runs
+    // asynchronously and the encrypted() signal opens the data path.
+    while (tls_->hasPendingConnections())
+    {
+        QSslSocket *socket =
+            qobject_cast<QSslSocket *>(tls_->nextPendingConnection());
+        if (!socket)
+            continue;
+        connect(socket, &QSslSocket::encrypted, this, [this, socket]
+        {
+            Count(tr("TLS connection from %1:%2")
+                      .arg(socket->peerAddress().toString())
+                      .arg(socket->peerPort()));
+        });
+        // Verification failures are fatal by default; log them so a
+        // refused client has a visible reason.
+        connect(socket, &QSslSocket::sslErrors, this,
+                [this, socket](const QList<QSslError> &errors)
+        {
+            for (const QSslError &e : errors)
+                Count(tr("TLS %1:%2: %3")
+                          .arg(socket->peerAddress().toString())
+                          .arg(socket->peerPort()).arg(e.errorString()));
+        });
+        connect(socket, &QObject::destroyed, this, &TestAgentDialog::TcpGone);
+        connect(socket, &QTcpSocket::disconnected, socket,
+                &QObject::deleteLater);
+        connect(socket, &QTcpSocket::readyRead, this,
+                &TestAgentDialog::ReadTcp);
+    }
+}
+
 void TestAgentDialog::Count(const QString &line)
 {
     events_->appendPlainText(line);
+    // Automated-verification hook (SNMPB_TEST_AGENT family): mirror the
+    // event log to a file so a harness reads results without screen
+    // scraping.
+    const QByteArray log_path = qgetenv("SNMPB_TEST_AGENT_LOG");
+    if (!log_path.isEmpty())
+    {
+        QFile log(QString::fromLocal8Bit(log_path));
+        if (log.open(QIODevice::WriteOnly | QIODevice::Append
+                     | QIODevice::Text))
+        {
+            log.write(line.toUtf8());
+            log.write("\n");
+        }
+    }
     counters_->setText(tr("Requests: %1, answered: %2, dropped: %3")
                            .arg(requests_)
                            .arg(answers_)
@@ -244,7 +477,7 @@ void TestAgentDialog::AcceptTcp()
 
 void TestAgentDialog::ReadTcp()
 {
-    auto *socket = qobject_cast<QTcpSocket *>(sender());
+    auto *socket = qobject_cast<QIODevice *>(sender());
     if (!socket)
         return;
     tcp_buf_[socket] += socket->readAll();
@@ -285,7 +518,7 @@ void TestAgentDialog::ReadTcp()
 
 void TestAgentDialog::TcpGone(QObject *socket)
 {
-    tcp_buf_.remove(static_cast<QTcpSocket *>(socket));
+    tcp_buf_.remove(static_cast<QIODevice *>(socket));
 }
 
 void TestAgentDialog::Handle(const QByteArray &datagram,
