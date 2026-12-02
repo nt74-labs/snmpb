@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>La libreria MIB</title>
+</head>
+<body>
+<h1>La libreria MIB</h1>
+<p class="purpose">Importa file MIB, gestisci quali moduli vengono compilati e
+caricati e controlla quanto l'applicazione carica da sola. L'albero e
+l'indice nome→OID conoscono solo ciò che contiene la libreria.</p>
+<p><img src="images/MibLibrary.png"> alt="La pagina Libreria MIB con l'elenco dei moduli</p>
+
+<h2>Prerequisiti</h2>
+<p>File MIB in sintassi SMIv1 o SMIv2 (`.mib`, `.txt`, `.my`, `.mib.txt`
+e simili), provenienti da un fornitore di agenti o da un ente di normazione.</p>
+
+<h2>Procedura</h2>
+<ol>
+    <li>Apri la scheda Moduli MIB (<em>Visualizza → Moduli MIB</em>). L'elenco dei moduli mostra ogni
+    file della libreria con il suo stato (caricato o meno), linguaggio,
+    revisione e percorso.</li>
+    <li>Premi <em>Importa…</em> (Ctrl/Cmd+I) per aggiungere file. Scegli se
+    copiarli nella raccolta — la cartella propria della libreria, così
+    sopravvivono alle modifiche esterne — o usarli sul posto. Il rapporto di importazione
+    elenca, per ogni file, cosa è stato compilato e cosa non è riuscito.</li>
+    <li>Seleziona un modulo e premi <em>Carica</em> per compilarlo
+    nell'albero e farlo ricaricare a ogni avvio; <em>Scarica</em> rimuove il modulo
+    dall'insieme dei moduli caricati (il file resta nella libreria).</li>
+    <li>Premi <em>Modifica</em> per aprire il file del modulo nell'editor MIB —
+    vedi <a href="mib-editor.html">L'editor MIB</a>.</li>
+    <li>Usa il campo filtro per trovare un modulo in base a nome, file o percorso e
+    <em>Solo caricati</em> per limitare l'elenco.</li>
+</ol>
+
+<h2>Caricamento automatico</h2>
+<p>Tre criteri decidono cosa viene caricato senza premere <em>Carica</em>,
+    impostati in <a href="preferences.html">Preferenze</a>:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Politica</th><th>Cosa caricare all'avvio</th></tr>
+    <tr><td>Tutti</td><td>tutti i moduli della libreria</td></tr>
+    <tr><td>Predefinito</td><td>i moduli caricati esplicitamente; anche un modulo
+    la cui radice copre un OID che una risposta nomina ma che nulla definisce viene
+    compilato su richiesta</td></tr>
+    <tr><td>Nessuno</td><td>nulla di automatico: solo i moduli caricati
+    manualmente</td></tr>
+</table>
+<p>Con <em>Predefinito</em>, quando una risposta nomina un OID che nulla definisce,
+l'applicazione trova nella libreria il modulo la cui radice copre quell'OID
+e lo compila, così l'albero può nominare gli oggetti restituiti
+dall'agente.</p>
+
+<p>Un'applicazione appena installata rende più semplice quel primo avvio: lo
+scheletro standard -- interfacce, stack IP, bridge, host, entity e
+moduli di notifica -- viene caricato prima che tu abbia toccato qualsiasi cosa, così
+un nuovo dispositivo risponde con nomi anziché numeri. Da quel momento
+l'elenco di precaricamento è tuo: ciò che carichi o scarichi viene mantenuto esattamente come
+lo lasci.</p>
+
+<h2>Risultato</h2>
+<p>I moduli caricati compaiono nell'albero MIB; i loro oggetti si risolvono per nome
+ovunque (barra degli indirizzi, selettore varbind, ispettore di riga). F5 ricarica
+l'indice e l'albero dopo che hai modificato file all'esterno
+dell'applicazione.</p>
+
+<h2>Risoluzione dei problemi</h2>
+<ul>
+    <li>I report di importazione indicano quale file non è riuscito e perché — la diagnostica
+del compilatore nomina il modulo e la riga. Un file con una dipendenza
+mancante viene importato solo se la dipendenza è nella libreria o
+nella stessa cartella.</li>
+    <li>Dove si trova la libreria sul tuo sistema operativo:
+    <a href="files.html">Dove SnmpB archivia i file</a>.</li>
+</ul>
+
+<h2>Vedi anche</h2>
+<ul>
+    <li><a href="mib-explorer.html">Esplorazione dell'albero MIB</a></li>
+    <li><a href="mib-editor.html">L'editor MIB</a></li>
+    <li><a href="preferences.html">Preferenze</a></li>
+</ul>
+</body>
+</html>

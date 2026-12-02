@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Traps et INFORMs</title>
+</head>
+<body>
+<h1>Traps et INFORMs</h1>
+<p class="purpose">Recevez les notifications non sollicitées (traps et INFORMs)
+des agents et lisez-les à leur arrivée. Le récepteur écoute sur les ports UDP
+162 (ou sur un autre port) et décode les notifications v1, v2c et v3 avec le
+même code de sécurité que celui utilisé par le moteur de requêtes.</p>
+<p><img src="images/TrapsTab.png"> alt="Onglet du récepteur de traps à l'écoute sur les ports de notification</p>
+
+<h2>Prérequis</h2>
+<ul>
+    <li>Les agents doivent être configurés pour envoyer des notifications à cette
+    machine (adresse de destination et port 162).</li>
+    <li>Pour les notifications SNMPv3 : un utilisateur USM correspondant à celui que l'agent utilise
+    pour l'envoi — voir <a href="usm.html">Utilisateurs et
+    sécurité SNMPv3</a>.</li>
+    <li>Le port des traps est défini dans <a href="preferences.html">Préférences</a>
+    (ports IPv4 et IPv6 distincts). Les ports inférieurs à 1024 nécessitent un privilège sur
+    certains systèmes d'exploitation.</li>
+    <li>Pour les INFORMs SNMPv3 : l'agent émetteur doit connaître l'engine ID de cette
+    application. Les agents qui prennent en charge la découverte RFC 5343
+    l'obtiennent automatiquement — le récepteur répond à une demande de découverte ;
+    les autres doivent être configurés avec cet ID (voir Notes ci-dessous). Les traps ne nécessitent aucune
+    configuration d'engine ID : l'émetteur est le moteur faisant autorité et
+    s'identifie dans chaque message.</li>
+</ul>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Démarrez le récepteur : <em>Outils → Récepteur de traps</em> (une action
+    cochable). Le titre de l'onglet Trap indique l'état d'écoute.</li>
+    <li>Laissez arriver les notifications. Chacune est ajoutée au journal des traps
+    avec la source, la version du protocole, l'uptime et le nom ; sélectionner un trap
+    affiche ses liaisons de variables sous le journal.</li>
+    <li>Exportez le contenu avec <em>Fichier → Exporter les traps…</em>, ou
+    faites un clic droit sur le journal pour exporter la sélection ou l'effacer.</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>Les traps sont consignés au journal à leur arrivée. Les INFORMs sont en plus acquittés
+auprès de l'émetteur, comme le protocole l'exige — un retry qui arrive entre-temps
+reçoit une nouvelle réponse. Une notification v3 qui échoue à l'authentification est rejetée,
+la raison étant consignée au journal ; la ligne du journal indique le compteur.</p>
+
+<h2>Notes</h2>
+<ul>
+    <li>Les notifications arrivent d'elles-mêmes — le récepteur écoute ; il
+    n'interroge rien.</li>
+    <li>L'OID de la notification est résolu dans la bibliothèque MIB ; un
+    module qui définit la notification fait apparaître dans le journal son nom et les
+    liaisons définies — voir <a href="mib-library.html">La bibliothèque
+    MIB</a>.</li>
+    <li>Cette application est son propre moteur SNMPv3. Son engine ID est
+    généré au premier démarrage de l'application, conservé dans les
+    paramètres de l'application, et ne change ensuite jamais — deux
+    installations ne se présentent donc jamais comme le même
+    moteur. Un moteur démarre une fois par lancement ; le compteur réside dans
+    <code>boot_counter.dat</code> (voir <a
+    href="files.html">Où se trouvent la configuration et les données</a>) et doivent
+    accompagner toute copie du dossier de données <em>ainsi que les
+    paramètres</em>, ou les agents qui se souviennent de cette réponse du moteur
+    <em>Message hors TimeWindow</em> jusqu’à ce qu’ils le réapprennent.</li>
+    <li>Le récepteur n’écoute que sur UDP ; les écouteurs de notifications TCP et TLS
+    ne font pas partie de cette version.</li>
+    <li>La préférence « <em>Afficher les noms d’agents</em> » est un compromis délibéré :
+    lorsqu’elle est activée, le récepteur résout l’adresse source de chaque notification
+    en un nom sur le thread de l’application ; un serveur de noms lent
+    ralentit donc la liste des traps. Elle est désactivée par défaut.</li>
+</ul>
+
+<h2>Dépannage</h2>
+<ul>
+    <li><em>Impossible d’écouter sur … : le port est déjà utilisé par un autre
+    processus</em> — un autre récepteur de traps (ou cette même application lancée deux fois) est
+    lié au port ; choisissez un autre port dans les Préférences.</li>
+    <li><em>… le port nécessite un privilège que cet utilisateur ne possède pas</em> —
+    l’écoute sur un port privilégié nécessite l’autorisation du système ; préférez un port
+    supérieur à 1024, ou accordez la capacité.</li>
+    <li>Rien n’arrive du tout : vérifiez que l’agent est bien
+    configuré pour envoyer ici et qu’aucun pare-feu ne bloque l’UDP vers le port
+    162.</li>
+    <li>Tous les messages d’échec : <a href="troubleshooting.html">Dépannage</a>.</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="usm.html">Utilisateurs et sécurité SNMPv3</a></li>
+    <li><a href="preferences.html">Préférences</a></li>
+    <li><a href="glossary.html">Terminologie</a></li>
+</ul>
+</body>
+</html>

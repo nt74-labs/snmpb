@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Inställningar</title>
+</head>
+<body>
+<h1>Inställningar</h1>
+<p class="purpose">De inställningar som programmet sparar mellan sessioner,
+grupperade i en dialog: transport, MIB-träd, modulsökvägar och trapmottagare.</p>
+<p><img src="images/Preferences.png"> alt="Dialogrutan Inställningar</p>
+
+<h2>Gör så här</h2>
+<ol>
+    <li>Öppna <em>Verktyg → Inställningar</em>.</li>
+    <li>Välj en sida i trädet till vänster; inställningarna visas till
+    höger.</li>
+    <li>Tryck på OK för att spara dem — ändringen träder i kraft omedelbart och
+    finns kvar efter en omstart.</li>
+</ol>
+
+<h2>Sidorna</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Sida</th><th>Inställningar</th></tr>
+    <tr><td>Transport</td><td>aktivera IPv4 och/eller IPv6; upptäckt och
+    lyssnare använder det som är aktiverat här</td></tr>
+    <tr><td>MIB-träd</td><td>den automatiska inläsningspolicyn — <em>läs in alla</em>,
+    <em>läs in och fråga</em>, eller <em>ingen automatisk inläsning</em> (se
+    <a href="mib-library.html">MIB-biblioteket</a>)</td></tr>
+    <tr><td>Moduler</td><td>modulsökvägarna: mappar som biblioteket
+    kompilerar från; lägg till, ta bort eller återställ till standardvärdena</td></tr>
+    <tr><td>Traps</td><td>IPv4- och IPv6-portarna för aviseringar; visa
+    agentnamnet i trap-loggen; expandera trap-bindningar som standard</td></tr>
+</table>
+
+<h2>Resultat</h2>
+<p>Inställningarna finns i plattformens inbyggda konfigurationslager; platserna för respektive operativsystem listas i <a href="files.html">Var SnmpB lagrar
+filer</a>. Fält för autentiseringsuppgifter lagras inte här — lösenord hör till
+USM-användare och profiler och skyddas enligt beskrivningen i
+<a href="credentials.html">Hur autentiseringsuppgifter lagras</a>.</p>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="mib-library.html">MIB-biblioteket</a></li>
+    <li><a href="traps.html">Traps och INFORMs</a></li>
+    <li><a href="files.html">Var SnmpB lagrar filer</a></li>
+</ul>
+</body>
+</html>

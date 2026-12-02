@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Terminología</title>
+</head>
+<body>
+<h1>Terminología</h1>
+<p class="purpose">Un nombre por concepto, para las palabras que usa este manual (y
+los diálogos). El manual nunca introduce un sinónimo para una entrada
+aquí.</p>
+
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Término</th><th>Significado</th></tr>
+    <tr><td>Agente</td><td>el dispositivo o proceso que responde a las solicitudes SNMP
+    y puede enviar notificaciones</td></tr>
+    <tr><td>Perfil</td><td>una configuración de agente guardada: dirección, puerto,
+    transporte, versiones, credenciales. Dos tipos: perfil de agente (consultas)
+    y perfil USM (usuario SNMPv3)</td></tr>
+    <tr><td>OID</td><td>identificador de objeto: el número con puntos que nombra a un
+    objeto, p. ej. <code>1.3.6.1.2.1.1.5.0</code></td></tr>
+    <tr><td>Instancia</td><td>el sufijo de un OID que selecciona un valor
+    concreto; la instancia de un escalar es <code>.0</code></td></tr>
+    <tr><td>Escalar</td><td>un objeto con un único valor, que se direcciona como
+    <code><OID>.0</code></td></tr>
+    <tr><td>Tabla / Fila / Columna</td><td>una tabla conceptual y sus partes;
+    hay una fila por cada entrada relevante para el agente (p. ej., por interfaz)</td></tr>
+    <tr><td>Recorrido (obtener subárbol)</td><td>leer todo lo que está en un OID o por debajo de él,
+    una respuesta cada vez (o en bloques BULK)</td></tr>
+    <tr><td>Varbind</td><td>vinculación de variable: un OID emparejado con su valor
+    (o con un valor para SET)</td></tr>
+    <tr><td>MIB</td><td>Base de información de gestión (MIB): un módulo de definiciones de objetos
+    en sintaxis SMI; el conjunto de módulos cargados forma el
+    árbol</td></tr>
+    <tr><td>Notificación</td><td>un mensaje no solicitado de un agente: un
+    trap (sin confirmación) o un INFORM (con acuse de recibo)</td></tr>
+    <tr><td>Comunidad</td><td>la contraseña de v1/v2c que viaja sin cifrar;
+    una para lectura y otra para escritura</td></tr>
+    <tr><td>USM</td><td>Modelo de seguridad basado en usuarios (RFC 3414): los usuarios,
+    la autenticación y la privacidad de SNMPv3</td></tr>
+    <tr><td>ID de motor</td><td>la identidad del motor SNMPv3, descubierta en
+    el primer contacto y usada para claves y ventanas de tiempo</td></tr>
+    <tr><td>TSM</td><td>Modelo de seguridad de transporte (RFC 5591): SNMPv3 sobre
+    TLS, donde el certificado es la identidad</td></tr>
+    <tr><td>Almacén de confianza</td><td>los certificados de CA con los que un perfil TLS valida
+    el certificado del agente</td></tr>
+    <tr><td>Fijación</td><td>fijar la huella SHA-256 exacta que
+    debe tener el certificado del servidor</td></tr>
+    <tr><td>Contador de arranques</td><td>el valor de arranques del motor SNMPv3, conservado
+    entre reinicios para que un agente pueda rechazar ataques de reproducción</td></tr>
+</table>
+
+<h2>Véase también</h2>
+<ul>
+    <li><a href="index.html">Contenido</a></li>
+</ul>
+</body>
+</html>

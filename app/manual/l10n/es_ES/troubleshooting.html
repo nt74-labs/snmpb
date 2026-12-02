@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Solución de problemas</title>
+</head>
+<body>
+<h1>Solución de problemas</h1>
+<p class="purpose">Todos los mensajes que la aplicación puede mostrarte:
+qué significa y qué hacer al respecto. Las cadenas se citan exactamente como
+las muestra la aplicación; ⟨…⟩ marca una parte que depende de tus
+datos.</p>
+
+<h2>Dónde aparece un mensaje</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Elemento</th><th>Se usa para</th></tr>
+    <tr><td>Aviso modal</td><td>estado de inicio, validación del perfil, una
+    solicitud que ni siquiera puede intentarse</td></tr>
+    <tr><td>Línea de estado bajo los resultados</td><td>una operación que se
+    intentó y falló</td></tr>
+    <tr><td>Línea de estado bajo la vista de tabla</td><td>una lectura de tabla que
+    falló</td></tr>
+    <tr><td>Título de la pestaña Trap</td><td>si el socket de notificaciones está
+    escuchando</td></tr>
+    <tr><td>Registro de MIB</td><td>diagnósticos del compilador y de importación</td></tr>
+    <tr><td>Pestaña Registro</td><td>hallazgos de inicio y el registro de la pila
+    SNMP</td></tr>
+</table>
+<p>Regla general: un <em>modal</em> significa que no se envió nada; una <em>línea de
+estado</em> significa que se envió y esto es lo que volvió.</p>
+
+<h2>Conectar con el agente</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="46%">Ves</th><th width="54%">Significado y solución</th></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code></td><td>
+    no respondió nada dentro de tiempo de espera × (reintentos + 1): agente caído, dirección
+    o puerto incorrectos, UDP filtrado — o una comunidad v1/v2c incorrecta, que es
+    indistinguible de un agente muerto por diseño del protocolo. Comprueba la
+    comunidad, o cambia a SNMPv3, donde el agente indica el fallo.</td></tr>
+    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
+    out</code></td><td>los mismos fallos, en una lectura de tabla; la cabecera procede
+    de la MIB, las filas no están</td></tr>
+    <tr><td><code>Transport error: SNMP++: Transport operation failed —
+    connect failed: Connection refused</code></td><td>el perfil usa
+    TCP o TLS, pero el agente solo sirve UDP ahí, o el puerto es
+    incorrecto</td></tr>
+</table>
+<p>Los diálogos de perfil rechazan una dirección o un puerto no utilizables al pulsar Aceptar,
+con un mensaje que nombra el campo; la solicitud anterior es lo que ocurre cuando
+el destino no se puede alcanzar en el momento de la consulta.</p>
+
+<h2>SNMPv3 rejections</h2>
+<p>The status line says <code>The agent rejected the request: ⟨name of
+what failed⟩</code> — the agent's own REPORT, never rendered as data:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="46%">Shown as</th><th width="54%">Meaning and remedy</th></tr>
+    <tr><td><code>SNMPv3: USM: Authentication failure</code></td><td>
+    authentication passphrase or protocol does not match the agent's
+    key</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown SecurityName</code></td><td>no
+    such user on the agent; the name is case-sensitive</td></tr>
+    <tr><td><code>SNMPv3: USM: Message not in TimeWindow</code></td><td>
+    engine boots/time disagree — typically after an agent restart with a
+    lost boot counter; retry once, then check the agent's
+    <code>snmpEngineBoots</code></td></tr>
+    <tr><td><code>SNMPv3: USM: Unsupported SecurityLevel</code></td><td>
+    the profile asks authPriv but the user on the agent has no privacy
+    protocol (or the reverse)</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>stale
+    cache after an agent rebuild</td></tr>
+    <tr><td><code>SNMPv3: USM: Decryption error</code></td><td>wrong
+    privacy passphrase, or a different privacy protocol — the agent
+    cannot say which</td></tr>
+    <tr><td><code>SNMPv3: Unavailable Context</code> /
+    <code>SNMPv3: Unknown Context</code></td><td>the profile's context
+    name does not exist on the agent</td></tr>
+</table>
+
+<h2>TLS</h2>
+<p>Local material is validated before a connection is attempted; the
+message names the profile and the file (<code>⟨field⟩ does not exist:
+⟨path⟩</code>, <code>The private key does not belong to the certificate
+⟨path⟩</code>, <code>The trust store does not contain usable CA
+certificates: ⟨path⟩</code>, …). At run time the message says which stage
+failed:</p>
+<ul>
+    <li><code>The TLS connection to ⟨host⟩:⟨port⟩ failed before the
+    engine ID exchange</code> — the connection never came up: agent
+    accepts TLS on that port? agent trusts this client certificate?</li>
+    <li><code>The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343
+    engine-ID request</code> — the transport came up but the engine-ID
+    discovery did not: the agent may not answer <code>snmpEngineID.0</code>;
+    enter the engine ID manually in the profile.</li>
+    <li>Server certificate problems are named:
+    <code>self-signed certificate in certificate chain</code> (issuer not
+    in your trust store), <code>hostname mismatch</code>, <code>the
+    server certificate does not match the pinned fingerprint</code>.</li>
+</ul>
+
+<h2>MIB files</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="46%">You see</th><th width="54%">Meaning and remedy</th></tr>
+    <tr><td><code>Error (level 0), line ⟨n⟩: …</code> in the MIB
+    Log</td><td>a compiler diagnostic; the line number is the
+    compiler's. Verify compiles the saved copy, not the buffer.</td></tr>
+    <tr><td><code>Lint: ⟨n⟩ problem(s)</code></td><td>una comprobación estructural
+    (llaves, cadenas, IMPORTS, padres de OID) encontró algo antes de
+    compilar; ejecute <em>Comprobar sintaxis</em> para ver la lista</td></tr>
+    <tr><td><code>The MIB compiler read ⟨path⟩ but produced no module for
+    it.</code></td><td>normalmente un MIB de fabricante que necesita un net-snmp más reciente; la
+    biblioteca reintenta esos archivos primero en arranques posteriores</td></tr>
+    <tr><td><code>No file on the MIB search paths declares ⟨module⟩.</code></td>
+    <td>importe el archivo o elimine el módulo de la lista de precarga</td></tr>
+    <tr><td><code>Not in use: the module is already defined by ⟨path⟩ …
+    (Shadowed)</code></td><td>no se ha roto nada; prevalece la primera copia de la
+    ruta de búsqueda</td></tr>
+    <tr><td><code>These modules are imported but not in the MIB
+    library: …</code></td><td>un módulo cuyas importaciones faltan no se puede
+    compilar; importe también las que faltan o use Localizar… para encontrarlas</td></tr>
+</table>
+
+<h2>Estado local e inicio</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="46%">Lo que ve</th><th width="54%">Significado y solución</th></tr>
+    <tr><td><code>Settings cannot be saved: ⟨dir⟩ is not
+    writable.</code></td><td>corrija los permisos del directorio de
+    configuración (consulte <a href="files.html">Dónde guarda SnmpB los archivos</a>)</td></tr>
+    <tr><td><code>The SNMPv3 engine boot counter could not be read/written
+    to ⟨path⟩ …</code></td><td>el contador protege contra repeticiones; corrija
+    los permisos del directorio o los agentes podrían rechazar solicitudes tras un
+    reinicio hasta que el contador vuelva a aprender</td></tr>
+    <tr><td><code>No transport protocol enabled. Aborting.</code></td>
+    <td>el perfil en uso no habilita ninguna de v1/v2c/v3; marque al menos
+    una</td></tr>
+    <tr><td><code>Could not create IPv4/IPv6 session.</code></td><td>esa
+    familia está deshabilitada solo para esta ejecución; la preferencia no
+    cambia</td></tr>
+</table>
+
+<h2>Notificaciones</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="46%">Lo que ve (título de la pestaña de traps)</th><th width="54%">Significado y solución</th></tr>
+    <tr><td><code>… Cannot listen on udp:162: the port is already in use
+    by another process</code></td><td>otro receptor ocupa el puerto
+    (snmptrapd, un segundo SnmpB); deténgalo o cambie el puerto en
+    Preferencias</td></tr>
+    <tr><td><code>… the port needs a privilege this user does not have
+    (ports below 1024)</code></td><td>use un puerto superior a 1024 o conceda
+    el privilegio</td></tr>
+    <tr><td><code>… the address is not an address of this host</code></td>
+    <td>corrija la dirección de escucha en Preferencias</td></tr>
+    <tr><td><code>Notification rejected: ⟨reason⟩</code></td><td>llegó una
+    notificación pero no se descodificó; el motivo es de la misma clase
+    que los rechazos de SNMPv3 anteriores</td></tr>
+</table>
+
+<h2>Qué es deliberadamente indistinguible</h2>
+<ul>
+    <li>Comunidad v1/v2c incorrecta y agente caído: el protocolo no puede decírselo;
+    SNMPv3 sí.</li>
+    <li>Tanto una frase de paso de privacidad incorrecta como un protocolo de privacidad incorrecto indican
+    <code>Decryption error</code>.</li>
+</ul>
+
+<h2>Véase también</h2>
+<ul>
+    <li><a href="profiles.html">Perfiles de agente y transportes</a></li>
+    <li><a href="usm.html">Usuarios y seguridad de SNMPv3</a></li>
+    <li><a href="traps.html">Trampas e INFORMs</a></li>
+    <li><a href="files.html">Dónde guarda SnmpB los archivos</a></li>
+</ul>
+</body>
+</html>

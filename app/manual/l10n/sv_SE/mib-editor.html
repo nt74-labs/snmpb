@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>MIB-redigeraren</title>
+</head>
+<body>
+<h1>MIB-redigeraren</h1>
+<p class="purpose">Läs och redigera MIB-modulfiler med syntaxmarkering,
+kontrollera en moduls syntax och följ kompilatorns
+diagnostik i MIB-loggen.</p>
+<p><img src="images/MibEditorWindow.png"> alt="MIB-redigerarens fönster</p>
+
+<h2>Förutsättningar</h2>
+<p>En modulfil att öppna – från biblioteket (<em>Redigera</em>på fliken MIB-
+moduler) eller var som helst på disken.</p>
+
+<h2>Procedur</h2>
+<ol>
+    <li>Öppna MIB-redigerarens fönster (<em>Visa → MIB-redigerare</em>) eller öppna en modul direkt
+    från modullistan.</li>
+    <li>Redigera med vanliga tangenter: <em>Ctrl/Cmd+N</em> ny fil,
+    <em>Ctrl/Cmd+O</em> öppna, <em>Ctrl/Cmd+S</em> spara; <em>Ctrl/Cmd+F</em>
+    sök, <em>F3</em> sök nästa, <em>Ctrl/Cmd+R</em> ersätt,
+    <em>Ctrl/Cmd+G</em> gå till rad.</li>
+    <li>Tryck på <em>Verifiera MIB-syntax</em> (Ctrl/Cmd+Shift+V) för att be
+    kompilatorn om allt den kan säga om filen – fel, varningar
+    och information. MIB-loggen listar resultaten med modul och
+    radnummer.</li>
+</ol>
+
+<h2>Resultat</h2>
+<p>En sparad modul som kompilerar felfritt kan läsas in i trädet från
+modullistan. <em>Verifiera</em> rapporterar alla allvarlighetsgrader; själva inläsningen
+rapporterar endast fel, så en modul med varningar läses ändå in.</p>
+
+<h2>Anteckningar</h2>
+<ul>
+    <li>Syntaxmarkeraren färgar SMI-syntaxen; färg är en ledtråd, aldrig
+    den enda signalen — MIB-loggen och statusen bär fakta.</li>
+    <li>Att redigera en fil i samlingen ändrar den på disken; trädet
+    återspeglar redigeringen efter nästa inläsning (F5).</li>
+</ul>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="mib-library.html">MIB-biblioteket</a></li>
+    <li><a href="shortcuts.html">Kortkommandon</a></li>
+</ul>
+</body>
+</html>

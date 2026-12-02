@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>SnmpB 文件存放位置</title>
+</head>
+<body>
+<h1>SnmpB 文件存放位置</h1>
+<p class="purpose">设置、凭据文件、MIB 集合和日志
+在各操作系统中的确切位置——用于
+备份、部署脚本和支持问题。</p>
+
+<h2>位置</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="28%">内容</th><th width="24%">Windows</th><th width="24%">macOS</th><th width="24%">Linux</th></tr>
+    <tr><td>首选项（设置存储）</td>
+        <td>注册表： <code>HKEY_CURRENT_USER\Software\SnmpB\SnmpB</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td></tr>
+    <tr><td>数据文件夹</td>
+        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td></tr>
+    <tr><td>代理配置文件（<code>agents.ini</code>）</td>
+        <td colspan="3">位于数据文件夹中</td></tr>
+    <tr><td>USM 用户（<code>usm_users.dat</code>）</td>
+        <td colspan="3">位于数据文件夹中</td></tr>
+    <tr><td>启动计数器（<code>boot_counter.dat</code>）</td>
+        <td colspan="3">位于数据文件夹中</td></tr>
+    <tr><td>日志设置（<code>log.ini</code>）</td>
+        <td colspan="3">位于数据文件夹中</td></tr>
+    <tr><td>MIB 集合</td>
+        <td colspan="3">位于数据文件夹中，路径为 <code>mibs</code></td></tr>
+    <tr><td>已安装的 MIB 包（只读）</td>
+        <td colspan="3">位于应用程序旁，路径为
+        <code>share/snmpb/mibs</code></td></tr>
+</table>
+
+<h2>说明</h2>
+<ul>
+    <li><code>agents.ini</code> 和 <code>usm_users.dat</code> 包含
+    凭据，并以加密信封形式存储——参见
+    <a href="credentials.html">凭据的存储方式</a>.</li>
+    <li>由 SnmpB 1.x 写入的设置（INI 文件与
+    <code>agents.conf</code> 等相关文件，位于旧应用程序
+    标识之下）会在首次启动 2.x 版本时导入一次，之后保持
+    原样；如果对应的当前文件尚不存在，旧文件将重命名为当前名称。</li>
+    <li><code>boot_counter.dat</code> 每次启动 SNMPv3
+    引擎时递增一次，这是 RFC 3414 的要求；如果迁移安装，请将其与 USM 用户
+    一起备份，否则在引擎重启计数追上之前，代理会拒绝 v3 请求。</li>
+    <li>数据文件夹中的 MIB 集合可由你自行编辑；
+    应用程序旁边的已安装 MIB 包会随升级
+    被替换。</li>
+</ul>
+
+<h2>另请参阅</h2>
+<ul>
+    <li><a href="credentials.html">凭据的存储方式</a></li>
+    <li><a href="mib-library.html">MIB 库</a></li>
+</ul>
+</body>
+</html>

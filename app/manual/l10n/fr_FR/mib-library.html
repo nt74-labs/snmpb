@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La bibliothèque MIB</title>
+</head>
+<body>
+<h1>La bibliothèque MIB</h1>
+<p class="purpose">Importez des fichiers MIB, gérez les modules à compiler et à charger, et contrôlez la part que l'application charge d'elle-même. L'arborescence et
+l'index nom→OID ne connaissent que ce que contient la bibliothèque.</p>
+<p><img src="images/MibLibrary.png"> alt="La page Bibliothèque MIB avec la liste des modules</p>
+
+<h2>Prérequis</h2>
+<p>Fichiers MIB en syntaxe SMIv1 ou SMIv2 (`.mib`, `.txt`, `.my`, `.mib.txt`
+et similaires), provenant d'un fournisseur d'agent ou d'un organisme de normalisation.</p>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Ouvrez l'onglet Modules MIB (<em>Affichage → Modules MIB</em>). La liste des modules affiche chaque
+    fichier de la bibliothèque avec son état (chargé ou non), son langage,
+    sa révision et son chemin.</li>
+    <li>Appuyez sur <em>Importer…</em> (Ctrl/Cmd+I) pour ajouter des fichiers. Choisissez de
+    les copier dans la collection — le dossier propre à la bibliothèque, afin qu'ils
+    résistent aux modifications externes — ou de les utiliser sur place. Le rapport d'importation
+    indique, pour chaque fichier, ce qui a été compilé et ce qui a échoué.</li>
+    <li>Sélectionnez un module et appuyez sur <em>Charger</em> pour le compiler dans
+    l'arborescence et le faire recharger à chaque démarrage ; <em>Décharger</em> le retire
+    de l'ensemble chargé (le fichier reste dans la bibliothèque).</li>
+    <li>Appuyez sur <em>Modifier</em> pour ouvrir le fichier du module dans l'éditeur MIB —
+    voir <a href="mib-editor.html">l'éditeur MIB</a>.</li>
+    <li>Utilisez le champ de filtre pour trouver un module par nom, fichier ou chemin, et
+    <em>Chargés uniquement</em> pour restreindre la liste.</li>
+</ol>
+
+<h2>Chargement automatique</h2>
+<p>Trois stratégies déterminent ce qui se charge sans que vous appuyiez sur <em>Charger</em>,
+définies dans <a href="preferences.html">Préférences</a>:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Politique</th><th>Ce qui se charge au démarrage</th></tr>
+    <tr><td>Tout</td><td>tous les modules de la bibliothèque</td></tr>
+    <tr><td>Par défaut</td><td>les modules que vous avez chargés explicitement ; un module
+    dont la racine couvre un OID qu'une réponse nomme mais que rien ne définit est aussi
+    compilé à la demande</td></tr>
+    <tr><td>Aucun</td><td>rien d'automatique : uniquement les modules que vous chargez
+    manuellement</td></tr>
+</table>
+<p>En mode <em>Par défaut</em>, lorsqu'une réponse nomme un OID que rien ne définit,
+l'application recherche dans la bibliothèque le module dont la racine couvre cet
+OID et le compile, afin que l'arbre puisse nommer les objets renvoyés
+par l'agent.</p>
+
+<p>Une application fraîchement installée facilite ce premier démarrage : le
+squelette standard -- modules interfaces, pile IP, bridge, host, entity et
+notification -- est chargé avant que vous n'ayez touché à quoi que ce soit, afin
+qu'un nouvel équipement réponde en noms plutôt qu'en numéros. À partir de là,
+la liste de préchargement vous appartient : ce que vous chargez ou déchargez est conservé exactement tel
+que vous le laissez.</p>
+
+<h2>Résultat</h2>
+<p>Les modules chargés apparaissent dans l'arbre MIB ; leurs objets se résolvent par nom
+partout (barre d'adresse, sélecteur de varbind, inspecteur de ligne). F5 recharge
+l'index et l'arbre après modification de fichiers en dehors de
+l'application.</p>
+
+<h2>Dépannage</h2>
+<ul>
+    <li>Les rapports d'import indiquent quel fichier a échoué et pourquoi — les diagnostics
+du compilateur nomment le module et la ligne. Un fichier dont une dépendance
+manque n'est importé que si la dépendance se trouve dans la bibliothèque ou
+dans le même dossier.</li>
+    <li>Emplacement de la bibliothèque sur votre système d'exploitation :
+    <a href="files.html">Où SnmpB conserve ses fichiers</a>.</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="mib-explorer.html">Parcourir l'arbre MIB</a></li>
+    <li><a href="mib-editor.html">L'éditeur MIB</a></li>
+    <li><a href="preferences.html">Préférences</a></li>
+</ul>
+</body>
+</html>

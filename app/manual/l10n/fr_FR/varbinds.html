@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Liaisons de variables multiples</title>
+</head>
+<body>
+<h1>Liaisons de variables multiples</h1>
+<p class="purpose">Construisez une requête à partir de plusieurs OID, chacun avec sa propre
+valeur, et envoyez-la comme Get, Get Next, GETBULK ou Set. Un seul SET peut
+toucher plusieurs objets de façon atomique — l’agent applique toutes les liaisons d’un SET
+ou aucune d’elles.</p>
+<p><img src="images/Varbinds.png"> alt="La boîte de dialogue Liaisons de variables multiples</p>
+
+<h2>Prérequis</h2>
+<p>Un profil d’agent ; pour un SET, un accès en écriture aux objets et les bons
+identifiants — voir <a href="profiles.html">Profils d’agent et
+transports</a>.</p>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Ouvrez la boîte de dialogue avec <em>Opérations → Liaisons de variables
+    multiples…</em>.</li>
+    <li>Appuyez sur <em>Nouveau</em> pour ajouter une liaison : choisissez l’OID dans l’arbre
+    MIB (le sélecteur indique les contrôles nécessaires) et, pour un SET, saisissez
+    la valeur à écrire.</li>
+    <li>Répétez pour chaque OID. <em>Modifier</em>, <em>Supprimer</em>, <em>Supprimer
+    tout</em>, <em>Monter</em> et <em>Descendre</em> organisent la
+    liste.</li>
+    <li>Appuyez sur <em>Get</em>, <em>Get Next</em>, <em>GETBULK</em> ou
+    <em>Set</em>. La requête transporte les liaisons exactement dans l'ordre
+    indiqué.</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>La réponse apparaît dans la vue de résultat, une ligne par liaison. Un SET
+répond avec les valeurs appliquées ; si l'agent refuse le SET, la
+ligne d'état signale l'erreur et aucune valeur n'a été modifiée.</p>
+
+<h2>Remarques</h2>
+<ul>
+    <li>GETBULK ne s'applique qu'à v2c et v3 ; les paramètres non-repeaters et
+    max-repetitions du profil régissent son comportement.</li>
+    <li>Les valeurs que vous saisissez sont analysées selon la syntaxe de l'objet — le champ de valeur du sélecteur
+    indique la forme attendue, et une valeur qui ne peut pas être
+    analysée selon la syntaxe est refusée avant tout envoi.</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="first-get.html">Votre premier GET</a></li>
+    <li><a href="tables-and-walks.html">Tables et parcours</a></li>
+    <li><a href="troubleshooting.html">Dépannage</a></li>
+</ul>
+</body>
+</html>

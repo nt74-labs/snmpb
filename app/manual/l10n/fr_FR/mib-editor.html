@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L’éditeur MIB</title>
+</head>
+<body>
+<h1>L’éditeur MIB</h1>
+<p class="purpose">Lire et modifier les fichiers de module MIB avec coloration
+syntaxique, vérifier la syntaxe d’un module et suivre les
+diagnostics du compilateur dans le journal MIB.</p>
+<p><img src="images/MibEditorWindow.png"> alt="La fenêtre de l’éditeur MIB</p>
+
+<h2>Prérequis</h2>
+<p>Un fichier de module à ouvrir — depuis la bibliothèque (<em>Modifier</em> dans l’onglet Modules
+MIB) ou n’importe où sur le disque.</p>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Ouvrez la fenêtre Éditeur MIB (<em>Affichage → Éditeur MIB</em>), ou ouvrez directement un module
+    depuis la liste des modules.</li>
+    <li>Modifiez avec les touches habituelles : <em>Ctrl/Cmd+N</em> nouveau fichier,
+    <em>Ctrl/Cmd+O</em> ouvrir, <em>Ctrl/Cmd+S</em> enregistrer ; <em>Ctrl/Cmd+F</em>
+    rechercher, <em>F3</em> rechercher suivant, <em>Ctrl/Cmd+R</em> remplacer,
+    <em>Ctrl/Cmd+G</em> aller à la ligne.</li>
+    <li>Appuyez sur <em>Vérifier la syntaxe MIB</em> (Ctrl/Cmd+Shift+V) pour demander au
+    compilateur tout ce qu’il peut dire sur le fichier — erreurs, avertissements
+    et informations. Le journal MIB liste les résultats avec le module et
+    la ligne.</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>Un module enregistré qui se compile sans erreur peut être chargé dans l'arbre depuis
+la liste des modules. <em>Vérifier</em> signale tous les niveaux de gravité ; le chargement lui-même
+ne signale que les erreurs, donc un module comportant des avertissements se charge quand même.</p>
+
+<h2>Remarques</h2>
+<ul>
+    <li>Le colorateur syntaxique colore la syntaxe SMI ; la couleur est un indice, jamais
+    le seul signal — le journal MIB et l'état font foi.</li>
+    <li>Éditer un fichier de la collection le modifie sur le disque ; l'arbre
+    reflète la modification après le prochain chargement (F5).</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="mib-library.html">La bibliothèque MIB</a></li>
+    <li><a href="shortcuts.html">Raccourcis clavier</a></li>
+</ul>
+</body>
+</html>

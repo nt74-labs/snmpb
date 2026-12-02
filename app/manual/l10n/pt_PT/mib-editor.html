@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>O editor de MIB</title>
+</head>
+<body>
+<h1>O editor de MIB</h1>
+<p class="purpose">Leia e edite ficheiros de módulo MIB com realce de sintaxe,
+verifique a sintaxe de um módulo e acompanhe os diagnósticos
+do compilador no Registo MIB.</p>
+<p><img src="images/MibEditorWindow.png"> alt="A janela do editor de MIB</p>
+
+<h2>Pré-requisitos</h2>
+<p>Um ficheiro de módulo para abrir — a partir da biblioteca (<em>Editar</em> no separador
+Módulos MIB) ou em qualquer local do disco.</p>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Abra a janela do Editor de MIB (<em>Ver → Editor de MIB</em>), ou abra um módulo diretamente
+    a partir da lista de módulos.</li>
+    <li>Edite com as teclas habituais: <em>Ctrl/Cmd+N</em> novo ficheiro,
+    <em>Ctrl/Cmd+O</em> abrir, <em>Ctrl/Cmd+S</em> guardar; <em>Ctrl/Cmd+F</em>
+    localizar, <em>F3</em> localizar seguinte, <em>Ctrl/Cmd+R</em> substituir,
+    <em>Ctrl/Cmd+G</em> ir para a linha.</li>
+    <li>Prima <em>Verificar sintaxe da MIB</em> (Ctrl/Cmd+Shift+V) para pedir ao
+    compilador tudo o que ele possa dizer sobre o ficheiro — erros, avisos
+    e informações. O Registo MIB lista as ocorrências indicando o módulo e
+    a linha.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>Um módulo guardado que compila sem erros pode ser carregado na árvore a partir da lista de módulos. <em>Verificar</em> indica todas as gravidades; o carregamento em si indica apenas erros, pelo que um módulo com avisos ainda é carregado.</p>
+
+<h2>Notas</h2>
+<ul>
+    <li>O realçador colore a sintaxe SMI; a cor é uma sugestão, nunca o único sinal — o registo MIB e o estado contêm os factos.</li>
+    <li>Editar um ficheiro na coleção altera-o no disco; a árvore reflete a alteração após o próximo carregamento (F5).</li>
+</ul>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="mib-library.html">A biblioteca MIB</a></li>
+    <li><a href="shortcuts.html">Atalhos de teclado</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Múltiplas associações de variáveis</title>
+</head>
+<body>
+<h1>Múltiplas associações de variáveis</h1>
+<p class="purpose">Crie um único pedido a partir de vários OIDs, cada um com o seu
+próprio valor, e envie-o como Get, Get Next, GETBULK ou Set. Um único SET pode
+abranger vários objetos atomicamente — o agente aplica todas as associações de um SET
+ou nenhuma delas.</p>
+<p><img src="images/Varbinds.png"> alt="A caixa de diálogo Múltiplas associações de variáveis</p>
+
+<h2>Pré-requisitos</h2>
+<p>Um perfil de agente; para um SET, acesso de escrita aos objetos e as
+credenciais adequadas — consulte <a href="profiles.html">Perfis de agente e
+transportes</a>.</p>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Abra a caixa de diálogo com <em>Operações → Múltiplas Associações de
+    Variáveis…</em>.</li>
+    <li>Prima <em>Novo</em> para adicionar uma associação: escolha o OID a partir da árvore
+    MIB (o seletor marca os controlos necessários) e, para um SET, introduza
+    o valor a escrever.</li>
+    <li>Repita para cada OID. <em>Editar</em>, <em>Eliminar</em>, <em>Eliminar
+    Tudo</em>, <em>Mover para cima</em> e <em>Mover para baixo</em> organizam a
+    lista.</li>
+    <li>Prima <em>Get</em>, <em>Get Next</em>, <em>GETBULK</em> ou
+    <em>SET</em>. O pedido contém as vinculações exatamente pela ordem
+    indicada.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>A resposta aparece na vista de resultados, uma linha por vinculação. Um SET
+responde com os valores aplicados; se o agente recusar o SET, a
+linha de estado comunica o erro e nenhum valor é alterado.</p>
+
+<h2>Notas</h2>
+<ul>
+    <li>O GETBULK aplica-se apenas a v2c e v3; as configurações non-repeaters e
+    max-repetitions do perfil controlam o seu comportamento.</li>
+    <li>Os valores introduzidos são interpretados de acordo com a sintaxe do objeto — o campo
+    de valor do seletor indica a forma esperada, e um valor que não possa ser
+    interpretado para a sintaxe é recusado antes de qualquer envio.</li>
+</ul>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="first-get.html">O seu primeiro GET</a></li>
+    <li><a href="tables-and-walks.html">Tabelas e walks</a></li>
+    <li><a href="troubleshooting.html">Resolução de problemas</a></li>
+</ul>
+</body>
+</html>

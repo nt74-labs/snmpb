@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Utilisateurs et sécurité SNMPv3</title>
+</head>
+<body>
+<h1>Utilisateurs et sécurité SNMPv3</h1>
+<p class="purpose">Définissez des utilisateurs USM (User-based Security Model) avec des clés
+d'authentification et de confidentialité, et utilisez-les dans les profils SNMPv3 et les sources de traps.
+Une requête authentifiée prouve qui l'a envoyée ; une requête privée est
+chiffrée sur le réseau.</p>
+<p><img src="images/USMProfile.png"> alt="La boîte de dialogue Utilisateur USM SNMPv3</p>
+
+<h2>Prérequis</h2>
+<ul>
+    <li>Le(s) mot(s) de passe de l'utilisateur, correspondant à la configuration
+de l'agent.</li>
+    <li>Pour que les algorithmes d'authentification et de confidentialité puissent interopérer,
+l'agent doit les prendre en charge — la matrice ci-dessous a été vérifiée
+de bout en bout avec net-snmp et les options SHA-2 (RFC 7860) et
+Blumenthal-AES.</li>
+</ul>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Ouvrez <em>Outils → Profils USM SNMPv3</em>.</li>
+    <li>Cliquez sur <em>Nouveau</em> et donnez à l'utilisateur son nom de sécurité — le nom
+sous lequel l'agent le connaît.</li>
+    <li>Choisissez un protocole d'authentification et saisissez la phrase secrète
+d'authentification. Choix : MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512.
+Les algorithmes SHA-2 sont recommandés.</li>
+    <li>Choisissez éventuellement un protocole de confidentialité et saisissez la phrase secrète
+de confidentialité. Choix : aucun (authNoPriv), DES, 3DES, IDEA, AES-128,
+AES-192, AES-256. AES-128 et AES-256 sont les plus largement déployés.</li>
+    <li>Cliquez sur OK. L'utilisateur est enregistré et peut être sélectionné dans n'importe quel
+profil d'agent SNMPv3.</li>
+    <li>Dans le profil de l'agent, définissez le niveau de sécurité correspondant : noAuth/
+noPriv, auth/noPriv ou auth/Priv.</li>
+</ol>
+
+<h2>Résultat</h2>
+<p>Les requêtes, walks et SET sur SNMPv3 s'authentifient auprès de l'USM de l'agent ;
+la découverte du moteur (engine ID, engine boots) a lieu au premier contact
+et se resynchronise après un redémarrage de l'agent.</p>
+
+<h2>La matrice SHA-2 / AES</h2>
+<p>Les trente-six combinaisons d'authentification SHA-2 (224, 256, 384,
+512) avec les modes de confidentialité authNoPriv, AES-128 et AES-256 ont été vérifiées contre un
+agent net-snmp via GET, WALK et SET. Choisissez librement vos algorithmes
+dans cette matrice ; voici les recommandations pratiques :</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Robustesse</th><th>Authentification</th><th>Confidentialité</th></tr>
+    <tr><td>Courant</td><td>SHA-256</td><td>AES-128</td></tr>
+    <tr><td>Élevé</td><td>SHA-384 ou SHA-512</td><td>AES-256</td></tr>
+    <tr><td>Interopérabilité héritée</td><td>MD5 ou SHA-1</td><td>DES</td></tr>
+</table>
+
+<h2>Dépannage</h2>
+<ul>
+    <li>Une phrase secrète d’authentification incorrecte est signalée comme un
+    échec d’authentification en précisant le compteur — voir
+    <a href="troubleshooting.html">Dépannage</a>, section
+    « Authentification ».</li>
+    <li>SNMPv1/v2c ne connaît pas la notion de communauté incorrecte : une
+    requête non authentifiée est silencieusement abandonnée par l’agent, si bien qu’une communauté incorrecte ressemble
+    exactement à un agent hors service. Préférez SNMPv3, où l’agent identifie le
+    défaut.</li>
+    <li>Le fichier utilisateur est stocké chiffré au repos — voir
+    <a href="credentials.html">Stockage des identifiants</a>.</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="profiles.html">Profils d’agent et transports</a></li>
+    <li><a href="credentials.html">Stockage des identifiants</a></li>
+    <li><a href="troubleshooting.html">Dépannage</a></li>
+</ul>
+</body>
+</html>

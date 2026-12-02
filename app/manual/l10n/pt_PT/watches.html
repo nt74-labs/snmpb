@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Monitorizações e sondagens</title>
+</head>
+<body>
+<h1>Monitorizações e sondagens</h1>
+<p class="purpose">Acompanhe o valor de um OID ao longo do tempo: uma monitorização fixa a
+instância de um objeto e atualiza-a junto do respetivo agente; uma sondagem regista uma
+série num intervalo e apresenta-a num gráfico.</p>
+
+<h2>Pré-requisitos</h2>
+<p>Um perfil de agente e um objeto escalar a acompanhar (as monitorizações aceitam a
+instância de um escalar, por exemplo, <code>sysUpTime.0</code>).</p>
+
+<h2>Monitorizações</h2>
+<ol>
+    <li>Selecione um escalar na árvore MIB e escolha <em>Adicionar às Monitorizações</em>
+    do respetivo menu de contexto.</li>
+    <li>A lista de monitorizações mostra o objeto com o respetivo perfil de agente e o
+    valor atual, atualizado no intervalo da monitorização enquanto a
+    aplicação está em execução.</li>
+    <li>Utilize a caixa de diálogo de sondagem (<em>Adicionar atual</em> usa o OID que está atualmente
+    na barra de endereço) para registar o mesmo objeto como uma série temporal.</li>
+</ol>
+
+<h2>Sondagens</h2>
+<ol>
+    <li>Abra o painel de sondagens (<em>Ver → Sondagens</em> ou <em>Sondagens → Criar
+    sondagem…</em>).</li>
+    <li>Atribua à sondagem um nome, um intervalo em segundos, um ou mais perfis
+    de agente e as variáveis (OIDs) a ler em cada ciclo.</li>
+    <li>Marque <em>Iniciar imediatamente</em>, ou inicie-a mais tarde a partir da lista
+    de sondagens.</li>
+    <li>Leia o gráfico e a tabela de estatísticas; exporte a série para
+    análise posterior.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>O gráfico mostra uma série por variável sondada ao longo do tempo; a
+tabela de estatísticas apresenta o valor atual, o mínimo, o máximo e a média por
+série. Uma sondagem que não consiga contactar o respetivo agente regista a falha e mantém
+a série sem lacunas — os ciclos em falta estão simplesmente ausentes do
+gráfico.</p>
+
+<h2>Resolução de problemas</h2>
+<ul>
+    <li>Uma monitorização que mostra um valor desatualizado: o agente para o qual aponta pode estar
+    inacessível — o estado da última atualização é apresentado com a
+    monitorização.</li>
+    <li>Ver também <a href="troubleshooting.html">Resolução de problemas</a>.</li>
+</ul>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="first-get.html">O seu primeiro GET</a></li>
+    <li><a href="profiles.html">Perfis de agente e transportes</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>术语</title>
+</head>
+<body>
+<h1>术语</h1>
+<p class="purpose">每个概念只用一个名称，对应本手册（以及
+对话框）使用的词语。本手册不为此处的条目
+引入同义词。</p>
+
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>术语</th><th>含义</th></tr>
+    <tr><td>代理</td><td>应答 SNMP 请求
+    并可发送通知的设备或进程</td></tr>
+    <tr><td>配置</td><td>保存的代理设置：地址、端口、
+    传输、版本、凭据。分两类：代理配置（查询）
+    和 USM 配置（SNMPv3 用户）</td></tr>
+    <tr><td>OID</td><td>对象标识符：命名对象的点分数字，
+    例如 <code>1.3.6.1.2.1.1.5.0</code></td></tr>
+    <tr><td>实例</td><td>OID 中用于选择特定
+    值的后缀；标量的实例是 <code>.0</code></td></tr>
+    <tr><td>标量</td><td>只有一个值的对象，表示为
+    <code><OID>.0</code></td></tr>
+    <tr><td>表 / 行 / 列</td><td>概念表及其组成部分；
+    每个与代理相关的条目（例如每个接口）对应一行</td></tr>
+    <tr><td>遍历（获取子树）</td><td>读取某个
+    OID 处或其下的全部内容，每次一个应答（或以 GETBULK 分块）</td></tr>
+    <tr><td>变量绑定</td><td>变量绑定：OID 与其值配对
+    （或与要 SET 的值配对）</td></tr>
+    <tr><td>MIB</td><td>管理信息库：以 SMI 语法编写的对象
+    定义模块；已加载模块的集合构成
+    该树</td></tr>
+    <tr><td>通知</td><td>代理主动发送的消息：
+    trap（未确认）或 INFORM（已确认）</td></tr>
+    <tr><td>团体名</td><td>以明文传输的 v1/v2c 密码；
+    一个用于读，一个用于写</td></tr>
+    <tr><td>USM</td><td>基于用户的安全模型（RFC 3414）：SNMPv3 的
+    用户、身份验证与隐私</td></tr>
+    <tr><td>Engine ID</td><td>SNMPv3 引擎 ID，在
+    首次联系时发现，用于密钥和时间窗口</td></tr>
+    <tr><td>TSM</td><td>传输安全模型（RFC 5591）：基于
+    TLS 的 SNMPv3，证书即身份</td></tr>
+    <tr><td>信任库</td><td>TLS 配置文件用于校验
+    代理证书的 CA 证书</td></tr>
+    <tr><td>证书固定</td><td>固定服务器证书必须具有的
+    确切 SHA-256 指纹</td></tr>
+    <tr><td>启动计数器</td><td>SNMPv3 引擎的 boots 值，在重启后
+    保留，以便代理拒绝重放</td></tr>
+</table>
+
+<h2>另请参阅</h2>
+<ul>
+    <li><a href="index.html">目录</a></li>
+</ul>
+</body>
+</html>

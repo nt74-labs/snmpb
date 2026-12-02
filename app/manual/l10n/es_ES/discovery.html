@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Descubrimiento</title>
+</head>
+<body>
+<h1>Descubrimiento</h1>
+<p class="purpose">Busque agentes SNMP en una red —por difusión local o
+en una subred— y vea qué versiones de protocolo responden; luego añádalos
+a la lista de perfiles de agente.</p>
+<p><img src="images/DiscoveryTab.png"> alt="La pestaña Descubrimiento con una exploración configurada</p>
+
+<h2>Requisitos</h2>
+<p>Accesibilidad de la red que desee explorar y comunidades que los
+agentes aceptan (para el sondeo v1/v2c). El descubrimiento SNMPv3 envía una
+solicitud de descubrimiento sin autenticar a la que los agentes responden con la
+identidad de su motor.</p>
+
+<h2>Procedimiento</h2>
+<ol>
+    <li>Abra la pestaña Descubrimiento (<em>Ver → Descubrimiento</em>).</li>
+    <li>Elija qué sondear: SNMPv1, SNMPv2c, SNMPv3 — el resultado
+    registra todas las versiones a las que responde un agente.</li>
+    <li>Elija <em>Difusión local</em> para sondear solo el segmento local
+    (un datagrama y responderán todos los agentes que haya en él), o el tiempo de espera para explorar un
+    intervalo de direcciones de subred. El tiempo de espera indica cuánto tiempo espera cada solicitud
+    una respuesta; los enlaces lentos necesitan más.</li>
+    <li>Inicie la exploración. Los agentes encontrados aparecen en la lista de salida con
+    la dirección, las versiones que respondieron y sysName cuando el agente lo haya
+    proporcionado.</li>
+    <li>Seleccione entradas y elija <em>Añadir agente(s) a la lista de perfiles</em>
+    del menú de acciones — un perfil por agente, con el
+    <a href="profiles.html">cuadro de diálogo de perfil</a> pre-rellenado para revisarlo
+    antes de guardar nada.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>Perfiles para los agentes que eligió, listos en el cuadro de perfiles del
+Explorador de MIB. El descubrimiento nunca contacta con un agente salvo con las
+solicitudes de sondeo; no se escribe nada en los agentes.</p>
+
+<h2>Solución de problemas</h2>
+<ul>
+    <li>No se han encontrado agentes: el descubrimiento por difusión solo cubre el
+    segmento local —para otras subredes, explore el intervalo—; compruebe que los agentes
+    responden a la comunidad usada para el sondeo, ya que una comunidad incorrecta es
+    indistinguible del silencio (consulte
+    <a href="troubleshooting.html">Solución de problemas</a>).</li>
+    <li>Respuestas parciales: el tiempo de espera determina cuánto espera cada sonda;
+    auméntelo para segmentos lentos o remotos.</li>
+</ul>
+
+<h2>Véase también</h2>
+<ul>
+    <li><a href="profiles.html">Perfiles de agente y transportes</a></li>
+    <li><a href="first-get.html">Su primer GET</a></li>
+</ul>
+</body>
+</html>

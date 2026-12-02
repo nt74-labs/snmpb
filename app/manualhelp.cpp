@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include <QSettings>
 #include "manualhelp.h"
 
 #include "detailstyle.h"
@@ -85,11 +86,32 @@ const QHash<QString, QString> kFocusMap = {
 // The single manual window; a second F1 raises the first one.
 QPointer<ManualBrowser> s_browser;
 
+// The manual follows the interface language. The localized topic page is
+// used when the build embedded one (app/manual/l10n/<locale>/, generated
+// by tools/translate-manual.py); English is the fallback for pages or
+// whole locales that do not exist. Same precedence as main.cpp: the
+// stored Settings -> Language choice wins, SNMPB_LANG is the override.
+QString TopicResource(const QString &topicId)
+{
+    QSettings settings;
+    QString lang = settings.value("app/language").toString();
+    if (lang.isEmpty())
+        lang = QString::fromLocal8Bit(qgetenv("SNMPB_LANG"));
+    if (!lang.isEmpty())
+    {
+        const QString localized =
+            QStringLiteral(":/manual/%1/%2.html").arg(lang, topicId);
+        if (QFile::exists(localized))
+            return localized;
+    }
+    return QStringLiteral(":/manual/%1.html").arg(topicId);
+}
+
 // The <h1> of a topic page, entity-decoded. One source of truth: the title
 // shown in the contents tree is the title the page itself carries.
 QString TopicTitle(const QString &topicId)
 {
-    QFile page(QStringLiteral(":/manual/%1.html").arg(topicId));
+    QFile page(TopicResource(topicId));
     if (!page.open(QIODevice::ReadOnly))
         return topicId;
 
@@ -133,7 +155,9 @@ const QHash<QString, QString> &FocusMap()
 
 QUrl TopicUrl(const QString &topicId)
 {
-    return QUrl(QStringLiteral("qrc:/manual/%1.html").arg(topicId));
+    // TopicResource is a resource path (":/manual/..."); the scheme
+    // prefix attaches without a second colon.
+    return QUrl(TopicResource(topicId).prepend(QStringLiteral("qrc")));
 }
 
 QString TopicForWidget(QWidget *widget)
@@ -292,7 +316,10 @@ void ManualBrowser::BuildContents()
         if (!groupItem)
         {
             groupItem = new QTreeWidgetItem(contents_);
-            groupItem->setText(0, tr(spec.group));
+            // The NOOP marks the strings as HelpTopics; tr() here would
+            // look under ManualBrowser and miss the catalog entries.
+            groupItem->setText(0, QCoreApplication::translate(
+                "HelpTopics", spec.group));
         }
         auto *topic = new QTreeWidgetItem(groupItem);
         topic->setText(0, HelpTopics::TopicTitle(spec.id));

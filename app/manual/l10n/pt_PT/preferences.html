@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Preferências</title>
+</head>
+<body>
+<h1>Preferências</h1>
+<p class="purpose">As definições que a aplicação guarda entre sessões,
+reunidas numa única caixa de diálogo: transporte, árvore MIB, caminhos de módulos e
+recetor de traps.</p>
+<p><img src="images/Preferences.png"> alt="A caixa de diálogo Preferências</p>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Abra <em>Ferramentas → Preferências</em>.</li>
+    <li>Selecione uma página na árvore à esquerda; as definições aparecem à
+    direita.</li>
+    <li>Prima OK para as guardar — a alteração tem efeito imediato e
+    mantém-se após reiniciar.</li>
+</ol>
+
+<h2>As páginas</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Página</th><th>Definições</th></tr>
+    <tr><td>Transporte</td><td>ative IPv4 e/ou IPv6; a descoberta e os
+    listeners usam o que estiver ativado aqui</td></tr>
+    <tr><td>Árvore MIB</td><td>a política de carregamento automático — <em>carregar tudo</em>,
+    <em>carregar e perguntar</em>, ou <em>sem carregamento automático</em> (ver
+    <a href="mib-library.html">A biblioteca MIB</a>)</td></tr>
+    <tr><td>Módulos</td><td>os caminhos de pesquisa de módulos: pastas a partir das quais a biblioteca
+    compila; adicione, remova ou reponha as predefinições</td></tr>
+    <tr><td>Traps</td><td>as portas de notificação IPv4 e IPv6; mostrar o
+    nome do agente no registo de traps; expandir as associações de traps por predefinição</td></tr>
+</table>
+
+<h2>Resultado</h2>
+<p>As definições residem no armazenamento de configuração nativo da plataforma; as
+localizações por SO estão listadas em <a href="files.html">Onde o SnmpB guarda
+ficheiros</a>. Os campos de credenciais não são guardados aqui — as palavras-passe pertencem a
+utilizadores e perfis USM e são protegidas como descrito em
+<a href="credentials.html">Como as credenciais são guardadas</a>.</p>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="mib-library.html">A biblioteca MIB</a></li>
+    <li><a href="traps.html">Traps e INFORMs</a></li>
+    <li><a href="files.html">Onde o SnmpB guarda ficheiros</a></li>
+</ul>
+</body>
+</html>

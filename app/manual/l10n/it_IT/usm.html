@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Utenti e sicurezza SNMPv3</title>
+</head>
+<body>
+<h1>Utenti e sicurezza SNMPv3</h1>
+<p class="purpose">Definisci utenti USM (User-based Security Model) con
+chiavi di autenticazione e privacy e utilizzali nei profili SNMPv3 e nelle
+sorgenti trap. Una richiesta autenticata dimostra chi l'ha inviata; una
+privata è crittografata in transito.</p>
+<p><img src="images/USMProfile.png"> alt="La finestra di dialogo utente USM SNMPv3</p>
+
+<h2>Prerequisiti</h2>
+<ul>
+    <li>Le password dell'utente, corrispondenti a quelle configurate
+    nell'agente.</li>
+    <li>Per l'interoperabilità degli algoritmi di autenticazione e privacy,
+    l'agente deve supportarli — la matrice seguente è stata verificata
+    end-to-end con net-snmp e le opzioni SHA-2 (RFC 7860) e
+    Blumenthal-AES.</li>
+</ul>
+
+<h2>Procedura</h2>
+<ol>
+    <li>Apri <em>Strumenti → Profili USM SNMPv3</em>.</li>
+    <li>Premi <em>Nuovo</em> e assegnagli il nome di sicurezza — il nome
+    con cui lo conosce l'agente.</li>
+    <li>Scegli un protocollo di autenticazione e inserisci la
+    passphrase di autenticazione. Scelte: MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512.
+    Gli algoritmi SHA-2 sono quelli consigliati.</li>
+    <li>Facoltativamente scegli un protocollo di privacy e inserisci la
+    passphrase di privacy. Scelte: nessuno (authNoPriv), DES, 3DES, IDEA, AES-128,
+    AES-192, AES-256. AES-128 e AES-256 sono quelli più diffusi.</li>
+    <li>Premi OK. L'utente viene salvato e può essere selezionato in qualsiasi
+    profilo agente SNMPv3.</li>
+    <li>Nel profilo agente, imposta il livello di sicurezza corrispondente: noAuth/
+    noPriv, auth/noPriv oppure auth/Priv.</li>
+</ol>
+
+<h2>Risultato</h2>
+<p>Le query, le walk e i SET su SNMPv3 vengono autenticati tramite l'USM
+dell'agente; la scoperta dell'engine (engine ID, engine boots) avviene al primo contatto
+e si risincronizza dopo il riavvio dell'agente.</p>
+
+<h2>La matrice SHA-2 / AES</h2>
+<p>Tutte le trentasei combinazioni di autenticazione SHA-2 (224, 256, 384,
+512) con privacy authNoPriv, AES-128 e AES-256 sono state verificate con un
+agente net-snmp tramite GET, WALK e SET. Scegli liberamente gli algoritmi
+da quella matrice; le indicazioni pratiche:</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Robustezza</th><th>Autenticazione</th><th>Privacy</th></tr>
+    <tr><td>Comune</td><td>SHA-256</td><td>AES-128</td></tr>
+    <tr><td>Alta</td><td>SHA-384 o SHA-512</td><td>AES-256</td></tr>
+    <tr><td>Interoperabilità legacy</td><td>MD5 o SHA-1</td><td>DES</td></tr>
+</table>
+
+<h2>Risoluzione problemi</h2>
+<ul>
+    <li>Una passphrase di autenticazione errata viene segnalata come
+    errore di autenticazione che indica il contatore — vedere
+    <a href="troubleshooting.html">Risoluzione problemi</a>, sezione
+    "Autenticazione".</li>
+    <li>SNMPv1/v2c non ha alcun concetto di community errata: una richiesta
+    non autenticata viene scartata silenziosamente dall'agente, quindi una community errata appare
+    esattamente come un agente morto. È preferibile usare SNMPv3, dove l'agente identifica
+    il guasto.</li>
+    <li>Il file utente è memorizzato cifrato a riposo — vedere
+    <a href="credentials.html">Come vengono memorizzate le credenziali</a>.</li>
+</ul>
+
+<h2>Vedere anche</h2>
+<ul>
+    <li><a href="profiles.html">Profili agente e trasporti</a></li>
+    <li><a href="credentials.html">Come vengono memorizzate le credenziali</a></li>
+    <li><a href="troubleshooting.html">Risoluzione problemi</a></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Dove SnmpB archivia i file</title>
+</head>
+<body>
+<h1>Dove SnmpB archivia i file</h1>
+<p class="purpose">Le posizioni esatte delle impostazioni, dei file
+di credenziali, della raccolta MIB e dei log, per sistema operativo — per
+backup, script di distribuzione e richieste di supporto.</p>
+
+<h2>Percorsi</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="28%">Cosa</th><th width="24%">Windows</th><th width="24%">macOS</th><th width="24%">Linux</th></tr>
+    <tr><td>Preferenze (archivio impostazioni)</td>
+        <td>registro: <code>HKEY_CURRENT_USER\Software\SnmpB\SnmpB</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td></tr>
+    <tr><td>Cartella dati</td>
+        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td></tr>
+    <tr><td>Profili agente (<code>agents.ini</code>)</td>
+        <td colspan="3">nella cartella dati</td></tr>
+    <tr><td>Utenti USM (<code>usm_users.dat</code>)</td>
+        <td colspan="3">nella cartella dati</td></tr>
+    <tr><td>Contatore di avvio (<code>boot_counter.dat</code>)</td>
+        <td colspan="3">nella cartella dati</td></tr>
+    <tr><td>Impostazioni log (<code>log.ini</code>)</td>
+        <td colspan="3">nella cartella dati</td></tr>
+    <tr><td>Raccolta MIB</td>
+        <td colspan="3">nella cartella dati, sotto <code>mibs</code></td></tr>
+    <tr><td>Pacchetti MIB installati (sola lettura)</td>
+        <td colspan="3">accanto all'applicazione, sotto
+        <code>share/snmpb/mibs</code></td></tr>
+</table>
+
+<h2>Note</h2>
+<ul>
+    <li><code>agents.ini</code> e <code>usm_users.dat</code> contengono
+    credenziali e sono memorizzati come buste cifrate — vedere
+    <a href="credentials.html">Come vengono archiviate le credenziali</a>.</li>
+    <li>. Impostazioni scritte da SnmpB 1.x (file INI accanto a
+    <code>agents.conf</code> e affini, con la vecchia identità
+    dell'applicazione) vengono importate una volta al primo avvio di una build 2.x e lasciate
+    intatte; i vecchi file vengono rinominati con i nomi correnti se i loro
+    equivalenti correnti non esistono ancora.</li>
+    <li><code>boot_counter.dat</code> avanza una volta per ogni avvio di un motore SNMPv3,
+    come richiesto da RFC 3414; eseguine il backup insieme agli utenti USM
+    se sposti un'installazione, altrimenti gli agenti rifiuteranno le richieste v3 finché
+    il conteggio dei riavvii del motore non si allinea.</li>
+    <li>La raccolta MIB nella cartella dati è modificabile; i
+    pacchetti installati accanto all'applicazione vengono sostituiti dagli
+    aggiornamenti.</li>
+</ul>
+
+<h2>Vedi anche</h2>
+<ul>
+    <li><a href="credentials.html">Come vengono archiviate le credenziali</a></li>
+    <li><a href="mib-library.html">La libreria MIB</a></li>
+</ul>
+</body>
+</html>

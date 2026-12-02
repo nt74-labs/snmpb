@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Múltiples vinculaciones de variables</title>
+</head>
+<body>
+<h1>Múltiples vinculaciones de variables</h1>
+<p class="purpose">Cree una sola solicitud a partir de varios OID, cada uno con su propio
+valor, y envíela como Get, Get Next, GETBULK o Set. Un único SET puede
+afectar a varios objetos de forma atómica: el agente aplica todas las vinculaciones de un SET
+o no aplica ninguna.</p>
+<p><img src="images/Varbinds.png"> alt="El cuadro de diálogo Múltiples vinculaciones de variables</p>
+
+<h2>Requisitos previos</h2>
+<p>Un perfil de agente; para un SET, acceso de escritura a los objetos y las
+credenciales adecuadas — consulte <a href="profiles.html">Perfiles de agente y
+transportes</a>.</p>
+
+<h2>Procedimiento</h2>
+<ol>
+    <li>Abra el diálogo con <em>Operaciones → Múltiples vinculaciones de
+    variables…</em>.</li>
+    <li>Pulse <em>Nuevo</em> para añadir una vinculación: elija el OID en el árbol
+    de la MIB (el selector marca los controles que necesita) y, para un SET, introduzca
+    el valor que desea escribir.</li>
+    <li>Repita la operación para cada OID. <em>Editar</em>, <em>Eliminar</em>, <em>Eliminar
+    todo</em>, <em>Subir</em> y <em>Bajar</em> organizan la
+    lista.</li>
+    <li>Pulse <em>Get</em>, <em>Get Next</em>, <em>GETBULK</em> o
+    <em>SET</em>. La solicitud lleva las vinculaciones exactamente en el orden
+    mostrado.</li>
+</ol>
+
+<h2>Resultado</h2>
+<p>La respuesta aparece en la vista de resultados, una fila por vinculación. Un SET
+responde con los valores aplicados; si el agente rechaza el SET, la
+línea de estado informa del error y ningún valor ha cambiado.</p>
+
+<h2>Notas</h2>
+<ul>
+    <li>GETBULK solo se aplica a v2c y v3; los ajustes non-repeaters y
+    max-repetitions del perfil controlan su comportamiento.</li>
+    <li>Los valores introducidos se analizan según la sintaxis del objeto: el campo
+    de valor del selector indica la forma esperada, y un valor que no se
+    pueda analizar según la sintaxis se rechaza antes de enviar nada.</li>
+</ul>
+
+<h2>Véase también</h2>
+<ul>
+    <li><a href="first-get.html">Tu primer GET</a></li>
+    <li><a href="tables-and-walks.html">Tablas y recorridos</a></li>
+    <li><a href="troubleshooting.html">Solución de problemas</a></li>
+</ul>
+</body>
+</html>

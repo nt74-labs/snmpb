@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Agentprofiler och transporter</title>
+</head>
+<body>
+<h1>Agentprofiler och transporter</h1>
+<p class="purpose">Spara adressen, protokollversionen och transporten för en
+agent som en profil, så att varje senare åtgärd mot agenten hämtar
+samma inställningar från en och samma plats.</p>
+<p><img src="images/AgentProfile.png"> alt="Dialogrutan för agentprofil med tre exempelprofiler</p>
+
+<h2>Förutsättningar</h2>
+<ul>
+    <li>Agentens adress och port (SNMP-frågor använder normalt port
+    <code>161</code>).</li>
+    <li>För SNMPv1/v2c: community-strängarna (läs och skriv om du
+    planerar SET).</li>
+    <li>För SNMPv3: en USM-användare – se <a href="usm.html">SNMPv3-användare och
+    säkerhet</a>.</li>
+    <li>För TLS: certifikatfilerna som listas nedan.</li>
+</ul>
+
+<h2>Gör så här</h2>
+<ol>
+    <li>Öppna <em>Verktyg → Agentprofiler</em>.</li>
+    <li>Innan den första profilen någonsin behövs erbjuder programmet
+    redan en <em>localhost</em>-profil (127.0.0.1) och en
+    <em>localhostipv6</em>-profil ([::1]): port 161, SNMPv1 och v2c,
+    community <code>public</code> – tillräckligt för att testa en agent
+    som körs på samma värd. De dyker upp igen när profillistan
+    läses in tom, så en förlorad eller tom profilfil gör att
+    programmet fortfarande går att använda; redigera dem och din egen lista finns kvar.</li>
+    <li>Tryck på <em>Ny</em> och ge profilen ett namn.</li>
+    <li>Ange adressen. Antingen en IP-adress eller ett DNS-namn
+    godtas; dialogrutan avvisar en adress den inte kan använda, behåller dina
+    andra ändringar och talar om vad som är fel.</li>
+    <li>Ange porten eller behåll standardvärdet.</li>
+    <li>Välj transport:
+        <table border="1" cellspacing="0" cellpadding="4">
+            <tr><th>Transport</th><th>Används när</th><th>Kräver</th></tr>
+            <tr><td>UDP</td><td>standardvalet; alla agenter tillhandahåller det</td>
+            <td>inget utöver adress och port</td></tr>
+            <tr><td>TCP</td><td>agenten tillhandahåller SNMP över TCP
+            (RFC 3430)</td><td>en TCP-lyssnare på agenten</td></tr>
+            <tr><td>TLS</td><td>agenten tillhandahåller SNMP över TLS
+            (RFC 6353)</td><td>SNMPv3 med Transport Security Model;
+            fälten för USM-användare gäller inte</td></tr>
+        </table></li>
+    <li>Markera de protokollversioner som agenten talar (v1, v2c, v3).
+    Rutorna för de versioner den inte talar ignoreras då.</li>
+    <li>För TLS, fyll i säkerhetsavsnittet:
+        <ul>
+            <li><em>Certifikat</em> och <em>Privat nyckel</em>: klientidentiteten,
+            PEM-filer.</li>
+            <li><em>Nyckellösenord</em>: endast om nyckelfilen är
+            krypterad.</li>
+            <li><em>CA</em>: certifikatutfärdaren som agentens
+            certifikat måste kedjas till — en PEM-fil eller katalog.</li>
+            <li><em>Säkerhetsnamn</em>: namnet som agenten härleder från
+            ditt certifikat och kontrollerar åtkomstkontroll mot (net-snmp
+            namnger det med <code>certSecName</code>). Det får inte vara
+            tomt.</li>
+            <li><em>Verifiera servern</em>: identitetskontrollen förblir aktiverad; den
+            valfria <em>pin</em> låser fast det exakta certifikatet som servern
+            måste presentera.</li>
+            <li><em>Lägsta version</em>: TLS 1.2 eller TLS 1.3.</li>
+        </ul></li>
+    <li>Ange timeout (sekunder per försök) och antal återförsök; agenten får
+    timeout × (återförsök + 1) innan begäran avbryts.</li>
+    <li>Tryck på OK. Profilen sparas och visas i profilrutan i
+    MIB Explorer.</li>
+</ol>
+
+<h2>Resultat</h2>
+<p>När du väljer profilen i MIB Explorer riktas varje Get-, Walk-, Set- och
+tabelloperation mot den agenten. Inställningarna sparas till nästa
+session; var de lagras i operativsystemet anges i
+<a href="files.html">Var SnmpB lagrar filer</a>, och hur fälten för
+autentiseringsuppgifter skyddas i <a href="credentials.html">Hur autentiseringsuppgifter
+lagras</a>.</p>
+
+<h2>Felsökning</h2>
+<p>En profil vars adress eller port inte kan användas avvisas när du trycker på OK, med ett
+meddelande som anger fältet. En begäran som avvisas senare (agenten nere,
+fel community, fel TLS-namn) är ett fel vid frågetillfället — se
+<a href="troubleshooting.html">Felsökning</a>, avsnittet "Kontakta
+agenten".</p>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="first-get.html">Din första GET</a></li>
+    <li><a href="usm.html">SNMPv3-användare och säkerhet</a></li>
+    <li><a href="networking.html">Hur begäranden färdas</a></li>
+    <li><a href="credentials.html">Hur autentiseringsuppgifter lagras</a></li>
+</ul>
+</body>
+</html>

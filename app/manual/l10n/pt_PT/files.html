@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Onde o SnmpB guarda os ficheiros</title>
+</head>
+<body>
+<h1>Onde o SnmpB guarda os ficheiros</h1>
+<p class="purpose">As localizações exatas das definições, dos ficheiros
+de credenciais, da coleção de MIBs e dos registos, por sistema
+operativo — para cópias de segurança, scripts de implementação e
+questões de suporte.</p>
+
+<h2>Localizações</h2>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th width="28%">O quê</th><th width="24%">Windows</th><th width="24%">macOS</th><th width="24%">Linux</th></tr>
+    <tr><td>Preferências (armazenamento de definições)</td>
+        <td>registo: <code>HKEY_CURRENT_USER\Software\SnmpB\SnmpB</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td>
+        <td><code>~/.config/SnmpB/SnmpB.conf</code></td></tr>
+    <tr><td>Pasta de dados</td>
+        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td>
+        <td><code>~/.local/share/SnmpB</code></td></tr>
+    <tr><td>Perfis de agente (<code>agents.ini</code>)</td>
+        <td colspan="3">na pasta de dados</td></tr>
+    <tr><td>Utilizadores USM (<code>usm_users.dat</code>)</td>
+        <td colspan="3">na pasta de dados</td></tr>
+    <tr><td>Contador de arranque (<code>boot_counter.dat</code>)</td>
+        <td colspan="3">na pasta de dados</td></tr>
+    <tr><td>Definições de registo (<code>log.ini</code>)</td>
+        <td colspan="3">na pasta de dados</td></tr>
+    <tr><td>Coleção de MIBs</td>
+        <td colspan="3">na pasta de dados, em <code>mibs</code></td></tr>
+    <tr><td>Pacotes MIB instalados (só de leitura)</td>
+        <td colspan="3">junto à aplicação, em
+        <code>share/snmpb/mibs</code></td></tr>
+</table>
+
+<h2>Notas</h2>
+<ul>
+    <li><code>agents.ini</code> e <code>usm_users.dat</code> contêm
+    credenciais e são armazenados como envelopes encriptados — ver
+    <a href="credentials.html">Como são armazenadas as credenciais</a>.</li>
+    <li>Definições escritas pelo SnmpB 1.x (ficheiros INI junto a
+    <code>agents.conf</code> e afins, sob a antiga
+    identidade da aplicação) são importadas uma vez no primeiro arranque de uma versão 2.x e deixadas
+    intactas; os ficheiros antigos são renomeados para os nomes atuais se
+    os seus equivalentes atuais ainda não existirem.</li>
+    <li><code>boot_counter.dat</code> avança uma vez por cada arranque de um
+    motor SNMPv3, como a RFC 3414 exige; faça uma cópia de segurança juntamente com os utilizadores USM
+    se mover uma instalação, ou os agentes rejeitarão pedidos v3 até
+    a contagem de reinícios do motor recuperar.</li>
+    <li>A coleção de MIBs na pasta de dados é editável por si; os
+    pacotes instalados junto da aplicação são substituídos pelas
+    atualizações.</li>
+</ul>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="credentials.html">Como são armazenadas as credenciais</a></li>
+    <li><a href="mib-library.html">A biblioteca de MIBs</a></li>
+</ul>
+</body>
+</html>

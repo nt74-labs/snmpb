@@ -379,6 +379,36 @@ if(TARGET Qt6::lupdate)
         message(STATUS "No Qt standard-dialog catalogs for: "
                 "${SNMPB_QTBASE_MISSES}(those dialogs stay English)")
     endif()
+
+    # Localized manuals (tools/translate-manual.py): one directory per
+    # locale under l10n/<locale>/ with the topic pages and that locale's
+    # screenshots. Generated into a qrc so a new locale directory is
+    # picked up by a reconfigure without editing this file.
+    file(GLOB SNMPB_MANUAL_FILES RELATIVE
+        "${CMAKE_CURRENT_SOURCE_DIR}/manual/l10n"
+        "${CMAKE_CURRENT_SOURCE_DIR}/manual/l10n/*/*.html"
+        "${CMAKE_CURRENT_SOURCE_DIR}/manual/l10n/*/images/*.png")
+    if(SNMPB_MANUAL_FILES)
+        set(SNMPB_MANUAL_ENTRIES "")
+        foreach(entry ${SNMPB_MANUAL_FILES})
+            # alias = the resource path under /manual; the element text
+            # is the absolute disk path (rcc resolves bare relative
+            # <file> entries against the qrc's own build directory).
+            string(APPEND SNMPB_MANUAL_ENTRIES
+                "    <file alias=\"${entry}\">${CMAKE_CURRENT_SOURCE_DIR}/manual/l10n/${entry}</file>\n")
+        endforeach()
+        file(WRITE
+            "${CMAKE_CURRENT_BINARY_DIR}/snmpb_manual_l10n.qrc"
+            "<!DOCTYPE RCC>\n<RCC version=\"1.0\">\n"
+            "  <qresource prefix=\"/manual\">\n"
+            "${SNMPB_MANUAL_ENTRIES}"
+            "  </qresource>\n</RCC>\n")
+        target_sources(snmpb PRIVATE
+            "${CMAKE_CURRENT_BINARY_DIR}/snmpb_manual_l10n.qrc")
+        list(LENGTH SNMPB_MANUAL_FILES SNMPB_MANUAL_COUNT)
+        message(STATUS "Localized manual files embedded: "
+                "${SNMPB_MANUAL_COUNT}")
+    endif()
 else()
     message(STATUS "Qt6_DIR is ${Qt6_DIR}: Qt6 LinguistTools not found: translations will not be built")
 endif()
