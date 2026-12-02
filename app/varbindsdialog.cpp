@@ -184,15 +184,18 @@ void VarbindsDialog::Delete()
     QTreeWidget *vbl = vbui->VarbindsList;
     QList<QTreeWidgetItem *> items = vbl->selectedItems();
 
-    QTreeWidgetItem *next = vbl->itemBelow(items[items.size()-1]);
-    if (!next)
-        next = vbl->itemAbove(items[items.size()-1]);
-
+    // All varbinds are top-level items, so the first deleted row's index
+    // is the stable handle for re-selection. The old code picked the
+    // item above/below the selection *before* deleting -- with the last
+    // two rows selected that target was itself deleted, and
+    // setCurrentItem() on the freed pointer crashed.
+    if (items.isEmpty())
+        return;
+    const int first_row = vbl->indexOfTopLevelItem(items.first());
     for (int i = 0; i < items.size(); i++)
         delete vbl->takeTopLevelItem(vbl->indexOfTopLevelItem(items[i]));
-
-    if (next)
-        vbl->setCurrentItem(next);
+    if (first_row >= 0 && first_row < vbl->topLevelItemCount())
+        vbl->setCurrentItem(vbl->topLevelItem(first_row));
 
     if (vbui->VarbindsList->topLevelItemCount() == 0)
         vbui->SNMPOps->setEnabled(false);

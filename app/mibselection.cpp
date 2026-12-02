@@ -279,7 +279,9 @@ void MibSelection::OKButtonPressed()
                 syntax = "COUNTER32";
                 break;
             }
-        /*case sNMP_SYNTAX_UINT32:*/
+        /* sNMP_SYNTAX_UINT32 needs no case here: in snmp++ it is an alias
+           of sNMP_SYNTAX_GAUGE32 (same enum value, same wire encoding) --
+           a duplicate case label would not even compile. */
         case sNMP_SYNTAX_GAUGE32:
             {
                 Gauge32 v(parsed.form == SnmpBValueParser::Result::Form::Empty
