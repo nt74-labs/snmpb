@@ -471,10 +471,19 @@ void TrapReceiver::Drain(UdpListener *listener)
             if (listener->Fatal()) {
                 // A broken socket stays readable forever. Stop polling it and
                 // report once, instead of reproducing the 100 % CPU loop this
-                // receiver exists to avoid.
+                // receiver exists to avoid. Drop it from the running set so
+                // IsRunning()/Describe() stop claiming reception is live.
                 const int index = listeners_.indexOf(listener);
-                if (index >= 0 && index < notifiers_.size())
+                if (index >= 0)
+                {
                     notifiers_[index]->setEnabled(false);
+                    notifiers_[index]->deleteLater();
+                    notifiers_.remove(index);
+                    listeners_.remove(index);
+                }
+                const QString where = listener->Where();
+                delete listener;
+                emit ListenerDied(where);
                 if (reject_)
                     reject_(context_, SNMP_CLASS_TL_FAILED, from);
             }

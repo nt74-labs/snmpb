@@ -490,7 +490,10 @@ void Preferences::MibPreloadsReset()
     }
     settings.endArray();
 
-    s->MibModuleObj()->Refresh();
+    // Settings only: the deferred load in Snmpb::BindToGUI recompiles the
+    // whole preload set from this array after the window is shown. The
+    // old synchronous Refresh() here compiled everything twice on first
+    // start, the first time before the window existed.
 }
 
 

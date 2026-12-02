@@ -76,6 +76,11 @@ public:
     // "udp:162", or "udp:162, udp6:162" -- for the trap panel label.
     QString Describe() const;
 
+
+signals:
+    // A listener socket failed permanently and was dropped from the
+    // running set; the status label must stop claiming it is listening.
+    void ListenerDied(const QString &where);
 private:
     void Drain(UdpListener *listener);
 
