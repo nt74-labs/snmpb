@@ -26,11 +26,24 @@ manager/browser: it does not implement an agent.
 - Trap and inform reception on the standard ports, IPv4 and IPv6: v1, v2c, and
   v3 traps at any security level (v3 *informs* are answered only when the
   originator already knows SnmpB's engine ID — the receiver does not answer
-  engine-discovery probes). `Tools → Trap Receiver` stops and restarts the
+  engine-discovery probes). `Tools → Listen for Traps` stops and restarts the
   listener, and a notification that cannot be decoded is shown with its reason
   rather than dropped
 - Trap log export to CSV or JSON
 - USM user management (VACM is agent-side and deliberately out of scope)
+- A test agent under <em>Tools</em>: a read-only SNMPv1/v2c responder
+  (Get, GetNext, GetBulk against a fixture table) with fault knobs —
+  delayed, dropped or truncated answers — and per-transport UDP, TCP and
+  TLS listeners with a configurable server identity. It exists so the
+  manager can be exercised against a peer that misbehaves on purpose
+
+## Translations
+
+The interface and the HTML manual ship in nine languages besides English
+(uk_UA, zh_CN, ru_RU, sv_SE, el_GR, fr_FR, it_IT, es_ES, pt_PT). The
+non-English content is machine-drafted (LLM-drafted, LLM-reviewed,
+placeholder-checked) and has not yet had a fluent-speaker review; it is
+labeled as such in the changelog and the source tree.
 
 ## Install
 

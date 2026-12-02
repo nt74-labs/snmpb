@@ -24,7 +24,12 @@ you ask otherwise.
 ## Dependency policy
 
 SnmpB is a manager, so its attack surface is: MIB files, SNMP responses, and
-trap/inform payloads — all attacker-influenced in a hostile network.
+trap/inform payloads — all attacker-influenced in a hostile network. The
+Tools menu's test agent (opened explicitly, never at startup) binds
+UDP/TCP/TLS listeners on all interfaces and answers requests from its
+fixture view: it is a test instrument, not a service — do not leave it
+running on an untrusted network, and expect anyone who can reach the
+ports to be able to query it.
 
 - Dependencies must be maintained upstream and shipped by major distributions.
 - Vendored third-party source is not accepted (see `docs/adr/0001`, `0003`).
@@ -46,8 +51,11 @@ trap/inform payloads — all attacker-influenced in a hostile network.
 
 - Running as root to bind port 162 is only needed for the trap receiver; prefer
   a high port and a redirect, or drop privileges after bind.
-- SNMPv3 passphrases are stored only in the protected store: the operating
+- SNMPv3 passphrases are stored in the protected store: the operating
   system's credential store where one is available, otherwise an
-  AES-256-GCM envelope readable only by the user's account. The RFC 3414
+  AES-256-GCM envelope readable only by the user's account. On a machine
+  with **no** credential store at all the plaintext becomes the stored
+  file (owner-only 0600) and the log says so once — the documented
+  fallback, described on the manual's credentials page. The RFC 3414
   localized keys are derived in memory when a request is built and are
   never written to disk.
