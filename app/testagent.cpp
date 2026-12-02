@@ -98,10 +98,17 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     bulk_cap_->setRange(1, 500);
     bulk_cap_->setValue(100);
     form->addRow(tr("GETBULK response cap (varbinds)"), bulk_cap_);
-    port_ = new QSpinBox(this);
-    port_->setRange(1024, 65535);
-    port_->setValue(kPort);
-    form->addRow(tr("Port (UDP and TCP)"), port_);
+    // One port per listener: three independent knobs read better than
+    // a shared field that silently moves two listeners, and the same
+    // port number stays legal for UDP and TCP (different IP protocols).
+    udp_port_ = new QSpinBox(this);
+    udp_port_->setRange(1024, 65535);
+    udp_port_->setValue(kPort);
+    form->addRow(tr("UDP port"), udp_port_);
+    tcp_port_ = new QSpinBox(this);
+    tcp_port_->setRange(1024, 65535);
+    tcp_port_->setValue(kPort);
+    form->addRow(tr("TCP port"), tcp_port_);
     udp_on_ = new QCheckBox(tr("Listen on UDP"), this);
     udp_on_->setChecked(true);
     tcp_on_ = new QCheckBox(tr("Listen on TCP"), this);
@@ -171,7 +178,9 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     community_ = new QLineEdit(kCommunity, this);
     community_->setMaxLength(255);   // RFC 3584: snmpCommunityName 1..255
     form->addRow(tr("Community"), community_);
-    connect(port_, &QSpinBox::valueChanged, this,
+    connect(udp_port_, &QSpinBox::valueChanged, this,
+            &TestAgentDialog::RestartListener);
+    connect(tcp_port_, &QSpinBox::valueChanged, this,
             &TestAgentDialog::RestartListener);
     // The community is re-read per request, but the LED and the RFC 3584
     // byte check live in RestartListener: re-evaluate on edits too.
@@ -276,11 +285,26 @@ void TestAgentDialog::RestartListener()
                             " each).").arg(community.toUtf8().size()));
         return;
     }
-    const quint16 port = static_cast<quint16>(port_->value());
+    // TLS runs over TCP, so the two TCP-based listeners cannot share a
+    // port number. The OS would reject the second bind anyway; naming
+    // the conflict beats a generic "bind failed". UDP may legally share
+    // its port number with both: different IP protocol.
+    if (tcp_on_->isChecked() && tls_on_->isChecked() &&
+        tcp_port_->value() == tls_port_->value())
+    {
+        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+        status_->setText(tr("Not listening: TCP and TLS are both TCP-"
+                            "based and cannot share port %1; give one "
+                            "of them another port.")
+                             .arg(tcp_port_->value()));
+        return;
+    }
+    const quint16 udp = static_cast<quint16>(udp_port_->value());
+    const quint16 tcp = static_cast<quint16>(tcp_port_->value());
     const bool udp_ok = udp_on_->isChecked() &&
-                        udp_->bind(QHostAddress::AnyIPv4, port);
+                        udp_->bind(QHostAddress::AnyIPv4, udp);
     const bool tcp_ok = tcp_on_->isChecked() &&
-                        tcp_->listen(QHostAddress::AnyIPv4, port);
+                        tcp_->listen(QHostAddress::AnyIPv4, tcp);
     const bool tls_ok = tls_state.isEmpty();
 
     // The status row is the agent's LED: green when every enabled
@@ -293,19 +317,18 @@ void TestAgentDialog::RestartListener()
         // shipped once).
         QString transports;
         if (udp_on_->isChecked())
-            transports = QStringLiteral("udp");
+            transports = tr("udp port %1").arg(udp);
         if (tcp_on_->isChecked())
             transports += transports.isEmpty()
-                              ? QStringLiteral("tcp")
-                              : QStringLiteral(" and tcp");
+                              ? tr("tcp port %1").arg(tcp)
+                              : tr(" and tcp port %1").arg(tcp);
         if (tls_on_->isChecked())
             transports += transports.isEmpty()
-                              ? QStringLiteral("tls")
-                              : QStringLiteral(" and tls");
+                              ? tr("tls port %1").arg(tls_port_->value())
+                              : tr(" and tls port %1").arg(tls_port_->value());
         status_->setStyleSheet("color: #2e7d32; font-weight: bold;");
-        status_->setText(tr("Listening on %1, port %2, community \"%3\"")
+        status_->setText(tr("Listening on %1, community \"%2\"")
                              .arg(transports)
-                             .arg(port)
                              .arg(community_->text()));
     }
     else
@@ -323,10 +346,10 @@ void TestAgentDialog::RestartListener()
     }
     if (!udp_ok && udp_on_->isChecked())
         Count(tr("Cannot listen on udp:%1: %2")
-                  .arg(port).arg(udp_->errorString()));
+                  .arg(udp).arg(udp_->errorString()));
     if (!tcp_ok && tcp_on_->isChecked())
         Count(tr("Cannot listen on tcp:%1: %2")
-                  .arg(port).arg(tcp_->errorString()));
+                  .arg(tcp).arg(tcp_->errorString()));
 }
 
 // Loads the certificate material and binds the TLS listener. Returns an

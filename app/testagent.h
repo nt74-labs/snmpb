@@ -86,7 +86,8 @@ private:
     QSpinBox *delay_min_ = nullptr;
     QSpinBox *delay_max_ = nullptr;
     QSpinBox *bulk_cap_ = nullptr;
-    QSpinBox *port_ = nullptr;
+    QSpinBox *udp_port_ = nullptr;
+    QSpinBox *tcp_port_ = nullptr;
     QCheckBox *udp_on_ = nullptr;
     QCheckBox *tcp_on_ = nullptr;
     QCheckBox *tls_on_ = nullptr;
