@@ -23,16 +23,17 @@ same security code the request engine uses.</p>
     (separate IPv4 and IPv6 ports). Ports below 1024 need a privilege on
     some operating systems.</li>
     <li>For SNMPv3 INFORMs: the sending agent must know this
-    application's engine ID. Agents that support RFC 5343 discovery
-    obtain it automatically — the receiver answers a discovery request;
-    others must be configured with it (see Notes below). Traps need no
+    application's engine ID. The receiver does not answer RFC 5343
+    engine-discovery probes — configure the sender with this
+    application's engine ID (see Notes below for where it lives).
+    Traps need no
     engine-ID configuration: the sender is the authoritative engine and
     identifies itself in every message.</li>
 </ul>
 
 <h2>Procedure</h2>
 <ol>
-    <li>Start the receiver: <em>Tools → Trap Receiver</em> (a checkable
+    <li>Start the receiver: <em>Tools → Listen for Traps</em> (a checkable
     action). The Trap tab's title shows the listening state.</li>
     <li>Let the notifications arrive. Each one is appended to the trap
     log with source, protocol version, uptime and name; selecting a trap

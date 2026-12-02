@@ -1978,8 +1978,8 @@ iteration; parked until the next packaging pass).
   (2026-12-01): the template regenerated with `lupdate` (1050 strings),
   the four files with user-visible strings outside `tr()` wrapped
   (`QCoreApplication::translate` in the widget-free namespaces), and a
-  batch pipeline in `tools/translate-ts.py` (Clankers: DeepSeek
-  drafts, GLM reviews each chunk, placeholder parity is checked per
+  batch pipeline in `tools/translate-ts.py` (an LLM API drafts, a
+  second model reviews each chunk, placeholder parity is checked per
   string) produced machine drafts for uk_UA, zh_CN, ru_RU, sv_SE,
   el_GR, fr_FR, it_IT, es_ES, pt_PT - 1010..1050 of 1050 strings each,
   zero placeholder mismatches, all compiled by lrelease. English is the

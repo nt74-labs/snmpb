@@ -34,3 +34,8 @@ application reads and edits `vacmSecurityToGroupTable`, `vacmAccessTable` and
 - Revisit only if the product gains an agent simulator, a trap relay or a proxy
   forwarder. At that point AGENT++ (Apache-2.0) is the right dependency, as a
   separate optional component — not inside the browser binary.
+
+Update (rc.1): the Tools menu now ships a small test agent — a read-only
+responder over a fixture view, hand-written snmp++ code inside the browser
+binary, no AGENT++ link. It is a debugging instrument (exposure documented
+in SECURITY.md), not the agent framework this ADR declines.

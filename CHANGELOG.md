@@ -1276,6 +1276,48 @@ versioning follows [Semantic Versioning](https://semver.org/).
   out-of-bounds write in `smiValueAsString()` reachable from the value-rendering
   path), is **no longer linked at all**. The CVE does not apply to 2.0.0.
 
+### Added
+- **An SNMP test agent under Tools.** A read-only v1/v2c responder
+  (Get, GetNext, GetBulk against a fixture table) with fault knobs —
+  delayed, dropped or truncated answers — and independent UDP, TCP and
+  TLS listeners with a configurable server identity (certificate, key,
+  optional client-certificate requirement). It exists so the manager can
+  be exercised against a peer that misbehaves on purpose; its responder
+  is unit-tested without sockets.
+- **The interface and the manual in nine more languages** — uk_UA,
+  zh_CN, ru_RU, sv_SE, el_GR, fr_FR, it_IT, es_ES, pt_PT — with an
+  in-application language picker under Settings (applied on restart) and
+  the full HTML manual localized per locale.
+- **Translation disclosure.** The non-English catalogs and manual pages
+  are machine drafts (LLM-drafted, LLM-reviewed, placeholder-checked);
+  they are labeled as such and a fluent-speaker review pass is required
+  before they are advertised as fluent. `SNMPB_LANG` and the language
+  picker stay gated on that review.
+
+### Fixed
+- **Crashes:** deleting the last two rows of the varbind editor,
+  clearing the trap log with a row selected (or a trap storm at the
+  10,000-row log cap), and malformed TCP input to the test agent (the
+  connection is closed instead of hanging the reader).
+- **Silent data loss:** a failed session startup no longer wipes all
+  stored settings (bookmarks, MIB paths, engine ID survived; only the
+  two transport flags are reset), trap and MIB exports write atomically
+  (a failed write leaves the previous file intact), and non-ASCII SNMPv3
+  passphrases survive a round trip through the USM profile dialog.
+- **Wrong behavior:** Replace All refuses the backward case where the
+  replacement contains the search text (it used to grow the document
+  without bound), automatic MIB loading matches OIDs by arc boundaries
+  instead of string prefixes, the first start compiles the preload set
+  once instead of twice, a dead trap-listener socket no longer leaves
+  the panel claiming reception is live, cancelling the instance prompt
+  no longer sends a request, and USM user-file load failures are
+  reported in the log instead of surfacing later as Unknown
+  SecurityName.
+- **Menu mnemonics:** the five duplicate-letter collisions in the
+  File/Edit/View/Tools menus are resolved, and the UI audit script now
+  actually sees action mnemonics (it used to scan only menu bodies and
+  could not detect any of them).
+
 See `docs/history/changelog-legacy.txt` for the 0.x-1.2 history.
 
 ## [1.2] - 2017

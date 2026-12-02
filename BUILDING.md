@@ -108,7 +108,9 @@ Two supported toolchains:
   Windows links the same code the lab tests. net-snmp is built without
   OpenSSL on purpose (snmpb uses it as the MIB compiler; USM crypto belongs
   to snmp++) and as DLLs, so its CRT matches the process-wide one.
-- **MSYS2 / MinGW-w64:**
+- **MSYS2 / MinGW-w64 (untested — the release pipeline and the verified
+  toolchain are MSVC; treat this recipe as a starting point, not a
+  supported path):**
   ```bash
   pacman -S mingw-w64-x86_64-{cmake,ninja,gcc,qt6-base,qt6-svg,openssl,pkgconf}
   cmake --preset windows-release
