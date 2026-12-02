@@ -46,6 +46,7 @@ class TestManual : public QObject
 private slots:
     void everyRegisteredTopicShips();
     void everyTopicHasOneTitleAndAPurpose();
+    void everyImageResolves();
     void everyLinkResolves();
     void contentsPageLinksEveryTopic();
     void focusMapTargetsShip();
@@ -98,6 +99,28 @@ void TestManual::everyTopicHasOneTitleAndAPurpose()
             QStringLiteral("<title>(.*?)</title>"));
         QCOMPARE(title.match(html).captured(1).simplified(),
                  h1.match(html).captured(1).simplified());
+    }
+}
+
+void TestManual::everyImageResolves()
+{
+    // A missing screenshot renders as inline alt text: wrong alignment,
+    // wrong language, and the reader never sees the picture. Both halves
+    // shipped broken once -- the page existed in one locale's images
+    // directory only, and the English qrc never listed the file.
+    static const QRegularExpression re(
+        QStringLiteral("<img[^>]+src=\"([^\"]+)\""));
+    for (const QString &id : TopicIds())
+    {
+        const QString html = ReadTopic(id);
+        auto it = re.globalMatch(html);
+        while (it.hasNext())
+        {
+            const QString src = it.next().captured(1);
+            QVERIFY2(QFile::exists(QStringLiteral(":/manual/%1").arg(src)),
+                     qPrintable(QStringLiteral("missing image on %1: %2")
+                                .arg(id, src)));
+        }
     }
 }
 
