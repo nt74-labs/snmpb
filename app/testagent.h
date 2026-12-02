@@ -45,6 +45,8 @@ public:
     // before the dialog shows. Regular users configure the same fields
     // in the UI.
     void SetTlsFixture(bool on, const QString &cert, const QString &key);
+    // Port overrides for the same hook (0 = keep the dialog default).
+    void SetFixturePorts(int udp, int tcp, int tls);
 
 private slots:
     void ReadUdp();
@@ -64,6 +66,8 @@ private:
     void Handle(const QByteArray &datagram,
                 const std::function<void(const QByteArray &)> &send);
     void Count(const QString &line);
+    // Appends a line to the SNMPB_TEST_AGENT_LOG file, when set.
+    void MirrorToFixtureLog(const QString &line);
     // Loads the TLS certificate material and binds the TLS listener;
     // empty return = bound, otherwise the reason for the LED.
     QString TlsBind();
