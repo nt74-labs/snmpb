@@ -261,6 +261,11 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             this, &Snmpb::ManagePreferences);
     connect(w.actionTestAgent, &QAction::triggered,
             this, &Snmpb::ShowTestAgent);
+    // Automated-verification hook (same family as SNMPB_AUTO_QUIT_MS):
+    // open the test agent at startup so a scripted harness can reach it
+    // without driving menus.
+    if (qEnvironmentVariableIsSet("SNMPB_TEST_AGENT"))
+        QTimer::singleShot(0, this, &Snmpb::ShowTestAgent);
 
     // Tools -> Trap Receiver: releases or re-opens the notification ports
     // without quitting, which is what a user needs when another tool wants
@@ -838,6 +843,19 @@ void Snmpb::CreatePoll()
 
 void Snmpb::ShowTestAgent()
 {
+    // Automated-verification hook (same family as SNMPB_AUTO_QUIT_MS):
+    // open the dialog at startup with TLS preconfigured, so a scripted
+    // harness can exercise the TLS listener without driving menus.
+    if (qEnvironmentVariableIsSet("SNMPB_TEST_AGENT"))
+    {
+        testagent = new TestAgentDialog(mainwin);
+        testagent->SetTlsFixture(
+            qEnvironmentVariable("SNMPB_TEST_AGENT_TLS") == "1",
+            qEnvironmentVariable("SNMPB_TEST_AGENT_CERT"),
+            qEnvironmentVariable("SNMPB_TEST_AGENT_KEY"));
+        testagent->show();
+        return;
+    }
     if (!testagent)
         testagent = new TestAgentDialog(mainwin);
     testagent->show();
