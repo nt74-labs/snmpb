@@ -56,9 +56,16 @@ class Extractor(html.parser.HTMLParser):
         for name, value in attrs:
             if name in ATTRS and value:
                 text = re.sub(r'\s+%s="[^"]*"' % name, "", text)
+                # The stripped tag still ends with '>': emit the tag
+                # open, the translated attribute, then the close, or the
+                # value lands outside the element as bare text.
+                close = ">" if text.endswith(">") else ""
+                if close:
+                    text = text[:-1]
                 self.parts.append(("v", text))
                 self.parts.append(("a", name))
                 self.parts.append(("t", value))
+                self.parts.append(("v", close))
                 return
         self.parts.append(("v", text))
 
