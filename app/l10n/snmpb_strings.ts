@@ -1034,7 +1034,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>HelpTopics</name>
     <message>
-        <location filename="../manualhelp.cpp" line="+34"/>
+        <location filename="../manualhelp.cpp" line="+35"/>
         <source>Getting started</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1747,61 +1747,11 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Esc</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location filename="../snmpb.cpp" line="+152"/>
-        <source>English</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Українська</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>简体中文</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Русский</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Svenska</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Ελληνικά</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Français</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Italiano</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Español</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Português</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
     <message>
-        <location filename="../manualhelp.cpp" line="+135"/>
+        <location filename="../manualhelp.cpp" line="+158"/>
         <source>SnmpB Manual</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4816,7 +4766,7 @@ Aborting.</source>
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="-63"/>
+        <location filename="../snmpb.cpp" line="+98"/>
         <location line="+10"/>
         <source>Unable to drop root privileges: %1</source>
         <translation type="unfinished"></translation>
@@ -4824,7 +4774,7 @@ Aborting.</source>
     <message>
         <location line="+13"/>
         <location line="+16"/>
-        <location line="+491"/>
+        <location line="+493"/>
         <location line="+63"/>
         <source>SnmpB</source>
         <translation type="unfinished"></translation>

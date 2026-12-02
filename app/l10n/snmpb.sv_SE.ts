@@ -1100,6 +1100,11 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
 <context>
     <name>MainW</name>
     <message>
+        <location filename="../mainw.ui" line="+1356"/>
+        <source>&amp;Settings</source>
+        <translation>&amp;Inställningar</translation>
+    </message>
+    <message>
         <location filename="../mainw.ui" line="+114" />
         <source>Remote SNMP Agent</source>
         <translation>Fjärr-SNMP-agent</translation>
