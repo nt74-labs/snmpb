@@ -59,31 +59,15 @@ jobs:
             libxcb-xfixes0 libxcb-randr0 libxcb-xinerama0 \
             libxcb-xkb1 libxcb-xinput0
 
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        run: |
-          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
-            tools/snmppp-build.sh
-
       - name: Patch sets match both build scripts
         shell: bash
         run: |
-          # See the linux job: one platform must never silently skip a patch.
-          for f in patches/snmp++/[0-9]*.patch; do
-            [ -e "$f" ] || continue
-            case "$(basename "$f")" in
-              0*.patch) ;;
-              *) echo "$f does not match the Windows glob 0*.patch" >&2
-                 exit 1 ;;
-            esac
-          done
-
-      - name: Patch sets match both build scripts
-        shell: bash
-        run: |
-          # The Windows twin globs 0*.patch; the shell glob is [0-9]*.patch.
-          # A patch that matches one but not the other is applied on one
-          # platform and silently skipped on the other (0007 and 0008 were).
-          # Both scripts now use git apply; the globs stay as the tripwire.
+          # Runs before the snmp++ build: a glob mismatch must fail in
+          # seconds, not after the dependency build. The Windows twin globs
+          # 0*.patch; the shell glob is [0-9]*.patch. A patch that matches
+          # one but not the other is applied on one platform and silently
+          # skipped on the other (0007 and 0008 were). Both scripts now use
+          # git apply; the globs stay as the tripwire.
           count=0
           for f in patches/snmp++/[0-9]*.patch; do
             [ -e "$f" ] || continue
@@ -96,11 +80,16 @@ jobs:
           [ "$count" -gt 0 ] || { echo "no patches found" >&2; exit 1; }
           echo "$count patch(es), both globs agree"
 
+      - name: snmp++ 4.0.2 (pinned tarball, patches)
+        run: |
+          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
+            tools/snmppp-build.sh
+
       - name: Qt 6.12.1 (desktop archive)
         run: |
           tools/qt-archive-install.sh \
             linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg qttools qttranslations icu --prefix "$PWD/qt-6.12.1"
+            qtbase qtsvg qtdeclarative qttools qttranslations icu --prefix "$PWD/qt-6.12.1"
 
       - name: Configure, build, test
         run: |
@@ -147,7 +136,7 @@ jobs:
         run: |
           tools/qt-archive-install.sh \
             linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg qttools qttranslations icu --prefix "$PWD/qt-6.12.1"
+            qtbase qtsvg qtdeclarative qttools qttranslations icu --prefix "$PWD/qt-6.12.1"
 
       - name: Configure, build, test
         env:
@@ -163,7 +152,7 @@ jobs:
 
   macos:
     name: macos (Homebrew Qt 6.12, warnings-as-errors)
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     env:
       SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
@@ -177,6 +166,16 @@ jobs:
       - name: Homebrew dependencies
         run: |
           brew install cmake ninja pkg-config qt net-snmp openssl@3
+
+      - name: Qt version guard
+        run: |
+          # macos-15 is pinned, but Homebrew still bumps qt underneath it;
+          # turn a silent bump into a loud failure at the documented floor.
+          v="$(/opt/homebrew/opt/qt/bin/qmake -query QT_VERSION)"
+          case "$v" in
+            6.[89].*|6.1[0-9].*) ;;
+            *) echo "Homebrew qt is $v, expected >= 6.8" >&2; exit 1 ;;
+          esac
 
       - name: snmp++ 4.0.2 (pinned tarball, patches)
         run: |
@@ -215,7 +214,7 @@ jobs:
         uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
         with:
           path: C:/Qt/6.12.1/msvc2022_64
-          key: qt-6.12.1-msvc2022_64-${{ hashFiles('tools/qt-archive-install.sh') }}
+          key: qt-6.12.1-msvc2022_64-${{ hashFiles('tools/qt-archive-install.sh', '.github/workflows/ci.yml') }}
 
       - name: Qt 6.12.1 (desktop archive, msvc2022_64)
         if: steps.cache-qt.outputs.cache-hit != 'true'
@@ -275,7 +274,7 @@ jobs:
           path: |
             c:/netsnmp
             C:/snmpb-deps
-          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'tools/snmppp-build.cmd', 'patches/snmp++/*.patch') }}
+          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'tools/snmppp-build.cmd', 'patches/snmp++/*.patch', 'vcpkg.json') }}
 
       - name: net-snmp 5.9 (win32 DLLs, from source)
         if: steps.cache-deps.outputs.cache-hit != 'true'
