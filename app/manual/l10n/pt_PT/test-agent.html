@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>O agente de teste</title>
+</head>
+<body>
+<h1>O agente de teste</h1>
+<p class="purpose">Um pequeno agente SNMP só de leitura incorporado na
+aplicação, para poder testar pedidos, transportes e tratamento de erros
+contra um alvo bem comportado mas traquinas, sem tocar num
+dispositivo real. Responde a GET, GETNEXT e GETBULK para SNMPv1 e SNMPv2c sobre
+UDP, TCP e TLS, e pode ser configurado para responder devagar, descartar pedidos ou
+truncar respostas.</p>
+
+<p><img src="images/TestAgentDialog.png"> alt="A caixa de diálogo do agente de teste à escuta nos seus transportes</p>
+
+<h2>Para que serve</h2>
+<ul>
+    <li>Experimente <a href="first-get.html">o seu primeiro GET</a> quando não houver um
+    agente real à mão.</li>
+    <li>Verifique como um sistema de monitorização se comporta quando as respostas chegam tarde,
+    nunca chegam ou chegam aos pedaços — as mesmas falhas que a página de
+    <a href="troubleshooting.html">resolução de problemas</a> explica
+    do lado do cliente.</li>
+    <li>Ensaiar <a href="credentials.html">segurança do transporte</a> com
+    certificados antes de apontar qualquer coisa para produção.</li>
+</ul>
+
+<h2>Procedimento</h2>
+<ol>
+    <li>Abra-o com <em>Ferramentas → Agente de teste SNMP…</em>. A janela
+    permanece aberta ao lado do navegador; fechá-la interrompe o agente e
+    liberta as portas.</li>
+    <li>Escolha os transportes. Cada um é um ouvinte independente com a sua
+    própria porta: UDP e TCP podem partilhar o mesmo número de porta (são
+    protocolos IP diferentes), mas o TLS assenta no TCP e não pode partilhar uma porta com o
+    ouvinte TCP — a linha de estado assinala o conflito a vermelho e identifica-o.</li>
+    <li>Para TLS, indique na caixa de diálogo um certificado de servidor PEM e a respetiva
+    chave privada (um campo de frase-passe destina-se a chaves encriptadas). Indique um pacote
+    de CA para que os certificados de cliente sejam verificados e selecione <em>Exigir um
+    certificado de cliente</em> para tornar obrigatório um certificado de cliente.</li>
+    <li>Defina a comunidade (o agente responde apenas a v1 e v2c) e a
+    forma da tabela — linhas, atraso, limite do GETBULK.</li>
+    <li>Aponte o navegador para <code>localhost</code> e a porta, e
+    execute pedidos. O registo de eventos mostra cada pedido, resposta e falha à medida que
+    acontecem.</li>
+</ol>
+
+<h2>Falhas</h2>
+<p>Os controlos de falha servem para exercitar os caminhos de tempo limite, nova tentativa e
+leitura parcial do cliente: <em>Ignorar cada N-ésimo pedido</em> ignora uma resposta,
+<em>Enviar apenas metade de cada resposta</em> trunca uma resposta a meio da mensagem
+(como se fosse uma divisão do fluxo TCP ou TLS), e os controlos de atraso distribuem
+os tempos de resposta entre um mínimo e um máximo.</p>
+
+<h2>Notas</h2>
+<ul>
+    <li>O agente é só de leitura: os pedidos SET não obtêm resposta, exatamente como
+    uma comunidade só de leitura num agente real se comportaria.</li>
+    <li>Serve SNMPv1 e v2c. Aqui o TLS cifra o transporte; o
+    modelo de segurança baseado em certificados do RFC 6353 (TSM) é uma funcionalidade
+    do lado do cliente — ver <a href="credentials.html">Como as credenciais são
+    armazenadas</a> e o transporte TLS do perfil do agente em
+    <a href="profiles.html">Perfis e transportes do agente</a>.</li>
+    <li>As portas abaixo de 1024 exigem um privilégio em alguns sistemas operativos; os
+    valores predefinidos (10161 para UDP e TCP, 10162 para TLS) não exigem.</li>
+</ul>
+</body>
+</html>
