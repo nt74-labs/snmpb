@@ -321,6 +321,17 @@ void Agent::Init()
     connect(s->MainUI()->MIBTree, &MibView::SetFromOid,
             this, &Agent::SetFrom);
     connect(s->MainUI()->MIBTree, &MibView::Stop, this, &Agent::Stop);
+    // A listener socket that died mid-reception must not leave the trap
+    // panel claiming reception is live: the receiver drops it and says
+    // so; log the reason and refresh the status label.
+    connect(session->Traps(), &TrapReceiver::ListenerDied, this,
+            [this](const QString &where)
+    {
+        s->MainUI()->LogOutput->appendPlainText(
+            tr("Trap reception on %1 stopped: the socket failed "
+               "permanently.").arg(where));
+        emit TrapReceiverChanged();
+    });
     connect(s->MainUI()->MIBTree, &MibView::TableViewFromOid,
             this, &Agent::TableViewFrom);
     connect(s->MainUI()->MIBTree, &MibView::VarbindsFromOid,
@@ -448,7 +459,14 @@ void Agent::Init()
         case ProtectedStore::Read::PlainPath:
             if (QFile::exists(plainPath))
             {
-                usm->load_users(plainPath.toLocal8Bit().constData());
+                const int loaded =
+                    usm->load_users(plainPath.toLocal8Bit().constData());
+                if (loaded != SNMPv3_USM_OK)
+                    s->MainUI()->LogOutput->appendPlainText(
+                        tr("The USM user file %1 could not be loaded "
+                           "(%2). SNMPv3 requests will fail with Unknown "
+                           "SecurityName until the users are re-entered.")
+                            .arg(plainPath).arg(loaded));
                 // A pre-envelope plaintext file upgrades on this start
                 // (see the agent-profile loader for the same rule).
                 ProtectedStore::Publish(plainPath,
@@ -457,8 +475,17 @@ void Agent::Init()
             }
             break;
         case ProtectedStore::Read::TempPath:
-            usm->load_users(plainPath.toLocal8Bit().constData());
+        {
+            const int loaded =
+                usm->load_users(plainPath.toLocal8Bit().constData());
+            if (loaded != SNMPv3_USM_OK)
+                s->MainUI()->LogOutput->appendPlainText(
+                    tr("The USM user file %1 could not be loaded (%2). "
+                       "SNMPv3 requests will fail with Unknown "
+                       "SecurityName until the users are re-entered.")
+                        .arg(plainPath).arg(loaded));
             break;
+        }
         case ProtectedStore::Read::Undecryptable:
             // Moved aside and warned about by MaterializeForRead; start
             // with no USM users, like a fresh install.
@@ -3181,8 +3208,13 @@ void Agent::GetFromPromptInstance(const QString& oid, int op)
     connect(le, &QLineEdit::editingFinished,
             this, &Agent::GetTypedTableInstance);
 
-    // Wait for the result and then query the proper instance
+    // Wait for the result and then query the proper instance. Cancel
+    // must query nothing: the old code fell through to the ".0" branch
+    // and sent a request with the previous prompt's leftover instance.
+    tinstresult.clear();
     res = dprompt.exec();
+    if (res == QDialog::Rejected)
+        return;
     switch(op)
     {
     case 0:

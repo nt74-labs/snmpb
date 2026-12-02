@@ -852,15 +852,21 @@ void Snmpb::ShowTestAgent()
     // harness can exercise the TLS listener without driving menus.
     if (qEnvironmentVariableIsSet("SNMPB_TEST_AGENT"))
     {
-        testagent = new TestAgentDialog(mainwin);
-        testagent->SetTlsFixture(
-            qEnvironmentVariable("SNMPB_TEST_AGENT_TLS") == "1",
-            qEnvironmentVariable("SNMPB_TEST_AGENT_CERT"),
-            qEnvironmentVariable("SNMPB_TEST_AGENT_KEY"));
-        testagent->SetFixturePorts(
-            qEnvironmentVariable("SNMPB_TEST_AGENT_UDP_PORT").toInt(),
-            qEnvironmentVariable("SNMPB_TEST_AGENT_TCP_PORT").toInt(),
-            qEnvironmentVariable("SNMPB_TEST_AGENT_TLS_PORT").toInt());
+        // Single instance, like the normal path below: a second
+        // ShowTestAgent() under the harness env must not orphan the
+        // still-open dialog.
+        if (!testagent)
+        {
+            testagent = new TestAgentDialog(mainwin);
+            testagent->SetTlsFixture(
+                qEnvironmentVariable("SNMPB_TEST_AGENT_TLS") == "1",
+                qEnvironmentVariable("SNMPB_TEST_AGENT_CERT"),
+                qEnvironmentVariable("SNMPB_TEST_AGENT_KEY"));
+            testagent->SetFixturePorts(
+                qEnvironmentVariable("SNMPB_TEST_AGENT_UDP_PORT").toInt(),
+                qEnvironmentVariable("SNMPB_TEST_AGENT_TCP_PORT").toInt(),
+                qEnvironmentVariable("SNMPB_TEST_AGENT_TLS_PORT").toInt());
+        }
         testagent->show();
         return;
     }

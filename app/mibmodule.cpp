@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <QApplication>
 #include <algorithm>
 #include <QFileInfo>
 #include <QDir>
@@ -644,7 +645,13 @@ QString MibModule::LoadBestModule(QString oid)
     for (auto it = RootOids.cbegin(); it != RootOids.cend(); ++it) {
         const QString &root = it.value();
 
-        if (!oid.startsWith(root))
+        // Arc-boundary-safe prefix match: a plain startsWith() lets
+        // "1.3.6.1.2.1.25.3.2" match the root "1.3.6.1.2.1.2" because the
+        // arc "25" starts with the character "2", and the wrong module
+        // wins the longest-prefix contest.
+        if (!oid.startsWith(root) ||
+            (oid.size() > root.size() &&
+             oid.at(root.size()) != QLatin1Char('.')))
             continue;
         if (root.size() <= best_oid.size())
             continue;
@@ -691,7 +698,14 @@ QString MibModule::LoadBestModule(QString oid)
 
     Wanted << best_module;
     SaveMibPreloads();
+    // Refresh() restarts the compiler backend and recompiles the whole
+    // preload set -- seconds on the GUI thread (single-threaded by
+    // design, see snmpb.cpp). A real agent response just came back, so
+    // this runs mid-browsing: the busy cursor says why the window is
+    // not repainting.
+    QApplication::setOverrideCursor(Qt::WaitCursor);
     Refresh();
+    QApplication::restoreOverrideCursor();
 
     return best_module;
 }

@@ -576,7 +576,26 @@ void MibEditor::ExecuteFindNextReplace()
 
 void MibEditor::ExecuteReplaceAll()
 {
-    while(!Replace(true)) ;
+    // A backward replace-all whose replacement contains the search text
+    // re-finds the pattern inside the text it just inserted: every pass
+    // inserts again, the document grows without bound and the GUI thread
+    // freezes. Refuse that combination; forward replace-all moves past
+    // its own insertions and terminates.
+    if (replace_uid.checkBackward->isChecked() &&
+        !replace_uid.comboFind->currentText().isEmpty() &&
+        replace_uid.comboReplace->currentText().contains(
+            replace_uid.comboFind->currentText()))
+    {
+        QMessageBox::information(
+            s->MainUI()->MIBFile, tr("Replace All"),
+            tr("Replace All cannot run backward when the replacement "
+               "contains the search text: it would keep finding the text "
+               "it just inserted. Search forward instead, or use a "
+               "replacement that does not contain the search text."));
+        return;
+    }
+    while (!Replace(true))
+        ;
 }
 
 // 
