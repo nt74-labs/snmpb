@@ -205,7 +205,11 @@ jobs:
         run: |
           # appimagetool stamps the squashfs with this epoch: the build
           # becomes byte-reproducible for a given tree (same as appimage.yml).
-          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) \
+          # Derived from the event timestamp rather than git: the job
+          # container runs as a different user than the checkout, so git
+          # refuses to read the repository (dubious ownership) and would
+          # yield an empty value.
+          SOURCE_DATE_EPOCH=$(date -d "${{ github.event.head_commit.timestamp }}" +%s) \
             packaging/linux/make-appimage.sh dist/AppDir dist
 
       - name: Smoke the artifact (boots on the bundled Qt, headless)
