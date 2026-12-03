@@ -48,12 +48,6 @@ SPDX-FileCopyrightText = "Deemak Dakshina"
 SPDX-License-Identifier = "CC-BY-3.0"
 
 [[annotations]]
-path = "app/icons/feathericons/**"
-precedence = "aggregate"
-SPDX-FileCopyrightText = "Feather Icons Project"
-SPDX-License-Identifier = "MIT"
-
-[[annotations]]
 path = "app/icons/ionicons/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Ionic Project"
@@ -103,6 +97,29 @@ SPDX-FileCopyrightText = "2026 SnmpB contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 [[annotations]]
 path = ["CMakePresets.json", "*.md", "docs/**", ".gitignore"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 SnmpB contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# The built-in manual: hand-written HTML pages, the localized variants
+# and the screenshots captured from the running application.
+[[annotations]]
+path = ["app/manual/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 SnmpB contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Patches against the pinned upstream sources: project authorship,
+# applied on top of the upstream tarballs at build time.
+[[annotations]]
+path = ["patches/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 SnmpB contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Build metadata that cannot carry a comment header (JSON, gitattributes).
+[[annotations]]
+path = ["vcpkg.json", ".gitattributes", "app/.gitignore"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 SnmpB contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"

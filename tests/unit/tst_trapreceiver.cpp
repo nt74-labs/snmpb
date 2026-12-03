@@ -99,9 +99,11 @@ class TestTrapReceiver : public QObject
     Q_OBJECT
 
 private:
-    // A port in the dynamic range, so the test never needs privileges and can
-    // never collide with a real agent on 162.
-    static constexpr int kPort = 19162;
+    // Port 0: the receiver binds an ephemeral port, so the test never
+    // needs privileges, never collides with a real agent on 162, and
+    // cannot collide with itself when two suites run side by side. The
+    // bound port is read back from the receiver.
+    static int boundPort;
 
 private slots:
     void initTestCase();
@@ -119,10 +121,22 @@ private:
     Snmp *snmp_ = nullptr;
 };
 
+int TestTrapReceiver::boundPort = 0;
+
+// The bound port of this test's own receiver: every Start() binds a fresh
+// ephemeral port, so the sender must read the current one back each time.
+static int BoundPort(const TrapReceiver &receiver)
+{
+    const QString where = receiver.Describe();
+    return where.startsWith(QStringLiteral("udp:"))
+        ? where.mid(where.indexOf(QLatin1Char(':')) + 1).toInt()
+        : 0;
+}
+
 QVector<UdpAddress> TestTrapReceiver::ListenAddress()
 {
     UdpAddress address("127.0.0.1");
-    address.set_port(kPort);
+    address.set_port(0);
     return { address };
 }
 
@@ -159,7 +173,7 @@ bool TestTrapReceiver::Send(const unsigned char *data, unsigned long length)
     QUdpSocket sender;
     const qint64 sent = sender.writeDatagram(
         reinterpret_cast<const char *>(data), static_cast<qint64>(length),
-        QHostAddress::LocalHost, kPort);
+        QHostAddress::LocalHost, boundPort);
     if (sent != qint64(length)) {
         qWarning("send failed: %lld of %lu bytes, socket error %d",
                  static_cast<long long>(sent), length,
@@ -177,7 +191,8 @@ void TestTrapReceiver::receivesV2cTrap()
 
     QString error;
     QVERIFY2(receiver.Start(ListenAddress(), &error), qPrintable(error));
-    QCOMPARE(receiver.Describe(), QStringLiteral("udp:19162"));
+    boundPort = BoundPort(receiver);
+    QVERIFY2(boundPort > 0, qPrintable(receiver.Describe()));
 
     unsigned char datagram[MAX_SNMP_PACKET + 1];
     unsigned long length = 0;
@@ -204,6 +219,8 @@ void TestTrapReceiver::rejectsUndecodableDatagram()
 
     QString error;
     QVERIFY2(receiver.Start(ListenAddress(), &error), qPrintable(error));
+    boundPort = BoundPort(receiver);
+    QVERIFY2(boundPort > 0, qPrintable(receiver.Describe()));
 
     const QByteArray garbage("this is not an SNMP message");
     QVERIFY(Send(reinterpret_cast<const unsigned char *>(garbage.constData()),
@@ -227,6 +244,8 @@ void TestTrapReceiver::doesNotCrashWithoutNotifyCallback()
 
     QString error;
     QVERIFY2(receiver.Start(ListenAddress(), &error), qPrintable(error));
+    boundPort = BoundPort(receiver);
+    QVERIFY2(boundPort > 0, qPrintable(receiver.Describe()));
 
     unsigned char datagram[MAX_SNMP_PACKET + 1];
     unsigned long length = 0;

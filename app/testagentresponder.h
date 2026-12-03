@@ -26,6 +26,28 @@ struct ViewEntry
 // GETBULK walk in, RFC 3416 s3). Built once at startup.
 QVector<ViewEntry> BuildView(int tableRows);
 
+
+// TCP stream framing for SNMP-over-TCP (RFC 3417 s3: one BER message per
+// segment, no framing bytes, a sender may split). Widget-free so the unit
+// test can drive it without sockets.
+enum class Frame
+{
+    Message,    // *message holds one complete message, peeled off the front
+    NeedMore,   // the buffer holds a partial message; wait for more bytes
+    Fatal       // the stream cannot be a real SNMP message; close
+};
+enum class FrameError
+{
+    None,
+    BadHeader,  // indefinite length, or more than four length octets
+    NotSnmp     // wrong tag, or a declared length over 65535
+};
+// On Message, *message is set and the consumed bytes are removed from the
+// front of buf. On Fatal, *error names the cause and *detail the offending
+// value (the tag for NotSnmp's first argument).
+Frame NextTcpMessage(QByteArray &buf, QByteArray *message,
+                     FrameError *error = nullptr,
+                     int *bad_tag = nullptr, quint64 *bad_length = nullptr);
 // Answers one request PDU. The community check is the caller's job: a v2c
 // agent drops a bad community silently (RFC 3411 s4.2.2), which the
 // transport half does before calling. `now` is the agent's uptime in

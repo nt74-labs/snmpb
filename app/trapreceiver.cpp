@@ -257,6 +257,22 @@ bool UdpListener::Open()
         return false;
     }
 
+    // An ephemeral bind (port 0) is only useful if the caller can learn
+    // the port the OS chose: read it back into the address, so Where()
+    // and Describe() report the port that is actually open.
+    SocketAddrType actual;
+    SocketLengthType actual_len = sizeof(actual);
+    if (::getsockname(fd_, reinterpret_cast<struct sockaddr *>(&actual),
+                      &actual_len) == 0)
+    {
+        if (actual.ss_family == AF_INET)
+            address_.set_port(ntohs(reinterpret_cast<struct sockaddr_in *>(
+                &actual)->sin_port));
+        else if (actual.ss_family == AF_INET6)
+            address_.set_port(ntohs(
+                reinterpret_cast<struct sockaddr_in6 *>(&actual)->sin6_port));
+    }
+
     SetNonBlocking(fd_);
     return true;
 }

@@ -44,6 +44,8 @@ private slots:
     void getBulkNonRepeatersAnswerOnce();
     void getBulkRepetitionsInterleave();
     void getBulkTotalCapBoundsTheResponse();
+    void framingReassemblesSplitMessages();
+    void framingRejectsGarbage();
     void theResponseEchoesTheRequestId();
     void v1GetMissingIsAPduLevelNoSuchName();
     void v1getNextPastEndIsNoSuchName();
@@ -253,6 +255,69 @@ void TestTestAgent::setGetsNotWritable()
     QCOMPARE(response.get_type(), sNMP_PDU_RESPONSE);
     QCOMPARE(response.get_error_status(), SNMP_ERROR_NOT_WRITEABLE);
     QCOMPARE(response.get_error_index(), 1);
+}
+
+
+void TestTestAgent::framingReassemblesSplitMessages()
+{
+    // A complete message fed byte by byte stays NeedMore until the last
+    // byte, then peels off exactly one message and leaves the buffer
+    // empty. BER: 30 05 04 03 'abc' = SEQUENCE, length 5, OCTET STRING
+    // of 3 bytes.
+    const char raw[] = {'\x30', '\x05', '\x04', '\x03', 'a', 'b', 'c'};
+    const QByteArray full(raw, int(sizeof(raw)));
+    QByteArray buf, message;
+    for (int i = 0; i < full.size() - 1; i++)
+    {
+        buf += full[i];
+        QCOMPARE(int(sta::NextTcpMessage(buf, &message)),
+                 int(sta::Frame::NeedMore));
+    }
+    buf += full[full.size() - 1];
+    QCOMPARE(int(sta::NextTcpMessage(buf, &message)),
+             int(sta::Frame::Message));
+    QCOMPARE(message, full);
+    QVERIFY(buf.isEmpty());
+    QCOMPARE(int(sta::NextTcpMessage(buf, &message)),
+             int(sta::Frame::NeedMore));
+}
+
+void TestTestAgent::framingRejectsGarbage()
+{
+    QByteArray buf, message;
+    sta::FrameError error = sta::FrameError::None;
+
+    // Indefinite length (0x80): not valid in SNMP.
+    const char indef[] = {'\x30', '\x80', '\x01', '\x02'};
+    buf = QByteArray(indef, int(sizeof(indef)));
+    QCOMPARE(int(sta::NextTcpMessage(buf, &message, &error)),
+             int(sta::Frame::Fatal));
+    QCOMPARE(int(error), int(sta::FrameError::BadHeader));
+
+    // Five length octets cannot encode a legal datagram either.
+    const char long5[] = {'\x30', '\x85', '\x01', '\x02',
+                          '\x03', '\x04', '\x05', '\x06'};
+    buf = QByteArray(long5, int(sizeof(long5)));
+    QCOMPARE(int(sta::NextTcpMessage(buf, &message, &error)),
+             int(sta::Frame::Fatal));
+    QCOMPARE(int(error), int(sta::FrameError::BadHeader));
+
+    // Wrong tag: the first byte must be SEQUENCE (0x30).
+    const char wrongtag[] = {'\x31', '\x03', '\x04', '\x01', 'a'};
+    buf = QByteArray(wrongtag, int(sizeof(wrongtag)));
+    QCOMPARE(int(sta::NextTcpMessage(buf, &message, &error)),
+             int(sta::Frame::Fatal));
+    QCOMPARE(int(error), int(sta::FrameError::NotSnmp));
+
+    // A declared length over 65535 -- more than a UDP datagram could
+    // even carry -- is a framing attack, and the int arithmetic it fed
+    // used to reinterpret 2 GiB as a negative length.
+    const char huge[] = {'\x30', '\x84', '\x80', '\x00',
+                         '\x00', '\x00', '\x01', '\x02'};
+    buf = QByteArray(huge, int(sizeof(huge)));
+    QCOMPARE(int(sta::NextTcpMessage(buf, &message, &error)),
+             int(sta::Frame::Fatal));
+    QCOMPARE(int(error), int(sta::FrameError::NotSnmp));
 }
 
 QTEST_MAIN(TestTestAgent)

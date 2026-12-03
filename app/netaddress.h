@@ -54,6 +54,13 @@ QString DescribeProblem(const QString &text, bool allowUnresolved = false);
 // the accept path with a busy cursor, not from a paint or edit handler.
 bool Resolves(const QString &text);
 
+// Test seam: override the resolver so a unit test never performs live
+// DNS -- a resolver that wildcards every name (some ISP resolvers do)
+// would flip the "cannot resolve" cases nondeterministically. nullptr
+// restores the system resolver.
+typedef bool (*ResolverHook)(const QString &host);
+void SetResolverForTests(ResolverHook hook);
+
 // The address without the optional [] that bracket an IPv6 literal, trimmed.
 QString Normalized(const QString &text);
 
