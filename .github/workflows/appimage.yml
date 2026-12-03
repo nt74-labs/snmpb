@@ -116,8 +116,14 @@ jobs:
         run: |
           # make-appimage.sh runs appimagetool with --no-appstream; validate
           # here so a broken metainfo fails loudly instead of the AppImage
-          # shipping without update information.
-          appstreamcli validate dist/AppDir/usr/share/metainfo/org.snmpb.SnmpB.metainfo.xml
+          # shipping without update information. Warnings are tolerated
+          # (a private repository 404s its own URLs); errors are not.
+          out="$(appstreamcli validate \
+            dist/AppDir/usr/share/metainfo/org.snmpb.SnmpB.metainfo.xml 2>&1)" || true
+          printf '%s\n' "$out"
+          case "$out" in
+            *"errors:"*) exit 1 ;;
+          esac
 
       - name: Build the AppImage
         env:
