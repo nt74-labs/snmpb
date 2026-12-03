@@ -395,8 +395,10 @@ void TestProtectedStore::saveUsersAtomicReplaceNeedsAPlainName()
         out << "usmUserSecurityName=testuser\n";
     }
     // ... then unlink the target and rename the tmp over it.
-    const int removed = std::remove(target.c_str());
-    const int renamed = std::rename(tmp.c_str(), target.c_str());
+    // The results are exercised through the file state below, not the
+    // return values; the calls must still run.
+    std::remove(target.c_str());
+    std::rename(tmp.c_str(), target.c_str());
 
     QFile after(QString::fromStdString(target));
     QByteArray leaked;
