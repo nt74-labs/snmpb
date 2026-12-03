@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-FileCopyrightText: 2026 SnmpB contributors -->
-<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- SPDX-License-Identifier: FSFAP -->
+<!-- The AppStream specification requires the metadata itself to carry a
+     permissive license so distributors can process it freely; the
+     application remains GPL-2.0-or-later (project_license below). -->
 <component type="desktop-application">
   <id>org.snmpb.SnmpB</id>
-  <metadata_license>GPL-2.0-or-later</metadata_license>
+  <metadata_license>FSFAP</metadata_license>
   <project_license>GPL-2.0-or-later</project_license>
 
   <name>SnmpB</name>
