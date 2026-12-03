@@ -305,10 +305,11 @@ target_include_directories(snmpb PRIVATE
 # finds the bundled MIB collection at <exe>/../mibs (BundledMibDirs in
 # apppaths), so a developer running the build-tree binary would browse
 # an empty tree -- and the first-run skeleton seed would load nothing.
-# Copy the collection beside the build tree, which is exactly the
-# relative layout a Windows install (bin\ + mibs\), an AppDir
-# (usr/bin + usr/share/snmpb/mibs) and a bundle (Contents/MacOS +
-# Contents/Resources/mibs) all use.
+# Copy the collection beside the build tree -- the layout a Windows
+# install (bin\ + mibs\) and an AppDir (usr/bin + usr/share/snmpb/mibs)
+# use. On macOS the bundle reads Contents/Resources/mibs, which this
+# build-tree copy does not produce; that path is staged by cpack's
+# install rules at packaging time, so the release is unaffected.
 add_custom_command(TARGET snmpb POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
             "${SNMPB_MIB_DIR}" "$<TARGET_FILE_DIR:snmpb>/../mibs"

@@ -32,20 +32,6 @@
 #include "secureconfig.h"
 
 #include <cstdio>
-
-namespace
-{
-// Same chase as the main() markers below: provenance of the silent
-// Windows CI failure. stderr, unbuffered, before everything.
-struct StartupMarker
-{
-    StartupMarker()
-    {
-        std::fprintf(stderr, "[tst-protectedstore] static init\n");
-    }
-};
-const StartupMarker startupMarker;
-} // namespace
 class TestProtectedStore : public QObject
 {
     Q_OBJECT
@@ -58,26 +44,8 @@ private slots:
     void fallsBackDeliberatelyWhenNoStore();
     void settingsWriteThroughAReleasedHandle();
     void saveUsersAtomicReplaceNeedsAPlainName();
-    // Part of the same chase as the main() markers: on the Windows CI
-    // runner QtTest's stdout report is lost even on a clean exit, so
-    // each slot states on stderr where it is and whether it failed.
-    // Remove with the markers when the cause is fixed.
-    void init();
-    void cleanup();
 };
 
-void TestProtectedStore::init()
-{
-    std::fprintf(stderr, "[tst-protectedstore] begin %s\n",
-                 QTest::currentTestFunction());
-}
-
-void TestProtectedStore::cleanup()
-{
-    std::fprintf(stderr, "[tst-protectedstore] end %s%s\n",
-                 QTest::currentTestFunction(),
-                 QTest::currentTestFailed() ? " FAILED" : "");
-}
 
 static const QByteArray Purpose =
     QByteArrayLiteral("snmpb/test-protected");
@@ -120,11 +88,6 @@ void TestProtectedStore::publishesAndReadsBack()
     QVERIFY2(verdict == ProtectedStore::PublishResult::Encrypted ||
                  verdict == ProtectedStore::PublishResult::PlainFallback,
              "publish must succeed with or without an OS secret store");
-    // Part of the stdout-is-lost chase on the Windows runner: this
-    // slot adapts to the host store, so record which world it saw.
-    // Remove with the other markers when the cause is fixed.
-    std::fprintf(stderr, "[tst-protectedstore] publish verdict: %s\n",
-                 PublishName(verdict));
 
     // What was published is what comes back, through the temp-file bridge.
     QTemporaryFile temp;
@@ -156,13 +119,6 @@ void TestProtectedStore::leavesAnUndecryptableFileAside()
     // reports which world we are in.
     if (SecretStore::FileKey().status != SecretStore::Status::Ready)
     {
-        // Distinguish skip from pass in the stderr trace: the Windows
-        // runner eats QtTest's report, so the skip line would be lost
-        // too. Remove with the other markers.
-        std::fprintf(stderr,
-                     "[tst-protectedstore] aside test skipped: real "
-                     "store status %d\n",
-                     int(SecretStore::FileKey().status));
         // QSKIP's variadic form is a C++20 extension under -Wpedantic, so
         // this is the call it expands to, spelled out.
         QTest::qSkip("no OS secret store here: files are plaintext by "
@@ -344,8 +300,6 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     SecretStore::SetKeyProviderForTests(&ProvideMissing);
     const ProtectedStore::PublishResult first =
         PublishContent(dir, content, target);
-    std::fprintf(stderr, "[tst-protectedstore] phase 1 publish: %s\n",
-                 PublishName(first));
     QVERIFY2(first == ProtectedStore::PublishResult::PlainFallback,
              "a Missing store must publish plaintext, not an envelope");
     QTemporaryFile temp;
@@ -353,8 +307,6 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     const ProtectedStore::Read firstRead =
         ProtectedStore::MaterializeForRead(target, Purpose, &temp,
                                            &plainPath);
-    std::fprintf(stderr, "[tst-protectedstore] phase 1 read: %s\n",
-                 ReadName(firstRead));
     QCOMPARE(firstRead, ProtectedStore::Read::PlainPath);
     QFile plain(target);
     QVERIFY(plain.open(QIODevice::ReadOnly));
@@ -372,19 +324,12 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     SecretStore::SetKeyProviderForTests(&ProvideReady);
     const ProtectedStore::PublishResult second =
         PublishContent(dir, QByteArrayLiteral("data"), target);
-    std::fprintf(stderr, "[tst-protectedstore] phase 2 publish: %s\n",
-                 PublishName(second));
     QVERIFY(second == ProtectedStore::PublishResult::Encrypted);
     SecretStore::SetKeyProviderForTests(&ProvideMissing);
     QTemporaryFile temp2;
     QString path2;
     const ProtectedStore::Read read = ProtectedStore::MaterializeForRead(
         target, Purpose, &temp2, &path2);
-    std::fprintf(stderr, "[tst-protectedstore] phase 3 read: %s, target "
-                 "exists: %d, aside exists: %d\n",
-                 ReadName(read), int(QFile::exists(target)),
-                 int(QFile::exists(target +
-                                   QStringLiteral(".undecryptable"))));
     QVERIFY2(read == ProtectedStore::Read::Undecryptable, ReadName(read));
     QVERIFY(!QFile::exists(target));
     QVERIFY(QFile::exists(target + QStringLiteral(".undecryptable")));
@@ -402,7 +347,6 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
 // POSIX runners cannot fail this: rename over their files is legal.
 void TestProtectedStore::settingsWriteThroughAReleasedHandle()
 {
-    std::fprintf(stderr, "[tst-protectedstore] released-handle write\n");
 
     QTemporaryDir dir;
     QFile working(dir.path() + QStringLiteral("/agents-")
@@ -419,9 +363,6 @@ void TestProtectedStore::settingsWriteThroughAReleasedHandle()
     QVERIFY2(reread.open(QIODevice::ReadOnly), qPrintable(reread.errorString()));
     const QByteArray content = reread.readAll();
     reread.close();
-    std::fprintf(stderr, "[tst-protectedstore] after sync: status=%d, "
-                 "file=%d bytes\n",
-                 int(settings.status()), int(content.size()));
     QVERIFY2(settings.status() == QSettings::NoError,
              "the sync must succeed");
     QVERIFY2(content.contains("agents=1"),
@@ -456,18 +397,12 @@ void TestProtectedStore::saveUsersAtomicReplaceNeedsAPlainName()
     // ... then unlink the target and rename the tmp over it.
     const int removed = std::remove(target.c_str());
     const int renamed = std::rename(tmp.c_str(), target.c_str());
-    std::fprintf(stderr, "[tst-protectedstore] in-place shape: "
-                 "remove=%d rename=%d\n", removed, renamed);
 
     QFile after(QString::fromStdString(target));
     QByteArray leaked;
     if (after.open(QIODevice::ReadOnly))
         leaked = after.readAll();
     after.close();
-    std::fprintf(stderr, "[tst-protectedstore] in-place shape: "
-                 "target=%d bytes, tmp still there: %d\n",
-                 int(leaked.size()),
-                 int(QFile::exists(QString::fromStdString(tmp))));
 
 #ifdef Q_OS_WIN
     // The box probe: _unlink fails (the handle is open) and rename fails
@@ -498,8 +433,6 @@ void TestProtectedStore::saveUsersAtomicReplaceNeedsAPlainName()
         out << "usmUserSecurityName=testuser\n";
     }
     const int renamed2 = std::rename(goodTmp.c_str(), good.c_str());
-    std::fprintf(stderr, "[tst-protectedstore] plain-name shape: "
-                 "rename=%d\n", renamed2);
     QVERIFY2(renamed2 == 0, "the rename must succeed for a plain name");
 
     QFile done(QString::fromStdString(good));
@@ -513,22 +446,6 @@ void TestProtectedStore::saveUsersAtomicReplaceNeedsAPlainName()
              "no tmp sibling may survive the rename");
 }
 
-// A hand-written main rather than QTEST_GUILESS_MAIN, while the Windows CI
-// failure is being chased (silent exit 1, not a line of test output). The
-// stderr markers are unbuffered and survive anything that eats QtTest's
-// buffered stdout, so the next run localises the death: not even "static
-// init" means the process never started; no "main entered" means a bad
-// static constructor; no "qExec returned" means death inside the run.
-int main(int argc, char *argv[])
-{
-    std::fprintf(stderr, "[tst-protectedstore] main entered\n");
-    QCoreApplication app(argc, argv);
-    std::fprintf(stderr, "[tst-protectedstore] core app up\n");
-    TestProtectedStore tc;
-    std::fprintf(stderr, "[tst-protectedstore] running %d test slots\n",
-                 tc.metaObject()->methodCount());
-    const int failed = QTest::qExec(&tc, argc, argv);
-    std::fprintf(stderr, "[tst-protectedstore] qExec returned %d\n", failed);
-    return failed;
-}
+QTEST_GUILESS_MAIN(TestProtectedStore)
+
 #include "tst_protectedstore.moc"

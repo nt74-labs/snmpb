@@ -176,12 +176,14 @@ set_tests_properties(unit-secureconfig PROPERTIES
 # The credential-file envelope (AES-256-GCM, OpenSSL): round trips, and
 # every rejection path -- wrong key, wrong purpose, tampering, truncation.
 # Pure crypto; no OS store involved, so this runs identically everywhere.
-add_executable(tst_filecrypto unit/tst_filecrypto.cpp ../app/filecrypto.cpp)
+add_executable(tst_filecrypto unit/tst_filecrypto.cpp)
 target_include_directories(tst_filecrypto PRIVATE ../app)
+# The snmpb_credentials library carries the platform store dependencies
+# (Security/framework, crypt32, libsecret); the tests link it instead of
+# re-listing its sources and deps here.
 target_link_libraries(tst_filecrypto PRIVATE
     Qt6::Test
-    OpenSSL::Crypto
-    SnmpB::warnings)
+    snmpb_credentials)
 add_test(NAME unit-filecrypto COMMAND tst_filecrypto)
 set_tests_properties(unit-filecrypto PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
@@ -191,33 +193,11 @@ set_tests_properties(unit-filecrypto PROPERTIES
 # contract branch each case exercises; both branches are correct behaviour
 # on their respective machines (see the file's header).
 add_executable(tst_protectedstore unit/tst_protectedstore.cpp
-    ../app/protectedstore.cpp ../app/secretstore.cpp ../app/filecrypto.cpp
     ../app/apppaths.cpp)
 target_include_directories(tst_protectedstore PRIVATE ../app)
 target_link_libraries(tst_protectedstore PRIVATE
     Qt6::Test
-    Qt6::Core
-    OpenSSL::Crypto
-    SnmpB::warnings)
-if(APPLE)
-    find_library(SECURITY_FRAMEWORK Security REQUIRED)
-    find_library(COREFOUNDATION_FRAMEWORK CoreFoundation REQUIRED)
-    target_link_libraries(tst_protectedstore PRIVATE
-        ${SECURITY_FRAMEWORK} ${COREFOUNDATION_FRAMEWORK})
-elseif(WIN32)
-    target_link_libraries(tst_protectedstore PRIVATE crypt32)
-else()
-    find_package(PkgConfig QUIET)
-    if(PkgConfig_FOUND)
-        pkg_check_modules(TEST_LIBSECRET IMPORTED_TARGET libsecret-1)
-    endif()
-    if(TEST_LIBSECRET_FOUND)
-        target_compile_definitions(tst_protectedstore PRIVATE
-            SNMPB_HAVE_LIBSECRET)
-        target_link_libraries(tst_protectedstore PRIVATE
-            PkgConfig::TEST_LIBSECRET)
-    endif()
-endif()
+    snmpb_credentials)
 add_test(NAME unit-protectedstore COMMAND tst_protectedstore)
 set_tests_properties(unit-protectedstore PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
@@ -381,7 +361,17 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME ts-l10n-audit
         COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/ts-audit.py"
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME manual-parity
+        COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/manual-parity.py"
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 endif()
+# Why tests/tools has no CTest entries beyond the unit suite: the probes,
+# responders and golden dumps are manual instruments. Several need a live
+# agent on the lab network (snmp-echo-responder, the TLS/TCP probes) or a
+# human reading the output (mibdump's diff), so a CTest wiring would either
+# flake on the runners or pass trivially. They are built and run by hand,
+# on the lab host, when a protocol change needs them.
+
 # Whole-tree dump used to diff two MIB compilers against each other.  Not a
 # test: it is the input to tools/mib-golden-diff.py, which is what decides
 # whether the replacement backend is actually equivalent.

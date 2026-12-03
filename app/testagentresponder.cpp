@@ -183,6 +183,61 @@ static Pdu NullEcho(const Pdu &request)
     return echo;
 }
 
+
+Frame NextTcpMessage(QByteArray &buf, QByteArray *message,
+                     FrameError *error, int *bad_tag, quint64 *bad_length)
+{
+    // The peer is untrusted. A header that cannot open a real SNMP
+    // message (wrong tag, indefinite length, more than four length
+    // octets) or a declared length over 65535 -- more than a UDP
+    // datagram could even carry -- is fatal: the previous in-dialog code
+    // waited forever on a malformed header and reinterpreted a 2 GiB
+    // length as a negative int. The same bound keeps the partial-message
+    // buffer from growing without limit.
+    while (buf.size() >= 2)
+    {
+        const int tag = static_cast<unsigned char>(buf[0]);
+        const unsigned char first = static_cast<unsigned char>(buf[1]);
+        quint64 length = 0;
+        int header = 2;
+        if (first & 0x80)
+        {
+            const int count = first & 0x7f;
+            if (count == 0 || count > 4)
+            {
+                if (error) *error = FrameError::BadHeader;
+                return Frame::Fatal;
+            }
+            if (buf.size() < 2 + count)
+                return Frame::NeedMore;     // length octets not here yet
+            for (int i = 0; i < count; i++)
+                length = (length << 8) +
+                         static_cast<unsigned char>(buf[2 + i]);
+            header = 2 + count;
+        }
+        else
+        {
+            length = first;
+        }
+        if (tag != 0x30 || length > 65535)
+        {
+            if (error) *error = FrameError::NotSnmp;
+            if (error) *error = FrameError::NotSnmp;
+            if (bad_tag) *bad_tag = tag;
+            if (bad_length) *bad_length = length;
+            return Frame::Fatal;
+        }
+        if (buf.size() < header + int(length))
+            return Frame::NeedMore;         // rest of the message pending
+
+        if (message)
+            *message = buf.left(header + int(length));
+        buf.remove(0, header + int(length));
+        return Frame::Message;
+    }
+    return Frame::NeedMore;
+}
+
 Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
             int bulk_cap, int version)
 {

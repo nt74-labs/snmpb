@@ -94,7 +94,9 @@ echo building
 nmake /nologo clean > clean.out 2>&1
 nmake /nologo > make.out 2>&1
 if errorlevel 1 (
-  findstr /n "error" make.out | head
+  rem "head" does not exist in cmd; the full match list is short enough
+  rem to print, and truncating a failure report hides the first error.
+  findstr /n "error" make.out
   popd & exit /b 1
 )
 

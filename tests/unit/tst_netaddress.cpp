@@ -128,6 +128,13 @@ void TestNetAddress::problemNamesTheCause()
 
 void TestNetAddress::unresolvableNameIsRefused()
 {
+    // Pin the resolver: a live lookup of ".invalid" is deterministic per
+    // RFC 2606 on a well-behaved resolver, but a wildcarding resolver
+    // (some ISP resolvers answer every name) would flip the case. The
+    // hook answers "does not resolve" and the test checks the refusal
+    // wording instead of the network.
+    NetAddress::SetResolverForTests(
+        [](const QString &) { return false; });
     // ".invalid" is reserved by RFC 2606 and guaranteed not to resolve, so this
     // case is deterministic even on a machine with a search domain.
     const QString problem = NetAddress::DescribeProblem(

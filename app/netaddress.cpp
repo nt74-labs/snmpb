@@ -21,6 +21,9 @@
 namespace
 {
 
+// nullptr = the system resolver; a test seam pins DNS behaviour.
+NetAddress::ResolverHook resolver_hook = nullptr;
+
 bool IsAsciiDigit(const QChar ch)
 {
     return ch >= QLatin1Char('0') && ch <= QLatin1Char('9');
@@ -110,6 +113,12 @@ bool IsHostname(const QString &text)
 namespace NetAddress
 {
 
+void SetResolverForTests(ResolverHook hook)
+{
+    resolver_hook = hook;
+}
+
+
 QString Normalized(const QString &text)
 {
     QString value = text.trimmed();
@@ -176,6 +185,9 @@ bool IsValidPort(const QString &text)
 
 bool Resolves(const QString &text)
 {
+    // Test seam first: a hook answers without touching the network.
+    if (resolver_hook)
+        return resolver_hook(Normalized(text));
     const QString value = Normalized(text);
     if (value.isEmpty())
         return false;

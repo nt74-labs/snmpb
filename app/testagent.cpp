@@ -543,58 +543,32 @@ void TestAgentDialog::ReadTcp()
     tcp_buf_[socket] += socket->readAll();
 
     // SNMP over TCP is one BER message per segment with no framing bytes
-    // (RFC 3417 s3); peel complete messages off the buffer. BER length:
-    // short form (one byte, high bit clear) or long form (first byte's
-    // low 7 bits count the length octets that follow).
-    //
-    // The peer is untrusted. A header that cannot open a real SNMP
-    // message (wrong tag, indefinite length, more than four length
-    // octets) or a declared length over 65535 -- more than a UDP
-    // datagram could even carry -- closes the connection: the previous
-    // code waited forever on a malformed header and reinterpreted a
-    // 2 GiB length as a negative int. The same bound keeps the
-    // partial-message buffer from growing without limit.
+    // (RFC 3417 s3): peel complete messages off the buffer. The framing
+    // rules live in SnmpBTestAgent::NextTcpMessage (unit-tested without
+    // sockets); this half only owns the socket reactions.
     QByteArray &buf = tcp_buf_[socket];
-    while (buf.size() >= 2)
+    for (;;)
     {
-        const unsigned char tag = static_cast<unsigned char>(buf[0]);
-        const unsigned char first = static_cast<unsigned char>(buf[1]);
-        quint64 length = 0;
-        int header = 2;
-        if (first & 0x80)
+        QByteArray message;
+        SnmpBTestAgent::FrameError error;
+        int bad_tag = 0;
+        quint64 bad_length = 0;
+        const SnmpBTestAgent::Frame verdict =
+            SnmpBTestAgent::NextTcpMessage(buf, &message, &error,
+                                           &bad_tag, &bad_length);
+        if (verdict == SnmpBTestAgent::Frame::NeedMore)
+            break;
+        if (verdict == SnmpBTestAgent::Frame::Fatal)
         {
-            const int count = first & 0x7f;
-            if (count == 0 || count > 4)
-            {
+            if (error == SnmpBTestAgent::FrameError::BadHeader)
                 Count(tr("tcp: malformed BER header, connection closed"));
-                buf.clear();
-                socket->close();
-                return;
-            }
-            if (buf.size() < 2 + count)
-                break;      // the length octets have not arrived yet
-            for (int i = 0; i < count; i++)
-                length = (length << 8) +
-                         static_cast<unsigned char>(buf[2 + i]);
-            header = 2 + count;
-        }
-        else
-        {
-            length = first;
-        }
-        if (tag != 0x30 || length > 65535)
-        {
-            Count(tr("tcp: not an SNMP message (tag %1, length %2), "
-                     "connection closed").arg(tag).arg(length));
+            else
+                Count(tr("tcp: not an SNMP message (tag %1, length %2), "
+                         "connection closed").arg(bad_tag).arg(bad_length));
             buf.clear();
             socket->close();
             return;
         }
-        if (buf.size() < header + int(length))
-            break;          // the rest of the message has not arrived
-
-        const QByteArray message = buf.left(header + int(length));
-        buf.remove(0, header + int(length));
         // QPointer: the delayed-answer path below may outlive the socket
         // (the peer can disconnect while the fault delay runs); a raw
         // capture wrote into freed memory.
