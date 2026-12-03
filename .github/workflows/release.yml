@@ -31,6 +31,10 @@ name: release
 on:
   push:
     tags: ['v*']
+  # Manual escape hatch: Actions tab -> release -> Run workflow, pick a
+  # branch or tag, and rebuild the release without pushing a new tag.
+  # The tag-push path with its guarded preflight stays the official one.
+  workflow_dispatch: {}
 
 concurrency:
   group: release-${{ github.ref }}
