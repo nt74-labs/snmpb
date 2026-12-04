@@ -866,6 +866,25 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
     </message>
 </context>
 <context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation>Råbyte</translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation>Byten som agenten skickade, som ett hexadecimalt rutnät</translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation>(inga oktetter)</translation>
+    </message>
+</context>
+<context>
     <name>MainW</name>
     <message>
         <source>&amp;Settings</source>
@@ -1758,6 +1777,10 @@ Spara en kopia i din MIB-samling i stället.</translation>
         <translation>Startar MIB-verifiering…</translation>
     </message>
     <message>
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>MIB-kompilatorn producerade ingen modul från den här filen.</translation>
+    </message>
+    <message>
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Verifiering klar. %1, %2, %3</translation>
@@ -1766,21 +1789,21 @@ Spara en kopia i din MIB-samling i stället.</translation>
         <source>%n errors</source>
         <translation>
             <numerusform>%n fel</numerusform>
-            <numerusform>['%n fel', '%n fel']</numerusform>
+            <numerusform>[&apos;%n fel&apos;, &apos;%n fel&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n warnings</source>
         <translation>
             <numerusform>%n varningar</numerusform>
-            <numerusform>['%n varning', '%n varningar']</numerusform>
+            <numerusform>[&apos;%n varning&apos;, &apos;%n varningar&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n infos</source>
         <translation>
             <numerusform>%n info</numerusform>
-            <numerusform>['%n info', '%n info']</numerusform>
+            <numerusform>[&apos;%n info&apos;, &apos;%n info&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1799,14 +1822,14 @@ Spara en kopia i din MIB-samling i stället.</translation>
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n notis(er) -- tryck F7 för att lista dem.</numerusform>
-            <numerusform>['%n anteckning -- tryck F7 för att visa dem.', '%n anteckningar -- tryck F7 för att visa dem.']</numerusform>
+            <numerusform>[&apos;%n anteckning -- tryck F7 för att visa dem.&apos;, &apos;%n anteckningar -- tryck F7 för att visa dem.&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint: %n problem</numerusform>
-            <numerusform>['Lint: %n problem', 'Lint: %n problem']</numerusform>
+            <numerusform>[&apos;Lint: %n problem&apos;, &apos;Lint: %n problem&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1906,7 +1929,7 @@ Spara en kopia i din MIB-samling i stället.</translation>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
             <numerusform>%n MIB-modul(er) har extraherats. Följande MIB-moduler skapades: %1</numerusform>
-            <numerusform>['%n MIB-modul har extraherats. Följande MIB-moduler skapades: %1', '%n MIB-moduler har extraherats. Följande MIB-moduler skapades: %1']</numerusform>
+            <numerusform>[&apos;%n MIB-modul har extraherats. Följande MIB-moduler skapades: %1&apos;, &apos;%n MIB-moduler har extraherats. Följande MIB-moduler skapades: %1&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1980,21 +2003,21 @@ Spara en kopia i din MIB-samling i stället.</translation>
         <source>%n file(s) selected</source>
         <translation>
             <numerusform>%n fil(er) valda</numerusform>
-            <numerusform>['%n fil vald', '%n filer valda']</numerusform>
+            <numerusform>[&apos;%n fil vald&apos;, &apos;%n filer valda&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n file(s) will be skipped (not a MIB)</source>
         <translation>
             <numerusform>%n fil(er) hoppas över (inte en MIB)</numerusform>
-            <numerusform>['%n fil kommer att hoppas över (inte en MIB)', '%n filer kommer att hoppas över (inte en MIB)']</numerusform>
+            <numerusform>[&apos;%n fil kommer att hoppas över (inte en MIB)&apos;, &apos;%n filer kommer att hoppas över (inte en MIB)&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n module(s) to import</source>
         <translation>
             <numerusform>%n modul(er) att importera</numerusform>
-            <numerusform>['%n modul att importera', '%n moduler att importera']</numerusform>
+            <numerusform>[&apos;%n modul att importera&apos;, &apos;%n moduler att importera&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2266,7 +2289,7 @@ Vill du ersätta den?</translation>
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>%n modul(er) är redan inlästa vid varje start.</numerusform>
-            <numerusform>['%n modul är redan inläst vid varje start.', '%n moduler är redan inlästa vid varje start.']</numerusform>
+            <numerusform>[&apos;%n modul är redan inläst vid varje start.&apos;, &apos;%n moduler är redan inlästa vid varje start.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2305,7 +2328,7 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia –
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>Flytta %n modulfil(er) till papperskorgen?</numerusform>
-            <numerusform>['Flytta %n modulfil till papperskorgen?', 'Flytta %n modulfiler till papperskorgen?']</numerusform>
+            <numerusform>[&apos;Flytta %n modulfil till papperskorgen?&apos;, &apos;Flytta %n modulfiler till papperskorgen?&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2335,7 +2358,7 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia –
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>Försöker igen med %n modul(er) före resten: kompilatorn läser dem bara i ett nytt träd.</numerusform>
-            <numerusform>['Försöker igen med %n modul före resten: kompilatorn läser dem endast i ett nytt träd.', 'Försöker igen med %n moduler före resten: kompilatorn läser dem endast i ett nytt träd.']</numerusform>
+            <numerusform>[&apos;Försöker igen med %n modul före resten: kompilatorn läser dem endast i ett nytt träd.&apos;, &apos;Försöker igen med %n moduler före resten: kompilatorn läser dem endast i ett nytt träd.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -3564,6 +3587,10 @@ Avbryter.</translation>
     <message>
         <source>%1 — Variable Binding</source>
         <translation>%1 — Variabelbindning</translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
+        <translation>%1 byte valda från 0x%2</translation>
     </message>
 </context>
 <context>

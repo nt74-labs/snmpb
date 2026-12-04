@@ -866,6 +866,25 @@ A porta é um número entre 1 e 65535: o SNMP utiliza a 161 para consultas e a 1
     </message>
 </context>
 <context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation>Bytes em bruto</translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation>Os bytes enviados pelo agente, como grelha hexadecimal</translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation>(sem octetos)</translation>
+    </message>
+</context>
+<context>
     <name>MainW</name>
     <message>
         <source>&amp;Settings</source>
@@ -1758,6 +1777,10 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
         <translation>A iniciar a verificação do MIB…</translation>
     </message>
     <message>
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>O compilador MIB não produziu nenhum módulo a partir deste ficheiro.</translation>
+    </message>
+    <message>
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Verificação concluída. %1, %2, %3</translation>
@@ -1766,21 +1789,21 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
         <source>%n errors</source>
         <translation>
             <numerusform>%n erros</numerusform>
-            <numerusform>['%n erro', '%n erros']</numerusform>
+            <numerusform>[&apos;%n erro&apos;, &apos;%n erros&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n warnings</source>
         <translation>
             <numerusform>%n avisos</numerusform>
-            <numerusform>['%n aviso', '%n avisos']</numerusform>
+            <numerusform>[&apos;%n aviso&apos;, &apos;%n avisos&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n infos</source>
         <translation>
             <numerusform>%n informações</numerusform>
-            <numerusform>['%n informação', '%n informações']</numerusform>
+            <numerusform>[&apos;%n informação&apos;, &apos;%n informações&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1799,14 +1822,14 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n nota(s) -- prima F7 para as listar.</numerusform>
-            <numerusform>['%n nota -- pressione F7 para listá-la.', '%n notas -- pressione F7 para listá-las.']</numerusform>
+            <numerusform>[&apos;%n nota -- pressione F7 para listá-la.&apos;, &apos;%n notas -- pressione F7 para listá-las.&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint: %n problema(s)</numerusform>
-            <numerusform>['Lint: %n problema', 'Lint: %n problemas']</numerusform>
+            <numerusform>[&apos;Lint: %n problema&apos;, &apos;Lint: %n problemas&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1906,7 +1929,7 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
             <numerusform>Foram extraídos %n módulo(s) MIB. Foram criados os seguintes módulos MIB: %1</numerusform>
-            <numerusform>['%n módulo MIB foi extraído. Os seguintes módulos MIB foram criados: %1', '%n módulos MIB foram extraídos. Os seguintes módulos MIB foram criados: %1']</numerusform>
+            <numerusform>[&apos;%n módulo MIB foi extraído. Os seguintes módulos MIB foram criados: %1&apos;, &apos;%n módulos MIB foram extraídos. Os seguintes módulos MIB foram criados: %1&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1980,21 +2003,21 @@ Guarde, em vez disso, uma cópia na sua coleção de MIB.</translation>
         <source>%n file(s) selected</source>
         <translation>
             <numerusform>%n ficheiro(s) selecionado(s)</numerusform>
-            <numerusform>['%n arquivo selecionado', '%n arquivos selecionados']</numerusform>
+            <numerusform>[&apos;%n arquivo selecionado&apos;, &apos;%n arquivos selecionados&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n file(s) will be skipped (not a MIB)</source>
         <translation>
             <numerusform>%n ficheiro(s) serão ignorados (não são MIBs)</numerusform>
-            <numerusform>['%n arquivo será ignorado (não é um MIB)', '%n arquivos serão ignorados (não são MIBs)']</numerusform>
+            <numerusform>[&apos;%n arquivo será ignorado (não é um MIB)&apos;, &apos;%n arquivos serão ignorados (não são MIBs)&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n module(s) to import</source>
         <translation>
             <numerusform>%n módulo(s) a importar</numerusform>
-            <numerusform>['%n módulo para importar', '%n módulos para importar']</numerusform>
+            <numerusform>[&apos;%n módulo para importar&apos;, &apos;%n módulos para importar&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2266,7 +2289,7 @@ Substituir?</translation>
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>%n módulo(s) já estão carregados em cada arranque.</numerusform>
-            <numerusform>['%n módulo já é carregado em cada inicialização.', '%n módulos já são carregados em cada inicialização.']</numerusform>
+            <numerusform>[&apos;%n módulo já é carregado em cada inicialização.&apos;, &apos;%n módulos já são carregados em cada inicialização.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2305,7 +2328,7 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>Mover %n ficheiro(s) de módulo para o lixo?</numerusform>
-            <numerusform>['Mover %n arquivo de módulo para a lixeira?', 'Mover %n arquivos de módulo para a lixeira?']</numerusform>
+            <numerusform>[&apos;Mover %n arquivo de módulo para a lixeira?&apos;, &apos;Mover %n arquivos de módulo para a lixeira?&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2335,7 +2358,7 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>A tentar novamente %n módulo(s) antes dos restantes: o compilador só os lê numa árvore nova.</numerusform>
-            <numerusform>['Tentando novamente %n módulo antes dos demais: o compilador só o lê em uma árvore nova.', 'Tentando novamente %n módulos antes dos demais: o compilador só os lê em uma árvore nova.']</numerusform>
+            <numerusform>[&apos;Tentando novamente %n módulo antes dos demais: o compilador só o lê em uma árvore nova.&apos;, &apos;Tentando novamente %n módulos antes dos demais: o compilador só os lê em uma árvore nova.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -3564,6 +3587,10 @@ A abortar.</translation>
     <message>
         <source>%1 — Variable Binding</source>
         <translation>%1 — Vinculação de variável</translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
+        <translation>%1 byte(s) selecionados a partir de 0x%2</translation>
     </message>
 </context>
 <context>

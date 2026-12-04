@@ -866,6 +866,25 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa la 161 per le query e la
     </message>
 </context>
 <context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation>Byte grezzi</translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation>I byte inviati dall'agente, come griglia esadecimale</translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation>(nessun ottetto)</translation>
+    </message>
+</context>
+<context>
     <name>MainW</name>
     <message>
         <source>&amp;Settings</source>
@@ -1727,7 +1746,7 @@ Salvarle prima di chiudere?</translation>
     </message>
     <message>
         <source>Replace All cannot run backward when the replacement contains the search text: it would keep finding the text it just inserted. Search forward instead, or use a replacement that does not contain the search text.</source>
-        <translation>Sostituisci tutto non può procedere all'indietro quando il testo di sostituzione contiene il testo cercato: continuerebbe a trovare il testo appena inserito. Cerca in avanti oppure usa una sostituzione che non contenga il testo cercato.</translation>
+        <translation>Sostituisci tutto non può procedere all&apos;indietro quando il testo di sostituzione contiene il testo cercato: continuerebbe a trovare il testo appena inserito. Cerca in avanti oppure usa una sostituzione che non contenga il testo cercato.</translation>
     </message>
     <message>
         <source>%1 is read-only.
@@ -1758,6 +1777,10 @@ Salvarne invece una copia nella raccolta MIB.</translation>
         <translation>Avvio verifica MIB…</translation>
     </message>
     <message>
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>Il compilatore MIB non ha prodotto alcun modulo da questo file.</translation>
+    </message>
+    <message>
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Verifica completata. %1, %2, %3</translation>
@@ -1766,21 +1789,21 @@ Salvarne invece una copia nella raccolta MIB.</translation>
         <source>%n errors</source>
         <translation>
             <numerusform>%n errori</numerusform>
-            <numerusform>['%n errore', '%n errori']</numerusform>
+            <numerusform>[&apos;%n errore&apos;, &apos;%n errori&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n warnings</source>
         <translation>
             <numerusform>%n avvisi</numerusform>
-            <numerusform>['%n avviso', '%n avvisi']</numerusform>
+            <numerusform>[&apos;%n avviso&apos;, &apos;%n avvisi&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n infos</source>
         <translation>
             <numerusform>%n informazioni</numerusform>
-            <numerusform>['%n informazione', '%n informazioni']</numerusform>
+            <numerusform>[&apos;%n informazione&apos;, &apos;%n informazioni&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1799,14 +1822,14 @@ Salvarne invece una copia nella raccolta MIB.</translation>
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n nota/e -- premere F7 per elencarle.</numerusform>
-            <numerusform>['%n nota -- premi F7 per elencarla.', '%n note -- premi F7 per elencarle.']</numerusform>
+            <numerusform>[&apos;%n nota -- premi F7 per elencarla.&apos;, &apos;%n note -- premi F7 per elencarle.&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint: %n problema/i</numerusform>
-            <numerusform>['Lint: %n problema', 'Lint: %n problemi']</numerusform>
+            <numerusform>[&apos;Lint: %n problema&apos;, &apos;Lint: %n problemi&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1906,7 +1929,7 @@ Salvarne invece una copia nella raccolta MIB.</translation>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
             <numerusform>%n modulo/i MIB estratti. Sono stati creati i seguenti moduli MIB: %1</numerusform>
-            <numerusform>['%n modulo MIB è stato estratto. È stato creato il seguente modulo MIB: %1', '%n moduli MIB sono stati estratti. Sono stati creati i seguenti moduli MIB: %1']</numerusform>
+            <numerusform>[&apos;%n modulo MIB è stato estratto. È stato creato il seguente modulo MIB: %1&apos;, &apos;%n moduli MIB sono stati estratti. Sono stati creati i seguenti moduli MIB: %1&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1980,21 +2003,21 @@ Salvarne invece una copia nella raccolta MIB.</translation>
         <source>%n file(s) selected</source>
         <translation>
             <numerusform>%n file selezionati</numerusform>
-            <numerusform>['%n file selezionato', '%n file selezionati']</numerusform>
+            <numerusform>[&apos;%n file selezionato&apos;, &apos;%n file selezionati&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n file(s) will be skipped (not a MIB)</source>
         <translation>
             <numerusform>%n file verranno ignorati (non sono file MIB)</numerusform>
-            <numerusform>['%n file verrà ignorato (non è un MIB)', '%n file verranno ignorati (non sono MIB)']</numerusform>
+            <numerusform>[&apos;%n file verrà ignorato (non è un MIB)&apos;, &apos;%n file verranno ignorati (non sono MIB)&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n module(s) to import</source>
         <translation>
             <numerusform>%n moduli da importare</numerusform>
-            <numerusform>['%n modulo da importare', '%n moduli da importare']</numerusform>
+            <numerusform>[&apos;%n modulo da importare&apos;, &apos;%n moduli da importare&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2266,7 +2289,7 @@ Sostituirlo?</translation>
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>%n modulo/i sono già caricati a ogni avvio.</numerusform>
-            <numerusform>['%n modulo è già caricato a ogni avvio.', '%n moduli sono già caricati a ogni avvio.']</numerusform>
+            <numerusform>[&apos;%n modulo è già caricato a ogni avvio.&apos;, &apos;%n moduli sono già caricati a ogni avvio.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2305,7 +2328,7 @@ Usa Rimuovi per interrompere la compilazione di un modulo, oppure Importa una co
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>Spostare %n file di modulo nel cestino?</numerusform>
-            <numerusform>['Spostare %n file di modulo nel cestino?', 'Spostare %n file di modulo nel cestino?']</numerusform>
+            <numerusform>[&apos;Spostare %n file di modulo nel cestino?&apos;, &apos;Spostare %n file di modulo nel cestino?&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2335,7 +2358,7 @@ Usa Rimuovi per interrompere la compilazione di un modulo, oppure Importa una co
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>Nuovo tentativo per %n modulo/i prima degli altri: il compilatore li legge solo su un albero appena creato.</numerusform>
-            <numerusform>['Nuovo tentativo per %n modulo prima degli altri: il compilatore lo legge solo su un albero nuovo.', 'Nuovo tentativo per %n moduli prima degli altri: il compilatore li legge solo su un albero nuovo.']</numerusform>
+            <numerusform>[&apos;Nuovo tentativo per %n modulo prima degli altri: il compilatore lo legge solo su un albero nuovo.&apos;, &apos;Nuovo tentativo per %n moduli prima degli altri: il compilatore li legge solo su un albero nuovo.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -3564,6 +3587,10 @@ Interruzione.</translation>
     <message>
         <source>%1 — Variable Binding</source>
         <translation>%1 — Variable Binding</translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
+        <translation>%1 byte selezionati da 0x%2</translation>
     </message>
 </context>
 <context>

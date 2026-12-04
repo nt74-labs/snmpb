@@ -7,7 +7,6 @@
 #include "hexview.h"
 #include "valueformatter.h"
 
-#include <QButtonGroup>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QFontDatabase>
@@ -178,45 +177,21 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     m_valueMeta->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
     m_hex = new QCheckBox(tr("Show hex"), content);
-    m_hex->setToolTip(tr("Show the bytes the agent sent in a byte pane "
+    m_hex->setToolTip(tr("Show the bytes the agent sent as a hex dump "
                          "instead of the rendered text"));
     m_hex->setEnabled(false);
-
-    auto *modeGroup = new QButtonGroup(this);
-    m_modeHex = new QToolButton(content);
-    m_modeHex->setText(QStringLiteral("HEX"));
-    m_modeHex->setCheckable(true);
-    m_modeHex->setChecked(true);
-    m_modeHex->setAutoRaise(true);
-    m_modeHex->setToolTip(tr("Show the bytes as hexadecimal"));
-    m_modeAscii = new QToolButton(content);
-    m_modeAscii->setText(QStringLiteral("ASCII"));
-    m_modeAscii->setCheckable(true);
-    m_modeAscii->setAutoRaise(true);
-    m_modeAscii->setToolTip(tr("Show the bytes as ASCII text"));
-    m_modeDec = new QToolButton(content);
-    m_modeDec->setText(QStringLiteral("DEC"));
-    m_modeDec->setCheckable(true);
-    m_modeDec->setAutoRaise(true);
-    m_modeDec->setToolTip(tr("Show the bytes as decimal values"));
-    modeGroup->addButton(m_modeHex);
-    modeGroup->addButton(m_modeAscii);
-    modeGroup->addButton(m_modeDec);
-    modeGroup->setExclusive(true);
 
     auto *valueMetaRow = new QHBoxLayout;
     valueMetaRow->setContentsMargins(0, 0, 0, 0);
     valueMetaRow->setSpacing(8);
     valueMetaRow->addWidget(m_valueMeta, 1);
-    valueMetaRow->addWidget(m_modeHex);
-    valueMetaRow->addWidget(m_modeAscii);
-    valueMetaRow->addWidget(m_modeDec);
     valueMetaRow->addWidget(m_hex);
     body->addLayout(valueMetaRow);
 
     // The value area is a stack: the rendered text on one page, the byte
-    // pane on the other. The checkbox flips the page; the mode buttons
-    // choose the pane's rendering.
+    // pane on the other. The checkbox flips the page; the pane itself is
+    // always the hexadecimal grid, matching the hex dump the text page
+    // appends.
     m_valueStack = new QStackedWidget(content);
     m_valueStack->setContentsMargins(0, 0, 0, 0);
 
@@ -303,15 +278,6 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     connect(m_hex, &QCheckBox::toggled, this, &QueryDetailDialog::hexToggled);
     connect(m_hexView, &HexView::selectionChanged, this,
             &QueryDetailDialog::hexSelectionChanged);
-    connect(m_modeHex, &QToolButton::clicked, this, [this]() {
-        m_hexView->SetMode(HexView::Hex);
-    });
-    connect(m_modeAscii, &QToolButton::clicked, this, [this]() {
-        m_hexView->SetMode(HexView::Ascii);
-    });
-    connect(m_modeDec, &QToolButton::clicked, this, [this]() {
-        m_hexView->SetMode(HexView::Decimal);
-    });
     connect(copy_value, &QPushButton::clicked, this,
             &QueryDetailDialog::copyValue);
     connect(copy_row, &QPushButton::clicked, this,
@@ -358,10 +324,7 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
 
     setTabOrder(m_copyOid, m_value);
     setTabOrder(m_value, m_hex);
-    setTabOrder(m_hex, m_modeHex);
-    setTabOrder(m_modeHex, m_modeAscii);
-    setTabOrder(m_modeAscii, m_modeDec);
-    setTabOrder(m_modeDec, m_get);
+    setTabOrder(m_hex, m_get);
     setTabOrder(m_get, m_get_next);
     setTabOrder(m_get_next, m_walk);
     setTabOrder(m_walk, m_table);
@@ -596,10 +559,6 @@ void QueryDetailDialog::UpdateValueDisplay()
         m_value->setPlainText(m_entry.value);
         m_valueStack->setCurrentWidget(m_value);
     }
-
-    // The mode buttons mean something only while the pane is up.
-    for (QToolButton *button : {m_modeHex, m_modeAscii, m_modeDec})
-        button->setVisible(raw);
 }
 
 void QueryDetailDialog::hexToggled(bool)
