@@ -327,12 +327,11 @@ QString BuildStyleSheet(const QPalette &palette)
         "QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox { border: 1px solid %LINE%; border-radius: 4px; padding: 2px 6px; background: %BASE%; selection-background-color: %ACCENT%; selection-color: %ACCENT_TEXT%; }"
         "QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: %FOCUS%; }"
 
-        // Spin steppers: the arrows come from the proxy style (ink from the
-        // palette, invisible-arrow fix); here the buttons get the same
-        // hover/pressed feedback every other quiet control has.
-        "QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button { background: transparent; border: none; }"
-        "QSpinBox::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background: %HOVER%; border-radius: 3px; }"
-        "QSpinBox::up-button:pressed, QSpinBox::down-button:pressed, QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed { background: %PRESSED%; border-radius: 3px; }"
+        // No QSpinBox::up-button/down-button rules here on purpose: styling
+        // that subcontrol without re-declaring its position/size resets the
+        // stepper geometry and the buttons vanish. The arrows themselves are
+        // painted by the proxy style (ink from the palette), which also
+        // brightens them on hover, so a QSS hover fill would add nothing.
 
         // Buttons: quiet rectangles; the default button gets the accent.
         "QPushButton { background: %BUTTON%; border: 1px solid %LINE%; border-radius: 4px; padding: 3px 12px; }"
