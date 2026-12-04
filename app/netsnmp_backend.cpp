@@ -90,9 +90,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdio>
 #include <cstring>
 #ifndef _WIN32
 #include <syslog.h>   // LOG_ERR / LOG_WARNING
+#include <unistd.h>   // pipe / dup / dup2 / read / close
 #endif
 // On Windows net-snmp's own <net-snmp/library/snmp_logging.h>, included
 // above, defines the LOG_* priority constants syslog.h carries on Unix;
@@ -908,12 +910,39 @@ public:
             info.suffix() == QLatin1String("my");
 
         loading_ = true;
+        delivered_ = 0;
 
         QString loaded;
 
         if (looks_like_file)
         {
-            if (!read_mib(nameOrFile.toLocal8Bit().constData()))
+            const QByteArray path = nameOrFile.toLocal8Bit();
+            const CapturedParse parse = ReadMibCaptured(path.constData());
+
+            // Deliver what the LOGGING callback did not. On builds where the
+            // callback works, the messages already reached handler_ and
+            // delivered_ is non-zero, so the capture is discarded rather than
+            // reporting everything twice.
+            if (delivered_ == 0)
+                EmitCaptured(parse.text, nameOrFile);
+
+            // The capture is a best effort; the parse error count is not. If
+            // the compiler was unhappy but nothing reached the caller, say so
+            // with what is known -- the count -- instead of leaving a false
+            // impression of success.
+            if (delivered_ == 0 && parse.errors > 0)
+            {
+                MibError error;
+                error.path = nameOrFile;
+                error.severity = 0;
+                error.message =
+                    QStringLiteral("The MIB compiler reported %1 parse "
+                                   "error(s) reading this file.")
+                        .arg(parse.errors);
+                Deliver(error);
+            }
+
+            if (!parse.ok)
                 loading_ = false;
             else
                 loaded = ModuleNameForFile(nameOrFile);
@@ -1253,16 +1282,26 @@ private:
         else if (priority <= LOG_WARNING)
             severity = 4;
 
+        error.severity = severity;
+        error.message = QString::fromUtf8(message).trimmed();
+        Deliver(error);
+    }
+
+    // The caller's filter and the delivery bookkeeping in one place, so the
+    // LOGGING callback (OnLog) and the stderr capture (EmitCaptured) cannot
+    // drift apart in what they pass on.
+    void Deliver(MibError error)
+    {
         // MibErrorLevel is the caller's filter, and it is applied here because
         // net-snmp has no equivalent notion.
         switch (level_)
         {
         case MibErrorLevel::Errors:
-            if (severity > 3)
+            if (error.severity > 3)
                 return;
             break;
         case MibErrorLevel::Warnings:
-            if (severity > 5)
+            if (error.severity > 5)
                 return;
             break;
         case MibErrorLevel::All:
@@ -1270,9 +1309,112 @@ private:
             break;
         }
 
-        error.severity = severity;
-        error.message = QString::fromUtf8(message).trimmed();
+        ++delivered_;
         handler_(error);
+    }
+
+    // Splits the stderr text captured around a parse into diagnostics and
+    // delivers each through the caller's handler. Severity: net-snmp prefixes
+    // its warnings with "Warning"; every other parse diagnostic comes from
+    // print_error() at LOG_ERR. The line number uses the same pattern OnLog
+    // matches, because the messages carry it in the same words.
+    void EmitCaptured(const QString &text, const QString &path)
+    {
+        if (!loading_ || !handler_ || text.isEmpty())
+            return;
+
+        static const QRegularExpression line_re(
+            QStringLiteral("line (\\d+)"));
+
+        const QStringList lines = text.split(QLatin1Char('\n'));
+        for (QString line : lines)
+        {
+            line = line.trimmed();
+            if (line.isEmpty())
+                continue;
+
+            MibError error;
+            error.path = path;
+            if (const auto m = line_re.match(line); m.hasMatch())
+                error.line = m.captured(1).toInt();
+            error.severity = line.startsWith(QStringLiteral("Warning")) ? 4 : 0;
+            error.message = line;
+            Deliver(error);
+        }
+    }
+
+    // Why a capture exists at all: on net-snmp 5.9.5.x the LOGGING callback
+    // delivery broke for every message more severe than the handler's
+    // registered priority, and a callback handler registered with
+    // snmp_enable_calllog() receives nothing at all -- verified against
+    // 5.9.5.2 with a probe program, while snmptranslate on the same file
+    // still printed the diagnostics because it runs with no enabled handler
+    // and net-snmp falls back to stderr. So during a parse the diagnostics
+    // end up on stderr, which a GUI has no use for. This reads a MIB file
+    // with stderr redirected into a pipe and returns what net-snmp wrote,
+    // together with the delta of get_mib_parse_error_count() -- that counter
+    // is authoritative on every net-snmp build regardless of logging, and
+    // brackets the read because it only resets on a full library teardown.
+    struct CapturedParse
+    {
+        bool ok = false;     // read_mib()'s own answer
+        QString text;        // diagnostics net-snmp wrote to stderr
+        int errors = 0;      // get_mib_parse_error_count() delta
+    };
+
+    CapturedParse ReadMibCaptured(const char *path)
+    {
+        CapturedParse out;
+        const int before = get_mib_parse_error_count();
+
+        // With any handler enabled, net-snmp 5.9.5.x delivers nothing to it
+        // and the stderr fallback stays off -- both capture routes die at
+        // once. Disabling the handlers for the duration of the parse is what
+        // makes the fallback (and therefore the capture) produce text; the
+        // callback handler comes back on the way out. A side effect worth
+        // having: nothing is delivered twice, since the callback is off
+        // while the capture runs.
+        snmp_disable_log();
+
+#ifndef _WIN32
+        int savedErr = -1;
+        int fds[2] = { -1, -1 };
+        const bool piped = pipe(fds) == 0;
+        if (piped)
+        {
+            fflush(stderr);
+            savedErr = dup(STDERR_FILENO);
+            dup2(fds[1], STDERR_FILENO);
+        }
+#endif
+
+        out.ok = read_mib(path) != 0;
+
+#ifndef _WIN32
+        if (piped)
+        {
+            // Restore stderr before reading: the redirected fd 2 is the last
+            // write end of the pipe, and read() only sees EOF once it is
+            // closed.
+            fflush(stderr);
+            dup2(savedErr, STDERR_FILENO);
+            close(savedErr);
+            close(fds[1]);
+
+            char buf[4096];
+            ssize_t n;
+            while ((n = read(fds[0], buf, sizeof(buf))) > 0)
+                out.text += QString::fromUtf8(buf, int(n));
+            close(fds[0]);
+        }
+#endif
+
+        // The constructor's snmp_enable_calllog() is the state this helper
+        // is written against; putting it back keeps disable/enable paired.
+        snmp_enable_calllog();
+
+        out.errors = get_mib_parse_error_count() - before;
+        return out;
     }
 
     static int LogTrampoline(int, int, void *serverarg, void *)
@@ -1558,6 +1700,11 @@ private:
     MibErrorLevel level_ = MibErrorLevel::Errors;
     bool initialised_ = false;
     bool loading_ = false;
+
+    // Diagnostics that reached handler_ during the current LoadModule(): the
+    // double-report guard between the LOGGING callback and the stderr
+    // capture. Reset at the top of every load.
+    int delivered_ = 0;
 
     QStringList paths_;
 
