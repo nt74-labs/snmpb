@@ -866,6 +866,25 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
 </context>
 <context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation>原始字节</translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation>代理发送的字节，以十六进制网格显示</translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation>(无八位组)</translation>
+    </message>
+</context>
+<context>
     <name>MainW</name>
     <message>
         <source>&amp;Settings</source>
@@ -1756,6 +1775,10 @@ Save a copy into your MIB collection instead.</source>
     <message>
         <source>Starting MIB verification…</source>
         <translation>正在启动 MIB 验证…</translation>
+    </message>
+    <message>
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>MIB 编译器未能从此文件生成任何模块。</translation>
     </message>
     <message>
         <source>Verification complete. %1, %2, %3</source>
@@ -3552,6 +3575,10 @@ Aborting.</source>
     <message>
         <source>%1 — Variable Binding</source>
         <translation>%1 — 变量绑定</translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
+        <translation>已选择 %1 个字节，起始地址 0x%2</translation>
     </message>
 </context>
 <context>

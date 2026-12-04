@@ -108,9 +108,6 @@ private:
     QTextEdit *m_value;
     class HexView *m_hexView;
     QCheckBox *m_hex;
-    QToolButton *m_modeHex;
-    QToolButton *m_modeAscii;
-    QToolButton *m_modeDec;
     Row m_oid;
     Row m_instance;
     Row m_module;

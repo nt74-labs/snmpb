@@ -866,6 +866,25 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
 </context>
 <context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation>Ακατέργαστα bytes</translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation>Τα bytes που έστειλε ο agent, σε δεκαεξαδικό πλέγμα</translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation>(κανένα octet)</translation>
+    </message>
+</context>
+<context>
     <name>MainW</name>
     <message>
         <source>&amp;Settings</source>
@@ -1758,6 +1777,10 @@ Save a copy into your MIB collection instead.</source>
         <translation>Έναρξη επαλήθευσης MIB…</translation>
     </message>
     <message>
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>Ο μεταγλωττιστής MIB δεν παρήγαγε ενότητα από αυτό το αρχείο.</translation>
+    </message>
+    <message>
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Η επαλήθευση ολοκληρώθηκε. %1, %2, %3</translation>
@@ -1766,21 +1789,21 @@ Save a copy into your MIB collection instead.</source>
         <source>%n errors</source>
         <translation>
             <numerusform>%n σφάλματα</numerusform>
-            <numerusform>['%n σφάλμα', '%n σφάλματα']</numerusform>
+            <numerusform>[&apos;%n σφάλμα&apos;, &apos;%n σφάλματα&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n warnings</source>
         <translation>
             <numerusform>%n προειδοποιήσεις</numerusform>
-            <numerusform>['%n προειδοποίηση', '%n προειδοποιήσεις']</numerusform>
+            <numerusform>[&apos;%n προειδοποίηση&apos;, &apos;%n προειδοποιήσεις&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n infos</source>
         <translation>
             <numerusform>%n πληροφορίες</numerusform>
-            <numerusform>['%n πληροφορία', '%n πληροφορίες']</numerusform>
+            <numerusform>[&apos;%n πληροφορία&apos;, &apos;%n πληροφορίες&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1799,14 +1822,14 @@ Save a copy into your MIB collection instead.</source>
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n σημειώσεις -- πατήστε F7 για εμφάνιση.</numerusform>
-            <numerusform>['%n σημείωση -- πατήστε F7 για να την εμφανίσετε.', '%n σημειώσεις -- πατήστε F7 για να τις εμφανίσετε.']</numerusform>
+            <numerusform>[&apos;%n σημείωση -- πατήστε F7 για να την εμφανίσετε.&apos;, &apos;%n σημειώσεις -- πατήστε F7 για να τις εμφανίσετε.&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint: %n προβλήματα</numerusform>
-            <numerusform>['Lint: %n πρόβλημα', 'Lint: %n προβλήματα']</numerusform>
+            <numerusform>[&apos;Lint: %n πρόβλημα&apos;, &apos;Lint: %n προβλήματα&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1906,7 +1929,7 @@ Save a copy into your MIB collection instead.</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
             <numerusform>%n αρθρώματα MIB εξήχθησαν. Δημιουργήθηκαν τα ακόλουθα αρθρώματα MIB: %1</numerusform>
-            <numerusform>['%n άρθρωμα MIB έχει εξαχθεί. Δημιουργήθηκε το ακόλουθο άρθρωμα MIB: %1', '%n αρθρώματα MIB έχουν εξαχθεί. Δημιουργήθηκαν τα ακόλουθα αρθρώματα MIB: %1']</numerusform>
+            <numerusform>[&apos;%n άρθρωμα MIB έχει εξαχθεί. Δημιουργήθηκε το ακόλουθο άρθρωμα MIB: %1&apos;, &apos;%n αρθρώματα MIB έχουν εξαχθεί. Δημιουργήθηκαν τα ακόλουθα αρθρώματα MIB: %1&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1980,21 +2003,21 @@ Save a copy into your MIB collection instead.</source>
         <source>%n file(s) selected</source>
         <translation>
             <numerusform>%n επιλεγμένα αρχεία</numerusform>
-            <numerusform>['%n αρχείο επιλέχθηκε', '%n αρχεία επιλέχθηκαν']</numerusform>
+            <numerusform>[&apos;%n αρχείο επιλέχθηκε&apos;, &apos;%n αρχεία επιλέχθηκαν&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n file(s) will be skipped (not a MIB)</source>
         <translation>
             <numerusform>Θα παραλειφθούν %n αρχείο(α) (δεν είναι MIB)</numerusform>
-            <numerusform>['%n αρχείο θα παραλειφθεί (δεν είναι MIB)', '%n αρχεία θα παραλειφθούν (δεν είναι MIB)']</numerusform>
+            <numerusform>[&apos;%n αρχείο θα παραλειφθεί (δεν είναι MIB)&apos;, &apos;%n αρχεία θα παραλειφθούν (δεν είναι MIB)&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n module(s) to import</source>
         <translation>
             <numerusform>%n ενότητα(ες) προς εισαγωγή</numerusform>
-            <numerusform>['%n άρθρωμα προς εισαγωγή', '%n αρθρώματα προς εισαγωγή']</numerusform>
+            <numerusform>[&apos;%n άρθρωμα προς εισαγωγή&apos;, &apos;%n αρθρώματα προς εισαγωγή&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2266,7 +2289,7 @@ Replace it?</source>
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>%n ενότητα(-ες) MIB φορτώνονται ήδη σε κάθε εκκίνηση.</numerusform>
-            <numerusform>['%n άρθρωμα είναι ήδη φορτωμένο σε κάθε εκκίνηση.', '%n αρθρώματα είναι ήδη φορτωμένα σε κάθε εκκίνηση.']</numerusform>
+            <numerusform>[&apos;%n άρθρωμα είναι ήδη φορτωμένο σε κάθε εκκίνηση.&apos;, &apos;%n αρθρώματα είναι ήδη φορτωμένα σε κάθε εκκίνηση.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2305,7 +2328,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>Μετακίνηση %n αρχείου(-ων) ενότητας MIB στον κάδο απορριμμάτων;</numerusform>
-            <numerusform>['Μετακίνηση %n αρχείου αρθρώματος στον κάδο απορριμμάτων;', 'Μετακίνηση %n αρχείων αρθρωμάτων στον κάδο απορριμμάτων;']</numerusform>
+            <numerusform>[&apos;Μετακίνηση %n αρχείου αρθρώματος στον κάδο απορριμμάτων;&apos;, &apos;Μετακίνηση %n αρχείων αρθρωμάτων στον κάδο απορριμμάτων;&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2335,7 +2358,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>Νέα προσπάθεια για %n ενότητα(-ες) πριν από τις υπόλοιπες: ο μεταγλωττιστής τις διαβάζει μόνο σε νέο δέντρο.</numerusform>
-            <numerusform>['Επανάληψη για %n άρθρωμα πριν από τα υπόλοιπα: ο μεταγλωττιστής το διαβάζει μόνο σε νέο δέντρο.', 'Επανάληψη για %n αρθρώματα πριν από τα υπόλοιπα: ο μεταγλωττιστής τα διαβάζει μόνο σε νέο δέντρο.']</numerusform>
+            <numerusform>[&apos;Επανάληψη για %n άρθρωμα πριν από τα υπόλοιπα: ο μεταγλωττιστής το διαβάζει μόνο σε νέο δέντρο.&apos;, &apos;Επανάληψη για %n αρθρώματα πριν από τα υπόλοιπα: ο μεταγλωττιστής τα διαβάζει μόνο σε νέο δέντρο.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -3564,6 +3587,10 @@ Aborting.</source>
     <message>
         <source>%1 — Variable Binding</source>
         <translation>%1 — Δέσμευση μεταβλητής</translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
+        <translation>Επιλέχθηκαν %1 byte από 0x%2</translation>
     </message>
 </context>
 <context>

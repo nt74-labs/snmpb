@@ -6,17 +6,18 @@
 //
 // The pane is a small grid widget: a pinned column ruler (the octet index
 // 0..F, like a spreadsheet's column headers), an offset gutter on its own
-// band (the row headers), sixteen octets per row over a faint cell grid, an
-// ASCII gutter, and three view modes -- hexadecimal, ASCII, decimal --
-// because agents answer with all three kinds of payload and no single
-// rendering makes all of them readable.
+// band (the row headers), sixteen octets per row over a faint cell grid,
+// and the ASCII gutter on the right -- the one column layout every hex
+// editor shares. The octets are always hexadecimal: that is the form the
+// rest of the application shows too (the plain hex dump of a value), so
+// the pane and the text agree by construction.
 //
 // Selection works like a sheet: click to select an octet, drag or
 // shift-click to take a range, and the range fills with the application's
 // selection ink across both of its columns. Copy hands over exactly the
-// selected bytes in the current mode. Hovering still links the hex cell
-// with its ASCII character -- the one thing Wireshark's bytes pane got
-// right that a sheet does not do.
+// selected bytes. Hovering still links the hex cell with its ASCII
+// character -- the one thing Wireshark's bytes pane got right that a sheet
+// does not do.
 //
 // The pane is custom-painted rather than a text widget for the same
 // reason Wireshark's is: the hit-testing for hover and selection must be
@@ -39,27 +40,17 @@ class HexView : public QAbstractScrollArea
     Q_OBJECT
 
 public:
-    enum Mode
-    {
-        Hex,
-        Ascii,
-        Decimal
-    };
-
     explicit HexView(QWidget *parent = nullptr);
 
     void SetBytes(const QByteArray &bytes);
-    void SetMode(Mode mode);
-    Mode mode() const { return mode_; }
 
-    // The whole payload rendered in the current mode: what Copy offers when
+    // The whole payload rendered as the hex grid: what Copy offers when
     // nothing is selected. Rows are padded to the full grid, so the copied
     // text is the aligned table the pane shows.
     QString Text() const;
 
-    // The selected octets rendered in the current mode -- space-separated
-    // values in the hex and decimal modes, characters in the ASCII mode.
-    // The whole payload when nothing is selected.
+    // The selected octets rendered as hex -- space-separated values. The
+    // whole payload when nothing is selected.
     QString SelectedText() const;
 
     // The selection, as first octet and count; both -1 when empty.
@@ -68,7 +59,7 @@ public:
     int SelectionCount() const;
 
     // One row, padded to the full grid. Public because it is the format
-    // the unit tests pin: the grid must stay the classic one across modes.
+    // the unit tests pin: the grid must stay the classic one.
     QString RowText(int rowOffset) const;
 
 signals:
@@ -90,8 +81,8 @@ private:
     int RowBytes(int row) const;
 
     // Grid metrics, in characters. The gutter is the offset digits and the
-    // spacing that follows them; a cell is the two hex digits, the three
-    // decimal digits or the one ASCII character that stand for an octet.
+    // spacing that follows them; a cell is the two hex digits that stand
+    // for an octet.
     int CellPitch() const;
     int CellWidth() const;
     int GutterCols() const;
@@ -105,7 +96,7 @@ private:
     int ByteAt(const QPoint &position) const;
 
     // The viewport rectangle of one octet's cell: the hot region a hover
-    // outlines, in the mode's own column.
+    // outlines, in the octet's own column.
     QRectF HexCellRect(int row, int index) const;
     QRectF AsciiCellRect(int row, int index) const;
 
@@ -116,7 +107,6 @@ private:
     void EmitSelection();
 
     QByteArray bytes_;
-    Mode mode_ = Hex;
     int hovered_ = -1;      // the octet under the mouse, -1 when none
     int selAnchor_ = -1;    // where a selection started, -1 when none
     int selHead_ = -1;      // where it currently ends

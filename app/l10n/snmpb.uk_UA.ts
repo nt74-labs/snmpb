@@ -866,6 +866,25 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
 </context>
 <context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation>Необроблені байти</translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation>Байти, надіслані агентом, у вигляді шістнадцяткової сітки</translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation>(немає октетів)</translation>
+    </message>
+</context>
+<context>
     <name>MainW</name>
     <message>
         <source>&amp;Settings</source>
@@ -1758,6 +1777,10 @@ Save a copy into your MIB collection instead.</source>
         <translation>Початок перевірки MIB…</translation>
     </message>
     <message>
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>Компілятор MIB не створив жодного модуля з цього файлу.</translation>
+    </message>
+    <message>
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Перевірку завершено. %1, %2, %3</translation>
@@ -1766,24 +1789,24 @@ Save a copy into your MIB collection instead.</source>
         <source>%n errors</source>
         <translation>
             <numerusform>%n помилок</numerusform>
-            <numerusform>['%n помилка', '%n помилки', '%n помилок']</numerusform>
-            <numerusform>['%n помилка', '%n помилки', '%n помилок']</numerusform>
+            <numerusform>[&apos;%n помилка&apos;, &apos;%n помилки&apos;, &apos;%n помилок&apos;]</numerusform>
+            <numerusform>[&apos;%n помилка&apos;, &apos;%n помилки&apos;, &apos;%n помилок&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n warnings</source>
         <translation>
             <numerusform>%n попереджень</numerusform>
-            <numerusform>['%n попередження', '%n попередження', '%n попереджень']</numerusform>
-            <numerusform>['%n попередження', '%n попередження', '%n попереджень']</numerusform>
+            <numerusform>[&apos;%n попередження&apos;, &apos;%n попередження&apos;, &apos;%n попереджень&apos;]</numerusform>
+            <numerusform>[&apos;%n попередження&apos;, &apos;%n попередження&apos;, &apos;%n попереджень&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n infos</source>
         <translation>
             <numerusform>%n інформаційних повідомлень</numerusform>
-            <numerusform>['%n інформаційне повідомлення', '%n інформаційні повідомлення', '%n інформаційних повідомлень']</numerusform>
-            <numerusform>['%n інформаційне повідомлення', '%n інформаційні повідомлення', '%n інформаційних повідомлень']</numerusform>
+            <numerusform>[&apos;%n інформаційне повідомлення&apos;, &apos;%n інформаційні повідомлення&apos;, &apos;%n інформаційних повідомлень&apos;]</numerusform>
+            <numerusform>[&apos;%n інформаційне повідомлення&apos;, &apos;%n інформаційні повідомлення&apos;, &apos;%n інформаційних повідомлень&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1802,16 +1825,16 @@ Save a copy into your MIB collection instead.</source>
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n приміток -- натисніть F7, щоб переглянути їх.</numerusform>
-            <numerusform>['%n примітка -- натисніть F7, щоб переглянути її.', '%n примітки -- натисніть F7, щоб переглянути їх.', '%n приміток -- натисніть F7, щоб переглянути їх.']</numerusform>
-            <numerusform>['%n примітка -- натисніть F7, щоб переглянути їх.', '%n примітки -- натисніть F7, щоб переглянути їх.', '%n приміток -- натисніть F7, щоб переглянути їх.']</numerusform>
+            <numerusform>[&apos;%n примітка -- натисніть F7, щоб переглянути її.&apos;, &apos;%n примітки -- натисніть F7, щоб переглянути їх.&apos;, &apos;%n приміток -- натисніть F7, щоб переглянути їх.&apos;]</numerusform>
+            <numerusform>[&apos;%n примітка -- натисніть F7, щоб переглянути їх.&apos;, &apos;%n примітки -- натисніть F7, щоб переглянути їх.&apos;, &apos;%n приміток -- натисніть F7, щоб переглянути їх.&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint: %n проблем</numerusform>
-            <numerusform>['Перевірка: %n проблема', 'Перевірка: %n проблеми', 'Перевірка: %n проблем']</numerusform>
-            <numerusform>['Перевірка: %n проблема', 'Перевірка: %n проблеми', 'Перевірка: %n проблем']</numerusform>
+            <numerusform>[&apos;Перевірка: %n проблема&apos;, &apos;Перевірка: %n проблеми&apos;, &apos;Перевірка: %n проблем&apos;]</numerusform>
+            <numerusform>[&apos;Перевірка: %n проблема&apos;, &apos;Перевірка: %n проблеми&apos;, &apos;Перевірка: %n проблем&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1911,8 +1934,8 @@ Save a copy into your MIB collection instead.</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
             <numerusform>Видобуто модулів MIB: %n. Створено такі модулі MIB: %1</numerusform>
-            <numerusform>['Витягнуто %n модуль MIB. Створено такі модулі MIB: %1', 'Витягнуто %n модулі MIB. Створено такі модулі MIB: %1', 'Витягнуто %n модулів MIB. Створено такі модулі MIB: %1']</numerusform>
-            <numerusform>['Видобуто %n модуль MIB. Створено такі модулі MIB: %1', 'Видобуто %n модулі MIB. Створено такі модулі MIB: %1', 'Видобуто %n модулів MIB. Створено такі модулі MIB: %1']</numerusform>
+            <numerusform>[&apos;Витягнуто %n модуль MIB. Створено такі модулі MIB: %1&apos;, &apos;Витягнуто %n модулі MIB. Створено такі модулі MIB: %1&apos;, &apos;Витягнуто %n модулів MIB. Створено такі модулі MIB: %1&apos;]</numerusform>
+            <numerusform>[&apos;Видобуто %n модуль MIB. Створено такі модулі MIB: %1&apos;, &apos;Видобуто %n модулі MIB. Створено такі модулі MIB: %1&apos;, &apos;Видобуто %n модулів MIB. Створено такі модулі MIB: %1&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1986,24 +2009,24 @@ Save a copy into your MIB collection instead.</source>
         <source>%n file(s) selected</source>
         <translation>
             <numerusform>Вибрано файлів: %n</numerusform>
-            <numerusform>['Вибрано %n файл', 'Вибрано %n файли', 'Вибрано %n файлів']</numerusform>
-            <numerusform>['Вибрано %n файл', 'Вибрано %n файли', 'Вибрано %n файлів']</numerusform>
+            <numerusform>[&apos;Вибрано %n файл&apos;, &apos;Вибрано %n файли&apos;, &apos;Вибрано %n файлів&apos;]</numerusform>
+            <numerusform>[&apos;Вибрано %n файл&apos;, &apos;Вибрано %n файли&apos;, &apos;Вибрано %n файлів&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n file(s) will be skipped (not a MIB)</source>
         <translation>
             <numerusform>%n файл(ів) буде пропущено (не MIB)</numerusform>
-            <numerusform>['Буде пропущено %n файл (не MIB)', 'Буде пропущено %n файли (не MIB)', 'Буде пропущено %n файлів (не MIB)']</numerusform>
-            <numerusform>['Буде пропущено %n файл (не MIB)', 'Буде пропущено %n файли (не MIB)', 'Буде пропущено %n файлів (не MIB)']</numerusform>
+            <numerusform>[&apos;Буде пропущено %n файл (не MIB)&apos;, &apos;Буде пропущено %n файли (не MIB)&apos;, &apos;Буде пропущено %n файлів (не MIB)&apos;]</numerusform>
+            <numerusform>[&apos;Буде пропущено %n файл (не MIB)&apos;, &apos;Буде пропущено %n файли (не MIB)&apos;, &apos;Буде пропущено %n файлів (не MIB)&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n module(s) to import</source>
         <translation>
             <numerusform>%n модул(ів) буде імпортовано</numerusform>
-            <numerusform>['%n модуль для імпорту', '%n модулі для імпорту', '%n модулів для імпорту']</numerusform>
-            <numerusform>['%n модуль для імпорту', '%n модулі для імпорту', '%n модулів для імпорту']</numerusform>
+            <numerusform>[&apos;%n модуль для імпорту&apos;, &apos;%n модулі для імпорту&apos;, &apos;%n модулів для імпорту&apos;]</numerusform>
+            <numerusform>[&apos;%n модуль для імпорту&apos;, &apos;%n модулі для імпорту&apos;, &apos;%n модулів для імпорту&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2275,8 +2298,8 @@ Replace it?</source>
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>Уже завантажено %n модуль(ів) під час кожного запуску.</numerusform>
-            <numerusform>['%n модуль уже завантажується під час кожного запуску.', '%n модулі уже завантажуються під час кожного запуску.', '%n модулів уже завантажуються під час кожного запуску.']</numerusform>
-            <numerusform>['%n модуль уже завантажено під час кожного запуску.', '%n модулі уже завантажено під час кожного запуску.', '%n модулів уже завантажено під час кожного запуску.']</numerusform>
+            <numerusform>[&apos;%n модуль уже завантажується під час кожного запуску.&apos;, &apos;%n модулі уже завантажуються під час кожного запуску.&apos;, &apos;%n модулів уже завантажуються під час кожного запуску.&apos;]</numerusform>
+            <numerusform>[&apos;%n модуль уже завантажено під час кожного запуску.&apos;, &apos;%n модулі уже завантажено під час кожного запуску.&apos;, &apos;%n модулів уже завантажено під час кожного запуску.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2315,8 +2338,8 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>Перемістити %n файл(ів) модулів у кошик?</numerusform>
-            <numerusform>['Перемістити %n файл модуля до кошика?', 'Перемістити %n файли модулів до кошика?', 'Перемістити %n файлів модулів до кошика?']</numerusform>
-            <numerusform>['Перемістити %n файл модуля до кошика?', 'Перемістити %n файли модулів до кошика?', 'Перемістити %n файлів модулів до кошика?']</numerusform>
+            <numerusform>[&apos;Перемістити %n файл модуля до кошика?&apos;, &apos;Перемістити %n файли модулів до кошика?&apos;, &apos;Перемістити %n файлів модулів до кошика?&apos;]</numerusform>
+            <numerusform>[&apos;Перемістити %n файл модуля до кошика?&apos;, &apos;Перемістити %n файли модулів до кошика?&apos;, &apos;Перемістити %n файлів модулів до кошика?&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2346,8 +2369,8 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>Повторна спроба для %n модуль(ів) перед рештою: компілятор читає їх лише на чистому дереві.</numerusform>
-            <numerusform>['Повторна спроба для %n модуля перед рештою: компілятор читає їх лише на свіжому дереві.', 'Повторна спроба для %n модулів перед рештою: компілятор читає їх лише на свіжому дереві.', 'Повторна спроба для %n модулів перед рештою: компілятор читає їх лише на свіжому дереві.']</numerusform>
-            <numerusform>['Повторюємо %n модуль перед рештою: компілятор читає їх лише в новому дереві.', 'Повторюємо %n модулі перед рештою: компілятор читає їх лише в новому дереві.', 'Повторюємо %n модулів перед рештою: компілятор читає їх лише в новому дереві.']</numerusform>
+            <numerusform>[&apos;Повторна спроба для %n модуля перед рештою: компілятор читає їх лише на свіжому дереві.&apos;, &apos;Повторна спроба для %n модулів перед рештою: компілятор читає їх лише на свіжому дереві.&apos;, &apos;Повторна спроба для %n модулів перед рештою: компілятор читає їх лише на свіжому дереві.&apos;]</numerusform>
+            <numerusform>[&apos;Повторюємо %n модуль перед рештою: компілятор читає їх лише в новому дереві.&apos;, &apos;Повторюємо %n модулі перед рештою: компілятор читає їх лише в новому дереві.&apos;, &apos;Повторюємо %n модулів перед рештою: компілятор читає їх лише в новому дереві.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -3576,6 +3599,10 @@ Aborting.</source>
     <message>
         <source>%1 — Variable Binding</source>
         <translation>%1 — прив’язування змінної</translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
+        <translation>Вибрано %1 байт з 0x%2</translation>
     </message>
 </context>
 <context>

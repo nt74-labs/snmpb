@@ -866,6 +866,25 @@ Un puerto es un número entre 1 y 65535: SNMP usa 161 para consultas y 162 para 
     </message>
 </context>
 <context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation>Bytes sin procesar</translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation>Los bytes que envió el agente, como cuadrícula hexadecimal</translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation>(sin octetos)</translation>
+    </message>
+</context>
+<context>
     <name>MainW</name>
     <message>
         <source>&amp;Settings</source>
@@ -1758,6 +1777,10 @@ En su lugar, guarde una copia en su colección de MIB.</translation>
         <translation>Iniciando la verificación de MIB…</translation>
     </message>
     <message>
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>El compilador MIB no produjo ningún módulo a partir de este archivo.</translation>
+    </message>
+    <message>
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Verificación completada. %1, %2, %3</translation>
@@ -1766,21 +1789,21 @@ En su lugar, guarde una copia en su colección de MIB.</translation>
         <source>%n errors</source>
         <translation>
             <numerusform>%n errores</numerusform>
-            <numerusform>['%n error', '%n errores']</numerusform>
+            <numerusform>[&apos;%n error&apos;, &apos;%n errores&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n warnings</source>
         <translation>
             <numerusform>%n advertencias</numerusform>
-            <numerusform>['%n advertencia', '%n advertencias']</numerusform>
+            <numerusform>[&apos;%n advertencia&apos;, &apos;%n advertencias&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n infos</source>
         <translation>
             <numerusform>%n avisos</numerusform>
-            <numerusform>['%n aviso', '%n avisos']</numerusform>
+            <numerusform>[&apos;%n aviso&apos;, &apos;%n avisos&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1799,14 +1822,14 @@ En su lugar, guarde una copia en su colección de MIB.</translation>
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n nota(s): pulse F7 para verlas.</numerusform>
-            <numerusform>['%n nota -- pulse F7 para listarla.', '%n notas -- pulse F7 para listarlas.']</numerusform>
+            <numerusform>[&apos;%n nota -- pulse F7 para listarla.&apos;, &apos;%n notas -- pulse F7 para listarlas.&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint: %n problema(s)</numerusform>
-            <numerusform>['Lint: %n problema', 'Lint: %n problemas']</numerusform>
+            <numerusform>[&apos;Lint: %n problema&apos;, &apos;Lint: %n problemas&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1906,7 +1929,7 @@ En su lugar, guarde una copia en su colección de MIB.</translation>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
             <numerusform>Se han extraído %n módulo(s) MIB. Se han creado los siguientes módulos MIB: %1</numerusform>
-            <numerusform>['%n módulo MIB se ha extraído. Se ha creado el siguiente módulo MIB: %1', '%n módulos MIB se han extraído. Se han creado los siguientes módulos MIB: %1']</numerusform>
+            <numerusform>[&apos;%n módulo MIB se ha extraído. Se ha creado el siguiente módulo MIB: %1&apos;, &apos;%n módulos MIB se han extraído. Se han creado los siguientes módulos MIB: %1&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1980,21 +2003,21 @@ En su lugar, guarde una copia en su colección de MIB.</translation>
         <source>%n file(s) selected</source>
         <translation>
             <numerusform>%n archivo(s) seleccionado(s)</numerusform>
-            <numerusform>['%n archivo seleccionado', '%n archivos seleccionados']</numerusform>
+            <numerusform>[&apos;%n archivo seleccionado&apos;, &apos;%n archivos seleccionados&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n file(s) will be skipped (not a MIB)</source>
         <translation>
             <numerusform>Se omitirá(n) %n archivo(s) (no es un MIB)</numerusform>
-            <numerusform>['%n archivo se omitirá (no es un MIB)', '%n archivos se omitirán (no son MIB)']</numerusform>
+            <numerusform>[&apos;%n archivo se omitirá (no es un MIB)&apos;, &apos;%n archivos se omitirán (no son MIB)&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n module(s) to import</source>
         <translation>
             <numerusform>%n módulo(s) para importar</numerusform>
-            <numerusform>['%n módulo para importar', '%n módulos para importar']</numerusform>
+            <numerusform>[&apos;%n módulo para importar&apos;, &apos;%n módulos para importar&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2266,7 +2289,7 @@ Replace it?</source>
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>%n módulo(s) ya están cargados en cada inicio.</numerusform>
-            <numerusform>['%n módulo ya está cargado en cada inicio.', '%n módulos ya están cargados en cada inicio.']</numerusform>
+            <numerusform>[&apos;%n módulo ya está cargado en cada inicio.&apos;, &apos;%n módulos ya están cargados en cada inicio.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2305,7 +2328,7 @@ Use Descargar para dejar de compilar un módulo, o Importar una copia: un archiv
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>¿Mover %n archivo(s) de módulo a la papelera?</numerusform>
-            <numerusform>['¿Mover %n archivo de módulo a la papelera?', '¿Mover %n archivos de módulo a la papelera?']</numerusform>
+            <numerusform>[&apos;¿Mover %n archivo de módulo a la papelera?&apos;, &apos;¿Mover %n archivos de módulo a la papelera?&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2335,7 +2358,7 @@ Use Descargar para dejar de compilar un módulo, o Importar una copia: un archiv
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>Reintentando %n módulo(s) antes que el resto: el compilador solo los lee en un árbol nuevo.</numerusform>
-            <numerusform>['Reintentando %n módulo antes del resto: el compilador solo lo lee en un árbol nuevo.', 'Reintentando %n módulos antes del resto: el compilador solo los lee en un árbol nuevo.']</numerusform>
+            <numerusform>[&apos;Reintentando %n módulo antes del resto: el compilador solo lo lee en un árbol nuevo.&apos;, &apos;Reintentando %n módulos antes del resto: el compilador solo los lee en un árbol nuevo.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -3564,6 +3587,10 @@ Se cancela.</translation>
     <message>
         <source>%1 — Variable Binding</source>
         <translation>%1 — Vinculación de variable</translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
+        <translation>%1 byte(s) seleccionados desde 0x%2</translation>
     </message>
 </context>
 <context>

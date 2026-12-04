@@ -841,6 +841,25 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
 </context>
 <context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MainW</name>
     <message>
         <source>Remote SNMP Agent</source>
@@ -1725,6 +1744,10 @@ Save a copy into your MIB collection instead.</source>
     </message>
     <message>
         <source>Starting MIB verification…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The MIB compiler produced no module from this file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3489,6 +3512,10 @@ Aborting.</source>
     </message>
     <message>
         <source>%1 — Variable Binding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

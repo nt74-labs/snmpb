@@ -93,7 +93,7 @@ SNMPv1 et v2c ne sont pas affectés ; les requêtes SNMPv3 échoueront jusqu&apo
     </message>
     <message>
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
-        <translation>Le fichier d'utilisateurs USM %1 n'a pas pu être chargé (%2). Les requêtes SNMPv3 échoueront avec Unknown SecurityName tant que les utilisateurs n'auront pas été ressaisis.</translation>
+        <translation>Le fichier d&apos;utilisateurs USM %1 n&apos;a pas pu être chargé (%2). Les requêtes SNMPv3 échoueront avec Unknown SecurityName tant que les utilisateurs n&apos;auront pas été ressaisis.</translation>
     </message>
     <message>
         <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
@@ -863,6 +863,25 @@ Un port est un nombre compris entre 1 et 65535 : SNMP utilise 161 pour les requ�
     <message>
         <source>Terminology</source>
         <translation>Terminologie</translation>
+    </message>
+</context>
+<context>
+    <name>HexView</name>
+    <message>
+        <source>Raw bytes</source>
+        <translation>Octets bruts</translation>
+    </message>
+    <message>
+        <source>The bytes the agent sent, as a hexadecimal grid</source>
+        <translation>Les octets envoyés par l'agent, sous forme de grille hexadécimale</translation>
+    </message>
+    <message>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <source>(no octets)</source>
+        <translation>(aucun octet)</translation>
     </message>
 </context>
 <context>
@@ -1727,7 +1746,7 @@ Les enregistrer avant de fermer ?</translation>
     </message>
     <message>
         <source>Replace All cannot run backward when the replacement contains the search text: it would keep finding the text it just inserted. Search forward instead, or use a replacement that does not contain the search text.</source>
-        <translation>Remplacer tout ne peut pas s'exécuter vers l'arrière lorsque le remplacement contient le texte recherché : il ne cesserait de trouver le texte qu'il vient d'insérer. Recherchez vers l'avant ou utilisez un remplacement qui ne contient pas le texte recherché.</translation>
+        <translation>Remplacer tout ne peut pas s&apos;exécuter vers l&apos;arrière lorsque le remplacement contient le texte recherché : il ne cesserait de trouver le texte qu&apos;il vient d&apos;insérer. Recherchez vers l&apos;avant ou utilisez un remplacement qui ne contient pas le texte recherché.</translation>
     </message>
     <message>
         <source>%1 is read-only.
@@ -1758,6 +1777,10 @@ Enregistrez plutôt une copie dans votre collection de MIB.</translation>
         <translation>Démarrage de la vérification de la MIB…</translation>
     </message>
     <message>
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>Le compilateur MIB n'a produit aucun module à partir de ce fichier.</translation>
+    </message>
+    <message>
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Vérification terminée. %1, %2, %3</translation>
@@ -1766,21 +1789,21 @@ Enregistrez plutôt une copie dans votre collection de MIB.</translation>
         <source>%n errors</source>
         <translation>
             <numerusform>%n erreurs</numerusform>
-            <numerusform>['%n erreur', '%n erreurs']</numerusform>
+            <numerusform>[&apos;%n erreur&apos;, &apos;%n erreurs&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n warnings</source>
         <translation>
             <numerusform>%n avertissements</numerusform>
-            <numerusform>['%n avertissement', '%n avertissements']</numerusform>
+            <numerusform>[&apos;%n avertissement&apos;, &apos;%n avertissements&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n infos</source>
         <translation>
             <numerusform>%n infos</numerusform>
-            <numerusform>['%n info', '%n infos']</numerusform>
+            <numerusform>[&apos;%n info&apos;, &apos;%n infos&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1799,14 +1822,14 @@ Enregistrez plutôt une copie dans votre collection de MIB.</translation>
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n note(s) -- appuyez sur F7 pour les afficher.</numerusform>
-            <numerusform>["%n note -- appuyez sur F7 pour l'afficher.", '%n notes -- appuyez sur F7 pour les afficher.']</numerusform>
+            <numerusform>[&quot;%n note -- appuyez sur F7 pour l&apos;afficher.&quot;, &apos;%n notes -- appuyez sur F7 pour les afficher.&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint : %n problème(s)</numerusform>
-            <numerusform>['Lint : %n problème', 'Lint : %n problèmes']</numerusform>
+            <numerusform>[&apos;Lint : %n problème&apos;, &apos;Lint : %n problèmes&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1906,7 +1929,7 @@ Enregistrez plutôt une copie dans votre collection de MIB.</translation>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
             <numerusform>%n module(s) MIB extrait(s). Les modules MIB suivants ont été créés&amp;#xa0;: %1</numerusform>
-            <numerusform>['%n module MIB a été extrait. Les modules MIB suivants ont été créés : %1', '%n modules MIB ont été extraits. Les modules MIB suivants ont été créés : %1']</numerusform>
+            <numerusform>[&apos;%n module MIB a été extrait. Les modules MIB suivants ont été créés : %1&apos;, &apos;%n modules MIB ont été extraits. Les modules MIB suivants ont été créés : %1&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -1980,21 +2003,21 @@ Enregistrez plutôt une copie dans votre collection de MIB.</translation>
         <source>%n file(s) selected</source>
         <translation>
             <numerusform>%n fichier(s) sélectionné(s)</numerusform>
-            <numerusform>['%n fichier sélectionné', '%n fichiers sélectionnés']</numerusform>
+            <numerusform>[&apos;%n fichier sélectionné&apos;, &apos;%n fichiers sélectionnés&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n file(s) will be skipped (not a MIB)</source>
         <translation>
             <numerusform>%n fichier(s) seront ignorés (pas un fichier MIB)</numerusform>
-            <numerusform>['%n fichier sera ignoré (pas une MIB)', '%n fichiers seront ignorés (pas une MIB)']</numerusform>
+            <numerusform>[&apos;%n fichier sera ignoré (pas une MIB)&apos;, &apos;%n fichiers seront ignorés (pas une MIB)&apos;]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n module(s) to import</source>
         <translation>
             <numerusform>%n module(s) à importer</numerusform>
-            <numerusform>['%n module à importer', '%n modules à importer']</numerusform>
+            <numerusform>[&apos;%n module à importer&apos;, &apos;%n modules à importer&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2266,7 +2289,7 @@ Le remplacer ?</translation>
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>%n module(s) sont déjà chargés à chaque démarrage.</numerusform>
-            <numerusform>['%n module est déjà chargé à chaque démarrage.', '%n modules sont déjà chargés à chaque démarrage.']</numerusform>
+            <numerusform>[&apos;%n module est déjà chargé à chaque démarrage.&apos;, &apos;%n modules sont déjà chargés à chaque démarrage.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2305,7 +2328,7 @@ Utilisez Décharger pour arrêter la compilation d&apos;un module, ou Importez u
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>Déplacer %n fichier(s) de module dans la corbeille ?</numerusform>
-            <numerusform>['Déplacer %n fichier de module dans la corbeille ?', 'Déplacer %n fichiers de module dans la corbeille ?']</numerusform>
+            <numerusform>[&apos;Déplacer %n fichier de module dans la corbeille ?&apos;, &apos;Déplacer %n fichiers de module dans la corbeille ?&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -2335,7 +2358,7 @@ Utilisez Décharger pour arrêter la compilation d&apos;un module, ou Importez u
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>Nouvelle tentative pour %n module(s) avant les autres : le compilateur ne les lit que dans un arbre neuf.</numerusform>
-            <numerusform>['Nouvelle tentative pour %n module avant les autres : le compilateur ne le lit que sur un arbre neuf.', 'Nouvelle tentative pour %n modules avant les autres : le compilateur ne les lit que sur un arbre neuf.']</numerusform>
+            <numerusform>[&apos;Nouvelle tentative pour %n module avant les autres : le compilateur ne le lit que sur un arbre neuf.&apos;, &apos;Nouvelle tentative pour %n modules avant les autres : le compilateur ne les lit que sur un arbre neuf.&apos;]</numerusform>
         </translation>
     </message>
     <message>
@@ -3463,7 +3486,7 @@ Abandon.</translation>
     </message>
     <message>
         <source>Show hex</source>
-        <translation>Afficher l'hexadécimal</translation>
+        <translation>Afficher l&apos;hexadécimal</translation>
     </message>
     <message>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>
@@ -3564,6 +3587,10 @@ Abandon.</translation>
     <message>
         <source>%1 — Variable Binding</source>
         <translation>%1 — Liaison de variable</translation>
+    </message>
+    <message>
+        <source>%1 byte(s) selected from 0x%2</source>
+        <translation>%1 octet(s) sélectionné(s) à partir de 0x%2</translation>
     </message>
 </context>
 <context>
@@ -4020,7 +4047,7 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
     </message>
     <message>
         <source>Not listening: no transport is enabled.</source>
-        <translation>N'écoute pas : aucun transport n'est activé.</translation>
+        <translation>N&apos;écoute pas : aucun transport n&apos;est activé.</translation>
     </message>
     <message>
         <source>Listening on %1</source>
@@ -4044,7 +4071,7 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
     </message>
     <message>
         <source>tcp: not an SNMP message (tag %1, length %2), connection closed</source>
-        <translation>tcp : ce n'est pas un message SNMP (tag %1, longueur %2), connexion fermée</translation>
+        <translation>tcp : ce n&apos;est pas un message SNMP (tag %1, longueur %2), connexion fermée</translation>
     </message>
     <message>
         <source>Request %1: undecodable datagram, dropped</source>
@@ -4060,7 +4087,7 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
     </message>
     <message>
         <source>v3 is not served</source>
-        <translation>v3 n'est pas pris en charge</translation>
+        <translation>v3 n&apos;est pas pris en charge</translation>
     </message>
     <message>
         <source>wrong community</source>

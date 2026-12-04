@@ -20,7 +20,7 @@ constexpr qreal kMargin = 4.0;
 constexpr qreal kHotPad = 1.0;
 
 // The group-of-eight gap is structural: one extra character after the
-// eighth cell, in every mode.
+// eighth cell.
 constexpr int kGapAfter = 8;
 
 QColor Hairline(const QPalette &palette)
@@ -44,7 +44,7 @@ HexView::HexView(QWidget *parent)
 
     setAccessibleName(tr("Raw bytes"));
     setAccessibleDescription(
-        tr("The bytes the agent sent, as a hex, decimal or ASCII grid"));
+        tr("The bytes the agent sent, as a hexadecimal grid"));
 }
 
 void HexView::SetBytes(const QByteArray &bytes)
@@ -55,16 +55,6 @@ void HexView::SetBytes(const QByteArray &bytes)
     UpdateScrollbars();
     viewport()->update();
     EmitSelection();
-}
-
-void HexView::SetMode(Mode mode)
-{
-    if (mode == mode_)
-        return;
-
-    mode_ = mode;
-    UpdateScrollbars();
-    viewport()->update();
 }
 
 int HexView::Rows() const
@@ -79,23 +69,11 @@ int HexView::RowBytes(int row) const
 
 int HexView::CellPitch() const
 {
-    switch (mode_)
-    {
-    case Hex:     return 3;
-    case Decimal: return 4;
-    case Ascii:   return 1;
-    }
     return 3;
 }
 
 int HexView::CellWidth() const
 {
-    switch (mode_)
-    {
-    case Hex:     return 2;
-    case Decimal: return 3;
-    case Ascii:   return 1;
-    }
     return 2;
 }
 
@@ -106,9 +84,6 @@ int HexView::GutterCols() const
 
 qreal HexView::RulerHeight() const
 {
-    if (mode_ == Ascii)
-        return 0.0;
-
     return QFontMetricsF(font()).height() * 0.9;
 }
 
@@ -118,59 +93,25 @@ QString HexView::RowText(int rowOffset) const
     QString line = QStringLiteral("%1  ")
                        .arg(rowOffset, 4, 16, QLatin1Char('0'));
 
-    switch (mode_)
+    for (int i = 0; i < BytesPerRow(); ++i)
     {
-    case Hex:
-    {
-        for (int i = 0; i < BytesPerRow(); ++i)
-        {
-            line += (i < count)
-                        ? QStringLiteral("%1 ").arg(
-                              static_cast<unsigned char>(bytes_.at(rowOffset + i)),
-                              2, 16, QLatin1Char('0'))
-                        : QStringLiteral("   ");
+        line += (i < count)
+                    ? QStringLiteral("%1 ").arg(
+                          static_cast<unsigned char>(bytes_.at(rowOffset + i)),
+                          2, 16, QLatin1Char('0'))
+                    : QStringLiteral("   ");
 
-            if (i == kGapAfter - 1)
-                line += QLatin1Char(' ');
-        }
-
-        line += QStringLiteral("  ");
-
-        for (int i = 0; i < count; ++i)
-        {
-            const auto byte = static_cast<unsigned char>(bytes_.at(rowOffset + i));
-            line += (byte >= 0x20 && byte < 0x7f) ? QChar(byte)
-                                                  : QLatin1Char('.');
-        }
-        break;
+        if (i == kGapAfter - 1)
+            line += QLatin1Char(' ');
     }
 
-    case Decimal:
-    {
-        for (int i = 0; i < BytesPerRow(); ++i)
-        {
-            line += (i < count)
-                        ? QStringLiteral("%1 ").arg(
-                              static_cast<unsigned char>(bytes_.at(rowOffset + i)),
-                              3, 10, QLatin1Char(' '))
-                        : QStringLiteral("    ");
+    line += QStringLiteral("  ");
 
-            if (i == kGapAfter - 1)
-                line += QLatin1Char(' ');
-        }
-        break;
-    }
-
-    case Ascii:
+    for (int i = 0; i < count; ++i)
     {
-        for (int i = 0; i < count; ++i)
-        {
-            const auto byte = static_cast<unsigned char>(bytes_.at(rowOffset + i));
-            line += (byte >= 0x20 && byte < 0x7f) ? QChar(byte)
-                                                  : QLatin1Char('.');
-        }
-        break;
-    }
+        const auto byte = static_cast<unsigned char>(bytes_.at(rowOffset + i));
+        line += (byte >= 0x20 && byte < 0x7f) ? QChar(byte)
+                                              : QLatin1Char('.');
     }
 
     return line;
@@ -195,24 +136,12 @@ QString HexView::SelectedText() const
     QStringList cells;
     for (int byte = first; byte <= last && byte < bytes_.size(); ++byte)
     {
-        const auto value = static_cast<unsigned char>(bytes_.at(byte));
-
-        switch (mode_)
-        {
-        case Hex:
-            cells << QStringLiteral("%1").arg(value, 2, 16, QLatin1Char('0'));
-            break;
-        case Decimal:
-            cells << QStringLiteral("%1").arg(value, 3, 10, QLatin1Char(' '));
-            break;
-        case Ascii:
-            cells << ((value >= 0x20 && value < 0x7f) ? QString(QChar(value))
-                                                      : QStringLiteral("."));
-            break;
-        }
+        cells << QStringLiteral("%1").arg(
+            static_cast<unsigned char>(bytes_.at(byte)), 2, 16,
+            QLatin1Char('0'));
     }
 
-    return cells.join(mode_ == Ascii ? QString() : QLatin1String(" "));
+    return cells.join(QLatin1String(" "));
 }
 
 void HexView::SetSelection(int first, int count)
@@ -253,7 +182,6 @@ void HexView::EmitSelection()
 void HexView::UpdateScrollbars()
 {
     const QFontMetricsF fm(font());
-    const qreal rowHeight = fm.height() + RulerHeight();
     const int visibleRows = qMax(1, static_cast<int>((viewport()->height() - RulerHeight()) / fm.height()));
 
     verticalScrollBar()->setRange(0, qMax(0, Rows() - visibleRows));
@@ -301,12 +229,9 @@ int HexView::ByteAt(const QPoint &position) const
     const int pitch = CellPitch();
 
     // The data column: every cell's characters plus the gap after the
-    // eighth octet.
-    const int cells = BytesPerRow() * pitch + (mode_ != Ascii ? 1 : 0);
-
-    // Past the data column: in the hex mode the ASCII gutter is the only
-    // thing there.
-    if (mode_ == Hex && rel >= cells + 2)
+    // eighth octet. Past it, the ASCII gutter is the only thing there.
+    const int cells = BytesPerRow() * pitch + 1;
+    if (rel >= cells + 2)
     {
         const int index = rel - cells - 2;
         return index < RowBytes(row) ? row * BytesPerRow() + index : -1;
@@ -317,13 +242,10 @@ int HexView::ByteAt(const QPoint &position) const
 
     // The gap carries no octet.
     const int gap = kGapAfter * pitch;
-    if (mode_ != Ascii)
-    {
-        if (rel == gap)
-            return -1;
-        if (rel > gap)
-            --rel;
-    }
+    if (rel == gap)
+        return -1;
+    if (rel > gap)
+        --rel;
 
     const int index = rel / pitch;
     return index < RowBytes(row) ? row * BytesPerRow() + index : -1;
@@ -380,23 +302,19 @@ void HexView::PaintRuler(QPainter *painter, const QFontMetricsF &fm)
                                          DetailStyle::Text(pal), 0.045));
 
     painter->setPen(DetailStyle::Muted(pal));
-    const qreal ascent = fm.ascent();
 
     for (int i = 0; i < BytesPerRow(); ++i)
     {
         const int column = GutterCols() + i * CellPitch() +
                            (i >= kGapAfter ? 1 : 0);
         // The two-digit index sits exactly over the two-digit hex cell the
-        // way Hex Fiend's header does; in the wider decimal cells it is
-        // centred.
+        // way Hex Fiend's header does.
         const QString label = QStringLiteral("%1").arg(i, 2, 16, QLatin1Char('0'));
-        const qreal x = kMargin + column * charWidth - hOffset +
-                        (CellWidth() - 2) * charWidth / 2.0;
+        const qreal x = kMargin + column * charWidth - hOffset;
         painter->drawText(QPointF(x, rulerH - fm.descent()), label);
     }
 
     // The ASCII gutter gets its name on the same index row.
-    if (mode_ == Hex)
     {
         const int column = GutterCols() + BytesPerRow() * CellPitch() + 3;
         painter->drawText(QPointF(kMargin + column * charWidth - hOffset,
@@ -431,7 +349,7 @@ void HexView::PaintRow(QPainter *painter, int row, qreal y,
 
     const int pitch = CellPitch();
     const QString line = RowText(offset);
-    const auto At = [this, charWidth, ascent, y, hOffset]
+    const auto At = [charWidth, ascent, y, hOffset]
                    (int column, const QString &text, const QColor &color,
                     QPainter *painter)
     {
@@ -445,52 +363,21 @@ void HexView::PaintRow(QPainter *painter, int row, qreal y,
     // address, not content.
     At(0, line.mid(0, 4), DetailStyle::Muted(pal), painter);
 
-    switch (mode_)
+    for (int i = 0; i < count; ++i)
     {
-    case Hex:
-    {
-        for (int i = 0; i < count; ++i)
-        {
-            const int column = GutterCols() + i * pitch + (i >= kGapAfter ? 1 : 0);
-            At(column, line.mid(column, CellWidth()),
-               DetailStyle::Text(pal), painter);
-        }
-
-        const int asciiBase = GutterCols() + BytesPerRow() * pitch + 3;
-        for (int i = 0; i < count; ++i)
-        {
-            const auto byte = static_cast<unsigned char>(bytes_.at(offset + i));
-            const bool printable = byte >= 0x20 && byte < 0x7f;
-            At(asciiBase + i, line.mid(asciiBase + i, 1),
-               printable ? DetailStyle::Text(pal) : DetailStyle::Faint(pal),
-               painter);
-        }
-        break;
+        const int column = GutterCols() + i * pitch + (i >= kGapAfter ? 1 : 0);
+        At(column, line.mid(column, CellWidth()),
+           DetailStyle::Text(pal), painter);
     }
 
-    case Decimal:
+    const int asciiBase = GutterCols() + BytesPerRow() * pitch + 3;
+    for (int i = 0; i < count; ++i)
     {
-        for (int i = 0; i < count; ++i)
-        {
-            const int column = GutterCols() + i * pitch + (i >= kGapAfter ? 1 : 0);
-            At(column, line.mid(column, CellWidth()),
-               DetailStyle::Text(pal), painter);
-        }
-        break;
-    }
-
-    case Ascii:
-    {
-        for (int i = 0; i < count; ++i)
-        {
-            const auto byte = static_cast<unsigned char>(bytes_.at(offset + i));
-            const bool printable = byte >= 0x20 && byte < 0x7f;
-            At(GutterCols() + i, line.mid(GutterCols() + i, 1),
-               printable ? DetailStyle::Text(pal) : DetailStyle::Faint(pal),
-               painter);
-        }
-        break;
-    }
+        const auto byte = static_cast<unsigned char>(bytes_.at(offset + i));
+        const bool printable = byte >= 0x20 && byte < 0x7f;
+        At(asciiBase + i, line.mid(asciiBase + i, 1),
+           printable ? DetailStyle::Text(pal) : DetailStyle::Faint(pal),
+           painter);
     }
 }
 
@@ -511,16 +398,13 @@ void HexView::PaintGridLines(QPainter *painter, int firstRow,
     QColor horizontal = Hairline(pal);
     horizontal.setAlpha(28);
 
-    if (mode_ != Ascii)
+    painter->setPen(vertical);
+    for (int i = 1; i <= BytesPerRow(); ++i)
     {
-        painter->setPen(vertical);
-        for (int i = 1; i <= BytesPerRow(); ++i)
-        {
-            const int column = GutterCols() + i * CellPitch() +
-                               (i >= kGapAfter ? 1 : 0);
-            const qreal x = kMargin + column * charWidth - hOffset;
-            painter->drawLine(QPointF(x, RulerHeight()), QPointF(x, height));
-        }
+        const int column = GutterCols() + i * CellPitch() +
+                           (i >= kGapAfter ? 1 : 0);
+        const qreal x = kMargin + column * charWidth - hOffset;
+        painter->drawLine(QPointF(x, RulerHeight()), QPointF(x, height));
     }
 
     painter->setPen(horizontal);
@@ -589,8 +473,7 @@ void HexView::paintEvent(QPaintEvent *event)
 
             const QRectF hexRect = HexCellRect(row, index);
             painter.fillRect(hexRect, fill);
-            if (mode_ == Hex)
-                painter.fillRect(AsciiCellRect(row, index), fill);
+            painter.fillRect(AsciiCellRect(row, index), fill);
             painter.setPen(ink);
             painter.drawText(hexRect.adjusted(kHotPad, 0, -kHotPad, 0),
                              Qt::AlignCenter, RowText(row * BytesPerRow())
@@ -618,8 +501,7 @@ void HexView::paintEvent(QPaintEvent *event)
             painter.setBrush(Qt::NoBrush);
 
             painter.drawRoundedRect(HexCellRect(row, index), 2.0, 2.0);
-            if (mode_ == Hex)
-                painter.drawRoundedRect(AsciiCellRect(row, index), 2.0, 2.0);
+            painter.drawRoundedRect(AsciiCellRect(row, index), 2.0, 2.0);
             painter.setRenderHint(QPainter::Antialiasing, false);
         }
     }
