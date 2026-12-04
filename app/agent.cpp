@@ -980,7 +980,13 @@ void Agent::WalkTls(const QString &oid)
         const int status = Sess()->get_bulk(
             *req.pdu, *req.target, ctx->nonrepeaters,
             ctx->maxrepetitions);
-        if (status < 0) // transport or session failure; see SendRequest
+        // Blocking sends answer with the PDU's error-status as a positive
+        // code, but a v3 build failure also comes back positive -- a USM
+        // error in the 1400..1420 range (Unknown SecurityName and friends),
+        // sent before any message was queued. Both are "the request never
+        // went out"; only 1..17 can be an agent's error-status.
+        if (status < 0 || (status >= SNMPv3_USM_MIN_ERROR &&
+                           status <= SNMPv3_USM_MAX_ERROR))
         {
             ReportSendFailure(results, "next GETBULK", status);
             break;
@@ -2512,11 +2518,20 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
     // status when the agent *answered* -- "an error status is a valid pdu,
     // the caller needs to know about it" (uxsnmp.cpp) -- and a negative
     // SNMP_CLASS_* code only when the request never completed. The async
-    // send is queue-only and never returns a positive code, so one test
-    // separates both worlds here: only a negative status means "could not
-    // send"; a positive one still has a response to render, and the
-    // callback reports its error-status the way the async run would.
-    if (status < 0)
+    // send is stricter on both ends: it returns SNMP_CLASS_SUCCESS when the
+    // message was queued, and anything else means the message processor
+    // refused the message BEFORE it was queued -- a negative SNMP_CLASS_*
+    // code, or a positive USM error (SNMPv3_USM_MIN_ERROR..MAX_ERROR, e.g.
+    // 1404 Unknown SecurityName) that the v3 engine discovery produces on
+    // the second build attempt. No queue entry means no callback can ever
+    // fire, so treating such a status as "sent" parked the status line at
+    // "Query started" until an unrelated request pumped the queue.
+    const bool answered_or_queued =
+        tls ? (status >= 0 &&
+               !(status >= SNMPv3_USM_MIN_ERROR &&
+                 status <= SNMPv3_USM_MAX_ERROR))
+            : (status == SNMP_CLASS_SUCCESS);
+    if (!answered_or_queued)
     {
         ReportSendFailure(s->MainUI()->Query->results(), RequestNoun(op),
                           status);
