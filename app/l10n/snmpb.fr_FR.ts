@@ -3462,8 +3462,8 @@ Abandon.</translation>
         <translation>Valeur</translation>
     </message>
     <message>
-        <source>Show raw bytes</source>
-        <translation>Afficher les octets bruts</translation>
+        <source>Show hex</source>
+        <translation>Afficher l'hexadécimal</translation>
     </message>
     <message>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>

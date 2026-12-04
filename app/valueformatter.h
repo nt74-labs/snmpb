@@ -37,6 +37,7 @@
 #define VALUEFORMATTER_H
 
 #include <QByteArray>
+#include <QColor>
 #include <QString>
 #include <QVector>
 
@@ -139,6 +140,33 @@ View Error(const QString &reason, const QString &remedy = QString());
 QString GroupDigits(quint64 value);
 
 QString HexDump(const QByteArray &bytes);
+
+// Structural spans over HexDump()'s text: which character ranges are the
+// offset gutter, the hex column, printable ASCII, and the '.' shorthand for
+// a non-printable byte. A view paints these; the dump itself stays plain
+// text, so copy and find behave as usual.
+enum class HexDumpRole
+{
+    Offset,
+    Bytes,
+    Ascii,
+    Dot
+};
+
+struct HexDumpSpan
+{
+    int position;
+    int length;
+    HexDumpRole role;
+};
+
+struct HexDumpLayout
+{
+    QString text;
+    QVector<HexDumpSpan> spans;
+};
+
+HexDumpLayout HexDumpLayoutOf(const QByteArray &bytes);
 
 // U+FFFD, C0 controls other than \t \n \r, or a lone surrogate.
 bool HasSuspiciousChars(const QString &text);

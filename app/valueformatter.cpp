@@ -174,40 +174,96 @@ QString GroupDigits(quint64 value)
     return grouped;
 }
 
-QString HexDump(const QByteArray &bytes)
+HexDumpLayout HexDumpLayoutOf(const QByteArray &bytes)
 {
-    if (bytes.isEmpty())
-        return QStringLiteral("(no octets)");
+    HexDumpLayout layout;
 
-    QString dump;
+    if (bytes.isEmpty())
+    {
+        // "(no octets)" is prose, not a grid; nothing to paint over it.
+        layout.text = QStringLiteral("(no octets)");
+        return layout;
+    }
+
+    // Positions are document offsets; QString::length() is qsizetype in Qt 6.
+    const auto here = [&layout]() { return layout.text.length(); };
+    const auto AppendRun = [&layout, &here](HexDumpRole role, int length)
+    {
+        layout.spans.append({static_cast<int>(here()), length, role});
+    };
 
     for (int offset = 0; offset < bytes.size(); offset += kDumpOctetsPerLine)
     {
         const int lineLength = std::min(
             kDumpOctetsPerLine, static_cast<int>(bytes.size()) - offset);
-        const QByteArray line = bytes.mid(offset, lineLength);
 
-        dump += QStringLiteral("%1  ").arg(offset, 4, 16, QLatin1Char('0'));
-        dump += SpacedHex(line, -1);
+        // The whole left gutter is alignment: the offset digits and the space
+        // that separates them from the hex column recede together.
+        const QString gutter =
+            QStringLiteral("%1  ").arg(offset, 4, 16, QLatin1Char('0'));
+        AppendRun(HexDumpRole::Offset, static_cast<int>(gutter.length()));
+        layout.text += gutter;
 
-        // Pad the hex gutter so the ASCII column starts at the same place on
-        // a short final line as on a full one.
-        const int missing = kDumpOctetsPerLine - lineLength;
-        dump += QString(missing * 3, QLatin1Char(' '));
-
-        dump += QLatin1String("  |");
-        for (const char raw : line)
+        // The hex column: sixteen padded slots plus the classic gap between
+        // the two groups of eight, so the ASCII gutter starts at the same
+        // column on every line -- including a short final one.
+        AppendRun(HexDumpRole::Bytes, kDumpOctetsPerLine * 3 + 1);
+        for (int i = 0; i < kDumpOctetsPerLine; ++i)
         {
-            const auto byte = static_cast<unsigned char>(raw);
-            dump += (byte >= 0x20 && byte < 0x7f) ? QLatin1Char(static_cast<char>(byte))
-                                                 : QLatin1Char('.');
+            if (i < lineLength)
+            {
+                const auto byte = static_cast<unsigned char>(bytes.at(offset + i));
+                layout.text += QStringLiteral("%1 ").arg(byte, 2, 16, QLatin1Char('0'));
+            }
+            else
+            {
+                layout.text += QStringLiteral("   ");
+            }
+
+            if (i == 7)
+                layout.text += QLatin1Char(' ');
         }
-        dump += QLatin1String("|\n");
+
+        // Two spaces carry the eye from the hex column to the ASCII gutter.
+        // They are alignment and carry no ink; byte panes use spacing, not
+        // pipe characters, to separate the columns.
+        layout.text += QStringLiteral("  ");
+
+        // The ASCII gutter. Runs of one role share a span, so a line of
+        // printable text is a single span rather than one per character.
+        for (int i = 0; i < lineLength; ++i)
+        {
+            const auto byte = static_cast<unsigned char>(bytes.at(offset + i));
+            const bool printable = byte >= 0x20 && byte < 0x7f;
+            const HexDumpRole role =
+                printable ? HexDumpRole::Ascii : HexDumpRole::Dot;
+
+            if (!layout.spans.isEmpty() &&
+                layout.spans.last().role == role &&
+                layout.spans.last().position + layout.spans.last().length ==
+                    here())
+            {
+                ++layout.spans.last().length;
+            }
+            else
+            {
+                AppendRun(role, 1);
+            }
+
+            layout.text += printable ? QLatin1Char(static_cast<char>(byte))
+                                     : QLatin1Char('.');
+        }
+
+        if (offset + kDumpOctetsPerLine < bytes.size())
+            layout.text += QLatin1Char('\n');
     }
 
-    // The last line's newline is the caller's to add or not.
-    dump.chop(1);
-    return dump;
+    return layout;
+}
+
+QString HexDump(const QByteArray &bytes)
+{
+    return HexDumpLayoutOf(bytes).text;
 }
 
 bool HasSuspiciousChars(const QString &text)

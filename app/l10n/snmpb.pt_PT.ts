@@ -3462,8 +3462,8 @@ A abortar.</translation>
         <translation>Valor</translation>
     </message>
     <message>
-        <source>Show raw bytes</source>
-        <translation>Mostrar bytes em bruto</translation>
+        <source>Show hex</source>
+        <translation>Mostrar hexadecimal</translation>
     </message>
     <message>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>

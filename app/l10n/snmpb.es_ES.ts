@@ -3462,8 +3462,8 @@ Se cancela.</translation>
         <translation>Valor</translation>
     </message>
     <message>
-        <source>Show raw bytes</source>
-        <translation>Mostrar bytes sin procesar</translation>
+        <source>Show hex</source>
+        <translation>Mostrar hexadecimal</translation>
     </message>
     <message>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>

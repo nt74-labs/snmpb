@@ -3462,8 +3462,8 @@ Interruzione.</translation>
         <translation>Valore</translation>
     </message>
     <message>
-        <source>Show raw bytes</source>
-        <translation>Mostra byte grezzi</translation>
+        <source>Show hex</source>
+        <translation>Mostra esadecimale</translation>
     </message>
     <message>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>

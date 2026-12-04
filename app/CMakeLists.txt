@@ -69,6 +69,8 @@ set(GUI_SOURCES
     preferences.ui
     querydetail.cpp
     querydetail.h
+    hexview.cpp
+    hexview.h
     queryview.cpp
     queryview.h
     replace.ui
@@ -195,7 +197,7 @@ target_include_directories(snmpb_vbview PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 add_library(snmpb_value STATIC
     valueformatter.cpp valueformatter.h
     valueparser.cpp valueparser.h)
-target_link_libraries(snmpb_value PUBLIC Qt6::Core SnmpB::warnings)
+target_link_libraries(snmpb_value PUBLIC Qt6::Core Qt6::Gui SnmpB::warnings)
 target_include_directories(snmpb_value PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # The export writers carry no SNMP or MIB dependency, and the unit tests link
@@ -220,7 +222,7 @@ target_include_directories(snmpb_trapreceiver PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 # Query result models. Same reasoning: they hold finished strings, depend on
 # Qt::Core only, and are unit-tested without an agent, a MIB tree or a GUI.
 add_library(snmpb_query STATIC querymodels.cpp querymodels.h)
-target_link_libraries(snmpb_query PUBLIC Qt6::Core SnmpB::warnings)
+target_link_libraries(snmpb_query PUBLIC Qt6::Core Qt6::Gui SnmpB::warnings)
 target_include_directories(snmpb_query PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # The watch model and the bookmark store: pinned OIDs and named OIDs as

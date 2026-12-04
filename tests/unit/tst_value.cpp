@@ -10,6 +10,8 @@
 
 #include <QTest>
 
+#include <algorithm>
+
 #include "valueformatter.h"
 
 namespace
@@ -336,9 +338,48 @@ void TestValue::hexDumpIsAddressable()
 
     QVERIFY(dump.startsWith(QLatin1String("0000  00 01 02")));
     QVERIFY(dump.contains(QLatin1String("0010  10 11 12 13")));
-    QVERIFY(dump.contains(QLatin1String("|")));
+    // Byte panes separate the columns with spacing, not pipe characters.
+    QVERIFY2(!dump.contains(QLatin1String("|")), qPrintable(dump));
     // Short final line: the ASCII gutter still lines up.
     QCOMPARE(dump.count(QLatin1Char('\n')), 1);
+
+    // The layout carries the same text plus the structural spans a view
+    // paints: the offset gutter and the hex column are separate regions, and
+    // the classic gap between the two groups of eight is part of the column.
+    const ValueFormatting::HexDumpLayout layout =
+        ValueFormatting::HexDumpLayoutOf(bytes);
+    QCOMPARE(layout.text, dump);
+    QVERIFY(!layout.spans.isEmpty());
+    QCOMPARE(layout.spans.first().role, ValueFormatting::HexDumpRole::Offset);
+    QCOMPARE(layout.spans.at(0).position, 0);
+    QVERIFY(layout.spans.at(0).length >= 4);
+    QCOMPARE(layout.spans.at(1).role, ValueFormatting::HexDumpRole::Bytes);
+    QCOMPARE(dump.mid(layout.spans.at(1).position,
+                      layout.spans.at(1).length),
+             QLatin1String("00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f "));
+
+    // Bytes 0..19 are mostly non-printable, so the first ASCII-gutter span is
+    // a dot run that recedes in the colour pass.
+    const auto dot = std::find_if(layout.spans.cbegin(), layout.spans.cend(),
+                                  [](const ValueFormatting::HexDumpSpan &span)
+                                  {
+                                      return span.role ==
+                                             ValueFormatting::HexDumpRole::Dot;
+                                  });
+    QVERIFY(dot != layout.spans.cend());
+    // Line 1 is bytes 0x00..0x0f, all non-printable: one dot run of sixteen.
+    QCOMPARE(dump.mid(dot->position, dot->length),
+             QLatin1String("................"));
+    // Line 2's four bytes form a second, shorter run.
+    const auto lastDot = std::find_if(layout.spans.crbegin(), layout.spans.crend(),
+                                      [](const ValueFormatting::HexDumpSpan &span)
+                                      {
+                                          return span.role ==
+                                                 ValueFormatting::HexDumpRole::Dot;
+                                      });
+    QVERIFY(lastDot != layout.spans.crend());
+    QCOMPARE(dump.mid(lastDot->position, lastDot->length),
+             QLatin1String("...."));
 }
 
 QTEST_GUILESS_MAIN(TestValue)
