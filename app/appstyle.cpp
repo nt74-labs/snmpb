@@ -48,6 +48,12 @@ public:
             return;
         }
 
+        if (element == PE_IndicatorSpinUp || element == PE_IndicatorSpinDown)
+        {
+            DrawSpinArrow(element == PE_IndicatorSpinUp, option, painter);
+            return;
+        }
+
         if (element == PE_PanelItemViewItem || element == PE_PanelItemViewRow)
         {
             DrawSelection(option, painter, widget);
@@ -177,6 +183,51 @@ private:
         painter->drawPath(path);
         painter->restore();
     }
+
+    // The spin steppers (Retries, Timeout, poll intervals, ...): once the
+    // stylesheet styles the spin box frame, the up/down arrows otherwise end
+    // up in a colour with no contrast against the field fill -- invisible in
+    // dark mode, on the control whose whole affordance is the arrow. Paint
+    // them here like the branch chevrons above: ink from QPalette::Text, so
+    // the contrast is derived from whichever theme is live (and rebuilt on
+    // the dark/light auto switch, since the stylesheet shares that palette).
+    static void DrawSpinArrow(bool up, const QStyleOption *option,
+                              QPainter *painter)
+    {
+        const bool hover = option->state & QStyle::State_MouseOver;
+
+        const QColor base = option->palette.color(QPalette::Text);
+
+        QColor ink = base;
+        ink.setAlpha(hover ? 230 : 150);
+
+        const QRect rect = option->rect;
+        const QPointF center(rect.center());
+        const qreal half = 2.6;  // horizontal reach
+        const qreal rise = 1.6;  // vertical rise
+
+        QPainterPath path;
+        if (up)
+        {
+            path.moveTo(center.x() - half, center.y() + rise * 0.7);
+            path.lineTo(center.x(), center.y() - rise * 0.9);
+            path.lineTo(center.x() + half, center.y() + rise * 0.7);
+        }
+        else
+        {
+            path.moveTo(center.x() - half, center.y() - rise * 0.7);
+            path.lineTo(center.x(), center.y() + rise * 0.9);
+            path.lineTo(center.x() + half, center.y() - rise * 0.7);
+        }
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(QPen(ink, 1.4, Qt::SolidLine, Qt::RoundCap,
+                             Qt::RoundJoin));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawPath(path);
+        painter->restore();
+    }
 };
 
 // ---------------------------------------------------------------------------
@@ -275,6 +326,13 @@ QString BuildStyleSheet(const QPalette &palette)
         // themes (FocusLine, not the raw accent).
         "QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox { border: 1px solid %LINE%; border-radius: 4px; padding: 2px 6px; background: %BASE%; selection-background-color: %ACCENT%; selection-color: %ACCENT_TEXT%; }"
         "QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: %FOCUS%; }"
+
+        // Spin steppers: the arrows come from the proxy style (ink from the
+        // palette, invisible-arrow fix); here the buttons get the same
+        // hover/pressed feedback every other quiet control has.
+        "QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button { background: transparent; border: none; }"
+        "QSpinBox::up-button:hover, QSpinBox::down-button:hover, QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover { background: %HOVER%; border-radius: 3px; }"
+        "QSpinBox::up-button:pressed, QSpinBox::down-button:pressed, QDoubleSpinBox::up-button:pressed, QDoubleSpinBox::down-button:pressed { background: %PRESSED%; border-radius: 3px; }"
 
         // Buttons: quiet rectangles; the default button gets the accent.
         "QPushButton { background: %BUTTON%; border: 1px solid %LINE%; border-radius: 4px; padding: 3px 12px; }"
