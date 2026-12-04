@@ -387,6 +387,41 @@ void TestAgentDialog::RestartListener()
                  "TCP listener").arg(tls));
 }
 
+// The Close button's tooltip promises "closing this window stops the
+// agent and releases the ports", and macOS honoured that promise
+// because its audit never left the dialog open -- but nothing in the
+// code did: QDialog::close() only hides, the dialog object stays
+// alive as a member of Snmpb, and the sockets kept UDP+TCP bound and
+// answering with the dialog invisible (Linux audit bug B3). Hiding
+// covers every close path (the button, the window manager, Alt+F4);
+// re-showing rebinds through RestartListener below.
+void TestAgentDialog::hideEvent(QHideEvent *)
+{
+    udp_->close();
+    tcp_->close();
+    tls_->close();
+    // QTcpServer::close() releases the listening socket but leaves
+    // already-accepted connections alive; close those too (their
+    // disconnected -> deleteLater wiring cleans them up), and drop the
+    // per-peer buffers the reads keyed by socket.
+    const auto sockets = findChildren<QTcpSocket *>();
+    for (QTcpSocket *socket : sockets)
+        socket->close();
+    tcp_buf_.clear();
+    status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+    status_->setText(tr("Not listening: the dialog is closed; the "
+                        "ports are released."));
+}
+
+// A hidden dialog stopped its listeners (above); re-showing restarts
+// them with the knobs as they now stand. The constructor's initial
+// RestartListener already bound once -- this second pass just closes
+// and rebinds, which is cheap and keeps one code path.
+void TestAgentDialog::showEvent(QShowEvent *)
+{
+    RestartListener();
+}
+
 // Loads the certificate material and binds the TLS listener. Returns an
 // empty string on success, otherwise the reason (shown in the LED).
 QString TestAgentDialog::TlsBind()

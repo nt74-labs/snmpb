@@ -4062,6 +4062,10 @@ Os perfis, os caminhos das MIB e a disposição da janela serão perdidos quando
         <translation>Não é possível escutar em tcp:%1: %2</translation>
     </message>
     <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>Sem escuta: a janela está fechada; as portas ficam libertas.</translation>
+    </message>
+    <message>
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>Pedidos: %1, respondidos: %2, descartados: %3</translation>
     </message>

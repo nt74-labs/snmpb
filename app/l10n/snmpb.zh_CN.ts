@@ -4050,6 +4050,10 @@ SnmpB 退出时，配置档案、MIB 路径和窗口布局将丢失。请修复�
         <translation>无法监听 tcp:%1：%2</translation>
     </message>
     <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>未在监听：对话框已关闭，端口已释放。</translation>
+    </message>
+    <message>
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>请求：%1，已应答：%2，已丢弃：%3</translation>
     </message>

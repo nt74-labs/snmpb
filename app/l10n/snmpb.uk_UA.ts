@@ -4074,6 +4074,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Не вдалося прослуховувати tcp:%1: %2</translation>
     </message>
     <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>Не прослуховує: діалог закрито; порти звільнено.</translation>
+    </message>
+    <message>
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>Запити: %1, відповідей: %2, відкинуто: %3</translation>
     </message>

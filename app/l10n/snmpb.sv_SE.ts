@@ -4062,6 +4062,10 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
         <translation>Kan inte lyssna på TCP:%1: %2</translation>
     </message>
     <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>Lyssnar inte: dialogrutan är stängd; portarna är frigjorda.</translation>
+    </message>
+    <message>
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>Förfrågningar: %1, besvarade: %2, förkastade: %3</translation>
     </message>
