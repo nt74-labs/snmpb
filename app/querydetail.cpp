@@ -4,7 +4,10 @@
 #include "querydetail.h"
 
 #include "detailstyle.h"
+#include "hexview.h"
+#include "valueformatter.h"
 
+#include <QButtonGroup>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QFontDatabase>
@@ -13,60 +16,16 @@
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QStackedWidget>
+#include <QTextEdit>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 namespace
 {
-
-// Readable hex dump: offset, sixteen bytes, ASCII column. The classic format
-// every packet analyser and hex editor uses, because it is the one operators
-// already know how to read.
-QString HexDump(const QByteArray &bytes)
-{
-    QString out;
-    const int size = bytes.size();
-
-    for (int offset = 0; offset < size; offset += 16)
-    {
-        const int count = qMin(16, size - offset);
-
-        QString hex;
-        QString ascii;
-
-        for (int i = 0; i < 16; ++i)
-        {
-            if (i < count)
-            {
-                const unsigned char byte =
-                    static_cast<unsigned char>(bytes.at(offset + i));
-                hex += QStringLiteral("%1 ").arg(byte, 2, 16, QLatin1Char('0'));
-                ascii += (byte >= 0x20 && byte < 0x7f)
-                             ? QChar(byte)
-                             : QLatin1Char('.');
-            }
-            else
-            {
-                hex += QStringLiteral("   ");
-            }
-
-            // The usual gap between the two groups of eight.
-            if (i == 7)
-                hex += QLatin1Char(' ');
-        }
-
-        out += QStringLiteral("%1  %2 |%3|\n")
-                   .arg(offset, 8, 16, QLatin1Char('0'))
-                   .arg(hex)
-                   .arg(ascii);
-    }
-
-    return out;
-}
 
 // "0", "1.2", "10" -- the part of the instance OID that is not the object.
 // Empty when the row is the object itself (a notification, for instance).
@@ -218,28 +177,59 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     m_valueMeta->setTextFormat(Qt::PlainText);
     m_valueMeta->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
-    m_hex = new QCheckBox(tr("Show raw bytes"), content);
-    m_hex->setToolTip(tr("Show the bytes the agent sent as a hex dump instead "
-                         "of the rendered text"));
+    m_hex = new QCheckBox(tr("Show hex"), content);
+    m_hex->setToolTip(tr("Show the bytes the agent sent in a byte pane "
+                         "instead of the rendered text"));
     m_hex->setEnabled(false);
+
+    auto *modeGroup = new QButtonGroup(this);
+    m_modeHex = new QToolButton(content);
+    m_modeHex->setText(QStringLiteral("HEX"));
+    m_modeHex->setCheckable(true);
+    m_modeHex->setChecked(true);
+    m_modeHex->setAutoRaise(true);
+    m_modeHex->setToolTip(tr("Show the bytes as hexadecimal"));
+    m_modeAscii = new QToolButton(content);
+    m_modeAscii->setText(QStringLiteral("ASCII"));
+    m_modeAscii->setCheckable(true);
+    m_modeAscii->setAutoRaise(true);
+    m_modeAscii->setToolTip(tr("Show the bytes as ASCII text"));
+    m_modeDec = new QToolButton(content);
+    m_modeDec->setText(QStringLiteral("DEC"));
+    m_modeDec->setCheckable(true);
+    m_modeDec->setAutoRaise(true);
+    m_modeDec->setToolTip(tr("Show the bytes as decimal values"));
+    modeGroup->addButton(m_modeHex);
+    modeGroup->addButton(m_modeAscii);
+    modeGroup->addButton(m_modeDec);
+    modeGroup->setExclusive(true);
 
     auto *valueMetaRow = new QHBoxLayout;
     valueMetaRow->setContentsMargins(0, 0, 0, 0);
     valueMetaRow->setSpacing(8);
     valueMetaRow->addWidget(m_valueMeta, 1);
+    valueMetaRow->addWidget(m_modeHex);
+    valueMetaRow->addWidget(m_modeAscii);
+    valueMetaRow->addWidget(m_modeDec);
     valueMetaRow->addWidget(m_hex);
     body->addLayout(valueMetaRow);
 
-    m_value = new QPlainTextEdit(content);
+    // The value area is a stack: the rendered text on one page, the byte
+    // pane on the other. The checkbox flips the page; the mode buttons
+    // choose the pane's rendering.
+    m_valueStack = new QStackedWidget(content);
+    m_valueStack->setContentsMargins(0, 0, 0, 0);
+
+    m_value = new QTextEdit(content);
     m_value->setReadOnly(true);
     m_value->setFont(DetailStyle::FixedFont(font(), 0.0));
-    m_value->setLineWrapMode(QPlainTextEdit::WidgetWidth);
+    m_value->setLineWrapMode(QTextEdit::WidgetWidth);
     m_value->setMinimumHeight(120);
     m_value->setAccessibleName(tr("Value"));
     m_value->setAccessibleDescription(
         tr("The value this agent returned, in the form its syntax defines"));
     m_value->setStyleSheet(
-        QStringLiteral("QPlainTextEdit { background: %1; border: 1px solid %2;"
+        QStringLiteral("QTextEdit { background: %1; border: 1px solid %2;"
                        " border-radius: 4px; padding: 6px; }")
             .arg(DetailStyle::Rgba(DetailStyle::Blend(
                      palette().color(QPalette::Base),
@@ -247,7 +237,14 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
                  DetailStyle::Rgba(DetailStyle::Blend(
                      DetailStyle::Text(palette()),
                      palette().color(QPalette::Base), 0.82))));
-    body->addWidget(m_value, 1);
+
+    m_hexView = new HexView(content);
+    m_hexView->setFont(DetailStyle::FixedFont(font(), 0.0));
+    m_hexView->setMinimumHeight(120);
+
+    m_valueStack->addWidget(m_value);
+    m_valueStack->addWidget(m_hexView);
+    body->addWidget(m_valueStack, 1);
 
     m_wireType = AddRow(grid, row++, tr("Wire type"));
 
@@ -304,6 +301,17 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     root->addLayout(operations);
 
     connect(m_hex, &QCheckBox::toggled, this, &QueryDetailDialog::hexToggled);
+    connect(m_hexView, &HexView::selectionChanged, this,
+            &QueryDetailDialog::hexSelectionChanged);
+    connect(m_modeHex, &QToolButton::clicked, this, [this]() {
+        m_hexView->SetMode(HexView::Hex);
+    });
+    connect(m_modeAscii, &QToolButton::clicked, this, [this]() {
+        m_hexView->SetMode(HexView::Ascii);
+    });
+    connect(m_modeDec, &QToolButton::clicked, this, [this]() {
+        m_hexView->SetMode(HexView::Decimal);
+    });
     connect(copy_value, &QPushButton::clicked, this,
             &QueryDetailDialog::copyValue);
     connect(copy_row, &QPushButton::clicked, this,
@@ -350,7 +358,10 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
 
     setTabOrder(m_copyOid, m_value);
     setTabOrder(m_value, m_hex);
-    setTabOrder(m_hex, m_get);
+    setTabOrder(m_hex, m_modeHex);
+    setTabOrder(m_modeHex, m_modeAscii);
+    setTabOrder(m_modeAscii, m_modeDec);
+    setTabOrder(m_modeDec, m_get);
     setTabOrder(m_get, m_get_next);
     setTabOrder(m_get_next, m_walk);
     setTabOrder(m_walk, m_table);
@@ -515,6 +526,9 @@ void QueryDetailDialog::showEntry(const QueryResultEntry &entry)
         meta += (meta.isEmpty() ? QString() : QStringLiteral(" · ")) +
                 tr("%1 character(s)").arg(entry.value.size());
 
+    // The meta line doubles as the byte pane's status strip: what a sheet
+    // shows in its name box is here the selection's offset and size.
+    m_valueMetaBase = meta;
     m_valueMeta->setText(meta);
     m_valueMeta->setStyleSheet(DetailStyle::MutedSheet(palette()));
 
@@ -526,7 +540,7 @@ void QueryDetailDialog::showEntry(const QueryResultEntry &entry)
     m_hex->setEnabled(m_hasRaw);
     m_hex->setVisible(m_hasRaw);
 
-    m_value->setPlainText(displayedValue());
+    UpdateValueDisplay();
 
     if (resolved && !entry.object.description.isEmpty())
     {
@@ -564,22 +578,59 @@ void QueryDetailDialog::showEntry(const QueryResultEntry &entry)
     activateWindow();
 }
 
-QString QueryDetailDialog::displayedValue() const
+void QueryDetailDialog::UpdateValueDisplay()
 {
-    if (m_hex->isChecked() && m_hasRaw)
-        return HexDump(m_entry.raw);
+    const bool raw = m_hex->isChecked() && m_hasRaw;
 
-    return m_entry.value;
+    // A byte pane has fixed columns and never reflows; the rendered text
+    // keeps the wrap it always had.
+    m_value->setLineWrapMode(raw ? QTextEdit::NoWrap : QTextEdit::WidgetWidth);
+
+    if (raw)
+    {
+        m_hexView->SetBytes(m_entry.raw);
+        m_valueStack->setCurrentWidget(m_hexView);
+    }
+    else
+    {
+        m_value->setPlainText(m_entry.value);
+        m_valueStack->setCurrentWidget(m_value);
+    }
+
+    // The mode buttons mean something only while the pane is up.
+    for (QToolButton *button : {m_modeHex, m_modeAscii, m_modeDec})
+        button->setVisible(raw);
 }
 
 void QueryDetailDialog::hexToggled(bool)
 {
-    m_value->setPlainText(displayedValue());
+    UpdateValueDisplay();
+}
+
+void QueryDetailDialog::hexSelectionChanged(int first, int count)
+{
+    if (count <= 0)
+    {
+        m_valueMeta->setText(m_valueMetaBase);
+        return;
+    }
+
+    // A sheet's name box: where the selection starts and how wide it is.
+    m_valueMeta->setText(m_valueMetaBase +
+                         QStringLiteral(" · ") +
+                         tr("%1 byte(s) selected from 0x%2")
+                             .arg(count)
+                             .arg(first, 4, 16, QLatin1Char('0')));
 }
 
 void QueryDetailDialog::copyValue()
 {
-    QGuiApplication::clipboard()->setText(m_value->toPlainText());
+    // Copy whatever is on screen: the rendered text, or the byte pane's
+    // selection in its current mode (hex, ASCII or decimal) -- the whole
+    // pane when nothing is selected.
+    QGuiApplication::clipboard()->setText(
+        m_valueStack->currentWidget() == m_hexView ? m_hexView->SelectedText()
+                                                   : m_value->toPlainText());
 }
 
 void QueryDetailDialog::copyRow()

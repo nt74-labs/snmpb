@@ -3450,8 +3450,8 @@ Aborting.</source>
         <translation>值</translation>
     </message>
     <message>
-        <source>Show raw bytes</source>
-        <translation>显示原始字节</translation>
+        <source>Show hex</source>
+        <translation>显示十六进制</translation>
     </message>
     <message>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>

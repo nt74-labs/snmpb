@@ -3388,7 +3388,7 @@ Aborting.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Show raw bytes</source>
+        <source>Show hex</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

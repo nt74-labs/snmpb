@@ -26,6 +26,29 @@ void SnmpBItemDelegate::paint(QPainter *painter,
     QStyleOptionViewItem opt(option);
     initStyleOption(&opt, index);
 
+    // The banded look the result windows share: odd rows carry a tuned
+    // tint. Set as the item's background brush so the style fills it
+    // before the text; the selection keeps its own stronger fill and the
+    // brush is skipped there.
+    if (!(opt.state & QStyle::State_Selected))
+    {
+        // The row under the pointer gets a hover wash a step above the
+        // band -- the modern table's pointer tracking -- and a selected
+        // row shows only its selection.
+        if (opt.state & QStyle::State_MouseOver)
+        {
+            opt.backgroundBrush = DetailStyle::Blend(
+                opt.palette.color(QPalette::Active, QPalette::Base),
+                DetailStyle::Text(opt.palette), 0.08);
+        }
+        else if (index.row() & 1)
+        {
+            opt.backgroundBrush = DetailStyle::Blend(
+                opt.palette.color(QPalette::Active, QPalette::Base),
+                DetailStyle::Text(opt.palette), 0.05);
+        }
+    }
+
     if (index.data(QueryModelBase::MonospaceRole).toBool())
         opt.font = m_fixed;
 

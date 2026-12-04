@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "discovery.h"
+#include "detailstyle.h"
 #include "preferences.h"
 #include "agent.h"
 #include "uimetrics.h"
@@ -121,6 +122,15 @@ Discovery::Discovery(Snmpb *snmpb)
 
     // Create context menu actions
     s->MainUI()->DiscoveryOutput->setContextMenuPolicy (Qt::CustomContextMenu);
+    // The banded look the result windows share: the discovery output is
+    // scanned row by row while it fills.
+    s->MainUI()->DiscoveryOutput->setAlternatingRowColors(true);
+    QPalette banded = s->MainUI()->DiscoveryOutput->palette();
+    banded.setColor(QPalette::AlternateBase,
+                    DetailStyle::Blend(
+                        banded.color(QPalette::Active, QPalette::Base),
+                        DetailStyle::Text(banded), 0.05));
+    s->MainUI()->DiscoveryOutput->setPalette(banded);
     connect( s->MainUI()->DiscoveryOutput,
              &QWidget::customContextMenuRequested,
              this, &Discovery::ContextMenu );

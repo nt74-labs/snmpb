@@ -49,6 +49,19 @@ int OpaquePixels(const QPixmap &pixmap)
     return count;
 }
 
+int SolidPixels(const QPixmap &pixmap)
+{
+    // Pixels the glyph paints at full strength: the solid body of a
+    // writable glyph, versus the thin outline of a read-only one.
+    QImage image = pixmap.toImage().convertToFormat(QImage::Format_ARGB32);
+    int count = 0;
+    for (int y = 0; y < image.height(); ++y)
+        for (int x = 0; x < image.width(); ++x)
+            if (qAlpha(image.pixel(x, y)) > 200)
+                ++count;
+    return count;
+}
+
 // Mean luminance of the opaque pixels, 0..1: the ink the glyph actually
 // draws with.
 qreal InkLuminance(const QPixmap &pixmap)
@@ -126,7 +139,8 @@ void TestMibIcons::inkFollowsThePalette()
 {
     // The same read-only scalar drawn in both palettes: the ink must go dark
     // on light, light on dark. A glyph that kept one theme's colour would be
-    // invisible in the other.
+    // invisible in the other. The hues are mid-luminance on purpose, so both
+    // bounds have room.
     const QPixmap light = MibIcons::ForNode(MibKind::Scalar, MibAccess::ReadOnly,
                                             LightPalette()).pixmap(16, 16);
     const QPixmap dark = MibIcons::ForNode(MibKind::Scalar, MibAccess::ReadOnly,
@@ -142,9 +156,11 @@ void TestMibIcons::inkFollowsThePalette()
 
 void TestMibIcons::writableIsFilledInTheAccentColour()
 {
-    // One vocabulary question: fill + accent says "writable", hollow neutral
-    // says "read-only". The pair must differ in ink colour (accent vs neutral)
-    // and in fill.
+    // One vocabulary question: a solid fill in the family's hue says
+    // "writable", the light two-tone wash says "read-only". The pair must
+    // differ in how much they paint, and the writable body must actually
+    // carry the family hue -- a grey-scale glyph would break the colour
+    // index the tree is built on.
     const QPalette palette = LightPalette();
 
     const QPixmap readOnly = MibIcons::ForNode(
@@ -152,12 +168,25 @@ void TestMibIcons::writableIsFilledInTheAccentColour()
     const QPixmap writable = MibIcons::ForNode(
         MibKind::Scalar, MibAccess::ReadWrite, palette).pixmap(16, 16);
 
-    // The writable glyph is the filled disc, the read-only one the outline;
-    // either way it must paint more, and its ink must be the accent.
-    QVERIFY(OpaquePixels(writable) > OpaquePixels(readOnly));
-    QVERIFY2(InkLuminance(writable) > 0.45,
-             qPrintable(QStringLiteral("accent ink %1")
-                            .arg(InkLuminance(writable))));
+    // The writable glyph's body is solid; the read-only one paints its
+    // outline and a light wash, so far fewer pixels at full strength.
+    QVERIFY(SolidPixels(writable) > SolidPixels(readOnly));
+
+    // The writable body is the scalar family's teal: green and blue carry
+    // the hue, red stays behind.
+    QImage image = writable.toImage().convertToFormat(QImage::Format_ARGB32);
+    int teal = 0;
+    for (int y = 0; y < image.height(); ++y)
+        for (int x = 0; x < image.width(); ++x)
+        {
+            const QColor pixel = image.pixelColor(x, y);
+            if (pixel.alpha() > 200 && pixel.green() > 120 &&
+                pixel.blue() > 120 && pixel.red() < 120)
+                ++teal;
+        }
+
+    QVERIFY2(teal > 20, qPrintable(QStringLiteral("teal body pixels %1")
+                                       .arg(teal)));
 }
 
 QTEST_MAIN(TestMibIcons)

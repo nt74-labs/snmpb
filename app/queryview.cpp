@@ -261,12 +261,23 @@ void QueryView::setupView(QTableView *view, QueryFilterProxy *proxy)
     view->setSelectionBehavior(QAbstractItemView::SelectRows);
     view->setSelectionMode(QAbstractItemView::ExtendedSelection);
     view->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    // Hover tracking: the delegate's row wash follows the pointer.
+    view->setMouseTracking(true);
 
-    // A grid is a spreadsheet; a result list is a reading surface. The tree
-    // dropped its frame and grid for the same reason, and the two panes now
-    // agree on what a selected row looks like.
+    // A walk is a grid you scan by row, not a list you read top-down, so
+    // every other row carries a band: the eye keeps its place across the
+    // wide OID and value columns the way iReasoning's result windows and a
+    // spreadsheet both make row-tracking free. The band is tuned here
+    // rather than taken from QPalette::AlternateBase, so it stays subtle
+    // and cannot fight the selection the style paints over it.
     view->setShowGrid(false);
-    view->setAlternatingRowColors(false);
+    view->setAlternatingRowColors(true);
+    QPalette banded = view->palette();
+    banded.setColor(QPalette::AlternateBase,
+                    DetailStyle::Blend(
+                        view->palette().color(QPalette::Active, QPalette::Base),
+                        DetailStyle::Text(view->palette()), 0.05));
+    view->setPalette(banded);
     view->setFrameShape(QFrame::NoFrame);
     view->setWordWrap(false);
     view->setSortingEnabled(true);

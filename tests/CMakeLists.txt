@@ -65,6 +65,20 @@ add_test(NAME unit-mibicons COMMAND tst_mibicons)
 set_tests_properties(unit-mibicons PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+# The byte pane: hex, decimal and ASCII renderings of one grid, and the
+# grid's agreement with the plain hex dump the details pane shows.
+add_executable(tst_hexview unit/tst_hexview.cpp ../app/hexview.cpp
+    ../app/detailstyle.cpp)
+target_include_directories(tst_hexview PRIVATE ../app)
+target_link_libraries(tst_hexview PRIVATE
+    Qt6::Test
+    Qt6::Widgets
+    snmpb_value
+    SnmpB::warnings)
+add_test(NAME unit-hexview COMMAND tst_hexview)
+set_tests_properties(unit-hexview PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # The draft rule: a rejected dialog restores, an accepted one keeps. This is
 # the mechanism that makes Cancel mean "revert" in the profile dialogs.
 add_executable(tst_dialogdraft unit/tst_dialogdraft.cpp)
@@ -207,6 +221,7 @@ set_tests_properties(unit-protectedstore PROPERTIES
 add_executable(tst_value unit/tst_value.cpp)
 target_link_libraries(tst_value PRIVATE
     Qt6::Test
+    Qt6::Gui
     snmpb_value
     SnmpB::warnings)
 add_test(NAME unit-value COMMAND tst_value)
@@ -250,6 +265,7 @@ add_test(NAME unit-querymodels COMMAND tst_querymodels)
 add_executable(tst_mibbackend unit/tst_mibbackend.cpp)
 target_link_libraries(tst_mibbackend PRIVATE
     Qt6::Test
+    Qt6::Gui
     snmpb_mib
     SnmpB::warnings)
 target_compile_definitions(tst_mibbackend PRIVATE

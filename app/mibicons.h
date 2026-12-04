@@ -3,28 +3,32 @@
 //
 // The MIB tree's glyph vocabulary.
 //
-// The 2.0 tree used a folder for every namespace node, a coloured circle for
-// every leaf and a small "i" for everything typed -- which told a reader
-// nothing beyond "this is a tree row". The reference product (iReasoning)
-// encodes access in the leaf itself: a green dot for read-only, a pen for
-// read-write. That is the right question to answer at a glance, but its two
-// unrelated pictograms are hard to compare down a column.
+// The reference products (MG-SOFT, iReasoning) answer two questions at a
+// glance in their trees: what kind of object is this row, and may a manager
+// write it. Their icon tables are the standard vocabulary -- folder for a
+// namespace, dot for a scalar, grid for a table, bars for row and column, a
+// bell for notifications -- and this tree keeps those shapes.
 //
-// So the vocabulary here answers two questions with one shape:
+// What SnmpB adds is the 2026 layer: every object family carries its own
+// duotone hue, so a column of glyphs sorts by colour before the shapes are
+// parsed at all -- teal for values, emerald for tables, violet for columns,
+// amber for rows, coral for notifications, steel for groups. The shapes stay
+// the MIB-tool standard; the colour is the index into them.
 //
-//   * shape says what kind of object it is (scalar, column, row, table,
-//     notification, group, compliance, capabilities);
-//   * fill and colour say whether a manager may write it.
+// The two-tone rules:
 //
-// Filled + accent = writable. Hollow + neutral = read-only. Faint = not
-// accessible (a table, a row, an index column). Shape carries the meaning and
-// colour only reinforces it, so the tree still reads in greyscale and to a
-// colour-blind operator.
+//   * shape and hue say what kind of object it is;
+//   * a solid fill says writable (read-write, read-create);
+//   * a light wash in the same hue says read-only;
+//   * a greyed-out glyph says not accessible.
 //
-// Everything is drawn with QPainter rather than shipped as SVG: the tint has
-// to follow the palette (light and dark themes), and a 16 px glyph drawn at
-// the device pixel ratio stays sharp on a HiDPI screen without four sizes of
-// each asset in the resource file.
+// Containers -- a table, a row, a folder, a module tag -- never claim write
+// access and always show the light wash; only variables can be written.
+//
+// Everything is drawn with QPainter rather than shipped as SVG: the tints
+// have to follow the palette (light and dark themes), and a 16 px glyph drawn
+// at the device pixel ratio stays sharp on a HiDPI screen without four sizes
+// of each asset in the resource file.
 
 #ifndef MIBICONS_H
 #define MIBICONS_H

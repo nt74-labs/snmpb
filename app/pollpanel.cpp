@@ -334,8 +334,14 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
     m_stats->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_stats->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_stats->setFrameShape(QFrame::NoFrame);
-    m_stats->setAlternatingRowColors(false);
     m_stats->setShowGrid(false);
+    m_stats->setAlternatingRowColors(true);
+    QPalette banded = m_stats->palette();
+    banded.setColor(QPalette::AlternateBase,
+                    DetailStyle::Blend(
+                        m_stats->palette().color(QPalette::Active, QPalette::Base),
+                        DetailStyle::Text(m_stats->palette()), 0.05));
+    m_stats->setPalette(banded);
     m_stats->setAccessibleName(tr("Poll statistics"));
     m_stats->horizontalHeader()->setStretchLastSection(false);
     m_stats->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);

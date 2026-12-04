@@ -3462,8 +3462,8 @@ Aborting.</source>
         <translation>Τιμή</translation>
     </message>
     <message>
-        <source>Show raw bytes</source>
-        <translation>Εμφάνιση ακατέργαστων byte</translation>
+        <source>Show hex</source>
+        <translation>Εμφάνιση δεκαεξαδικών</translation>
     </message>
     <message>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>

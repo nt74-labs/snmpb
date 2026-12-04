@@ -4,6 +4,7 @@
 #include "snmpcompat.h"
 #include "trap.h"
 #include "agent.h"
+#include "detailstyle.h"
 #include "syntaxnames.h"
 #include "preferences.h"
 #include "export.h"
@@ -229,6 +230,16 @@ Trap::Trap(Snmpb *snmpb)
         QSettings().value("ui/traplog/header-v1").toByteArray();
     if (!saved_header.isEmpty())
         s->MainUI()->TrapLog->header()->restoreState(saved_header);
+
+    // The banded look the result windows share: a trap log is scanned by
+    // row across nine columns, so every second row carries a tuned tint.
+    s->MainUI()->TrapLog->setAlternatingRowColors(true);
+    QPalette banded = s->MainUI()->TrapLog->palette();
+    banded.setColor(QPalette::AlternateBase,
+                    DetailStyle::Blend(
+                        banded.color(QPalette::Active, QPalette::Base),
+                        DetailStyle::Text(banded), 0.05));
+    s->MainUI()->TrapLog->setPalette(banded);
 
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this,
             [this] {

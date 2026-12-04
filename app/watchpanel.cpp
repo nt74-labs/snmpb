@@ -44,8 +44,17 @@ WatchPanel::WatchPanel(Snmpb *snmpb, QWidget *parent)
     m_view->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_view->setSelectionMode(QAbstractItemView::SingleSelection);
     m_view->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_view->setMouseTracking(true);
     m_view->setShowGrid(false);
-    m_view->setAlternatingRowColors(false);
+    // The banded look the result windows share (iReasoning-style row
+    // tracking): every second row carries a tuned, palette-derived tint.
+    m_view->setAlternatingRowColors(true);
+    QPalette banded = m_view->palette();
+    banded.setColor(QPalette::AlternateBase,
+                    DetailStyle::Blend(
+                        m_view->palette().color(QPalette::Active, QPalette::Base),
+                        DetailStyle::Text(m_view->palette()), 0.05));
+    m_view->setPalette(banded);
     m_view->setFrameShape(QFrame::NoFrame);
     m_view->setWordWrap(false);
     m_view->setSortingEnabled(false);

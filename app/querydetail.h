@@ -38,8 +38,8 @@
 
 class QCheckBox;
 class QLabel;
-class QPlainTextEdit;
 class QPushButton;
+class QTextEdit;
 class QToolButton;
 
 class QueryDetailDialog : public QDialog
@@ -52,6 +52,7 @@ public:
     // Fills the window and shows it. The caller keeps ownership.
     void showEntry(const QueryResultEntry &entry);
 
+protected:
 signals:
     void getRequested(const QString &oid);
     void getNextRequested(const QString &oid);
@@ -81,12 +82,17 @@ private:
 
     void UpdatePills();
 
-    // What the value field should show right now: the rendered text, or the
-    // bytes as a hex dump with an ASCII column.
-    QString displayedValue() const;
+    // What the value area should show right now: the rendered text on one
+    // page of its stack, or the byte pane on the other.
+    void UpdateValueDisplay();
+
+    // The byte pane's status strip: what a sheet shows in its name box is
+    // here the selection's offset and size.
+    void hexSelectionChanged(int first, int count);
 
     QueryResultEntry m_entry;
     bool m_hasRaw = false;
+    QString m_valueMetaBase;
 
     QLabel *m_name;
     QLabel *m_kind;
@@ -98,9 +104,13 @@ private:
     QLabel *m_unresolved;
     QToolButton *m_copyOid;
 
-    QPlainTextEdit *m_value;
+    class QStackedWidget *m_valueStack;
+    QTextEdit *m_value;
+    class HexView *m_hexView;
     QCheckBox *m_hex;
-
+    QToolButton *m_modeHex;
+    QToolButton *m_modeAscii;
+    QToolButton *m_modeDec;
     Row m_oid;
     Row m_instance;
     Row m_module;

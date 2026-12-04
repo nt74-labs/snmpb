@@ -3474,8 +3474,8 @@ Aborting.</source>
         <translation>Значення</translation>
     </message>
     <message>
-        <source>Show raw bytes</source>
-        <translation>Показати необроблені байти</translation>
+        <source>Show hex</source>
+        <translation>Показати hex</translation>
     </message>
     <message>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>

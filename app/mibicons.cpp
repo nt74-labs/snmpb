@@ -25,44 +25,87 @@ bool IsWritable(MibAccess access)
            access == MibAccess::Install || access == MibAccess::InstallNotify;
 }
 
-// A palette-relative ink colour, so the same glyph works on a light and a dark
-// theme without a second asset.
-QColor Ink(const QPalette &palette, MibAccess access)
+// The 2026 hue table: one duotone hue per object family, so a column of
+// glyphs reads by colour before the shapes are parsed at all. The hues are
+// mid-luminance on purpose -- the same set stays readable on a light and a
+// dark base -- and the stroke is nudged toward the theme's contrast corner
+// (a touch darker on light, lighter on dark) without leaving the family.
+QColor KindHue(MibKind kind)
 {
-    const QColor text = palette.color(QPalette::Active, QPalette::Text);
-    const QColor accent = palette.color(QPalette::Active, QPalette::Highlight);
-
-    if (IsWritable(access))
-        return accent.isValid() ? accent : QColor(0x2f, 0x6f, 0xeb);
-
-    if (access == MibAccess::NotAccessible)
+    switch (kind)
     {
-        QColor faint = text;
-        faint.setAlpha(70);
-        return faint;
+    case MibKind::Scalar:            return QColor(0x2f, 0xc2, 0xc2);  // teal
+    case MibKind::Table:             return QColor(0x2f, 0xa8, 0x66);  // emerald
+    case MibKind::Row:               return QColor(0xd2, 0x9a, 0x2f);  // amber
+    case MibKind::Column:            return QColor(0x9a, 0x7a, 0xde);  // violet
+    case MibKind::Notification:      return QColor(0xe0, 0x70, 0x4f);  // coral
+    case MibKind::Group:
+    case MibKind::NotificationGroup: return QColor(0x4a, 0x90, 0xd9);  // steel
+    case MibKind::Compliance:        return QColor(0x3b, 0xa5, 0x5c);  // green
+    case MibKind::Capabilities:      return QColor(0x72, 0x72, 0xd9);  // indigo
+    case MibKind::ModuleIdentity:    return QColor(0x3d, 0x8f, 0xd1);  // blue
+    case MibKind::Node:
+    case MibKind::Unknown:           return QColor(0x64, 0x74, 0x8b);  // slate
     }
-
-    QColor neutral = text;
-    neutral.setAlpha(150);
-    return neutral;
+    return QColor(0x64, 0x74, 0x8b);
 }
 
-void DrawScalar(QPainter &p, const QRectF &g, const QColor &ink, bool filled)
+// What one glyph paints with. The stroke is the crisp outline; the fill is
+// the two-tone body -- a solid wash for writable objects, a light wash for
+// read-only ones -- and "not accessible" recedes in both.
+struct KindInk
 {
-    // One value, one dot.
+    QColor stroke;
+    QColor fill;
+    bool solid = false;
+};
+
+KindInk Inks(const QPalette &palette, MibKind kind, MibAccess access)
+{
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightnessF() < 0.5;
+    const QColor hue = KindHue(kind);
+
+    // Access is a property of variables. Containers -- a table, a row, a
+    // folder, a module's tag -- are never writable, so tinting a whole level
+    // of every MIB as "writable" would lie about the protocol; those glyphs
+    // keep the read-only two-tone.
+    const bool structural =
+        kind == MibKind::Table || kind == MibKind::Row ||
+        kind == MibKind::Node || kind == MibKind::Unknown ||
+        kind == MibKind::ModuleIdentity;
+    const MibAccess effective = structural ? MibAccess::ReadOnly : access;
+
+    KindInk ink;
+    ink.stroke = dark ? hue.lighter(115) : hue.darker(115);
+    ink.solid = IsWritable(effective);
+    ink.fill = hue;
+
+    if (effective == MibAccess::NotAccessible)
+    {
+        ink.stroke.setAlpha(80);
+        ink.fill.setAlpha(30);
+        ink.solid = false;
+    }
+    else
+    {
+        ink.fill.setAlpha(ink.solid ? 255 : 80);
+    }
+
+    return ink;
+}
+
+void DrawScalar(QPainter &p, const QRectF &g, const KindInk &ink)
+{
+    // One value, one dot: solid when writable, a two-tone disc otherwise.
     const QRectF circle(g.center().x() - 4.6, g.center().y() - 4.6, 9.2, 9.2);
 
-    if (filled)
-        p.setBrush(ink);
-    else
-        p.setBrush(Qt::NoBrush);
-
-    p.setPen(QPen(ink, 1.5));
+    p.setPen(QPen(ink.stroke, 1.5));
+    p.setBrush(ink.solid ? QBrush(ink.fill) : QBrush(ink.fill));
     p.drawEllipse(circle);
 }
 
-void DrawBar(QPainter &p, const QRectF &g, const QColor &ink, bool filled,
-             bool vertical)
+void DrawBar(QPainter &p, const QRectF &g, const KindInk &ink, bool vertical)
 {
     // A row is a horizontal bar, a column the same bar stood on end: the pair
     // is legible together and neither can be mistaken for a scalar.
@@ -71,19 +114,16 @@ void DrawBar(QPainter &p, const QRectF &g, const QColor &ink, bool filled,
                 vertical ? 8.4 : 12.4,
                 vertical ? 12.4 : 8.4);
 
-    p.setPen(QPen(ink, 1.5));
-    p.setBrush(filled ? QBrush(ink) : QBrush(Qt::NoBrush));
+    p.setPen(QPen(ink.stroke, 1.5));
+    p.setBrush(QBrush(ink.fill));
     p.drawRoundedRect(body, 3.0, 3.0);
 
     // One tick inside, so a filled bar is still a bar and not a lozenge. It is
     // punched out of the fill rather than painted over it, which keeps the gap
     // correct on both light and dark themes.
-    if (filled)
-    {
-        p.save();
-        p.setCompositionMode(QPainter::CompositionMode_Clear);
-        p.setPen(QPen(Qt::black, 1.6));
-    }
+    p.save();
+    p.setCompositionMode(QPainter::CompositionMode_Clear);
+    p.setPen(QPen(Qt::black, 1.6));
 
     if (vertical)
     {
@@ -96,23 +136,22 @@ void DrawBar(QPainter &p, const QRectF &g, const QColor &ink, bool filled,
                    QPointF(body.right() - 3.2, body.center().y()));
     }
 
-    if (filled)
-        p.restore();
+    p.restore();
 }
 
-void DrawTable(QPainter &p, const QRectF &g, const QColor &ink)
+void DrawTable(QPainter &p, const QRectF &g, const KindInk &ink)
 {
     // One sheet with ruled cells: the reading a user does on a table browser
-    // is "spreadsheet of instances", and four separate rounded squares read as
-    // "widgets". The header rule is slightly heavier than the interior rules,
-    // the way a sheet has a header row.
+    // is "spreadsheet of instances". The sheet carries the family's light
+    // wash under the rules -- a table is never writable, so it always shows
+    // the two-tone.
     const QRectF sheet(g.center().x() - 5.4, g.center().y() - 5.0, 10.8, 10.0);
 
-    p.setPen(QPen(ink, 1.4));
-    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(ink.stroke, 1.4));
+    p.setBrush(QBrush(ink.fill));
     p.drawRoundedRect(sheet, 1.8, 1.8);
 
-    p.setPen(QPen(ink, 1.2));
+    p.setPen(QPen(ink.stroke, 1.2));
     // Header rule: two instance rows below it.
     p.drawLine(QPointF(sheet.left(), sheet.top() + 3.6),
                QPointF(sheet.right(), sheet.top() + 3.6));
@@ -121,13 +160,12 @@ void DrawTable(QPainter &p, const QRectF &g, const QColor &ink)
                QPointF(sheet.center().x(), sheet.bottom()));
 }
 
-void DrawFolder(QPainter &p, const QRectF &g, const QColor &ink)
+void DrawFolder(QPainter &p, const QRectF &g, const KindInk &ink)
 {
-    // A folder, in one outline stroke: the tab slants into the body the way
-    // the file-manager glyphs every modern desktop uses. A namespace node
-    // holds objects the way a folder holds files; the old 2.0 tree used a
-    // heavy filled folder for it, which competed with the real objects.
-    // Single-path outline keeps it one weight with the rest of the vocabulary.
+    // A folder, in one outline stroke with the family's light wash behind it:
+    // the tab slants into the body the way the file-manager glyphs every
+    // modern desktop uses. A namespace node holds objects the way a folder
+    // holds files.
     QPainterPath folder;
 
     const qreal left = g.center().x() - 5.3;
@@ -151,12 +189,12 @@ void DrawFolder(QPainter &p, const QRectF &g, const QColor &ink)
     folder.lineTo(left, tabTop + 1.2);
     folder.quadTo(left, tabTop, left + 1.2, tabTop);
 
-    p.setPen(QPen(ink, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(ink.stroke, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setBrush(QBrush(ink.fill));
     p.drawPath(folder);
 }
 
-void DrawTag(QPainter &p, const QRectF &g, const QColor &ink)
+void DrawTag(QPainter &p, const QRectF &g, const KindInk &ink)
 {
     // A tag: MODULE-IDENTITY is a label attached to a module -- name,
     // contact, revision history. The hole marks it as "this identifies".
@@ -181,17 +219,20 @@ void DrawTag(QPainter &p, const QRectF &g, const QColor &ink)
                g.center().x() + 1.2, g.center().y() - 4.3);
     tag.lineTo(pointX, tipY - 2.0);
 
-    p.setPen(QPen(ink, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(ink.stroke, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setBrush(QBrush(ink.fill));
     p.drawPath(tag);
 
-    // The hole.
-    p.setBrush(ink);
+    // The hole, punched out of the fill.
+    p.save();
+    p.setCompositionMode(QPainter::CompositionMode_Clear);
+    p.setBrush(Qt::black);
     p.setPen(Qt::NoPen);
     p.drawEllipse(QPointF(g.center().x() - 3.0, g.center().y() - 2.4), 0.9, 0.9);
+    p.restore();
 }
 
-void DrawNotification(QPainter &p, const QRectF &g, const QColor &ink)
+void DrawNotification(QPainter &p, const QRectF &g, const KindInk &ink)
 {
     // A bell: the one glyph whose meaning is not "a value" at all.
     QPainterPath bell;
@@ -206,20 +247,22 @@ void DrawNotification(QPainter &p, const QRectF &g, const QColor &ink)
                  g.center().x() + 4.6, 10.6);
     bell.closeSubpath();
 
-    p.setPen(QPen(ink, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(ink.stroke, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setBrush(QBrush(ink.fill));
     p.drawPath(bell);
 
-    // Clapper.
-    p.setBrush(ink);
+    // Clapper, in the stroke ink so it holds its own weight.
+    p.setBrush(ink.stroke);
     p.setPen(Qt::NoPen);
     p.drawEllipse(QPointF(g.center().x(), 12.1), 1.0, 1.0);
 }
 
-void DrawGroup(QPainter &p, const QRectF &g, const QColor &ink)
+void DrawGroup(QPainter &p, const QRectF &g, const KindInk &ink)
 {
-    // Three stacked bars of decreasing width: a group holds members.
-    p.setPen(QPen(ink, 1.5, Qt::SolidLine, Qt::RoundCap));
+    // Three stacked bars of decreasing width: a group holds members. The
+    // bars are strokes in the family ink; the two-tone would read as a
+    // hamburger button here, which is a different glyph in 2026 too.
+    p.setPen(QPen(ink.stroke, 1.5, Qt::SolidLine, Qt::RoundCap));
     const qreal x = g.center().x() - 5.4;
     const qreal y = g.center().y() - 3.2;
 
@@ -230,35 +273,40 @@ void DrawGroup(QPainter &p, const QRectF &g, const QColor &ink)
     }
 }
 
-void DrawCompliance(QPainter &p, const QRectF &g, const QColor &ink)
+void DrawCompliance(QPainter &p, const QRectF &g, const KindInk &ink)
 {
     // A checked box: MODULE-COMPLIANCE is a statement about what an agent must
     // implement.
-    p.setPen(QPen(ink, 1.4));
-    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(ink.stroke, 1.4));
+    p.setBrush(QBrush(ink.fill));
     p.drawRoundedRect(QRectF(g.center().x() - 5.4, g.center().y() - 5.4, 10.8, 10.8),
                       2.2, 2.2);
 
+    // The check is punched out of the fill, so it stays correct on both
+    // themes no matter how strong the wash is.
+    p.save();
+    p.setCompositionMode(QPainter::CompositionMode_Clear);
     QPainterPath check;
     check.moveTo(g.center().x() - 2.6, g.center().y() + 0.2);
     check.lineTo(g.center().x() - 0.6, g.center().y() + 2.1);
     check.lineTo(g.center().x() + 3.0, g.center().y() - 2.2);
 
-    p.setPen(QPen(ink, 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setPen(QPen(Qt::black, 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p.drawPath(check);
+    p.restore();
 }
 
-void DrawCapabilities(QPainter &p, const QRectF &g, const QColor &ink)
+void DrawCapabilities(QPainter &p, const QRectF &g, const KindInk &ink)
 {
     // A chip: two pins per side of a body. Reads as "this is a capability
     // record", not as a document.
     const QRectF body(g.center().x() - 3.6, g.center().y() - 3.6, 7.2, 7.2);
 
-    p.setPen(QPen(ink, 1.4));
-    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(ink.stroke, 1.4));
+    p.setBrush(QBrush(ink.fill));
     p.drawRoundedRect(body, 1.6, 1.6);
 
-    p.setPen(QPen(ink, 1.4, Qt::SolidLine, Qt::RoundCap));
+    p.setPen(QPen(ink.stroke, 1.4, Qt::SolidLine, Qt::RoundCap));
     for (const qreal offset : {-1.8, 1.8})
     {
         p.drawLine(QPointF(g.center().x() + offset, body.top() - 2.2),
@@ -281,28 +329,24 @@ QPixmap Render(MibKind kind, MibAccess access, const QPalette &palette, int size
     QPainter p(&pixmap);
     p.setRenderHint(QPainter::Antialiasing, true);
 
-    const QRectF grid(0, 0, size, size);
-    p.scale(size / kGrid, size / kGrid);
+    const QRectF grid(0, 0, kGrid, kGrid);
+    // The 16x16 grid stretched across the pixmap's device pixels: the
+    // glyph fills the whole image at every size and ratio.
+    const qreal scale = static_cast<qreal>(size) * kRatio / kGrid;
+    p.scale(scale, scale);
 
-    const bool writable = IsWritable(access);
-
-    // Access is a property of variables. A table or a row is a container that
-    // is never writable, so tinting it "not accessible" would paint a whole
-    // level of every MIB faint for saying nothing; those glyphs stay neutral.
-    const bool structural = kind == MibKind::Table || kind == MibKind::Row;
-
-    const QColor ink = Ink(palette, structural ? MibAccess::ReadOnly : access);
+    const KindInk ink = Inks(palette, kind, access);
 
     switch (kind)
     {
     case MibKind::Scalar:
-        DrawScalar(p, grid, ink, writable);
+        DrawScalar(p, grid, ink);
         break;
     case MibKind::Column:
-        DrawBar(p, grid, ink, writable, /*vertical=*/true);
+        DrawBar(p, grid, ink, /*vertical=*/true);
         break;
     case MibKind::Row:
-        DrawBar(p, grid, ink, /*filled=*/false, /*vertical=*/false);
+        DrawBar(p, grid, ink, /*vertical=*/false);
         break;
     case MibKind::Table:
         DrawTable(p, grid, ink);
