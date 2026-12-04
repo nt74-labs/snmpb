@@ -13,6 +13,7 @@
 
 #include <QDir>
 #include <QSet>
+#include <QTemporaryDir>
 
 #include <functional>
 
@@ -84,6 +85,11 @@ private slots:
     void moduleNamesItsDocument();
     void duplicateDefinitionsAreReported();
     void columnDerivesItsIndexFromTheRow();
+
+    // The parse diagnostics contract: a file the compiler cannot turn into a
+    // module must not fail silently, and a legal file must not produce noise.
+    void loadOfBrokenFileReportsParseDiagnostics();
+    void loadOfCleanFileReportsNoDiagnostics();
 
     void renderOctetString();
     void renderEnumeration();
@@ -474,6 +480,98 @@ void TestMibBackend::columnDerivesItsIndexFromTheRow()
     const MibObjectDetails rowDetails = DescribeNode(row, mib);
     QCOMPARE(rowDetails.indexes, QStringLiteral("ifIndex"));
     QVERIFY(!rowDetails.indexesDerived);
+}
+
+void TestMibBackend::loadOfBrokenFileReportsParseDiagnostics()
+{
+    // A mangled sub-identifier, the typo class a real editing session
+    // produces: the token stream is legal enough that the file passes every
+    // structural check, and only the compiler can reject it. The backend must
+    // not swallow that rejection: "0 errors" on a file no MIB tool can use is
+    // the false all-clear this contract exists to prevent.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("snmpb-broken.mib"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write(
+        "SNMPB-BROKEN-TEST-MIB DEFINITIONS ::= BEGIN\n"
+        "IMPORTS enterprises FROM SNMPv2-SMI;\n"
+        "snmpbBrokenObject OBJECT-IDENTITY\n"
+        "    STATUS  current\n"
+        "    DESCRIPTION \"broken sub-identifier probe\"\n"
+        "    ::= { enterpris (TYPED)e 99999 }\n"
+        "END\n");
+    file.close();
+
+    QList<MibError> seen;
+    mib->SetErrorHandler([&seen](const MibError &error)
+    { seen << error; });
+    mib->SetErrorLevel(MibErrorLevel::All);
+
+    mib->LoadModule(path);
+
+    QVERIFY2(!seen.isEmpty(),
+             "loading a file the compiler rejects produced no diagnostic");
+    for (const MibError &error : seen)
+    {
+        QVERIFY2(error.severity <= 3,
+                 qPrintable(QStringLiteral("severity %1: %2")
+                                .arg(error.severity)
+                                .arg(error.message)));
+        QVERIFY2(!error.message.isEmpty(), "empty diagnostic message");
+    }
+
+    // Restore the handler the other tests rely on: initTestCase installed a
+    // logging one, and the silence it papers over would be the failure above.
+    mib->SetErrorHandler([](const MibError &error)
+    {
+        qWarning("MIB %s:%d [%d] %s", qPrintable(error.path), error.line,
+                 error.severity, qPrintable(error.message));
+    });
+    mib->SetErrorLevel(MibErrorLevel::All);
+}
+
+void TestMibBackend::loadOfCleanFileReportsNoDiagnostics()
+{
+    // The other half of the contract: a legal module must load without a
+    // single diagnostic. A linter that cries wolf trains its user to ignore
+    // it, so the capture path may not invent errors to justify itself.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("snmpb-clean.mib"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write(
+        "SNMPB-CLEAN-TEST-MIB DEFINITIONS ::= BEGIN\n"
+        "IMPORTS enterprises FROM SNMPv2-SMI;\n"
+        "snmpbCleanObject OBJECT-IDENTITY\n"
+        "    STATUS  current\n"
+        "    DESCRIPTION \"clean load probe\"\n"
+        "    ::= { enterprises 99998 }\n"
+        "END\n");
+    file.close();
+
+    QList<MibError> seen;
+    mib->SetErrorHandler([&seen](const MibError &error)
+    { seen << error; });
+    mib->SetErrorLevel(MibErrorLevel::All);
+
+    const QString loaded = mib->LoadModule(path);
+
+    QVERIFY2(loaded == QStringLiteral("SNMPB-CLEAN-TEST-MIB"),
+             qPrintable(loaded));
+    QVERIFY2(seen.isEmpty(),
+             qPrintable(seen.isEmpty()
+                            ? QString()
+                            : seen.first().message));
+
+    mib->SetErrorHandler([](const MibError &error)
+    {
+        qWarning("MIB %s:%d [%d] %s", qPrintable(error.path), error.line,
+                 error.severity, qPrintable(error.message));
+    });
+    mib->SetErrorLevel(MibErrorLevel::All);
 }
 
 void TestMibBackend::renderOctetString()

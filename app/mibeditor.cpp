@@ -851,7 +851,25 @@ void MibEditor::VerifyMIB()
     s->MainUI()->MIBLog->addItem(new QListWidgetItem(start_msg, 
                                                      s->MainUI()->MIBLog));
 
-    mib->LoadModule(QDir::toNativeSeparators(LoadedFile));
+    const QString loaded =
+        mib->LoadModule(QDir::toNativeSeparators(LoadedFile));
+
+    // A file can parse badly enough that the compiler produces no module at
+    // all -- without that check the verdict below would say "0 errors" for a
+    // file no MIB tool can use, which is exactly the false all-clear this
+    // pane must never give. The loader's own answer is the test: LoadModule
+    // returns the module name only when the compiler registered one from
+    // this file.
+    if (loaded.isEmpty())
+    {
+        num_error++;
+        s->MainUI()->MIBLog->addItem(new QListWidgetItem(
+            tr("Error ") + tr("(level %1), line %2: %3")
+                              .arg(0).arg(0)
+                              .arg(tr("The MIB compiler produced no module "
+                                      "from this file.")),
+            s->MainUI()->MIBLog));
+    }
 
     //: %1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos
     QString stop_msg = tr("Verification complete. %1, %2, %3")
