@@ -129,6 +129,20 @@ void SnmpSession::Pump()
 
 void SnmpSession::RearmPump()
 {
+    // A callback that runs from inside the pump (async result, set result,
+    // table-walk step, trap, and the retry/timeout path through
+    // CSNMPMessage::ResendMessage) still executes with snmp++ holding
+    // pevents_mutex. SyncNotifiers()'s SNMPGetFdSets() and ArmDeadline()'s
+    // SNMPGetNextTimeout() both take that mutex, so re-arming here
+    // deadlocks on the calling thread itself: observed on macOS as a
+    // permanent GUI freeze the moment a query timed out (spindump:
+    // "deadlocked ... com.apple.main-thread", all samples inside
+    // RearmPump -> GetFdSets -> psynch_mutexwait).
+    // The pump tail re-arms after SNMPProcessPendingEvents() has returned
+    // and the mutex is released, which is the re-arm the queue needs;
+    // skipping it here costs nothing.
+    if (pumping)
+        return;
     SyncNotifiers();
     ArmDeadline();
 }

@@ -49,12 +49,24 @@ endif()
 #                         logged-in session
 # styles/libqmacstyle     native widget metrics
 # iconengines/libqsvgicon + imageformats/libqsvg: the MIB tree icons
+# tls/libqopensslbackend  the TLS backend behind the test agent's TLS
+#                         transport (QSslSocket).  Qt loads TLS backends
+#                         lazily, and without one in the bundle every SSL
+#                         use logs "No functional TLS backend was found"
+#                         and silently fails.  It dlopens libssl/libcrypto,
+#                         which the bundle already ships for snmp++, and
+#                         the runtime picks them up from Contents/Frameworks.
+# tls/libqcertonlybackend reads the system CA store; without it the OpenSSL
+#                         backend has no default certificates to verify
+#                         peers with.
 set(_snmpb_plugins
     "platforms/libqcocoa.dylib"
     "platforms/libqoffscreen.dylib"
     "styles/libqmacstyle.dylib"
     "iconengines/libqsvgicon.dylib"
-    "imageformats/libqsvg.dylib")
+    "imageformats/libqsvg.dylib"
+    "tls/libqopensslbackend.dylib"
+    "tls/libqcertonlybackend.dylib")
 
 set(_snmpb_deploy_args
     "snmpb.app" "-no-plugins" "-always-overwrite" "-appstore-compliant")
@@ -199,7 +211,9 @@ foreach(_path
         "Contents/Frameworks/QtWidgets.framework"
         "Contents/Frameworks/QtSvg.framework"
         "Contents/PlugIns/platforms/libqcocoa.dylib"
-        "Contents/PlugIns/iconengines/libqsvgicon.dylib")
+        "Contents/PlugIns/iconengines/libqsvgicon.dylib"
+        "Contents/PlugIns/tls/libqopensslbackend.dylib"
+        "Contents/PlugIns/tls/libqcertonlybackend.dylib")
     if(NOT EXISTS "${_app}/${_path}")
         message(FATAL_ERROR "macOS deploy: ${_path} missing from the bundle")
     endif()
