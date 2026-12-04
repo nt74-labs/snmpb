@@ -873,7 +873,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa la 161 per le query e la
     </message>
     <message>
         <source>The bytes the agent sent, as a hexadecimal grid</source>
-        <translation>I byte inviati dall'agente, come griglia esadecimale</translation>
+        <translation>I byte inviati dall&apos;agente, come griglia esadecimale</translation>
     </message>
     <message>
         <source>ASCII</source>
@@ -4060,6 +4060,10 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all&apos;usc
     <message>
         <source>Cannot listen on tcp:%1: %2</source>
         <translation>Impossibile ascoltare su tcp:%1: %2</translation>
+    </message>
+    <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>Non in ascolto: la finestra di dialogo è chiusa; le porte sono rilasciate.</translation>
     </message>
     <message>
         <source>Requests: %1, answered: %2, dropped: %3</source>

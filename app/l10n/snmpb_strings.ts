@@ -4086,6 +4086,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>certificate file not readable</source>
         <translation type="unfinished"></translation>
     </message>

@@ -4062,6 +4062,10 @@ Los perfiles, las rutas de MIB y la disposición de la ventana se perderán al s
         <translation>No se puede escuchar en tcp:%1: %2</translation>
     </message>
     <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>Sin escuchar: el cuadro de diálogo está cerrado; los puertos quedan libres.</translation>
+    </message>
+    <message>
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>Solicitudes: %1, respondidas: %2, descartadas: %3</translation>
     </message>

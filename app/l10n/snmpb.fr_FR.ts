@@ -873,7 +873,7 @@ Un port est un nombre compris entre 1 et 65535 : SNMP utilise 161 pour les requ�
     </message>
     <message>
         <source>The bytes the agent sent, as a hexadecimal grid</source>
-        <translation>Les octets envoyés par l'agent, sous forme de grille hexadécimale</translation>
+        <translation>Les octets envoyés par l&apos;agent, sous forme de grille hexadécimale</translation>
     </message>
     <message>
         <source>ASCII</source>
@@ -1778,7 +1778,7 @@ Enregistrez plutôt une copie dans votre collection de MIB.</translation>
     </message>
     <message>
         <source>The MIB compiler produced no module from this file.</source>
-        <translation>Le compilateur MIB n'a produit aucun module à partir de ce fichier.</translation>
+        <translation>Le compilateur MIB n&apos;a produit aucun module à partir de ce fichier.</translation>
     </message>
     <message>
         <source>Verification complete. %1, %2, %3</source>
@@ -4060,6 +4060,10 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
     <message>
         <source>Cannot listen on tcp:%1: %2</source>
         <translation>Impossible d&apos;écouter sur TCP:%1 : %2</translation>
+    </message>
+    <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>Aucune écoute : la boîte de dialogue est fermée ; les ports sont libérés.</translation>
     </message>
     <message>
         <source>Requests: %1, answered: %2, dropped: %3</source>

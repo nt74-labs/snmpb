@@ -4062,6 +4062,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Αδυναμία ακρόασης στο tcp:%1: %2</translation>
     </message>
     <message>
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>Χωρίς ακρόαση: ο διάλογος είναι κλειστός; οι θύρες απελευθερώθηκαν.</translation>
+    </message>
+    <message>
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>Αιτήσεις: %1, απαντήθηκαν: %2, απορρίφθηκαν: %3</translation>
     </message>

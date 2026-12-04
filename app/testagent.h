@@ -22,9 +22,11 @@
 
 class QCheckBox;
 class QIODevice;
+class QHideEvent;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
+class QShowEvent;
 class QSpinBox;
 class QUdpSocket;
 class QTcpServer;
@@ -53,6 +55,10 @@ private slots:
     void AcceptTls();
     void ReadTcp();
     void TcpGone(QObject *socket);
+
+private:
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
     // Rebinds per the port / protocol knobs; the status row reports the
     // Rebinds per the port / protocol knobs; the status row reports the
     // result. Community edits re-run it too: the RFC 3584 byte check and
