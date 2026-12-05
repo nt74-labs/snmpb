@@ -161,6 +161,18 @@ target_link_libraries(tst_vbparse PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-vbparse COMMAND tst_vbparse)
 
+# The engine seam's neutral varbind (ADR 0010, stage 1b): the snmp++
+# adapter's conversion pinned before the rendering path consumes it.
+add_executable(tst_snmpengine
+    unit/tst_snmpengine.cpp
+    ../app/snmpengine_snmpplusplus_conv.cpp)
+target_include_directories(tst_snmpengine PRIVATE ../app)
+target_link_libraries(tst_snmpengine PRIVATE
+    Qt6::Test
+    SnmpB::snmp++
+    SnmpB::warnings)
+add_test(NAME unit-snmpengine COMMAND tst_snmpengine)
+
 
 # The per-installation SNMPv3 engine identity: stable once generated,
 # unique per installation, and respectful of a pre-seeded value. Header

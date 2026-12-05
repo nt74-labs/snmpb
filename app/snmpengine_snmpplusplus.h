@@ -40,6 +40,7 @@ public:
         return session_.Create(v4, v6, err);
     }
 
+
 private:
     SnmpSession session_;   // owned: the snmp++ wire layer
 };
