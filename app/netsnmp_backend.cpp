@@ -1611,6 +1611,9 @@ NetSnmpBackend::~NetSnmpBackend()
     {
         netsnmp_disable_this_loghandler(log);
         netsnmp_remove_loghandler(log);
+        // The struct itself is freed by net-snmp: init_snmp registers
+        // atexit(snmp_shutdown), whose shutdown_log_manager() frees every
+        // remaining registered handler. Removing here only unlinks.
     }
 }
 

@@ -161,6 +161,19 @@ void USMProfileManager::Execute ()
     if(upw.exec() == QDialog::Accepted)
     {
         USM* usm = s->AgentObj()->GetUSMObj();
+        // An auto-drafted row the user never named (empty store, OK
+        // without typing) must not reach the engine table or the
+        // store: RFC 3414 security names are non-empty. Drop
+        // blank-named users before the rebuild.
+        for (int i = users.size() - 1; i >= 0; --i)
+        {
+            if (users[i]->GetName().trimmed().isEmpty())
+            {
+                delete users[i];
+                users.removeAt(i);
+            }
+        }
+
 
         // First, loop & delete the entire user table
         const UsmUserNameTableEntry * v3user = usm->peek_first_user();
