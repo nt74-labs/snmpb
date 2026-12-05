@@ -1,0 +1,12 @@
+diff --git a/win32/snmpsm_init.h b/win32/snmpsm_init.h
+--- a/win32/snmpsm_init.h
++++ b/win32/snmpsm_init.h
+@@ -1 +1,2 @@
+ init_usm();
++init_tsm();
+diff --git a/win32/snmpsm_shutdown.h b/win32/snmpsm_shutdown.h
+--- a/win32/snmpsm_shutdown.h
++++ b/win32/snmpsm_shutdown.h
+@@ -1 +1,2 @@
+ shutdown_usm();
++shutdown_tsm();

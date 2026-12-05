@@ -9,9 +9,11 @@ REM
 REM Why this exists: net-snmp has shipped no official Windows binaries since
 REM 5.7.0 and there is no vcpkg port, so the >= 5.9 the project requires has
 REM to be built from source. snmpb uses net-snmp as the MIB compiler and the
-REM value renderer only -- USM crypto belongs to snmp++ -- so OpenSSL support
-REM is deliberately NOT enabled here: fewer inputs, faster build, nothing
-REM unused on the link line.
+REM value renderer today; the SNMP wire is snmp++'s. ADR 0010 moves the wire
+REM to net-snmp as well, and the TLS transports need OpenSSL in the library.
+REM Until that lands, the default build stays OpenSSL-free; set
+REM NETSNMP_WITH_SSL=1 (with OPENSSL_ROOT_DIR, as tools/snmppp-build.cmd
+REM requires) to add --with-ssl.
 REM
 REM The link type is DYNAMIC on purpose: the win32 static build links the
 REM static CRT (/MT) while the rest of the application uses /MD, and the
@@ -23,6 +25,8 @@ REM Inputs:  %NETSNMP_VERSION%  (default 5.9.5.2, the version the lab runs)
 REM          %NETSNMP_TARBALL%  (default: downloaded from SourceForge)
 REM          %NETSNMP_PREFIX%   (default c:/netsnmp)
 REM          Perl on PATH       (the win32 build is driven by Perl scripts)
+REM          %NETSNMP_WITH_SSL%  1 = build the TLS transports (--with-ssl);
+REM                              requires OPENSSL_ROOT_DIR (vcpkg tree)
 REM Output:  %NETSNMP_PREFIX% with bin\netsnmp.dll, lib\netsnmp.lib and the
 REM          headers under include\. Point NETSNMP_ROOT at the prefix for
 REM          CMake, and ship the DLLs beside snmpb.exe.
@@ -77,8 +81,9 @@ if exist "%WORK%\net-snmp-%VERSION%" rmdir /s /q "%WORK%\net-snmp-%VERSION%"
 "C:\Program Files\7-Zip\7z.exe" x -y -o"%WORK%" "%WORK%\net-snmp-%VERSION%.tar" -bso0 -bsp0 || exit /b 1
 
 REM Apply from inside the extracted root: the patch paths are relative to it.
+REM All patches in name order -- the same convention as tools/snmppp-build.cmd.
 pushd "%WORK%\net-snmp-%VERSION%"
-for %%P in ("%~dp0..\patches\net-snmp\0001-win32-missing-exports.patch") do (
+for %%P in ("%~dp0..\patches\net-snmp\0*.patch") do (
   echo applying %%~nxP
   git apply "%%~P" || (popd & exit /b 1)
 )
@@ -86,8 +91,25 @@ popd
 
 pushd "%WORK%\net-snmp-%VERSION%\win32"
 
+REM The TLS transports (tlstcp/dtlsudp) are compiled only with OpenSSL in the
+REM library, and TSM registration follows (patches/net-snmp/0002). Opt-in
+REM until the wire lands on net-snmp (ADR 0010).
+set SSLARGS=
+if not defined NETSNMP_WITH_SSL goto sslargs-done
+if not defined OPENSSL_ROOT_DIR (
+  echo NETSNMP_WITH_SSL=1 needs OPENSSL_ROOT_DIR -- the vcpkg installed tree
+  echo tools\snmppp-build.cmd also requires.
+  exit /b 1
+)
+if not exist "%OPENSSL_ROOT_DIR%\include\openssl\ssl.h" (
+  echo OPENSSL_ROOT_DIR has no include\openssl\ssl.h -- not an OpenSSL tree.
+  exit /b 1
+)
+set "SSLARGS=--with-ssl --with-sslincdir=%OPENSSL_ROOT_DIR%\include --with-ssllibdir=%OPENSSL_ROOT_DIR%\lib"
+:sslargs-done
+
 echo configuring
-perl Configure --with-sdk --config=release --linktype=dynamic --prefix="%PREFIX%" > configure.out 2>&1
+perl Configure --with-sdk --config=release --linktype=dynamic %SSLARGS% --prefix="%PREFIX%" > configure.out 2>&1
 if errorlevel 1 type configure.out & popd & exit /b 1
 
 echo building
