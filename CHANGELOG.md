@@ -356,7 +356,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   never reaches the engine table or the store (RFC 3414 names are
   non-empty).
 - Closing the test agent releases its listeners. Reopening it binds them again.
-- The macOS application bundle includes the Qt TLS plugins.
+- The macOS application bundle includes the Qt TLS plugins, and re-seals
+  itself after the OpenSSL provider modules are added: a downloaded DMG
+  no longer fails Gatekeeper with "the application is damaged" until the
+  user re-signs it by hand.
 - **Saving a USM user no longer loses the user and leaks the passphrases
   to `%TEMP%`.** snmp++'s `save_users` writes a sibling temp file and
   replaces the target with unlink + rename -- a sequence that cannot run
