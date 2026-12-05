@@ -8,6 +8,9 @@
 
 set(GUI_SOURCES
     agent.cpp
+    snmpengine.h
+    snmpengine_snmpplusplus.h
+    snmpengine_snmpplusplus.cpp
     agent.h
     agentprofile.cpp
     agentprofile.h
