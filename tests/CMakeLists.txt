@@ -76,7 +76,12 @@ target_link_libraries(tst_hexview PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-hexview COMMAND tst_hexview)
 set_tests_properties(unit-hexview PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # The offscreen plugin has no native font database on Windows: it scans
+    # QT_QPA_FONTDIR, which defaults to the Qt install's lib/fonts -- a
+    # directory Qt no longer ships. Point it at the system fonts so the
+    # pixel assertions see real glyphs, not missing-glyph boxes. Ignored by
+    # the font databases of the other platforms.
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QPA_FONTDIR=C:/Windows/Fonts")
 
 # The draft rule: a rejected dialog restores, an accepted one keeps. This is
 # the mechanism that makes Cancel mean "revert" in the profile dialogs.
