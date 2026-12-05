@@ -6,13 +6,13 @@
 // lying about the bytes.
 
 #include <QtTest>
-#include <QFontDatabase>
 #include <QCheckBox>
 #include <QLabel>
 
 #include "querydetail.h"
 
 #include "hexview.h"
+#include "detailstyle.h"
 #include "valueformatter.h"
 
 class TestHexView : public QObject
@@ -100,7 +100,11 @@ void TestHexView::selectionCopiesTheRange()
 void TestHexView::rulerAndSelectedAscii()
 {
     HexView view;
-    view.setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    // Same font the query detail dialog paints with: the pixel assertions
+    // below must see the same ink the dialog shows. The offscreen platform
+    // has no theme on Windows, so the generic fixed-font answer does not
+    // resolve there -- DetailStyle::FixedFont detects that and falls back.
+    view.setFont(DetailStyle::FixedFont(QFont(), 0.0));
     const QFontMetricsF fm(view.font());
     const qreal cell = fm.horizontalAdvance(QLatin1Char('0'));
     view.resize(qCeil(cell * 80), qCeil(fm.height() * 5));
@@ -118,16 +122,11 @@ void TestHexView::rulerAndSelectedAscii()
     const QImage a = view.viewport()->grab(ascii).toImage();
     view.SetBytes("B");
     view.SetSelection(0, 1);
-#ifdef Q_OS_WIN
-    // Windows' offscreen platform never delivers a repaint after the
-    // initial show, so grab() serves the same stale backing-store frame
-    // on both sides of this check: the pixel comparison cannot pass
-    // there, and a skipped check beats a false one. The selection
-    // behaviour itself is asserted above and below on every platform.
-    Q_UNUSED(a);
-#else
+    // The comparison needs real glyphs: on Windows the offscreen platform
+    // has no theme and an empty font database unless QT_QPA_FONTDIR names
+    // one (tests/CMakeLists.txt) -- without it every letter renders as the
+    // same missing-glyph box and the check would compare two equal frames.
     QVERIFY(a != view.viewport()->grab(ascii).toImage());
-#endif
 
     QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
                       QPoint(firstColumn, 2));

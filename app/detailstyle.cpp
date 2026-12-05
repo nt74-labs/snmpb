@@ -4,6 +4,7 @@
 #include "detailstyle.h"
 
 #include <QFontDatabase>
+#include <QFontInfo>
 #include <QLabel>
 
 #include <cmath>
@@ -169,6 +170,17 @@ QFont TitleFont(const QFont &base)
 QFont FixedFont(const QFont &base, qreal delta)
 {
     QFont fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    // The generic answer "monospace" has no Windows match when the
+    // platform theme is missing -- the offscreen plugin of the unit tests
+    // is exactly that case. The font then resolves to nothing and every
+    // glyph paints as the missing-glyph box. Detect the miss and land on
+    // a family that ships on Windows and macOS alike.
+    const QFontInfo resolved(fixed);
+    if (resolved.family().isEmpty() || resolved.pointSizeF() <= 0)
+    {
+        fixed = QFont(QStringLiteral("Courier New"));
+        fixed.setStyleHint(QFont::Monospace);
+    }
     if (base.pointSizeF() > 0)
         fixed.setPointSizeF(qMax(7.5, base.pointSizeF() + delta));
     return fixed;
