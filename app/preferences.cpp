@@ -3,6 +3,7 @@
 #include <memory>
 #include <QMessageBox> 
 #include <QFileInfo>
+#include <QSettings>
 #include <QTextStream>
 #include <QCoreApplication>
 #include <QDir>
@@ -14,28 +15,27 @@
 #include "apppaths.h"
 
 #include "mibmodule.h"
+#include "mibpreloads.h"
 #include "preferences.h"
 #include "dialogdraft.h"
+#include "qsettingsarray.h"
 
-// Modules loaded before the first query. Small on purpose: a browser has to be
-// able to render a device it has never seen, and these are the subtrees a first
-// walk lands in -- MIB-II for the system group, IF-MIB for interfaces,
-// BRIDGE-MIB for switches, HOST-RESOURCES-MIB for servers, the SNMPv3 framework
-// for USM/VACM management, and the notification/disMAN modules the poll and
-// trap views use. Everything else loads on demand when a response points at it
-// (MibModule::LoadBestModule), so a 340-module tree costs nothing at startup.
-const char default_mib_config[] = R"(
-BRIDGE-MIB
-HOST-RESOURCES-MIB
-IF-MIB
-RFC1213-MIB
-SNMP-FRAMEWORK-MIB
-SNMP-NOTIFICATION-MIB
-SNMP-USER-BASED-SM-MIB
-SNMP-VIEW-BASED-ACM-MIB
-SNMPv2-MIB
-SNMPv2-TM
-)";
+// "Reset to default" and the first-run reset now write the first-run
+// skeleton from mibpreloads.h. The 10-module list the original
+// application (and 2.0 before the skeleton) wrote here lived only in
+// this file and masked the skeleton on every platform; it is kept as
+// SnmpBMibPreloads::LegacyDefault(), the upgrade fingerprint, so a
+// stored list that is exactly it upgrades to the skeleton once.
+
+// Modules loaded before the first query: the first-run skeleton from
+// mibpreloads.h, in SnmpBMibPreloads::Skeleton(). Small on purpose: a browser
+// has to be able to render a device it has never seen, and the skeleton is
+// the subtrees a first walk lands in -- MIB-II for the system group, the
+// interface stack, BRIDGE-MIB for switches, HOST-RESOURCES and ENTITY for
+// servers, the SNMPv3 framework, and the notification/disMAN/RMON modules
+// the poll and trap views use. Everything else loads on demand when a
+// response points at it (MibModule::LoadBestModule), so a 340-module tree
+// costs nothing at startup.
 
 #define STANDARD_TRAP_PORT       162
 
@@ -150,8 +150,16 @@ void Preferences::Init()
 
     MibPathRefresh();
 
-    // reset to default MIB preload list if needed
-    if (settings.value("mibpreloads/size", 0) == 0) {
+    // Reset to the default MIB preload list when needed: either nothing is
+    // stored (first run), or the stored list is exactly the pre-skeleton
+    // default the original application and pre-skeleton 2.0 builds wrote on
+    // every start -- that list is an upgrade fingerprint, not a curated
+    // choice, and leaving it in place would mask the skeleton forever.
+    // Anything else, including an explicitly emptied list, is the user's.
+    if (settings.value("mibpreloads/size", 0) == 0 ||
+        SnmpBMibPreloads::IsLegacyDefault(
+            ReadStringArray(settings, "mibpreloads", "mib")))
+    {
         MibPreloadsReset();
     }
 
@@ -478,17 +486,13 @@ void Preferences::MibPathReset()
 
 void Preferences::MibPreloadsReset()
 {
-    // "Reset to default" for Wanted MIB list
-    QStringList preloaddefaults = QString(default_mib_config).split('\n');
-    preloaddefaults.removeAll("");
-
+    // "Reset to default" for the Wanted MIB list: the first-run skeleton
+    // from mibpreloads.h -- the same set a fresh install is seeded with.
+    // This used to write the original application's 10-module list, which
+    // every start-up re-wrote and thereby masked the skeleton everywhere.
     QSettings settings;
-    settings.beginWriteArray("mibpreloads");
-    for (int i = 0; i < preloaddefaults.size(); ++i) {
-        settings.setArrayIndex(i);
-        settings.setValue("mib", preloaddefaults[i]);
-    }
-    settings.endArray();
+    WriteStringArray(settings, "mibpreloads", "mib",
+                     SnmpBMibPreloads::Skeleton());
 
     // Settings only: the deferred load in Snmpb::BindToGUI recompiles the
     // whole preload set from this array after the window is shown. The

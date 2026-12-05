@@ -336,6 +336,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A fresh install starts with the full first-run MIB skeleton — the
+  interface stack, host and entity inventory, the SNMPv3 framework
+  remainder, RMON and the DISMAN modules — on every platform. The inherited
+  10-module default the old build wrote on every start masked the skeleton
+  everywhere; a stored list that is exactly that default now upgrades to
+  the skeleton once, and anything else keeps being treated as the user's
+  choice. The Preferences "Reset to default" button resets to the skeleton
+  too.
 - Verify MIB Syntax reads the saved file on every check, including modules
   already loaded in the browser. The MIB Log receives compiler errors and
   warnings with line numbers when the compiler supplies them.

@@ -27,6 +27,7 @@ private slots:
     void nothingStoredSeedsTheSkeleton();
     void aStoredListIsNeverSeeded();
     void anExplicitlyEmptyListStaysEmpty();
+    void theLegacyDefaultUpgradesToTheSkeleton();
 };
 
 void TestMibPreloads::skeletonMirrorsTheCoreListMinusBackendBuiltins()
@@ -103,6 +104,32 @@ void TestMibPreloads::anExplicitlyEmptyListStaysEmpty()
 
     const QStringList kept = ApplyFirstRunSeed(settings, QStringList());
     QCOMPARE(kept, QStringList());
+}
+
+void TestMibPreloads::theLegacyDefaultUpgradesToTheSkeleton()
+{
+    QTemporaryDir dir;
+    QSettings settings(dir.filePath("test.ini"), QSettings::IniFormat);
+    // The pre-skeleton default: the original application, and 2.0 before
+    // the skeleton, wrote exactly this list on every start. A stored copy
+    // of it is an upgrade fingerprint, not a curated choice, so the seed
+    // replaces it with the skeleton instead of letting it mask the set a
+    // fresh install gets.
+    WriteStringArray(settings, "mibpreloads", "mib",
+                     SnmpBMibPreloads::LegacyDefault());
+    QVERIFY(SnmpBMibPreloads::IsLegacyDefault(
+        SnmpBMibPreloads::LegacyDefault()));
+
+    const QStringList upgraded = ApplyFirstRunSeed(
+        settings, SnmpBMibPreloads::LegacyDefault());
+    QCOMPARE(upgraded, Skeleton());
+
+    // One module more or less anywhere in it means the user touched the
+    // list, and it stays untouched.
+    QStringList curated = SnmpBMibPreloads::LegacyDefault();
+    curated.removeFirst();
+    const QStringList kept = ApplyFirstRunSeed(settings, curated);
+    QCOMPARE(kept, curated);
 }
 
 QTEST_GUILESS_MAIN(TestMibPreloads)
