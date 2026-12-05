@@ -109,7 +109,7 @@ set "SSLARGS=--with-ssl --with-sslincdir=%OPENSSL_ROOT_DIR%\include --with-sslli
 :sslargs-done
 
 echo configuring
-perl Configure --with-sdk --config=release --linktype=dynamic %SSLARGS% --prefix="%PREFIX%" > configure.out 2>&1
+perl Configure --with-sdk --config=release --linktype=dynamic --with-ipv6 %SSLARGS% --prefix="%PREFIX%" > configure.out 2>&1
 if errorlevel 1 type configure.out & popd & exit /b 1
 
 echo building
