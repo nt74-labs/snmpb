@@ -1386,7 +1386,7 @@ Un port est un nombre compris entre 1 et 65535 : SNMP utilise 161 pour les requ�
         <translation>&amp;Manuel</translation>
     </message>
     <message>
-        <source>SNMP Test A&amp;gent…</source>
+        <source>SnmpB Agent &amp;Simulator…</source>
         <translation>A&amp;gent SNMP de test…</translation>
     </message>
     <message>
@@ -3972,10 +3972,10 @@ Les profils, les chemins de MIB et la disposition des fenêtres seront perdus à
     </message>
 </context>
 <context>
-    <name>TestAgentDialog</name>
+    <name>AgentSimulatorDialog</name>
     <message>
-        <source>SnmpB Test Agent</source>
-        <translation>Agent de test SnmpB</translation>
+        <source>SnmpB Agent Simulator</source>
+        <translation>Simulateur d&apos;agent SnmpB</translation>
     </message>
     <message>
         <source>Table rows</source>

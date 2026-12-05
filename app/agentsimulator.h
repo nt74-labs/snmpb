@@ -1,18 +1,18 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The Tools menu's test agent (roadmap 12.4 follow-up): a small read-only
-// SNMPv1/v2c agent the application can be pointed at. It exists because a
-// this one answers slowly, drops every Nth request or truncates a
-// response when told to, which is exactly what the client's timeout,
-// retry and TCP partial-read paths need as a counterpart.
+// The Tools menu's agent simulator: a small read-only SNMPv1/v2c
+// device the application can point at. It answers slowly, drops every
+// Nth request or truncates a response when told to, which is exactly
+// what the client's timeout, retry and TCP partial-read paths need as
+// a counterpart.
 //
 // The responder is a pure function of the request PDU and the view, so
 // its semantics (GET exact match, GETNEXT successor, GETBULK repetition)
 // are unit-tested without sockets; the dialog adds the transport.
 
-#ifndef TESTAGENT_H
-#define TESTAGENT_H
+#ifndef AGENTSIMULATOR_H
+#define AGENTSIMULATOR_H
 
 #include <QDialog>
 #include <QElapsedTimer>
@@ -32,16 +32,16 @@ class QUdpSocket;
 class QTcpServer;
 class QTcpSocket;
 
-// The responder lives in testagentresponder.h: widget-free, linked
+// The responder lives in agentsimresponder.h: widget-free, linked
 // into the unit test without this dialog.
-#include "testagentresponder.h"
+#include "agentsimresponder.h"
 
-class TestAgentDialog : public QDialog
+class AgentSimulatorDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit TestAgentDialog(QWidget *parent = nullptr);
+    explicit AgentSimulatorDialog(QWidget *parent = nullptr);
     // Automated-verification hook: enable TLS with a certificate pair
     // before the dialog shows. Regular users configure the same fields
     // in the UI.
@@ -81,7 +81,7 @@ private:
 
     QUdpSocket *udp_ = nullptr;
     QTcpServer *tcp_ = nullptr;
-    // A TlsListener (defined in testagent.cpp); held as the base
+    // A TlsListener (defined in agentsimulator.cpp); held as the base
     // because the header must stay free of the TLS includes.
     QTcpServer *tls_ = nullptr;
     // SNMP over TCP has no framing (RFC 3417 s3): one message per
@@ -90,7 +90,7 @@ private:
     // framing code.
     QHash<QIODevice *, QByteArray> tcp_buf_;
 
-    QVector<SnmpBTestAgent::ViewEntry> view_;
+    QVector<AgentSim::ViewEntry> view_;
     QElapsedTimer uptime_;
 
     QSpinBox *rows_ = nullptr;
@@ -121,4 +121,4 @@ private:
     long answers_ = 0;
 };
 
-#endif  // TESTAGENT_H
+#endif  // AGENTSIMULATOR_H

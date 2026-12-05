@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Симулятор агента</title>
+</head>
+<body>
+<h1>Симулятор агента</h1>
+<p class="purpose">Невеликий вбудований у застосунок SNMP-агент лише для читання, тож можна перевіряти запити, транспорти й обробку помилок
+на справному, але пустотливому пристрої-цілі, не торкаючись справжнього
+пристрою. Він відповідає на GET, GETNEXT і GETBULK для SNMPv1 і SNMPv2c через
+UDP, TCP і TLS, і його можна змусити відповідати повільно, відкидати запити або
+обрізати відповіді.</p>
+
+<p><img src="images/AgentSimulatorDialog.png" alt="Діалогове вікно симулятора агента, що очікує на запити через свої транспорти"></p>
+
+<h2>Для чого це</h2>
+<ul>
+    <li>Спробуйте <a href="first-get.html">свій перший GET</a>, коли поруч немає справжнього
+    агента.</li>
+    <li>Перевірте, як поводиться система моніторингу, коли відповіді надходять із запізненням,
+    не надходять зовсім або надходять частинами — ті самі несправності, які описано в розділі
+    <a href="troubleshooting.html">усунення несправностей</a> сторінка пояснює
+    з боку клієнта.</li>
+    <li>Відпрацюйте <a href="credentials.html">безпеку транспорту</a> із
+    сертифікатами, перш ніж спрямовувати будь-що на виробниче середовище.</li>
+</ul>
+
+<h2>Процедура</h2>
+<ol>
+    <li>Відкрийте його за допомогою <em>Інструменти → Симулятор агента SnmpB…</em>. Вікно
+    залишається відкритим поруч із браузером; закриття зупиняє агент і
+    звільняє порти.</li>
+    <li>Виберіть транспорти. Кожен є незалежним слухачем із власним
+    портом: UDP і TCP можуть використовувати один номер порту (це різні
+    IP-протоколи), але TLS працює поверх TCP і не може використовувати порт разом із
+    TCP-слухачем — рядок стану позначає конфлікт червоним і називає
+    його.</li>
+    <li>Для TLS укажіть у діалозі сертифікат сервера PEM і його
+    приватний ключ (поле парольної фрази призначене для зашифрованих ключів). Додайте пакет
+    CA, щоб перевіряти сертифікати клієнтів, і позначте <em>Вимагати
+    клієнтський сертифікат</em> щоб зробити клієнтський сертифікат обов’язковим.</li>
+    <li>Задайте рядок community (агент відповідає лише на v1 і v2c) і
+    форму таблиці — кількість рядків, затримку, обмеження GETBULK.</li>
+    <li>Спрямуйте браузер на <code>localhost</code> і порт, а потім
+    запускайте запити. Журнал подій показує кожен запит, відповідь і збій
+    одразу після їх виникнення.</li>
+</ol>
+
+<h2>Збої</h2>
+<p>Керування збоями дає змогу перевірити шляхи тайм-ауту, повторних спроб і
+часткового зчитування в клієнті: <em>Відкидати кожен N-й запит</em> пропускає відповідь,
+<em>Надсилати лише половину кожної відповіді</em> truncates a response mid-message
+(what a TCP or TLS stream split looks like), and the delay knobs spread
+answer times between a minimum and a maximum.</p>
+
+<h2>Notes</h2>
+<ul>
+    <li>The agent is read-only: SET requests get no answer, exactly as
+    a read-only community on a real agent would behave.</li>
+    <li>It serves SNMPv1 and v2c. TLS here encrypts the transport; the
+    certificate-based security model of RFC 6353 (TSM) is a client-side
+    feature — see <a href="credentials.html">How credentials are
+    stored</a> and the agent profile's TLS transport in
+    <a href="profiles.html">Agent profiles and transports</a>.</li>
+    <li>Ports below 1024 need a privilege on some operating systems; the
+    defaults (10161 for UDP and TCP, 10162 for TLS) do not.</li>
+</ul>
+</body>
+</html>

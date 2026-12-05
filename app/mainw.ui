@@ -1679,7 +1679,7 @@
   </action>
   <action name="actionTestAgent">
    <property name="text">
-    <string>SNMP Test A&amp;gent…</string>
+    <string>SnmpB Agent &amp;Simulator…</string>
    </property>
   </action>
   <action name="actionTrapReceiver">

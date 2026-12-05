@@ -105,8 +105,8 @@ set(GUI_SOURCES
     varbindsdialog.h
     snmpsession.cpp
     snmpsession.h
-    testagent.cpp
-    testagent.h
+    agentsimulator.cpp
+    agentsimulator.h
     varbinds.ui
     )
 
@@ -175,14 +175,14 @@ add_library(snmpb_vbview STATIC
     vbview.cpp
     vbview.h)
 
-# The test agent's responder (testagent.h): widget-free so the unit test
+# The agent simulator's responder (agentsimulator.h): widget-free so the unit test
 # links the semantics without QDialog, the same way snmpb_vbview works.
-add_library(snmpb_testagentresponder STATIC
-    testagentresponder.cpp
-    testagentresponder.h)
-target_link_libraries(snmpb_testagentresponder
+add_library(snmpb_agentsimresponder STATIC
+    agentsimresponder.cpp
+    agentsimresponder.h)
+target_link_libraries(snmpb_agentsimresponder
     PUBLIC Qt6::Core SnmpB::snmp++ SnmpB::warnings)
-target_include_directories(snmpb_testagentresponder
+target_include_directories(snmpb_agentsimresponder
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(snmpb_vbview
     PUBLIC Qt6::Core SnmpB::snmp++ snmpb_mib snmpb_value
@@ -279,7 +279,7 @@ target_link_libraries(snmpb PRIVATE
     Qt6::Network
     snmpb_mib
     snmpb_vbview
-    snmpb_testagentresponder
+    snmpb_agentsimresponder
     snmpb_credentials
     snmpb_value
     snmpb_export

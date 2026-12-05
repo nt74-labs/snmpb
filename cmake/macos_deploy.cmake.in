@@ -49,7 +49,7 @@ endif()
 #                         logged-in session
 # styles/libqmacstyle     native widget metrics
 # iconengines/libqsvgicon + imageformats/libqsvg: the MIB tree icons
-# tls/libqopensslbackend  the TLS backend behind the test agent's TLS
+# tls/libqopensslbackend  the TLS backend behind the agent simulator's TLS
 #                         transport (QSslSocket).  Qt loads TLS backends
 #                         lazily, and without one in the bundle every SSL
 #                         use logs "No functional TLS backend was found"

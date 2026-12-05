@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The Tools menu's test agent: sockets, knobs, counters. The responder
-// lives in testagentresponder.cpp (see testagent.h for what the tool is
+// The Tools menu's agent simulator: sockets, knobs, counters. The responder
+// lives in agentsimresponder.cpp (see agentsimulator.h for what the tool is
 // for).
 
-#include "testagent.h"
+#include "agentsimulator.h"
 
 #include <QCheckBox>
 #include <QElapsedTimer>
@@ -74,13 +74,13 @@ protected:
 // The dialog: sockets, knobs, counters.
 // ---------------------------------------------------------------------------
 
-TestAgentDialog::TestAgentDialog(QWidget *parent)
+AgentSimulatorDialog::AgentSimulatorDialog(QWidget *parent)
     : QDialog(parent)
 {
     // Named for the F1 focus map and the manual screenshot hook; a
     // programmatic dialog has no .ui file to set it.
-    setObjectName(QStringLiteral("TestAgentDialog"));
-    setWindowTitle(tr("SnmpB Test Agent"));
+    setObjectName(QStringLiteral("AgentSimulatorDialog"));
+    setWindowTitle(tr("SnmpB Agent Simulator"));
     setModal(false);
 
     auto *form = new QFormLayout;
@@ -185,28 +185,28 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
     community_->setMaxLength(255);   // RFC 3584: snmpCommunityName 1..255
     form->addRow(tr("Community"), community_);
     connect(udp_port_, &QSpinBox::valueChanged, this,
-            &TestAgentDialog::RestartListener);
+            &AgentSimulatorDialog::RestartListener);
     connect(tcp_port_, &QSpinBox::valueChanged, this,
-            &TestAgentDialog::RestartListener);
+            &AgentSimulatorDialog::RestartListener);
     // The community is re-read per request, but the LED and the RFC 3584
     // byte check live in RestartListener: re-evaluate on edits too.
     connect(community_, &QLineEdit::textChanged, this,
-            &TestAgentDialog::RestartListener);
+            &AgentSimulatorDialog::RestartListener);
     connect(udp_on_, &QCheckBox::toggled, this,
-            &TestAgentDialog::RestartListener);
+            &AgentSimulatorDialog::RestartListener);
     connect(tcp_on_, &QCheckBox::toggled, this,
-            &TestAgentDialog::RestartListener);
+            &AgentSimulatorDialog::RestartListener);
     connect(tls_on_, &QCheckBox::toggled, this,
-            &TestAgentDialog::RestartListener);
+            &AgentSimulatorDialog::RestartListener);
     connect(tls_port_, &QSpinBox::valueChanged, this,
-            &TestAgentDialog::RestartListener);
+            &AgentSimulatorDialog::RestartListener);
     connect(tls_require_client_, &QCheckBox::toggled, this,
-            &TestAgentDialog::RestartListener);
+            &AgentSimulatorDialog::RestartListener);
     // Certificate material is reloaded on every restart, so edits to
     // the paths re-evaluate the TLS listener too.
     for (QLineEdit *field : {tls_cert_, tls_key_, tls_pass_, tls_ca_})
         connect(field, &QLineEdit::textChanged, this,
-                &TestAgentDialog::RestartListener);
+                &AgentSimulatorDialog::RestartListener);
     dropEvery_ = new QSpinBox(this);
     dropEvery_->setRange(0, 100);
     dropEvery_->setValue(0);
@@ -244,23 +244,23 @@ TestAgentDialog::TestAgentDialog(QWidget *parent)
 
     // Changing the row count rebuilds the view; the knobs apply live.
     connect(rows_, &QSpinBox::valueChanged, this, [this](int v)
-            { view_ = SnmpBTestAgent::BuildView(v); });
+            { view_ = AgentSim::BuildView(v); });
 
     uptime_.start();
-    view_ = SnmpBTestAgent::BuildView(rows_->value());
+    view_ = AgentSim::BuildView(rows_->value());
 
     udp_ = new QUdpSocket(this);
-    connect(udp_, &QUdpSocket::readyRead, this, &TestAgentDialog::ReadUdp);
+    connect(udp_, &QUdpSocket::readyRead, this, &AgentSimulatorDialog::ReadUdp);
     tcp_ = new QTcpServer(this);
     connect(tcp_, &QTcpServer::newConnection, this,
-            &TestAgentDialog::AcceptTcp);
+            &AgentSimulatorDialog::AcceptTcp);
     tls_ = new TlsListener(this);
     connect(tls_, &QTcpServer::newConnection, this,
-            &TestAgentDialog::AcceptTls);
+            &AgentSimulatorDialog::AcceptTls);
     RestartListener();
 }
 
-void TestAgentDialog::SetTlsFixture(bool on, const QString &cert,
+void AgentSimulatorDialog::SetTlsFixture(bool on, const QString &cert,
                                     const QString &key)
 {
     tls_on_->setChecked(on);
@@ -268,7 +268,7 @@ void TestAgentDialog::SetTlsFixture(bool on, const QString &cert,
     tls_key_->setText(key);
 }
 
-void TestAgentDialog::SetFixturePorts(int udp, int tcp, int tls)
+void AgentSimulatorDialog::SetFixturePorts(int udp, int tcp, int tls)
 {
     if (udp > 0)
         udp_port_->setValue(udp);
@@ -278,7 +278,7 @@ void TestAgentDialog::SetFixturePorts(int udp, int tcp, int tls)
         tls_port_->setValue(tls);
 }
 
-void TestAgentDialog::RestartListener()
+void AgentSimulatorDialog::RestartListener()
 {
     udp_->close();
     tcp_->close();
@@ -395,7 +395,7 @@ void TestAgentDialog::RestartListener()
 // answering with the dialog invisible (Linux audit bug B3). Hiding
 // covers every close path (the button, the window manager, Alt+F4);
 // re-showing rebinds through RestartListener below.
-void TestAgentDialog::hideEvent(QHideEvent *)
+void AgentSimulatorDialog::hideEvent(QHideEvent *)
 {
     udp_->close();
     tcp_->close();
@@ -417,14 +417,14 @@ void TestAgentDialog::hideEvent(QHideEvent *)
 // them with the knobs as they now stand. The constructor's initial
 // RestartListener already bound once -- this second pass just closes
 // and rebinds, which is cheap and keeps one code path.
-void TestAgentDialog::showEvent(QShowEvent *)
+void AgentSimulatorDialog::showEvent(QShowEvent *)
 {
     RestartListener();
 }
 
 // Loads the certificate material and binds the TLS listener. Returns an
 // empty string on success, otherwise the reason (shown in the LED).
-QString TestAgentDialog::TlsBind()
+QString AgentSimulatorDialog::TlsBind()
 {
     QFile cert_file(tls_cert_->text());
     if (tls_cert_->text().isEmpty() || !cert_file.open(QIODevice::ReadOnly))
@@ -482,7 +482,7 @@ QString TestAgentDialog::TlsBind()
     return {};
 }
 
-void TestAgentDialog::AcceptTls()
+void AgentSimulatorDialog::AcceptTls()
 {
     // Sockets are queued at TCP accept; the handshake then runs
     // asynchronously and the encrypted() signal opens the data path.
@@ -508,15 +508,15 @@ void TestAgentDialog::AcceptTls()
                           .arg(socket->peerAddress().toString())
                           .arg(socket->peerPort()).arg(e.errorString()));
         });
-        connect(socket, &QObject::destroyed, this, &TestAgentDialog::TcpGone);
+        connect(socket, &QObject::destroyed, this, &AgentSimulatorDialog::TcpGone);
         connect(socket, &QTcpSocket::disconnected, socket,
                 &QObject::deleteLater);
         connect(socket, &QTcpSocket::readyRead, this,
-                &TestAgentDialog::ReadTcp);
+                &AgentSimulatorDialog::ReadTcp);
     }
 }
 
-void TestAgentDialog::MirrorToFixtureLog(const QString &line)
+void AgentSimulatorDialog::MirrorToFixtureLog(const QString &line)
 {
     // Automated-verification hook (SNMPB_TEST_AGENT family): mirror log
     // and status lines to a file so a harness reads results without
@@ -533,7 +533,7 @@ void TestAgentDialog::MirrorToFixtureLog(const QString &line)
     }
 }
 
-void TestAgentDialog::Count(const QString &line)
+void AgentSimulatorDialog::Count(const QString &line)
 {
     events_->appendPlainText(line);
     MirrorToFixtureLog(line);
@@ -543,7 +543,7 @@ void TestAgentDialog::Count(const QString &line)
                            .arg(requests_ - answers_));
 }
 
-void TestAgentDialog::ReadUdp()
+void AgentSimulatorDialog::ReadUdp()
 {
     while (udp_->hasPendingDatagrams())
     {
@@ -557,20 +557,20 @@ void TestAgentDialog::ReadUdp()
     }
 }
 
-void TestAgentDialog::AcceptTcp()
+void AgentSimulatorDialog::AcceptTcp()
 {
     while (tcp_->hasPendingConnections())
     {
         QTcpSocket *socket = tcp_->nextPendingConnection();
-        connect(socket, &QObject::destroyed, this, &TestAgentDialog::TcpGone);
+        connect(socket, &QObject::destroyed, this, &AgentSimulatorDialog::TcpGone);
         connect(socket, &QTcpSocket::disconnected, socket,
                 &QObject::deleteLater);
         connect(socket, &QTcpSocket::readyRead, this,
-                &TestAgentDialog::ReadTcp);
+                &AgentSimulatorDialog::ReadTcp);
     }
 }
 
-void TestAgentDialog::ReadTcp()
+void AgentSimulatorDialog::ReadTcp()
 {
     auto *socket = qobject_cast<QTcpSocket *>(sender());
     if (!socket)
@@ -579,23 +579,23 @@ void TestAgentDialog::ReadTcp()
 
     // SNMP over TCP is one BER message per segment with no framing bytes
     // (RFC 3417 s3): peel complete messages off the buffer. The framing
-    // rules live in SnmpBTestAgent::NextTcpMessage (unit-tested without
+    // rules live in AgentSim::NextTcpMessage (unit-tested without
     // sockets); this half only owns the socket reactions.
     QByteArray &buf = tcp_buf_[socket];
     for (;;)
     {
         QByteArray message;
-        SnmpBTestAgent::FrameError error;
+        AgentSim::FrameError error;
         int bad_tag = 0;
         quint64 bad_length = 0;
-        const SnmpBTestAgent::Frame verdict =
-            SnmpBTestAgent::NextTcpMessage(buf, &message, &error,
+        const AgentSim::Frame verdict =
+            AgentSim::NextTcpMessage(buf, &message, &error,
                                            &bad_tag, &bad_length);
-        if (verdict == SnmpBTestAgent::Frame::NeedMore)
+        if (verdict == AgentSim::Frame::NeedMore)
             break;
-        if (verdict == SnmpBTestAgent::Frame::Fatal)
+        if (verdict == AgentSim::Frame::Fatal)
         {
-            if (error == SnmpBTestAgent::FrameError::BadHeader)
+            if (error == AgentSim::FrameError::BadHeader)
                 Count(tr("tcp: malformed BER header, connection closed"));
             else
                 Count(tr("tcp: not an SNMP message (tag %1, length %2), "
@@ -613,12 +613,12 @@ void TestAgentDialog::ReadTcp()
     }
 }
 
-void TestAgentDialog::TcpGone(QObject *socket)
+void AgentSimulatorDialog::TcpGone(QObject *socket)
 {
     tcp_buf_.remove(static_cast<QIODevice *>(socket));
 }
 
-void TestAgentDialog::Handle(const QByteArray &datagram,
+void AgentSimulatorDialog::Handle(const QByteArray &datagram,
                              const std::function<void(const QByteArray &)>
                                  &send)
 {
@@ -649,7 +649,7 @@ void TestAgentDialog::Handle(const QByteArray &datagram,
     // the protocol cannot distinguish it from a dead agent, which is the
     // client behaviour the error catalogue already documents.
     // Both v1 and v2c are served (a real agent answers several
-    // versions); version3 is not (see testagent.h). A wrong community is
+    // versions); version3 is not (see agentsimulator.h). A wrong community is
     // dropped silently -- RFC 1157 4.1 / RFC 3584 5.2.1: no response PDU,
     // the client times out.
     // Same UTF-8 convention the client uses (see Agent::SetupForProfile).
@@ -663,7 +663,7 @@ void TestAgentDialog::Handle(const QByteArray &datagram,
         return;
     }
 
-    Pdu response = SnmpBTestAgent::Respond(
+    Pdu response = AgentSim::Respond(
         request, view_, long(uptime_.elapsed() / 10),
         bulk_cap_->value(), version);
     if (response.get_vb_count() == 0 && response.get_type() == 0)

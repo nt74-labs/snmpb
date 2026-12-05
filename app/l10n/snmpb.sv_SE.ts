@@ -1386,7 +1386,7 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
         <translation>&amp;Handbok</translation>
     </message>
     <message>
-        <source>SNMP Test A&amp;gent…</source>
+        <source>SnmpB Agent &amp;Simulator…</source>
         <translation>SNMP-test a&amp;gent…</translation>
     </message>
     <message>
@@ -3972,10 +3972,10 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
     </message>
 </context>
 <context>
-    <name>TestAgentDialog</name>
+    <name>AgentSimulatorDialog</name>
     <message>
-        <source>SnmpB Test Agent</source>
-        <translation>SnmpB-testagent</translation>
+        <source>SnmpB Agent Simulator</source>
+        <translation>SnmpB-agentsimulator</translation>
     </message>
     <message>
         <source>Table rows</source>

@@ -1386,7 +1386,7 @@ Un puerto es un número entre 1 y 65535: SNMP usa 161 para consultas y 162 para 
         <translation>&amp;Manual</translation>
     </message>
     <message>
-        <source>SNMP Test A&amp;gent…</source>
+        <source>SnmpB Agent &amp;Simulator…</source>
         <translation>A&amp;gente de prueba SNMP…</translation>
     </message>
     <message>
@@ -3972,10 +3972,10 @@ Los perfiles, las rutas de MIB y la disposición de la ventana se perderán al s
     </message>
 </context>
 <context>
-    <name>TestAgentDialog</name>
+    <name>AgentSimulatorDialog</name>
     <message>
-        <source>SnmpB Test Agent</source>
-        <translation>Agente de pruebas SnmpB</translation>
+        <source>SnmpB Agent Simulator</source>
+        <translation>Simulador de agente SnmpB</translation>
     </message>
     <message>
         <source>Table rows</source>

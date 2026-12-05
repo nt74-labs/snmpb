@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>The test agent</title>
+<title>The agent simulator</title>
 </head>
 <body>
-<h1>The test agent</h1>
+<h1>The agent simulator</h1>
 <p class="purpose">A small read-only SNMP agent built into the
 application, so you can try requests, transports and error handling
 against a well-behaved but mischievous target without touching a real
@@ -13,7 +13,7 @@ device. It answers GET, GETNEXT and GETBULK for SNMPv1 and SNMPv2c over
 UDP, TCP and TLS, and can be told to answer slowly, drop requests or
 truncate answers.</p>
 
-<p><img src="images/TestAgentDialog.png" alt="The test agent dialog listening on its transports"></p>
+<p><img src="images/AgentSimulatorDialog.png" alt="The agent simulator dialog listening on its transports"></p>
 
 <h2>What it is for</h2>
 <ul>
@@ -29,7 +29,7 @@ truncate answers.</p>
 
 <h2>Procedure</h2>
 <ol>
-    <li>Open it with <em>Tools → SNMP Test Agent…</em>. The window
+    <li>Open it with <em>Tools → SnmpB Agent Simulator…</em>. The window
     stays open beside the browser; closing it stops the agent and
     releases the ports.</li>
     <li>Pick the transports. Each is an independent listener with its

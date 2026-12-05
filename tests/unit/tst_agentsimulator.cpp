@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The test agent's responder without sockets (testagent.h): the RFC 3416
+// The agent simulator's responder without sockets (agentsimulator.h): the RFC 3416
 // semantics the application's own requests are tested against. If these
 // are wrong, every fault test built on the tool measures a fiction.
 
@@ -9,9 +9,9 @@
 
 #include <snmp_pp/snmp_pp.h>
 
-#include "testagentresponder.h"
+#include "agentsimresponder.h"
 
-namespace sta = SnmpBTestAgent;
+namespace sta = AgentSim;
 
 namespace
 {
@@ -31,7 +31,7 @@ const char *kRow2Col1 = "1.3.6.1.4.1.4711.1.1.2";    // table, col 1, row 2
 
 }  // namespace
 
-class TestTestAgent : public QObject
+class TestAgentSimulator : public QObject
 {
     Q_OBJECT
 
@@ -52,7 +52,7 @@ private slots:
     void setGetsNotWritable();
 };
 
-void TestTestAgent::getAnswersTheExactInstance()
+void TestAgentSimulator::getAnswersTheExactInstance()
 {
     const auto view = sta::BuildView(10);
     Pdu response = sta::Respond(Request(sNMP_PDU_GET, kRow1Col1), view, 7);
@@ -70,7 +70,7 @@ void TestTestAgent::getAnswersTheExactInstance()
     QCOMPARE(value, 1L);
 }
 
-void TestTestAgent::getNamesAMissingInstance()
+void TestAgentSimulator::getNamesAMissingInstance()
 {
     // RFC 3416: a v2c GET reports a missing column per varbind, not a
     // PDU error.
@@ -84,7 +84,7 @@ void TestTestAgent::getNamesAMissingInstance()
     QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_NOSUCHINSTANCE);
 }
 
-void TestTestAgent::getNextAnswersTheSuccessorUnderItsOwnName()
+void TestAgentSimulator::getNextAnswersTheSuccessorUnderItsOwnName()
 {
     const auto view = sta::BuildView(10);
     // The successor of the last system scalar is the table's first cell.
@@ -100,7 +100,7 @@ void TestTestAgent::getNextAnswersTheSuccessorUnderItsOwnName()
     QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_INT32);
 }
 
-void TestTestAgent::getNextAtTheEndSaysEndOfMibView()
+void TestAgentSimulator::getNextAtTheEndSaysEndOfMibView()
 {
     const auto view = sta::BuildView(10);
     Pdu response = sta::Respond(
@@ -112,7 +112,7 @@ void TestTestAgent::getNextAtTheEndSaysEndOfMibView()
     QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_ENDOFMIBVIEW);
 }
 
-void TestTestAgent::getBulkRepeatsAndStops()
+void TestAgentSimulator::getBulkRepeatsAndStops()
 {
     // max-repetitions rides in the request's error-index (RFC 3416 s2).
     Pdu request = Request(sNMP_PDU_GETBULK, kRow1Col1);
@@ -131,7 +131,7 @@ void TestTestAgent::getBulkRepeatsAndStops()
     QCOMPARE(last.get_syntax(), sNMP_SYNTAX_ENDOFMIBVIEW);
 }
 
-void TestTestAgent::getBulkNonRepeatersAnswerOnce()
+void TestAgentSimulator::getBulkNonRepeatersAnswerOnce()
 {
     // Two non-repeaters answer one successor each; the repeater walks.
     Pdu request;
@@ -153,7 +153,7 @@ void TestTestAgent::getBulkNonRepeatersAnswerOnce()
     QCOMPARE(answered, Oid("1.3.6.1.2.1.1.7.0"));
 }
 
-void TestTestAgent::getBulkRepetitionsInterleave()
+void TestAgentSimulator::getBulkRepetitionsInterleave()
 {
     // RFC 3416 4.2.3: the rounds interleave the repeaters -- one successor
     // per live repeater per round -- instead of [all of column 1]
@@ -186,7 +186,7 @@ void TestTestAgent::getBulkRepetitionsInterleave()
     }
 }
 
-void TestTestAgent::getBulkTotalCapBoundsTheResponse()
+void TestAgentSimulator::getBulkTotalCapBoundsTheResponse()
 {
     // bulk_cap bounds the response's total varbinds, not each repeater's
     // share (net-snmp's maxGetbulkResponses is a total, too): two
@@ -204,7 +204,7 @@ void TestTestAgent::getBulkTotalCapBoundsTheResponse()
     QCOMPARE(response.get_vb_count(), 6);
 }
 
-void TestTestAgent::theResponseEchoesTheRequestId()
+void TestAgentSimulator::theResponseEchoesTheRequestId()
 {
     const auto view = sta::BuildView(10);
     Pdu request = Request(sNMP_PDU_GET, kRow2Col1);
@@ -213,7 +213,7 @@ void TestTestAgent::theResponseEchoesTheRequestId()
     QCOMPARE(response.get_request_id(), 4711ul);
 }
 
-void TestTestAgent::v1GetMissingIsAPduLevelNoSuchName()
+void TestAgentSimulator::v1GetMissingIsAPduLevelNoSuchName()
 {
     // RFC 1157 4.1.2: v1 has no per-varbind exceptions. A missing object
     // is a PDU-level noSuchName with the 1-based index and the request's
@@ -231,7 +231,7 @@ void TestTestAgent::v1GetMissingIsAPduLevelNoSuchName()
     QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_NULL);
 }
 
-void TestTestAgent::v1getNextPastEndIsNoSuchName()
+void TestAgentSimulator::v1getNextPastEndIsNoSuchName()
 {
     // v1 has no endOfMibView: stepping past the view is noSuchName.
     const auto view = sta::BuildView(10);
@@ -243,7 +243,7 @@ void TestTestAgent::v1getNextPastEndIsNoSuchName()
     QCOMPARE(response.get_error_index(), 1);
 }
 
-void TestTestAgent::setGetsNotWritable()
+void TestAgentSimulator::setGetsNotWritable()
 {
     // A read-only agent answers SET with notWritable (RFC 3416 s3;
     // net-snmp's read_only helper does the same) instead of leaving the
@@ -258,7 +258,7 @@ void TestTestAgent::setGetsNotWritable()
 }
 
 
-void TestTestAgent::framingReassemblesSplitMessages()
+void TestAgentSimulator::framingReassemblesSplitMessages()
 {
     // A complete message fed byte by byte stays NeedMore until the last
     // byte, then peels off exactly one message and leaves the buffer
@@ -282,7 +282,7 @@ void TestTestAgent::framingReassemblesSplitMessages()
              int(sta::Frame::NeedMore));
 }
 
-void TestTestAgent::framingRejectsGarbage()
+void TestAgentSimulator::framingRejectsGarbage()
 {
     QByteArray buf, message;
     sta::FrameError error = sta::FrameError::None;
@@ -320,5 +320,5 @@ void TestTestAgent::framingRejectsGarbage()
     QCOMPARE(int(error), int(sta::FrameError::NotSnmp));
 }
 
-QTEST_MAIN(TestTestAgent)
-#include "tst_testagent.moc"
+QTEST_MAIN(TestAgentSimulator)
+#include "tst_agentsimulator.moc"

@@ -1386,7 +1386,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>&amp;Руководство</translation>
     </message>
     <message>
-        <source>SNMP Test A&amp;gent…</source>
+        <source>SnmpB Agent &amp;Simulator…</source>
         <translation>SNMP-тест а&amp;гента…</translation>
     </message>
     <message>
@@ -3984,10 +3984,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     </message>
 </context>
 <context>
-    <name>TestAgentDialog</name>
+    <name>AgentSimulatorDialog</name>
     <message>
-        <source>SnmpB Test Agent</source>
-        <translation>Тестовый агент SnmpB</translation>
+        <source>SnmpB Agent Simulator</source>
+        <translation>Симулятор агента SnmpB</translation>
     </message>
     <message>
         <source>Table rows</source>

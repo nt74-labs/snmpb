@@ -1386,7 +1386,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>手册(&amp;M)</translation>
     </message>
     <message>
-        <source>SNMP Test A&amp;gent…</source>
+        <source>SnmpB Agent &amp;Simulator…</source>
         <translation>SNMP 测试代理(&amp;G)…</translation>
     </message>
     <message>
@@ -3960,10 +3960,10 @@ SnmpB 退出时，配置档案、MIB 路径和窗口布局将丢失。请修复�
     </message>
 </context>
 <context>
-    <name>TestAgentDialog</name>
+    <name>AgentSimulatorDialog</name>
     <message>
-        <source>SnmpB Test Agent</source>
-        <translation>SnmpB 测试代理</translation>
+        <source>SnmpB Agent Simulator</source>
+        <translation>SnmpB 代理模拟器</translation>
     </message>
     <message>
         <source>Table rows</source>

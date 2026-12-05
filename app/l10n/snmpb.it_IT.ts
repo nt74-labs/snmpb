@@ -1386,7 +1386,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa la 161 per le query e la
         <translation>&amp;Manuale</translation>
     </message>
     <message>
-        <source>SNMP Test A&amp;gent…</source>
+        <source>SnmpB Agent &amp;Simulator…</source>
         <translation>A&amp;gente SNMP di test…</translation>
     </message>
     <message>
@@ -3972,10 +3972,10 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all&apos;usc
     </message>
 </context>
 <context>
-    <name>TestAgentDialog</name>
+    <name>AgentSimulatorDialog</name>
     <message>
-        <source>SnmpB Test Agent</source>
-        <translation>Agente di test SnmpB</translation>
+        <source>SnmpB Agent Simulator</source>
+        <translation>Simulatore di agente SnmpB</translation>
     </message>
     <message>
         <source>Table rows</source>

@@ -37,7 +37,7 @@
 #include "agentprofile.h"
 #include "usmprofile.h"
 #include "preferences.h"
-#include "testagent.h"
+#include "agentsimulator.h"
 
 // The snmp++ log singleton owns our AgentLog subclass and has an SDK-mandated
 // release call, run from the destructor.
@@ -264,12 +264,12 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect(w.actionPreferences, &QAction::triggered,
             this, &Snmpb::ManagePreferences);
     connect(w.actionTestAgent, &QAction::triggered,
-            this, &Snmpb::ShowTestAgent);
+            this, &Snmpb::ShowAgentSimulator);
     // Automated-verification hook (same family as SNMPB_AUTO_QUIT_MS):
-    // open the test agent at startup so a scripted harness can reach it
+    // open the agent simulator at startup so a scripted harness can reach it
     // without driving menus.
     if (qEnvironmentVariableIsSet("SNMPB_TEST_AGENT"))
-        QTimer::singleShot(0, this, &Snmpb::ShowTestAgent);
+        QTimer::singleShot(0, this, &Snmpb::ShowAgentSimulator);
 
     // Tools -> Trap Receiver: releases or re-opens the notification ports
     // without quitting, which is what a user needs when another tool wants
@@ -845,7 +845,7 @@ void Snmpb::CreatePoll()
     pollpanel->createPoll();
 }
 
-void Snmpb::ShowTestAgent()
+void Snmpb::ShowAgentSimulator()
 {
     // Automated-verification hook (same family as SNMPB_AUTO_QUIT_MS):
     // open the dialog at startup with TLS preconfigured, so a scripted
@@ -853,28 +853,28 @@ void Snmpb::ShowTestAgent()
     if (qEnvironmentVariableIsSet("SNMPB_TEST_AGENT"))
     {
         // Single instance, like the normal path below: a second
-        // ShowTestAgent() under the harness env must not orphan the
+        // ShowAgentSimulator() under the harness env must not orphan the
         // still-open dialog.
-        if (!testagent)
+        if (!agentsim)
         {
-            testagent = new TestAgentDialog(mainwin);
-            testagent->SetTlsFixture(
+            agentsim = new AgentSimulatorDialog(mainwin);
+            agentsim->SetTlsFixture(
                 qEnvironmentVariable("SNMPB_TEST_AGENT_TLS") == "1",
                 qEnvironmentVariable("SNMPB_TEST_AGENT_CERT"),
                 qEnvironmentVariable("SNMPB_TEST_AGENT_KEY"));
-            testagent->SetFixturePorts(
+            agentsim->SetFixturePorts(
                 qEnvironmentVariable("SNMPB_TEST_AGENT_UDP_PORT").toInt(),
                 qEnvironmentVariable("SNMPB_TEST_AGENT_TCP_PORT").toInt(),
                 qEnvironmentVariable("SNMPB_TEST_AGENT_TLS_PORT").toInt());
         }
-        testagent->show();
+        agentsim->show();
         return;
     }
-    if (!testagent)
-        testagent = new TestAgentDialog(mainwin);
-    testagent->show();
-    testagent->raise();
-    testagent->activateWindow();
+    if (!agentsim)
+        agentsim = new AgentSimulatorDialog(mainwin);
+    agentsim->show();
+    agentsim->raise();
+    agentsim->activateWindow();
 }
 
 void Snmpb::FindNext()
@@ -937,7 +937,7 @@ void Snmpb::ScheduleShot(int index)
         { QStringLiteral("Preferences"),     w.actionPreferences,         nullptr },
         { QStringLiteral("Varbinds"),        w.actionMultipleVarbinds,    nullptr },
         { QStringLiteral("MibImportDialog"), w.actionImportMibs,          nullptr },
-        { QStringLiteral("TestAgentDialog"), w.actionTestAgent,           nullptr },
+        { QStringLiteral("AgentSimulatorDialog"), w.actionTestAgent,           nullptr },
         { QStringLiteral("MibEditorWindow"), w.actionViewEditor,          nullptr },
         { QStringLiteral("ManualBrowser"),   w.actionHelpManual,          nullptr },
         { QStringLiteral("MibLibrary"),      nullptr,                     library },
