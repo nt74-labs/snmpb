@@ -31,8 +31,8 @@ name: release
 on:
   push:
     tags: ['v*']
-  # Manual escape hatch: Actions tab -> release -> Run workflow, pick a
-  # branch or tag, and rebuild the release without pushing a new tag.
+  # Manual escape hatch: Actions tab -> release -> Run workflow, select an
+  # existing release tag to rebuild its artifacts.
   # The tag-push path with its guarded preflight stays the official one.
   workflow_dispatch: {}
 

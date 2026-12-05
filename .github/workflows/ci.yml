@@ -190,7 +190,7 @@ jobs:
           ctest --preset ci-macos --output-on-failure
 
   windows:
-    name: windows (MSVC 2022, Qt 6.12, warnings-as-errors)
+    name: windows (MSVC 2022, Qt 6.12, release)
     runs-on: windows-2022
     timeout-minutes: 60
     env:
@@ -274,7 +274,7 @@ jobs:
           path: |
             c:/netsnmp
             C:/snmpb-deps
-          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'tools/snmppp-build.cmd', 'patches/snmp++/*.patch', 'vcpkg.json') }}
+          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'patches/net-snmp/*.patch', 'tools/snmppp-build.cmd', 'patches/snmp++/*.patch', 'vcpkg.json') }}
 
       - name: net-snmp 5.9 (win32 DLLs, from source)
         if: steps.cache-deps.outputs.cache-hit != 'true'
