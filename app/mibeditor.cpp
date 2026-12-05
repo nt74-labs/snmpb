@@ -16,7 +16,7 @@
 #include "mibeditor.h"
 #include "apppaths.h"
 #include "detailstyle.h"
-#include "mibbackend.h"
+#include "mibverify.h"
 #include "mibindex.h"
 #include "miblint.h"
 #include "mibmodule.h"
@@ -818,13 +818,6 @@ void MibEditor::ErrorHandler(const MibError &error)
     s->MainUI()->MIBLog->addItem(item);
 }
 
-MibEditor *CurrentEditorObject = nullptr;
-static void ErrorHdlr(const MibError &error)
-{
-    if (CurrentEditorObject)
-        CurrentEditorObject->ErrorHandler(error);
-}
-
 void MibEditor::VerifyMIB()
 {
     if (LoadedFile.isEmpty())
@@ -836,13 +829,7 @@ void MibEditor::VerifyMIB()
         return;
     }
 
-    MibBackend *mib = Mib();
-
     s->MainUI()->MIBLog->clear();
-    CurrentEditorObject = this;
-    mib->SetErrorHandler(ErrorHdlr);
-    mib->SetErrorLevel(MibErrorLevel::All);
-
     num_error = 0;
     num_warning = 0;
     num_info = 0;
@@ -851,25 +838,10 @@ void MibEditor::VerifyMIB()
     s->MainUI()->MIBLog->addItem(new QListWidgetItem(start_msg, 
                                                      s->MainUI()->MIBLog));
 
-    const QString loaded =
-        mib->LoadModule(QDir::toNativeSeparators(LoadedFile));
-
-    // A file can parse badly enough that the compiler produces no module at
-    // all -- without that check the verdict below would say "0 errors" for a
-    // file no MIB tool can use, which is exactly the false all-clear this
-    // pane must never give. The loader's own answer is the test: LoadModule
-    // returns the module name only when the compiler registered one from
-    // this file.
-    if (loaded.isEmpty())
-    {
-        num_error++;
-        s->MainUI()->MIBLog->addItem(new QListWidgetItem(
-            tr("Error ") + tr("(level %1), line %2: %3")
-                              .arg(0).arg(0)
-                              .arg(tr("The MIB compiler produced no module "
-                                      "from this file.")),
-            s->MainUI()->MIBLog));
-    }
+    // net-snmp caches modules by name in a process-wide tree. A worker
+    // verifies the current file while the browser keeps its loaded nodes.
+    VerifyMibFile(QCoreApplication::applicationFilePath(),
+        LoadedFile, Mib()->SearchPaths(), [this](const MibError &error) { ErrorHandler(error); });
 
     //: %1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos
     QString stop_msg = tr("Verification complete. %1, %2, %3")
@@ -879,9 +851,6 @@ void MibEditor::VerifyMIB()
                           ;
     s->MainUI()->MIBLog->addItem(new QListWidgetItem(stop_msg, 
                                                      s->MainUI()->MIBLog));
-
-    // Reload everything
-    s->MibModuleObj()->Refresh();
 }
 
 void MibEditor::RefreshVocabulary()

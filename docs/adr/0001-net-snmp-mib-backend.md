@@ -161,7 +161,7 @@ complies:
 | `snmp_set_save_descriptions(1)` before reading modules | done in `Init()`, before any directory is registered |
 | MIB parsing is not thread-safe; a built tree may be read from any thread | `Init`/`Restart`/`LoadModule`/`Shutdown` are GUI-thread only; the sole worker thread (discovery) never touches the MIB |
 | the MIBs shipped in an RFC often do not parse; net-snmp ships `rfcmibs.diff` for that | the project ships its own curated tree instead, and the golden diff proves all 337 modules parse without a diagnostic |
-| stderr logging is on by default | disabled; `SNMP_CALLBACK_LOGGING` routes parser diagnostics to the MIB editor, which is what a GUI launched from a desktop icon needs |
+| stderr logging is on by default | disabled; per-priority net-snmp log handlers route parser diagnostics to the MIB editor, which is what a GUI launched from a desktop icon needs |
 
 Verified against net-snmp **5.9.5.2**, the current supported release
 (5.10 is still a pre-release) and snmp++ **4.0.2**, the current upstream

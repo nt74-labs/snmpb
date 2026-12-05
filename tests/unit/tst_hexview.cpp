@@ -6,6 +6,11 @@
 // lying about the bytes.
 
 #include <QtTest>
+#include <QFontDatabase>
+#include <QCheckBox>
+#include <QLabel>
+
+#include "querydetail.h"
 
 #include "hexview.h"
 #include "valueformatter.h"
@@ -19,6 +24,8 @@ private slots:
     void shortRowsKeepTheirColumn();
     void agreesWithThePlainHexDump();
     void selectionCopiesTheRange();
+    void rulerAndSelectedAscii();
+    void hidingHexRestoresSummary();
 };
 
 void TestHexView::hexRowIsTheClassicGrid()
@@ -88,6 +95,55 @@ void TestHexView::selectionCopiesTheRange()
     view.SetSelection(8, 100);
     QCOMPARE(view.SelectionCount(), 2);
     QCOMPARE(view.SelectedText(), QStringLiteral("73 74"));
+}
+
+void TestHexView::rulerAndSelectedAscii()
+{
+    HexView view;
+    view.setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    const QFontMetricsF fm(view.font());
+    const qreal cell = fm.horizontalAdvance(QLatin1Char('0'));
+    view.resize(qCeil(cell * 80), qCeil(fm.height() * 5));
+    view.show();
+    const int firstColumn = qRound(4 + 6.5 * cell);
+    const int dataY = qRound(1.4 * fm.height());
+    view.SetBytes("A");
+    QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
+                      QPoint(firstColumn, dataY));
+    QCOMPARE(view.SelectionCount(), 1);
+
+    // The selected ASCII cell must still show which letter it contains.
+    const QRect ascii(qRound(4 + 57 * cell), qCeil(0.9 * fm.height()),
+                      qCeil(cell), qFloor(fm.height()));
+    const QImage a = view.viewport()->grab(ascii).toImage();
+    view.SetBytes("B");
+    view.SetSelection(0, 1);
+    QVERIFY(a != view.viewport()->grab(ascii).toImage());
+
+    QTest::mouseClick(view.viewport(), Qt::LeftButton, Qt::NoModifier,
+                      QPoint(firstColumn, 2));
+    QCOMPARE(view.SelectionCount(), 0);
+}
+
+void TestHexView::hidingHexRestoresSummary()
+{
+    QueryDetailDialog dialog;
+    QueryResultEntry entry;
+    entry.wireType = QStringLiteral("OCTET STRING");
+    entry.raw = "abc";
+    dialog.showEntry(entry);
+    auto *toggle = dialog.findChild<QCheckBox *>();
+    auto *hex = dialog.findChild<HexView *>();
+    QVERIFY(toggle && hex);
+    toggle->setChecked(true);
+    hex->SetSelection(1, 2);
+    QLabel *summary = nullptr;
+    for (auto *label : dialog.findChildren<QLabel *>())
+        if (label->text().contains(QStringLiteral("2 byte(s) selected")))
+            summary = label;
+    QVERIFY(summary);
+    toggle->setChecked(false);
+    QCOMPARE(summary->text(), QStringLiteral("OCTET STRING · 3 byte(s)"));
 }
 
 QTEST_MAIN(TestHexView)

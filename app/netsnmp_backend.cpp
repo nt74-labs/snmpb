@@ -57,7 +57,7 @@
 //    snmp_shutdown(); shutdown_mib() is the matching call.
 //
 //  * Logging.  stderr logging is disabled and messages are routed through
-//    SNMP_CALLBACK_LOGGING, because a GUI started from a desktop launcher has
+//    the backend log handlers, because a GUI started from a desktop launcher has
 //    no stderr and net-snmp writes parser diagnostics at LOG_WARNING by default.
 //
 //  * Threads.  README.thread is explicit: "The MIB parsing functions use global
@@ -90,11 +90,9 @@
 
 #include <algorithm>
 #include <cctype>
-#include <cstdio>
 #include <cstring>
 #ifndef _WIN32
 #include <syslog.h>   // LOG_ERR / LOG_WARNING
-#include <unistd.h>   // pipe / dup / dup2 / read / close
 #endif
 // On Windows net-snmp's own <net-snmp/library/snmp_logging.h>, included
 // above, defines the LOG_* priority constants syslog.h carries on Unix;
@@ -292,8 +290,6 @@ bool HasSyntax(const struct tree *node)
 // ---------------------------------------------------------------------------
 // Handles
 // ---------------------------------------------------------------------------
-
-class NetSnmpBackend;
 
 // DISPLAY-HINT application belongs to the compiler: RFC 2579 has a small
 // grammar and net-snmp has implemented it correctly for two decades. We only
@@ -745,12 +741,6 @@ private:
 // Backend
 // ---------------------------------------------------------------------------
 
-// net-snmp's log callback has no user-data slot of its own beyond the argument
-// we pass, and there is one MIB compiler per process, so the live instance is
-// a file-static. It is cleared in the destructor so a late log line cannot
-// reach a destroyed object.
-NetSnmpBackend *Active = nullptr;
-
 class NetSnmpBackend : public MibBackend
 {
 public:
@@ -910,41 +900,28 @@ public:
             info.suffix() == QLatin1String("my");
 
         loading_ = true;
-        delivered_ = 0;
+        reportedError_ = false;
 
         QString loaded;
 
         if (looks_like_file)
         {
             const QByteArray path = nameOrFile.toLocal8Bit();
-            const CapturedParse parse = ReadMibCaptured(path.constData());
-
-            // Deliver what the LOGGING callback did not. On builds where the
-            // callback works, the messages already reached handler_ and
-            // delivered_ is non-zero, so the capture is discarded rather than
-            // reporting everything twice.
-            if (delivered_ == 0)
-                EmitCaptured(parse.text, nameOrFile);
-
-            // The capture is a best effort; the parse error count is not. If
-            // the compiler was unhappy but nothing reached the caller, say so
-            // with what is known -- the count -- instead of leaving a false
-            // impression of success.
-            if (delivered_ == 0 && parse.errors > 0)
+            loadingPath_ = nameOrFile;
+            const int before = get_mib_parse_error_count();
+            const bool ok = read_mib(path.constData()) != nullptr;
+            const int errors = get_mib_parse_error_count() - before;
+            if (handler_ && !reportedError_ && errors > 0)
             {
                 MibError error;
                 error.path = nameOrFile;
-                error.severity = 0;
                 error.message =
                     QStringLiteral("The MIB compiler reported %1 parse "
-                                   "error(s) reading this file.")
-                        .arg(parse.errors);
+                                   "error(s) reading this file.").arg(errors);
                 Deliver(error);
             }
-
-            if (!parse.ok)
-                loading_ = false;
-            else
+            loadingPath_.clear();
+            if (ok)
                 loaded = ModuleNameForFile(nameOrFile);
         }
         else
@@ -1265,6 +1242,7 @@ private:
             return;
 
         MibError error;
+        error.path = loadingPath_;
 
         static const QRegularExpression line_re(
             QStringLiteral("line (\\d+)"));
@@ -1287,9 +1265,6 @@ private:
         Deliver(error);
     }
 
-    // The caller's filter and the delivery bookkeeping in one place, so the
-    // LOGGING callback (OnLog) and the stderr capture (EmitCaptured) cannot
-    // drift apart in what they pass on.
     void Deliver(MibError error)
     {
         // MibErrorLevel is the caller's filter, and it is applied here because
@@ -1309,122 +1284,17 @@ private:
             break;
         }
 
-        ++delivered_;
+        if (error.severity <= 3)
+            reportedError_ = true;
         handler_(error);
     }
 
-    // Splits the stderr text captured around a parse into diagnostics and
-    // delivers each through the caller's handler. Severity: net-snmp prefixes
-    // its warnings with "Warning"; every other parse diagnostic comes from
-    // print_error() at LOG_ERR. The line number uses the same pattern OnLog
-    // matches, because the messages carry it in the same words.
-    void EmitCaptured(const QString &text, const QString &path)
+    static int LogMessage(netsnmp_log_handler *log, int priority,
+                          const char *message)
     {
-        if (!loading_ || !handler_ || text.isEmpty())
-            return;
-
-        static const QRegularExpression line_re(
-            QStringLiteral("line (\\d+)"));
-
-        const QStringList lines = text.split(QLatin1Char('\n'));
-        for (QString line : lines)
-        {
-            line = line.trimmed();
-            if (line.isEmpty())
-                continue;
-
-            MibError error;
-            error.path = path;
-            if (const auto m = line_re.match(line); m.hasMatch())
-                error.line = m.captured(1).toInt();
-            error.severity = line.startsWith(QStringLiteral("Warning")) ? 4 : 0;
-            error.message = line;
-            Deliver(error);
-        }
-    }
-
-    // Why a capture exists at all: on net-snmp 5.9.5.x the LOGGING callback
-    // delivery broke for every message more severe than the handler's
-    // registered priority, and a callback handler registered with
-    // snmp_enable_calllog() receives nothing at all -- verified against
-    // 5.9.5.2 with a probe program, while snmptranslate on the same file
-    // still printed the diagnostics because it runs with no enabled handler
-    // and net-snmp falls back to stderr. So during a parse the diagnostics
-    // end up on stderr, which a GUI has no use for. This reads a MIB file
-    // with stderr redirected into a pipe and returns what net-snmp wrote,
-    // together with the delta of get_mib_parse_error_count() -- that counter
-    // is authoritative on every net-snmp build regardless of logging, and
-    // brackets the read because it only resets on a full library teardown.
-    struct CapturedParse
-    {
-        bool ok = false;     // read_mib()'s own answer
-        QString text;        // diagnostics net-snmp wrote to stderr
-        int errors = 0;      // get_mib_parse_error_count() delta
-    };
-
-    CapturedParse ReadMibCaptured(const char *path)
-    {
-        CapturedParse out;
-        const int before = get_mib_parse_error_count();
-
-        // With any handler enabled, net-snmp 5.9.5.x delivers nothing to it
-        // and the stderr fallback stays off -- both capture routes die at
-        // once. Disabling the handlers for the duration of the parse is what
-        // makes the fallback (and therefore the capture) produce text; the
-        // callback handler comes back on the way out. A side effect worth
-        // having: nothing is delivered twice, since the callback is off
-        // while the capture runs.
-        snmp_disable_log();
-
-#ifndef _WIN32
-        int savedErr = -1;
-        int fds[2] = { -1, -1 };
-        const bool piped = pipe(fds) == 0;
-        if (piped)
-        {
-            fflush(stderr);
-            savedErr = dup(STDERR_FILENO);
-            dup2(fds[1], STDERR_FILENO);
-        }
-#endif
-
-        out.ok = read_mib(path) != 0;
-
-#ifndef _WIN32
-        if (piped)
-        {
-            // Restore stderr before reading: the redirected fd 2 is the last
-            // write end of the pipe, and read() only sees EOF once it is
-            // closed.
-            fflush(stderr);
-            dup2(savedErr, STDERR_FILENO);
-            close(savedErr);
-            close(fds[1]);
-
-            char buf[4096];
-            ssize_t n;
-            while ((n = read(fds[0], buf, sizeof(buf))) > 0)
-                out.text += QString::fromUtf8(buf, int(n));
-            close(fds[0]);
-        }
-#endif
-
-        // The constructor's snmp_enable_calllog() is the state this helper
-        // is written against; putting it back keeps disable/enable paired.
-        snmp_enable_calllog();
-
-        out.errors = get_mib_parse_error_count() - before;
-        return out;
-    }
-
-    static int LogTrampoline(int, int, void *serverarg, void *)
-    {
-        if (!Active || !serverarg)
-            return 0;
-
-        const auto *entry = static_cast<const struct snmp_log_message *>(serverarg);
-        Active->OnLog(entry->priority, entry->msg);
-        return 0;
+        if (log->priority == priority)
+            static_cast<NetSnmpBackend *>(log->magic)->OnLog(priority, message);
+        return 1;
     }
 
     static const struct tree *Raw(const MibNodeInfo *node)
@@ -1701,11 +1571,9 @@ private:
     bool initialised_ = false;
     bool loading_ = false;
 
-    // Diagnostics that reached handler_ during the current LoadModule(): the
-    // double-report guard between the LOGGING callback and the stderr
-    // capture. Reset at the top of every load.
-    int delivered_ = 0;
-
+    bool reportedError_ = false;
+    QString loadingPath_;
+    QList<netsnmp_log_handler *> logHandlers_;
     QStringList paths_;
 
     mutable QHash<const struct tree *, NetSnmpNodeInfo *> nodes_;
@@ -1719,24 +1587,31 @@ private:
 
 NetSnmpBackend::NetSnmpBackend()
 {
-    Active = this;
-
-    // Registered once per process: net-snmp has no per-instance log context.
-    snmp_register_callback(SNMP_CALLBACK_LIBRARY, SNMP_CALLBACK_LOGGING,
-                           &NetSnmpBackend::LogTrampoline, nullptr);
-
-    // Parsing diagnostics reach the application through the callback above;
-    // stderr would duplicate them into the terminal for no benefit.
+    // 5.9.4 and 5.9.5.2 compare pri_max in opposite directions. Register
+    // exact priorities so each parser message reaches OnLog once on both.
     snmp_disable_stderrlog();
-    snmp_enable_calllog();
+    for (int priority = LOG_EMERG; priority <= LOG_DEBUG; ++priority)
+    {
+        auto *log = netsnmp_register_loghandler(NETSNMP_LOGHANDLER_NONE, priority);
+        if (log)
+        {
+            log->pri_max = priority;
+            log->magic = this;
+            log->handler = &NetSnmpBackend::LogMessage;
+            logHandlers_.append(log);
+        }
+    }
 }
 
 NetSnmpBackend::~NetSnmpBackend()
 {
     Shutdown();
 
-    if (Active == this)
-        Active = nullptr;
+    for (auto *log : logHandlers_)
+    {
+        netsnmp_disable_this_loghandler(log);
+        netsnmp_remove_loghandler(log);
+    }
 }
 
 } // namespace

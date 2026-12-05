@@ -152,6 +152,7 @@ endif()
 # without a GUI.
 set(SNMPB_MIB_SOURCES
     mibbackend.cpp
+    mibverify.cpp
     mibbackend.h
     mibdescribe.cpp
     mibdescribe.h

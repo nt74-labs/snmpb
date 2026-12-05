@@ -375,8 +375,6 @@ void MibModule::Refresh()
     ReadMibPreloads();
     ReadMibFirstLoads();
 
-    // The editor installs its own handler while verifying a module; every
-    // library operation takes the handler back.
     Mib()->SetErrorHandler([this](const MibError &error) { CompilerError(error); });
     Mib()->SetErrorLevel(MibErrorLevel::Errors);
 

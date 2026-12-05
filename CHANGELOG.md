@@ -64,6 +64,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   it". Get Next, Get Bulk and Walk keep the OID verbatim: a node is a
   legal seed for all three.
 ### Added
+
+- The result views use banded rows and highlight the row under the pointer.
+  The hex pane aligns bytes with their ASCII characters and lets you select
+  and copy a byte range. MIB tree icons distinguish node types in both themes.
 - **A fresh install has someone to talk to.** The Remote SNMP Agent
   combo started empty: before anything could answer, a new user first
   had to invent a profile. The first run now offers both profiles the
@@ -331,6 +335,17 @@ versioning follows [Semantic Versioning](https://semver.org/).
   without a module load on every OID; everything else still loads on demand.
 
 ### Fixed
+
+- Verify MIB Syntax reads the saved file on every check, including modules
+  already loaded in the browser. The MIB Log receives compiler errors and
+  warnings with line numbers when the compiler supplies them.
+- Spin-box arrows remain visible in dark mode. Hiding the hex pane restores
+  the value summary.
+- Queries retain their timeout when the event pump is reentered. An immediate
+  SNMPv3 send failure clears the pending query status.
+- The SNMPv3 USM dialog selects a draft for the first user. Cancel discards it.
+- Closing the test agent releases its listeners. Reopening it binds them again.
+- The macOS application bundle includes the Qt TLS plugins.
 - **Saving a USM user no longer loses the user and leaks the passphrases
   to `%TEMP%`.** snmp++'s `save_users` writes a sibling temp file and
   replaces the target with unlink + rename -- a sequence that cannot run

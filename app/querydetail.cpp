@@ -556,6 +556,7 @@ void QueryDetailDialog::UpdateValueDisplay()
     }
     else
     {
+        m_valueMeta->setText(m_valueMetaBase);
         m_value->setPlainText(m_entry.value);
         m_valueStack->setCurrentWidget(m_value);
     }

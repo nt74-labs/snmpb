@@ -65,9 +65,8 @@ add_test(NAME unit-mibicons COMMAND tst_mibicons)
 set_tests_properties(unit-mibicons PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-# The byte pane: hex, decimal and ASCII renderings of one grid, and the
-# grid's agreement with the plain hex dump the details pane shows.
-add_executable(tst_hexview unit/tst_hexview.cpp ../app/hexview.cpp
+# Hex rendering, byte selection and the query detail dialog that hosts the grid.
+add_executable(tst_hexview unit/tst_hexview.cpp ../app/hexview.cpp ../app/querydetail.cpp
     ../app/detailstyle.cpp)
 target_include_directories(tst_hexview PRIVATE ../app)
 target_link_libraries(tst_hexview PRIVATE
@@ -268,7 +267,9 @@ target_link_libraries(tst_mibbackend PRIVATE
     Qt6::Gui
     snmpb_mib
     SnmpB::warnings)
+add_dependencies(tst_mibbackend snmpb)
 target_compile_definitions(tst_mibbackend PRIVATE
+    SNMPB_TEST_APPLICATION="$<TARGET_FILE:snmpb>"
     SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
 add_test(NAME unit-mibbackend COMMAND tst_mibbackend)
 
