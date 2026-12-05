@@ -127,19 +127,51 @@ inline) found the facts this decision rests on:
    - S1 pump: a Qt-timer pump (`snmp_select_info` + `select` with a zero or
      short timeout + `snmp_read`/`snmp_timeout`) meets the socket-notifier
      contract measured in the ADR 0004 rework (idle CPU and latency floor).
+     Measured 2026-12-05 (Windows 11 VM, Qt 6.12.1, real window): the 5 ms
+     pump with timeBeginPeriod(1) holds 0.89 % idle CPU and p50 4.99 ms /
+     p95 5.41 ms over 200 loopback GETs; at 10 ms without it, 0.23 % idle
+     CPU and a ~10 ms granularity-bound floor (Qt 6 no longer raises the
+     Windows timer resolution itself); the UI heartbeat showed no drift in
+     any run. SNMP sockets stay unregistered with Qt, so the
+     select/QSocketNotifier mixing question does not arise. Windows note:
+     the application owns Winsock startup - the net-snmp apps call
+     SOCK_STARTUP in main(), and without it every transport open fails
+     with SNMPERR_BAD_ADDRESS.
    - S2 TLS+TSM on Windows: rebuild net-snmp with `--with-ssl` against our
      OpenSSL; measure transport open and a v3/TSM session. Predicted from
      source: the transport opens, the TSM session fails with
      `SNMPERR_UNKNOWN_SEC_MODEL` until win32/snmpsm_init.h registers TSM.
      The fix is ours: a second carried net-snmp patch (TSM init plus
-     `--with-ssl` plumbing in tools/netsnmp-build.cmd), owned like the
-     snmp++ stack was.
+    `--with-ssl` plumbing in tools/netsnmp-build.cmd), owned like the
+    snmp++ stack was. Measured 2026-12-05 (Windows/MSVC, OpenSSL 3.6.5
+    via vcpkg): the transport opens, TSM resolves, the TLS context
+    creates with an indexed client identity, and a full GET completes
+    over TLS/TSM against a loopback snmpd. The certificate store is
+    index-based: certs are scanned from the SNMPCONFPATH tls/
+    subdirectories (ca-certs, certs, private), and localCert names a
+    certificate by fingerprint or indexed filename.
    - S3 trap parity: udp/udp6 listeners in one set; a v2c trap, a v2c inform
      (retransmission stops on our reply), an authenticated v3 trap, a
      wrong-passphrase trap (reported, not silent), and a flood that must not
-     starve the UI.
+     starve the UI. Measured 2026-12-06 on the rig: udp + udp6 listeners
+     in one select set (the win32 build needs Configure --with-ipv6 for
+     the udp6 domain - now in tools/netsnmp-build.cmd); v1/v2c/v3 traps
+     and the inform-with-reply all delivered, retransmission stopped on
+     the reply; a 500-trap flood fully received within 5 s with a
+     drain-until-dry pump (one snmp_read call consumes one datagram, so
+     the pump loops until select is dry). One substitution: the
+     wrong-passphrase case ran as a stale engine-boots trap (the
+     single-process harness shares one USM table). Finding: the
+     trap-receive path accepts stale boots/time (RFC 3412 enforcement
+     applies to reportable PDUs); the stage-3 receiver adds its own
+     lcd_time check if strictness is wanted.
    - S4 sender: v1/v2c/v3 trap and inform to the S3 sink; retry behaviour
      matches the knobs; v3 sender boots/time survive a sender restart.
+     Measured 2026-12-06: v1 (enterprise, agent address, generic/
+     specific, uptime), v2c and v3 (sysUpTime.0 + snmpTrapOID.0 + the
+     sending engine's contextEngineID) all sent and received; traps
+     fire once, the inform retried until answered; the sender's
+     boots/time registered via set_enginetime before the first send.
    - S5 hygiene: `init_snmp("snmpb")` with `DONT_READ_CONFIGS` against a
      hostile ~/.snmp/snmp.conf changes nothing in the MIB tree, the USM
      state, or the log handlers.
