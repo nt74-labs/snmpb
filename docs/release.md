@@ -110,7 +110,14 @@ Keyless: the runner's OIDC identity is exchanged for a short-lived
 certificate, so there is nothing to rotate or leak. Anyone can verify a
 downloaded file against the repository:
 
-    gh attestation verify SnmpB-2.0.0-rc.2-win64.msi -R nt74/snmpb
+    gh attestation verify SnmpB-2.0.0-rc.2-win64.msi -R nt74/snmpb \
+        --signer-workflow nt74/snmpb/.github/workflows/release.yml
+
+Pinning --signer-workflow is the CLI manual's recommendation: without it,
+any workflow in the repository could produce an attestation the check
+would accept. With it, only release.yml can sign. Once a release is
+published, GitHub's immutable-releases option makes the release itself
+tamper-evident on top of the per-file attestations.
 
 This proves *where and how* a file was built (workflow, runner, commit
 SHA) - SLSA Build Level 2. It is not an OS trust signature:
