@@ -136,6 +136,7 @@ blaming the connection:
 | Trigger | Surface | Message | Remedy |
 |---|---|---|---|
 | file has a syntax error | MIB Log, after **Verify MIB Syntax** | one line per diagnostic, e.g. `Error (level 0), line 23: Expected label or number (EOF): At line 23 in ⟨path⟩`, ending with `Verification complete. ⟨n⟩ errors, ⟨n⟩ warnings, ⟨n⟩ infos` | The line number is the compiler's. Fix the file; **Verify** compiles the saved copy, not the buffer. |
+| verifier process failed or returned invalid output | MIB Log | `The MIB verifier could not complete its check.` or `The MIB verifier returned an unreadable result.` | Retry Verify. A repeated failure with the same file should be reported with the SnmpB version and operating system. |
 | structural problem before compiling | editor status label | `Lint: ⟨n⟩ problem(s)` (green `Lint: no problems` otherwise) | Press F7 to list them. Lint checks braces, strings, IMPORTS and OID parents; it is not the compiler. |
 | module preloaded but never landed in the tree | MIB Library, state `Not loaded` | `The MIB compiler read ⟨path⟩ but produced no module for it. This MIB may need a different net-snmp version.` | Usually a vendor MIB that needs a newer net-snmp. The library retries such files first on the next start (`mibfirst`) and stops retrying ones that fail even then (`mibstuck`). |
 | module named but no file declares it | MIB Library, `Not loaded` | `No file on the MIB search paths declares ⟨module⟩.` | Import the file, or remove the module from the preload list. |

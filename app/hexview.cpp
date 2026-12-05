@@ -211,7 +211,7 @@ void HexView::resizeEvent(QResizeEvent *event)
 
 int HexView::ByteAt(const QPoint &position) const
 {
-    if (bytes_.isEmpty())
+    if (bytes_.isEmpty() || position.y() < RulerHeight())
         return -1;
 
     const QFontMetricsF fm(font());
@@ -363,21 +363,29 @@ void HexView::PaintRow(QPainter *painter, int row, qreal y,
     // address, not content.
     At(0, line.mid(0, 4), DetailStyle::Muted(pal), painter);
 
+    const int asciiBase = GutterCols() + BytesPerRow() * pitch + 3;
+    const int first = SelectionFirst();
+    const int end = first + SelectionCount();
+    const QColor fill = DetailStyle::SelectionFill(pal, hasFocus());
+    const QColor selectedInk = DetailStyle::SelectionText(pal, fill);
+    // Adjacent ASCII highlights overlap at their edges. Paint every
+    // background before drawing any glyphs.
+    for (int i = qMax(0, first - offset); i < qMin(count, end - offset); ++i)
+    {
+        painter->fillRect(HexCellRect(row, i), fill);
+        painter->fillRect(AsciiCellRect(row, i), fill);
+    }
     for (int i = 0; i < count; ++i)
     {
         const int column = GutterCols() + i * pitch + (i >= kGapAfter ? 1 : 0);
+        const bool selected = offset + i >= first && offset + i < end;
         At(column, line.mid(column, CellWidth()),
-           DetailStyle::Text(pal), painter);
-    }
-
-    const int asciiBase = GutterCols() + BytesPerRow() * pitch + 3;
-    for (int i = 0; i < count; ++i)
-    {
+           selected ? selectedInk : DetailStyle::Text(pal), painter);
         const auto byte = static_cast<unsigned char>(bytes_.at(offset + i));
         const bool printable = byte >= 0x20 && byte < 0x7f;
+        const QColor asciiInk = printable ? DetailStyle::Text(pal) : DetailStyle::Faint(pal);
         At(asciiBase + i, line.mid(asciiBase + i, 1),
-           printable ? DetailStyle::Text(pal) : DetailStyle::Faint(pal),
-           painter);
+           selected ? selectedInk : asciiInk, painter);
     }
 }
 
@@ -455,34 +463,8 @@ void HexView::paintEvent(QPaintEvent *event)
 
     PaintGridLines(&painter, first, fm);
 
-    // The selection fills with the application's selection ink, a sheet
-    // cell at a time, across both of the octet's columns.
     const int selFirst = SelectionFirst();
     const int selCount = SelectionCount();
-    if (selCount > 0)
-    {
-        const QColor fill = DetailStyle::SelectionFill(pal, hasFocus());
-        const QColor ink = DetailStyle::SelectionText(pal, fill);
-
-        for (int byte = selFirst; byte < selFirst + selCount; ++byte)
-        {
-            const int row = byte / BytesPerRow();
-            const int index = byte % BytesPerRow();
-            if (row < first)
-                continue;
-
-            const QRectF hexRect = HexCellRect(row, index);
-            painter.fillRect(hexRect, fill);
-            painter.fillRect(AsciiCellRect(row, index), fill);
-            painter.setPen(ink);
-            painter.drawText(hexRect.adjusted(kHotPad, 0, -kHotPad, 0),
-                             Qt::AlignCenter, RowText(row * BytesPerRow())
-                                 .mid(GutterCols() + index * CellPitch() +
-                                          (index >= kGapAfter ? 1 : 0),
-                                      CellWidth()));
-        }
-    }
-
     // The hot octet: an outline in both of its columns, the way the packet
     // analysers link hex and ASCII. Bytes already under the selection skip
     // the outline -- the fill carries them.

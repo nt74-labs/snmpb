@@ -15,10 +15,12 @@
 #include <QSet>
 #include <QTemporaryDir>
 
+#include <algorithm>
 #include <functional>
 
 #include "mibbackend.h"
 #include "mibdescribe.h"
+#include "mibverify.h"
 #include "valueformatter.h"
 
 namespace
@@ -90,6 +92,7 @@ private slots:
     // module must not fail silently, and a legal file must not produce noise.
     void loadOfBrokenFileReportsParseDiagnostics();
     void loadOfCleanFileReportsNoDiagnostics();
+    void verifyReadsEditsAndKeepsLiveNodes();
 
     void renderOctetString();
     void renderEnumeration();
@@ -572,6 +575,55 @@ void TestMibBackend::loadOfCleanFileReportsNoDiagnostics()
                  error.severity, qPrintable(error.message));
     });
     mib->SetErrorLevel(MibErrorLevel::All);
+}
+
+void TestMibBackend::verifyReadsEditsAndKeepsLiveNodes()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("edited module.mib"));
+    const QString module = QStringLiteral("SNMPB-EDIT-MIB");
+    const QByteArray header = "SNMPB-EDIT-MIB DEFINITIONS ::= BEGIN\n";
+    const QByteArray definition = "snmpbEdited OBJECT IDENTIFIER ::= { iso 345 }\n";
+    QFile file(path);
+    auto save = [&](const QByteArray &body) {
+        const QByteArray contents = header + body + "END\n";
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            return false;
+        const bool ok = file.write(contents) == contents.size() && file.flush();
+        file.close();
+        return ok;
+    };
+
+    QVERIFY(save(definition));
+    QCOMPARE(mib->LoadModule(path), module);
+    const auto *node = mib->NodeByName(QStringLiteral("snmpbEdited"), module);
+    QVERIFY(node);
+
+    QList<MibError> seen;
+    auto verify = [&]() {
+        seen.clear();
+        VerifyMibFile(QStringLiteral(SNMPB_TEST_APPLICATION), path,
+            {dir.path()}, [&seen](const MibError &error) { seen << error; });
+    };
+    verify();
+    QVERIFY(seen.isEmpty());
+
+    QVERIFY(save("snmpbEdited OBJECT IDENTIFIER ::= { iso (TYPO) }\n"));
+    verify();
+    QVERIFY(std::any_of(seen.cbegin(), seen.cend(), [&](const MibError &error) {
+        return error.severity == 0 && error.line == 2 && error.path == path;
+    }));
+    QCOMPARE(mib->NodeByName(QStringLiteral("snmpbEdited"), module), node);
+
+    // Two labels on one OID produce a warning without a parse error.
+    QVERIFY(save(definition + "snmpbAlias OBJECT IDENTIFIER ::= { iso 345 }\n"));
+    verify();
+    QCOMPARE(seen.size(), 1);
+    QCOMPARE(seen.first().severity, 4);
+    QVERIFY(save(definition));
+    verify();
+    QVERIFY(seen.isEmpty());
 }
 
 void TestMibBackend::renderOctetString()

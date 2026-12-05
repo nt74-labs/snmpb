@@ -132,25 +132,6 @@ void USMProfileManager::Execute ()
         SelectedUSMProfile(item, nullptr);
     }
 
-    // With an empty store no row exists, so every field edit is discarded
-    // (the setters all require a currentprofile) while OK would still
-    // rewrite the store from the empty list. Auto-draft the first user
-    // instead: the dialog opens with a selected row the fields bind to,
-    // which is what the user was trying to type into anyway. Add() puts
-    // the focus in SecName with its text selected for overtyping. The
-    // snapshot below is taken after this, so Cancel reverts the draft
-    // for free.
-    if (up.ProfileTree->topLevelItemCount() == 0)
-    {
-        Add();
-        // setCurrentItem() inside Add() does not deliver
-        // currentItemChanged for a tree that has never been shown;
-        // bind the fields explicitly.
-        QTreeWidgetItem *draft = up.ProfileTree->currentItem();
-        if (draft)
-            SelectedUSMProfile(draft, nullptr);
-    }
-
     // Same rule as the agent profiles: the setters write into the live list,
     // and Cancel must put it back. The snmp++ table and the file are only
     // touched on accept, so restoring the list is the whole revert.
@@ -159,6 +140,23 @@ void USMProfileManager::Execute ()
     DialogDraft draft([this, before, selected]() {
         RestoreUsers(before, selected);
     });
+
+    // With an empty store no row exists, so every field edit is discarded
+    // (the setters all require a currentprofile) while OK would still
+    // rewrite the store from the empty list. Auto-draft the first user
+    // instead: the dialog opens with a selected row the fields bind to,
+    // which is what the user was trying to type into anyway. Add() puts
+    // the focus in SecName with its text selected for overtyping.
+    if (up.ProfileTree->topLevelItemCount() == 0)
+    {
+        Add();
+        // setCurrentItem() inside Add() does not deliver
+        // currentItemChanged for a tree that has never been shown;
+        // bind the fields explicitly.
+        QTreeWidgetItem *firstUser = up.ProfileTree->currentItem();
+        if (firstUser)
+            SelectedUSMProfile(firstUser, nullptr);
+    }
 
     if(upw.exec() == QDialog::Accepted)
     {

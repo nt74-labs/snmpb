@@ -13,11 +13,15 @@
 #include <QSettings>
 #include <csignal>
 #include <cstdio>
+#ifndef Q_OS_WIN
+#include <unistd.h>
+#endif
 #include <QWidget>
 #include <snmp_pp/auth_priv.h>
 #include "snmpb.h"
 #include "appstyle.h"
 #include "mibeditor.h"
+#include "mibverify.h"
 #include "uimetrics.h"
 #include "snmpbapp.h"
 
@@ -32,6 +36,18 @@ int main( int argc, char ** argv )
     // needs. Windows sockets return WSAECONNRESET and have no SIGPIPE.
     std::signal(SIGPIPE, SIG_IGN);
 #endif
+
+    if (argc >= 3 && qstrcmp(argv[1], MibVerifyOption) == 0)
+    {
+#ifndef Q_OS_WIN
+        // Only the GUI opens trap sockets. The parser needs no elevated IDs.
+        if (setgid(getgid()) != 0 || setuid(getuid()) != 0)
+            return 1;
+#endif
+        QCoreApplication worker(argc, argv);
+        const QStringList args = worker.arguments();
+        return RunMibVerifier(args.at(2), args.mid(3));
+    }
 
     // QApplication must exist before any widget is constructed.
     SnmpBApplication app( argc, argv );
