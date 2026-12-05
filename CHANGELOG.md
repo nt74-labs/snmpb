@@ -343,7 +343,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   the value summary.
 - Queries retain their timeout when the event pump is reentered. An immediate
   SNMPv3 send failure clears the pending query status.
-- The SNMPv3 USM dialog selects a draft for the first user. Cancel discards it.
+- The SNMPv3 USM dialog selects a draft for the first user. Cancel discards
+  it, and OK on an untouched dialog commits nothing: a blank-named draft
+  never reaches the engine table or the store (RFC 3414 names are
+  non-empty).
 - Closing the test agent releases its listeners. Reopening it binds them again.
 - The macOS application bundle includes the Qt TLS plugins.
 - **Saving a USM user no longer loses the user and leaks the passphrases
