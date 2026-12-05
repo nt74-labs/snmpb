@@ -26,3 +26,10 @@ index 48b7207..8a845af 100644
      int             which_module(const char *);
      NETSNMP_IMPORT
      char           *module_name(int, char *);
+@@ -238,5 +238,6 @@ SOFTWARE.
+     NETSNMP_IMPORT
+     void            print_mib_tree(FILE *, struct tree *, int);
++    NETSNMP_IMPORT
+     int             get_mib_parse_error_count(void);
+     NETSNMP_IMPORT
+     int             snmp_get_token(FILE * fp, char *token, int maxtlen);
