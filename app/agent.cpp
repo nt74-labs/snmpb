@@ -81,7 +81,11 @@ Agent::Agent(Snmpb *snmpb)
     start_err = "";
     start_result = true;
 
-    session = new SnmpSession(this);
+    // The engine owns the snmp++ wire layer (ADR 0010 stage 1); the
+    // request paths still reach the concrete pieces through it until
+    // slices 1b-1d move them behind the interface.
+    engine = new SnmpB::SnmpPlusPlusEngine(this);
+    session = engine->Session();
 
     // Create the SNMP session object. The transport ladder (try both
     // stacks, fall back per stack) lives in SnmpSession; a stack it had
@@ -264,7 +268,7 @@ void Agent::StartTrapTimer()
     // app/trapreceiver.h), so there is nothing periodic to start. The trap
     // receiver changed its ports just now; re-derive the pump's wake-up
     // sources in case the change touched the session's fd set.
-    session->RearmPump();
+    engine->RearmPump();
 }
 
 void Agent::StopTimer()
@@ -274,7 +278,7 @@ void Agent::StopTimer()
     // notifiers stay enabled on purpose: a response arriving during the
     // dialog is processed by the next pump instead of waiting for the
     // dialog to close.
-    session->SuspendDeadline();
+    engine->SuspendDeadline();
 }
 
 // The snmp++ boot-counter functions answer with one of half a dozen negative
@@ -872,7 +876,7 @@ void Agent::NoteTransportFailure(int status)
     // The dead TLS socket was watched by a notifier; drop it now (this is a
     // failure path -- no send follows that would re-derive the fd set).
     Sess()->RemoveTlsMappings();
-    session->RearmPump();
+    engine->RearmPump();
     tls_configured = false;
     tls_engine_ids.clear();
 }
@@ -1154,7 +1158,7 @@ bool Agent::ConfigureTls(AgentProfile *ap, QString *error)
     // The new connection's socket joins the session's fd set; the next send
     // would arm it anyway, but a TLS reconfiguration without an immediate
     // send is possible and the old fd must not linger.
-    session->RearmPump();
+    engine->RearmPump();
     tls_settings = wanted;
     tls_configured = true;
     return true;
@@ -1401,7 +1405,7 @@ Oid Agent::ConfigPduFromSettings(snmp_version v, const QString& oid,
 }
 
 // The event-driven pump moved into SnmpSession (roadmap 12.4 step 4b):
-// it only touches session state. Agent calls session->RearmPump() after
+// it only touches session state. Agent calls engine->RearmPump() after
 // every send and callback, exactly where PumpEvents() used to be called.
 
 // Rendered value/name layer, shared with the trap log, the MIB selection
@@ -2035,7 +2039,7 @@ Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
 void Agent::AsyncCallback(int reason, Pdu &pdu,
                           SnmpTarget &target, OperationContext *ctx)
 {
-    if (session->ShuttingDown())
+    if (engine->ShuttingDown())
         return;
     QueryResultModel *results = s->MainUI()->Query->results();
     int vb_error = 0;
@@ -2181,7 +2185,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
         // Could we send it?
         if (status == SNMP_CLASS_SUCCESS)
         {
-            session->RearmPump();
+            engine->RearmPump();
             return;
         }
 
@@ -2235,7 +2239,7 @@ cleanup:
     // The pump re-derives its wake-up sources after every pump; a completed
     // request just means the next re-derivation finds nothing pending and
     // the app goes silent until the user asks for more.
-    session->RearmPump();
+    engine->RearmPump();
 
     // A walk disabled automatic MIB loading for its own duration; put the
     // configured policy back. Other operations still discard the "Yes to All"
@@ -2252,7 +2256,7 @@ cleanup:
 void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target,
                              OperationContext *ctx)
 {
-    if (session->ShuttingDown())
+    if (engine->ShuttingDown())
         return;
     QueryResultModel *results = s->MainUI()->Query->results();
     int vb_error = 0;
@@ -2311,7 +2315,7 @@ cleanup:
     // The pump re-derives its wake-up sources after every pump; a completed
     // request just means the next re-derivation finds nothing pending and
     // the app goes silent until the user asks for more.
-    session->RearmPump();
+    engine->RearmPump();
 }
 
 void Agent::WalkFrom(const QString& oid)
@@ -2392,7 +2396,7 @@ void Agent::WalkFrom(const QString& oid)
     // Could we send it?
     if (status == SNMP_CLASS_SUCCESS)
     {
-        session->RearmPump();
+        engine->RearmPump();
     }
     else
     {
@@ -2551,7 +2555,7 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
                           ctx);
     }
     else
-        session->RearmPump();
+        engine->RearmPump();
 }
 
 void Agent::Get(const QString& oid)
@@ -2711,7 +2715,7 @@ void Agent::TableViewFrom(const QString& oid)
                                         callback_table, ctx);
     if (status == SNMP_CLASS_SUCCESS)
     {
-        session->RearmPump();
+        engine->RearmPump();
         return;
     }
 
@@ -2766,7 +2770,7 @@ TableWalkContext *Agent::NewTableOperation(const Request &req)
 void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
                                TableWalkContext *ctx)
 {
-    if (session->ShuttingDown())
+    if (engine->ShuttingDown())
         return;
 
     QueryTableModel *table = s->MainUI()->Query->table();
@@ -2812,7 +2816,7 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
         if (Sess()->get_next(pdu, target, callback_table, ctx)
                 == SNMP_CLASS_SUCCESS)
         {
-            session->RearmPump();
+            engine->RearmPump();
             return;
         }
         ctx->stop_reason = tr("Could not read the table: could not send "
@@ -2883,7 +2887,7 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
         if (Sess()->get(pdu, target, callback_table, ctx)
                 == SNMP_CLASS_SUCCESS)
         {
-            session->RearmPump();
+            engine->RearmPump();
             return;
         }
         ctx->stop_reason = tr("Could not read the table: could not send "
@@ -2915,7 +2919,7 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
             if (Sess()->get(pdu, target, callback_table, ctx)
                     == SNMP_CLASS_SUCCESS)
             {
-                session->RearmPump();
+                engine->RearmPump();
                 return;
             }
             ctx->stop_reason = tr("Could not read the table: could not send "
@@ -2998,7 +3002,7 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
             if (Sess()->get(pdu, target, callback_table, ctx)
                     == SNMP_CLASS_SUCCESS)
             {
-                session->RearmPump();
+                engine->RearmPump();
                 return;
             }
             ctx->stop_reason = tr("Could not read the table: could not send "
@@ -3023,7 +3027,7 @@ row_done:
     if (Sess()->get_next(pdu, target, callback_table, ctx)
             == SNMP_CLASS_SUCCESS)
     {
-        session->RearmPump();
+        engine->RearmPump();
         return;
     }
     ctx->stop_reason = tr("Could not read the table: could not send "
@@ -3045,7 +3049,7 @@ tail:
     // no callback will come for this context.
     s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
     EndOperation(ctx);
-    session->RearmPump();
+    engine->RearmPump();
     emit StartWalk(false);
     s->MainUI()->actionStop->setEnabled(false);
 }

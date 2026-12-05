@@ -22,6 +22,7 @@
 #include "trapreceiver.h"
 #include "tlssupport.h"
 #include "snmpsession.h"
+#include "snmpengine_snmpplusplus.h"
 
 class QSocketNotifier;
 // One in-flight operation's own state (roadmap 12.4 step 3). The async
@@ -375,6 +376,10 @@ private:
     QString start_err;
  
     SnmpSession *session;
+    // The engine behind the session (ADR 0010 stage 1): the pump and
+    // lifecycle route through the interface, the wire pieces through
+    // the transitional accessors until slices 1b-1d move them.
+    SnmpB::SnmpPlusPlusEngine *engine = nullptr;
 
     // The snmp++ session behind the owning SnmpSession: the request
     // paths configure and call through it in place.

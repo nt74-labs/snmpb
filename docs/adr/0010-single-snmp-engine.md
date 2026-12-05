@@ -1,6 +1,6 @@
 # ADR 0010 — One SNMP engine: the wire moves to net-snmp
 
-- Status: proposed (acceptance gated on the spike measurements in the Decision; marked accepted or rejected with those measurements recorded)
+- Status: accepted (2026-12-06: the spike gates S1-S4 all measured green on the Windows rig - pump contract, TLS/TSM, trap parity, notification send; see the measured results in the Decision. The six-stage migration proceeds; stage 6 re-checks the gates before snmp++ is excised.)
 - Date: 2026-12-05
 - Relates to: 0001 (net-snmp MIB backend), 0002 (no agent++), 0004 (select loop), 0006 (transport and TLS), 0007 (TCP patch), 0008 (TLS transport)
 
