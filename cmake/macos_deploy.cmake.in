@@ -204,6 +204,27 @@ if(IS_DIRECTORY "@SNMPB_OPENSSL_MODULES@")
     endforeach()
 endif()
 
+
+# --- 2c. re-seal the bundle -------------------------------------------------
+# The modules above were copied into Contents/Resources and repointed AFTER
+# macdeployqt signed the bundle, so the outer seal does not know them: a
+# downloaded DMG fails Gatekeeper with "app is damaged" until the user
+# re-signs by hand. Re-seal the outer bundle (nested code keeps the valid
+# signature macdeployqt gave it; a plain outer sign regenerates
+# CodeResources over the new modules) and prove the seal before the dmg
+# is cut from this tree.
+execute_process(COMMAND "@SNMPB_CODESIGN@" --force --sign - "${_app}"
+                RESULT_VARIABLE _rc)
+if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR
+        "macOS deploy: cannot re-seal ${_app} after the OpenSSL modules")
+endif()
+execute_process(COMMAND "@SNMPB_CODESIGN@" --verify --deep --strict "${_app}"
+                RESULT_VARIABLE _rc)
+if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR
+        "macOS deploy: ${_app} fails codesign verification after the re-seal")
+endif()
 # --- 3. verify -------------------------------------------------------------
 foreach(_path
         "Contents/Frameworks/QtCore.framework"
