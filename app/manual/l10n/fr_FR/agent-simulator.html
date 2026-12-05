@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le simulateur d'agent</title>
+</head>
+<body>
+<h1>Le simulateur d'agent</h1>
+<p class="purpose">Un petit agent SNMP en lecture seule intégré à
+l'application, pour essayer des requêtes, des transports et la gestion des erreurs
+contre une cible bien élevée mais espiègle, sans toucher à un vrai
+périphérique. Il répond aux GET, GETNEXT et GETBULK pour SNMPv1 et SNMPv2c sur
+UDP, TCP et TLS, et peut être configuré pour répondre lentement, ignorer des requêtes ou
+tronquer les réponses.</p>
+
+<p><img src="images/AgentSimulatorDialog.png" alt="La boîte de dialogue du simulateur d'agent à l'écoute sur ses transports"></p>
+
+<h2>À quoi cela sert</h2>
+<ul>
+    <li>Essayez <a href="first-get.html">votre premier GET</a> lorsqu'aucun véritable
+    agent n'est disponible.</li>
+    <li>Vérifiez comment un système de supervision se comporte quand les réponses arrivent en retard,
+    jamais, ou en morceaux — les mêmes défauts que
+    <a href="troubleshooting.html">dépannage</a> page explique
+    du côté client.</li>
+    <li>Faites un essai <a href="credentials.html">la sécurité du transport</a> avec
+    des certificats avant de diriger quoi que ce soit vers la production.</li>
+</ul>
+
+<h2>Procédure</h2>
+<ol>
+    <li>Ouvrez-le avec <em>Outils → Simulateur d'agent SnmpB…</em>. La fenêtre
+    reste ouverte à côté du navigateur ; la fermer arrête l'agent et
+    libère les ports.</li>
+    <li>Choisissez les transports. Chacun est un écouteur indépendant avec son
+    propre port : UDP et TCP peuvent partager un même numéro de port (ce sont des
+    protocoles IP différents), mais TLS repose sur TCP et ne peut pas partager de port avec
+    l'écouteur TCP — la ligne d'état signale le conflit en rouge et le
+    nomme.</li>
+    <li>Pour TLS, indiquez dans la boîte de dialogue un certificat serveur PEM et sa
+    clé privée (un champ de phrase secrète prend en charge les clés chiffrées). Fournissez un ensemble de certificats CA
+    pour faire vérifier les certificats client, puis cochez <em>Exiger un
+    certificat client</em> pour rendre un certificat client obligatoire.</li>
+    <li>Définir la communauté (l’agent ne répond qu’en v1 et v2c) et la
+    forme de la table — lignes, délai, limite GETBULK.</li>
+    <li>Pointer le navigateur vers <code>localhost</code> et le port, puis
+    lancez les requêtes. Le journal d’événements affiche chaque requête, réponse et défaut au
+    fur et à mesure.</li>
+</ol>
+
+<h2>Défauts</h2>
+<p>Les réglages des défauts servent à tester les chemins de délai d’expiration, de nouvelle tentative et
+de lecture partielle du client : <em>Ignorer une requête sur N</em> ignore une réponse,
+<em>N’envoyer que la moitié de chaque réponse</em> tronque une réponse en plein message
+(à quoi ressemble une coupure de flux TCP ou TLS), et les réglages de délai répartissent
+les temps de réponse entre un minimum et un maximum.</p>
+
+<h2>Notes</h2>
+<ul>
+    <li>L’agent est en lecture seule : les requêtes SET n’obtiennent aucune réponse, exactement comme
+    une communauté en lecture seule sur un agent réel se comporterait.</li>
+    <li>Il prend en charge SNMPv1 et v2c. Ici, TLS chiffre le transport ; le
+    modèle de sécurité basé sur les certificats du RFC 6353 (TSM) est une fonctionnalité
+    côté client — voir <a href="credentials.html">Comment les identifiants sont
+    stockés</a> et le transport TLS du profil d’agent dans
+    <a href="profiles.html">Profils d’agent et transports</a>.</li>
+    <li>Les ports inférieurs à 1024 nécessitent un privilège sur certains systèmes d’exploitation ; les
+    valeurs par défaut (10161 pour UDP et TCP, 10162 pour TLS) n’en nécessitent pas.</li>
+</ul>
+</body>
+</html>

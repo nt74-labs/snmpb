@@ -31,7 +31,7 @@ manager/browser: it does not implement an agent.
   rather than dropped
 - Trap log export to CSV or JSON
 - USM user management (VACM is agent-side and deliberately out of scope)
-- A test agent under <em>Tools</em>: a read-only SNMPv1/v2c responder
+- An agent simulator under <em>Tools</em>: a read-only SNMPv1/v2c responder
   (Get, GetNext, GetBulk against a fixture table) with fault knobs —
   delayed, dropped or truncated answers — and per-transport UDP, TCP and
   TLS listeners with a configurable server identity. It exists so the

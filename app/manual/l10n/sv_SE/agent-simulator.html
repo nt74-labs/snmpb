@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Agentsimulatorn</title>
+</head>
+<body>
+<h1>Agentsimulatorn</h1>
+<p class="purpose">En liten skrivskyddad SNMP-agent inbyggd i
+applikationen, så att du kan prova förfrågningar, transporter och felhantering
+mot ett välartat men busigt mål utan att röra en riktig
+enhet. Den svarar på GET, GETNEXT och GETBULK för SNMPv1 och SNMPv2c över
+UDP, TCP och TLS, och kan ställas in på att svara långsamt, tappa förfrågningar eller
+korta av svar.</p>
+
+<p><img src="images/AgentSimulatorDialog.png" alt="Dialogrutan för agentsimulatorn som lyssnar på sina transporter"></p>
+
+<h2>Vad den är till för</h2>
+<ul>
+    <li>Prova <a href="first-get.html">din första GET</a> när ingen riktig
+    agent finns till hands.</li>
+    <li>Kontrollera hur ett övervakningssystem beter sig när svar kommer sent,
+    aldrig eller i bitar — samma fel som
+    <a href="troubleshooting.html">felsökningen</a> sidan förklarar
+    från klientsidan.</li>
+    <li>Öva på <a href="credentials.html">transportsäkerhet</a> med
+    certifikat innan du riktar något mot produktion.</li>
+</ul>
+
+<h2>Procedur</h2>
+<ol>
+    <li>Öppna den med <em>Verktyg → SnmpB Agent Simulator…</em>. Fönstret
+    ligger kvar öppet bredvid webbläsaren; stänger du det stoppas agenten och
+    portarna frigörs.</li>
+    <li>Välj transporterna. Var och en är en oberoende lyssnare med sin
+    egen port: UDP och TCP kan dela ett portnummer (de är olika
+    IP-protokoll), men TLS går över TCP och kan inte dela port med
+    TCP-lyssnaren — statusraden markerar konflikten i rött och namnger
+    den.</li>
+    <li>För TLS, rikta dialogrutan mot ett PEM-servercertifikat och dess
+    privata nyckel (ett fält för lösenfras täcker krypterade nycklar). Ange ett CA-
+    paket för att klientcertifikaten ska verifieras, och markera <em>Kräv ett
+    klientcertifikat</em> för att göra ett klientcertifikat obligatoriskt.</li>
+    <li>Ange community-namnet (agenten svarar endast på v1 och v2c) och
+    tabellformen — rader, fördröjning, GETBULK-gräns.</li>
+    <li>Peka bläddraren mot <code>localhost</code> och porten, och
+    kör förfrågningar. Händelseloggen visar varje förfrågan, svar och fel
+    när det inträffar.</li>
+</ol>
+
+<h2>Fel</h2>
+<p>Felreglagen finns för att testa klientens hantering av timeout, återförsök och
+partiell läsning: <em>Tappa var N:e förfrågan</em> hoppar över ett svar,
+<em>Skicka endast hälften av varje svar</em> truncates a response mid-message
+(what a TCP or TLS stream split looks like), and the delay knobs spread
+answer times between a minimum and a maximum.</p>
+
+<h2>Notes</h2>
+<ul>
+    <li>The agent is read-only: SET requests get no answer, exactly as
+    a read-only community on a real agent would behave.</li>
+    <li>It serves SNMPv1 and v2c. TLS here encrypts the transport; the
+    certificate-based security model of RFC 6353 (TSM) is a client-side
+    feature — see <a href="credentials.html">How credentials are
+    stored</a> and the agent profile's TLS transport in
+    <a href="profiles.html">Agent profiles and transports</a>.</li>
+    <li>Ports below 1024 need a privilege on some operating systems; the
+    defaults (10161 for UDP and TCP, 10162 for TLS) do not.</li>
+</ul>
+</body>
+</html>

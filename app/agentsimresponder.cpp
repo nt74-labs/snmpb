@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The test agent's responder: implementation. See testagentresponder.h.
+// The agent simulator's responder: implementation. See agentsimresponder.h.
 // The RFC anchors: RFC 3416 s3 (PDU processing: GET exact match, GETNEXT
 // successor, GETBULK repetition) and RFC 3411 s4.2.2 (a v2c agent drops
 // a wrong community silently -- the transport half enforces that).
@@ -10,7 +10,7 @@
 // Counter64, Oid, OctetStr), never through set_value(const char*): that
 // overload always resets the syntax to OCTETS.
 
-#include "testagentresponder.h"
+#include "agentsimresponder.h"
 
 #include <algorithm>
 
@@ -20,7 +20,7 @@
 namespace { const char *kTableBase = "1.3.6.1.4.1.4711.1"; }
 namespace { const char *kSysUpTime = "1.3.6.1.2.1.1.3.0"; }
 
-namespace SnmpBTestAgent
+namespace AgentSim
 {
 
 // The view must be sorted for GETNEXT/GETBULK; Oid::operator< is subid-wise
@@ -58,12 +58,12 @@ int Exact(const QVector<ViewEntry> &view, const Oid &key)
     return -1;
 }
 
-}  // namespace SnmpBTestAgent
+}  // namespace AgentSim
 
 // The answer varbind for view index `i`, named `name` (GET names the
 // requested OID, GETNEXT names the successor's own OID). sysUpTime.0 is
 // substituted live so a watcher sees the agent running.
-static Vb AnswerVb(const SnmpBTestAgent::ViewEntry &entry, const Oid &name, long now)
+static Vb AnswerVb(const AgentSim::ViewEntry &entry, const Oid &name, long now)
 {
     Vb vb = entry.value;
     vb.set_oid(name);
@@ -73,7 +73,7 @@ static Vb AnswerVb(const SnmpBTestAgent::ViewEntry &entry, const Oid &name, long
     return vb;
 }
 
-namespace SnmpBTestAgent
+namespace AgentSim
 {
 
 QVector<ViewEntry> BuildView(int tableRows)
@@ -92,7 +92,7 @@ QVector<ViewEntry> BuildView(int tableRows)
         e.value.set_value(s);
         view.append(e);
     };
-    octet("1.3.6.1.2.1.1.1.0", "SnmpB test agent (read-only, v2c)");
+    octet("1.3.6.1.2.1.1.1.0", "SnmpB agent simulator (read-only, v2c)");
     {
         // sysObjectID.0 is an OID, not a string.
         ViewEntry e;
@@ -410,4 +410,4 @@ Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
     return response;
 }
 
-}  // namespace SnmpBTestAgent
+}  // namespace AgentSim

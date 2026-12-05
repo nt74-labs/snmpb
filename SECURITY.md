@@ -25,7 +25,7 @@ you ask otherwise.
 
 SnmpB is a manager, so its attack surface is: MIB files, SNMP responses, and
 trap/inform payloads — all attacker-influenced in a hostile network. The
-Tools menu's test agent (opened explicitly, never at startup) binds
+Tools menu's agent simulator (opened explicitly, never at startup) binds
 UDP/TCP/TLS listeners on all interfaces and answers requests from its
 fixture view: it is a test instrument, not a service — do not leave it
 running on an untrusted network, and expect anyone who can reach the

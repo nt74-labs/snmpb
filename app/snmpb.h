@@ -22,7 +22,7 @@ class OperationBar;
 class WatchPanel;
 class PollPanel;
 class BookmarkManager;
-class TestAgentDialog;
+class AgentSimulatorDialog;
 
 class QDockWidget;
 class QTabWidget;
@@ -70,10 +70,10 @@ public slots:
     void BookmarkCurrentOid();
     // Opens the Create Poll dialog.
     void CreatePoll();
-    // Tools -> Test Agent: the read-only counterpart the fault tests run
-    // against (testagent.h). Created on first open so its ports are held
+    // Tools -> Agent Simulator: the read-only counterpart the fault tests run
+    // against (agentsim.h). Created on first open so its ports are held
     // only while the tool is in use.
-    void ShowTestAgent();
+    void ShowAgentSimulator();
     // A bookmark's restore: selects its agent profile (when it still exists)
     // and reveals its object in the MIB tree, which fills the address bar.
     void RestoreBookmark(const QString &oid, const QString &profile);
@@ -150,7 +150,7 @@ private:
     MibEditor *editor;
     LogSnmpb *logsnmpb;
     Discovery *discovery;
-    TestAgentDialog *testagent = nullptr;
+    AgentSimulatorDialog *agentsim = nullptr;
 
     QString start_msg;
     // Set by CheckForConfigFiles() when the settings cannot be saved; shown as

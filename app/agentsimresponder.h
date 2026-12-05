@@ -1,18 +1,18 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The test agent's responder, widget-free (see testagent.h for what the
+// The agent simulator's responder, widget-free (see agentsimulator.h for what
 // tool is for). Split out so the unit test links the semantics without
 // QDialog, the same way snmpb_vbview separates the varbind rendering.
 
-#ifndef TESTAGENTRESPONDER_H
-#define TESTAGENTRESPONDER_H
+#ifndef AGENTSIMRESPONDER_H
+#define AGENTSIMRESPONDER_H
 
 #include <QVector>
 
 #include <snmp_pp/snmp_pp.h>
 
-namespace SnmpBTestAgent
+namespace AgentSim
 {
 
 // One served OID: its full instance OID and the value to answer with.
@@ -69,6 +69,6 @@ Pdu Respond(const Pdu &request,
             // endOfMibView.
             int version = version2c);
 
-}  // namespace SnmpBTestAgent
+}  // namespace AgentSim
 
-#endif  // TESTAGENTRESPONDER_H
+#endif  // AGENTSIMRESPONDER_H
