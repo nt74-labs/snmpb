@@ -63,18 +63,55 @@ inline QStringList Skeleton()
     };
 }
 
+// The pre-skeleton default the old build wrote on every start: the original
+// application's 10-module list (preferences.cpp's default_mib_config,
+// inherited from SnmpB 2004-2011), which Preferences::Init re-wrote before
+// the skeleton's first-run seed could ever fire. A stored list equal to
+// this is not a curated choice -- it is an upgrade fingerprint -- and it
+// must not mask the skeleton.
+inline QStringList LegacyDefault()
+{
+    return {
+        QStringLiteral("BRIDGE-MIB"),
+        QStringLiteral("HOST-RESOURCES-MIB"),
+        QStringLiteral("IF-MIB"),
+        QStringLiteral("RFC1213-MIB"),
+        QStringLiteral("SNMP-FRAMEWORK-MIB"),
+        QStringLiteral("SNMP-NOTIFICATION-MIB"),
+        QStringLiteral("SNMP-USER-BASED-SM-MIB"),
+        QStringLiteral("SNMP-VIEW-BASED-ACM-MIB"),
+        QStringLiteral("SNMPv2-MIB"),
+        QStringLiteral("SNMPv2-TM"),
+    };
+}
+
+inline bool IsLegacyDefault(const QStringList &stored)
+{
+    return stored == LegacyDefault();
+}
+
 // Returns the preload list to use: @p resolved (already translated from
 // whatever the settings stored) unchanged when the user has ever saved
 // an array, seeded with the skeleton when they have not.
 inline QStringList ApplyFirstRunSeed(const QSettings &settings,
                                      QStringList resolved)
 {
-    if (settings.contains(QStringLiteral("mibpreloads/size")))
+    if (!settings.contains(QStringLiteral("mibpreloads/size")))
+    {
+        for (const QString &module : Skeleton())
+            if (!resolved.contains(module))
+                resolved << module;
         return resolved;
+    }
 
-    for (const QString &module : Skeleton())
-        if (!resolved.contains(module))
-            resolved << module;
+    // An upgrade from a build that wrote the pre-skeleton default on every
+    // start -- the original application did, and so did 2.0 before the
+    // skeleton existed. Such a list is not a user choice, and keeping it
+    // would hide the skeleton forever. Replace it once; from the next save
+    // on, the stored list is whatever the user makes of the skeleton.
+    if (IsLegacyDefault(resolved))
+        return Skeleton();
+
     return resolved;
 }
 
