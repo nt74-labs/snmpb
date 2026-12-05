@@ -101,6 +101,39 @@ interactively.
 - [ ] confirm no third-party source is vendored (`git ls-files | grep -E
       '^(libsmi|libtomcrypt|snmp\+\+|qwt)/'` returns nothing)
 
+## Provenance and signing
+
+The release job generates **Sigstore attestations** for every asset when
+the repository is public (the GitHub private Sigstore instance needs
+Enterprise Cloud, so the step no-ops while the repository is private).
+Keyless: the runner's OIDC identity is exchanged for a short-lived
+certificate, so there is nothing to rotate or leak. Anyone can verify a
+downloaded file against the repository:
+
+    gh attestation verify SnmpB-2.0.0-rc.2-win64.msi -R nt74/snmpb
+
+This proves *where and how* a file was built (workflow, runner, commit
+SHA) - SLSA Build Level 2. It is not an OS trust signature:
+
+- **macOS Gatekeeper** accepts only an Apple Developer ID signature plus
+  notarization (USD 99/yr). Until then a downloaded DMG opens with a
+  right-click -> Open (first launch) or
+  `xattr -dr com.apple.quarantine /Applications/snmpb.app`; installs
+  through Homebrew skip the check entirely because `brew` strips the
+  quarantine attribute. A cask pointing at the releases is the free
+  route; a cask also needs the repository public.
+- **Windows SmartScreen** accepts only an Authenticode certificate
+  (OV/EV). The free route for OSS is the
+  [SignPath Foundation](https://signpath.org/) sponsored certificate
+  (their publisher name on the cert, free, application review takes
+  weeks); otherwise users pick "More info -> Run anyway". A winget
+  manifest sidesteps the download-warning flow for winget users.
+- **Linux** needs nothing: the AppImage carries the SHA256SUMS file and,
+  once public, the Sigstore attestation. Flathub signs its repo
+  independently if the app is ever packaged there.
+
+These are distribution concerns, not build concerns: none of them change
+what release.yml builds, only what wraps it.
 ## After
 
 - [ ] bump to the next `-dev` version in `project(VERSION)`
