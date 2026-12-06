@@ -6,64 +6,97 @@
 </head>
 <body>
 <h1>O simulador de agente</h1>
-<p class="purpose">Um pequeno agente SNMP só de leitura integrado na
-aplicação, para poder experimentar pedidos, transportes e tratamento de erros
-contra um alvo bem-comportado mas maroto, sem tocar num dispositivo
-real. Responde a GET, GETNEXT e GETBULK para SNMPv1 e SNMPv2c sobre
-UDP, TCP e TLS, e pode ser configurado para responder devagar, descartar pedidos ou
-truncar respostas.</p>
+<p class="purpose">Um pequeno agente SNMP só de leitura incorporado na aplicação, para poder testar pedidos, transportes e tratamento de erros contra um alvo bem comportado mas traquinas, sem tocar num dispositivo real. Responde a GET, GETNEXT e GETBULK para SNMPv1 e SNMPv2c sobre UDP, TCP e TLS, pode ser configurado para responder lentamente, descartar pedidos ou truncar respostas, e pode enviar notificações trap e inform para um recetor à sua escolha.</p>
 
-<p><img src="images/AgentSimulatorDialog.png" alt="A caixa de diálogo do simulador de agente, à escuta nos seus transportes"></p>
+<p><img src="images/AgentSimulatorDialog.png" alt="A caixa de diálogo do simulador de agente à escuta nos seus transportes"></p>
 
 <h2>Para que serve</h2>
 <ul>
-    <li>Experimente <a href="first-get.html">o seu primeiro GET</a> quando não tem nenhum
-    agente real à mão.</li>
+    <li>Experimente <a href="first-get.html">o seu primeiro GET</a> quando não houver um agente real
+    à mão.</li>
     <li>Verifique como um sistema de monitorização se comporta quando as respostas chegam tarde,
-    nunca chegam ou chegam aos pedaços — as mesmas falhas que a
+    nunca ou fragmentadas — as mesmas falhas que a
     <a href="troubleshooting.html">resolução de problemas</a> página explica
     do lado do cliente.</li>
-    <li>Ensaie a <a href="credentials.html">segurança do transporte</a> com
-    certificados antes de apontar qualquer coisa para a produção.</li>
+    <li>Ensaie <a href="credentials.html">segurança do transporte</a> com
+    certificados antes de apontar algo para produção.</li>
 </ul>
+    <li>Ensaie o lado recetor: aponte a <em>Envia traps</em>
+    secção para um sistema de monitorização ou para a própria
+    <a href="traps.html">consola de traps</a> e veja as notificações
+    a chegar.</li>
+
 
 <h2>Procedimento</h2>
 <ol>
     <li>Abra-o com <em>Ferramentas → Simulador de Agente SnmpB…</em>. A janela
-    permanece aberta ao lado do navegador; fechá-la interrompe o agente e
+    permanece aberta ao lado do browser; fechá-la interrompe o agente e
     liberta as portas.</li>
-    <li>Escolha os transportes. Cada um é um ouvinte independente com a sua
-    própria porta: o UDP e o TCP podem partilhar o mesmo número de porta (são protocolos
-    IP diferentes), mas o TLS corre sobre TCP e não pode partilhar uma porta com o
-    ouvinte TCP — a linha de estado assinala o conflito a vermelho e identifica-o.</li>
-    <li>Para o TLS, indique na caixa de diálogo um certificado de servidor PEM e a respetiva
-    chave privada (um campo de frase-passe cobre as chaves encriptadas). Forneça um pacote
-    de CA para que os certificados de cliente sejam verificados e assinale <em>Exigir um
-    certificado de cliente</em> para tornar obrigatório o certificado de cliente.</li>
-    <li>Defina a community (o agente responde apenas a v1 e v2c) e a
+    <li>Escolha os transportes. Cada um é um listener independente com a
+    sua própria porta: UDP e TCP podem partilhar o mesmo número de porta (são
+    protocolos IP diferentes), mas o TLS assenta sobre TCP e não pode partilhar
+    a porta com o listener TCP — a linha de estado assinala o conflito a
+    vermelho e identifica-o.</li>
+    <li>Para TLS, indique na caixa de diálogo um certificado de servidor PEM e a
+    respetiva chave privada (um campo de frase-passe cobre as chaves
+    encriptadas). Forneça um ficheiro de certificados de AC para que os
+    certificados de cliente sejam verificados, e assinale <em>Exigir um
+    certificado de cliente</em> para tornar o certificado de cliente obrigatório.</li>
+    <li>Defina a comunidade (o agente responde apenas a v1 e v2c) e a
     forma da tabela — linhas, atraso, limite de GETBULK.</li>
-    <li>Aponte o navegador para <code>localhost</code> e a porta, e
+    <li>Aponte o browser para <code>localhost</code> e a porta, e
     execute pedidos. O registo de eventos mostra cada pedido, resposta e falha
     à medida que acontecem.</li>
 </ol>
 
 <h2>Falhas</h2>
-<p>Os controlos de falha servem para exercitar os caminhos de tempo limite, nova tentativa e
+<p>Os controlos de falha existem para pôr à prova os caminhos de tempo limite, nova tentativa e
 leitura parcial do cliente: <em>Descartar cada N-ésimo pedido</em> ignora uma resposta,
 <em>Enviar apenas metade de cada resposta</em> trunca uma resposta a meio da mensagem
-(o aspeto de uma divisão de fluxo TCP ou TLS), e os controlos de atraso distribuem
+(tal como acontece quando um fluxo TCP ou TLS é dividido), e os controlos de atraso distribuem
 os tempos de resposta entre um mínimo e um máximo.</p>
 
+<h2>Enviar traps e informs</h2>
+<p>A secção <em>Envia traps</em> é a imagem ao espelho do listener:
+o mesmo diálogo pode enviar notificações, permitindo ensaiar um recetor de traps
+sem um dispositivo real. Aponte-o para o anfitrião e a
+porta do recetor (a porta padrão de traps é 162), escolha a versão SNMP e prima
+<em>Enviar</em>.</p>
+<ul>
+    <li><strong>v1 e v2c</strong> autenticam com o campo
+    de comunidade. <strong>v3</strong> envia como um utilizador da
+    <a href="usm.html">tabela USM da aplicação</a> — os mesmos registos com que o recetor de traps
+    se autentica — e o nível de segurança segue os
+    protocolos de autenticação e privacidade do utilizador.</li>
+    <li>A <em>Notificação</em> as predefinições são os traps padrão da RFC
+    2578 (coldStart, warmStart, linkDown, …). <em>Personalizado</em> aceita qualquer
+    OID — numérico com pontos, ou um nome resolvido a partir dos MIBs carregados. Um trap
+    personalizado v1 também contém o código específico e o OID empresarial
+    que identificam a origem.</li>
+    <li><em>Pedir confirmação (inform)</em> aguarda a
+    resposta do recetor e comunica-a no registo; um trap é
+    enviado sem confirmação. Um inform que nunca é confirmado é reenviado
+    e, por fim, comunicado como tendo excedido o tempo limite.</li>
+    <li><em>Varbinds da carga útil</em> adiciona variáveis extra a cada
+    notificação, uma por linha como <code>OID=type:value</code> — por
+    exemplo <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
+    <li>Os controlos de falha espelham os do ouvinte: uma contagem, um intervalo de atraso
+    entre notificações e <em>Descartar cada N-ésimo</em> exercitar os caminhos de
+    timeout e deduplicação de um recetor. <em>Enviar</em> passa a
+    <em>Parar</em> enquanto uma rajada está em execução; cada notificação, resposta
+    e recusa aparece no registo de eventos.</li>
+</ul>
 <h2>Notas</h2>
 <ul>
-    <li>O agente é só de leitura: os pedidos SET não obtêm resposta, exatamente como
-    se comportaria uma comunidade só de leitura num agente real.</li>
-    <li>Suporta SNMPv1 e v2c. Aqui, o TLS encripta o transporte; o
-    modelo de segurança baseado em certificados da RFC 6353 (TSM) é uma funcionalidade do lado do cliente — ver <a href="credentials.html">Como as credenciais são
-    armazenadas</a> e o transporte TLS do perfil do agente em
+    <li>O agente é apenas de leitura: os pedidos SET não obtêm resposta, exatamente como
+    uma comunidade apenas de leitura num agente real se comportaria.</li>
+    <li>Serve SNMPv1 e v2c. Aqui o TLS cifra o transporte; o
+    modelo de segurança baseado em certificados da RFC 6353 (TSM) é uma funcionalidade
+    do lado do cliente — ver <a href="credentials.html">Como as credenciais são
+    armazenadas</a> e o transporte TLS do perfil de agente em
     <a href="profiles.html">Perfis de agente e transportes</a>.</li>
-    <li>Portas abaixo de 1024 exigem um privilégio em alguns sistemas operativos; os
-    valores predefinidos (10161 para UDP e TCP, 10162 para TLS) não exigem.</li>
+    <li>As portas abaixo de 1024 exigem um privilégio em alguns sistemas operativos; as
+    predefinições (10161 para UDP e TCP, 10162 para TLS) não o exigem.</li>
 </ul>
 </body>
 </html>

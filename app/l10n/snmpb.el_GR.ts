@@ -1,163 +1,178 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="el_GR">
 <context>
     <name>Agent</name>
     <message>
+        <location filename="../agent.cpp" line="166" />
         <source>not listening</source>
-        <translation>δεν βρίσκεται σε ακρόαση</translation>
+        <translation>δεν ακούει</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="167" />
         <source>reception disabled: %1</source>
         <translation>Η λήψη είναι απενεργοποιημένη: %1</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="169" />
         <source>listening on %1</source>
-        <translation>Ακρόαση στο %1</translation>
+        <translation>ακούει στο %1</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="194" />
+        <location filename="../agent.cpp" line="195" />
         <source>Rejected</source>
         <translation>Απορρίφθηκε</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="196" />
         <source>Unknown</source>
         <translation>Άγνωστο</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="207" />
         <source>Notification rejected: %1</source>
         <translation>Η ειδοποίηση απορρίφθηκε: %1</translation>
     </message>
     <message>
-        <source>the file has no entry for this installation</source>
-        <translation>Το αρχείο δεν έχει καταχώριση για αυτήν την εγκατάσταση</translation>
-    </message>
-    <message>
-        <source>the file could not be opened</source>
-        <translation>Δεν ήταν δυνατό το άνοιγμα του αρχείου</translation>
-    </message>
-    <message>
-        <source>the stored engine ID is too long</source>
-        <translation>Το αποθηκευμένο engine ID είναι πολύ μεγάλο</translation>
-    </message>
-    <message>
-        <source>the file is damaged</source>
-        <translation>Το αρχείο είναι κατεστραμμένο</translation>
-    </message>
-    <message>
-        <source>the file could not be created (is the directory writable?)</source>
-        <translation>Δεν ήταν δυνατή η δημιουργία του αρχείου (είναι ο κατάλογος εγγράψιμος;)</translation>
-    </message>
-    <message>
-        <source>the new file could not be moved into place</source>
-        <translation>Δεν ήταν δυνατή η μετακίνηση του νέου αρχείου στη θέση του</translation>
-    </message>
-    <message>
-        <source>status %1</source>
-        <translation>Κατάσταση %1</translation>
-    </message>
-    <message>
+        <location filename="../agent.cpp" line="253" />
         <source>Trap reception on %1 stopped: the socket failed permanently.</source>
-        <translation>Η λήψη παγίδων στο %1 σταμάτησε: η υποδοχή απέτυχε οριστικά.</translation>
+        <translation>Η λήψη Trap στο %1 σταμάτησε: το socket απέτυχε μόνιμα.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="316" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
 SNMPv3 requests still work; the counter starts from zero, so an agent that remembers this client may answer NotInTimeWindow until it is relearned.</source>
-        <translation>Δεν ήταν δυνατή η ανάγνωση του μετρητή εκκίνησης engine του SNMPv3 από %1:
+        <translation>Ο μετρητής εκκίνησης του engine SNMPv3 δεν μπόρεσε να διαβαστεί από %1:
 %2.
 
-Τα αιτήματα SNMPv3 λειτουργούν ακόμη· ο μετρητής ξεκινά από το μηδέν, οπότε ένας agent που θυμάται αυτόν τον πελάτη μπορεί να απαντήσει με NotInTimeWindow μέχρι να τον ενημερώσει ξανά.</translation>
+Οι αιτήσεις SNMPv3 λειτουργούν ακόμη· ο μετρητής ξεκινά από το μηδέν, οπότε ένας agent που θυμάται αυτόν τον client μπορεί να απαντήσει NotInTimeWindow μέχρι να τον ξαναμάθει.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="325" />
+        <location filename="../agent.cpp" line="343" />
+        <location filename="../agent.cpp" line="354" />
+        <location filename="../agent.cpp" line="576" />
+        <location filename="../agent.cpp" line="1381" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="335" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
-Fix the permissions of that directory. Without the counter, an agent may reject this client&apos;s requests as replays after a restart.</source>
-        <translation>Δεν ήταν δυνατή η εγγραφή του μετρητή εκκίνησης engine του SNMPv3 στο %1:
+Fix the permissions of that directory. Without the counter, an agent may reject this client's requests as replays after a restart.</source>
+        <translation>Ο μετρητής εκκίνησης του engine SNMPv3 δεν μπόρεσε να γραφτεί στο %1:
 %2.
 
-Διορθώστε τα δικαιώματα αυτού του καταλόγου. Χωρίς τον μετρητή, ένας agent μπορεί να απορρίψει τα αιτήματα αυτού του πελάτη ως replay μετά από επανεκκίνηση.</translation>
+Διορθώστε τα δικαιώματα αυτού του καταλόγου. Χωρίς τον μετρητή, ένας agent μπορεί να απορρίψει τις αιτήσεις αυτού του client ως replay μετά από επανεκκίνηση.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="348" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
-        <translation>Δεν ήταν δυνατή η δημιουργία του μοντέλου επεξεργασίας μηνυμάτων SNMPv3: %1.
+        <translation>Το μοντέλο επεξεργασίας μηνυμάτων SNMPv3 δεν μπόρεσε να δημιουργηθεί: %1.
 
-Τα SNMPv1 και v2c δεν επηρεάζονται· τα αιτήματα SNMPv3 θα αποτυγχάνουν μέχρι να διορθωθεί αυτό.</translation>
+Τα SNMPv1 και v2c δεν επηρεάζονται· οι αιτήσεις SNMPv3 θα αποτυγχάνουν μέχρι να διορθωθεί αυτό.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="373" />
+        <location filename="../agent.cpp" line="387" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
-        <translation>Δεν ήταν δυνατή η φόρτωση του αρχείου χρηστών USM %1 (%2). Τα αιτήματα SNMPv3 θα αποτυγχάνουν με Unknown SecurityName μέχρι να καταχωριστούν ξανά οι χρήστες.</translation>
+        <translation>Το αρχείο χρηστών USM %1 δεν μπόρεσε να φορτωθεί (%2). Οι αιτήσεις SNMPv3 θα αποτυγχάνουν με Unknown SecurityName μέχρι να εισαχθούν ξανά οι χρήστες.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="591" />
         <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
-        <translation>Η συνεδρία SNMP δεν είναι έτοιμη. Ελέγξτε το μήνυμα εκκίνησης στην καρτέλα Καταγραφή.</translation>
+        <translation>Η συνεδρία SNMP δεν είναι έτοιμη. Ελέγξτε το μήνυμα εκκίνησης στην καρτέλα Log.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="606" />
+        <location filename="../agent.cpp" line="1397" />
         <source>The OID of this request is not valid: %1</source>
-        <translation>Το OID αυτού του αιτήματος δεν είναι έγκυρο: %1</translation>
+        <translation>Το OID αυτής της αίτησης δεν είναι έγκυρο: %1</translation>
     </message>
     <message>
-        <source>The TLS profile &quot;%1&quot; requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
-        <translation>Το προφίλ TLS &quot;%1&quot; απαιτεί SNMPv3 (TSM). Επιλέξτε SNMPv3 για αυτόν τον agent.</translation>
+        <location filename="../agent.cpp" line="631" />
+        <location filename="../agent.cpp" line="1406" />
+        <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
+        <translation>Το προφίλ TLS "%1" απαιτεί SNMPv3 (TSM). Επιλέξτε SNMPv3 για αυτόν τον agent.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="654" />
         <source>Invalid address or DNS name: %1</source>
         <translation>Μη έγκυρη διεύθυνση ή όνομα DNS: %1</translation>
     </message>
     <message>
-        <source>The TLS settings of profile &quot;%1&quot; cannot be used: %2</source>
-        <translation>Οι ρυθμίσεις TLS του προφίλ &quot;%1&quot; δεν μπορούν να χρησιμοποιηθούν: %2</translation>
+        <location filename="../agent.cpp" line="663" />
+        <location filename="../agent.cpp" line="1440" />
+        <source>The TLS settings of profile "%1" cannot be used: %2</source>
+        <translation>Οι ρυθμίσεις TLS του προφίλ "%1" δεν μπορούν να χρησιμοποιηθούν: %2</translation>
     </message>
     <message>
-        <source>Could not establish the TLS context of profile &quot;%1&quot;: %2</source>
-        <translation>Δεν ήταν δυνατή η δημιουργία του πλαισίου TLS του προφίλ &quot;%1&quot;: %2</translation>
+        <location filename="../agent.cpp" line="709" />
+        <source>Could not establish the TLS context of profile "%1": %2</source>
+        <translation>Δεν ήταν δυνατή η δημιουργία του πλαισίου TLS του προφίλ "%1": %2</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="767" />
         <source>Could not send the %1 request: %2</source>
-        <translation>Δεν ήταν δυνατή η αποστολή του αιτήματος %1: %2</translation>
+        <translation>Δεν ήταν δυνατή η αποστολή της αίτησης %1: %2</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="808" />
+        <location filename="../agent.cpp" line="2491" />
+        <location filename="../agent.cpp" line="2694" />
+        <location filename="../agent.cpp" line="2742" />
         <source>Query started</source>
         <translation>Το ερώτημα ξεκίνησε</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="837" />
+        <location filename="../agent.cpp" line="2521" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
-        <translation>Ολοκληρώθηκε: 1 αίτημα, 1 αντικείμενο — ένα μόνο αντικείμενο χωρίς τίποτα από κάτω, οπότε χρησιμοποιήθηκε GET.</translation>
+        <translation>Ολοκληρώθηκε: 1 αίτηση, 1 αντικείμενο — ένα μόνο αντικείμενο χωρίς τίποτα από κάτω, οπότε χρησιμοποιήθηκε GET.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="914" />
+        <location filename="../agent.cpp" line="2140" />
         <source>The response contained no variable bindings</source>
-        <translation>Η απάντηση δεν περιείχε δεσμεύσεις μεταβλητών</translation>
+        <translation>Η απόκριση δεν περιείχε δεσμεύσεις μεταβλητών</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="962" />
+        <location filename="../agent.cpp" line="2339" />
         <source>OID not increasing: the walk stopped at %1</source>
-        <translation>Το OID δεν αυξάνεται: η περιήγηση σταμάτησε στο %1</translation>
+        <translation>Το OID δεν αυξάνεται: το walk σταμάτησε στο %1</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="970" />
+        <location filename="../agent.cpp" line="2365" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
-        <translation>Σταμάτησε μετά από %1 αίτημα(τα), %2 αντικείμενο(α)</translation>
+        <translation>Σταμάτησε μετά από %1 αιτήσεις, %2 αντικείμενα</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="972" />
+        <location filename="../agent.cpp" line="2367" />
         <source>Finished: %1 request(s), %2 object(s)</source>
-        <translation>Ολοκληρώθηκε: %1 αίτημα(τα), %2 αντικείμενο(α)</translation>
+        <translation>Ολοκληρώθηκε: %1 αιτήσεις, %2 αντικείμενα</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1094" />
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
-Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</source>
-        <translation>Ο agent στο %1:%2 δεν απάντησε στο αίτημα engine ID του RFC 5343:
+Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
+        <translation>Ο agent στο %1:%2 δεν απάντησε στην αίτηση engine ID του RFC 5343:
 %3
 
-Είτε η σύνδεση TLS δεν ενεργοποιήθηκε ποτέ, είτε ενεργοποιήθηκε και ο agent δεν απαντά στο snmpEngineID.0. Ελέγξτε ότι ο agent παρέχει TLS σε αυτήν τη θύρα και ότι εμπιστεύεται αυτό το πιστοποιητικό πελάτη· αν ισχύουν και τα δύο, εισαγάγετε το engine ID του agent στο πεδίο context SNMPv3 του προφίλ.</translation>
+Είτε η σύνδεση TLS δεν ενεργοποιήθηκε ποτέ, είτε ενεργοποιήθηκε και ο agent δεν απαντά στο snmpEngineID.0. Ελέγξτε ότι ο agent παρέχει TLS σε αυτή τη θύρα και ότι εμπιστεύεται αυτό το πιστοποιητικό client· αν ισχύουν και τα δύο, εισαγάγετε το engine ID του agent στο πεδίο SNMPv3 context του προφίλ.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1108" />
         <source>The TLS connection to %1:%2 failed before the engine ID exchange:
 %3
 
@@ -165,456 +180,563 @@ Check that the agent accepts TLS on that port, and that it trusts this client ce
         <translation>Η σύνδεση TLS προς %1:%2 απέτυχε πριν από την ανταλλαγή engine ID:
 %3
 
-Ελέγξτε ότι ο agent δέχεται TLS σε αυτήν τη θύρα και ότι εμπιστεύεται αυτό το πιστοποιητικό πελάτη.</translation>
+Ελέγξτε ότι ο agent δέχεται TLS σε αυτή τη θύρα και ότι εμπιστεύεται αυτό το πιστοποιητικό client.</translation>
     </message>
     <message>
-        <source>The agent&apos;s engine ID reply contained no varbind.
+        <location filename="../agent.cpp" line="1118" />
+        <source>The agent's engine ID reply contained no varbind.
 
-Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</source>
+Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
         <translation>Η απάντηση engine ID του agent δεν περιείχε varbind.
 
-Εισαγάγετε το engine ID του agent στο πεδίο context SNMPv3 του προφίλ.</translation>
+Εισαγάγετε το engine ID του agent στο πεδίο SNMPv3 context του προφίλ.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1130" />
         <source>The agent answered the engine ID request with %1.
 
-Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</source>
-        <translation>Ο agent απάντησε στο αίτημα engine ID με %1.
+Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
+        <translation>Ο agent απάντησε στην αίτηση engine ID με %1.
 
-Εισαγάγετε το engine ID του agent στο πεδίο context SNMPv3 του προφίλ.</translation>
+Εισαγάγετε το engine ID του agent στο πεδίο SNMPv3 context του προφίλ.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1141" />
         <source>The agent returned an empty engine ID.
 
-Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</source>
+Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
         <translation>Ο agent επέστρεψε κενό engine ID.
 
-Εισαγάγετε το engine ID του agent στο πεδίο context SNMPv3 του προφίλ.</translation>
+Εισαγάγετε το engine ID του agent στο πεδίο SNMPv3 context του προφίλ.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1303" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
-        <translation>Το αίτημα δεν δημιουργήθηκε: το τρέχον προφίλ agent δεν μπορεί να χρησιμοποιηθεί (δείτε το μήνυμα που μόλις εμφανίστηκε).</translation>
+        <translation>Η αίτηση δεν κατασκευάστηκε: το τρέχον προφίλ agent δεν μπορεί να χρησιμοποιηθεί (δείτε το μήνυμα που μόλις εμφανίστηκε).</translation>
     </message>
     <message>
-        <source>The agent profile &quot;%1&quot; no longer exists. Re-add it or remove this series from the poll.</source>
-        <translation>Το προφίλ agent &quot;%1&quot; δεν υπάρχει πλέον. Προσθέστε το ξανά ή αφαιρέστε αυτήν τη σειρά από το poll.</translation>
+        <location filename="../agent.cpp" line="1325" />
+        <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
+        <translation>Το προφίλ agent "%1" δεν υπάρχει πλέον. Προσθέστε το ξανά ή αφαιρέστε αυτή τη σειρά από το poll.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1472" />
         <source>The agent did not answer: %1</source>
         <translation>Ο agent δεν απάντησε: %1</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1486" />
         <source>The agent refused the request: %1</source>
-        <translation>Ο agent αρνήθηκε το αίτημα: %1</translation>
+        <translation>Ο agent απέρριψε την αίτηση: %1</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1509" />
         <source>End of MIB View</source>
-        <translation>Τέλος προβολής MIB</translation>
+        <translation>Τέλος της προβολής MIB</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1655" />
         <source>INFORM not answered: %1</source>
-        <translation>INFORM χωρίς απάντηση: %1</translation>
+        <translation>Το INFORM δεν απαντήθηκε: %1</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="3041" />
+        <source>Could not read the table: could not send %1</source>
+        <translation>Δεν ήταν δυνατή η ανάγνωση του πίνακα: δεν ήταν δυνατή η αποστολή του %1</translation>
+    </message>
+    <message>
+        <location filename="../agent.cpp" line="3330" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
-        <translation>Διακόπηκε μετά από %1 αίτημα(-ατα), %2 γραμμή(-ές)</translation>
+        <translation>Σταμάτησε μετά από %1 αιτήσεις, %2 γραμμές</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1791" />
+        <location filename="../agent.cpp" line="1803" />
+        <location filename="../agent.cpp" line="1820" />
+        <location filename="../agent.cpp" line="1947" />
+        <location filename="../agent.cpp" line="1959" />
+        <location filename="../agent.cpp" line="1982" />
         <source>Loading %1…</source>
         <translation>Φόρτωση %1…</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2095" />
+        <location filename="../agent.cpp" line="3001" />
         <source>Transport error: %1</source>
         <translation>Σφάλμα μεταφοράς: %1</translation>
     </message>
     <message>
-        <source>nothing at or below %1; the agent&apos;s next object is %2</source>
+        <location filename="../agent.cpp" line="2270" />
+        <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>δεν υπάρχει τίποτα στο %1 ή κάτω από αυτό· το επόμενο αντικείμενο του πράκτορα είναι %2</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2302" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
-        <translation> — Το %1 είναι ο κόμβος ενός βαθμωτού· η περίπτωσή του είναι %1.0</translation>
+        <translation> — Το %1 είναι κόμβος ενός βαθμωτού (scalar)· το στιγμιότυπό του είναι %1.0</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2306" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
-        <translation> — Το %1 είναι κόμβος τύπου %2, όχι περίπτωση· χρησιμοποιήστε Get Next, Bulk ή Walk για να φτάσετε στις περιπτώσεις κάτω από αυτόν</translation>
+        <translation> — Το %1 είναι κόμβος %2, όχι στιγμιότυπο· χρησιμοποιήστε Get Next, Bulk ή Walk για να φτάσετε στα στιγμιότυπα κάτω από αυτό</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2311" />
         <source>table</source>
         <translation>πίνακας</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2313" />
         <source>table column</source>
         <translation>στήλη πίνακα</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2314" />
         <source>group</source>
         <translation>ομάδα</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2358" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>Ολοκληρώθηκε: 0 αντικείμενα: ο πράκτορας δεν επέστρεψε τίποτα στο %1 ή κάτω από αυτό.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2360" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>Ολοκληρώθηκε: 0 αντικείμενα: %1.</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2374" />
         <source>, %1 duplicate OID(s) collapsed</source>
-        <translation>, συμπτύχθηκε(-αν) %1 διπλότυπο(-α) OID</translation>
+        <translation>, %1 διπλότυπα OID συγχωνεύθηκαν</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2206" />
         <source>Set finished: %1 object(s)</source>
-        <translation>Το Set ολοκληρώθηκε: %1 αντικείμενο(-α)</translation>
+        <translation>Το Set ολοκληρώθηκε: %1 αντικείμενο(α)</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2208" />
         <source>Set failed: %1</source>
         <translation>Το Set απέτυχε: %1</translation>
     </message>
     <message>
-        <source>Set started</source>
-        <translation>Το Set ξεκίνησε</translation>
-    </message>
-    <message>
+        <location filename="../agent.cpp" line="2888" />
         <source>Aborting: the selection is not a table or a row</source>
-        <translation>Διακοπή: η επιλογή δεν είναι πίνακας ή γραμμή</translation>
+        <translation>Ακύρωση: η επιλογή δεν είναι πίνακας ή γραμμή</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2898" />
         <source>Aborting: the table has no row</source>
-        <translation>Διακοπή: ο πίνακας δεν έχει γραμμές</translation>
+        <translation>Ακύρωση: ο πίνακας δεν έχει γραμμές</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2918" />
         <source>Instance</source>
-        <translation>Περίπτωση</translation>
+        <translation>Στιγμιότυπο</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2919" />
         <source>Collecting table objects…</source>
         <translation>Συλλογή αντικειμένων πίνακα…</translation>
     </message>
     <message>
-        <source>Could not read the table: could not send the first row request</source>
-        <translation>Δεν ήταν δυνατή η ανάγνωση του πίνακα: δεν ήταν δυνατή η αποστολή του αιτήματος για την πρώτη γραμμή</translation>
-    </message>
-    <message>
+        <location filename="../agent.cpp" line="3150" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>Το OID δεν αυξάνεται: ο πράκτορας επέστρεψε ξανά το %1</translation>
     </message>
     <message>
-        <source>Could not read the table: could not send a row request</source>
-        <translation>Δεν ήταν δυνατή η ανάγνωση του πίνακα: δεν ήταν δυνατή η αποστολή αιτήματος για γραμμή</translation>
-    </message>
-    <message>
-        <source>Could not read the table: could not send a cell request</source>
-        <translation>Δεν ήταν δυνατή η ανάγνωση του πίνακα: δεν ήταν δυνατή η αποστολή αιτήματος για κελί</translation>
-    </message>
-    <message>
+        <location filename="../agent.cpp" line="3248" />
+        <location filename="../agent.cpp" line="3276" />
         <source>not available</source>
         <translation>μη διαθέσιμο</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="3233" />
         <source>Could not read the table: %1</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση του πίνακα: %1</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2080" />
+        <location filename="../agent.cpp" line="2992" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
-        <translation>Λήξη χρόνου: καμία απόκριση από %1 μετά από %2s x %3 επαναλήψεις</translation>
+        <translation>Timeout: καμία απόκριση από %1 μετά από %2s x %3 επαναλήψεις</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="2099" />
+        <location filename="../agent.cpp" line="3003" />
         <source>No response received: %1</source>
         <translation>Δεν ελήφθη απόκριση: %1</translation>
     </message>
     <message>
-        <source>Could not read the table: could not send the next row request</source>
-        <translation>Δεν ήταν δυνατή η ανάγνωση του πίνακα: δεν ήταν δυνατή η αποστολή του αιτήματος για την επόμενη γραμμή</translation>
-    </message>
-    <message>
+        <location filename="../agent.cpp" line="3324" />
         <source>Finished: %1 row(s)</source>
-        <translation>Ολοκληρώθηκε: %1 γραμμή(-ές)</translation>
+        <translation>Ολοκληρώθηκε: %1 γραμμή(ές)</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="3391" />
         <source>Select the table instance to query</source>
-        <translation>Επιλέξτε την περίπτωση πίνακα προς ερώτημα</translation>
+        <translation>Επιλέξτε το στιγμιότυπο πίνακα για υποβολή ερωτήματος</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="3503" />
         <source>Type the table instance to query</source>
-        <translation>Πληκτρολογήστε την περίπτωση πίνακα προς ερώτημα</translation>
+        <translation>Πληκτρολογήστε το στιγμιότυπο πίνακα για υποβολή ερωτήματος</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="3510" />
         <source>Type an Instance</source>
-        <translation>Πληκτρολογήστε μια περίπτωση</translation>
+        <translation>Πληκτρολογήστε ένα στιγμιότυπο</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1503" />
+        <location filename="../agent.cpp" line="2195" />
+        <location filename="../agent.cpp" line="2283" />
         <source>No Such Object</source>
         <translation>Δεν υπάρχει τέτοιο αντικείμενο</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="1506" />
+        <location filename="../agent.cpp" line="2197" />
+        <location filename="../agent.cpp" line="2285" />
         <source>No Such Instance</source>
-        <translation>Δεν υπάρχει τέτοια περίπτωση</translation>
+        <translation>Δεν υπάρχει τέτοιο στιγμιότυπο</translation>
     </message>
     <message>
+        <location filename="../agent.cpp" line="3398" />
         <source>Select Instance</source>
-        <translation>Επιλογή περίπτωσης</translation>
+        <translation>Επιλογή στιγμιότυπου</translation>
     </message>
 </context>
 <context>
     <name>AgentProfile</name>
     <message>
+        <location filename="../agentprofile.ui" line="94" />
         <source>Profile</source>
         <translation>Προφίλ</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="115" />
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="136" />
         <source>Target SNMP Agent</source>
         <translation>Πράκτορας SNMP προορισμού</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="157" />
         <source>Address/hostname</source>
         <translation>Διεύθυνση/όνομα κεντρικού υπολογιστή</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="182" />
         <source>Agent Port</source>
         <translation>Θύρα πράκτορα</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="231" />
         <source>Timeout and Retries</source>
         <translation>Χρονικό όριο και επαναλήψεις</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="252" />
         <source>Timeout (sec)</source>
         <translation>Χρονικό όριο (δευτ.)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="263" />
         <source>Retries</source>
         <translation>Επαναλήψεις</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="303" />
         <source>Select the SNMP version to use</source>
         <translation>Επιλέξτε την έκδοση SNMP που θα χρησιμοποιηθεί</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="306" />
         <source>Supported SNMP Version</source>
         <translation>Υποστηριζόμενη έκδοση SNMP</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="424" />
         <source>Community strings specific to SNMPv1/v2c can be entered here</source>
-        <translation>Οι συμβολοσειρές community για SNMPv1/v2c μπορούν να οριστούν εδώ</translation>
+        <translation>Εδώ μπορούν να εισαχθούν community strings ειδικά για SNMPv1/v2c</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="427" />
         <source>Communities</source>
         <extracomment>This has nothing to do with online/offline groups of people; rather, this is SNMP specific term, designating a piece of text used roughly as a password (or more like, a hidden directory name).</extracomment>
         <translation>Κοινότητες</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="458" />
         <source>Read community</source>
-        <translation>Κοινότητα ανάγνωσης</translation>
+        <translation>Community ανάγνωσης</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="479" />
         <source>Write community</source>
-        <translation>Κοινότητα εγγραφής</translation>
+        <translation>Community εγγραφής</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="22" />
         <source>SNMP Agent Profiles</source>
         <translation>Προφίλ πρακτόρων SNMP</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="193" />
         <source>Transport</source>
         <translation>Μεταφορά</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="196" />
         <source>UDP is the SNMP default. TCP is RFC 3430, for agents that do not accept datagrams (or that a firewall only passes as a stream).</source>
-        <translation>Το UDP είναι η προεπιλογή για το SNMP. Το TCP ορίζεται στο RFC 3430, για πράκτορες που δεν δέχονται datagram (ή όταν ένα τείχος προστασίας τα επιτρέπει μόνο ως ροή).</translation>
+        <translation>Το UDP είναι η προεπιλογή του SNMP. Το TCP είναι RFC 3430, για πράκτορες που δεν δέχονται datagrams (ή που ένα firewall τα περνά μόνο ως ροή).</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="206" />
         <source>UDP (RFC 3417), TCP (RFC 3430) or TLS over TCP (RFC 6353). TLS requires SNMPv3 with the Transport Security Model (TSM); the USM user fields do not apply.</source>
-        <translation>UDP (RFC 3417), TCP (RFC 3430) ή TLS επί TCP (RFC 6353). Το TLS απαιτεί SNMPv3 με το Transport Security Model (TSM)· τα πεδία χρήστη του USM δεν εφαρμόζονται.</translation>
+        <translation>UDP (RFC 3417), TCP (RFC 3430) ή TLS over TCP (RFC 6353). Το TLS απαιτεί SNMPv3 με το Transport Security Model (TSM)· τα πεδία χρήστη USM δεν ισχύουν.</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="210" />
         <source>UDP</source>
         <translation>UDP</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="215" />
         <source>TCP</source>
         <translation>TCP</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="220" />
         <source>TLS</source>
         <translation>TLS</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="284" />
         <source> s</source>
-        <translation> δευτ.</translation>
+        <translation> s</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;General Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Γενικές ιδιότητες&lt;/span&gt;</translation>
+        <location filename="../agentprofile.ui" line="369" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;General Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Γενικές ιδιότητες&lt;/span&gt;</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;SNMPv1 / v2c Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Ιδιότητες SNMPv1 / v2c&lt;/span&gt;</translation>
+        <location filename="../agentprofile.ui" line="493" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;SNMPv1 / v2c Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Ιδιότητες SNMPv1 / v2c&lt;/span&gt;</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;GETBULK Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Ιδιότητες GETBULK&lt;/span&gt;</translation>
+        <location filename="../agentprofile.ui" line="548" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;GETBULK Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Ιδιότητες GETBULK&lt;/span&gt;</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="555" />
         <source>GETBULK</source>
         <translation>GETBULK</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="596" />
         <source>Non repeaters</source>
         <extracomment>this parameter is currently unused</extracomment>
         <translation>Μη επαναλαμβανόμενα</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="603" />
         <source>Max repetitions</source>
         <extracomment>this parameter is currently unused</extracomment>
         <translation>Μέγιστες επαναλήψεις</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="645" />
         <source>SNMPv3 context</source>
         <translation>Πλαίσιο SNMPv3</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="676" />
         <source>Context Name</source>
         <translation>Όνομα πλαισίου</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="687" />
         <source>Context Engine ID</source>
         <translation>Engine ID πλαισίου</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="704" />
         <source>SNMPv3 user (USM)</source>
         <translation>Χρήστης SNMPv3 (USM)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="725" />
         <source>Security Level</source>
-        <translation>Επίπεδο ασφαλείας</translation>
+        <translation>Επίπεδο ασφάλειας</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="736" />
         <source>Security Name</source>
         <translation>Όνομα ασφαλείας</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="748" />
         <source>noAuthNoPriv</source>
         <extracomment>no authentication, no privacy</extracomment>
         <translation>noAuthNoPriv</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="753" />
         <source>authNoPriv</source>
         <extracomment>authenticated plaintext (no privacy)</extracomment>
         <translation>authNoPriv</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="758" />
         <source>authPriv</source>
         <extracomment>both authentication and privacy protection (traffic encryption)</extracomment>
         <translation>authPriv</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;SNMPv3 Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Ιδιότητες SNMPv3&lt;/span&gt;</translation>
+        <location filename="../agentprofile.ui" line="772" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;SNMPv3 Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Ιδιότητες SNMPv3&lt;/span&gt;</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;TLS Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Ιδιότητες TLS&lt;/span&gt;</translation>
+        <location filename="../agentprofile.ui" line="814" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;TLS Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Ιδιότητες TLS&lt;/span&gt;</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="821" />
         <source>TLS is SNMPv3 with the Transport Security Model (RFC 5591): the certificate proves the identity, so no USM user is used. The security name below must match what the agent derives from this client certificate (net-snmp: certSecName; SNMP4J: the certificate mapping). Paths must be absolute.</source>
-        <translation>Το TLS είναι SNMPv3 με το Transport Security Model (RFC 5591): το πιστοποιητικό αποδεικνύει την ταυτότητα, επομένως δεν χρησιμοποιείται χρήστης USM. Το όνομα ασφαλείας παρακάτω πρέπει να αντιστοιχεί σε αυτό που εξάγει ο πράκτορας από αυτό το πιστοποιητικό πελάτη (net-snmp: certSecName· SNMP4J: η αντιστοίχιση πιστοποιητικού). Οι διαδρομές πρέπει να είναι απόλυτες.</translation>
+        <translation>Το TLS είναι SNMPv3 με το Transport Security Model (RFC 5591): το πιστοποιητικό αποδεικνύει την ταυτότητα, οπότε δεν χρησιμοποιείται χρήστης USM. Το όνομα ασφαλείας παρακάτω πρέπει να ταιριάζει με αυτό που εξάγει ο πράκτορας από αυτό το πιστοποιητικό πελάτη (net-snmp: certSecName· SNMP4J: η αντιστοίχιση πιστοποιητικού). Οι διαδρομές πρέπει να είναι απόλυτες.</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="831" />
         <source>Client certificate</source>
         <translation>Πιστοποιητικό πελάτη</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="852" />
         <source>Certificate (PEM)</source>
         <translation>Πιστοποιητικό (PEM)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="865" />
+        <location filename="../agentprofile.ui" line="885" />
+        <location filename="../agentprofile.ui" line="922" />
         <source>…</source>
         <translation>…</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="872" />
         <source>Private key (PEM)</source>
         <translation>Ιδιωτικό κλειδί (PEM)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="892" />
         <source>Key passphrase</source>
         <translation>Φράση πρόσβασης κλειδιού</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="909" />
         <source>Trust store (CA)</source>
         <translation>Αποθήκη εμπιστοσύνης (CA)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="929" />
         <source>Security name (TSM)</source>
         <translation>Όνομα ασφαλείας (TSM)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="949" />
         <source>Server verification</source>
         <translation>Επαλήθευση διακομιστή</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="970" />
         <source>Expected server identity</source>
         <translation>Αναμενόμενη ταυτότητα διακομιστή</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="980" />
         <source>profile address when empty</source>
         <translation>διεύθυνση προφίλ όταν είναι κενή</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="990" />
         <source>Minimum TLS version</source>
         <translation>Ελάχιστη έκδοση TLS</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="1001" />
         <source>TLS 1.2</source>
         <translation>TLS 1.2</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="1006" />
         <source>TLS 1.3</source>
         <translation>TLS 1.3</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="1014" />
         <source>Verify the server certificate identity</source>
-        <translation>Επαλήθευση της ταυτότητας του πιστοποιητικού του διακομιστή</translation>
+        <translation>Επαλήθευση ταυτότητας πιστοποιητικού διακομιστή</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="1024" />
         <source>Pinned SHA-256 fingerprint</source>
         <translation>Καρφιτσωμένο αποτύπωμα SHA-256</translation>
     </message>
     <message>
+        <location filename="../agentprofile.ui" line="1034" />
         <source>optional; AA:BB:… or 64 hex digits</source>
-        <translation>προαιρετικό· AA:BB:… ή 64 δεκαεξαδικά ψηφία</translation>
+        <translation>προαιρετικό; AA:BB:… ή 64 δεκαεξαδικά ψηφία</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="1066" />
+        <location filename="../agentprofile.cpp" line="1091" />
+        <location filename="../agentprofile.cpp" line="1124" />
         <source>SnmpB error</source>
         <translation>Σφάλμα SnmpB</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="1067" />
+        <location filename="../agentprofile.cpp" line="1092" />
+        <location filename="../agentprofile.cpp" line="1125" />
         <source>At least one protocol must be selected
 </source>
         <translation>Πρέπει να επιλεγεί τουλάχιστον ένα πρωτόκολλο
 </translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="1423" />
         <source>The community must not be empty (RFC 3584 bounds it at 1..255 octets).</source>
         <translation>Η κοινότητα δεν πρέπει να είναι κενή (το RFC 3584 την περιορίζει σε 1..255 οκτάδες).</translation>
     </message>
     <message>
-        <source>The community is longer than 255 bytes on the wire (RFC 3584&apos;s bound; non-ASCII characters count more than one byte each).</source>
-        <translation>Η κοινότητα είναι μεγαλύτερη από 255 byte στο δίκτυο (όριο του RFC 3584· οι χαρακτήρες εκτός ASCII καταλαμβάνουν περισσότερα από ένα byte ο καθένας).</translation>
+        <location filename="../agentprofile.cpp" line="1426" />
+        <source>The community is longer than 255 bytes on the wire (RFC 3584's bound; non-ASCII characters count more than one byte each).</source>
+        <translation>Η κοινότητα είναι μεγαλύτερη από 255 byte στη μετάδοση (όριο του RFC 3584· οι μη ASCII χαρακτήρες καταλαμβάνουν περισσότερα από ένα byte ο καθένας).</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="1431" />
+        <location filename="../agentprofile.cpp" line="1552" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="1541" />
         <source>The context engine ID must be an even number of hexadecimal digits (for example 80001f8880e9c1f96b132c0600000000).</source>
-        <translation>Το context engine ID πρέπει να αποτελείται από άρτιο αριθμό δεκαεξαδικών ψηφίων (για παράδειγμα 80001f8880e9c1f96b132c0600000000).</translation>
+        <translation>Το context engine ID πρέπει να έχει άρτιο αριθμό δεκαεξαδικών ψηφίων (για παράδειγμα 80001f8880e9c1f96b132c0600000000).</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="1546" />
         <source>The context engine ID decodes to %1 octets but RFC 3411 bounds snmpEngineID at 5..32.</source>
         <translation>Το context engine ID αποκωδικοποιείται σε %1 οκτάδες, αλλά το RFC 3411 περιορίζει το snmpEngineID σε 5..32.</translation>
     </message>
@@ -622,97 +744,711 @@ Enter the agent&apos;s engine ID in the profile&apos;s SNMPv3 context field.</so
 <context>
     <name>AgentProfileManager</name>
     <message>
+        <location filename="../agentprofile.cpp" line="184" />
         <source>&amp;New agent profile</source>
         <translation>&amp;Νέο προφίλ πράκτορα</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="187" />
         <source>&amp;Delete agent profile</source>
         <translation>&amp;Διαγραφή προφίλ πράκτορα</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="214" />
         <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net)</source>
-        <translation>Διεύθυνση IP, κυριολεκτική διεύθυνση IPv6 ([::1]) ή όνομα DNS (switch-01.example.net)</translation>
+        <translation>Διεύθυνση IP, IPv6 literal ([::1]) ή όνομα DNS (switch-01.example.net)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="421" />
         <source>agent profiles</source>
         <translation>προφίλ πρακτόρων</translation>
     </message>
     <message>
-        <source>SnmpB could not save the agent profiles: the operating system&apos;s credential store could not be reached, for example because the keyring is locked. Nothing was written; the profiles on disk are unchanged.</source>
-        <translation>Το SnmpB δεν μπόρεσε να αποθηκεύσει τα προφίλ πρακτόρων: δεν ήταν δυνατή η πρόσβαση στην αποθήκη διαπιστευτηρίων του λειτουργικού συστήματος, για παράδειγμα επειδή η κλειδοθήκη είναι κλειδωμένη. Τίποτα δεν γράφτηκε· τα προφίλ στον δίσκο παραμένουν αμετάβλητα.</translation>
+        <location filename="../agentprofile.cpp" line="431" />
+        <source>SnmpB could not save the agent profiles: the operating system's credential store could not be reached, for example because the keyring is locked. Nothing was written; the profiles on disk are unchanged.</source>
+        <translation>Το SnmpB δεν μπόρεσε να αποθηκεύσει τα προφίλ πρακτόρων: δεν ήταν δυνατή η πρόσβαση στην αποθήκη διαπιστευτηρίων του λειτουργικού συστήματος, για παράδειγμα επειδή το keyring είναι κλειδωμένο. Δεν γράφτηκε τίποτα· τα προφίλ στον δίσκο παραμένουν αμετάβλητα.</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="494" />
         <source>Agent profile</source>
         <translation>Προφίλ πράκτορα</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="504" />
         <source>TLS profile</source>
         <translation>Προφίλ TLS</translation>
     </message>
     <message>
-        <source>Profile &quot;%1&quot; cannot be used yet:
+        <location filename="../agentprofile.cpp" line="505" />
+        <location filename="../agentprofile.cpp" line="995" />
+        <source>Profile "%1" cannot be used yet:
 
 %2</source>
-        <translation>Το προφίλ &quot;%1&quot; δεν μπορεί να χρησιμοποιηθεί ακόμη:
+        <translation>Το προφίλ "%1" δεν μπορεί να χρησιμοποιηθεί ακόμη:
 
 %2</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="729" />
         <source>Select the TLS client certificate</source>
-        <translation>Επιλογή του πιστοποιητικού πελάτη TLS</translation>
+        <translation>Επιλογή πιστοποιητικού πελάτη TLS</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="730" />
         <source>PEM files (*.pem *.crt *.cer);;All files (*)</source>
         <translation>Αρχεία PEM (*.pem *.crt *.cer);;Όλα τα αρχεία (*)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="737" />
         <source>Select the TLS client private key</source>
-        <translation>Επιλογή του ιδιωτικού κλειδιού πελάτη TLS</translation>
+        <translation>Επιλογή ιδιωτικού κλειδιού πελάτη TLS</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="738" />
         <source>PEM files (*.pem *.key);;All files (*)</source>
         <translation>Αρχεία PEM (*.pem *.key);;Όλα τα αρχεία (*)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="745" />
         <source>Select the TLS trust store (a CA file, or type a directory)</source>
-        <translation>Επιλογή της αποθήκης εμπιστοσύνης TLS (αρχείο CA ή πληκτρολογήστε έναν κατάλογο)</translation>
+        <translation>Επιλογή αποθήκης εμπιστοσύνης TLS (αρχείο CA ή πληκτρολογήστε έναν κατάλογο)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="746" />
         <source>PEM files (*.pem *.crt);;All files (*)</source>
         <translation>Αρχεία PEM (*.pem *.crt);;Όλα τα αρχεία (*)</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="751" />
         <source>Actions</source>
         <translation>Ενέργειες</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="983" />
         <source>(unnamed profile)</source>
         <translation>(προφίλ χωρίς όνομα)</translation>
     </message>
     <message>
-        <source>Profile &quot;%1&quot; has an invalid port &quot;%2&quot;.
+        <location filename="../agentprofile.cpp" line="1002" />
+        <source>Profile "%1" has an invalid port "%2".
 
 A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for notifications.</source>
-        <translation>Το προφίλ &quot;%1&quot; έχει μη έγκυρη θύρα &quot;%2&quot;.
+        <translation>Το προφίλ "%1" έχει μη έγκυρη θύρα "%2".
 
-Η θύρα είναι ένας αριθμός από 1 έως 65535: το SNMP χρησιμοποιεί τη θύρα 161 για ερωτήματα και τη θύρα 162 για ειδοποιήσεις.</translation>
+Μια θύρα είναι ένας αριθμός από το 1 έως το 65535: το SNMP χρησιμοποιεί τη θύρα 161 για ερωτήματα και τη θύρα 162 για ειδοποιήσεις.</translation>
+    </message>
+</context>
+<context>
+    <name>AgentSimulatorDialog</name>
+    <message>
+        <location filename="../agentsimulator.cpp" line="91" />
+        <source>SnmpB Agent Simulator</source>
+        <translation>Προσομοιωτής πράκτορα SnmpB</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="98" />
+        <source>Table rows</source>
+        <translation>Γραμμές πίνακα</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="104" />
+        <location filename="../agentsimulator.cpp" line="109" />
+        <location filename="../agentsimulator.cpp" line="316" />
+        <location filename="../agentsimulator.cpp" line="322" />
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="105" />
+        <source>Minimum delay before each answer</source>
+        <translation>Ελάχιστη καθυστέρηση πριν από κάθε απάντηση</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="110" />
+        <source>Maximum delay before each answer</source>
+        <translation>Μέγιστη καθυστέρηση πριν από κάθε απάντηση</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="114" />
+        <source>GETBULK response cap (varbinds)</source>
+        <translation>Όριο απάντησης GETBULK (varbinds)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="121" />
+        <source>UDP port</source>
+        <translation>Θύρα UDP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="125" />
+        <source>TCP port</source>
+        <translation>Θύρα TCP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="126" />
+        <source>Listen on UDP</source>
+        <translation>Ακρόαση σε UDP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="128" />
+        <source>Listen on TCP</source>
+        <translation>Ακρόαση σε TCP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="130" />
+        <source>Listen on TLS (SNMP over TLS)</source>
+        <translation>Ακρόαση σε TLS (SNMP μέσω TLS)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="131" />
+        <source>Transports</source>
+        <translation>Μεταφορές</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="140" />
+        <source>TLS port</source>
+        <translation>Θύρα TLS</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="150" />
+        <location filename="../agentsimulator.cpp" line="163" />
+        <location filename="../agentsimulator.cpp" line="177" />
+        <source>...</source>
+        <translation>...</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="151" />
+        <source>PEM certificate file</source>
+        <translation>Αρχείο πιστοποιητικού PEM</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="156" />
+        <source>Server certificate (PEM)</source>
+        <translation>Πιστοποιητικό διακομιστή (PEM)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="160" />
+        <source>Server certificate</source>
+        <translation>Πιστοποιητικό διακομιστή</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="164" />
+        <source>PEM private key file</source>
+        <translation>Αρχείο ιδιωτικού κλειδιού PEM</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="169" />
+        <source>Server private key (PEM)</source>
+        <translation>Ιδιωτικό κλειδί διακομιστή (PEM)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="173" />
+        <source>Server key</source>
+        <translation>Κλειδί διακομιστή</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="174" />
+        <source>Key passphrase</source>
+        <translation>Φράση πρόσβασης κλειδιού</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="178" />
+        <source>PEM CA bundle used to verify client certificates</source>
+        <translation>Πακέτο CA PEM για επαλήθευση πιστοποιητικών πελάτη</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="184" />
+        <source>Client CA bundle (PEM)</source>
+        <translation>Πακέτο CA πελάτη (PEM)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="188" />
+        <source>Client CA bundle</source>
+        <translation>Πακέτο CA πελάτη</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="190" />
+        <source>Require a client certificate</source>
+        <translation>Απαίτηση πιστοποιητικού πελάτη</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="194" />
+        <location filename="../agentsimulator.cpp" line="266" />
+        <source>Community</source>
+        <translation>Κοινότητα</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="221" />
+        <location filename="../agentsimulator.cpp" line="328" />
+        <source>never</source>
+        <translation>ποτέ</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="222" />
+        <source>Drop every Nth request</source>
+        <translation>Απόρριψη κάθε N-στού αιτήματος</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="223" />
+        <source>Send only half of each answer</source>
+        <translation>Αποστολή μόνο του μισού κάθε απάντησης</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="224" />
+        <source>Faults</source>
+        <translation>Σφάλματα</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="235" />
+        <source>Close</source>
+        <translation>Κλείσιμο</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="242" />
+        <source>Closing this window stops the agent and releases the ports.</source>
+        <translation>Το κλείσιμο αυτού του παραθύρου σταματά τον agent και απελευθερώνει τις θύρες.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="253" />
+        <source>Destination host</source>
+        <translation>Κόμβος προορισμού</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="257" />
+        <source>Destination port</source>
+        <translation>Θύρα προορισμού</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="263" />
+        <source>Version</source>
+        <translation>Έκδοση</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="268" />
+        <source>USM user</source>
+        <translation>Χρήστης USM</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="270" />
+        <source>noAuthNoPriv</source>
+        <translation>noAuthNoPriv</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="271" />
+        <source>authNoPriv</source>
+        <translation>authNoPriv</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="272" />
+        <source>authPriv</source>
+        <translation>authPriv</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="273" />
+        <source>Security level</source>
+        <translation>Επίπεδο ασφάλειας</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="275" />
+        <source>coldStart</source>
+        <translation>coldStart</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="276" />
+        <source>warmStart</source>
+        <translation>warmStart</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="277" />
+        <source>linkDown</source>
+        <translation>linkDown</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="278" />
+        <source>linkUp</source>
+        <translation>linkUp</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="279" />
+        <source>authenticationFailure</source>
+        <translation>authenticationFailure</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="280" />
+        <source>egpNeighborLoss</source>
+        <translation>egpNeighborLoss</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="281" />
+        <source>Custom</source>
+        <translation>Προσαρμοσμένο</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="282" />
+        <source>Notification</source>
+        <translation>Ειδοποίηση</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="284" />
+        <source>Numeric dotted OID, or a name from the loaded MIBs.</source>
+        <translation>Αριθμητικό OID με τελείες ή όνομα από τα φορτωμένα MIB.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="286" />
+        <source>Trap OID</source>
+        <translation>Trap OID</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="289" />
+        <source>Specific code (v1 custom)</source>
+        <translation>Ειδικός κωδικός (προσαρμοσμένο v1)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="291" />
+        <source>empty: the library's default enterprise</source>
+        <translation>κενό: το προεπιλεγμένο enterprise της βιβλιοθήκης</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="293" />
+        <source>Enterprise OID (v1)</source>
+        <translation>Enterprise OID (v1)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="294" />
+        <source>Request acknowledgement (inform)</source>
+        <translation>Επιβεβαίωση αιτήματος (inform)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="301" />
+        <source>One varbind per line, OID=type:value. Types: i integer, u unsigned, s string, x hex, d decimal hex, o object id, t timeticks, a address, b bits, U counter64. The OID is numeric or a name from the loaded MIBs.</source>
+        <translation>Μία varbind ανά γραμμή, OID=τύπος:τιμή. Τύποι: i ακέραιος, u ακέραιος χωρίς πρόσημο, s συμβολοσειρά, x δεκαεξαδικό, d δεκαδικό δεκαεξαδικό, o αναγνωριστικό αντικειμένου, t timeticks, a διεύθυνση, b bits, U counter64. Το OID είναι αριθμητικό ή όνομα από τα φορτωμένα MIB.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="306" />
+        <source>Payload varbinds</source>
+        <translation>Varbinds ωφέλιμου φορτίου</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="310" />
+        <source>Count</source>
+        <translation>Πλήθος</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="317" />
+        <source>Minimum delay between notifications</source>
+        <translation>Ελάχιστη καθυστέρηση μεταξύ ειδοποιήσεων</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="323" />
+        <source>Maximum delay between notifications</source>
+        <translation>Μέγιστη καθυστέρηση μεταξύ ειδοποιήσεων</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="329" />
+        <source>Drop every Nth notification</source>
+        <translation>Απόρριψη κάθε N-ης ειδοποίησης</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="330" />
+        <location filename="../agentsimulator.cpp" line="1116" />
+        <location filename="../agentsimulator.cpp" line="1202" />
+        <source>Send</source>
+        <translation>Αποστολή</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="335" />
+        <source>Sends traps</source>
+        <translation>Στέλνει traps</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="452" />
+        <source>Not listening: the community must not be empty (RFC 3584 bounds it at 1..255).</source>
+        <translation>Δεν γίνεται ακρόαση: η κοινότητα δεν πρέπει να είναι κενή (το RFC 3584 την περιορίζει σε 1..255).</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="459" />
+        <source>Not listening: the community is %1 bytes on the wire, over RFC 3584's 255 (non-ASCII characters count more than one byte each).</source>
+        <translation>Δεν γίνεται ακρόαση: η κοινότητα είναι %1 byte στο δίκτυο, πάνω από τα 255 του RFC 3584 (οι χαρακτήρες μη ASCII μετρούν περισσότερο από ένα byte ο καθένας).</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="497" />
+        <source>udp port %1</source>
+        <translation>θύρα UDP %1</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="498" />
+        <source>udp port %1: %2</source>
+        <translation>θύρα UDP %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="502" />
+        <source>tcp port %1</source>
+        <translation>θύρα TCP %1</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="503" />
+        <source>tcp port %1: %2</source>
+        <translation>θύρα TCP %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="508" />
+        <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
+        <translation>θύρα TLS %1: TCP και TLS βασίζονται και τα δύο στο TCP και δεν μπορούν να μοιράζονται αυτή τη θύρα· δώστε σε ένα από αυτά άλλη θύρα</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="513" />
+        <source>tls port %1</source>
+        <translation>θύρα TLS %1</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="514" />
+        <source>tls port %1: %2</source>
+        <translation>θύρα TLS %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="522" />
+        <source>Not listening: no transport is enabled.</source>
+        <translation>Δεν γίνεται ακρόαση: δεν είναι ενεργό κανένα transport.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="532" />
+        <source>Listening on %1, community "%2"</source>
+        <translation>Ακρόαση στο %1, κοινότητα "%2"</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="537" />
+        <source>Listening on %1</source>
+        <translation>Ακρόαση στο %1</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="539" />
+        <source>Cannot listen on udp:%1: %2</source>
+        <translation>Δεν είναι δυνατή η ακρόαση στο udp:%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="542" />
+        <source>Cannot listen on tcp:%1: %2</source>
+        <translation>Δεν είναι δυνατή η ακρόαση στο tcp:%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="545" />
+        <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
+        <translation>Δεν είναι δυνατή η ακρόαση στο tls:%1: η θύρα χρησιμοποιείται από τον ακροατή TCP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="571" />
+        <source>Not listening: the dialog is closed; the ports are released.</source>
+        <translation>Δεν γίνεται ακρόαση: ο διάλογος είναι κλειστός· οι θύρες έχουν αποδεσμευτεί.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="590" />
+        <source>certificate file not readable</source>
+        <translation>το αρχείο πιστοποιητικού δεν είναι αναγνώσιμο</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="593" />
+        <source>certificate is not a valid PEM certificate</source>
+        <translation>το πιστοποιητικό δεν είναι έγκυρο πιστοποιητικό PEM</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="597" />
+        <source>key file not readable</source>
+        <translation>το αρχείο κλειδιού δεν είναι αναγνώσιμο</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="609" />
+        <source>key is not a readable PEM key (wrong passphrase?)</source>
+        <translation>το κλειδί δεν είναι αναγνώσιμο κλειδί PEM (λανθασμένη φράση πρόσβασης;)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="619" />
+        <source>client CA file not readable</source>
+        <translation>το αρχείο CA του πελάτη δεν είναι αναγνώσιμο</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="622" />
+        <source>client CA file holds no PEM certificates</source>
+        <translation>το αρχείο CA του πελάτη δεν περιέχει πιστοποιητικά PEM</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="632" />
+        <source>a client CA bundle is needed to verify client certificates</source>
+        <translation>απαιτείται δέσμη CA πελάτη για την επαλήθευση πιστοποιητικών πελάτη</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="640" />
+        <source>TLS listening on port %1</source>
+        <translation>Ακρόαση TLS στη θύρα %1</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="656" />
+        <source>TLS connection from %1:%2</source>
+        <translation>Σύνδεση TLS από %1:%2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="666" />
+        <source>TLS %1:%2: %3</source>
+        <translation>TLS %1:%2: %3</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="699" />
+        <source>Requests: %1, answered: %2, dropped: %3</source>
+        <translation>Αιτήματα: %1, απαντήθηκαν: %2, απορρίφθηκαν: %3</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="758" />
+        <source>tcp: malformed BER header, connection closed</source>
+        <translation>tcp: κακοσχηματισμένη κεφαλίδα BER, η σύνδεση έκλεισε</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="760" />
+        <source>tcp: not an SNMP message (tag %1, length %2), connection closed</source>
+        <translation>tcp: δεν είναι μήνυμα SNMP (tag %1, μήκος %2), η σύνδεση έκλεισε</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="793" />
+        <source>Request %1: undecodable datagram, dropped</source>
+        <translation>Αίτημα %1: μη αποκωδικοποιήσιμο datagram, απορρίφθηκε</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="803" />
+        <source>Request %1: undecodable PDU, dropped</source>
+        <translation>Αίτημα %1: μη αποκωδικοποιήσιμο PDU, απορρίφθηκε</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="818" />
+        <source>Request %1: refused (%2), dropped</source>
+        <translation>Αίτημα %1: δεν έγινε δεκτό (%2), απορρίφθηκε</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="820" />
+        <source>v3 is not served</source>
+        <translation>Η v3 δεν εξυπηρετείται</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="821" />
+        <source>wrong community</source>
+        <translation>Λάθος community</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="830" />
+        <source>Request %1: unsupported PDU type %2, dropped</source>
+        <translation>Αίτημα %1: μη υποστηριζόμενος τύπος PDU %2, απορρίφθηκε</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="838" />
+        <source>Request %1: could not encode the answer</source>
+        <translation>Αίτημα %1: δεν ήταν δυνατή η κωδικοποίηση της απάντησης</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="857" />
+        <source>Request %1: %2 answered (%3 varbinds), %4 answer(s) so far</source>
+        <translation>Αίτημα %1: %2 απάντησε (%3 varbinds), %4 απαντήσεις μέχρι στιγμής</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="956" />
+        <source>The trap OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
+        <translation>Το trap OID %1 δεν είναι ούτε σε αριθμητική μορφή με τελείες ούτε όνομα στα φορτωμένα MIB.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="966" />
+        <source>The enterprise OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
+        <translation>Το enterprise OID %1 δεν είναι ούτε σε αριθμητική μορφή με τελείες ούτε όνομα στα φορτωμένα MIB.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="995" />
+        <source>The USM user %1 is not in the application's user table (USM Profiles).</source>
+        <translation>Ο χρήστης USM %1 δεν υπάρχει στον πίνακα χρηστών της εφαρμογής (USM Profiles).</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1031" />
+        <source>The payload line %1 is not OID=type:value.</source>
+        <translation>Η γραμμή payload %1 δεν είναι OID=type:value.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1041" />
+        <source>The payload OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
+        <translation>Το payload OID %1 δεν είναι ούτε σε αριθμητική μορφή με τελείες ούτε όνομα στα φορτωμένα MIB.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1096" />
+        <source>Inform request %1 acknowledged</source>
+        <translation>Το Inform request %1 επιβεβαιώθηκε</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1099" />
+        <source>Inform request %1 timed out</source>
+        <translation>Το Inform request %1 έφτασε σε timeout</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1102" />
+        <source>Inform request %1 could not be sent</source>
+        <translation>Δεν ήταν δυνατή η αποστολή του Inform request %1</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1125" />
+        <source>Cannot send: %1</source>
+        <translation>Αδυναμία αποστολής: %1</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1133" />
+        <source>Stop</source>
+        <translation>Διακοπή</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1143" />
+        <source>Burst finished: %1 sent, %2 dropped of %3</source>
+        <translation>Η ριπή ολοκληρώθηκε: %1 στάλθηκαν, %2 απορρίφθηκαν από %3</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1154" />
+        <source>Notification %1: dropped on purpose</source>
+        <translation>Ειδοποίηση %1: απορρίφθηκε σκόπιμα</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1167" />
+        <source>Notification %1: could not be built: %2</source>
+        <translation>Ειδοποίηση %1: δεν ήταν δυνατή η δημιουργία: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1169" />
+        <source>Burst aborted after %1 sent, %2 dropped</source>
+        <translation>Η ριπή διακόπηκε αφού στάλθηκαν %1, %2 απορρίφθηκαν</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1176" />
+        <source>Notification %1: send failed: %2</source>
+        <translation>Ειδοποίηση %1: η αποστολή απέτυχε: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1182" />
+        <source>Notification %1 of %2: %3 sent to %4:%5</source>
+        <translation>Ειδοποίηση %1 από %2: το %3 στάλθηκε στο %4:%5</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="850" />
+        <source>Request %1: dropped on purpose</source>
+        <translation>Αίτημα %1: απορρίφθηκε σκόπιμα</translation>
     </message>
 </context>
 <context>
     <name>BasicMibView</name>
     <message>
+        <location filename="../mibview.cpp" line="105" />
         <source>Expand</source>
         <translation>Ανάπτυξη</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="108" />
         <source>Collapse</source>
         <translation>Σύμπτυξη</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="111" />
         <source>Find</source>
         <translation>Εύρεση</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="420" />
         <source>Operations</source>
         <translation>Λειτουργίες</translation>
     </message>
@@ -720,70 +1456,90 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>Discovery</name>
     <message>
+        <location filename="../discovery.cpp" line="137" />
         <source>&amp;Add agent(s) to profile list</source>
-        <translation>&amp;Προσθήκη πρακτόρων στη λίστα προφίλ</translation>
+        <translation>&amp;Προσθήκη agent(s) στη λίστα προφίλ</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="617" />
         <source>Actions</source>
         <translation>Ενέργειες</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="696" />
         <source>Agent profile</source>
-        <translation>Προφίλ πράκτορα</translation>
+        <translation>Προφίλ agent</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="697" />
         <source>Select a valid agent profile before starting a discovery</source>
-        <translation>Επιλέξτε ένα έγκυρο προφίλ πράκτορα πριν ξεκινήσετε μια ανακάλυψη</translation>
+        <translation>Επιλέξτε ένα έγκυρο προφίλ agent πριν ξεκινήσετε μια ανακάλυψη</translation>
     </message>
     <message>
-        <source>&quot;From&quot; address</source>
-        <translation>Διεύθυνση &quot;Από&quot;</translation>
+        <location filename="../discovery.cpp" line="728" />
+        <source>"From" address</source>
+        <translation>Διεύθυνση "From"</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="729" />
+        <location filename="../discovery.cpp" line="740" />
         <source>Invalid Address: %1</source>
         <translation>Μη έγκυρη διεύθυνση: %1</translation>
     </message>
     <message>
-        <source>&quot;To&quot; address</source>
-        <translation>Διεύθυνση &quot;Προς&quot;</translation>
+        <location filename="../discovery.cpp" line="739" />
+        <source>"To" address</source>
+        <translation>Διεύθυνση "To"</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="753" />
         <source>IP version mismatch</source>
         <translation>Ασυμφωνία έκδοσης IP</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="754" />
         <source>IP address version mismatch: %1 -&gt; %2</source>
         <translation>Ασυμφωνία έκδοσης διεύθυνσης IP: %1 -&gt; %2</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="769" />
+        <location filename="../discovery.cpp" line="798" />
         <source>IP transport</source>
         <translation>Μεταφορά IP</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="770" />
         <source>IPv4 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
-        <translation>Ορίστηκε διεύθυνση IPv4, αλλά η μεταφορά δεν είναι διαθέσιμη (δείτε μενού Επιλογές-&gt;Προτιμήσεις-&gt;Μεταφορά)</translation>
+        <translation>Έχει οριστεί διεύθυνση IPv4, αλλά η μεταφορά δεν είναι διαθέσιμη (βλ. μενού Επιλογές-&gt;Προτιμήσεις-&gt;Μεταφορά)</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="784" />
+        <location filename="../discovery.cpp" line="815" />
         <source>Invalid address range</source>
         <translation>Μη έγκυρο εύρος διευθύνσεων</translation>
     </message>
     <message>
-        <source>&apos;To address&apos; must be greater than &apos;From address&apos;</source>
-        <translation>Η &apos;διεύθυνση προς&apos; πρέπει να είναι μεγαλύτερη από τη &apos;διεύθυνση από&apos;</translation>
+        <location filename="../discovery.cpp" line="785" />
+        <source>'To address' must be greater than 'From address'</source>
+        <translation>Η διεύθυνση "To" πρέπει να είναι μεγαλύτερη από τη διεύθυνση "From"</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="799" />
         <source>IPv6 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
-        <translation>Ορίστηκε διεύθυνση IPv6, αλλά η μεταφορά δεν είναι διαθέσιμη (δείτε μενού Επιλογές-&gt;Προτιμήσεις-&gt;Μεταφορά)</translation>
+        <translation>Έχει καθοριστεί διεύθυνση IPv6, αλλά η μεταφορά δεν είναι διαθέσιμη (δείτε μενού Επιλογές-&gt;Προτιμήσεις-&gt;Μεταφορά)</translation>
     </message>
     <message>
-        <source>&apos;To address&apos; must be greater than &apos;From address&apos; with a range no larger than 2^64 addresses</source>
-        <translation>Η &apos;διεύθυνση προς&apos; πρέπει να είναι μεγαλύτερη από τη &apos;διεύθυνση από&apos;, με εύρος που δεν υπερβαίνει τις 2^64 διευθύνσεις</translation>
+        <location filename="../discovery.cpp" line="816" />
+        <source>'To address' must be greater than 'From address' with a range no larger than 2^64 addresses</source>
+        <translation>Η «Διεύθυνση προς» πρέπει να είναι μεγαλύτερη από τη «Διεύθυνση από» με εύρος που δεν υπερβαίνει τις 2^64 διευθύνσεις</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="825" />
         <source>Transport</source>
         <translation>Μεταφορά</translation>
     </message>
     <message>
+        <location filename="../discovery.cpp" line="826" />
         <source>Unsupported transport type</source>
         <translation>Μη υποστηριζόμενος τύπος μεταφοράς</translation>
     </message>
@@ -791,34 +1547,42 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>FindDialog</name>
     <message>
+        <location filename="../find.ui" line="16" />
         <source>Find Text</source>
         <translation>Εύρεση κειμένου</translation>
     </message>
     <message>
+        <location filename="../find.ui" line="54" />
         <source>F&amp;ind:</source>
-        <translation>&amp;Εύρεση:</translation>
+        <translation>Ε&amp;ύρεση:</translation>
     </message>
     <message>
+        <location filename="../find.ui" line="85" />
         <source>Options</source>
         <translation>Επιλογές</translation>
     </message>
     <message>
+        <location filename="../find.ui" line="106" />
         <source>&amp;Whole words only</source>
         <translation>&amp;Μόνο ολόκληρες λέξεις</translation>
     </message>
     <message>
+        <location filename="../find.ui" line="113" />
         <source>Case &amp;sensitive</source>
-        <translation>Διάκριση &amp;πεζών-κεφαλαίων</translation>
+        <translation>Διάκριση &amp;πεζών/κεφαλαίων</translation>
     </message>
     <message>
+        <location filename="../find.ui" line="120" />
         <source>Search &amp;backward</source>
         <translation>Αναζήτηση &amp;προς τα πίσω</translation>
     </message>
     <message>
+        <location filename="../find.ui" line="174" />
         <source>&amp;Find Next</source>
         <translation>&amp;Εύρεση επόμενου</translation>
     </message>
     <message>
+        <location filename="../find.ui" line="164" />
         <source>&amp;Close</source>
         <translation>&amp;Κλείσιμο</translation>
     </message>
@@ -826,41 +1590,65 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>GotoLineDialog</name>
     <message>
+        <location filename="../gotoline.ui" line="16" />
         <source>Go to Line</source>
         <translation>Μετάβαση σε γραμμή</translation>
     </message>
     <message>
+        <location filename="../gotoline.ui" line="37" />
         <source>&amp;Line:</source>
         <translation>&amp;Γραμμή:</translation>
     </message>
     <message>
+        <location filename="../gotoline.ui" line="112" />
         <source>&amp;Go to</source>
         <translation>&amp;Μετάβαση</translation>
     </message>
     <message>
+        <location filename="../gotoline.ui" line="100" />
         <source>&amp;Cancel</source>
-        <translation>&amp;Ακύρωση</translation>
+        <translation>&amp;Άκυρο</translation>
     </message>
 </context>
 <context>
     <name>HelpTopics</name>
     <message>
+        <location filename="../manualhelp.cpp" line="35" />
         <source>Getting started</source>
         <translation>Ξεκινώντας</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="36" />
+        <location filename="../manualhelp.cpp" line="37" />
+        <location filename="../manualhelp.cpp" line="38" />
+        <location filename="../manualhelp.cpp" line="39" />
+        <location filename="../manualhelp.cpp" line="40" />
+        <location filename="../manualhelp.cpp" line="41" />
+        <location filename="../manualhelp.cpp" line="42" />
+        <location filename="../manualhelp.cpp" line="43" />
+        <location filename="../manualhelp.cpp" line="44" />
+        <location filename="../manualhelp.cpp" line="45" />
+        <location filename="../manualhelp.cpp" line="46" />
+        <location filename="../manualhelp.cpp" line="47" />
+        <location filename="../manualhelp.cpp" line="48" />
         <source>How to</source>
         <translation>Οδηγίες</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="49" />
+        <location filename="../manualhelp.cpp" line="50" />
+        <location filename="../manualhelp.cpp" line="51" />
+        <location filename="../manualhelp.cpp" line="52" />
         <source>Reference</source>
         <translation>Αναφορά</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="53" />
         <source>Troubleshooting</source>
         <translation>Αντιμετώπιση προβλημάτων</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="54" />
         <source>Terminology</source>
         <translation>Ορολογία</translation>
     </message>
@@ -868,587 +1656,734 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>HexView</name>
     <message>
+        <location filename="../hexview.cpp" line="45" />
         <source>Raw bytes</source>
         <translation>Ακατέργαστα bytes</translation>
     </message>
     <message>
+        <location filename="../hexview.cpp" line="47" />
         <source>The bytes the agent sent, as a hexadecimal grid</source>
-        <translation>Τα bytes που έστειλε ο agent, σε δεκαεξαδικό πλέγμα</translation>
+        <translation>Τα byte που έστειλε ο πράκτορας, υπό μορφή δεκαεξαδικού πλέγματος</translation>
     </message>
     <message>
+        <location filename="../hexview.cpp" line="322" />
         <source>ASCII</source>
         <translation>ASCII</translation>
     </message>
     <message>
+        <location filename="../hexview.cpp" line="450" />
         <source>(no octets)</source>
-        <translation>(κανένα octet)</translation>
+        <translation>(χωρίς οκτέτα)</translation>
     </message>
 </context>
 <context>
     <name>MainW</name>
     <message>
-        <source>&amp;Settings</source>
-        <translation>&amp;Ρυθμίσεις</translation>
-    </message>
-    <message>
+        <location filename="../mainw.ui" line="114" />
         <source>Remote SNMP Agent</source>
         <translation>Απομακρυσμένος πράκτορας SNMP</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="295" />
         <source>Query Results</source>
         <translation>Αποτελέσματα ερωτήματος</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="442" />
         <source>Verification log</source>
-        <translation>Μητρώο επαλήθευσης</translation>
+        <translation>Καταγραφή επαλήθευσης</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="471" />
         <source>Discovery</source>
         <extracomment>Scan, probing, IP range search</extracomment>
         <translation>Ανακάλυψη</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="492" />
         <source>Options</source>
         <translation>Επιλογές</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="513" />
         <source>secs.</source>
-        <extracomment>abbreviated &quot;seconds&quot;</extracomment>
+        <extracomment>abbreviated "seconds"</extracomment>
         <translation>δευτ.</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="544" />
         <source>Use probe packet for SNMPv3</source>
         <translation>Χρήση πακέτου ανίχνευσης για SNMPv3</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="563" />
         <source>Use settings from SNMP Agent profile</source>
         <translation>Χρήση ρυθμίσεων από το προφίλ πράκτορα SNMP</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="661" />
         <source>Scan range</source>
         <translation>Εύρος σάρωσης</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="736" />
         <source>To address</source>
-        <translation>Έως διεύθυνση</translation>
+        <translation>Προς διεύθυνση</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="747" />
         <source>From address</source>
         <translation>Από διεύθυνση</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="783" />
         <source>Local subnet(s)</source>
         <translation>Τοπικά υποδίκτυα</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="800" />
         <source>IP networks</source>
         <translation>Δίκτυα IP</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="823" />
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="828" />
         <source>Address/Port</source>
         <translation>Διεύθυνση/Θύρα</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="833" />
         <source>Protocol</source>
         <translation>Πρωτόκολλο</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="843" />
         <source>Contact Person</source>
         <translation>Υπεύθυνος επικοινωνίας</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="848" />
         <source>System Location</source>
         <translation>Τοποθεσία συστήματος</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="853" />
         <source>System Description</source>
         <translation>Περιγραφή συστήματος</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="870" />
         <source>Abort</source>
-        <translation>Διακοπή</translation>
+        <translation>Ματαίωση</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="887" />
         <source>Scan</source>
         <translation>Σάρωση</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="35" />
         <source>SnmpB — SNMP MIB Browser</source>
         <translation>SnmpB — Περιηγητής MIB SNMP</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="28" />
         <source>SnmpB - SNMP MIB Browser</source>
         <translation>SnmpB - Περιηγητής MIB SNMP</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="67" />
+        <location filename="../mainw.ui" line="218" />
         <source>MIB tree</source>
         <translation>Δέντρο MIB</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="185" />
+        <location filename="../mainw.ui" line="188" />
         <source>SNMP agent settings</source>
         <translation>Ρυθμίσεις πράκτορα SNMP</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="261" />
         <source>Object details</source>
         <translation>Λεπτομέρειες αντικειμένου</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="315" />
         <source>MIB Editor</source>
         <translation>Επεξεργαστής MIB</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="358" />
         <source>Loaded MIB module</source>
         <translation>Φορτωμένη ενότητα MIB</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="533" />
         <source>Timeout per protocol version</source>
-        <translation>Timeout ανά έκδοση πρωτοκόλλου</translation>
+        <translation>Χρονικό όριο ανά έκδοση πρωτοκόλλου</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="628" />
+        <location filename="../mainw.ui" line="631" />
         <source>Discovery agent settings</source>
         <translation>Ρυθμίσεις πράκτορα ανακάλυψης</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="838" />
         <source>Uptime</source>
         <translation>Χρόνος λειτουργίας</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="912" />
         <source>Trap Receiver</source>
-        <translation>Δέκτης trap</translation>
+        <translation>Δέκτης Trap</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="955" />
         <source>Trap log</source>
-        <translation>Καταγραφή trap</translation>
+        <translation>Μητρώο Trap</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="976" />
         <source>#</source>
         <translation>#</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="981" />
         <source>Date</source>
         <translation>Ημερομηνία</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="986" />
         <source>Time</source>
         <translation>Ώρα</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="991" />
         <source>Timestamp</source>
-        <translation>Χρονική σήμανση</translation>
+        <translation>Χρονοσήμανση</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="996" />
         <source>Notification Type</source>
         <translation>Τύπος ειδοποίησης</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="1001" />
         <source>Message Type</source>
         <translation>Τύπος μηνύματος</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="1006" />
         <source>Version</source>
         <translation>Έκδοση</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="1011" />
         <source>Agent Address</source>
         <translation>Διεύθυνση πράκτορα</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="1016" />
         <source>Agent Port</source>
         <translation>Θύρα πράκτορα</translation>
     </message>
     <message>
-        <source>&amp;Bookmarks</source>
-        <translation>&amp;Σελιδοδείκτες</translation>
+        <location filename="../mainw.ui" line="1358" />
+        <source>&amp;Settings</source>
+        <translation>&amp;Ρυθμίσεις</translation>
     </message>
     <message>
-        <source>Po&amp;lls</source>
-        <translation>Σ&amp;φυγμομετρήσεις</translation>
-    </message>
-    <message>
-        <source>&amp;New MIB Module…</source>
-        <translation>&amp;Νέα ενότητα MIB…</translation>
-    </message>
-    <message>
-        <source>&amp;Open MIB Module…</source>
-        <translation>&amp;Άνοιγμα ενότητας MIB…</translation>
-    </message>
-    <message>
-        <source>&amp;Save</source>
-        <translation>&amp;Αποθήκευση</translation>
-    </message>
-    <message>
-        <source>Save &amp;As…</source>
-        <translation>Αποθήκευση &amp;ως…</translation>
-    </message>
-    <message>
-        <source>Export &amp;Traps…</source>
-        <translation>Εξαγωγή &amp;Παγίδων…</translation>
-    </message>
-    <message>
-        <source>&amp;About SnmpB</source>
-        <translation>&amp;Σχετικά με το SnmpB</translation>
-    </message>
-    <message>
-        <source>&amp;Reload MIB Index</source>
-        <translation>&amp;Επαναφόρτωση ευρετηρίου MIB</translation>
-    </message>
-    <message>
-        <source>F5</source>
-        <translation>F5</translation>
-    </message>
-    <message>
-        <source>Re-read the MIB search paths and rebuild the MIB tree</source>
-        <translation>Επανάγνωση των διαδρομών αναζήτησης MIB και ανακατασκευή του δέντρου MIB</translation>
-    </message>
-    <message>
-        <source>&amp;Import MIBs…</source>
-        <translation>&amp;Εισαγωγή MIB…</translation>
-    </message>
-    <message>
-        <source>Ctrl+I</source>
-        <translation>Ctrl+I</translation>
-    </message>
-    <message>
-        <source>Copy vendor MIB files into the library and load them</source>
-        <translation>Αντιγραφή των αρχείων MIB του κατασκευαστή στη βιβλιοθήκη και φόρτωσή τους</translation>
-    </message>
-    <message>
-        <source>MIB &amp;Library</source>
-        <translation>MIB &amp;Βιβλιοθήκη</translation>
-    </message>
-    <message>
-        <source>List every indexed MIB module</source>
-        <translation>Λίστα όλων των ευρετηριασμένων αρθρωμάτων MIB</translation>
-    </message>
-    <message>
-        <source>&amp;Check Syntax</source>
-        <translation>&amp;Έλεγχος σύνταξης</translation>
-    </message>
-    <message>
-        <source>Run the structural checks and list every finding</source>
-        <translation>Εκτέλεση των δομικών ελέγχων και εμφάνιση όλων των ευρημάτων</translation>
-    </message>
-    <message>
-        <source>&amp;Format Document</source>
-        <translation>&amp;Μορφοποίηση εγγράφου</translation>
-    </message>
-    <message>
-        <source>Re-indent the module the way the RFCs lay it out</source>
-        <translation>Επαναστοίχιση του αρθρώματος όπως το παρουσιάζουν τα RFC</translation>
-    </message>
-    <message>
-        <source>&amp;Verify MIB Syntax</source>
-        <translation>&amp;Επαλήθευση σύνταξης MIB</translation>
-    </message>
-    <message>
-        <source>Ctrl+Shift+V</source>
-        <translation>Ctrl+Shift+V</translation>
-    </message>
-    <message>
-        <source>&amp;Extract MIB Module from RFC…</source>
-        <translation>&amp;Εξαγωγή αρθρώματος MIB από RFC…</translation>
-    </message>
-    <message>
-        <source>&amp;Agent Profiles…</source>
-        <translation>&amp;Προφίλ πράκτορα…</translation>
-    </message>
-    <message>
-        <source>&amp;MIB Tree</source>
-        <translation>&amp;Δέντρο MIB</translation>
-    </message>
-    <message>
-        <source>MIB M&amp;odules</source>
-        <translation>MIB &amp;Αρθρώματα</translation>
-    </message>
-    <message>
-        <source>MIB &amp;Editor</source>
-        <translation>MIB &amp;Επεξεργαστής</translation>
-    </message>
-    <message>
-        <source>&amp;Discovery</source>
-        <translation>&amp;Ανακάλυψη</translation>
-    </message>
-    <message>
-        <source>Trap &amp;Receiver</source>
-        <translation>Δέκτης &amp;Trap</translation>
-    </message>
-    <message>
-        <source>&amp;Log</source>
-        <translation>&amp;Καταγραφή</translation>
-    </message>
-    <message>
-        <source>&amp;Polls</source>
-        <translation>&amp;Δημοσκοπήσεις</translation>
-    </message>
-    <message>
-        <source>E&amp;xpand All</source>
-        <translation>Ανάπτυξη &amp;όλων</translation>
-    </message>
-    <message>
-        <source>&amp;Collapse All</source>
-        <translation>&amp;Σύμπτυξη όλων</translation>
-    </message>
-    <message>
-        <source>&amp;Keyboard Shortcuts</source>
-        <translation>&amp;Συντομεύσεις πληκτρολογίου</translation>
-    </message>
-    <message>
-        <source>About &amp;Qt</source>
-        <translation>Σχετικά με &amp;Qt</translation>
-    </message>
-    <message>
-        <source>SNMPv3 &amp;USM Profiles…</source>
-        <extracomment>&quot;USM Profiles&quot; are just accounts, username-password pairs</extracomment>
-        <translation>Προφίλ SNMPv3 &amp;USM…</translation>
-    </message>
-    <message>
-        <source>&amp;Preferences…</source>
-        <translation>&amp;Προτιμήσεις…</translation>
-    </message>
-    <message>
-        <source>&amp;Go to Line…</source>
-        <translation>&amp;Μετάβαση στη γραμμή…</translation>
-    </message>
-    <message>
-        <source>Find in Results</source>
-        <translation>Εύρεση στα αποτελέσματα</translation>
-    </message>
-    <message>
-        <source>Ctrl+Shift+F</source>
-        <translation>Ctrl+Shift+F</translation>
-    </message>
-    <message>
-        <source>&amp;Find…</source>
-        <translation>&amp;Εύρεση…</translation>
-    </message>
-    <message>
-        <source>&amp;Replace…</source>
-        <translation>&amp;Αντικατάσταση…</translation>
-    </message>
-    <message>
-        <source>Find &amp;Next</source>
-        <translation>Εύρεση &amp;επόμενου</translation>
-    </message>
-    <message>
-        <source>Find Next</source>
-        <translation>Εύρεση επόμενου</translation>
-    </message>
-    <message>
-        <source>&amp;Multiple Variable Bindings…</source>
-        <translation>&amp;Πολλαπλές δεσμεύσεις μεταβλητών…</translation>
-    </message>
-    <message>
-        <source>&amp;Stop Walk</source>
-        <translation>&amp;Διακοπή περιήγησης</translation>
-    </message>
-    <message>
-        <source>Trap content</source>
-        <translation>Περιεχόμενο Trap</translation>
-    </message>
-    <message>
-        <source>Trap info</source>
-        <translation>Πληροφορίες Trap</translation>
-    </message>
-    <message>
-        <source>Log</source>
-        <translation>Καταγραφή</translation>
-    </message>
-    <message>
-        <source>Enable SNMP stack logging</source>
-        <translation>Ενεργοποίηση καταγραφής στοίβας SNMP</translation>
-    </message>
-    <message>
-        <source>Logging levels</source>
-        <translation>Επίπεδα καταγραφής</translation>
-    </message>
-    <message>
-        <source>Error</source>
-        <translation>Σφάλμα</translation>
-    </message>
-    <message>
-        <source>Warning</source>
-        <translation>Προειδοποίηση</translation>
-    </message>
-    <message>
-        <source>Event</source>
-        <translation>Συμβάν</translation>
-    </message>
-    <message>
-        <source>Info</source>
-        <translation>Πληροφορίες</translation>
-    </message>
-    <message>
-        <source>Debug</source>
-        <translation>Αποσφαλμάτωση</translation>
-    </message>
-    <message>
-        <source>&amp;Edit</source>
-        <translation>&amp;Επεξεργασία</translation>
-    </message>
-    <message>
-        <source>&amp;View</source>
-        <translation>&amp;Προβολή</translation>
-    </message>
-    <message>
-        <source>&amp;Operations</source>
-        <translation>&amp;Λειτουργίες</translation>
-    </message>
-    <message>
-        <source>&amp;Help</source>
-        <translation>&amp;Βοήθεια</translation>
-    </message>
-    <message>
-        <source>&amp;Tools</source>
-        <translation>&amp;Εργαλεία</translation>
-    </message>
-    <message>
-        <source>&amp;File</source>
-        <translation>&amp;Αρχείο</translation>
-    </message>
-    <message>
-        <source>New</source>
-        <translation>Νέο</translation>
-    </message>
-    <message>
-        <source>Ctrl+N</source>
-        <translation>Ctrl+N</translation>
-    </message>
-    <message>
-        <source>Open</source>
-        <translation>Άνοιγμα</translation>
-    </message>
-    <message>
-        <source>Ctrl+O</source>
-        <translation>Ctrl+O</translation>
-    </message>
-    <message>
-        <source>Save</source>
-        <translation>Αποθήκευση</translation>
-    </message>
-    <message>
-        <source>Ctrl+S</source>
-        <translation>Ctrl+S</translation>
-    </message>
-    <message>
-        <source>Save As</source>
-        <translation>Αποθήκευση ως</translation>
-    </message>
-    <message>
-        <source>Export Traps</source>
-        <translation>Εξαγωγή Traps</translation>
-    </message>
-    <message>
-        <source>Export &amp;Query Results…</source>
-        <translation>Εξαγωγή &amp;αποτελεσμάτων ερωτήματος…</translation>
-    </message>
-    <message>
-        <source>Export Query Results</source>
-        <translation>Εξαγωγή αποτελεσμάτων ερωτήματος</translation>
-    </message>
-    <message>
-        <source>E&amp;xit</source>
-        <translation>Έ&amp;ξοδος</translation>
-    </message>
-    <message>
-        <source>Exit</source>
-        <translation>Έξοδος</translation>
-    </message>
-    <message>
-        <source>About</source>
-        <translation>Σχετικά</translation>
-    </message>
-    <message>
-        <source>&amp;Watches</source>
-        <translation>&amp;Παρακολουθήσεις</translation>
-    </message>
-    <message>
-        <source>&amp;Bookmark This OID…</source>
-        <translation>&amp;Σελιδοδείκτης για αυτό το OID…</translation>
-    </message>
-    <message>
-        <source>&amp;Manage Bookmarks…</source>
-        <translation>&amp;Διαχείριση σελιδοδεικτών…</translation>
-    </message>
-    <message>
-        <source>&amp;Create Poll…</source>
-        <translation>&amp;Δημιουργία περιοδικής ανάκτησης…</translation>
-    </message>
-    <message>
-        <source>&amp;Manage Polls…</source>
-        <translation>&amp;Διαχείριση περιοδικών ανακτήσεων…</translation>
-    </message>
-    <message>
-        <source>&amp;Manual</source>
-        <translation>&amp;Εγχειρίδιο</translation>
-    </message>
-    <message>
-        <source>SnmpB Agent &amp;Simulator…</source>
-        <translation>SNMP Δοκιμαστικός &amp;Πράκτορας…</translation>
-    </message>
-    <message>
-        <source>Find in Res&amp;ults…</source>
-        <translation>Εύρεση στα αποτε&amp;λέσματα…</translation>
-    </message>
-    <message>
-        <source>Ctrl+R</source>
-        <translation>Ctrl+R</translation>
-    </message>
-    <message>
-        <source>Ctrl+G</source>
-        <translation>Ctrl+G</translation>
-    </message>
-    <message>
-        <source>Ctrl+F</source>
-        <translation>Ctrl+F</translation>
-    </message>
-    <message>
-        <source>Find next</source>
-        <translation>Εύρεση επόμενου</translation>
-    </message>
-    <message>
-        <source>F3</source>
-        <translation>F3</translation>
-    </message>
-    <message>
-        <source>Esc</source>
-        <translation>Esc</translation>
-    </message>
-    <message>
+        <location filename="../mainw.ui" line="1365" />
         <source>&amp;Language</source>
         <translation>&amp;Γλώσσα</translation>
     </message>
     <message>
+        <location filename="../mainw.ui" line="1370" />
+        <source>&amp;Bookmarks</source>
+        <translation>&amp;Σελιδοδείκτες</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1377" />
+        <source>Po&amp;lls</source>
+        <translation>Δειγματολη&amp;ψίες</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1408" />
+        <source>&amp;New MIB Module…</source>
+        <translation>&amp;Νέα ενότητα MIB…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1423" />
+        <source>&amp;Open MIB Module…</source>
+        <translation>&amp;Άνοιγμα ενότητας MIB…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1438" />
+        <source>&amp;Save</source>
+        <translation>&amp;Αποθήκευση</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1453" />
+        <source>Save &amp;As…</source>
+        <translation>Αποθήκευση &amp;ως…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1468" />
+        <source>Export &amp;Traps…</source>
+        <translation>Εξαγωγή &amp;Trap…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1513" />
+        <source>&amp;About SnmpB</source>
+        <translation>&amp;Σχετικά με το SnmpB</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1524" />
+        <source>&amp;Reload MIB Index</source>
+        <translation>&amp;Επαναφόρτωση ευρετηρίου MIB</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1527" />
+        <source>F5</source>
+        <translation>F5</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1530" />
+        <source>Re-read the MIB search paths and rebuild the MIB tree</source>
+        <translation>Επανάγνωση των διαδρομών αναζήτησης MIB και επαναδόμηση του δέντρου MIB</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1535" />
+        <source>&amp;Import MIBs…</source>
+        <translation>&amp;Εισαγωγή MIB…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1538" />
+        <source>Ctrl+I</source>
+        <translation>Ctrl+I</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1541" />
+        <source>Copy vendor MIB files into the library and load them</source>
+        <translation>Αντιγραφή αρχείων MIB κατασκευαστή στη βιβλιοθήκη και φόρτωσή τους</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1546" />
+        <source>MIB &amp;Library</source>
+        <translation>&amp;Βιβλιοθήκη MIB</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1549" />
+        <source>List every indexed MIB module</source>
+        <translation>Λίστα κάθε ευρετηριασμένης ενότητας MIB</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1554" />
+        <source>&amp;Check Syntax</source>
+        <translation>&amp;Έλεγχος σύνταξης</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1557" />
+        <source>Run the structural checks and list every finding</source>
+        <translation>Εκτέλεση δομικών ελέγχων και εμφάνιση λίστας με όλα τα ευρήματα</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1562" />
+        <source>&amp;Format Document</source>
+        <translation>&amp;Μορφοποίηση εγγράφου</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1565" />
+        <source>Re-indent the module the way the RFCs lay it out</source>
+        <translation>Επαναστοίχιση της ενότητας σύμφωνα με τα RFC</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1574" />
+        <source>&amp;Verify MIB Syntax</source>
+        <translation>&amp;Επαλήθευση σύνταξης MIB</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1577" />
+        <source>Ctrl+Shift+V</source>
+        <translation>Ctrl+Shift+V</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1582" />
+        <source>&amp;Extract MIB Module from RFC…</source>
+        <translation>&amp;Εξαγωγή ενότητας MIB από RFC…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1587" />
+        <source>&amp;Agent Profiles…</source>
+        <translation>&amp;Προφίλ πρακτόρων…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1592" />
+        <source>&amp;MIB Tree</source>
+        <translation>&amp;Δέντρο MIB</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1597" />
+        <source>MIB M&amp;odules</source>
+        <translation>MIB &amp;Ενότητες</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1602" />
+        <source>MIB &amp;Editor</source>
+        <translation>&amp;Επεξεργαστής MIB</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1607" />
+        <source>&amp;Discovery</source>
+        <translation>&amp;Ανακάλυψη</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1612" />
+        <source>Trap &amp;Receiver</source>
+        <translation>&amp;Δέκτης Trap</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1617" />
+        <source>&amp;Log</source>
+        <translation>&amp;Καταγραφή</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1637" />
+        <source>&amp;Polls</source>
+        <translation>&amp;Ερωτήσεις</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1652" />
+        <source>E&amp;xpand All</source>
+        <translation>Ανάπτυ&amp;ξη όλων</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1657" />
+        <source>&amp;Collapse All</source>
+        <translation>&amp;Σύμπτυξη όλων</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1662" />
+        <source>&amp;Keyboard Shortcuts</source>
+        <translation>&amp;Συντομεύσεις πληκτρολογίου</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1672" />
+        <source>About &amp;Qt</source>
+        <translation>Σχετικά με το &amp;Qt</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1677" />
+        <source>SNMPv3 &amp;USM Profiles…</source>
+        <extracomment>"USM Profiles" are just accounts, username-password pairs</extracomment>
+        <translation>Προφίλ &amp;USM SNMPv3…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1695" />
+        <source>&amp;Preferences…</source>
+        <translation>&amp;Προτιμήσεις…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1700" />
+        <source>&amp;Go to Line…</source>
+        <translation>&amp;Μετάβαση στη γραμμή…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1715" />
+        <source>Find in Results</source>
+        <translation>Εύρεση στα αποτελέσματα</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1718" />
+        <source>Ctrl+Shift+F</source>
+        <translation>Ctrl+Shift+F</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1727" />
+        <source>&amp;Find…</source>
+        <translation>&amp;Εύρεση…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1739" />
+        <source>&amp;Replace…</source>
+        <translation>&amp;Αντικατάσταση…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1747" />
+        <source>Find &amp;Next</source>
+        <translation>Εύρεση &amp;επόμενου</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1750" />
+        <source>Find Next</source>
+        <translation>Εύρεση επόμενου</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1761" />
+        <source>&amp;Multiple Variable Bindings…</source>
+        <translation>&amp;Πολλαπλές δεσμεύσεις μεταβλητών…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1769" />
+        <source>&amp;Stop Walk</source>
+        <translation>&amp;Διακοπή περιήγησης</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1047" />
+        <source>Trap content</source>
+        <translation>Περιεχόμενο Trap</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1093" />
+        <source>Trap info</source>
+        <translation>Πληροφορίες Trap</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1129" />
+        <source>Log</source>
+        <translation>Καταγραφή</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1167" />
+        <source>Enable SNMP stack logging</source>
+        <translation>Ενεργοποίηση καταγραφής στοίβας SNMP</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1180" />
+        <source>Logging levels</source>
+        <translation>Επίπεδα καταγραφής</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1201" />
+        <source>Error</source>
+        <translation>Σφάλμα</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1214" />
+        <source>Warning</source>
+        <translation>Προειδοποίηση</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1227" />
+        <source>Event</source>
+        <translation>Συμβάν</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1240" />
+        <source>Info</source>
+        <translation>Πληροφορία</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1253" />
+        <source>Debug</source>
+        <translation>Αποσφαλμάτωση</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1309" />
+        <source>&amp;Edit</source>
+        <translation>&amp;Επεξεργασία</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1321" />
+        <source>&amp;View</source>
+        <translation>&amp;Προβολή</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1337" />
+        <source>&amp;Operations</source>
+        <translation>&amp;Λειτουργίες</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1384" />
+        <source>&amp;Help</source>
+        <translation>&amp;Βοήθεια</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1342" />
+        <source>&amp;Tools</source>
+        <translation>&amp;Εργαλεία</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1292" />
+        <source>&amp;File</source>
+        <translation>&amp;Αρχείο</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1411" />
+        <source>New</source>
+        <translation>Νέο</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1414" />
+        <source>Ctrl+N</source>
+        <translation>Ctrl+N</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1426" />
+        <source>Open</source>
+        <translation>Άνοιγμα</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1429" />
+        <source>Ctrl+O</source>
+        <translation>Ctrl+O</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1441" />
+        <source>Save</source>
+        <translation>Αποθήκευση</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1444" />
+        <source>Ctrl+S</source>
+        <translation>Ctrl+S</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1456" />
+        <source>Save As</source>
+        <translation>Αποθήκευση ως</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1471" />
+        <source>Export Traps</source>
+        <translation>Εξαγωγή παγίδων</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1483" />
+        <source>Export &amp;Query Results…</source>
+        <translation>Εξαγωγή &amp;αποτελεσμάτων ερωτήματος…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1486" />
+        <source>Export Query Results</source>
+        <translation>Εξαγωγή αποτελεσμάτων ερωτήματος</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1498" />
+        <source>E&amp;xit</source>
+        <translation>Έ&amp;ξοδος</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1501" />
+        <source>Exit</source>
+        <translation>Έξοδος</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1516" />
+        <source>About</source>
+        <translation>Σχετικά</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1622" />
+        <source>&amp;Watches</source>
+        <translation>&amp;Παρακολουθήσεις</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1627" />
+        <source>&amp;Bookmark This OID…</source>
+        <translation>&amp;Προσθήκη σελιδοδείκτη για αυτό το OID…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1632" />
+        <source>&amp;Manage Bookmarks…</source>
+        <translation>&amp;Διαχείριση σελιδοδεικτών…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1642" />
+        <source>&amp;Create Poll…</source>
+        <translation>&amp;Δημιουργία περιοδικού ελέγχου…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1647" />
+        <source>&amp;Manage Polls…</source>
+        <translation>&amp;Διαχείριση περιοδικών ελέγχων…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1667" />
+        <source>&amp;Manual</source>
+        <translation>&amp;Εγχειρίδιο</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1682" />
+        <source>SnmpB Agent &amp;Simulator…</source>
+        <translation>&amp;Προσομοιωτής πράκτορα SnmpB…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1690" />
         <source>Listen for &amp;Traps</source>
-        <translation>&amp;Ακρόαση traps</translation>
+        <translation>Ακρόαση για &amp;παγίδες</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1712" />
+        <source>Find in Res&amp;ults…</source>
+        <translation>Εύρεση στα &amp;αποτελέσματα…</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1742" />
+        <source>Ctrl+R</source>
+        <translation>Ctrl+R</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1703" />
+        <source>Ctrl+G</source>
+        <translation>Ctrl+G</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1730" />
+        <source>Ctrl+F</source>
+        <translation>Ctrl+F</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1753" />
+        <source>Find next</source>
+        <translation>Εύρεση επόμενου</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1756" />
+        <source>F3</source>
+        <translation>F3</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="1772" />
+        <source>Esc</source>
+        <translation>Esc</translation>
     </message>
 </context>
 <context>
     <name>ManualBrowser</name>
     <message>
+        <location filename="../manualhelp.cpp" line="213" />
         <source>SnmpB Manual</source>
         <translation>Εγχειρίδιο SnmpB</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="230" />
         <source>Back</source>
         <translation>Πίσω</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="237" />
         <source>Go back one page</source>
         <translation>Μετάβαση μία σελίδα πίσω</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="243" />
         <source>Forward</source>
         <translation>Εμπρός</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="247" />
         <source>Go forward one page</source>
-        <translation>Μετάβαση μία σελίδα εμπρός</translation>
+        <translation>Μετάβαση μία σελίδα μπροστά</translation>
     </message>
     <message>
+        <location filename="../manualhelp.cpp" line="307" />
         <source>Contents</source>
         <translation>Περιεχόμενα</translation>
     </message>
@@ -1456,483 +2391,597 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>MibDescribe</name>
     <message>
+        <location filename="../mibdescribe.cpp" line="16" />
         <source>Node</source>
         <translation>Κόμβος</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="17" />
         <source>Scalar</source>
         <translation>Βαθμωτό</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="18" />
         <source>Table</source>
         <translation>Πίνακας</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="19" />
         <source>Row</source>
         <translation>Γραμμή</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="20" />
         <source>Column</source>
         <translation>Στήλη</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="21" />
         <source>Notification</source>
         <translation>Ειδοποίηση</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="22" />
         <source>Group</source>
         <translation>Ομάδα</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="23" />
         <source>Notification group</source>
         <translation>Ομάδα ειδοποιήσεων</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="24" />
         <source>Compliance</source>
         <translation>Συμμόρφωση</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="25" />
         <source>Capabilities</source>
         <translation>Δυνατότητες</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="26" />
         <source>Module identity</source>
-        <translation>Ταυτότητα αρθρώματος</translation>
+        <translation>Ταυτότητα ενότητας</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="37" />
         <source>OBJECT-TYPE</source>
         <translation>OBJECT-TYPE</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="38" />
         <source>OBJECT-IDENTITY</source>
         <translation>OBJECT-IDENTITY</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="39" />
         <source>MODULE-IDENTITY</source>
         <translation>MODULE-IDENTITY</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="40" />
         <source>NOTIFICATION-TYPE</source>
         <translation>NOTIFICATION-TYPE</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="41" />
         <source>TRAP-TYPE</source>
         <translation>TRAP-TYPE</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="42" />
         <source>OBJECT-GROUP</source>
         <translation>OBJECT-GROUP</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="43" />
         <source>NOTIFICATION-GROUP</source>
         <translation>NOTIFICATION-GROUP</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="44" />
         <source>MODULE-COMPLIANCE</source>
         <translation>MODULE-COMPLIANCE</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="45" />
         <source>AGENT-CAPABILITIES</source>
         <translation>AGENT-CAPABILITIES</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="46" />
+        <location filename="../mibdescribe.cpp" line="59" />
         <source>OBJECT IDENTIFIER</source>
         <translation>OBJECT IDENTIFIER</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="57" />
+        <location filename="../mibdescribe.cpp" line="62" />
         <source>INTEGER</source>
         <translation>INTEGER</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="58" />
         <source>OCTET STRING</source>
         <translation>OCTET STRING</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="60" />
         <source>Unsigned32</source>
         <translation>Unsigned32</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="61" />
         <source>Counter64</source>
         <translation>Counter64</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="63" />
         <source>BITS</source>
         <translation>BITS</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="96" />
         <source>current</source>
         <translation>τρέχον</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="97" />
         <source>deprecated</source>
         <translation>παρωχημένο</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="98" />
         <source>mandatory</source>
         <translation>υποχρεωτικό</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="99" />
         <source>optional</source>
         <translation>προαιρετικό</translation>
     </message>
     <message>
+        <location filename="../mibdescribe.cpp" line="100" />
         <source>obsolete</source>
-        <translation>καταργημένο</translation>
+        <translation>απαρχαιωμένο</translation>
     </message>
 </context>
 <context>
     <name>MibEditor</name>
     <message>
+        <location filename="../mibeditor.cpp" line="414" />
         <source>%1 *</source>
         <translation>%1 *</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="416" />
         <source>%1</source>
         <translation>%1</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="664" />
         <source>SnmpB: Open MIB File</source>
         <translation>SnmpB: Άνοιγμα αρχείου MIB</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="665" />
         <source>Cannot open file %1: %2.
 </source>
         <translation>Δεν είναι δυνατό το άνοιγμα του αρχείου %1: %2.
 </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="679" />
         <source>Open File</source>
         <translation>Άνοιγμα αρχείου</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="734" />
+        <location filename="../mibeditor.cpp" line="744" />
+        <location filename="../mibeditor.cpp" line="764" />
         <source>SnmpB: Save MIB File</source>
         <translation>SnmpB: Αποθήκευση αρχείου MIB</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="785" />
         <source>Error </source>
         <translation>Σφάλμα </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="791" />
         <source>Warning </source>
         <translation>Προειδοποίηση </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="799" />
         <source>Info </source>
-        <translation>Πληροφορία </translation>
+        <translation>Πληροφορίες </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="813" />
         <source>(level %1), line %2: [%3] %4</source>
         <translation>(επίπεδο %1), γραμμή %2: [%3] %4</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="32" />
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.MIB *.TXT *.MY);;All Files (*)</source>
         <translation>Αρχεία MIB (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.MIB *.TXT *.MY);;Όλα τα αρχεία (*)</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="134" />
+        <location filename="../mibeditor.cpp" line="366" />
         <source>MIB Editor</source>
         <translation>Επεξεργαστής MIB</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="180" />
         <source>&amp;File</source>
         <translation>&amp;Αρχείο</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="191" />
         <source>&amp;Close</source>
         <translation>&amp;Κλείσιμο</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="196" />
         <source>&amp;Edit</source>
         <translation>&amp;Επεξεργασία</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="201" />
         <source>&amp;Undo</source>
         <translation>&amp;Αναίρεση</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="205" />
         <source>&amp;Redo</source>
         <translation>&amp;Επανάληψη</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="211" />
         <source>Cu&amp;t</source>
         <translation>Απο&amp;κοπή</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="215" />
         <source>&amp;Copy</source>
         <translation>&amp;Αντιγραφή</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="219" />
         <source>&amp;Paste</source>
-        <translation>&amp;Επικόλληση</translation>
+        <translation>Ε&amp;πικόλληση</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="241" />
         <source>Toggle &amp;Comment</source>
         <translation>Εναλλαγή &amp;σχολίου</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="243" />
         <source>&amp;Duplicate Line</source>
         <translation>&amp;Διπλασιασμός γραμμής</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="245" />
         <source>De&amp;lete Line</source>
         <translation>Δια&amp;γραφή γραμμής</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="247" />
         <source>Move Line &amp;Up</source>
         <translation>Μετακίνηση γραμμής &amp;πάνω</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="249" />
         <source>Move Line Do&amp;wn</source>
         <translation>Μετακίνηση γραμμής &amp;κάτω</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="251" />
         <source>&amp;Indent</source>
         <translation>&amp;Εσοχή</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="253" />
         <source>Unin&amp;dent</source>
         <translation>Μείωση &amp;εσοχής</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="267" />
         <source>&amp;Complete Symbol</source>
         <translation>&amp;Συμπλήρωση συμβόλου</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="272" />
         <source>&amp;View</source>
         <translation>&amp;Προβολή</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="275" />
         <source>Zoom &amp;In</source>
         <translation>&amp;Μεγέθυνση</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="276" />
         <source>Zoom &amp;Out</source>
-        <translation>Σ&amp;μίκρυνση</translation>
+        <translation>&amp;Σμίκρυνση</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="277" />
         <source>&amp;Reset Zoom</source>
-        <translation>&amp;Επαναφορά εστίασης</translation>
+        <translation>&amp;Επαναφορά ζουμ</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="278" />
         <source>&amp;Word Wrap</source>
-        <translation>Αναδίπλωση &amp;λέξεων</translation>
+        <translation>&amp;Αναδίπλωση λέξεων</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="288" />
         <source>&amp;MIB</source>
         <translation>&amp;MIB</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="342" />
+        <location filename="../mibeditor.cpp" line="362" />
         <source>Untitled</source>
         <translation>Χωρίς τίτλο</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="349" />
         <source> [read-only]</source>
         <translation> [μόνο για ανάγνωση]</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="354" />
         <source>%1 — MIB Editor</source>
         <translation>%1 — Επεξεργαστής MIB</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="367" />
         <source>%1 has unsaved changes.
 
 Save them before closing?</source>
         <translation>Το %1 έχει μη αποθηκευμένες αλλαγές.
 
-Να αποθηκευτούν πριν το κλείσιμο;</translation>
+Αποθήκευση πριν το κλείσιμο;</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="590" />
         <source>Replace All</source>
         <translation>Αντικατάσταση όλων</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="591" />
         <source>Replace All cannot run backward when the replacement contains the search text: it would keep finding the text it just inserted. Search forward instead, or use a replacement that does not contain the search text.</source>
-        <translation>Η Αντικατάσταση όλων δεν μπορεί να εκτελεστεί προς τα πίσω όταν το κείμενο αντικατάστασης περιέχει το κείμενο αναζήτησης: θα συνεχίσει να βρίσκει το κείμενο που μόλις εισήγαγε. Αναζητήστε προς τα εμπρός ή χρησιμοποιήστε αντικατάσταση που δεν περιέχει το κείμενο αναζήτησης.</translation>
+        <translation>Η Αντικατάσταση όλων δεν μπορεί να εκτελεστεί προς τα πίσω όταν η αντικατάσταση περιέχει το κείμενο αναζήτησης: θα βρίσκει συνεχώς το κείμενο που μόλις εισήχθη. Αναζητήστε προς τα εμπρός ή χρησιμοποιήστε αντικατάσταση που δεν περιέχει το κείμενο αναζήτησης.</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="735" />
         <source>%1 is read-only.
 
 Save a copy into your MIB collection instead.</source>
-        <translation>Το %1 είναι μόνο για ανάγνωση.
+        <translation>Το αρχείο %1 είναι μόνο για ανάγνωση.
 
-Αντ&apos; αυτού, αποθηκεύστε ένα αντίγραφο στη συλλογή MIB σας.</translation>
+Αποθηκεύστε αντίγραφο στη συλλογή MIB σας.</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="745" />
+        <location filename="../mibeditor.cpp" line="765" />
         <source>Cannot save file %1: %2</source>
         <translation>Δεν είναι δυνατή η αποθήκευση του αρχείου %1: %2</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="756" />
         <source>Save As…</source>
         <translation>Αποθήκευση ως…</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="809" />
         <source>(level %1), line %2: %3</source>
         <translation>(επίπεδο %1), γραμμή %2: %3</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="827" />
         <source>Save the module first: verification reads the file from disk.</source>
-        <translation>Αποθηκεύστε πρώτα το άρθρωμα: η επαλήθευση διαβάζει το αρχείο από τον δίσκο.</translation>
+        <translation>Αποθηκεύστε πρώτα την ενότητα: η επαλήθευση διαβάζει το αρχείο από τον δίσκο.</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="837" />
         <source>Starting MIB verification…</source>
         <translation>Έναρξη επαλήθευσης MIB…</translation>
     </message>
     <message>
-        <source>The MIB compiler produced no module from this file.</source>
-        <translation>Ο μεταγλωττιστής MIB δεν παρήγαγε ενότητα από αυτό το αρχείο.</translation>
+        <location filename="../mibverify.cpp" line="44" />
+        <source>The MIB verifier could not complete its check.</source>
+        <translation>Ο επαληθευτής MIB δεν μπόρεσε να ολοκληρώσει τον έλεγχό του.</translation>
     </message>
     <message>
+        <location filename="../mibverify.cpp" line="53" />
+        <source>The MIB verifier returned an unreadable result.</source>
+        <translation>Ο επαληθευτής MIB επέστρεψε μη αναγνώσιμο αποτέλεσμα.</translation>
+    </message>
+    <message>
+        <location filename="../mibverify.cpp" line="67" />
+        <source>The MIB compiler produced no module from this file.</source>
+        <translation>Ο μεταγλωττιστής MIB δεν παρήγαγε καμία ενότητα από αυτό το αρχείο.</translation>
+    </message>
+    <message>
+        <location filename="../mibeditor.cpp" line="847" />
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Η επαλήθευση ολοκληρώθηκε. %1, %2, %3</translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibeditor.cpp" line="848" />
         <source>%n errors</source>
-        <translation>
-            <numerusform>%n σφάλματα</numerusform>
-            <numerusform>[&apos;%n σφάλμα&apos;, &apos;%n σφάλματα&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>%n σφάλμα</numerusform><numerusform>%n σφάλματα</numerusform></translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibeditor.cpp" line="849" />
         <source>%n warnings</source>
-        <translation>
-            <numerusform>%n προειδοποιήσεις</numerusform>
-            <numerusform>[&apos;%n προειδοποίηση&apos;, &apos;%n προειδοποιήσεις&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>%n προειδοποίηση</numerusform><numerusform>%n προειδοποιήσεις</numerusform></translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibeditor.cpp" line="850" />
         <source>%n infos</source>
-        <translation>
-            <numerusform>%n πληροφορίες</numerusform>
-            <numerusform>[&apos;%n πληροφορία&apos;, &apos;%n πληροφορίες&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>%n πληροφορία</numerusform><numerusform>%n πληροφορίες</numerusform></translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="959" />
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1001" />
         <source>Lint: no problems</source>
-        <translation>Lint: δεν υπάρχουν προβλήματα</translation>
+        <translation>Lint: κανένα πρόβλημα</translation>
     </message>
     <message>
-        <source>Structural checks: braces, strings, IMPORTS, OID parents, keyword values. &quot;Verify MIB&quot; runs the real compiler on the saved file.</source>
-        <translation>Δομικοί έλεγχοι: άγκιστρα, συμβολοσειρές, IMPORTS, γονείς OID, τιμές λέξεων-κλειδιών. Το &quot;Verify MIB&quot; εκτελεί τον πραγματικό μεταγλωττιστή στο αποθηκευμένο αρχείο.</translation>
+        <location filename="../mibeditor.cpp" line="1002" />
+        <source>Structural checks: braces, strings, IMPORTS, OID parents, keyword values. "Verify MIB" runs the real compiler on the saved file.</source>
+        <translation>Δομικοί έλεγχοι: άγκιστρα, συμβολοσειρές, IMPORTS, γονικοί κόμβοι OID, τιμές λέξεων-κλειδιών. Το «Verify MIB» εκτελεί τον πραγματικό μεταγλωττιστή στο αποθηκευμένο αρχείο.</translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibeditor.cpp" line="1008" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation>
-            <numerusform>%n σημειώσεις -- πατήστε F7 για εμφάνιση.</numerusform>
-            <numerusform>[&apos;%n σημείωση -- πατήστε F7 για να την εμφανίσετε.&apos;, &apos;%n σημειώσεις -- πατήστε F7 για να τις εμφανίσετε.&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>%n σημείωση -- πατήστε F7 για εμφάνισή της.</numerusform><numerusform>%n σημειώσεις -- πατήστε F7 για εμφάνισή τους.</numerusform></translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibeditor.cpp" line="1013" />
         <source>Lint: %n problem(s)</source>
-        <translation>
-            <numerusform>Lint: %n προβλήματα</numerusform>
-            <numerusform>[&apos;Lint: %n πρόβλημα&apos;, &apos;Lint: %n προβλήματα&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>Lint: %n πρόβλημα</numerusform><numerusform>Lint: %n προβλήματα</numerusform></translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1023" />
         <source>First: line %1 — %2</source>
         <translation>Πρώτο: γραμμή %1 — %2</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1036" />
         <source>Syntax check: no problems found.</source>
         <translation>Έλεγχος σύνταξης: δεν βρέθηκαν προβλήματα.</translation>
     </message>
     <message>
-        <source>Structural checks only. &quot;Verify MIB&quot; compiles the saved file with net-snmp for the authoritative answer.</source>
-        <translation>Μόνο δομικοί έλεγχοι. Το &quot;Verify MIB&quot; μεταγλωττίζει το αποθηκευμένο αρχείο με το net-snmp για την οριστική απάντηση.</translation>
+        <location filename="../mibeditor.cpp" line="1038" />
+        <source>Structural checks only. "Verify MIB" compiles the saved file with net-snmp for the authoritative answer.</source>
+        <translation>Μόνο δομικοί έλεγχοι. Το «Verify MIB» μεταγλωττίζει το αποθηκευμένο αρχείο με το net-snmp για την έγκυρη απάντηση.</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1053" />
         <source>Error</source>
         <translation>Σφάλμα</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1058" />
         <source>Warning</source>
         <translation>Προειδοποίηση</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1062" />
         <source>Info</source>
         <translation>Πληροφορία</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1067" />
         <source>%1, line %2: %3</source>
         <translation>%1, γραμμή %2: %3</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1077" />
         <source>%1 errors, %2 warnings, %3 infos</source>
         <translation>%1 σφάλματα, %2 προειδοποιήσεις, %3 πληροφορίες</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1122" />
         <source>Open RFC file</source>
         <translation>Άνοιγμα αρχείου RFC</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1123" />
         <source>RFC files (*.txt);;All Files (*.*)</source>
         <translation>Αρχεία RFC (*.txt);;Όλα τα αρχεία (*.*)</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1130" />
+        <location filename="../mibeditor.cpp" line="1146" />
+        <location filename="../mibeditor.cpp" line="1154" />
+        <location filename="../mibeditor.cpp" line="1188" />
+        <location filename="../mibeditor.cpp" line="1204" />
+        <location filename="../mibeditor.cpp" line="1232" />
+        <location filename="../mibeditor.cpp" line="1359" />
         <source>SnmpB: Extract MIB from RFC</source>
         <translation>SnmpB: Εξαγωγή MIB από RFC</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1131" />
         <source>Cannot read file %1: %2
 </source>
         <translation>Δεν είναι δυνατή η ανάγνωση του αρχείου %1: %2
 </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1142" />
         <source>Select a destination folder for MIB modules</source>
-        <translation>Επιλέξτε φάκελο προορισμού για αρθρώματα MIB</translation>
+        <translation>Επιλέξτε φάκελο προορισμού για τις ενότητες MIB</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1147" />
         <source>No directory selected. Aborting.
 </source>
-        <translation>Δεν έχει επιλεγεί κατάλογος. Η διαδικασία ματαιώνεται.
+        <translation>Δεν επιλέχθηκε φάκελος. Ματαίωση.
 </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1155" />
         <source>Directory not writable by this user. Aborting.
 </source>
-        <translation>Ο κατάλογος δεν είναι εγγράψιμος από αυτόν τον χρήστη. Η διαδικασία ματαιώνεται.
+        <translation>Ο φάκελος δεν είναι εγγράψιμος από αυτόν τον χρήστη. Ματαίωση.
 </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1189" />
         <source>Cannot create file %1: %2. Abort.
 </source>
-        <translation>Δεν είναι δυνατή η δημιουργία του αρχείου %1: %2. Η διαδικασία ματαιώνεται.
+        <translation>Δεν είναι δυνατή η δημιουργία του αρχείου %1: %2. Ματαίωση.
 </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1205" />
         <source>The file %1 already exists.
 </source>
         <translation>Το αρχείο %1 υπάρχει ήδη.
 </translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1207" />
         <source>Overwrite</source>
         <translation>Αντικατάσταση</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1209" />
         <source>Skip</source>
         <translation>Παράλειψη</translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1233" />
         <source>Cannot create file %1: %2. Skipping.
 </source>
-        <translation>Δεν είναι δυνατή η δημιουργία του αρχείου %1: %2. Παραλείπεται.
+        <translation>Δεν είναι δυνατή η δημιουργία του αρχείου %1: %2. Παράλειψη.
 </translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibeditor.cpp" line="1361" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation>
-            <numerusform>%n αρθρώματα MIB εξήχθησαν. Δημιουργήθηκαν τα ακόλουθα αρθρώματα MIB: %1</numerusform>
-            <numerusform>[&apos;%n άρθρωμα MIB έχει εξαχθεί. Δημιουργήθηκε το ακόλουθο άρθρωμα MIB: %1&apos;, &apos;%n αρθρώματα MIB έχουν εξαχθεί. Δημιουργήθηκαν τα ακόλουθα αρθρώματα MIB: %1&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>Έγινε εξαγωγή %n ενότητας(-ων) MIB. Δημιουργήθηκαν οι ακόλουθες ενότητες MIB: %1</numerusform><numerusform>Έχουν εξαχθεί %n ενότητες MIB. Δημιουργήθηκαν οι ακόλουθες ενότητες MIB: %1</numerusform></translation>
     </message>
     <message>
+        <location filename="../mibeditor.cpp" line="1379" />
         <source>Line: %1, Col: %2</source>
         <translation>Γραμμή: %1, Στήλη: %2</translation>
     </message>
@@ -1940,367 +2989,441 @@ Save a copy into your MIB collection instead.</source>
 <context>
     <name>MibImportDialog</name>
     <message>
+        <location filename="../mibimport.cpp" line="46" />
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)</source>
         <translation>Αρχεία MIB (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;Όλα τα αρχεία (*)</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="56" />
         <source>Import MIB Files</source>
         <translation>Εισαγωγή αρχείων MIB</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="63" />
         <source>Select the MIB files a vendor shipped. Each file is read for its declared module name, copied into your MIB collection (or used where it is), indexed and compiled. Missing imports are reported before anything is loaded.</source>
-        <translation>Επιλέξτε τα αρχεία MIB που παρέχει ο κατασκευαστής. Κάθε αρχείο διαβάζεται για το δηλωμένο όνομα ενότητας του, αντιγράφεται στη συλλογή MIB σας (ή χρησιμοποιείται εκεί που βρίσκεται), καταχωρείται σε ευρετήριο και μεταγλωττίζεται. Οι ελλείπουσες εισαγωγές αναφέρονται πριν φορτωθεί οτιδήποτε.</translation>
+        <translation>Επιλέξτε τα αρχεία MIB που παρείχε ο προμηθευτής. Κάθε αρχείο διαβάζεται για το δηλωμένο όνομα ενότητας, αντιγράφεται στη συλλογή MIB σας (ή χρησιμοποιείται εκεί που βρίσκεται), ευρετηριάζεται και μεταγλωττίζεται. Οι ελλείπουσες εισαγωγές αναφέρονται πριν φορτωθεί οτιδήποτε.</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="75" />
         <source>Add Files…</source>
         <translation>Προσθήκη αρχείων…</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="77" />
         <source>Add Folder…</source>
         <translation>Προσθήκη φακέλου…</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="79" />
         <source>Remove</source>
         <translation>Αφαίρεση</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="87" />
         <source>Where the files go:</source>
-        <translation>Πού θα τοποθετηθούν τα αρχεία:</translation>
+        <translation>Πού πηγαίνουν τα αρχεία:</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="94" />
         <source>&amp;Copy into my MIB collection: %1</source>
         <translation>&amp;Αντιγραφή στη συλλογή MIB μου: %1</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="98" />
         <source>&amp;Use the files where they are (adds their folder to the MIB search path)</source>
-        <translation>&amp;Χρήση των αρχείων εκεί που βρίσκονται (προσθέτει τον φάκελό τους στη διαδρομή αναζήτησης MIB)</translation>
+        <translation>&amp;Χρήση των αρχείων στη θέση τους (προσθέτει τον φάκελό τους στη διαδρομή αναζήτησης MIB)</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="111" />
         <source>Cancel</source>
         <translation>Άκυρο</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="113" />
         <source>Import</source>
         <translation>Εισαγωγή</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="133" />
         <source>Add MIB Files</source>
         <translation>Προσθήκη αρχείων MIB</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="141" />
         <source>Add MIB Folder</source>
         <translation>Προσθήκη φακέλου MIB</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="183" />
         <source>Not a MIB file: %1</source>
         <translation>Δεν είναι αρχείο MIB: %1</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="187" />
         <source>%1  —  %2</source>
         <translation>%1  —  %2</translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibimport.cpp" line="214" />
         <source>%n file(s) selected</source>
-        <translation>
-            <numerusform>%n επιλεγμένα αρχεία</numerusform>
-            <numerusform>[&apos;%n αρχείο επιλέχθηκε&apos;, &apos;%n αρχεία επιλέχθηκαν&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>Επιλέχθηκε %n αρχείο</numerusform><numerusform>Επιλέχθηκαν %n αρχεία</numerusform></translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibimport.cpp" line="219" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation>
-            <numerusform>Θα παραλειφθούν %n αρχείο(α) (δεν είναι MIB)</numerusform>
-            <numerusform>[&apos;%n αρχείο θα παραλειφθεί (δεν είναι MIB)&apos;, &apos;%n αρχεία θα παραλειφθούν (δεν είναι MIB)&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>Θα παραλειφθούν %n αρχεία (δεν είναι MIB)</numerusform><numerusform>Θα παραλειφθούν %n αρχεία (δεν είναι MIB)</numerusform></translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibimport.cpp" line="221" />
         <source>%n module(s) to import</source>
-        <translation>
-            <numerusform>%n ενότητα(ες) προς εισαγωγή</numerusform>
-            <numerusform>[&apos;%n άρθρωμα προς εισαγωγή&apos;, &apos;%n αρθρώματα προς εισαγωγή&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>%n ενότητα προς εισαγωγή</numerusform><numerusform>%n ενότητες προς εισαγωγή</numerusform></translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="234" />
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="235" />
         <source>skipped — %1</source>
         <translation>παραλείφθηκε — %1</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="250" />
         <source>%1 already exists in your MIB collection.
 
 Replace it?</source>
         <translation>Το %1 υπάρχει ήδη στη συλλογή MIB σας.
 
-Αντικατάσταση;</translation>
+Να αντικατασταθεί;</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="254" />
         <source>Import MIB</source>
         <translation>Εισαγωγή MIB</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="266" />
         <source>kept the copy already in the collection (%1)</source>
         <translation>διατηρήθηκε το αντίγραφο που υπάρχει ήδη στη συλλογή (%1)</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="286" />
         <source>%1 — cannot copy to %2</source>
         <translation>%1 — αδυναμία αντιγραφής στο %2</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="287" />
         <source>failed — cannot copy to %1</source>
         <translation>απέτυχε — αδυναμία αντιγραφής στο %1</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="305" />
         <source>imported as %1</source>
         <translation>εισήχθη ως %1</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="363" />
         <source>%1 file(s) read, %2 module(s) imported, %3 failed, %4 shadowed</source>
-        <translation>Διαβάστηκαν %1 αρχείο(α), εισήχθησαν %2 ενότητα(ες), απέτυχαν %3, επισκιάστηκαν %4</translation>
+        <translation>Διαβάστηκαν αρχεία: %1, εισήχθησαν ενότητες: %2, απέτυχαν: %3, επισκιάστηκαν: %4</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="373" />
         <source>%1  (%2 file(s))</source>
-        <translation>%1  (%2 αρχείο(α))</translation>
+        <translation>%1  (%2 αρχεία)</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="380" />
         <source>Shadowed by a copy earlier on the MIB search path:</source>
-        <translation>Επισκιάζεται από αντίγραφο νωρίτερα στη διαδρομή αναζήτησης MIB:</translation>
+        <translation>Επισκιάζεται από αντίγραφο που βρίσκεται νωρίτερα στη διαδρομή αναζήτησης MIB:</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="399" />
         <source>Import MIB — Result</source>
         <translation>Εισαγωγή MIB — Αποτέλεσμα</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="453" />
         <source>Missing Imports</source>
         <translation>Ελλείπουσες εισαγωγές</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="413" />
         <source>Copy</source>
         <translation>Αντιγραφή</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="414" />
         <source>Close</source>
         <translation>Κλείσιμο</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="455" />
         <source>These modules are imported but not in the MIB library:</source>
         <translation>Αυτές οι ενότητες εισάγονται αλλά δεν υπάρχουν στη βιβλιοθήκη MIB:</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="457" />
         <source>A module that imports a missing module cannot be compiled. Locate the vendor file that defines it, or ignore this and load the module later.</source>
-        <translation>Μια ενότητα που εισάγει μια ελλείπουσα ενότητα δεν μπορεί να μεταγλωττιστεί. Εντοπίστε το αρχείο του κατασκευαστή που την ορίζει ή αγνοήστε το και φορτώστε την ενότητα αργότερα.</translation>
+        <translation>Μια ενότητα που εισάγει μια ελλείπουσα ενότητα δεν μπορεί να μεταγλωττιστεί. Εντοπίστε το αρχείο του προμηθευτή που την ορίζει ή αγνοήστε το και φορτώστε την ενότητα αργότερα.</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="461" />
         <source>Locate…</source>
         <translation>Εντοπισμός…</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="462" />
         <source>Ignore</source>
-        <translation>Παράβλεψη</translation>
+        <translation>Αγνόηση</translation>
     </message>
     <message>
+        <location filename="../mibimport.cpp" line="470" />
         <source>Locate Missing MIB Modules</source>
-        <translation>Εντοπισμός ελλειπουσών ενοτήτων MIB</translation>
+        <translation>Εντοπισμός ενοτήτων MIB που λείπουν</translation>
     </message>
 </context>
 <context>
     <name>MibLibrary</name>
     <message>
+        <location filename="../miblibrary.cpp" line="63" />
         <source>Filter by module, file or path…</source>
         <translation>Φιλτράρισμα κατά ενότητα, αρχείο ή διαδρομή…</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="66" />
         <source>Loaded only</source>
-        <translation>Μόνο φορτωμένα</translation>
+        <translation>Μόνο φορτωμένες</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="84" />
         <source>Module</source>
         <translation>Ενότητα</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="84" />
         <source>State</source>
         <translation>Κατάσταση</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="84" />
         <source>Language</source>
         <translation>Γλώσσα</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="84" />
         <source>Revision</source>
         <translation>Αναθεώρηση</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="85" />
         <source>File</source>
         <translation>Αρχείο</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="110" />
         <source>Import…</source>
         <translation>Εισαγωγή…</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="111" />
         <source>Add MIB files to the library</source>
         <translation>Προσθήκη αρχείων MIB στη βιβλιοθήκη</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="112" />
         <source>Load</source>
         <translation>Φόρτωση</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="113" />
         <source>Compile the module and load it again at every start</source>
         <translation>Μεταγλώττιση της ενότητας και επαναφόρτωσή της σε κάθε εκκίνηση</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="114" />
         <source>Unload</source>
-        <translation>Αποφόρτωση</translation>
+        <translation>Εκφόρτωση</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="115" />
         <source>Remove the module from the loaded set</source>
         <translation>Αφαίρεση της ενότητας από το σύνολο φορτωμένων</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="116" />
         <source>Edit</source>
         <translation>Επεξεργασία</translation>
     </message>
     <message>
-        <source>Open the module&apos;s file in the MIB editor</source>
+        <location filename="../miblibrary.cpp" line="117" />
+        <source>Open the module's file in the MIB editor</source>
         <translation>Άνοιγμα του αρχείου της ενότητας στον επεξεργαστή MIB</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="118" />
         <source>Reveal</source>
         <translation>Εμφάνιση</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="119" />
         <source>Show the file in the system file manager</source>
-        <translation>Εμφάνιση του αρχείου στη διαχείριση αρχείων του συστήματος</translation>
+        <translation>Εμφάνιση του αρχείου στο διαχειριστή αρχείων του συστήματος</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Delete</source>
         <translation>Διαγραφή</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="121" />
         <source>Move the file to the trash and unload the module</source>
-        <translation>Μετακίνηση του αρχείου στον κάδο απορριμμάτων και αποφόρτωση της ενότητας</translation>
+        <translation>Μετακίνηση του αρχείου στον κάδο και εκφόρτωση της ενότητας</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="187" />
         <source>Error</source>
         <translation>Σφάλμα</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="196" />
         <source>Shadowed</source>
         <translation>Επισκιασμένη</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="201" />
         <source>Not loaded</source>
         <translation>Μη φορτωμένη</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="206" />
         <source>Loaded</source>
         <translation>Φορτωμένη</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="211" />
         <source>Loaded (dependency)</source>
         <translation>Φορτωμένη (εξάρτηση)</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="216" />
         <source>Pending</source>
         <translation>Σε εκκρεμότητα</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="220" />
         <source>Not a MIB</source>
         <translation>Δεν είναι MIB</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="224" />
         <source>Available</source>
         <translation>Διαθέσιμη</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="254" />
         <source>Not in use: the module is already defined by %1, which comes earlier on the MIB search path.</source>
         <translation>Δεν χρησιμοποιείται: η ενότητα έχει ήδη οριστεί από %1, που βρίσκεται νωρίτερα στη διαδρομή αναζήτησης MIB.</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="288" />
         <source>%1 modules indexed, %2 loaded, %3 with errors</source>
         <translation>%1 ενότητες στο ευρετήριο, %2 φορτωμένες, %3 με σφάλματα</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="293" />
         <source> · %1 shadowed</source>
         <translation> · %1 επισκιασμένες</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="295" />
         <source> · %1 MIB paths</source>
         <translation> · %1 διαδρομές MIB</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="297" />
         <source> · collection: %1</source>
         <translation> · συλλογή: %1</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="300" />
         <source>MIB collection: %1</source>
         <translation>Συλλογή MIB: %1</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="303" />
         <source>%1 MIB search paths:</source>
         <translation>%1 διαδρομές αναζήτησης MIB:</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="386" />
         <source>&lt;b&gt;Language:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;Γλώσσα:&lt;/b&gt; %1</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="388" />
         <source>&lt;b&gt;Last revision:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;Τελευταία αναθεώρηση:&lt;/b&gt; %1</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="389" />
         <source>&lt;b&gt;Size:&lt;/b&gt; %1 bytes</source>
-        <translation>&lt;b&gt;Μέγεθος:&lt;/b&gt; %1 bytes</translation>
+        <translation>&lt;b&gt;Μέγεθος:&lt;/b&gt; %1 μπάιτ</translation>
     </message>
     <message>
-        <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style=&apos;color:%2;&apos;&gt;(not in use)&lt;/span&gt;</source>
-        <translation>&lt;b&gt;Επισκιασμένη από:&lt;/b&gt; %1 &lt;span style=&apos;color:%2;&apos;&gt;(δεν χρησιμοποιείται)&lt;/span&gt;</translation>
+        <location filename="../miblibrary.cpp" line="391" />
+        <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(not in use)&lt;/span&gt;</source>
+        <translation>&lt;b&gt;Επισκιάζεται από:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(δεν χρησιμοποιείται)&lt;/span&gt;</translation>
     </message>
     <message>
-        <source>&lt;b style=&apos;color:%1;&apos;&gt;Error:&lt;/b&gt; %2</source>
-        <translation>&lt;b style=&apos;color:%1;&apos;&gt;Σφάλμα:&lt;/b&gt; %2</translation>
+        <location filename="../miblibrary.cpp" line="394" />
+        <source>&lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</source>
+        <translation>&lt;b style='color:%1;'&gt;Σφάλμα:&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <source>&lt;b style=&apos;color:%1;&apos;&gt;Not loaded:&lt;/b&gt; %2</source>
-        <translation>&lt;b style=&apos;color:%1;&apos;&gt;Μη φορτωμένη:&lt;/b&gt; %2</translation>
+        <location filename="../miblibrary.cpp" line="396" />
+        <source>&lt;b style='color:%1;'&gt;Not loaded:&lt;/b&gt; %2</source>
+        <translation>&lt;b style='color:%1;'&gt;Δεν έχει φορτωθεί:&lt;/b&gt; %2</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="416" />
         <source>Missing imports: %1. The module cannot compile until they are in the library; use Import to add them.</source>
-        <translation>Λείπουν εισαγωγές: %1. Η ενότητα δεν μπορεί να μεταγλωττιστεί μέχρι να βρεθούν στη βιβλιοθήκη· χρησιμοποιήστε την Εισαγωγή για να τις προσθέσετε.</translation>
+        <translation>Λείπουν εισαγωγές: %1. Η ενότητα δεν μπορεί να μεταγλωττιστεί μέχρι να βρίσκονται στη βιβλιοθήκη· χρησιμοποιήστε την Εισαγωγή για να τις προσθέσετε.</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="437" />
         <source>Load the module to read its DESCRIPTION.</source>
-        <translation>Φορτώστε την ενότητα για να διαβάσετε το DESCRIPTION.</translation>
+        <translation>Φορτώστε την ενότητα για να διαβάσετε την DESCRIPTION.</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="476" />
         <source>Edit MIB</source>
         <translation>Επεξεργασία MIB</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="477" />
         <source>The file does not exist any more:
 %1</source>
         <translation>Το αρχείο δεν υπάρχει πλέον:
 %1</translation>
     </message>
     <message numerus="yes">
+        <location filename="../miblibrary.cpp" line="510" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation>
-            <numerusform>%n ενότητα(-ες) MIB φορτώνονται ήδη σε κάθε εκκίνηση.</numerusform>
-            <numerusform>[&apos;%n άρθρωμα είναι ήδη φορτωμένο σε κάθε εκκίνηση.&apos;, &apos;%n αρθρώματα είναι ήδη φορτωμένα σε κάθε εκκίνηση.&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>%n ενότητα είναι ήδη φορτωμένη σε κάθε εκκίνηση.</numerusform><numerusform>%n ενότητες είναι ήδη φορτωμένες σε κάθε εκκίνηση.</numerusform></translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="542" />
         <source>%1 (required by %2)</source>
         <translation>%1 (απαιτείται από %2)</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="548" />
         <source>Unload MIB</source>
         <translation>Εκφόρτωση MIB</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="549" />
         <source>%1
 
 Unload the modules that import it first.</source>
@@ -2309,120 +3432,141 @@ Unload the modules that import it first.</source>
 Εκφορτώστε πρώτα τις ενότητες που την εισάγουν.</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="598" />
+        <location filename="../miblibrary.cpp" line="627" />
+        <location filename="../miblibrary.cpp" line="649" />
         <source>Delete MIB</source>
         <translation>Διαγραφή MIB</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="599" />
         <source>These modules are not in your MIB collection, so their files are left alone:
 
 %1
 
 Use Unload to stop compiling a module, or Import a copy -- a file in your collection shadows the bundled one with the same module name.</source>
-        <translation>Αυτές οι ενότητες δεν ανήκουν στη συλλογή MIB σας, οπότε τα αρχεία τους αφήνονται ως έχουν:
+        <translation>Αυτές οι ενότητες δεν βρίσκονται στη συλλογή MIB σας, οπότε τα αρχεία τους μένουν ανέγγιχτα:
 
 %1
 
-Χρησιμοποιήστε την Εκφόρτωση για να σταματήσετε τη μεταγλώττιση μιας ενότητας ή την Εισαγωγή αντιγράφου -- ένα αρχείο στη συλλογή σας επισκιάζει το ενσωματωμένο με το ίδιο όνομα ενότητας.</translation>
+Χρησιμοποιήστε την Εκφόρτωση για να σταματήσετε τη μεταγλώττιση μιας ενότητας ή την Εισαγωγή για να προσθέσετε ένα αντίγραφο -- ένα αρχείο στη συλλογή σας επισκιάζει το ενσωματωμένο με το ίδιο όνομα ενότητας.</translation>
     </message>
     <message numerus="yes">
+        <location filename="../miblibrary.cpp" line="617" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation>
-            <numerusform>Μετακίνηση %n αρχείου(-ων) ενότητας MIB στον κάδο απορριμμάτων;</numerusform>
-            <numerusform>[&apos;Μετακίνηση %n αρχείου αρθρώματος στον κάδο απορριμμάτων;&apos;, &apos;Μετακίνηση %n αρχείων αρθρωμάτων στον κάδο απορριμμάτων;&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>Μετακίνηση %n αρχείου ενότητας στον κάδο απορριμμάτων;</numerusform><numerusform>Μετακίνηση %n αρχείων ενοτήτων στον κάδο απορριμμάτων;</numerusform></translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="623" />
         <source>These modules import what you are deleting:
 %1</source>
-        <translation>Αυτές οι ενότητες εισάγουν αυτό που διαγράφετε:
+        <translation>Αυτές οι ενότητες εισάγουν ό,τι διαγράφετε:
 %1</translation>
     </message>
     <message>
+        <location filename="../miblibrary.cpp" line="650" />
         <source>These files could not be moved to the trash:
 %1</source>
-        <translation>Δεν ήταν δυνατή η μετακίνηση αυτών των αρχείων στον κάδο απορριμμάτων:
+        <translation>Αυτά τα αρχεία δεν μπόρεσαν να μετακινηθούν στον κάδο απορριμμάτων:
 %1</translation>
     </message>
 </context>
 <context>
     <name>MibModule</name>
     <message>
+        <location filename="../mibmodule.cpp" line="60" />
         <source>line %1: %2</source>
         <translation>γραμμή %1: %2</translation>
     </message>
     <message>
+        <location filename="../mibmodule.cpp" line="64" />
         <source>ERROR(%1) loading %2: %3</source>
         <translation>ΣΦΑΛΜΑ(%1) κατά τη φόρτωση %2: %3</translation>
     </message>
     <message numerus="yes">
+        <location filename="../mibmodule.cpp" line="478" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation>
-            <numerusform>Νέα προσπάθεια για %n ενότητα(-ες) πριν από τις υπόλοιπες: ο μεταγλωττιστής τις διαβάζει μόνο σε νέο δέντρο.</numerusform>
-            <numerusform>[&apos;Επανάληψη για %n άρθρωμα πριν από τα υπόλοιπα: ο μεταγλωττιστής το διαβάζει μόνο σε νέο δέντρο.&apos;, &apos;Επανάληψη για %n αρθρώματα πριν από τα υπόλοιπα: ο μεταγλωττιστής τα διαβάζει μόνο σε νέο δέντρο.&apos;]</numerusform>
-        </translation>
+        <translation><numerusform>Νέα προσπάθεια για %n ενότητα πριν από τις υπόλοιπες: ο μεταγλωττιστής τη διαβάζει μόνο σε καθαρό δέντρο.</numerusform><numerusform>Νέα προσπάθεια για %n ενότητες πριν από τις υπόλοιπες: ο μεταγλωττιστής τις διαβάζει μόνο σε καθαρό δέντρο.</numerusform></translation>
     </message>
     <message>
+        <location filename="../mibmodule.cpp" line="554" />
         <source>No file on the MIB search paths declares %1.</source>
-        <translation>Κανένα αρχείο στις διαδρομές αναζήτησης MIB δεν δηλώνει το %1.</translation>
+        <translation>Κανένα αρχείο στις διαδρομές αναζήτησης MIB δεν δηλώνει %1.</translation>
     </message>
     <message>
+        <location filename="../mibmodule.cpp" line="556" />
         <source>The MIB compiler read %1 but produced no module for it. This MIB may need a different net-snmp version.</source>
-        <translation>Ο μεταγλωττιστής MIB διάβασε το %1 αλλά δεν παρήγαγε ενότητα γι&apos; αυτό. Αυτό το MIB μπορεί να απαιτεί διαφορετική έκδοση net-snmp.</translation>
+        <translation>Ο μεταγλωττιστής MIB διάβασε το %1 αλλά δεν παρήγαγε καμία ενότητα γι' αυτό. Αυτό το MIB ίσως χρειάζεται διαφορετική έκδοση net-snmp.</translation>
     </message>
     <message>
+        <location filename="../mibmodule.cpp" line="560" />
         <source>%1 is no longer on disk. Remove the module, or import the file again.</source>
         <translation>Το %1 δεν βρίσκεται πλέον στον δίσκο. Αφαιρέστε την ενότητα ή εισαγάγετε ξανά το αρχείο.</translation>
     </message>
     <message>
+        <location filename="../mibmodule.cpp" line="564" />
         <source>Error: `%1` cannot be loaded: %2</source>
         <translation>Σφάλμα: το `%1` δεν μπορεί να φορτωθεί: %2</translation>
     </message>
     <message>
+        <location filename="../mibmodule.cpp" line="703" />
         <source>Unknown OID %1
 Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>Άγνωστο OID %1
 Να γίνει προσπάθεια φόρτωσης της ενότητας MIB %2 όπου ορίζεται αυτό το OID;</translation>
     </message>
     <message>
+        <location filename="../mibmodule.cpp" line="702" />
         <source>SnmpB automatic MIB loading</source>
-        <translation>Αυτόματη φόρτωση MIB από το SnmpB</translation>
+        <translation>Αυτόματη φόρτωση MIB του SnmpB</translation>
     </message>
 </context>
 <context>
     <name>MibSelection</name>
     <message>
+        <location filename="../mibselection.cpp" line="31" />
         <source>&lt;b&gt;OID:&lt;/b&gt;</source>
         <translation>&lt;b&gt;OID:&lt;/b&gt;</translation>
     </message>
     <message>
+        <location filename="../mibselection.cpp" line="43" />
         <source>&lt;b&gt;Syntax:&lt;/b&gt;</source>
         <translation>&lt;b&gt;Σύνταξη:&lt;/b&gt;</translation>
     </message>
     <message>
+        <location filename="../mibselection.cpp" line="75" />
         <source>&lt;b&gt;Value:&lt;/b&gt;</source>
         <translation>&lt;b&gt;Τιμή:&lt;/b&gt;</translation>
     </message>
     <message>
+        <location filename="../mibselection.cpp" line="225" />
+        <location filename="../mibselection.cpp" line="258" />
+        <location filename="../mibselection.cpp" line="331" />
         <source>MIB Operation</source>
         <translation>Λειτουργία MIB</translation>
     </message>
     <message>
+        <location filename="../mibselection.cpp" line="226" />
         <source>Select an object in the MIB tree or a result row first</source>
-        <translation>Επιλέξτε πρώτα ένα αντικείμενο στο δέντρο MIB ή μια γραμμή αποτελεσμάτων</translation>
+        <translation>Επιλέξτε πρώτα ένα αντικείμενο στο δέντρο MIB ή μια γραμμή αποτελέσματος</translation>
     </message>
     <message>
+        <location filename="../mibselection.cpp" line="332" />
         <source>%1 does not fit an OBJECT IDENTIFIER subidentifier.</source>
-        <translation>Το %1 δεν αντιστοιχεί σε υπο-αναγνωριστικό OBJECT IDENTIFIER.</translation>
+        <translation>Το %1 δεν χωράει σε υποαναγνωριστικό OBJECT IDENTIFIER.</translation>
     </message>
     <message>
+        <location filename="../mibselection.cpp" line="433" />
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
         <translation>&lt;br&gt;&lt;b&gt;Εύρος:&lt;/b&gt; </translation>
     </message>
     <message>
+        <location filename="../mibselection.cpp" line="436" />
         <source>%1 .. %2</source>
         <translation>%1 .. %2</translation>
     </message>
     <message>
+        <location filename="../mibselection.cpp" line="446" />
         <source>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;WARNING: object is not writable!&lt;/font&gt;&lt;/b&gt;</source>
         <translation>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;ΠΡΟΕΙΔΟΠΟΙΗΣΗ: το αντικείμενο δεν είναι εγγράψιμο!&lt;/font&gt;&lt;/b&gt;</translation>
     </message>
@@ -2430,10 +3574,12 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibTextEdit</name>
     <message>
+        <location filename="../mibtextedit.cpp" line="117" />
         <source>SnmpB: Open MIB File</source>
         <translation>SnmpB: Άνοιγμα αρχείου MIB</translation>
     </message>
     <message>
+        <location filename="../mibtextedit.cpp" line="118" />
         <source>Cannot open file %1: %2.
 </source>
         <translation>Δεν είναι δυνατό το άνοιγμα του αρχείου %1: %2.
@@ -2443,62 +3589,84 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibView</name>
     <message>
+        <location filename="../mibview.cpp" line="438" />
         <source>Walk</source>
-        <translation>Διάσχιση</translation>
+        <translation>Περιήγηση</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="443" />
+        <location filename="../mibview.cpp" line="711" />
         <source>Get</source>
-        <translation>Λήψη</translation>
+        <translation>Get</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="445" />
+        <location filename="../mibview.cpp" line="454" />
+        <location filename="../mibview.cpp" line="463" />
         <source>Prompt for Instance…</source>
-        <translation>Προτροπή για στιγμιότυπο…</translation>
+        <translation>Ερώτηση για instance…</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="461" />
+        <location filename="../mibview.cpp" line="720" />
         <source>GETBULK</source>
         <translation>GETBULK</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="470" />
         <source>Set…</source>
-        <translation>Ορισμός…</translation>
+        <translation>Set…</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="477" />
         <source>Multiple Varbinds…</source>
-        <translation>Πολλαπλά Varbinds…</translation>
+        <translation>Πολλαπλά varbinds…</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="479" />
         <source>Add to Watches</source>
-        <translation>Προσθήκη στα παρακολουθούμενα</translation>
+        <translation>Προσθήκη στην παρακολούθηση</translation>
     </message>
     <message>
-        <source>Pin this object&apos;s instance in the watch list (a scalar is read in one GET)</source>
-        <translation>Καρφιτσώστε το στιγμιότυπο αυτού του αντικειμένου στη λίστα παρακολούθησης (μια βαθμωτή τιμή διαβάζεται με ένα GET)</translation>
+        <location filename="../mibview.cpp" line="484" />
+        <source>Pin this object's instance in the watch list (a scalar is read in one GET)</source>
+        <translation>Καρφίτσωμα του instance αυτού του αντικειμένου στη λίστα παρακολούθησης (ένα scalar διαβάζεται με ένα GET)</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="752" />
         <source>Edit MIB File</source>
         <translation>Επεξεργασία αρχείου MIB</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="753" />
         <source>Reveal MIB File</source>
         <translation>Εμφάνιση αρχείου MIB</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="448" />
+        <location filename="../mibview.cpp" line="457" />
+        <location filename="../mibview.cpp" line="466" />
         <source>Select Instance</source>
-        <translation>Επιλογή στιγμιότυπου</translation>
+        <translation>Επιλογή instance</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="452" />
+        <location filename="../mibview.cpp" line="715" />
         <source>Get Next</source>
-        <translation>Λήψη επόμενου</translation>
+        <translation>Get Next</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="472" />
         <source>Stop</source>
         <translation>Διακοπή</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="474" />
         <source>Table View</source>
         <translation>Προβολή πίνακα</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="697" />
         <source>Operations</source>
         <translation>Λειτουργίες</translation>
     </message>
@@ -2506,183 +3674,227 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibViewLoader</name>
     <message>
+        <location filename="../mibview.cpp" line="843" />
         <source>Tree view rebuilt in %1 ms (%2 modules compiled in %3 ms).</source>
-        <translation>Η προβολή δέντρου αναδομήθηκε σε %1 ms (%2 ενότητες μεταγλωττίστηκαν σε %3 ms).</translation>
+        <translation>Η προβολή δέντρου ανακατασκευάστηκε σε %1 ms (%2 αρθρώματα μεταγλωττίστηκαν σε %3 ms).</translation>
     </message>
 </context>
 <context>
     <name>NetAddress</name>
     <message>
+        <location filename="../netaddress.cpp" line="216" />
         <source>The agent address is empty. Enter an IP address (for example 192.0.2.10) or a DNS name (for example switch-01.example.net).</source>
-        <translation>Η διεύθυνση του πράκτορα είναι κενή. Εισαγάγετε μια διεύθυνση IP (για παράδειγμα 192.0.2.10) ή ένα όνομα DNS (για παράδειγμα switch-01.example.net).</translation>
+        <translation>Η διεύθυνση του agent είναι κενή. Εισαγάγετε μια διεύθυνση IP (για παράδειγμα 192.0.2.10) ή ένα όνομα DNS (για παράδειγμα switch-01.example.net).</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is a valid DNS name but this machine cannot resolve it. Check the spelling, or enter the numeric address (for example 192.0.2.10).</source>
-        <translation>Το &quot;%1&quot; είναι ένα έγκυρο όνομα DNS, αλλά αυτό το μηχάνημα δεν μπορεί να το επιλύσει. Ελέγξτε την ορθογραφία ή εισαγάγετε την αριθμητική διεύθυνση (για παράδειγμα 192.0.2.10).</translation>
+        <location filename="../netaddress.cpp" line="231" />
+        <source>"%1" is a valid DNS name but this machine cannot resolve it. Check the spelling, or enter the numeric address (for example 192.0.2.10).</source>
+        <translation>"%1" είναι ένα έγκυρο όνομα DNS, αλλά αυτό το μηχάνημα δεν μπορεί να το επιλύσει. Ελέγξτε την ορθογραφία ή εισαγάγετε την αριθμητική διεύθυνση (για παράδειγμα 192.0.2.10).</translation>
     </message>
     <message>
+        <location filename="../netaddress.cpp" line="242" />
         <source>The agent address contains a space. An IP address or a DNS name cannot contain spaces.</source>
-        <translation>Η διεύθυνση του πράκτορα περιέχει κενό διάστημα. Μια διεύθυνση IP ή ένα όνομα DNS δεν μπορεί να περιέχει κενά διαστήματα.</translation>
+        <translation>Η διεύθυνση agent περιέχει κενό. Μια διεύθυνση IP ή ένα όνομα DNS δεν μπορεί να περιέχει κενά.</translation>
     </message>
     <message>
-        <source>The agent address contains &quot;/&quot;. The port has its own field; remove the &quot;/&quot; and the number after it.</source>
-        <translation>Η διεύθυνση του πράκτορα περιέχει &quot;/&quot;. Η θύρα έχει το δικό της πεδίο· αφαιρέστε το &quot;/&quot; και τον αριθμό που ακολουθεί.</translation>
+        <location filename="../netaddress.cpp" line="248" />
+        <source>The agent address contains "/". The port has its own field; remove the "/" and the number after it.</source>
+        <translation>Η διεύθυνση agent περιέχει "/". Η θύρα έχει δικό της πεδίο· αφαιρέστε το "/" και τον αριθμό που ακολουθεί.</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is not a valid IPv4 address: each of the four parts must be a number between 0 and 255.</source>
-        <translation>Το &quot;%1&quot; δεν είναι έγκυρη διεύθυνση IPv4: καθένα από τα τέσσερα μέρη πρέπει να είναι αριθμός από 0 έως 255.</translation>
+        <location filename="../netaddress.cpp" line="259" />
+        <source>"%1" is not a valid IPv4 address: each of the four parts must be a number between 0 and 255.</source>
+        <translation>"%1" δεν είναι έγκυρη διεύθυνση IPv4: καθένα από τα τέσσερα μέρη πρέπει να είναι αριθμός μεταξύ 0 και 255.</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is neither an IP address nor a DNS name. A DNS name is made of letters, digits, hyphens and underscores, separated by dots (for example switch-01.example.net).</source>
-        <translation>Το &quot;%1&quot; δεν είναι ούτε διεύθυνση IP ούτε όνομα DNS. Ένα όνομα DNS αποτελείται από γράμματα, ψηφία, παύλες και χαρακτήρες υπογράμμισης, που χωρίζονται με τελείες (για παράδειγμα switch-01.example.net).</translation>
+        <location filename="../netaddress.cpp" line="264" />
+        <source>"%1" is neither an IP address nor a DNS name. A DNS name is made of letters, digits, hyphens and underscores, separated by dots (for example switch-01.example.net).</source>
+        <translation>"%1" δεν είναι ούτε διεύθυνση IP ούτε όνομα DNS. Ένα όνομα DNS αποτελείται από γράμματα, ψηφία, παύλες και κάτω παύλες, χωρισμένα με τελείες (για παράδειγμα switch-01.example.net).</translation>
     </message>
 </context>
 <context>
     <name>ObjectDetails</name>
     <message>
+        <location filename="../objectdetails.cpp" line="41" />
+        <location filename="../objectdetails.cpp" line="55" />
         <source>Copy OID</source>
         <translation>Αντιγραφή OID</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="42" />
         <source>Copy the numeric object identifier to the clipboard</source>
-        <translation>Αντιγραφή του αριθμητικού OID στο πρόχειρο</translation>
+        <translation>Αντιγραφή του αριθμητικού αναγνωριστικού αντικειμένου στο πρόχειρο</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="52" />
         <source>Copied</source>
         <translation>Αντιγράφηκε</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="114" />
         <source>OID</source>
         <translation>OID</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="115" />
         <source>MIB</source>
         <translation>MIB</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="116" />
         <source>Also defined by</source>
         <translation>Ορίζεται επίσης από</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="117" />
         <source>Syntax</source>
         <translation>Σύνταξη</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="118" />
         <source>Base type</source>
         <translation>Βασικός τύπος</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="119" />
         <source>Units</source>
         <translation>Μονάδες</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="120" />
         <source>Access</source>
         <translation>Πρόσβαση</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="121" />
         <source>Status</source>
         <translation>Κατάσταση</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="122" />
         <source>DefVal</source>
         <translation>DefVal</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="123" />
         <source>Indexes</source>
         <translation>Ευρετήρια</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="124" />
         <source>Values</source>
         <translation>Τιμές</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="129" />
         <source>Description</source>
         <translation>Περιγραφή</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="140" />
         <source>Reference</source>
         <translation>Αναφορά</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="156" />
         <source>Select an object in the MIB tree.</source>
         <translation>Επιλέξτε ένα αντικείμενο στο δέντρο MIB.</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="259" />
         <source>(unnamed node)</source>
         <translation>(ανώνυμος κόμβος)</translation>
     </message>
     <message>
+        <location filename="../objectdetails.cpp" line="311" />
         <source>Derived from the INDEX clause of the row this column belongs to.</source>
-        <translation>Προκύπτει από τη ρήτρα INDEX της γραμμής στην οποίο ανήκει αυτή η στήλη.</translation>
+        <translation>Προέρχεται από τη ρήτρα INDEX της γραμμής στην οποία ανήκει αυτή η στήλη.</translation>
     </message>
 </context>
 <context>
     <name>OperationBar</name>
     <message>
+        <location filename="../operationbar.cpp" line="16" />
         <source>1.3.6.1.2.1.1.5.0 — select a tree node or a result row, or type an OID</source>
-        <translation>1.3.6.1.2.1.1.5.0 — επιλέξτε έναν κόμβο δέντρου ή μια γραμμή αποτελέσματος ή πληκτρολογήστε ένα OID</translation>
+        <translation>1.3.6.1.2.1.1.5.0 — επιλέξτε κόμβο δέντρου ή γραμμή αποτελέσματος, ή πληκτρολογήστε ένα OID</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="25" />
         <source>OID to operate on</source>
-        <translation>OID για λειτουργία</translation>
+        <translation>OID προς επεξεργασία</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="27" />
         <source>Get</source>
         <translation>Λήψη</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="28" />
         <source>GET the instance in the OID field (Enter)</source>
-        <translation>Εκτελέστε GET για το στιγμιότυπο στο πεδίο OID (Enter)</translation>
+        <translation>Εκτέλεση GET για το στιγμιότυπο στο πεδίο OID (Enter)</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="30" />
         <source>Next</source>
         <translation>Επόμενο</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="31" />
         <source>GETNEXT the OID in the field</source>
-        <translation>Εκτελέστε GETNEXT για το OID στο πεδίο</translation>
+        <translation>Εκτέλεση GETNEXT για το OID στο πεδίο</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="33" />
         <source>Bulk</source>
-        <translation>Μαζική λήψη</translation>
+        <translation>Μαζικά</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="34" />
         <source>GETBULK the OID in the field</source>
-        <translation>Εκτελέστε GETBULK για το OID στο πεδίο</translation>
+        <translation>Εκτέλεση GETBULK για το OID στο πεδίο</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="36" />
         <source>Walk</source>
-        <translation>Διάσχιση</translation>
+        <translation>Περιήγηση</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="37" />
         <source>Walk every instance at or below the OID</source>
-        <translation>Διασχίστε κάθε στιγμιότυπο στο OID ή κάτω από αυτό.</translation>
+        <translation>Περιήγηση σε κάθε στιγμιότυπο στο OID ή κάτω από αυτό</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="39" />
         <source>Set…</source>
         <translation>Ορισμός…</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="40" />
         <source>Open the type-aware value editor and send a SET</source>
         <translation>Άνοιγμα του επεξεργαστή τιμών με επίγνωση τύπου και αποστολή SET</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="42" />
         <source>Table</source>
         <translation>Πίνακας</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="43" />
         <source>Show the MIB table that owns this OID</source>
         <translation>Εμφάνιση του πίνακα MIB στον οποίο ανήκει αυτό το OID</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="45" />
         <source>Stop</source>
         <translation>Διακοπή</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="46" />
         <source>Stop the running walk (Esc)</source>
-        <translation>Διακοπή της εκτελούμενης περιήγησης (Esc)</translation>
+        <translation>Διακοπή της περιήγησης που εκτελείται (Esc)</translation>
     </message>
     <message>
+        <location filename="../operationbar.cpp" line="49" />
         <source>OID</source>
         <translation>OID</translation>
     </message>
@@ -2690,928 +3902,1327 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>PollPanel</name>
     <message>
+        <location filename="../pollpanel.cpp" line="299" />
         <source>&amp;New…</source>
         <translation>&amp;Νέο…</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="300" />
         <source>Create a new poll</source>
-        <translation>Δημιουργία νέας δειγματοληψίας</translation>
+        <translation>Δημιουργία νέου poll</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="301" />
         <source>&amp;Edit…</source>
         <translation>&amp;Επεξεργασία…</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="302" />
         <source>Edit the selected poll</source>
-        <translation>Επεξεργασία της επιλεγμένης δειγματοληψίας</translation>
+        <translation>Επεξεργασία του επιλεγμένου ερωτήματος</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="303" />
+        <location filename="../pollpanel.cpp" line="487" />
+        <location filename="../pollpanel.cpp" line="491" />
         <source>&amp;Start</source>
         <translation>&amp;Έναρξη</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="304" />
         <source>Run or pause the selected poll</source>
-        <translation>Εκτέλεση ή παύση της επιλεγμένης δειγματοληψίας</translation>
+        <translation>Εκτέλεση ή παύση του επιλεγμένου ερωτήματος</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="305" />
         <source>&amp;Remove</source>
         <translation>&amp;Αφαίρεση</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="306" />
         <source>Delete the selected poll (Delete)</source>
-        <translation>Διαγραφή της επιλεγμένης δειγματοληψίας (Delete)</translation>
+        <translation>Διαγραφή του επιλεγμένου ερωτήματος (Delete)</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="307" />
         <source>&amp;Export…</source>
         <translation>&amp;Εξαγωγή…</translation>
     </message>
     <message>
-        <source>Write the selected poll&apos;s samples to a CSV file</source>
-        <translation>Εγγραφή των δειγμάτων της επιλεγμένης δειγματοληψίας σε αρχείο CSV</translation>
+        <location filename="../pollpanel.cpp" line="308" />
+        <source>Write the selected poll's samples to a CSV file</source>
+        <translation>Εγγραφή των δειγμάτων του επιλεγμένου ερωτήματος σε αρχείο CSV</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="313" />
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="313" />
         <source>Status</source>
         <translation>Κατάσταση</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="313" />
         <source>Interval</source>
         <translation>Διάστημα</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="314" />
+        <location filename="../pollpanel.cpp" line="331" />
         <source>Series</source>
         <translation>Σειρά</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="320" />
         <source>Polls</source>
-        <translation>Δειγματοληψίες</translation>
+        <translation>Ερωτήματα</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="331" />
         <source>Current</source>
         <translation>Τρέχον</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="332" />
         <source>Min</source>
         <translation>Ελάχ.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="332" />
         <source>Average</source>
         <translation>Μέσος όρος</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="332" />
         <source>Max</source>
         <translation>Μέγ.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="345" />
         <source>Poll statistics</source>
-        <translation>Στατιστικά δειγματοληψίας</translation>
+        <translation>Στατιστικά ερωτημάτων</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="422" />
         <source>No polls defined. Create one with New.</source>
-        <translation>Δεν έχουν οριστεί δειγματοληψίες. Δημιουργήστε μία με το Νέο.</translation>
+        <translation>Δεν έχουν οριστεί ερωτήματα. Δημιουργήστε ένα με «Νέο».</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="444" />
         <source>%1 polls restored from the previous session.</source>
-        <translation>Επαναφέρθηκαν %1 δειγματοληψίες από την προηγούμενη συνεδρία.</translation>
+        <translation>Επαναφέρθηκαν %1 ερωτήματα από την προηγούμενη συνεδρία.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="487" />
         <source>Sto&amp;p</source>
         <translation>Διακο&amp;πή</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="505" />
         <source>running</source>
-        <translation>σε εκτέλεση</translation>
+        <translation>Σε εκτέλεση</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="505" />
         <source>stopped</source>
-        <translation>σταματημένη</translation>
+        <translation>Σταματημένη</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="506" />
         <source>%1 s</source>
         <translation>%1 δευτ.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="530" />
         <source>There is no agent profile yet. Create one under Tools → Agent Profiles, then create the poll.</source>
-        <translation>Δεν υπάρχει ακόμη προφίλ πράκτορα. Δημιουργήστε ένα στο Εργαλεία → Προφίλ πρακτόρων και στη συνέχεια δημιουργήστε τη δειγματοληψία.</translation>
+        <translation>Δεν υπάρχει ακόμη προφίλ πράκτορα. Δημιουργήστε ένα στο Εργαλεία → Προφίλ πράκτορα και μετά δημιουργήστε τη δειγματοληψία.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="563" />
         <source>Created poll %1 with %2 series.</source>
         <translation>Δημιουργήθηκε η δειγματοληψία %1 με %2 σειρές.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="573" />
         <source>No poll selected. Select a poll, then edit it.</source>
-        <translation>Δεν έχει επιλεγεί δειγματοληψία. Επιλέξτε μια δειγματοληψία και μετά επεξεργαστείτε την.</translation>
+        <translation>Δεν έχει επιλεγεί δειγματοληψία. Επιλέξτε μία δειγματοληψία και μετά επεξεργαστείτε την.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="608" />
         <source>Saved poll %1.</source>
         <translation>Αποθηκεύτηκε η δειγματοληψία %1.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="624" />
         <source>Poll %1 is running; the chart fills every %2 s.</source>
-        <translation>Η δειγματοληψία %1 εκτελείται· το γράφημα ενημερώνεται κάθε %2 δευτ.</translation>
+        <translation>Η δειγματοληψία %1 εκτελείται· το γράφημα συμπληρώνεται κάθε %2 δευτ.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="630" />
         <source>Poll %1 is stopped. Its samples stay until the application closes.</source>
         <translation>Η δειγματοληψία %1 είναι σταματημένη. Τα δείγματά της παραμένουν μέχρι να κλείσει η εφαρμογή.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="644" />
         <source>No poll selected. Select a poll, then remove it.</source>
-        <translation>Δεν έχει επιλεγεί δειγματοληψία. Επιλέξτε μια δειγματοληψία και μετά αφαιρέστε την.</translation>
+        <translation>Δεν έχει επιλεγεί δειγματοληψία. Επιλέξτε μία δειγματοληψία και μετά αφαιρέστε την.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="655" />
         <source>Removed poll %1.</source>
         <translation>Αφαιρέθηκε η δειγματοληψία %1.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="699" />
         <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
-        <translation>Η συνεδρία SNMP δεν είναι έτοιμη. Ελέγξτε το μήνυμα εκκίνησης στην καρτέλα Log.</translation>
+        <translation>Η συνεδρία SNMP δεν είναι έτοιμη. Ελέγξτε το μήνυμα εκκίνησης στην καρτέλα Καταγραφή.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="728" />
         <source>The agent answered with a value that is not a number (%1). Only counters, gauges, integers and time ticks can be charted.</source>
-        <translation>Ο πράκτορας απάντησε με τιμή που δεν είναι αριθμός (%1). Μόνο μετρητές, δείκτες, ακέραιοι και TimeTicks μπορούν να απεικονιστούν σε γράφημα.</translation>
+        <translation>Ο πράκτορας απάντησε με τιμή που δεν είναι αριθμός (%1). Μόνο τιμές Counter, Gauge, Integer και TimeTicks μπορούν να απεικονιστούν σε γράφημα.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="830" />
         <source>Total (all series)</source>
         <translation>Σύνολο (όλες οι σειρές)</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="849" />
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="870" />
         <source>Time (UTC)</source>
-        <translation>Ώρα (UTC)</translation>
+        <translation>Χρόνος (UTC)</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="870" />
         <source>Poll</source>
         <translation>Δειγματοληψία</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="870" />
         <source>Agent</source>
         <translation>Πράκτορας</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="870" />
         <source>OID</source>
         <translation>OID</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="871" />
         <source>Value</source>
         <translation>Τιμή</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="891" />
         <source>%1 has no samples yet. Start the poll and export after it has run.</source>
-        <translation>Το %1 δεν έχει δείγματα ακόμη. Ξεκινήστε τη δειγματοληψία και κάντε εξαγωγή αφού εκτελεστεί.</translation>
+        <translation>%1 δεν έχει ακόμη δείγματα. Ξεκινήστε τη δειγματοληψία και κάντε εξαγωγή αφού εκτελεστεί.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="902" />
         <source>Export poll samples</source>
         <translation>Εξαγωγή δειγμάτων δειγματοληψίας</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="903" />
         <source>CSV files (*.csv);;All files (*)</source>
         <translation>Αρχεία CSV (*.csv);;Όλα τα αρχεία (*)</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="910" />
         <source>Could not open %1: %2</source>
-        <translation>Αδυναμία ανοίγματος του %1: %2</translation>
+        <translation>Αδυναμία ανοίγματος %1: %2</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="918" />
         <source>Could not write %1: %2</source>
-        <translation>Αδυναμία εγγραφής στο %1: %2</translation>
+        <translation>Αδυναμία εγγραφής %1: %2</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="923" />
         <source>Exported %1 samples to %2.</source>
-        <translation>Έγινε εξαγωγή %1 δειγμάτων στο %2.</translation>
+        <translation>Εξήχθησαν %1 δείγματα στο %2.</translation>
     </message>
 </context>
 <context>
     <name>Preferences</name>
     <message>
+        <location filename="../preferences.ui" line="22" />
         <source>Preferences</source>
         <translation>Προτιμήσεις</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Ιδιότητες μεταφοράς&lt;/span&gt;</translation>
+        <location filename="../preferences.ui" line="69" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Transport Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Ιδιότητες μεταφοράς&lt;/span&gt;</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="92" />
         <source>Protocol</source>
         <translation>Πρωτόκολλο</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="113" />
         <source>Enable Internet Protocol v4 (IPv4)</source>
-        <translation>Ενεργοποίηση Πρωτοκόλλου Διαδικτύου v4 (IPv4)</translation>
+        <translation>Ενεργοποίηση Internet Protocol v4 (IPv4)</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="120" />
         <source>Enable Internet Protocol v6 (IPv6)</source>
-        <translation>Ενεργοποίηση Πρωτοκόλλου Διαδικτύου v6 (IPv6)</translation>
+        <translation>Ενεργοποίηση Internet Protocol v6 (IPv6)</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="165" />
         <source>Automatic MIB loading on walk</source>
-        <translation>Αυτόματη φόρτωση MIB κατά το walk</translation>
+        <translation>Αυτόματη φόρτωση MIB στο walk</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="186" />
         <source>Enable</source>
         <translation>Ενεργοποίηση</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="193" />
         <source>Enable and prompt for loading</source>
         <translation>Ενεργοποίηση και προτροπή για φόρτωση</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="200" />
         <source>Disable</source>
         <translation>Απενεργοποίηση</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Ιδιότητες δέντρου MIB&lt;/span&gt;</translation>
+        <location filename="../preferences.ui" line="223" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;MIB Tree Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Ιδιότητες δέντρου MIB&lt;/span&gt;</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="275" />
         <source>Reset to defaults</source>
         <translation>Επαναφορά προεπιλογών</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="286" />
         <source>MIB Module Search Paths</source>
-        <translation>Διαδρομές αναζήτησης αρθρωμάτων MIB</translation>
+        <translation>Διαδρομές αναζήτησης ενοτήτων MIB</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Modules Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Ιδιότητες αρθρωμάτων&lt;/span&gt;</translation>
+        <location filename="../preferences.ui" line="297" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Modules Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Ιδιότητες ενοτήτων&lt;/span&gt;</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="304" />
         <source>Delete</source>
         <translation>Διαγραφή</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="315" />
         <source>Add</source>
         <translation>Προσθήκη</translation>
     </message>
     <message>
-        <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Traps Properties&lt;/span&gt;</source>
-        <translation>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Ιδιότητες παγίδων&lt;/span&gt;</translation>
+        <location filename="../preferences.ui" line="330" />
+        <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Traps Properties&lt;/span&gt;</source>
+        <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Ιδιότητες παγίδων&lt;/span&gt;</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="353" />
         <source>Trap listening ports</source>
         <translation>Θύρες ακρόασης παγίδων</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="387" />
         <source>IPv4 port number</source>
         <translation>Αριθμός θύρας IPv4</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="411" />
         <source>IPv6 port number</source>
         <translation>Αριθμός θύρας IPv6</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="425" />
         <source>Display</source>
-        <translation>Προβολή</translation>
+        <translation>Εμφάνιση</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="446" />
         <source>Show agent hostname (DNS resolve)</source>
-        <translation>Εμφάνιση ονόματος κεντρικού υπολογιστή πράκτορα (επίλυση DNS)</translation>
+        <translation>Εμφάνιση ονόματος υπολογιστή πράκτορα (ανάλυση DNS)</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="453" />
         <source>Always expand trap content bindings</source>
-        <translation>Πάντα ανάπτυξη δεσμεύσεων περιεχομένου παγίδων</translation>
+        <translation>Να αναπτύσσονται πάντα οι δεσμεύσεις περιεχομένου παγίδων</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="88" />
         <source>Transport</source>
         <translation>Μεταφορά</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="90" />
         <source>MIB Tree</source>
         <translation>Δέντρο MIB</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="92" />
         <source>Modules</source>
-        <translation>Ενότητες</translation>
+        <translation>Αρθρώματα</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="94" />
         <source>Traps</source>
         <translation>Παγίδες</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="210" />
         <source>Restart needed</source>
         <translation>Απαιτείται επανεκκίνηση</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="211" />
         <source>SnmpB transport protocol has changed.
 Please restart SnmpB for the changes to take effect.</source>
         <translation>Το πρωτόκολλο μεταφοράς του SnmpB άλλαξε.
 Επανεκκινήστε το SnmpB για να εφαρμοστούν οι αλλαγές.</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="258" />
         <source>MIB Paths</source>
         <translation>Διαδρομές MIB</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="259" />
         <source>These MIB directories are not full paths:
 
 %1
 
 Use Add to choose a directory, or write the complete path (for example /usr/share/snmp/mibs).</source>
-        <translation>Οι παρακάτω κατάλογοι MIB δεν είναι πλήρεις διαδρομές:
+        <translation>Αυτοί οι κατάλογοι MIB δεν είναι πλήρεις διαδρομές:
 
 %1
 
-Χρησιμοποιήστε το κουμπί Προσθήκη για να επιλέξετε έναν κατάλογο ή γράψτε την πλήρη διαδρομή (για παράδειγμα /usr/share/snmp/mibs).</translation>
+Χρησιμοποιήστε την Προσθήκη για να επιλέξετε κατάλογο ή γράψτε την πλήρη διαδρομή (για παράδειγμα /usr/share/snmp/mibs).</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="376" />
         <source>Add MIB Directory</source>
         <translation>Προσθήκη καταλόγου MIB</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="409" />
         <source>At least one MIB directory must remain on the search path. Delete failed.</source>
         <translation>Τουλάχιστον ένας κατάλογος MIB πρέπει να παραμείνει στη διαδρομή αναζήτησης. Η διαγραφή απέτυχε.</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="443" />
         <source>Your MIB collection. Imports and editor saves go here, and it always comes first.</source>
-        <translation>Η συλλογή MIB σας. Οι εισαγωγές και οι αποθηκεύσεις του επεξεργαστή γίνονται εδώ, και τοποθετείται πάντα πρώτη.</translation>
+        <translation>Η συλλογή MIB σας. Οι εισαγωγές και οι αποθηκεύσεις του επεξεργαστή πηγαίνουν εδώ και έρχεται πάντα πρώτη.</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="408" />
         <source>SnmpB warning</source>
         <translation>Προειδοποίηση SnmpB</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="518" />
+        <location filename="../preferences.cpp" line="532" />
         <source>SnmpB error</source>
         <translation>Σφάλμα SnmpB</translation>
     </message>
     <message>
+        <location filename="../preferences.cpp" line="519" />
+        <location filename="../preferences.cpp" line="533" />
         <source>Must enable at least one transport protocol.</source>
-        <translation>Πρέπει να ενεργοποιηθεί τουλάχιστον ένα πρωτόκολλο μεταφοράς.</translation>
+        <translation>Πρέπει να ενεργοποιήσετε τουλάχιστον ένα πρωτόκολλο μεταφοράς.</translation>
     </message>
 </context>
 <context>
     <name>QObject</name>
     <message>
+        <location filename="../main.cpp" line="130" />
         <source>SNMP MIB browser, editor and trap receiver</source>
-        <translation>Περιηγητής MIB SNMP, επεξεργαστής και δέκτης traps</translation>
+        <translation>Πρόγραμμα περιήγησης MIB, επεξεργαστής και δέκτης παγίδων SNMP</translation>
     </message>
     <message>
+        <location filename="../main.cpp" line="134" />
         <source>MIB module file to open in the editor</source>
         <translation>Αρχείο ενότητας MIB για άνοιγμα στον επεξεργαστή</translation>
     </message>
     <message>
+        <location filename="../mibindex.cpp" line="109" />
         <source>cannot read file: %1</source>
-        <translation>αδυναμία ανάγνωσης αρχείου: %1</translation>
+        <translation>δεν είναι δυνατή η ανάγνωση του αρχείου: %1</translation>
     </message>
     <message>
+        <location filename="../mibindex.cpp" line="124" />
         <source>not a MIB: file is too short</source>
         <translation>δεν είναι MIB: το αρχείο είναι πολύ μικρό</translation>
     </message>
     <message>
-        <source>not a MIB: no &quot;DEFINITIONS ::= BEGIN&quot;</source>
-        <translation>δεν είναι MIB: δεν υπάρχει &quot;DEFINITIONS ::= BEGIN&quot;</translation>
+        <location filename="../mibindex.cpp" line="125" />
+        <source>not a MIB: no "DEFINITIONS ::= BEGIN"</source>
+        <translation>δεν είναι MIB: δεν υπάρχει "DEFINITIONS ::= BEGIN"</translation>
     </message>
     <message>
-        <source>&quot;%1 DEFINITIONS ::= BEGIN&quot; is missing: this is not a MIB module.</source>
-        <translation>Λείπει το &quot;%1 DEFINITIONS ::= BEGIN&quot;: δεν πρόκειται για ενότητα MIB.</translation>
+        <location filename="../miblint.cpp" line="344" />
+        <source>"%1 DEFINITIONS ::= BEGIN" is missing: this is not a MIB module.</source>
+        <translation>Λείπει το "%1 DEFINITIONS ::= BEGIN": δεν πρόκειται για ενότητα MIB.</translation>
     </message>
     <message>
+        <location filename="../miblint.cpp" line="346" />
         <source>MODULE-NAME</source>
         <translation>MODULE-NAME</translation>
     </message>
     <message>
-        <source>The module is not terminated: &quot;END&quot; is missing at the end of the file.</source>
-        <translation>Η ενότητα δεν έχει τερματιστεί: λείπει το &quot;END&quot; στο τέλος του αρχείου.</translation>
+        <location filename="../miblint.cpp" line="352" />
+        <source>The module is not terminated: "END" is missing at the end of the file.</source>
+        <translation>Η ενότητα δεν τερματίζεται: λείπει το "END" στο τέλος του αρχείου.</translation>
     </message>
     <message>
+        <location filename="../miblint.cpp" line="359" />
         <source>A quoted string is never closed. Everything after it is parsed as text.</source>
         <translation>Μια συμβολοσειρά σε εισαγωγικά δεν κλείνει ποτέ. Ό,τι ακολουθεί αναλύεται ως κείμενο.</translation>
     </message>
     <message>
-        <source>Unmatched &quot;}&quot;: no brace is open here.</source>
-        <translation>Αταίριαστο &quot;}&quot;: δεν υπάρχει ανοιχτό άγκιστρο εδώ.</translation>
+        <location filename="../miblint.cpp" line="391" />
+        <source>Unmatched "}": no brace is open here.</source>
+        <translation>Μη κλείσιμη "}": δεν υπάρχει ανοιχτή αγκύλη εδώ.</translation>
     </message>
     <message>
-        <source>Unmatched &quot;)&quot;: no parenthesis is open here.</source>
-        <translation>Αταίριαστη &quot;)&quot;: δεν υπάρχει ανοιχτή παρένθεση εδώ.</translation>
+        <location filename="../miblint.cpp" line="402" />
+        <source>Unmatched ")": no parenthesis is open here.</source>
+        <translation>Μη κλείσιμη ")": δεν υπάρχει ανοιχτή παρένθεση εδώ.</translation>
     </message>
     <message>
-        <source>This &quot;{&quot; is never closed. The usual cause is a missing OID assignment or a stray brace in a DESCRIPTION.</source>
-        <translation>Αυτό το &quot;{&quot; δεν κλείνει ποτέ. Συνήθης αιτία είναι μια ανάθεση OID που λείπει ή ένα περιττό άγκιστρο σε DESCRIPTION.</translation>
+        <location filename="../miblint.cpp" line="414" />
+        <source>This "{" is never closed. The usual cause is a missing OID assignment or a stray brace in a DESCRIPTION.</source>
+        <translation>Αυτό το "{" δεν κλείνει ποτέ. Συνήθης αιτία είναι μια ανάθεση OID που λείπει ή μια περιττή αγκύλη σε ένα DESCRIPTION.</translation>
     </message>
     <message>
-        <source>This &quot;(&quot; is never closed.</source>
-        <translation>Αυτή η &quot;(&quot; δεν κλείνει ποτέ.</translation>
+        <location filename="../miblint.cpp" line="422" />
+        <source>This "(" is never closed.</source>
+        <translation>Αυτή η "(" δεν κλείνει ποτέ.</translation>
     </message>
     <message>
-        <source>The IMPORTS clause has no terminating &quot;;&quot;.</source>
-        <translation>Η ρήτρα IMPORTS δεν έχει τελικό &quot;;&quot;.</translation>
+        <location filename="../miblint.cpp" line="431" />
+        <source>The IMPORTS clause has no terminating ";".</source>
+        <translation>Η ρήτρα IMPORTS δεν έχει τελικό ";".</translation>
     </message>
     <message>
-        <source>Imports from &quot;%1&quot;, which is not in the MIB library. Import it, or the module cannot compile.</source>
-        <translation>Εισαγωγές από &quot;%1&quot;, που δεν βρίσκεται στη βιβλιοθήκη MIB. Εισαγάγετέ το, αλλιώς η ενότητα δεν μπορεί να μεταγλωττιστεί.</translation>
+        <location filename="../miblint.cpp" line="442" />
+        <source>Imports from "%1", which is not in the MIB library. Import it, or the module cannot compile.</source>
+        <translation>Κάνει εισαγωγές από το "%1", το οποίο δεν υπάρχει στη βιβλιοθήκη MIB. Εισαγάγετέ το, αλλιώς η ενότητα δεν μπορεί να μεταγλωττιστεί.</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is already defined on line %2.</source>
-        <translation>Το &quot;%1&quot; έχει ήδη οριστεί στη γραμμή %2.</translation>
+        <location filename="../miblint.cpp" line="474" />
+        <location filename="../miblint.cpp" line="510" />
+        <source>"%1" is already defined on line %2.</source>
+        <translation>Το "%1" έχει ήδη οριστεί στη γραμμή %2.</translation>
     </message>
     <message>
+        <location filename="../miblint.cpp" line="490" />
         <source>Object names start with a lowercase letter by convention.</source>
         <translation>Τα ονόματα αντικειμένων αρχίζουν κατά σύμβαση με πεζό γράμμα.</translation>
     </message>
     <message>
+        <location filename="../miblint.cpp" line="530" />
         <source>This file declares %1 MODULE-IDENTITY clauses; a module must have exactly one.</source>
         <translation>Αυτό το αρχείο δηλώνει %1 ρήτρες MODULE-IDENTITY· μια ενότητα πρέπει να έχει ακριβώς μία.</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is not defined in this module and not imported. Add it to the IMPORTS clause, or the OID cannot be resolved.</source>
-        <translation>Το &quot;%1&quot; δεν ορίζεται σε αυτή την ενότητα και δεν έχει εισαχθεί. Προσθέστε το στη ρήτρα IMPORTS, αλλιώς δεν είναι δυνατή η επίλυση του OID.</translation>
+        <location filename="../miblint.cpp" line="553" />
+        <source>"%1" is not defined in this module and not imported. Add it to the IMPORTS clause, or the OID cannot be resolved.</source>
+        <translation>"%1" δεν έχει οριστεί σε αυτή την ενότητα και δεν έχει εισαχθεί. Προσθέστε το στη ρήτρα IMPORTS, αλλιώς το OID δεν μπορεί να επιλυθεί.</translation>
     </message>
     <message>
+        <location filename="../miblint.cpp" line="564" />
         <source>This OID ({%1 %2}) is already assigned on line %3.</source>
         <translation>Αυτό το OID ({%1 %2}) έχει ήδη εκχωρηθεί στη γραμμή %3.</translation>
     </message>
     <message>
-        <source>OBJECT-TYPE &quot;%1&quot; has no SYNTAX clause.</source>
-        <translation>Το OBJECT-TYPE &quot;%1&quot; δεν έχει ρήτρα SYNTAX.</translation>
+        <location filename="../miblint.cpp" line="607" />
+        <source>OBJECT-TYPE "%1" has no SYNTAX clause.</source>
+        <translation>Το OBJECT-TYPE "%1" δεν έχει ρήτρα SYNTAX.</translation>
     </message>
     <message>
-        <source>OBJECT-TYPE &quot;%1&quot; has no STATUS clause.</source>
-        <translation>Το OBJECT-TYPE &quot;%1&quot; δεν έχει ρήτρα STATUS.</translation>
+        <location filename="../miblint.cpp" line="614" />
+        <source>OBJECT-TYPE "%1" has no STATUS clause.</source>
+        <translation>Το OBJECT-TYPE "%1" δεν έχει ρήτρα STATUS.</translation>
     </message>
     <message>
-        <source>OBJECT-TYPE &quot;%1&quot; has no access clause (MAX-ACCESS in SMIv2, ACCESS in SMIv1).</source>
-        <translation>Το OBJECT-TYPE &quot;%1&quot; δεν έχει ρήτρα πρόσβασης (MAX-ACCESS σε SMIv2, ACCESS σε SMIv1).</translation>
+        <location filename="../miblint.cpp" line="621" />
+        <source>OBJECT-TYPE "%1" has no access clause (MAX-ACCESS in SMIv2, ACCESS in SMIv1).</source>
+        <translation>Το OBJECT-TYPE "%1" δεν έχει ρήτρα πρόσβασης (MAX-ACCESS στο SMIv2, ACCESS στο SMIv1).</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is not an access value. Use one of not-accessible, accessible-for-notify, read-only, read-write, read-create.</source>
-        <translation>Το &quot;%1&quot; δεν είναι τιμή πρόσβασης. Χρησιμοποιήστε μία από τις not-accessible, accessible-for-notify, read-only, read-write, read-create.</translation>
+        <location filename="../miblint.cpp" line="659" />
+        <source>"%1" is not an access value. Use one of not-accessible, accessible-for-notify, read-only, read-write, read-create.</source>
+        <translation>Το "%1" δεν είναι τιμή πρόσβασης. Χρησιμοποιήστε μία από τις: not-accessible, accessible-for-notify, read-only, read-write, read-create.</translation>
     </message>
     <message>
-        <source>&quot;%1&quot; is not a STATUS value. Use current, deprecated or obsolete.</source>
-        <translation>Το &quot;%1&quot; δεν είναι τιμή STATUS. Χρησιμοποιήστε current, deprecated ή obsolete.</translation>
+        <location filename="../miblint.cpp" line="670" />
+        <source>"%1" is not a STATUS value. Use current, deprecated or obsolete.</source>
+        <translation>Το "%1" δεν είναι τιμή STATUS. Χρησιμοποιήστε current, deprecated ή obsolete.</translation>
     </message>
     <message>
-        <source>Trailing comma before &quot;}&quot;.</source>
-        <translation>Περιττό κόμμα πριν από το &quot;}&quot;.</translation>
+        <location filename="../miblint.cpp" line="684" />
+        <source>Trailing comma before "}".</source>
+        <translation>Περιττό κόμμα πριν από το "}".</translation>
     </message>
     <message>
-        <source>Text after &quot;END&quot;. Everything here is ignored by the compiler.</source>
-        <translation>Κείμενο μετά το &quot;END&quot;. Όλα εδώ αγνοούνται από τον μεταγλωττιστή.</translation>
+        <location filename="../miblint.cpp" line="701" />
+        <source>Text after "END". Everything here is ignored by the compiler.</source>
+        <translation>Κείμενο μετά το "END". Ό,τι ακολουθεί αγνοείται από τον μεταγλωττιστή.</translation>
     </message>
     <message>
+        <location filename="../trapreceiver.cpp" line="72" />
+        <location filename="../trapreceiver.cpp" line="79" />
         <source>the port is already in use by another process</source>
         <translation>η θύρα χρησιμοποιείται ήδη από άλλη διεργασία</translation>
     </message>
     <message>
+        <location filename="../trapreceiver.cpp" line="73" />
         <source>the port needs a privilege this user does not have</source>
-        <translation>Η θύρα απαιτεί προνόμιο που δεν έχει αυτός ο χρήστης</translation>
+        <translation>η θύρα απαιτεί προνόμιο που δεν διαθέτει αυτός ο χρήστης</translation>
     </message>
     <message>
+        <location filename="../trapreceiver.cpp" line="74" />
+        <location filename="../trapreceiver.cpp" line="82" />
         <source>the address is not an address of this host</source>
-        <translation>Η διεύθυνση δεν είναι διεύθυνση αυτού του κεντρικού υπολογιστή</translation>
+        <translation>η διεύθυνση δεν είναι διεύθυνση αυτού του υπολογιστή</translation>
     </message>
     <message>
+        <location filename="../trapreceiver.cpp" line="80" />
         <source>the port needs a privilege this user does not have (ports below 1024)</source>
-        <translation>Η θύρα απαιτεί προνόμιο που δεν έχει αυτός ο χρήστης (θύρες κάτω από 1024)</translation>
+        <translation>η θύρα απαιτεί προνόμιο που δεν διαθέτει αυτός ο χρήστης (θύρες κάτω από το 1024)</translation>
     </message>
     <message>
+        <location filename="../trapreceiver.cpp" line="88" />
         <source>socket error %1</source>
-        <translation>Σφάλμα socket %1</translation>
+        <translation>σφάλμα υποδοχής (socket) %1</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="49" />
+        <location filename="../bookmarks.cpp" line="335" />
+        <location filename="../bookmarks.cpp" line="359" />
         <source>Bookmark This OID</source>
-        <translation>Προσθήκη σελιδοδείκτη για αυτό το OID</translation>
+        <translation>Προσθήκη αυτού του OID στους σελιδοδείκτες</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="53" />
         <source>Bookmark name</source>
         <translation>Όνομα σελιδοδείκτη</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="63" />
         <source>Object identifier</source>
         <translation>Αναγνωριστικό αντικειμένου</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="71" />
         <source>Agent profile</source>
         <translation>Προφίλ πράκτορα</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="83" />
         <source>Bookmark</source>
         <translation>Σελιδοδείκτης</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="88" />
+        <location filename="../pollpanel.cpp" line="171" />
         <source>&amp;Name</source>
         <translation>&amp;Όνομα</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="89" />
         <source>&amp;OID</source>
         <translation>&amp;OID</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="90" />
         <source>A&amp;gent</source>
         <translation>Πρά&amp;κτορας</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="127" />
         <source>Manage Bookmarks</source>
         <translation>Διαχείριση σελιδοδεικτών</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="131" />
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="133" />
         <source>Agent</source>
         <translation>Πράκτορας</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="141" />
         <source>Bookmarks</source>
         <translation>Σελιδοδείκτες</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="169" />
         <source>&amp;Restore</source>
         <translation>&amp;Επαναφορά</translation>
     </message>
     <message>
-        <source>Select this bookmark&apos;s agent and object in the main window</source>
+        <location filename="../bookmarks.cpp" line="170" />
+        <source>Select this bookmark's agent and object in the main window</source>
         <translation>Επιλέξτε τον πράκτορα και το αντικείμενο αυτού του σελιδοδείκτη στο κύριο παράθυρο</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="173" />
+        <location filename="../pollpanel.cpp" line="147" />
         <source>&amp;Remove</source>
         <translation>&amp;Αφαίρεση</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="174" />
         <source>Remove the selected bookmark from the list</source>
-        <translation>Αφαιρέστε τον επιλεγμένο σελιδοδείκτη από τη λίστα</translation>
+        <translation>Αφαίρεση του επιλεγμένου σελιδοδείκτη από τη λίστα</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="305" />
         <source>No bookmarks yet</source>
-        <translation>Δεν υπάρχουν σελιδοδείκτες ακόμη</translation>
+        <translation>Δεν υπάρχουν ακόμη σελιδοδείκτες</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="317" />
         <source>%1 — agent %2</source>
         <translation>%1 — πράκτορας %2</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="320" />
         <source>current</source>
-        <translation>τρέχον</translation>
+        <translation>τρέχων</translation>
     </message>
     <message>
+        <location filename="../bookmarks.cpp" line="336" />
         <source>The OID field is empty. Select an object in the MIB tree or a result row, or type an OID, then bookmark it again.</source>
-        <translation>Το πεδίο OID είναι κενό. Επιλέξτε ένα αντικείμενο στο δέντρο MIB ή μια γραμμή αποτελεσμάτων ή πληκτρολογήστε ένα OID και, στη συνέχεια, προσθέστε το ξανά στους σελιδοδείκτες.</translation>
+        <translation>Το πεδίο OID είναι κενό. Επιλέξτε ένα αντικείμενο στο δέντρο MIB ή μια γραμμή αποτελέσματος, ή πληκτρολογήστε ένα OID και προσθέστε το ξανά στους σελιδοδείκτες.</translation>
     </message>
     <message>
+        <location filename="../bookmarkstore.cpp" line="12" />
         <source>The OID is empty. Select an object or type an OID, then bookmark it again.</source>
-        <translation>Το OID είναι κενό. Επιλέξτε ένα αντικείμενο ή πληκτρολογήστε ένα OID και, στη συνέχεια, προσθέστε το ξανά στους σελιδοδείκτες.</translation>
+        <translation>Το OID είναι κενό. Επιλέξτε ένα αντικείμενο ή πληκτρολογήστε ένα OID και προσθέστε το ξανά στους σελιδοδείκτες.</translation>
     </message>
     <message>
-        <source>%1 is already bookmarked as &quot;%2&quot; for this agent. Remove that bookmark or choose a different agent.</source>
-        <translation>Το %1 έχει ήδη προστεθεί στους σελιδοδείκτες ως «%2» για αυτόν τον πράκτορα. Αφαιρέστε αυτόν τον σελιδοδείκτη ή επιλέξτε διαφορετικό πράκτορα.</translation>
+        <location filename="../bookmarkstore.cpp" line="19" />
+        <source>%1 is already bookmarked as "%2" for this agent. Remove that bookmark or choose a different agent.</source>
+        <translation>Το %1 έχει ήδη προστεθεί στους σελιδοδείκτες ως "%2" για αυτόν τον πράκτορα. Αφαιρέστε αυτόν τον σελιδοδείκτη ή επιλέξτε διαφορετικό πράκτορα.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="88" />
         <source>Edit Poll</source>
-        <translation>Επεξεργασία περιοδικής λήψης</translation>
+        <translation>Επεξεργασία polling</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="89" />
         <source>Create Poll</source>
-        <translation>Δημιουργία περιοδικής λήψης</translation>
+        <translation>Δημιουργία polling</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="93" />
         <source>Poll name</source>
-        <translation>Όνομα περιοδικής λήψης</translation>
+        <translation>Όνομα polling</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="99" />
         <source>Poll interval in seconds</source>
-        <translation>Διάστημα περιοδικής λήψης σε δευτερόλεπτα</translation>
+        <translation>Διάστημα polling σε δευτερόλεπτα</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="103" />
         <source>Agents to poll</source>
-        <translation>Πράκτορες για περιοδική λήψη</translation>
+        <translation>Πράκτορες για περιοδική ερώτηση</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="124" />
         <source>Variables to poll</source>
-        <translation>Μεταβλητές για περιοδική λήψη</translation>
+        <translation>Μεταβλητές για περιοδική ερώτηση</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="133" />
         <source>1.3.6.1.2.1.1.3.0</source>
         <translation>1.3.6.1.2.1.1.3.0</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="134" />
         <source>Object identifier to add</source>
         <translation>Αναγνωριστικό αντικειμένου προς προσθήκη</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="142" />
         <source>&amp;Add</source>
         <translation>&amp;Προσθήκη</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="143" />
         <source>Add &amp;Current</source>
-        <translation>Προσθήκη &amp;τρέχοντος</translation>
+        <translation>Προσθήκη &amp;Τρέχοντος</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="144" />
         <source>Add the OID the address bar currently shows</source>
-        <translation>Προσθήκη του OID που εμφανίζει αυτή τη στιγμή η γραμμή διευθύνσεων</translation>
+        <translation>Προσθήκη του OID που δείχνει τώρα η γραμμή διευθύνσεων</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="150" />
         <source>Start immediately</source>
-        <translation>Άμεση έναρξη</translation>
+        <translation>Έναρξη αμέσως</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="160" />
         <source>Save</source>
         <translation>Αποθήκευση</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="172" />
         <source>Inter&amp;val</source>
-        <translation>Διάστη&amp;μα</translation>
+        <translation>&amp;Διάστημα</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="173" />
         <source>&amp;Agents</source>
         <translation>&amp;Πράκτορες</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="174" />
         <source>&amp;Variables</source>
         <translation>&amp;Μεταβλητές</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="258" />
         <source>The OID field is empty. Type an OID or select an object in the MIB tree first.</source>
         <translation>Το πεδίο OID είναι κενό. Πληκτρολογήστε ένα OID ή επιλέξτε πρώτα ένα αντικείμενο στο δέντρο MIB.</translation>
     </message>
     <message>
+        <location filename="../pollpanel.cpp" line="266" />
         <source>%1 is already in the variable list.</source>
         <translation>Το %1 υπάρχει ήδη στη λίστα μεταβλητών.</translation>
     </message>
     <message>
+        <location filename="../pollstore.cpp" line="54" />
         <source>The poll name is empty. Give the poll a name that says what it watches.</source>
-        <translation>Το όνομα της ανακύκλωσης είναι κενό. Δώστε στην ανακύκλωση ένα όνομα που να δηλώνει τι παρακολουθεί.</translation>
+        <translation>Το όνομα της περιοδικής ερώτησης είναι κενό. Δώστε της ένα όνομα που δηλώνει τι παρακολουθεί.</translation>
     </message>
     <message>
-        <source>A poll named &quot;%1&quot; already exists. Choose a different name.</source>
-        <translation>Υπάρχει ήδη ανακύκλωση με όνομα «%1». Επιλέξτε ένα διαφορετικό όνομα.</translation>
+        <location filename="../pollstore.cpp" line="61" />
+        <source>A poll named "%1" already exists. Choose a different name.</source>
+        <translation>Υπάρχει ήδη περιοδική ερώτηση με όνομα "%1". Επιλέξτε διαφορετικό όνομα.</translation>
     </message>
     <message>
+        <location filename="../pollstore.cpp" line="68" />
         <source>The interval must be between 1 and 3600 seconds.</source>
-        <translation>Το διάστημα πρέπει να βρίσκεται μεταξύ 1 και 3600 δευτερολέπτων.</translation>
+        <translation>Το διάστημα πρέπει να είναι μεταξύ 1 και 3600 δευτερολέπτων.</translation>
     </message>
     <message>
+        <location filename="../pollstore.cpp" line="83" />
         <source>The poll has no agent. Add at least one agent profile to poll.</source>
-        <translation>Η ανακύκλωση δεν έχει πράκτορα. Προσθέστε τουλάχιστον ένα προφίλ πράκτορα για την ανακύκλωση.</translation>
+        <translation>Η περιοδική ερώτηση δεν έχει πράκτορα. Προσθέστε τουλάχιστον ένα προφίλ πράκτορα.</translation>
     </message>
     <message>
+        <location filename="../pollstore.cpp" line="86" />
         <source>The poll has no variable. Add at least one OID to poll.</source>
-        <translation>Η ανακύκλωση δεν έχει μεταβλητή. Προσθέστε τουλάχιστον ένα OID προς ανακύκλωση.</translation>
+        <translation>Η περιοδική ερώτηση δεν έχει μεταβλητή. Προσθέστε τουλάχιστον ένα OID.</translation>
     </message>
     <message>
+        <location filename="../pollstore.cpp" line="97" />
         <source>%1 on %2 appears twice in the variable list. Remove the duplicate.</source>
-        <translation>Το %1 στο %2 εμφανίζεται δύο φορές στη λίστα μεταβλητών. Αφαιρέστε το διπλότυπο.</translation>
+        <translation>Το %1 στη συσκευή %2 εμφανίζεται δύο φορές στη λίστα μεταβλητών. Αφαιρέστε το διπλότυπο.</translation>
     </message>
     <message>
+        <location filename="../agentprofile.cpp" line="40" />
+        <location filename="../usmprofile.cpp" line="28" />
         <source>No operating-system credential store is available here, so the %1 stay on disk as plain text, readable only by your user account. A machine with a keyring or keychain stores them encrypted.</source>
-        <translation>Δεν υπάρχει διαθέσιμος χώρος αποθήκευσης διαπιστευτηρίων του λειτουργικού συστήματος, οπότε τα %1 παραμένουν στον δίσκο ως απλό κείμενο, αναγνώσιμα μόνο από τον λογαριασμό χρήστη σας. Ένα μηχάνημα με keyring ή keychain τα αποθηκεύει κρυπτογραφημένα.</translation>
+        <translation>Δεν υπάρχει εδώ διαθέσιμη αποθήκη διαπιστευτηρίων του λειτουργικού συστήματος, οπότε τα %1 παραμένουν στον δίσκο ως απλό κείμενο, αναγνώσιμα μόνο από τον λογαριασμό χρήστη σας. Ένα μηχάνημα με keyring ή keychain τα αποθηκεύει κρυπτογραφημένα.</translation>
     </message>
     <message>
+        <location filename="../snmpsession.cpp" line="34" />
         <source>Could not create IPv4 session.
 %1</source>
         <translation>Δεν ήταν δυνατή η δημιουργία συνεδρίας IPv4.
 %1</translation>
     </message>
     <message>
+        <location filename="../snmpsession.cpp" line="43" />
         <source>Could not create IPv4 and IPv6 sessions.
 %1
 Aborting.</source>
         <translation>Δεν ήταν δυνατή η δημιουργία συνεδριών IPv4 και IPv6.
 %1
-Διακόπτεται.</translation>
+Ματαίωση.</translation>
     </message>
     <message>
+        <location filename="../snmpsession.cpp" line="50" />
         <source>Could not create IPv6 session.
 %1</source>
         <translation>Δεν ήταν δυνατή η δημιουργία συνεδρίας IPv6.
 %1</translation>
     </message>
     <message>
+        <location filename="../snmpsession.cpp" line="62" />
         <source>Could not create IPv4 session.
 %1
 Aborting.</source>
         <translation>Δεν ήταν δυνατή η δημιουργία συνεδρίας IPv4.
 %1
-Διακόπτεται.</translation>
+Ματαίωση.</translation>
     </message>
     <message>
+        <location filename="../snmpsession.cpp" line="72" />
         <source>Could not create IPv6 session.
 %1
 Aborting.</source>
         <translation>Δεν ήταν δυνατή η δημιουργία συνεδρίας IPv6.
 %1
-Διακόπτεται.</translation>
+Ματαίωση.</translation>
     </message>
     <message>
+        <location filename="../snmpsession.cpp" line="79" />
         <source>No transport protocol enabled. Aborting.</source>
-        <translation>Δεν έχει ενεργοποιηθεί κανένα πρωτόκολλο μεταφοράς. Η διαδικασία διακόπτεται.</translation>
+        <translation>Δεν είναι ενεργοποιημένο κανένα πρωτόκολλο μεταφοράς. Ματαίωση.</translation>
     </message>
     <message>
+        <location filename="../vbview.cpp" line="170" />
+        <location filename="../vbview.cpp" line="181" />
         <source>The agent rejected the request</source>
         <translation>Ο πράκτορας απέρριψε το αίτημα</translation>
     </message>
     <message>
+        <location filename="../vbview.cpp" line="174" />
+        <location filename="../vbview.cpp" line="184" />
         <source>The agent rejected the request: %1</source>
         <translation>Ο πράκτορας απέρριψε το αίτημα: %1</translation>
+    </message>
+    <message>
+        <location filename="../agentsimsender.cpp" line="251" />
+        <source>SNMPv1 has no confirmed notifications; an inform needs v2c or v3.</source>
+        <translation>Το SNMPv1 δεν έχει επιβεβαιωμένες ειδοποιήσεις· ένα Inform απαιτεί v2c ή v3.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimsender.cpp" line="276" />
+        <source>The enterprise OID %1 is not numeric dotted form.</source>
+        <translation>Το enterprise OID %1 δεν είναι σε αριθμητική μορφή με τελείες.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimsender.cpp" line="300" />
+        <source>The notification's mandatory varbinds could not be encoded.</source>
+        <translation>Δεν ήταν δυνατή η κωδικοποίηση των υποχρεωτικών varbinds της ειδοποίησης.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimsender.cpp" line="319" />
+        <source>The varbind %1 = %2 cannot be encoded.</source>
+        <translation>Το varbind %1 = %2 δεν μπορεί να κωδικοποιηθεί.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimsendwire.cpp" line="73" />
+        <source>The USM user %1 could not be seeded into the engine's user table.</source>
+        <translation>Δεν ήταν δυνατή η καταχώριση του χρήστη USM %1 στον πίνακα χρηστών του engine.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimsendwire.cpp" line="87" />
+        <source>The sender session to %1 could not be opened: %2</source>
+        <translation>Δεν ήταν δυνατό το άνοιγμα της συνεδρίας αποστολέα προς %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimsendwire.cpp" line="111" />
+        <source>the library refused the message: %1</source>
+        <translation>η βιβλιοθήκη απέρριψε το μήνυμα: %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="102" />
+        <source>Invalid address or DNS name: %1</source>
+        <translation>Μη έγκυρη διεύθυνση ή όνομα DNS: %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="215" />
+        <location filename="../snmpengine_snmpplusplus.cpp" line="521" />
+        <source>The engine is not bound to a target</source>
+        <translation>Ο engine δεν έχει δεσμευτεί σε στόχο</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="242" />
+        <source>The request is not a command the engine can send</source>
+        <translation>Το αίτημα δεν είναι εντολή που μπορεί να στείλει ο engine</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="386" />
+        <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
+%3
+
+Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
+        <translation>Ο πράκτορας στο %1:%2 δεν απάντησε στο αίτημα engine-ID του RFC 5343:
+%3
+
+Είτε η σύνδεση TLS δεν δημιουργήθηκε ποτέ, είτε δημιουργήθηκε και ο πράκτορας δεν απαντά στο snmpEngineID.0. Βεβαιωθείτε ότι ο πράκτορας παρέχει TLS σε αυτήν τη θύρα και ότι εμπιστεύεται αυτό το πιστοποιητικό πελάτη· αν ισχύουν και τα δύο, καταχωρίστε το engine ID του πράκτορα στο πεδίο context SNMPv3 του προφίλ.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="404" />
+        <source>The TLS connection to %1:%2 failed before the engine ID exchange:
+%3
+
+Check that the agent accepts TLS on that port, and that it trusts this client certificate.</source>
+        <translation>Η σύνδεση TLS με %1:%2 απέτυχε πριν από την ανταλλαγή engine ID:
+%3
+
+Ελέγξτε ότι ο πράκτορας δέχεται TLS σε αυτή τη θύρα και ότι εμπιστεύεται αυτό το πιστοποιητικό πελάτη.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="416" />
+        <source>The agent's engine ID reply contained no varbind.
+
+Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
+        <translation>Η απάντηση του πράκτορα για το engine ID δεν περιείχε varbind.
+
+Εισαγάγετε το engine ID του πράκτορα στο πεδίο context SNMPv3 του προφίλ.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="428" />
+        <source>The agent answered the engine ID request with %1.
+
+Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
+        <translation>Ο πράκτορας απάντησε στο αίτημα engine ID με %1.
+
+Εισαγάγετε το engine ID του πράκτορα στο πεδίο context SNMPv3 του προφίλ.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="439" />
+        <source>The agent returned an empty engine ID.
+
+Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
+        <translation>Ο πράκτορας επέστρεψε κενό engine ID.
+
+Εισαγάγετε το engine ID του πράκτορα στο πεδίο context SNMPv3 του προφίλ.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="549" />
+        <source>This operation is not routed through the engine yet</source>
+        <translation>Αυτή η λειτουργία δεν δρομολογείται ακόμη μέσω της μηχανής</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="611" />
+        <source>Invalid trap listener specification: %1</source>
+        <translation>Μη έγκυρη προδιαγραφή ακροατή trap: %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="729" />
+        <source>The trap receiver is not running</source>
+        <translation>Ο δέκτης trap δεν εκτελείται</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="736" />
+        <source>No notification arrived from %1</source>
+        <translation>Δεν έφτασε ειδοποίηση από %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="844" />
+        <source>the file has no entry for this installation</source>
+        <translation>το αρχείο δεν έχει καταχώριση για αυτήν την εγκατάσταση</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="846" />
+        <source>the file could not be opened</source>
+        <translation>δεν ήταν δυνατό το άνοιγμα του αρχείου</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="848" />
+        <source>the stored engine ID is too long</source>
+        <translation>το αποθηκευμένο engine ID είναι πολύ μεγάλο</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="850" />
+        <source>the file is damaged</source>
+        <translation>το αρχείο είναι κατεστραμμένο</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="852" />
+        <source>the file could not be created (is the directory writable?)</source>
+        <translation>δεν ήταν δυνατή η δημιουργία του αρχείου (είναι εγγράψιμος ο κατάλογος;)</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="855" />
+        <source>the new file could not be moved into place</source>
+        <translation>δεν ήταν δυνατή η μετακίνηση του νέου αρχείου στη θέση του</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="857" />
+        <source>status %1</source>
+        <translation>κατάσταση %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_snmpplusplus.cpp" line="866" />
+        <source>The engine has no SNMPv3 user model</source>
+        <translation>Η μηχανή δεν διαθέτει μοντέλο χρήστη SNMPv3</translation>
     </message>
 </context>
 <context>
     <name>QueryDetailDialog</name>
     <message>
+        <location filename="../querydetail.cpp" line="70" />
+        <location filename="../querydetail.cpp" line="81" />
         <source>Copy OID</source>
         <translation>Αντιγραφή OID</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="71" />
         <source>Copy the numeric instance OID to the clipboard</source>
-        <translation>Αντιγραφή του αριθμητικού OID περίπτωσης στο πρόχειρο</translation>
+        <translation>Αντιγραφή του αριθμητικού OID του στιγμιότυπου στο πρόχειρο</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="79" />
         <source>Copied</source>
         <translation>Αντιγράφηκε</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="142" />
         <source>OID</source>
         <translation>OID</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="143" />
         <source>Instance</source>
         <translation>Περίπτωση</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="144" />
         <source>MIB</source>
         <translation>MIB</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="145" />
         <source>Also defined by</source>
         <translation>Ορίζεται επίσης από</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="146" />
         <source>Syntax</source>
         <translation>Σύνταξη</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="147" />
         <source>Base type</source>
         <translation>Βασικός τύπος</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="148" />
         <source>Access</source>
         <translation>Πρόσβαση</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="149" />
         <source>Status</source>
         <translation>Κατάσταση</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="150" />
         <source>DefVal</source>
         <translation>DefVal</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="151" />
         <source>Indexes</source>
         <translation>Ευρετήρια</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="152" />
         <source>Units</source>
         <translation>Μονάδες</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="153" />
         <source>Values</source>
         <translation>Τιμές</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="154" />
         <source>Reference</source>
         <translation>Αναφορά</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="160" />
         <source>This OID is not defined by any loaded MIB module. Load the module that declares it to see its syntax, access and description.</source>
         <translation>Αυτό το OID δεν ορίζεται από κανένα φορτωμένο άρθρωμα MIB. Φορτώστε το άρθρωμα που το δηλώνει για να δείτε τη σύνταξη, την πρόσβαση και την περιγραφή του.</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="170" />
+        <location filename="../querydetail.cpp" line="203" />
         <source>Value</source>
         <translation>Τιμή</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="179" />
         <source>Show hex</source>
-        <translation>Εμφάνιση δεκαεξαδικών</translation>
+        <translation>Εμφάνιση hex</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="180" />
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>
-        <translation>Εμφάνιση των byte που έστειλε ο πράκτορας ως δεκαεξαδική αποτύπωση (hex dump) αντί για το μορφοποιημένο κείμενο</translation>
+        <translation>Εμφάνιση των byte που έστειλε ο πράκτορας ως hex dump αντί για το αποδιδόμενο κείμενο</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="205" />
         <source>The value this agent returned, in the form its syntax defines</source>
         <translation>Η τιμή που επέστρεψε αυτός ο πράκτορας, στη μορφή που ορίζει η σύνταξή της</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="224" />
         <source>Wire type</source>
         <translation>Τύπος κωδικοποίησης</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="228" />
         <source>Description</source>
         <translation>Περιγραφή</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="247" />
         <source>&amp;Get</source>
         <translation>&amp;Λήψη</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="248" />
         <source>Get &amp;Next</source>
-        <translation>Λήψη &amp;επόμενης</translation>
+        <translation>Λήψη &amp;Επόμενου</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="249" />
         <source>&amp;Walk Subtree</source>
-        <translation>&amp;Περιήγηση υποδέντρου</translation>
+        <translation>Περιήγηση &amp;Υποδέντρου</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="250" />
         <source>&amp;Table View</source>
-        <translation>&amp;Προβολή πίνακα</translation>
+        <translation>Προβολή &amp;Πίνακα</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="251" />
         <source>S&amp;et…</source>
         <translation>Ο&amp;ρισμός…</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="253" />
         <source>Read this exact instance again (GET)</source>
-        <translation>Επανάγνωση αυτής της ακριβούς περίπτωσης (GET)</translation>
+        <translation>Διαβάστε ξανά αυτήν την ακριβή περίπτωση (GET)</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="254" />
         <source>Read the next instance in the tree (GETNEXT)</source>
-        <translation>Ανάγνωση της επόμενης περίπτωσης στο δέντρο (GETNEXT)</translation>
+        <translation>Διαβάστε την επόμενη περίπτωση στο δέντρο (GETNEXT)</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="255" />
         <source>Walk every instance at or below this object</source>
-        <translation>Περιήγηση σε κάθε περίπτωση σε αυτό ή κάτω από αυτό το αντικείμενο</translation>
+        <translation>Περιήγηση σε κάθε περίπτωση σε ή κάτω από αυτό το αντικείμενο</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="256" />
         <source>Open the MIB table this object belongs to</source>
-        <translation>Άνοιγμα του πίνακα MIB στον οποίο ανήκει αυτό το αντικείμενο</translation>
+        <translation>Ανοίξτε τον πίνακα MIB στον οποίο ανήκει αυτό το αντικείμενο</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="257" />
         <source>Open the type-aware value editor and send a SET</source>
-        <translation>Άνοιγμα του επεξεργαστή τιμών με επίγνωση του τύπου και αποστολή SET</translation>
+        <translation>Ανοίξτε τον επεξεργαστή τιμών με επίγνωση τύπου και στείλτε ένα SET</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="259" />
         <source>Copy &amp;Value</source>
-        <translation>Αντιγραφή &amp;τιμής</translation>
+        <translation>Αντιγραφή &amp;Τιμής</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="260" />
         <source>Copy &amp;Row</source>
-        <translation>Αντιγραφή &amp;γραμμής</translation>
+        <translation>Αντιγραφή &amp;Γραμμής</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="261" />
         <source>&amp;Close</source>
         <translation>&amp;Κλείσιμο</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="417" />
         <source>(no MIB name)</source>
         <translation>(χωρίς όνομα MIB)</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="431" />
         <source>Unresolved object</source>
         <translation>Μη επιλυμένο αντικείμενο</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="472" />
         <source>Derived from the INDEX clause of the row this column belongs to.</source>
-        <translation>Προέρχεται από τη ρήτρα INDEX της γραμμής στην οποία ανήκει αυτή η στήλη.</translation>
+        <translation>Προκύπτει από τη ρήτρα INDEX της γραμμής στην οποία ανήκει αυτή η στήλη.</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="487" />
         <source>%1 byte(s)</source>
-        <translation>%1 bytes</translation>
+        <translation>%1 byte</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="490" />
         <source>%1 character(s)</source>
         <translation>%1 χαρακτήρες</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="533" />
         <source>This object is not part of a MIB table</source>
         <translation>Αυτό το αντικείμενο δεν ανήκει σε πίνακα MIB</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="534" />
         <source>Open the table this object belongs to</source>
-        <translation>Άνοιγμα του πίνακα στον οποίο ανήκει αυτό το αντικείμενο</translation>
+        <translation>Ανοίξτε τον πίνακα στον οποίο ανήκει αυτό το αντικείμενο</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="536" />
         <source>%1 — Variable Binding</source>
         <translation>%1 — Δέσμευση μεταβλητής</translation>
     </message>
     <message>
+        <location filename="../querydetail.cpp" line="581" />
         <source>%1 byte(s) selected from 0x%2</source>
-        <translation>Επιλέχθηκαν %1 byte από 0x%2</translation>
+        <translation>%1 byte επιλέχθηκαν από το 0x%2</translation>
     </message>
 </context>
 <context>
     <name>QueryResultModel</name>
     <message>
+        <location filename="../querymodels.cpp" line="91" />
         <source>raw: </source>
         <translation>ακατέργαστο: </translation>
     </message>
     <message>
+        <location filename="../querymodels.cpp" line="166" />
         <source>Object</source>
         <translation>Αντικείμενο</translation>
     </message>
     <message>
+        <location filename="../querymodels.cpp" line="168" />
         <source>Type</source>
         <translation>Τύπος</translation>
     </message>
     <message>
+        <location filename="../querymodels.cpp" line="169" />
         <source>Status</source>
         <translation>Κατάσταση</translation>
     </message>
     <message>
+        <location filename="../querymodels.cpp" line="170" />
         <source>Value</source>
         <translation>Τιμή</translation>
     </message>
@@ -3619,10 +5230,12 @@ Aborting.</source>
 <context>
     <name>QueryTableModel</name>
     <message>
+        <location filename="../querymodels.cpp" line="264" />
         <source>not available</source>
         <translation>μη διαθέσιμο</translation>
     </message>
     <message>
+        <location filename="../querymodels.cpp" line="285" />
         <source>Index instance %1</source>
         <translation>Περίπτωση ευρετηρίου %1</translation>
     </message>
@@ -3630,114 +5243,143 @@ Aborting.</source>
 <context>
     <name>QueryView</name>
     <message>
+        <location filename="../queryview.cpp" line="125" />
         <source>Filter results by OID, name or value</source>
         <translation>Φιλτράρισμα αποτελεσμάτων με OID, όνομα ή τιμή</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="127" />
         <source>Filter results</source>
         <translation>Φιλτράρισμα αποτελεσμάτων</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="129" />
         <source>Hide errors</source>
         <translation>Απόκρυψη σφαλμάτων</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="130" />
         <source>Hide rows whose status reports an exception (No Such Object, No Such Instance)</source>
         <translation>Απόκρυψη γραμμών των οποίων η κατάσταση αναφέρει εξαίρεση (No Such Object, No Such Instance)</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="133" />
         <source>Copy</source>
         <translation>Αντιγραφή</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="134" />
         <source>Copy the selected rows as tab-separated text (Ctrl+C)</source>
-        <translation>Αντιγραφή των επιλεγμένων γραμμών ως κείμενο διαχωρισμένο με Tab (Ctrl+C)</translation>
+        <translation>Αντιγραφή των επιλεγμένων γραμμών ως κείμενο διαχωρισμένο με tab (Ctrl+C)</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="136" />
         <source>Copy all</source>
         <translation>Αντιγραφή όλων</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="137" />
         <source>Copy every visible row, with a header line</source>
         <translation>Αντιγραφή κάθε ορατής γραμμής, με γραμμή κεφαλίδας</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="139" />
         <source>Export CSV</source>
         <translation>Εξαγωγή CSV</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="140" />
         <source>Write the visible rows to a CSV file (RFC 4180)</source>
         <translation>Εγγραφή των ορατών γραμμών σε αρχείο CSV (RFC 4180)</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="250" />
         <source>Query results</source>
         <translation>Αποτελέσματα ερωτήματος</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="251" />
         <source>Table view result</source>
         <translation>Αποτέλεσμα προβολής πίνακα</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="253" />
         <source>No query has been run yet</source>
-        <translation>Δεν έχει εκτελεστεί ακόμη κανένα ερώτημα</translation>
+        <translation>Δεν έχει εκτελεστεί ακόμη ερώτημα</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="455" />
         <source>%1 of %2 rows</source>
         <translation>%1 από %2 γραμμές</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="639" />
         <source>Export Query Results</source>
         <translation>Εξαγωγή αποτελεσμάτων ερωτήματος</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="639" />
         <source>CSV files (*.csv)</source>
         <translation>Αρχεία CSV (*.csv)</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="647" />
+        <location filename="../queryview.cpp" line="655" />
         <source>Could not write %1: %2</source>
         <translation>Δεν ήταν δυνατή η εγγραφή στο %1: %2</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="660" />
         <source>Exported %1 rows to %2</source>
-        <translation>Έγινε εξαγωγή %1 γραμμών στο %2</translation>
+        <translation>Εξήχθησαν %1 γραμμές στο %2</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="706" />
         <source>Show Details…</source>
         <translation>Εμφάνιση λεπτομερειών…</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="708" />
         <source>Get</source>
-        <translation>Λήψη</translation>
+        <translation>Get</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="709" />
         <source>Get Next</source>
-        <translation>Λήψη επόμενου</translation>
+        <translation>Get Next</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="710" />
         <source>Walk Subtree</source>
         <translation>Περιήγηση υποδέντρου</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="711" />
         <source>Table View</source>
         <translation>Προβολή πίνακα</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="713" />
         <source>Set…</source>
-        <translation>Ορισμός…</translation>
+        <translation>Set…</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="714" />
         <source>Add to Watches</source>
-        <translation>Προσθήκη στην παρακολούθηση</translation>
+        <translation>Προσθήκη στα στοιχεία παρακολούθησης</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="718" />
         <source>Copy Cell</source>
         <translation>Αντιγραφή κελιού</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="719" />
         <source>Copy Row</source>
         <translation>Αντιγραφή γραμμής</translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="721" />
         <source>Copy All Rows</source>
         <translation>Αντιγραφή όλων των γραμμών</translation>
     </message>
@@ -3745,46 +5387,57 @@ Aborting.</source>
 <context>
     <name>ReplaceDialog</name>
     <message>
+        <location filename="../replace.ui" line="16" />
         <source>Replace Text</source>
         <translation>Αντικατάσταση κειμένου</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="39" />
         <source>R&amp;eplace:</source>
         <translation>Α&amp;ντικατάσταση:</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="52" />
         <source>&amp;Find:</source>
         <translation>&amp;Εύρεση:</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="99" />
         <source>Options</source>
         <translation>Επιλογές</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="120" />
         <source>&amp;Whole words only</source>
         <translation>&amp;Μόνο ολόκληρες λέξεις</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="127" />
         <source>Case &amp;sensitive</source>
         <translation>Διάκριση &amp;πεζών/κεφαλαίων</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="134" />
         <source>Search &amp;backward</source>
         <translation>Αναζήτηση &amp;προς τα πίσω</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="175" />
         <source>&amp;Replace</source>
         <translation>&amp;Αντικατάσταση</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="165" />
         <source>Find &amp;Next</source>
         <translation>Εύρεση &amp;επόμενου</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="196" />
         <source>Replace &amp;All</source>
         <translation>Αντικατάσταση &amp;όλων</translation>
     </message>
     <message>
+        <location filename="../replace.ui" line="186" />
         <source>&amp;Close</source>
         <translation>&amp;Κλείσιμο</translation>
     </message>
@@ -3792,546 +5445,329 @@ Aborting.</source>
 <context>
     <name>SnmpBValueParser</name>
     <message>
+        <location filename="../valueparser.cpp" line="99" />
         <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>
-        <translation>Το %1 είναι εκτός του εύρους που επιτρέπει αυτός ο τύπος (%2). Πληκτρολογήστε μια τιμή εντός του εύρους ή μια ονομαστική τιμή.%3</translation>
+        <translation>Το %1 είναι εκτός του εύρους που επιτρέπει αυτός ο τύπος (%2). Πληκτρολογήστε μια τιμή ανάμεσα σε αυτά ή μια ονομασμένη τιμή.%3</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="104" />
         <source> The type is %1.</source>
         <translation> Ο τύπος είναι %1.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="130" />
         <source>%1 is longer than TimeTicks can carry. The counter holds hundredths of a second, 0 to 4294967295 -- about 497 days -- so a longer duration cannot be set.</source>
-        <translation>Το %1 είναι μεγαλύτερο από ό,τι μπορεί να μεταφέρει το TimeTicks. Ο μετρητής περιέχει εκατοστά του δευτερολέπτου, 0 έως 4294967295 -- περίπου 497 ημέρες -- επομένως δεν μπορεί να οριστεί μεγαλύτερη διάρκεια.</translation>
+        <translation>Το %1 είναι μεγαλύτερο από αυτό που μπορεί να μεταφέρει το TimeTicks. Ο μετρητής μετρά εκατοστά του δευτερολέπτου, 0 έως 4294967295 -- περίπου 497 ημέρες -- οπότε δεν μπορεί να οριστεί μεγαλύτερη διάρκεια.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="139" />
         <source>Hex must be even-length digits after 0x, for example 0x00a1ff. Plain text is also accepted and is sent as its UTF-8 bytes.</source>
-        <translation>Το δεκαεξαδικό πρέπει να έχει ζυγό αριθμό ψηφίων μετά το 0x, για παράδειγμα 0x00a1ff. Γίνεται επίσης δεκτό απλό κείμενο και αποστέλλεται ως τα byte UTF-8 του.</translation>
+        <translation>Το Hex πρέπει να αποτελείται από ζυγό αριθμό ψηφίων μετά το 0x, για παράδειγμα 0x00a1ff. Γίνεται επίσης δεκτό απλό κείμενο, το οποίο αποστέλλεται ως τα byte UTF-8 του.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="243" />
         <source>%1 is not a named value of this type. The named values are: %2.</source>
-        <translation>Το %1 δεν είναι ονομαστική τιμή αυτού του τύπου. Οι ονομαστικές τιμές είναι: %2.</translation>
+        <translation>Το %1 δεν είναι ονομασμένη τιμή αυτού του τύπου. Οι ονομασμένες τιμές είναι: %2.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="250" />
         <source>%1 and %2 name different values. Type the label alone, the number alone, or fix the number in brackets.</source>
-        <translation>Το %1 και το %2 δηλώνουν διαφορετικές τιμές. Πληκτρολογήστε μόνο την ετικέτα, μόνο τον αριθμό ή διορθώστε τον αριθμό μέσα στις αγκύλες.</translation>
+        <translation>Το %1 και το %2 αντιστοιχούν σε διαφορετικές τιμές. Πληκτρολογήστε μόνο την ετικέτα, μόνο τον αριθμό ή διορθώστε τον αριθμό μέσα στις αγκύλες.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="284" />
         <source>%1 is not a named value of this type. The named values are: %2. A plain number is also accepted.</source>
-        <translation>Το %1 δεν είναι ονομαστική τιμή αυτού του τύπου. Οι ονομαστικές τιμές είναι: %2. Γίνεται επίσης δεκτός ένας απλός αριθμός.</translation>
+        <translation>Το %1 δεν είναι ονομασμένη τιμή αυτού του τύπου. Οι ονομασμένες τιμές είναι: %2. Γίνεται επίσης δεκτός ένας απλός αριθμός.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="298" />
         <source>%1 is not a non-negative number. Counters count up: type a value from 0 to 4294967295.</source>
-        <translation>Το %1 δεν είναι μη αρνητικός αριθμός. Οι μετρητές μετρούν προς τα πάνω: πληκτρολογήστε μια τιμή από 0 έως 4294967295.</translation>
+        <translation>Το %1 δεν είναι μη αρνητικός αριθμός. Οι μετρητές μετρούν ανοδικά: πληκτρολογήστε μια τιμή από 0 έως 4294967295.</translation>
     </message>
     <message>
-        <source>%1 is not a whole number. Type a number, or a named value in the form &quot;label (number)&quot;.</source>
-        <translation>Το %1 δεν είναι ακέραιος αριθμός. Πληκτρολογήστε έναν αριθμό ή μια ονομαστική τιμή στη μορφή &quot;ετικέτα (αριθμός)&quot;.</translation>
+        <location filename="../valueparser.cpp" line="312" />
+        <source>%1 is not a whole number. Type a number, or a named value in the form "label (number)".</source>
+        <translation>Το %1 δεν είναι ακέραιος αριθμός. Πληκτρολογήστε έναν αριθμό ή μια ονομασμένη τιμή με τη μορφή "ετικέτα (αριθμός)".</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="375" />
         <source>Integer32</source>
         <translation>Integer32</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="378" />
         <source>Counter32</source>
         <translation>Counter32</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="381" />
         <source>Gauge32</source>
         <translation>Gauge32</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="389" />
         <source>%1 is not a 64-bit counter value. Type a number from 0 to 18446744073709551615.</source>
-        <translation>Το %1 δεν είναι τιμή μετρητή 64 bit. Πληκτρολογήστε αριθμό από 0 έως 18446744073709551615.</translation>
+        <translation>Το %1 δεν είναι τιμή μετρητή 64 bit. Πληκτρολογήστε έναν αριθμό από 0 έως 18446744073709551615.</translation>
     </message>
     <message>
-        <source>%1 is not a duration. Type the form this application shows (for example &quot;14d 06:56:07.89&quot; or &quot;7.89&quot;) or the raw hundredths of a second.</source>
-        <translation>Το %1 δεν είναι διάρκεια. Πληκτρολογήστε τη μορφή που εμφανίζει αυτή η εφαρμογή (για παράδειγμα &quot;14d 06:56:07.89&quot; ή &quot;7.89&quot;) ή την ακατέργαστη τιμή σε εκατοστά του δευτερολέπτου.</translation>
+        <location filename="../valueparser.cpp" line="430" />
+        <source>%1 is not a duration. Type the form this application shows (for example "14d 06:56:07.89" or "7.89") or the raw hundredths of a second.</source>
+        <translation>Το %1 δεν είναι διάρκεια. Πληκτρολογήστε τη μορφή που εμφανίζει αυτή η εφαρμογή (για παράδειγμα "14d 06:56:07.89" ή "7.89") ή τον ακατέργαστο αριθμό σε εκατοστά του δευτερολέπτου.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="537" />
         <source>%1 is too high. This form accepts bit numbers up to 1023, and no MIB names bits beyond a few dozen; a longer value goes in as hex (for example 0x00a1ff).</source>
-        <translation>Το %1 είναι πολύ μεγάλο. Αυτή η φόρμα δέχεται αριθμούς bit έως 1023 και κανένα MIB δεν ονομάζει bit πέρα από μερικές δεκάδες· μια μεγαλύτερη τιμή εισάγεται ως δεκαεξαδική (για παράδειγμα 0x00a1ff).</translation>
+        <translation>Το %1 είναι πολύ μεγάλο. Αυτή η φόρμα δέχεται αριθμούς bit έως 1023 και κανένα MIB δεν ονομάζει bits πέρα από μερικές δεκάδες· μια μεγαλύτερη τιμή εισάγεται ως δεκαεξαδικό (για παράδειγμα 0x00a1ff).</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="550" />
         <source>%1 is not a bit name of this type. The named bits are: %2. Bit numbers and 0x hex are also accepted.</source>
-        <translation>Το %1 δεν είναι όνομα bit αυτού του τύπου. Τα ονομασμένα bit είναι: %2. Γίνονται επίσης δεκτοί αριθμοί bit και δεκαεξαδική μορφή 0x.</translation>
+        <translation>Το %1 δεν είναι όνομα bit αυτού του τύπου. Τα ονομασμένα bits είναι: %2. Γίνονται επίσης δεκτοί αριθμοί bit και δεκαεξαδικές τιμές 0x.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="589" />
         <source>%1 is not an OBJECT IDENTIFIER value. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0); the raw column of a result row is exactly this form.</source>
-        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER. Πληκτρολογήστε τη με τελείες και αριθμητικά (για παράδειγμα 1.3.6.1.2.1.1.5.0)· η ακατέργαστη στήλη μιας γραμμής αποτελέσματος έχει ακριβώς αυτή τη μορφή.</translation>
+        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER. Πληκτρολογήστε την με τελείες και αριθμούς (για παράδειγμα 1.3.6.1.2.1.1.5.0)· η ακατέργαστη στήλη μιας γραμμής αποτελέσματος έχει ακριβώς αυτή τη μορφή.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="626" />
         <source>%1 does not have four bytes. An IPv4 address is four bytes: type it dotted (192.0.2.10), or give exactly four hex bytes (0x0a171713).</source>
-        <translation>Το %1 δεν έχει τέσσερα byte. Μια διεύθυνση IPv4 είναι τέσσερα byte: πληκτρολογήστε τη με τελείες (192.0.2.10) ή δώστε ακριβώς τέσσερα δεκαεξαδικά byte (0x0a171713).</translation>
+        <translation>Το %1 δεν έχει τέσσερα byte. Μια διεύθυνση IPv4 είναι τέσσερα byte: πληκτρολογήστε την με τελείες (192.0.2.10) ή δώστε ακριβώς τέσσερα δεκαεξαδικά byte (0x0a171713).</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="639" />
         <source>%1 is not an IPv4 address. Type it dotted (for example 192.0.2.10).</source>
-        <translation>Το %1 δεν είναι διεύθυνση IPv4. Πληκτρολογήστε τη με τελείες (για παράδειγμα 192.0.2.10).</translation>
+        <translation>Το %1 δεν είναι διεύθυνση IPv4. Πληκτρολογήστε την με τελείες (για παράδειγμα 192.0.2.10).</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="646" />
         <source>This syntax cannot be set.</source>
         <translation>Αυτή η σύνταξη δεν μπορεί να οριστεί.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="658" />
         <source>The OID is empty. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0).</source>
-        <translation>Το OID είναι κενό. Πληκτρολογήστε το με τελείες και αριθμητικά (για παράδειγμα 1.3.6.1.2.1.1.5.0).</translation>
+        <translation>Το OID είναι κενό. Πληκτρολογήστε το με τελείες και αριθμούς (για παράδειγμα 1.3.6.1.2.1.1.5.0).</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="663" />
         <source>%1 is not an OBJECT IDENTIFIER value. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0), with at most 128 arcs.</source>
-        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER. Πληκτρολογήστε τη με τελείες και αριθμητικά (για παράδειγμα 1.3.6.1.2.1.1.5.0), με το πολύ 128 τμήματα.</translation>
+        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER. Πληκτρολογήστε την με τελείες και αριθμούς (για παράδειγμα 1.3.6.1.2.1.1.5.0), με το πολύ 128 τόξα.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="673" />
         <source>%1 is not an OBJECT IDENTIFIER value: arc %2 is not a number. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0).</source>
-        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER: το τμήμα %2 δεν είναι αριθμός. Πληκτρολογήστε τη με τελείες και αριθμητικά (για παράδειγμα 1.3.6.1.2.1.1.5.0).</translation>
+        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER: το τόξο %2 δεν είναι αριθμός. Πληκτρολογήστε την με τελείες και αριθμούς (για παράδειγμα 1.3.6.1.2.1.1.5.0).</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="682" />
         <source>%1 is not an OBJECT IDENTIFIER value: arc %2 does not fit an unsigned subidentifier.</source>
-        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER: το τμήμα %2 δεν χωρά σε ανυπόγραφο υποαναγνωριστικό.</translation>
+        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER: το τόξο %2 δεν χωράει σε μη προσημασμένο υποαναγνωριστικό.</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="690" />
         <source>%1 is not an OBJECT IDENTIFIER value: under %2 the second arc is at most 39 (RFC 2578 section 3.5).</source>
-        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER: με πρώτο τμήμα το %2, το δεύτερο τμήμα είναι το πολύ 39 (RFC 2578 ενότητα 3.5).</translation>
+        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER: κάτω από το %2 το δεύτερο τόξο είναι το πολύ 39 (RFC 2578 ενότητα 3.5).</translation>
     </message>
     <message>
+        <location filename="../valueparser.cpp" line="696" />
         <source>%1 is not an OBJECT IDENTIFIER value: the first arc is at most 2 (RFC 2578 section 3.5).</source>
-        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER: το πρώτο τμήμα είναι το πολύ 2 (RFC 2578 ενότητα 3.5).</translation>
+        <translation>Το %1 δεν είναι τιμή OBJECT IDENTIFIER: το πρώτο τόξο είναι το πολύ 2 (RFC 2578 ενότητα 3.5).</translation>
     </message>
 </context>
 <context>
     <name>Snmpb</name>
     <message>
+        <location filename="../snmpb.cpp" line="98" />
+        <location filename="../snmpb.cpp" line="108" />
         <source>Unable to drop root privileges: %1</source>
-        <translation>Αδυναμία παραίτησης από τα δικαιώματα root: %1</translation>
+        <translation>Αδυναμία απόρριψης προνομίων root: %1</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="121" />
+        <location filename="../snmpb.cpp" line="141" />
+        <location filename="../snmpb.cpp" line="639" />
+        <location filename="../snmpb.cpp" line="702" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="440" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
-        <translation>Η φόρτωση MIB κατά την εκκίνηση ολοκληρώθηκε σε %1 ms. Η καρτέλα Καταγραφή αναφέρει πού δαπάνησε χρόνο κάθε φόρτωση (μεταγλώττιση ή κατασκευή δέντρου).</translation>
+        <translation>Η φόρτωση MIB κατά την εκκίνηση ολοκληρώθηκε σε %1 ms. Η καρτέλα Καταγραφή αναφέρει πού δαπάνησε τον χρόνο της κάθε φόρτωσης (μεταγλώττιση έναντι κατασκευής δέντρου).</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="474" />
         <source>MIB Explorer</source>
         <translation>Εξερευνητής MIB</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="521" />
         <source>Query Results</source>
-        <translation>Αποτελέσματα ερωτήματος</translation>
+        <translation>Αποτελέσματα ερωτημάτων</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="522" />
         <source>Watches</source>
-        <translation>Παρακολούθηση</translation>
+        <translation>Παρακολουθήσεις</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="523" />
         <source>Polls</source>
-        <translation>Αναζητήσεις</translation>
+        <translation>Δειγματοληψίες</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="524" />
         <source>Trap Receiver</source>
-        <translation>Δέκτης trap</translation>
+        <translation>Δέκτης Trap</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="525" />
         <source>Log</source>
-        <translation>Ημερολόγιο</translation>
+        <translation>Καταγραφή</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="526" />
         <source>Discovery</source>
         <translation>Ανακάλυψη</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="527" />
         <source>MIB Library</source>
         <translation>Βιβλιοθήκη MIB</translation>
     </message>
     <message>
+        <location filename="../snmpb.cpp" line="633" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
         <translation>Οι ρυθμίσεις δεν μπορούν να αποθηκευτούν: το %1 δεν είναι εγγράψιμο.
 
-Τα προφίλ, οι διαδρομές MIB και η διάταξη παραθύρων θα χαθούν όταν τερματιστεί το SnmpB. Διορθώστε τα δικαιώματα αυτού του καταλόγου ή ορίστε το XDG_CONFIG_HOME σε κατάλογο που σας ανήκει.</translation>
+Τα προφίλ, οι διαδρομές MIB και η διάταξη παραθύρων θα χαθούν όταν τερματιστεί το SnmpB. Διορθώστε τα δικαιώματα αυτού του καταλόγου ή ορίστε το XDG_CONFIG_HOME σε έναν κατάλογο που σας ανήκει.</translation>
     </message>
     <message>
-        <source>The bookmark&apos;s agent &quot;%1&quot; no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
-        <translation>Ο πράκτορας του σελιδοδείκτη &quot;%1&quot; δεν υπάρχει πλέον· ο τρέχων επιλεγμένος πράκτορας παραμένει σε χρήση. Προσθέστε ξανά το προφίλ ή επεξεργαστείτε τον σελιδοδείκτη.</translation>
-    </message>
-    <message>
-        <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
-        <translation>Το OID %1 του σελιδοδείκτη δεν αντιστοιχεί σε αντικείμενο στις φορτωμένες ενότητες MIB. Φορτώστε την ενότητά του ή ελέγξτε τον σελιδοδείκτη.</translation>
-    </message>
-    <message>
-        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href=&quot;mailto:nikos.toutou@protonmail.com&quot;&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href=&quot;mailto:snmpb1@gmail.com&quot;&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href=&quot;https://github.com/nt74/snmpb&quot;&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href=&quot;https://sourceforge.net/projects/snmpb/&quot;&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href=&quot;https://www.agentpp.com&quot;&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href=&quot;https://www.openssl.org&quot;&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href=&quot;https://www.qt.io&quot;&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href=&quot;https://www.gnu.org/licenses/old-licenses/gpl-2.0.html&quot;&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Περιηγητής MIB SNMP, επεξεργαστής MIB και δέκτης trap.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Πνευματικά δικαιώματα&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href=&quot;mailto:nikos.toutou@protonmail.com&quot;&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href=&quot;mailto:snmpb1@gmail.com&quot;&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (αρχικός συγγραφέας)&lt;br&gt;Αρχική σελίδα έργου: &lt;a href=&quot;https://github.com/nt74/snmpb&quot;&gt;github.com/nt74/snmpb&lt;/a&gt;. Αρχικό έργο: &lt;a href=&quot;https://sourceforge.net/projects/snmpb/&quot;&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Υλοποιούμενα πρότυπα&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Απόρρητο USM — AES, RFC 3826&lt;br&gt;Έλεγχος ταυτότητας USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;Το VACM (RFC 3415) είναι μοντέλο ελέγχου πρόσβασης στην πλευρά του πράκτορα και δεν υλοποιείται από εφαρμογή διαχείρισης.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Κατασκευάστηκε με&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href=&quot;https://www.agentpp.com&quot;&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href=&quot;https://www.openssl.org&quot;&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — μεταγλωττιστής MIB&lt;br&gt;Qt %6 — &lt;a href=&quot;https://www.qt.io&quot;&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Άδεια&lt;/b&gt;&lt;br&gt;Αυτό το πρόγραμμα είναι ελεύθερο λογισμικό: μπορείτε να το αναδιανέμετε ή/και να το τροποποιείτε υπό τους όρους της GNU General Public License όπως δημοσιεύεται από το Free Software Foundation, είτε στην έκδοση 2 της Άδειας είτε (κατά την επιλογή σας) σε οποιαδήποτε μεταγενέστερη έκδοση.&lt;br&gt;Αυτό το πρόγραμμα διανέμεται με την ελπίδα ότι θα είναι χρήσιμο, αλλά ΧΩΡΙΣ ΚΑΜΙΑ ΕΓΓΥΗΣΗ· χωρίς μάλιστα την υπονοούμενη εγγύηση ΕΜΠΟΡΕΥΣΙΜΟΤΗΤΑΣ ή ΚΑΤΑΛΛΗΛΟΤΗΤΑΣ ΓΙΑ ΣΥΓΚΕΚΡΙΜΕΝΟ ΣΚΟΠΟ. Δείτε τη GNU General Public License για περισσότερες λεπτομέρειες: &lt;a href=&quot;https://www.gnu.org/licenses/old-licenses/gpl-2.0.html&quot;&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Πηγαίος κώδικας&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
-    </message>
-    <message>
-        <source>About SnmpB</source>
-        <translation>Σχετικά με το SnmpB</translation>
-    </message>
-    <message>
+        <location filename="../snmpb.cpp" line="703" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>Αλλαγή γλώσσας διεπαφής σε %1; Η εφαρμογή θα επανεκκινηθεί.</translation>
     </message>
-</context>
-<context>
-    <name>AgentSimulatorDialog</name>
     <message>
-        <source>SnmpB Agent Simulator</source>
-        <translation>Προσομοιωτής πράκτορα SnmpB</translation>
+        <location filename="../snmpb.cpp" line="757" />
+        <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
+        <translation>Ο πράκτορας "%1" του σελιδοδείκτη δεν υπάρχει πλέον· ο τρέχων επιλεγμένος πράκτορας παραμένει σε χρήση. Προσθέστε ξανά το προφίλ ή επεξεργαστείτε τον σελιδοδείκτη.</translation>
     </message>
     <message>
-        <source>Table rows</source>
-        <translation>Γραμμές πίνακα</translation>
+        <location filename="../snmpb.cpp" line="773" />
+        <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
+        <translation>Το OID %1 του σελιδοδείκτη δεν επιλύεται σε αντικείμενο στις φορτωμένες ενότητες MIB. Φορτώστε την ενότητά του ή ελέγξτε τον σελιδοδείκτη.</translation>
     </message>
     <message>
-        <source> ms</source>
-        <translation> ms</translation>
+        <location filename="../snmpb.cpp" line="1004" />
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Περιηγητής MIB SNMP, επεξεργαστής MIB και δέκτης trap.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Πνευματικά δικαιώματα&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (αρχικός δημιουργός)&lt;br&gt;Αρχική σελίδα έργου: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Αρχικό έργο: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Υποστηριζόμενα πρότυπα&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Απόρρητο USM — AES, RFC 3826&lt;br&gt;Αυθεντικοποίηση USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;Το VACM (RFC 3415) είναι μοντέλο ελέγχου πρόσβασης στην πλευρά του πράκτορα και δεν υλοποιείται από εφαρμογή διαχείρισης.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Χρησιμοποιεί&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — Μεταγλωττιστής MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Άδεια&lt;/b&gt;&lt;br&gt;Το πρόγραμμα αυτό είναι ελεύθερο λογισμικό: μπορείτε να το αναδιανέμετε ή/και να το τροποποιείτε υπό τους όρους της GNU General Public License όπως δημοσιεύεται από το Free Software Foundation, είτε την έκδοση 2 της Άδειας είτε (κατ' επιλογήν σας) οποιαδήποτε μεταγενέστερη έκδοση.&lt;br&gt;Το πρόγραμμα αυτό διανέμεται με την ελπίδα ότι θα είναι χρήσιμο, αλλά ΧΩΡΙΣ ΚΑΜΙΑ ΕΓΓΥΗΣΗ· χωρίς ακόμη και την έμμεση εγγύηση ΕΜΠΟΡΕΥΣΙΜΟΤΗΤΑΣ ή ΚΑΤΑΛΛΗΛΟΤΗΤΑΣ ΓΙΑ ΣΥΓΚΕΚΡΙΜΕΝΟ ΣΚΟΠΟ. Δείτε τη GNU General Public License για περισσότερες λεπτομέρειες: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Πηγαίος κώδικας&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>Minimum delay before each answer</source>
-        <translation>Ελάχιστη καθυστέρηση πριν από κάθε απάντηση</translation>
-    </message>
-    <message>
-        <source>Maximum delay before each answer</source>
-        <translation>Μέγιστη καθυστέρηση πριν από κάθε απάντηση</translation>
-    </message>
-    <message>
-        <source>GETBULK response cap (varbinds)</source>
-        <translation>Όριο απόκρισης GETBULK (varbinds)</translation>
-    </message>
-    <message>
-        <source>Listen on UDP</source>
-        <translation>Ακρόαση σε UDP</translation>
-    </message>
-    <message>
-        <source>Listen on TCP</source>
-        <translation>Ακρόαση σε TCP</translation>
-    </message>
-    <message>
-        <source>Transports</source>
-        <translation>Μεταφορές</translation>
-    </message>
-    <message>
-        <source>Community</source>
-        <translation>Κοινότητα</translation>
-    </message>
-    <message>
-        <source>never</source>
-        <translation>ποτέ</translation>
-    </message>
-    <message>
-        <source>Drop every Nth request</source>
-        <translation>Απόρριψη κάθε Ν-οστής αίτησης</translation>
-    </message>
-    <message>
-        <source>Send only half of each answer</source>
-        <translation>Αποστολή μόνο του μισού κάθε απάντησης</translation>
-    </message>
-    <message>
-        <source>Faults</source>
-        <translation>Σφάλματα</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Κλείσιμο</translation>
-    </message>
-    <message>
-        <source>Closing this window stops the agent and releases the ports.</source>
-        <translation>Το κλείσιμο αυτού του παραθύρου σταματά τον πράκτορα και απελευθερώνει τις θύρες.</translation>
-    </message>
-    <message>
-        <source>Not listening: the community must not be empty (RFC 3584 bounds it at 1..255).</source>
-        <translation>Δεν γίνεται ακρόαση: η κοινότητα δεν πρέπει να είναι κενή (το RFC 3584 την περιορίζει σε 1..255).</translation>
-    </message>
-    <message>
-        <source>Not listening: the community is %1 bytes on the wire, over RFC 3584&apos;s 255 (non-ASCII characters count more than one byte each).</source>
-        <translation>Δεν γίνεται ακρόαση: η κοινότητα είναι %1 byte στο δίκτυο, πάνω από τους 255 του RFC 3584 (οι μη ASCII χαρακτήρες μετρούν περισσότερα από ένα byte ο καθένας).</translation>
-    </message>
-    <message>
-        <source>Not listening: no transport is enabled.</source>
-        <translation>Δεν γίνεται ακρόαση: δεν είναι ενεργοποιημένη καμία μεταφορά.</translation>
-    </message>
-    <message>
-        <source>Listening on %1</source>
-        <translation>Ακρόαση στο %1</translation>
-    </message>
-    <message>
-        <source>Cannot listen on udp:%1: %2</source>
-        <translation>Αδυναμία ακρόασης στο udp:%1: %2</translation>
-    </message>
-    <message>
-        <source>Cannot listen on tcp:%1: %2</source>
-        <translation>Αδυναμία ακρόασης στο tcp:%1: %2</translation>
-    </message>
-    <message>
-        <source>Not listening: the dialog is closed; the ports are released.</source>
-        <translation>Χωρίς ακρόαση: ο διάλογος είναι κλειστός; οι θύρες απελευθερώθηκαν.</translation>
-    </message>
-    <message>
-        <source>Requests: %1, answered: %2, dropped: %3</source>
-        <translation>Αιτήσεις: %1, απαντήθηκαν: %2, απορρίφθηκαν: %3</translation>
-    </message>
-    <message>
-        <source>tcp: malformed BER header, connection closed</source>
-        <translation>tcp: κεφαλίδα BER κακής μορφής, η σύνδεση έκλεισε</translation>
-    </message>
-    <message>
-        <source>tcp: not an SNMP message (tag %1, length %2), connection closed</source>
-        <translation>tcp: δεν είναι μήνυμα SNMP (ετικέτα %1, μήκος %2), η σύνδεση έκλεισε</translation>
-    </message>
-    <message>
-        <source>Request %1: undecodable datagram, dropped</source>
-        <translation>Αίτηση %1: μη αποκωδικοποιήσιμο datagram, απορρίφθηκε</translation>
-    </message>
-    <message>
-        <source>Request %1: undecodable PDU, dropped</source>
-        <translation>Αίτηση %1: μη αποκωδικοποιήσιμο PDU, απορρίφθηκε</translation>
-    </message>
-    <message>
-        <source>Request %1: refused (%2), dropped</source>
-        <translation>Αίτημα %1: δεν έγινε δεκτό (%2), απορρίφθηκε</translation>
-    </message>
-    <message>
-        <source>v3 is not served</source>
-        <translation>Η v3 δεν εξυπηρετείται</translation>
-    </message>
-    <message>
-        <source>wrong community</source>
-        <translation>εσφαλμένη κοινότητα</translation>
-    </message>
-    <message>
-        <source>Request %1: unsupported PDU type %2, dropped</source>
-        <translation>Αίτηση %1: μη υποστηριζόμενος τύπος PDU %2, απορρίφθηκε</translation>
-    </message>
-    <message>
-        <source>Request %1: could not encode the answer</source>
-        <translation>Αίτηση %1: δεν ήταν δυνατή η κωδικοποίηση της απάντησης</translation>
-    </message>
-    <message>
-        <source>Request %1: %2 answered (%3 varbinds), %4 answer(s) so far</source>
-        <translation>Αίτηση %1: απάντηση από %2 (%3 varbinds), %4 απάντηση(εις) μέχρι τώρα</translation>
-    </message>
-    <message>
-        <source>Request %1: dropped on purpose</source>
-        <translation>Αίτηση %1: απορρίφθηκε σκόπιμα</translation>
-    </message>
-    <message>
-        <source>...</source>
-        <translation>...</translation>
-    </message>
-    <message>
-        <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
-        <translation>Αδυναμία ακρόασης στο tls:%1: η θύρα χρησιμοποιείται από τον ακροατή TCP</translation>
-    </message>
-    <message>
-        <source>Client CA bundle</source>
-        <translation>Δέσμη CA πελάτη</translation>
-    </message>
-    <message>
-        <source>Client CA bundle (PEM)</source>
-        <translation>Δέσμη CA πελάτη (PEM)</translation>
-    </message>
-    <message>
-        <source>Key passphrase</source>
-        <translation>Φράση πρόσβασης κλειδιού</translation>
-    </message>
-    <message>
-        <source>Listen on TLS (SNMP over TLS)</source>
-        <translation>Ακρόαση σε TLS (SNMP μέσω TLS)</translation>
-    </message>
-    <message>
-        <source>Listening on %1, community &quot;%2&quot;</source>
-        <translation>Ακρόαση στο %1, κοινότητα &quot;%2&quot;</translation>
-    </message>
-    <message>
-        <source>PEM CA bundle used to verify client certificates</source>
-        <translation>Δέσμη CA PEM που χρησιμοποιείται για επαλήθευση πιστοποιητικών πελάτη</translation>
-    </message>
-    <message>
-        <source>PEM certificate file</source>
-        <translation>Αρχείο πιστοποιητικού PEM</translation>
-    </message>
-    <message>
-        <source>PEM private key file</source>
-        <translation>Αρχείο ιδιωτικού κλειδιού PEM</translation>
-    </message>
-    <message>
-        <source>Require a client certificate</source>
-        <translation>Απαίτηση πιστοποιητικού πελάτη</translation>
-    </message>
-    <message>
-        <source>Server certificate</source>
-        <translation>Πιστοποιητικό διακομιστή</translation>
-    </message>
-    <message>
-        <source>Server certificate (PEM)</source>
-        <translation>Πιστοποιητικό διακομιστή (PEM)</translation>
-    </message>
-    <message>
-        <source>Server key</source>
-        <translation>Κλειδί διακομιστή</translation>
-    </message>
-    <message>
-        <source>Server private key (PEM)</source>
-        <translation>Ιδιωτικό κλειδί διακομιστή (PEM)</translation>
-    </message>
-    <message>
-        <source>TCP port</source>
-        <translation>Θύρα TCP</translation>
-    </message>
-    <message>
-        <source>TLS %1:%2: %3</source>
-        <translation>TLS %1:%2: %3</translation>
-    </message>
-    <message>
-        <source>TLS connection from %1:%2</source>
-        <translation>Σύνδεση TLS από %1:%2</translation>
-    </message>
-    <message>
-        <source>TLS listening on port %1</source>
-        <translation>Ακρόαση TLS στη θύρα %1</translation>
-    </message>
-    <message>
-        <source>TLS port</source>
-        <translation>Θύρα TLS</translation>
-    </message>
-    <message>
-        <source>UDP port</source>
-        <translation>Θύρα UDP</translation>
-    </message>
-    <message>
-        <source>a client CA bundle is needed to verify client certificates</source>
-        <translation>απαιτείται δέσμη CA πελάτη για επαλήθευση πιστοποιητικών πελάτη</translation>
-    </message>
-    <message>
-        <source>certificate file not readable</source>
-        <translation>το αρχείο πιστοποιητικού δεν είναι αναγνώσιμο</translation>
-    </message>
-    <message>
-        <source>certificate is not a valid PEM certificate</source>
-        <translation>το πιστοποιητικό δεν είναι έγκυρο πιστοποιητικό PEM</translation>
-    </message>
-    <message>
-        <source>client CA file holds no PEM certificates</source>
-        <translation>το αρχείο CA πελάτη δεν περιέχει πιστοποιητικά PEM</translation>
-    </message>
-    <message>
-        <source>client CA file not readable</source>
-        <translation>το αρχείο CA πελάτη δεν είναι αναγνώσιμο</translation>
-    </message>
-    <message>
-        <source>key file not readable</source>
-        <translation>το αρχείο κλειδιού δεν είναι αναγνώσιμο</translation>
-    </message>
-    <message>
-        <source>key is not a readable PEM key (wrong passphrase?)</source>
-        <translation>το κλειδί δεν είναι αναγνώσιμο κλειδί PEM (λάθος φράση πρόσβασης;)</translation>
-    </message>
-    <message>
-        <source>tcp port %1</source>
-        <translation>θύρα TCP %1</translation>
-    </message>
-    <message>
-        <source>tcp port %1: %2</source>
-        <translation>θύρα TCP %1: %2</translation>
-    </message>
-    <message>
-        <source>tls port %1</source>
-        <translation>θύρα TLS %1</translation>
-    </message>
-    <message>
-        <source>tls port %1: %2</source>
-        <translation>θύρα TLS %1: %2</translation>
-    </message>
-    <message>
-        <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
-        <translation>θύρα TLS %1: Τα TCP και TLS βασίζονται και τα δύο στο TCP και δεν μπορούν να μοιράζονται αυτή τη θύρα· δώστε σε ένα από αυτά άλλη θύρα</translation>
-    </message>
-    <message>
-        <source>udp port %1</source>
-        <translation>θύρα UDP %1</translation>
-    </message>
-    <message>
-        <source>udp port %1: %2</source>
-        <translation>θύρα UDP %1: %2</translation>
+        <location filename="../snmpb.cpp" line="1062" />
+        <source>About SnmpB</source>
+        <translation>Σχετικά με το SnmpB</translation>
     </message>
 </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
+        <location filename="../timeserieschart.cpp" line="38" />
         <source>Poll graph</source>
         <translation>Γράφημα δειγματοληψίας</translation>
     </message>
     <message>
+        <location filename="../timeserieschart.cpp" line="39" />
         <source>No samples yet. The chart fills as the poll runs.</source>
-        <translation>Δεν υπάρχουν δείγματα ακόμη. Το γράφημα συμπληρώνεται όσο εκτελείται η δειγματοληψία.</translation>
+        <translation>Δεν υπάρχουν ακόμη δείγματα. Το γράφημα συμπληρώνεται όσο εκτελείται η δειγματοληψία.</translation>
     </message>
 </context>
 <context>
     <name>TlsSupport</name>
     <message>
+        <location filename="../tlssupport.cpp" line="64" />
         <source>%1 is not set.</source>
         <translation>Το %1 δεν έχει οριστεί.</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="69" />
         <source>%1 must be an absolute path: %2</source>
         <translation>Το %1 πρέπει να είναι απόλυτη διαδρομή: %2</translation>
     </message>
     <message>
-        <source>%1 must not contain &quot;..&quot;: %2</source>
-        <translation>Το %1 δεν πρέπει να περιέχει &quot;..&quot;: %2</translation>
+        <location filename="../tlssupport.cpp" line="76" />
+        <source>%1 must not contain "..": %2</source>
+        <translation>Το %1 δεν πρέπει να περιέχει "..": %2</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="84" />
         <source>%1 does not exist: %2</source>
         <translation>Το %1 δεν υπάρχει: %2</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="89" />
         <source>%1 is not a directory: %2</source>
-        <translation>Το %1 δεν είναι φάκελος: %2</translation>
+        <translation>Το %1 δεν είναι κατάλογος: %2</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="94" />
         <source>%1 is not a file: %2</source>
         <translation>Το %1 δεν είναι αρχείο: %2</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="116" />
         <source>cannot read the certificate: %1</source>
-        <translation>Αδυναμία ανάγνωσης του πιστοποιητικού: %1</translation>
+        <translation>δεν είναι δυνατή η ανάγνωση του πιστοποιητικού: %1</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="123" />
         <source>not a PEM certificate: %1</source>
-        <translation>Δεν είναι πιστοποιητικό PEM: %1</translation>
+        <translation>δεν είναι πιστοποιητικό PEM: %1</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="135" />
         <source>cannot read the private key: %1</source>
-        <translation>Αδυναμία ανάγνωσης του ιδιωτικού κλειδιού: %1</translation>
+        <translation>Δεν είναι δυνατή η ανάγνωση του ιδιωτικού κλειδιού: %1</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="269" />
         <source>The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.</source>
-        <translation>Το όνομα ασφαλείας TLS είναι κενό. Ο πράκτορας το εξάγει από το πιστοποιητικό πελάτη και ο έλεγχος πρόσβασης γίνεται βάσει αυτού.</translation>
+        <translation>Το όνομα ασφαλείας TLS είναι κενό. Ο πράκτορας το συνάγει από το πιστοποιητικό πελάτη και ο έλεγχος πρόσβασης γίνεται με βάση αυτό.</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="276" />
         <source>Unsupported minimum TLS version.</source>
         <translation>Μη υποστηριζόμενη ελάχιστη έκδοση TLS.</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="313" />
         <source>The private key does not belong to the certificate: %1</source>
         <translation>Το ιδιωτικό κλειδί δεν ανήκει στο πιστοποιητικό: %1</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="321" />
         <source>The client certificate is not valid yet: %1</source>
         <translation>Το πιστοποιητικό πελάτη δεν είναι ακόμη έγκυρο: %1</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="328" />
         <source>The client certificate has expired: %1</source>
         <translation>Το πιστοποιητικό πελάτη έχει λήξει: %1</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="341" />
         <source>Cannot allocate the trust store.</source>
-        <translation>Αδυναμία δέσμευσης της αποθήκης έμπιστων πιστοποιητικών.</translation>
+        <translation>Δεν είναι δυνατή η δέσμευση του αποθετηρίου έμπιστων πιστοποιητικών.</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="352" />
         <source>The trust store does not contain usable CA certificates (for a directory, run c_rehash): %1</source>
-        <translation>Η αποθήκη έμπιστων πιστοποιητικών δεν περιέχει χρησιμοποιήσιμα πιστοποιητικά CA (για φάκελο, εκτελέστε c_rehash): %1</translation>
+        <translation>Το αποθετήριο έμπιστων πιστοποιητικών δεν περιέχει χρησιμοποιήσιμα πιστοποιητικά CA (για κατάλογο, εκτελέστε c_rehash): %1</translation>
     </message>
     <message>
+        <location filename="../tlssupport.cpp" line="367" />
         <source>The pinned fingerprint must be a SHA-256 digest (64 hexadecimal digits).</source>
         <translation>Το καρφιτσωμένο αποτύπωμα πρέπει να είναι σύνοψη SHA-256 (64 δεκαεξαδικά ψηφία).</translation>
     </message>
@@ -4339,85 +5775,111 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>Trap</name>
     <message>
+        <location filename="../trap.cpp" line="264" />
         <source>Trap log (%1)</source>
         <translation>Καταγραφή traps (%1)</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="532" />
         <source>Export All Traps…</source>
         <translation>Εξαγωγή όλων των traps…</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="533" />
         <source>Export Selected Traps…</source>
         <translation>Εξαγωγή επιλεγμένων traps…</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="536" />
         <source>Clear Log</source>
         <translation>Εκκαθάριση καταγραφής</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="562" />
+        <location filename="../trap.cpp" line="575" />
+        <location filename="../trap.cpp" line="595" />
+        <location filename="../trap.cpp" line="644" />
         <source>Export traps</source>
         <translation>Εξαγωγή traps</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="563" />
         <source>There is no trap to export.</source>
         <translation>Δεν υπάρχει trap για εξαγωγή.</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="567" />
         <source>CSV file (*.csv)</source>
         <translation>Αρχείο CSV (*.csv)</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="568" />
         <source>JSON file (*.json)</source>
         <translation>Αρχείο JSON (*.json)</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="596" />
+        <location filename="../trap.cpp" line="645" />
         <source>Cannot write %1: %2</source>
-        <translation>Αδυναμία εγγραφής %1: %2</translation>
+        <translation>Δεν είναι δυνατή η εγγραφή του %1: %2</translation>
     </message>
 </context>
 <context>
     <name>TrapItem</name>
     <message>
+        <location filename="../trap.cpp" line="93" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Όνομα:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="97" />
+        <location filename="../trap.cpp" line="127" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="102" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Μονάδες:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="107" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Module:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ενότητα:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Μονάδα:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="113" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Reference:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Αναφορά:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="115" />
+        <location filename="../trap.cpp" line="121" />
         <source>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="119" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Description:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Περιγραφή:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="135" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Επιχείρηση:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="137" />
         <source>&lt;/table&gt;</source>
         <translation>&lt;/table&gt;</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="144" />
         <source>Community: %1</source>
         <translation>Κοινότητα: %1</translation>
     </message>
     <message>
+        <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>Δεσμεύσεις (%1)</translation>
     </message>
@@ -4425,53 +5887,66 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>TrapReceiver</name>
     <message>
+        <location filename="../trapreceiver.cpp" line="377" />
         <source>Cannot listen on %1: %2</source>
-        <translation>Αδυναμία ακρόασης στο %1: %2</translation>
+        <translation>Δεν είναι δυνατή η ακρόαση στο %1: %2</translation>
     </message>
 </context>
 <context>
     <name>USMProfile</name>
     <message>
+        <location filename="../usmprofile.ui" line="22" />
         <source>SNMPv3 USM Profiles</source>
         <translation>Προφίλ USM SNMPv3</translation>
     </message>
     <message>
+        <location filename="../usmprofile.ui" line="72" />
         <source>Security</source>
         <translation>Ασφάλεια</translation>
     </message>
     <message>
+        <location filename="../usmprofile.ui" line="101" />
+        <location filename="../usmprofile.ui" line="147" />
         <source>None</source>
         <translation>Κανένα</translation>
     </message>
     <message>
+        <location filename="../usmprofile.ui" line="185" />
         <source>Privacy Protocol</source>
-        <translation>Πρωτόκολλο εμπιστευτικότητας</translation>
+        <translation>Πρωτόκολλο απορρήτου</translation>
     </message>
     <message>
+        <location filename="../usmprofile.ui" line="196" />
         <source>Authentication Password</source>
-        <translation>Κωδικός πρόσβασης ελέγχου ταυτότητας</translation>
+        <translation>Κωδικός ελέγχου ταυτότητας</translation>
     </message>
     <message>
+        <location filename="../usmprofile.ui" line="207" />
         <source>Authentication Protocol</source>
         <translation>Πρωτόκολλο ελέγχου ταυτότητας</translation>
     </message>
     <message>
+        <location filename="../usmprofile.ui" line="218" />
         <source>Privacy Password</source>
-        <translation>Κωδικός πρόσβασης εμπιστευτικότητας</translation>
+        <translation>Κωδικός απορρήτου</translation>
     </message>
     <message>
+        <location filename="../usmprofile.ui" line="232" />
         <source>User</source>
         <translation>Χρήστης</translation>
     </message>
     <message>
+        <location filename="../usmprofile.ui" line="260" />
         <source>Security User Name</source>
         <translation>Όνομα χρήστη ασφαλείας</translation>
     </message>
     <message>
-        <source>The passphrase is shorter than 8 octets (RFC 3414&apos;s minimum; it is localized from its UTF-8 bytes, and non-ASCII characters count more than one byte each).</source>
-        <translation>Η φράση πρόσβασης είναι μικρότερη από 8 οκτάδες (το ελάχιστο όριο του RFC 3414· η τοπικοποιημένη μορφή της προκύπτει από τα bytes της σε UTF-8, και οι μη-ASCII χαρακτήρες μετρούν περισσότερο από ένα byte ο καθένας).</translation>
+        <location filename="../usmprofile.cpp" line="611" />
+        <source>The passphrase is shorter than 8 octets (RFC 3414's minimum; it is localized from its UTF-8 bytes, and non-ASCII characters count more than one byte each).</source>
+        <translation>Η φράση πρόσβασης είναι μικρότερη από 8 οκτάδες (το ελάχιστο του RFC 3414· τοπικοποιείται με βάση τα UTF-8 bytes της, και οι μη ASCII χαρακτήρες μετρούνomore περισσότερο από ένα byte ο καθένας).</translation>
     </message>
     <message>
+        <location filename="../usmprofile.cpp" line="617" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
@@ -4479,22 +5954,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>USMProfileManager</name>
     <message>
+        <location filename="../usmprofile.cpp" line="66" />
         <source>&amp;New USM profile</source>
         <translation>&amp;Νέο προφίλ USM</translation>
     </message>
     <message>
+        <location filename="../usmprofile.cpp" line="68" />
         <source>&amp;Delete USM profile</source>
         <translation>&amp;Διαγραφή προφίλ USM</translation>
     </message>
     <message>
+        <location filename="../usmprofile.cpp" line="236" />
         <source>USM users</source>
         <translation>Χρήστες USM</translation>
     </message>
     <message>
-        <source>SnmpB could not save the USM users: the operating system&apos;s credential store could not be reached, for example because the keyring is locked. Nothing was written; the users on disk are unchanged.</source>
-        <translation>Το SnmpB δεν μπόρεσε να αποθηκεύσει τους χρήστες USM: δεν ήταν δυνατή η πρόσβαση στον χώρο αποθήκευσης διαπιστευτηρίων του λειτουργικού συστήματος, για παράδειγμα επειδή η κλειδοθήκη (keyring) είναι κλειδωμένη. Δεν γράφτηκε τίποτα· οι χρήστες στον δίσκο παραμένουν αμετάβλητοι.</translation>
+        <location filename="../usmprofile.cpp" line="245" />
+        <source>SnmpB could not save the USM users: the operating system's credential store could not be reached, for example because the keyring is locked. Nothing was written; the users on disk are unchanged.</source>
+        <translation>Το SnmpB δεν μπόρεσε να αποθηκεύσει τους χρήστες USM: δεν ήταν δυνατή η πρόσβαση στο χώρο διαπιστευτηρίων του λειτουργικού συστήματος, για παράδειγμα επειδή η κλειδοθήκη είναι κλειδωμένη. Δεν γράφτηκε τίποτα· οι χρήστες στον δίσκο έμειναν αμετάβλητοι.</translation>
     </message>
     <message>
+        <location filename="../usmprofile.cpp" line="360" />
         <source>Actions</source>
         <translation>Ενέργειες</translation>
     </message>
@@ -4502,74 +5982,92 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>Varbinds</name>
     <message>
+        <location filename="../varbinds.ui" line="16" />
         <source>Multiple Variable Bindings</source>
         <translation>Πολλαπλές δεσμεύσεις μεταβλητών</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="22" />
         <source>Binding Operation</source>
         <translation>Λειτουργία δέσμευσης</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="106" />
         <source>&amp;Close</source>
         <translation>&amp;Κλείσιμο</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="123" />
         <source>SNMP Operation</source>
         <translation>Λειτουργία SNMP</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="28" />
         <source>&amp;New</source>
         <translation>&amp;Νέο</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="42" />
         <source>&amp;Edit</source>
         <translation>&amp;Επεξεργασία</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="56" />
         <source>&amp;Delete</source>
         <translation>&amp;Διαγραφή</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="67" />
         <source>Delete A&amp;ll</source>
-        <translation>Διαγραφή &amp;Όλων</translation>
+        <translation>Διαγραφή ό&amp;λων</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="81" />
         <source>Move &amp;Up</source>
-        <translation>Μετακίνηση &amp;Πάνω</translation>
+        <translation>Μετακίνηση &amp;πάνω</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="95" />
         <source>Move Do&amp;wn</source>
-        <translation>Μετακίνηση &amp;Κάτω</translation>
+        <translation>Μετακίνηση &amp;κάτω</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="129" />
         <source>&amp;Get</source>
-        <translation>&amp;GET</translation>
+        <translation>&amp;Get</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="140" />
         <source>Get &amp;Next</source>
-        <translation>GET &amp;NEXT</translation>
+        <translation>Get &amp;Next</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="151" />
         <source>Get &amp;Bulk</source>
-        <translation>GET &amp;BULK</translation>
+        <translation>Get &amp;Bulk</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="162" />
         <source>&amp;Set</source>
-        <translation>&amp;SET</translation>
+        <translation>&amp;Set</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="189" />
         <source>Name</source>
         <translation>Όνομα</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="194" />
         <source>OID</source>
         <translation>OID</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="199" />
         <source>Syntax</source>
         <translation>Σύνταξη</translation>
     </message>
     <message>
+        <location filename="../varbinds.ui" line="204" />
         <source>Value</source>
         <translation>Τιμή</translation>
     </message>
@@ -4577,144 +6075,180 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>VarbindsDialog</name>
     <message>
+        <location filename="../varbindsdialog.cpp" line="74" />
+        <location filename="../varbindsdialog.cpp" line="118" />
         <source>New VarBind</source>
         <translation>Νέο VarBind</translation>
     </message>
     <message>
+        <location filename="../varbindsdialog.cpp" line="152" />
+        <location filename="../varbindsdialog.cpp" line="158" />
         <source>Edit VarBind</source>
         <translation>Επεξεργασία VarBind</translation>
     </message>
     <message>
+        <location filename="../varbindsdialog.cpp" line="153" />
         <source>Select a single variable binding</source>
-        <translation>Επιλέξτε ένα μόνο VarBind</translation>
+        <translation>Επιλέξτε μία μόνο δέσμευση μεταβλητής</translation>
     </message>
 </context>
 <context>
     <name>WatchModel</name>
     <message>
+        <location filename="../watchmodel.cpp" line="49" />
         <source>changed</source>
         <translation>άλλαξε</translation>
     </message>
     <message>
+        <location filename="../watchmodel.cpp" line="82" />
         <source>previous: %1</source>
         <translation>προηγούμενο: %1</translation>
     </message>
     <message>
+        <location filename="../watchmodel.cpp" line="116" />
         <source>Object</source>
         <translation>Αντικείμενο</translation>
     </message>
     <message>
+        <location filename="../watchmodel.cpp" line="118" />
         <source>Value</source>
         <translation>Τιμή</translation>
     </message>
     <message>
+        <location filename="../watchmodel.cpp" line="119" />
         <source>Status</source>
         <translation>Κατάσταση</translation>
     </message>
     <message>
+        <location filename="../watchmodel.cpp" line="120" />
         <source>Changed</source>
-        <translation>Αλλαγμένο</translation>
+        <translation>Άλλαξε</translation>
     </message>
 </context>
 <context>
     <name>WatchPanel</name>
     <message>
+        <location filename="../watchpanel.cpp" line="28" />
         <source>Add Current</source>
         <translation>Προσθήκη τρέχοντος</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="29" />
         <source>Pin the OID currently shown in the address bar</source>
-        <translation>Καρφιτσώστε το OID που εμφανίζεται τώρα στη γραμμή διευθύνσεων</translation>
+        <translation>Καρφιτσώστε το OID που εμφανίζεται αυτή τη στιγμή στη γραμμή διευθύνσεων</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="30" />
         <source>Add watch</source>
         <translation>Προσθήκη παρακολούθησης</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="32" />
         <source>Remove</source>
         <translation>Αφαίρεση</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="33" />
         <source>Remove the selected watch (Delete)</source>
         <translation>Αφαίρεση της επιλεγμένης παρακολούθησης (Delete)</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="34" />
         <source>Remove watch</source>
         <translation>Αφαίρεση παρακολούθησης</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="36" />
         <source>Refresh</source>
         <translation>Ανανέωση</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="38" />
         <source>Query every watch against the currently selected agent</source>
-        <translation>Εκτέλεση ερωτήματος κάθε παρακολούθησης προς τον τρέχοντα επιλεγμένο agent</translation>
+        <translation>Ερώτημα για κάθε παρακολούθηση στον τρέχοντα επιλεγμένο πράκτορα</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="39" />
         <source>Refresh watches</source>
         <translation>Ανανέωση παρακολουθήσεων</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="62" />
         <source>Watches</source>
         <translation>Παρακολουθήσεις</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="154" />
         <source>No watches pinned yet. Add one from the address bar.</source>
-        <translation>Δεν έχουν καρφιτσωθεί παρακολουθήσεις ακόμη. Προσθέστε μία από τη γραμμή διευθύνσεων.</translation>
+        <translation>Δεν υπάρχουν ακόμη καρφιτσωμένες παρακολουθήσεις. Προσθέστε μία από τη γραμμή διευθύνσεων.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="176" />
         <source>%1 watches restored from the previous session.</source>
-        <translation>Αποκαταστάθηκαν %1 παρακολουθήσεις από την προηγούμενη συνεδρία.</translation>
+        <translation>Επαναφέρθηκαν %1 παρακολουθήσεις από την προηγούμενη συνεδρία.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="185" />
         <source>The OID field is empty. Select an object in the MIB tree or a result row, or type an OID, then add the watch again.</source>
-        <translation>Το πεδίο OID είναι κενό. Επιλέξτε ένα αντικείμενο στο δέντρο MIB ή μια γραμμή αποτελέσματος, ή πληκτρολογήστε ένα OID και προσθέστε ξανά την παρακολούθηση.</translation>
+        <translation>Το πεδίο OID είναι κενό. Επιλέξτε ένα αντικείμενο στο δέντρο MIB ή μια γραμμή αποτελέσματος, ή πληκτρολογήστε ένα OID και μετά προσθέστε ξανά την παρακολούθηση.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="198" />
         <source>%1 is already pinned. A watch answers a question once, not twice.</source>
         <translation>Το %1 είναι ήδη καρφιτσωμένο. Μια παρακολούθηση απαντά σε μια ερώτηση μία φορά, όχι δύο.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="204" />
         <source>Pinned %1. Press Refresh to query it.</source>
-        <translation>Καρφιτσώθηκε το %1. Πατήστε Ανανέωση για να γίνει ερώτημα σε αυτό.</translation>
+        <translation>Καρφιτσώθηκε το %1. Πατήστε Ανανέωση για να υποβληθεί ερώτημα.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="214" />
         <source>Nothing to refresh. Add a watch first.</source>
         <translation>Δεν υπάρχει τίποτα για ανανέωση. Προσθέστε πρώτα μια παρακολούθηση.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="221" />
         <source>The SNMP session is not ready. Check the startup message in the Log tab, then refresh again.</source>
-        <translation>Η συνεδρία SNMP δεν είναι έτοιμη. Ελέγξτε το μήνυμα εκκίνησης στην καρτέλα Log και, στη συνέχεια, ανανεώστε ξανά.</translation>
+        <translation>Η συνεδρία SNMP δεν είναι έτοιμη. Ελέγξτε το μήνυμα εκκίνησης στην καρτέλα Καταγραφής και μετά ανανεώστε ξανά.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="275" />
         <source>%1 answered</source>
-        <translation>%1 απάντησε</translation>
+        <translation>Το %1 απάντησε</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="276" />
         <source>%1 failed</source>
-        <translation>%1 απέτυχε</translation>
+        <translation>Το %1 απέτυχε</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="277" />
         <source>%1 changed</source>
-        <translation>%1 άλλαξε</translation>
+        <translation>Το %1 άλλαξε</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="279" />
         <source>%1 not queried: the request failed and the remaining watches go to the same agent.</source>
-        <translation>Δεν έγινε ερώτημα για το %1: το αίτημα απέτυχε και οι υπόλοιπες παρακολουθήσεις απευθύνονται στον ίδιο agent.</translation>
+        <translation>Δεν υποβλήθηκε ερώτημα για το %1: το αίτημα απέτυχε και οι υπόλοιπες παρακολουθήσεις απευθύνονται στον ίδιο πράκτορα.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="281" />
         <source>Refreshed %1 watches: %2.</source>
         <translation>Ανανεώθηκαν %1 παρακολουθήσεις: %2.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="282" />
         <source>, </source>
         <translation>, </translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="301" />
         <source>No watch selected. Click or arrow onto a row, then remove it.</source>
-        <translation>Δεν έχει επιλεγεί παρακολούθηση. Κάντε κλικ ή μετακινηθείτε με τα βέλη σε μια γραμμή και, στη συνέχεια, αφαιρέστε την.</translation>
+        <translation>Δεν έχει επιλεγεί παρακολούθηση. Κάντε κλικ ή μεταβείτε με τα βέλη σε μια γραμμή και μετά αφαιρέστε την.</translation>
     </message>
     <message>
+        <location filename="../watchpanel.cpp" line="310" />
         <source>Removed the watch for %1.</source>
         <translation>Αφαιρέθηκε η παρακολούθηση για το %1.</translation>
     </message>

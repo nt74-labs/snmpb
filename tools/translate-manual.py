@@ -70,7 +70,10 @@ class Extractor(html.parser.HTMLParser):
                 self.parts.append(("v", text))
                 self.parts.append(("a", name))
                 self.parts.append(("t", value))
-                self.parts.append(("v", close))
+                # The attribute's closing quote rides with the tag close:
+                # without it the value swallows ">" and the parser reads
+                # the rest of the page as one unterminated tag.
+                self.parts.append(("v", '">' if close else '"'))
                 return
         self.parts.append(("v", text))
 

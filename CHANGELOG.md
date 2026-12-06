@@ -65,6 +65,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
   legal seed for all three.
 ### Added
 
+- **The agent simulator sends traps and informs.** The simulator's
+  dialog gains a *Sends traps* section: point it at a receiver - the
+  application's own trap console, or any management system - pick
+  SNMPv1, v2c or v3, and fire the standard notifications (coldStart,
+  linkDown, ...) or any custom OID, resolved by name from the loaded
+  MIBs. v1 and v2c send with a community; v3 sends as a user from the
+  application's USM table, with the security level following the user's
+  authentication and privacy protocols. An inform waits for the
+  receiver's acknowledgement and reports the answer. Extra varbinds go
+  in as `OID=type:value` lines; count, delay and drop-every-Nth knobs
+  exercise a receiver's timeout and deduplication paths, and every
+  notification, answer and refusal lands in the event log.
+
 - The result views use banded rows and highlight the row under the pointer.
   The hex pane aligns bytes with their ASCII characters and lets you select
   and copy a byte range. MIB tree icons distinguish node types in both themes.

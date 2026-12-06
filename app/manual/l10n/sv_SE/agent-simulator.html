@@ -7,11 +7,12 @@
 <body>
 <h1>Agentsimulatorn</h1>
 <p class="purpose">En liten skrivskyddad SNMP-agent inbyggd i
-applikationen, så att du kan prova förfrågningar, transporter och felhantering
+programmet, så att du kan prova förfrågningar, transporter och felhantering
 mot ett välartat men busigt mål utan att röra en riktig
 enhet. Den svarar på GET, GETNEXT och GETBULK för SNMPv1 och SNMPv2c över
-UDP, TCP och TLS, och kan ställas in på att svara långsamt, tappa förfrågningar eller
-korta av svar.</p>
+UDP, TCP och TLS, kan ställas in på att svara långsamt, släppa förfrågningar eller
+korta av svar, och kan skicka trap- och inform-notifieringar till en
+mottagare du väljer.</p>
 
 <p><img src="images/AgentSimulatorDialog.png" alt="Dialogrutan för agentsimulatorn som lyssnar på sina transporter"></p>
 
@@ -20,52 +21,86 @@ korta av svar.</p>
     <li>Prova <a href="first-get.html">din första GET</a> när ingen riktig
     agent finns till hands.</li>
     <li>Kontrollera hur ett övervakningssystem beter sig när svar kommer sent,
-    aldrig eller i bitar — samma fel som
-    <a href="troubleshooting.html">felsökningen</a> sidan förklarar
+    aldrig eller i delar – samma fel som vid
+    <a href="troubleshooting.html">felsökning</a> sidan förklarar
     från klientsidan.</li>
-    <li>Öva på <a href="credentials.html">transportsäkerhet</a> med
+    <li>Öva <a href="credentials.html">transportsäkerhet</a> med
     certifikat innan du riktar något mot produktion.</li>
 </ul>
+    <li>Öva mottagarsidan: rikta avsnittet <em>Skickar traps</em>
+    mot ett övervakningssystem eller mot programmets egen
+    <a href="traps.html">trapkonsol</a> och se hur aviseringarna
+    kommer in.</li>
+
 
 <h2>Procedur</h2>
 <ol>
-    <li>Öppna den med <em>Verktyg → SnmpB Agent Simulator…</em>. Fönstret
-    ligger kvar öppet bredvid webbläsaren; stänger du det stoppas agenten och
+    <li>Öppna den med <em>Verktyg → SnmpB Agentsimulator…</em>. Fönstret
+    ligger kvar bredvid webbläsaren; stänger du det stoppas agenten och
     portarna frigörs.</li>
-    <li>Välj transporterna. Var och en är en oberoende lyssnare med sin
-    egen port: UDP och TCP kan dela ett portnummer (de är olika
-    IP-protokoll), men TLS går över TCP och kan inte dela port med
+    <li>Välj transporterna. Var och en är en oberoende lyssnare med
+    egen port: UDP och TCP kan dela samma portnummer (de är olika
+    IP-protokoll), men TLS körs över TCP och kan inte dela port med
     TCP-lyssnaren — statusraden markerar konflikten i rött och namnger
     den.</li>
-    <li>För TLS, rikta dialogrutan mot ett PEM-servercertifikat och dess
-    privata nyckel (ett fält för lösenfras täcker krypterade nycklar). Ange ett CA-
-    paket för att klientcertifikaten ska verifieras, och markera <em>Kräv ett
-    klientcertifikat</em> för att göra ett klientcertifikat obligatoriskt.</li>
-    <li>Ange community-namnet (agenten svarar endast på v1 och v2c) och
+    <li>För TLS: välj ett PEM-servercertifikat och dess
+    privata nyckel i dialogrutan (ett lösenfrasfält hanterar krypterade nycklar). Ange ett CA-
+    paket för att verifiera klientcertifikat och kryssa i <em>Kräv ett
+    klientcertifikat</em> för att göra klientcertifikat obligatoriskt.</li>
+    <li>Ange community (agenten svarar endast på v1 och v2c) och
     tabellformen — rader, fördröjning, GETBULK-gräns.</li>
-    <li>Peka bläddraren mot <code>localhost</code> och porten, och
+    <li>Peka webbläsaren mot <code>localhost</code> och porten, och
     kör förfrågningar. Händelseloggen visar varje förfrågan, svar och fel
     när det inträffar.</li>
 </ol>
 
 <h2>Fel</h2>
-<p>Felreglagen finns för att testa klientens hantering av timeout, återförsök och
-partiell läsning: <em>Tappa var N:e förfrågan</em> hoppar över ett svar,
-<em>Skicka endast hälften av varje svar</em> truncates a response mid-message
-(what a TCP or TLS stream split looks like), and the delay knobs spread
-answer times between a minimum and a maximum.</p>
+<p>Felreglagen finns för att testa klientens sökvägar för timeout, nya försök och partiell läsning: <em>Tappa var N:te förfrågan</em> hoppar över ett svar,
+<em>Skicka bara hälften av varje svar</em> trunkerar ett svar mitt i meddelandet
+(så som en delad TCP- eller TLS-ström ser ut), och fördröjningsreglagen sprider
+svarstiderna mellan ett minimum och ett maximum.</p>
 
-<h2>Notes</h2>
+<h2>Skicka traps och informs</h2>
+<p>Avsnittet <em>Skicka traps</em> är spegelbilden av lyssnaren:
+samma dialog kan skicka notifikationer, så en trap-mottagare kan
+testas utan en riktig enhet. Peka den mot mottagarens värd och
+port (standardporten för trap är 162), välj SNMP-version och tryck
+<em>Skicka</em>.</p>
 <ul>
-    <li>The agent is read-only: SET requests get no answer, exactly as
-    a read-only community on a real agent would behave.</li>
-    <li>It serves SNMPv1 and v2c. TLS here encrypts the transport; the
-    certificate-based security model of RFC 6353 (TSM) is a client-side
-    feature — see <a href="credentials.html">How credentials are
-    stored</a> and the agent profile's TLS transport in
-    <a href="profiles.html">Agent profiles and transports</a>.</li>
-    <li>Ports below 1024 need a privilege on some operating systems; the
-    defaults (10161 for UDP and TCP, 10162 for TLS) do not.</li>
+    <li><strong>v1 och v2c</strong> autentiserar med community-
+    fältet. <strong>v3</strong> skickar som en användare från programmets
+    <a href="usm.html">USM-tabell</a> — samma poster som trap-
+    mottagaren autentiserar med — och säkerhetsnivån följer
+    användarens autentiserings- och sekretessprotokoll.</li>
+    <li>The <em>Notificationen</em> förinställningarna är standardtraps enligt RFC
+    2578 (coldStart, warmStart, linkDown, …). <em>Anpassad</em> tar valfritt
+    OID — numerisk punktnotation, eller ett namn som löses upp från de inlästa MIB:erna. En anpassad v1-trap
+    har också den specifika koden och enterprise-OID:et
+    som anger källan.</li>
+    <li><em>Begär bekräftelse (inform)</em> väntar på
+    mottagarens svar och rapporterar det i loggen; en trap är
+    fire-and-forget. En inform som aldrig bekräftas skickas om
+    och rapporteras till slut som timeout.</li>
+    <li><em>Varbinds i nyttolast</em> lägger till extra variabler i varje
+    notifikation, en per rad som <code>OID=type:value</code> — till
+    exempel <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
+    <li>Felinställningarna speglar lyssnarens: ett antal, ett fördröjningsintervall
+    mellan notifikationer och <em>Droppa var N:te</em> testa en
+    mottagares timeout- och dedupliceringsvägar. <em>Skicka</em> blir
+    <em>Stopp</em> medan en burst körs; varje notifiering, svar
+    och avslag visas i händelseloggen.</li>
+</ul>
+<h2>Anteckningar</h2>
+<ul>
+    <li>Agenten är skrivskyddad: SET-förfrågningar får inget svar, precis som
+    en skrivskyddad community på en riktig agent skulle bete sig.</li>
+    <li>Den har stöd för SNMPv1 och v2c. TLS här krypterar transporten; den
+    certifikatbaserade säkerhetsmodellen i RFC 6353 (TSM) är en funktion på klientsidan
+    — se <a href="credentials.html">Hur autentiseringsuppgifter
+    lagras</a> och agentprofilens TLS-transport i
+    <a href="profiles.html">Agentprofiler och transporter</a>.</li>
+    <li>Portar under 1024 kräver en behörighet på vissa operativsystem; standardvärdena
+    (10161 för UDP och TCP, 10162 för TLS) gör det inte.</li>
 </ul>
 </body>
 </html>

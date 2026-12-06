@@ -7,65 +7,100 @@
 <body>
 <h1>Le simulateur d'agent</h1>
 <p class="purpose">Un petit agent SNMP en lecture seule intégré à
-l'application, pour essayer des requêtes, des transports et la gestion des erreurs
-contre une cible bien élevée mais espiègle, sans toucher à un vrai
-périphérique. Il répond aux GET, GETNEXT et GETBULK pour SNMPv1 et SNMPv2c sur
-UDP, TCP et TLS, et peut être configuré pour répondre lentement, ignorer des requêtes ou
-tronquer les réponses.</p>
+l'application, afin de tester requêtes, transports et gestion des erreurs
+face à une cible sage mais espiègle, sans toucher à un vrai
+appareil. Il répond aux requêtes GET, GETNEXT et GETBULK pour SNMPv1 et SNMPv2c sur
+UDP, TCP et TLS, peut être configuré pour répondre lentement, ignorer des requêtes ou
+tronquer des réponses, et peut envoyer des notifications trap et inform à un
+récepteur de votre choix.</p>
 
 <p><img src="images/AgentSimulatorDialog.png" alt="La boîte de dialogue du simulateur d'agent à l'écoute sur ses transports"></p>
 
 <h2>À quoi cela sert</h2>
 <ul>
-    <li>Essayez <a href="first-get.html">votre premier GET</a> lorsqu'aucun véritable
-    agent n'est disponible.</li>
-    <li>Vérifiez comment un système de supervision se comporte quand les réponses arrivent en retard,
-    jamais, ou en morceaux — les mêmes défauts que
-    <a href="troubleshooting.html">dépannage</a> page explique
+    <li>Essayez <a href="first-get.html">votre premier GET</a> lorsqu'aucun
+    agent réel n'est disponible.</li>
+    <li>Vérifiez comment un système de supervision se comporte lorsque les réponses arrivent en retard,
+    n'arrivent jamais ou arrivent en morceaux — les mêmes défauts que
+    <a href="troubleshooting.html">le dépannage</a> page explique tout
     du côté client.</li>
     <li>Faites un essai <a href="credentials.html">la sécurité du transport</a> avec
-    des certificats avant de diriger quoi que ce soit vers la production.</li>
+    des certificats avant de pointer quoi que ce soit vers la production.</li>
 </ul>
+    <li>Testez le côté réception : pointez la section <em>Envoi de traps</em>
+    vers un système de supervision ou vers la console
+    <a href="traps.html">de traps propre à l'application</a> et regardez les notifications
+    arriver.</li>
+
 
 <h2>Procédure</h2>
 <ol>
-    <li>Ouvrez-le avec <em>Outils → Simulateur d'agent SnmpB…</em>. La fenêtre
-    reste ouverte à côté du navigateur ; la fermer arrête l'agent et
+    <li>Ouvrez-le avec <em>Outils → Simulateur d’agent SnmpB…</em>. La fenêtre
+    reste ouverte à côté du navigateur ; la fermer arrête l’agent et
     libère les ports.</li>
     <li>Choisissez les transports. Chacun est un écouteur indépendant avec son
     propre port : UDP et TCP peuvent partager un même numéro de port (ce sont des
-    protocoles IP différents), mais TLS repose sur TCP et ne peut pas partager de port avec
-    l'écouteur TCP — la ligne d'état signale le conflit en rouge et le
-    nomme.</li>
+    protocoles IP différents), mais TLS s’appuie sur TCP et ne peut pas partager de port avec
+    l’écouteur TCP — la ligne d’état signale le conflit en rouge et l’identifie.</li>
     <li>Pour TLS, indiquez dans la boîte de dialogue un certificat serveur PEM et sa
-    clé privée (un champ de phrase secrète prend en charge les clés chiffrées). Fournissez un ensemble de certificats CA
-    pour faire vérifier les certificats client, puis cochez <em>Exiger un
+    clé privée (un champ permet de saisir la phrase secrète des clés chiffrées). Fournissez un
+    ensemble de certificats CA pour faire vérifier les certificats client, puis cochez <em>Exiger un
     certificat client</em> pour rendre un certificat client obligatoire.</li>
-    <li>Définir la communauté (l’agent ne répond qu’en v1 et v2c) et la
-    forme de la table — lignes, délai, limite GETBULK.</li>
-    <li>Pointer le navigateur vers <code>localhost</code> et le port, puis
-    lancez les requêtes. Le journal d’événements affiche chaque requête, réponse et défaut au
+    <li>Définissez la communauté (l’agent ne répond qu’en v1 et v2c) et la
+    forme de la table — lignes, délai, plafond GETBULK.</li>
+    <li>Faites pointer le navigateur sur <code>localhost</code> et le port, puis
+    lancez des requêtes. Le journal d’événements affiche chaque requête, réponse et anomalie au
     fur et à mesure.</li>
 </ol>
 
 <h2>Défauts</h2>
-<p>Les réglages des défauts servent à tester les chemins de délai d’expiration, de nouvelle tentative et
-de lecture partielle du client : <em>Ignorer une requête sur N</em> ignore une réponse,
-<em>N’envoyer que la moitié de chaque réponse</em> tronque une réponse en plein message
-(à quoi ressemble une coupure de flux TCP ou TLS), et les réglages de délai répartissent
+<p>Les réglages de défauts servent à tester les chemins d'expiration, de nouvelle tentative et de
+lecture partielle du client : <em>Abandon d'une requête sur N</em> saute une réponse,
+<em>Envoi de la moitié de chaque réponse</em> tronque une réponse en plein milieu d'un message
+(comme lorsqu'un flux TCP ou TLS est coupé en cours de transmission), et les réglages de délai répartissent
 les temps de réponse entre un minimum et un maximum.</p>
 
+<h2>Envoi de traps et d'informs</h2>
+<p>La section <em>« Envoi de traps »</em> est le miroir de l'écouteur :
+la même boîte de dialogue peut envoyer des notifications, afin qu'un récepteur de traps puisse être
+testé sans appareil réel. Indiquez l'hôte et le
+port du récepteur (le port standard des traps est 162), choisissez la version SNMP, puis appuyez sur
+<em>Envoyer</em>.</p>
+<ul>
+    <li><strong>v1 et v2c</strong> s'authentifient avec le champ
+    community. <strong>v3</strong> envoie en tant qu'utilisateur depuis la
+    <a href="usm.html">table USM</a> — les mêmes enregistrements que ceux avec lesquels le
+    récepteur de traps s'authentifie — et le niveau de sécurité suit les
+    protocoles d'authentification et de confidentialité de l'utilisateur.</li>
+    <li>La <em>notification</em> les préréglages sont les traps standard de la RFC
+    2578 (coldStart, warmStart, linkDown, …). <em>Personnalisé</em> accepte tout
+    OID — en notation pointée numérique, ou un nom résolu à partir des MIB chargés. Un trap
+    personnalisé v1 porte aussi le code spécifique et l'OID d'entreprise
+    qui désignent la source.</li>
+    <li><em>Demande d'accusé de réception (inform)</em> attend la
+    réponse du destinataire et la consigne dans le journal ; un trap est
+    envoyé sans attente de réponse. Un inform qui n'est jamais acquitté est réessayé
+    et finit par être signalé comme expiré (timeout).</li>
+    <li><em>Varbinds de charge utile</em> ajoutent des variables supplémentaires à chaque
+    notification, une par ligne sous la forme <code>OID=type:value</code> — par
+    exemple <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
+    <li>Les réglages de défaut reprennent ceux de l'écouteur : un nombre, une plage de délai
+    entre les notifications, et <em>Supprimer chaque Nième</em> tester les chemins de timeout et de déduplication d'un
+    récepteur. <em>Envoyer</em> devient
+    <em>Arrêter</em> pendant qu'une rafale est en cours ; chaque notification, réponse
+    et refus apparaît dans le journal d'événements.</li>
+</ul>
 <h2>Notes</h2>
 <ul>
-    <li>L’agent est en lecture seule : les requêtes SET n’obtiennent aucune réponse, exactement comme
-    une communauté en lecture seule sur un agent réel se comporterait.</li>
+    <li>L'agent est en lecture seule : les requêtes SET ne reçoivent aucune réponse, exactement comme
+    se comporterait une communauté en lecture seule sur un agent réel.</li>
     <li>Il prend en charge SNMPv1 et v2c. Ici, TLS chiffre le transport ; le
-    modèle de sécurité basé sur les certificats du RFC 6353 (TSM) est une fonctionnalité
+    modèle de sécurité basé sur certificat de la RFC 6353 (TSM) est une fonctionnalité
     côté client — voir <a href="credentials.html">Comment les identifiants sont
-    stockés</a> et le transport TLS du profil d’agent dans
-    <a href="profiles.html">Profils d’agent et transports</a>.</li>
-    <li>Les ports inférieurs à 1024 nécessitent un privilège sur certains systèmes d’exploitation ; les
-    valeurs par défaut (10161 pour UDP et TCP, 10162 pour TLS) n’en nécessitent pas.</li>
+    stockés</a> et le transport TLS du profil d'agent dans
+    <a href="profiles.html">Profils d'agent et transports</a>.</li>
+    <li>Les ports inférieurs à 1024 nécessitent un privilège sur certains systèmes d'exploitation ; les
+    valeurs par défaut (10161 pour UDP et TCP, 10162 pour TLS) ne le nécessitent pas.</li>
 </ul>
 </body>
 </html>

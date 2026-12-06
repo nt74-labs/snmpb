@@ -2,70 +2,106 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Il simulatore di agente</title>
+<title>Simulatore di agente</title>
 </head>
 <body>
-<h1>Il simulatore di agente</h1>
+<h1>Simulatore di agente</h1>
 <p class="purpose">Un piccolo agente SNMP in sola lettura integrato
 nell'applicazione, così puoi provare richieste, trasporti e gestione degli errori
-contro un bersaglio ben educato ma dispettoso senza toccare un vero
+contro un target ben educato ma dispettoso senza toccare un vero
 dispositivo. Risponde a GET, GETNEXT e GETBULK per SNMPv1 e SNMPv2c su
-UDP, TCP e TLS, e può essere istruito a rispondere lentamente, scartare richieste o
-troncare le risposte.</p>
+UDP, TCP e TLS, può essere configurato per rispondere lentamente, scartare richieste o
+troncare le risposte, e può inviare notifiche trap e inform a un
+ricevitore di tua scelta.</p>
 
-<p><img src="images/AgentSimulatorDialog.png" alt="La finestra di dialogo del simulatore di agente in ascolto sui propri trasporti"></p>
+<p><img src="images/AgentSimulatorDialog.png" alt="La finestra del simulatore di agente in ascolto sui suoi trasporti"></p>
 
 <h2>A cosa serve</h2>
 <ul>
-    <li>Prova <a href="first-get.html">la tua prima GET</a> quando non hai a portata di mano un vero
-    agente.</li>
+    <li>Prova <a href="first-get.html">la tua prima GET</a> quando non c'è un vero
+    agente a disposizione.</li>
     <li>Verifica come si comporta un sistema di monitoraggio quando le risposte arrivano in ritardo,
-    non arrivano mai o arrivano a pezzi — gli stessi guasti della
+    mai, o a pezzi — gli stessi guasti che la
     <a href="troubleshooting.html">risoluzione dei problemi</a> pagina spiega
     dal lato client.</li>
-    <li>Fai le prove <a href="credentials.html">la sicurezza del trasporto</a> con
-    certificati prima di usare qualsiasi cosa in produzione.</li>
+    <li>Prova <a href="credentials.html">la sicurezza del trasporto</a> con
+    certificati prima di indirizzare qualcosa alla produzione.</li>
 </ul>
+    <li>Prova il lato ricevente: punta la sezione <em>Invio trap</em>
+    verso un sistema di monitoraggio o verso la
+    <a href="traps.html">console trap</a> dell'applicazione stessa e guarda arrivare le notifiche
+    .</li>
+
 
 <h2>Procedura</h2>
 <ol>
-    <li>Aprilo con <em>Strumenti → Simulatore di agenti SnmpB…</em>. La finestra
-    resta aperta accanto al browser; chiudendola si arresta l'agente
-    e si rilasciano le porte.</li>
+    <li>Aprilo con <em>Strumenti → Simulatore agente SnmpB…</em>. La finestra
+    resta aperta accanto al browser; chiuderla arresta l'agente e
+    rilascia le porte.</li>
     <li>Scegli i trasporti. Ciascuno è un listener indipendente con la
     propria porta: UDP e TCP possono condividere lo stesso numero di porta (sono
-    protocolli IP diversi), ma TLS viaggia su TCP e non può condividere una porta con il
+    protocolli IP diversi), ma TLS viaggia su TCP e non può condividere la porta con il
     listener TCP — la riga di stato contrassegna il conflitto in rosso e ne
     indica il nome.</li>
-    <li>Per TLS, indica nella finestra di dialogo un certificato del server in formato PEM e la relativa
-    chiave privata (è disponibile un campo passphrase per le chiavi cifrate). Fornisci un
-    bundle CA per far verificare i certificati client, e spunta <em>Richiedi un
-    certificato client</em> per rendere obbligatorio un certificato client.</li>
+    <li>Per TLS, indica nella finestra di dialogo un certificato server PEM e la
+    relativa chiave privata (un campo passphrase gestisce le chiavi crittografate). Fornisci un
+    bundle CA per far verificare i certificati client, e seleziona <em>Richiedi un
+    certificato client</em> per renderlo obbligatorio.</li>
     <li>Imposta la community (l'agente risponde solo a v1 e v2c) e la
     struttura della tabella — righe, ritardo, limite GETBULK.</li>
-    <li>Punta il browser su <code>localhost</code> e la porta, quindi
-    esegui le richieste. Il registro eventi mostra ogni richiesta, risposta e guasto
-    in tempo reale.</li>
+    <li>Punta il browser a <code>localhost</code> e alla porta, quindi
+    esegui le richieste. Il log eventi mostra ogni richiesta, risposta ed errore
+    mentre accadono.</li>
 </ol>
 
 <h2>Guasti</h2>
-<p>Le opzioni di guasto servono a testare i percorsi di timeout, retry e
-lettura parziale del client: <em>Scarta ogni N-esima richiesta</em> salta una risposta,
+<p>I controlli di guasto servono a esercitare i percorsi di timeout,_retry e
+lettura parziale del client:<em>Scarta ogni N-esima richiesta</em> salta una risposta,
 <em>Invia solo metà di ogni risposta</em> tronca una risposta a metà messaggio
-(è come si presenta l'interruzione di un flusso TCP o TLS), e i regolatori di ritardo distribuiscono
+(che è ciò che si vede quando un flusso TCP o TLS viene diviso), e i controlli di ritardo distribuiscono
 i tempi di risposta tra un minimo e un massimo.</p>
 
+<h2>Invio di trap e inform</h2>
+<p>La <em>Invia trap</em> è l'immagine speculare del listener:
+la stessa finestra può inviare notifiche, così un ricevitore di trap può essere
+provato senza un dispositivo reale. Indica l'host e
+la porta del ricevitore (la porta trap standard è 162), scegli la versione SNMP e premi
+<em>Invia</em>.</p>
+<ul>
+    <li><strong>v1 e v2c</strong> si autenticano con il campo
+    community. <strong>v3</strong> invia come utente dalla
+    <a href="usm.html">tabella USM dell'applicazione</a> — gli stessi record con cui il ricevitore di trap
+    si autentica — e il livello di sicurezza segue i
+    protocolli di autenticazione e privacy dell'utente.</li>
+    <li>La <em>notifica</em> i preset sono i trap standard della RFC
+    2578 (coldStart, warmStart, linkDown, …). <em>Personalizzato</em> accetta qualsiasi
+    OID — numerico in notazione puntata, oppure un nome risolto dai MIB caricati. Una trap
+    personalizzata di v1 include anche il codice specifico e l'OID enterprise
+    che identificano la sorgente.</li>
+    <li><em>Richiedi conferma (inform)</em> attende la
+    risposta del ricevitore e la riporta nel log; una trap è
+    fire-and-forget. Un inform che non riceve mai conferma viene ritentato
+    e alla fine segnalato come timeout.</li>
+    <li><em>Varbind del payload</em> aggiunge variabili extra a ogni
+    notifica, una per riga come <code>OID=type:value</code> — ad
+    esempio <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
+    <li>I parametri di fault rispecchiano quelli del listener: un conteggio, un intervallo di ritardo
+    tra le notifiche e <em>Scarta ogni N-esimo</em> mette alla prova i percorsi di timeout e deduplicazione di un
+    ricevitore. <em>Invia</em> diventa
+    <em>Interrompi</em> mentre è in corso un burst; ogni notifica, risposta
+    e rifiuto compare nel registro eventi.</li>
+</ul>
 <h2>Note</h2>
 <ul>
-    <li>L'agente è di sola lettura: le richieste SET non ricevono risposta, esattamente come
+    <li>L'agente è in sola lettura: le richieste SET non ricevono risposta, esattamente come
     si comporterebbe una community di sola lettura su un agente reale.</li>
-    <li>Serve SNMPv1 e v2c. Qui TLS cifra il trasporto; il
+    <li>Supporta SNMPv1 e v2c. Qui TLS cifra il trasporto; il
     modello di sicurezza basato su certificati di RFC 6353 (TSM) è una funzionalità
     lato client — vedi <a href="credentials.html">Come vengono
-    archiviate le credenziali</a> e il trasporto TLS del profilo dell'agente in
-    <a href="profiles.html">Profili e trasporti dell'agente</a>.</li>
-    <li>Le porte inferiori a 1024 richiedono un privilegio su alcuni sistemi operativi; i
-    valori predefiniti (10161 per UDP e TCP, 10162 per TLS) non lo richiedono.</li>
+    memorizzate le credenziali</a> e il trasporto TLS del profilo agente in
+    <a href="profiles.html">Profili agente e trasporti</a>.</li>
+    <li>Le porte sotto 1024 richiedono privilegi su alcuni sistemi operativi; i
+    valori predefiniti (10161 per UDP e TCP, 10162 per TLS) no.</li>
 </ul>
 </body>
 </html>
