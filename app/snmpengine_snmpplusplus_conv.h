@@ -22,6 +22,13 @@ void ToEngineVb(const Vb &vb, EngineVb *out);
  * the neutral enum, the varbinds through ToEngineVb, the error fields
  * and the v3 context carried as-is. */
 EnginePdu ToEnginePdu(const Pdu &pdu);
+
+/* The neutral varbind rebuilt as an snmp++ one, for the request side
+ * (SET sends). The round trip is exact for every type the varbind
+ * editor builds: the syntax codes survive (CNTR32 is its own enum
+ * value; GAUGE32 and UINT32 are the same value with the same wire
+ * encoding), and the payload fields carry the value. */
+void FromEngineVb(const EngineVb &in, Vb *out);
 }  // namespace SnmpB
 
 #endif /* SNMPENGINE_SNMPPLUSPLUS_CONV_H */
