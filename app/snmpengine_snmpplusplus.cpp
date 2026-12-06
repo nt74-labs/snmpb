@@ -219,7 +219,30 @@ EngineStatus SnmpPlusPlusEngine::SendBlocking(const EnginePdu &request,
     Pdu pdu;
     if (!BuildRequestPdu(request, &pdu, statusText))
         return EngineStatus::Failure;
-    const int status = Sess()->get(pdu, *target_);
+    /* One wire call per command (the legacy blocking body's switch,
+     * now the only one): GetBulk carries the page budget from the
+     * request, the rest are single-varbind forms. */
+    int status;
+    switch (request.type)
+    {
+    case EnginePduType::Get:
+        status = Sess()->get(pdu, *target_);
+        break;
+    case EnginePduType::GetNext:
+        status = Sess()->get_next(pdu, *target_);
+        break;
+    case EnginePduType::GetBulk:
+        status = Sess()->get_bulk(pdu, *target_, request.nonrepeaters,
+                                  request.maxrepetitions);
+        break;
+    case EnginePduType::Set:
+        status = Sess()->set(pdu, *target_);
+        break;
+    default:
+        *statusText = QObject::tr("The request is not a command the "
+                                  "engine can send");
+        return EngineStatus::Failure;
+    }
 
     /* snmp++'s blocking convention (uxsnmp.cpp): 0..18 is an answered
      * PDU - 0 success, 1..18 the response's error status. Anything
@@ -738,5 +761,120 @@ bool SnmpPlusPlusEngine::ReplyInform(const EnginePdu &reply,
     return true;
 }
 
+bool SnmpPlusPlusEngine::LocalEngineId(const QByteArray &engineId,
+                                       unsigned int boots, QString *error)
+{
+    OctetStr id(reinterpret_cast<const unsigned char *>(
+                    engineId.constData()),
+                static_cast<unsigned long>(engineId.size()));
+    int status = SNMPv3_MP_OK;
+    v3MP *v3mp = new v3MP(id, boots, status);
+    if (status != SNMPv3_MP_OK)
+    {
+        delete v3mp;
+        *error = QString::fromLatin1(Snmp::error_msg(status));
+        return false;
+    }
+    // Snmp was constructed before this identity existed, so it holds
+    // no v3MP; without the adoption the first v3 request dereferences
+    // a null engine (v3MP::get_security_model) and the process dies;
+    // v2c never looks at the pointer, which is why it went unnoticed.
+    session_.AdoptV3MP(v3mp);
+    session_.Sess()->set_mpv3(v3mp);
+
+    // Bound the engine-ID discovery cache explicitly instead of living
+    // with the library default (50 000 entries): a GUI debugger talks
+    // to a handful of agents, not a fleet. The USM time table holds
+    // entries that *unauthenticated* received messages create during
+    // engine discovery, and the limit is what stops an unauthenticated
+    // peer from growing it without bound (the library's own header
+    // cites CWE-770). Entries for engines that sent an authenticated
+    // message are never evicted by the limit, so tightening it cannot
+    // break an agent we actually talk to. The v3MP engine-ID table
+    // (the other growth surface, for RESPONSE/REPORT engine IDs) has
+    // the same kind of knob, but its member is private in this snmp++
+    // version and only add_to_engine_id_table() is exposed, so its
+    // default of 50 000 stands -- an upstream note, not app-fixable.
+    if (USM *usm = session_.GetUSMObj())
+        usm->set_max_discovered_engine_ids(1024);
+    return true;
+}
+
+unsigned int SnmpPlusPlusEngine::BootCounterLoad(const QString &path,
+                                                 const QByteArray &engineId,
+                                                 QString *error)
+{
+    OctetStr id(reinterpret_cast<const unsigned char *>(
+                    engineId.constData()),
+                static_cast<unsigned long>(engineId.size()));
+    unsigned int boots = 0;
+    const int status =
+        getBootCounter(path.toLocal8Bit().constData(), id, boots);
+    if (status == SNMPv3_OK)
+        return boots;
+    // Beyond the file-open codes the library reports "no entry for
+    // this installation" and similar: a first start, not a failure.
+    // The counter simply begins at zero (the app-side policy this
+    // replaces warned only on the codes below the file-open mark).
+    if (status >= SNMPv3_FILEOPEN_ERROR)
+        return boots;
+    *error = BootCounterProblem(status);
+    return 0;
+}
+
+bool SnmpPlusPlusEngine::BootCounterSave(const QString &path,
+                                         const QByteArray &engineId,
+                                         unsigned int boots, QString *error)
+{
+    OctetStr id(reinterpret_cast<const unsigned char *>(
+                    engineId.constData()),
+                static_cast<unsigned long>(engineId.size()));
+    const int status =
+        saveBootCounter(path.toLocal8Bit().constData(), id, boots);
+    if (status == SNMPv3_OK)
+        return true;
+    *error = BootCounterProblem(status);
+    return false;
+}
+
+QString SnmpPlusPlusEngine::BootCounterProblem(int status)
+{
+    switch (status) {
+    case SNMPv3_NO_ENTRY_ERROR:
+        return QObject::tr("the file has no entry for this installation");
+    case SNMPv3_FILEOPEN_ERROR:
+        return QObject::tr("the file could not be opened");
+    case SNMPv3_TOO_LONG_ERROR:
+        return QObject::tr("the stored engine ID is too long");
+    case SNMPv3_FILE_ERROR:
+        return QObject::tr("the file is damaged");
+    case SNMPv3_FILECREATE_ERROR:
+        return QObject::tr("the file could not be created (is the "
+                           "directory writable?)");
+    case SNMPv3_FILERENAME_ERROR:
+        return QObject::tr("the new file could not be moved into place");
+    default:
+        return QObject::tr("status %1").arg(status);
+    }
+}
+
+bool SnmpPlusPlusEngine::SeedUsers(const QString &path, QString *error)
+{
+    USM *usm = session_.GetUSMObj();
+    if (!usm)
+    {
+        *error = QObject::tr("The engine has no SNMPv3 user model");
+        return false;
+    }
+    const int loaded = usm->load_users(path.toLocal8Bit().constData());
+    if (loaded == SNMPv3_USM_OK)
+        return true;
+    // The library reports these as bare numbers (the wording this
+    // replaces showed the same number); keep them recognizable.
+    *error = QString::number(loaded);
+    return false;
+}
+
 }  // namespace SnmpB
+
 

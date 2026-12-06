@@ -226,35 +226,8 @@ void Agent::StopTimer()
     engine->SuspendDeadline();
 }
 
-// The snmp++ boot-counter functions answer with one of half a dozen negative
-// codes. Printing the number, as 2.0 did, tells a user nothing they can act
-// on: -5 is "could not create the file", which is a permissions problem, while
-// -1 is "the file has no entry for this installation", which is normal on a
-// first run. Name the cause so the message has a remedy.
-static QString BootCounterProblem(int status)
-{
-    switch (status) {
-    case SNMPv3_NO_ENTRY_ERROR:
-        return Agent::tr("the file has no entry for this installation");
-    case SNMPv3_FILEOPEN_ERROR:
-        return Agent::tr("the file could not be opened");
-    case SNMPv3_TOO_LONG_ERROR:
-        return Agent::tr("the stored engine ID is too long");
-    case SNMPv3_FILE_ERROR:
-        return Agent::tr("the file is damaged");
-    case SNMPv3_FILECREATE_ERROR:
-        return Agent::tr("the file could not be created (is the directory "
-                         "writable?)");
-    case SNMPv3_FILERENAME_ERROR:
-        return Agent::tr("the new file could not be moved into place");
-    default:
-        return Agent::tr("status %1").arg(status);
-    }
-}
-
 void Agent::Init()
 {
-    int status;
 
     // The varbinds dialog before any connect that names it as receiver.
     varbinds = new VarbindsDialog(s);
@@ -330,16 +303,15 @@ void Agent::Init()
     // This installation's SNMPv3 engine identity: generated once, kept
     // in the settings (RFC 3411 wants an engine to retain it across
     // restarts). The boot counter is keyed by the same value, so the
-    // counter survives exactly as long as the identity does.
+    // counter survives exactly as long as the identity does. The
+    // engine owns the file formats and the v3 processor; this side
+    // owns the identity policy and the words around a failure.
     const QByteArray engineBytes = SnmpBEngineId::LoadOrCreate();
-    OctetStr engineId(
-        reinterpret_cast<const unsigned char *>(engineBytes.constData()),
-        static_cast<unsigned long>(engineBytes.size()));
-    unsigned int snmpEngineBoots = 0;
+    QString engine_error;
 
-    status = getBootCounter(s->GetBootCounterConfigFile().toLocal8Bit().constData(), 
-                            engineId, snmpEngineBoots);
-    if ((status != SNMPv3_OK) && (status < SNMPv3_FILEOPEN_ERROR))
+    unsigned int snmpEngineBoots = engine->BootCounterLoad(
+        s->GetBootCounterConfigFile(), engineBytes, &engine_error);
+    if (!engine_error.isEmpty())
     {
         const QString err = tr("The SNMPv3 engine boot counter could not be "
                                "read from %1:\n%2.\n\n"
@@ -348,18 +320,17 @@ void Agent::Init()
                                "client may answer NotInTimeWindow until it is "
                                "relearned.")
                                 .arg(s->GetBootCounterConfigFile(),
-                                     BootCounterProblem(status));
+                                     engine_error);
         s->MainUI()->LogOutput->appendPlainText(err);
         QMessageBox::warning(nullptr, tr("SnmpB"), err, QMessageBox::Ok);
     }
-    
+
     // increase the boot counter
     snmpEngineBoots++;
-    
+
     // save the boot counter
-    status = saveBootCounter(s->GetBootCounterConfigFile().toLocal8Bit().constData(), 
-                             engineId, snmpEngineBoots);
-    if (status != SNMPv3_OK)
+    if (!engine->BootCounterSave(s->GetBootCounterConfigFile(), engineBytes,
+                                 snmpEngineBoots, &engine_error))
     {
         const QString err = tr("The SNMPv3 engine boot counter could not be "
                                "written to %1:\n%2.\n\n"
@@ -367,37 +338,26 @@ void Agent::Init()
                                "the counter, an agent may reject this client's "
                                "requests as replays after a restart.")
                                 .arg(s->GetBootCounterConfigFile(),
-                                     BootCounterProblem(status));
+                                     engine_error);
         s->MainUI()->LogOutput->appendPlainText(err);
         QMessageBox::warning(nullptr, tr("SnmpB"), err, QMessageBox::Ok);
     }
-    
-    // If _SNMPv3 is enabled we MUST create ONE v3MP object!
-    v3MP *v3mp = new v3MP(engineId, snmpEngineBoots, status);
-    session->AdoptV3MP(v3mp);
-    if (status != SNMPv3_MP_OK)
+
+    if (!engine->LocalEngineId(engineBytes, snmpEngineBoots, &engine_error))
     {
         const QString err = tr("The SNMPv3 message processing model could not "
                                "be created: %1.\n\n"
                                "SNMPv1 and v2c are unaffected; SNMPv3 requests "
                                "will fail until this is fixed.")
-                                .arg(Snmp::error_msg(status));
+                                .arg(engine_error);
         s->MainUI()->LogOutput->appendPlainText(err);
         QMessageBox::warning(nullptr, tr("SnmpB"), err, QMessageBox::Ok);
     }
-    
-    // Snmp was constructed in the Agent constructor, before this engine
-    // existed, so it holds no v3MP. Without this the first v3 request
-    // dereferences a null engine (v3MP::get_security_model) and the process
-    // dies; v2c never looks at the pointer, which is why it went unnoticed.
-    Sess()->set_mpv3(v3mp);
 
-    // The v3MP creates a USM object, get the pointer to it
-    USM *usm = session->GetUSMObj();
-    
     // Load the USM users from a file, if any. The stored file may be an
-    // encrypted envelope, which load_users cannot read: materialize it into
-    // a temporary plaintext file first (protectedstore.h).
+    // encrypted envelope, which the engine's loader cannot read:
+    // materialize it into a temporary plaintext file first
+    // (protectedstore.h).
     {
         QTemporaryFile plain;
         QString plainPath;
@@ -408,14 +368,12 @@ void Agent::Init()
         case ProtectedStore::Read::PlainPath:
             if (QFile::exists(plainPath))
             {
-                const int loaded =
-                    usm->load_users(plainPath.toLocal8Bit().constData());
-                if (loaded != SNMPv3_USM_OK)
+                if (!engine->SeedUsers(plainPath, &engine_error))
                     s->MainUI()->LogOutput->appendPlainText(
                         tr("The USM user file %1 could not be loaded "
                            "(%2). SNMPv3 requests will fail with Unknown "
                            "SecurityName until the users are re-entered.")
-                            .arg(plainPath).arg(loaded));
+                            .arg(plainPath, engine_error));
                 // A pre-envelope plaintext file upgrades on this start
                 // (see the agent-profile loader for the same rule).
                 ProtectedStore::Publish(plainPath,
@@ -424,17 +382,14 @@ void Agent::Init()
             }
             break;
         case ProtectedStore::Read::TempPath:
-        {
-            const int loaded =
-                usm->load_users(plainPath.toLocal8Bit().constData());
-            if (loaded != SNMPv3_USM_OK)
+            if (!engine->SeedUsers(plainPath, &engine_error))
                 s->MainUI()->LogOutput->appendPlainText(
                     tr("The USM user file %1 could not be loaded (%2). "
                        "SNMPv3 requests will fail with Unknown "
                        "SecurityName until the users are re-entered.")
-                        .arg(plainPath).arg(loaded));
+                        .arg(plainPath, engine_error));
             break;
-        }
+
         case ProtectedStore::Read::Undecryptable:
             // Moved aside and warned about by MaterializeForRead; start
             // with no USM users, like a fresh install.
@@ -448,20 +403,6 @@ void Agent::Init()
             break;
         }
     }
-
-    // Bound the engine-ID discovery cache explicitly instead of living with
-    // the library default (50 000 entries): a GUI debugger talks to a handful
-    // of agents, not a fleet. The USM time table holds entries that
-    // *unauthenticated* received messages create during engine discovery, and
-    // the limit is what stops an unauthenticated peer from growing it without
-    // bound (the library's own header cites CWE-770). Entries for engines
-    // that sent an authenticated message are never evicted by the limit, so
-    // tightening it cannot break an agent we actually talk to. The v3MP
-    // engine-ID table (the other growth surface, for RESPONSE/REPORT engine
-    // IDs) has the same kind of knob, but its member is private in this
-    // snmp++ version and only add_to_engine_id_table() is exposed, so its
-    // default of 50 000 stands -- an upstream note, not app-fixable.
-    usm->set_max_discovered_engine_ids(1024);
 }
 
 void Agent::ShowAgentSettings()
@@ -796,34 +737,6 @@ bool Agent::TlsProfileSelected() const
     return ap && ap->UsesTls();
 }
 
-void Agent::NoteTransportFailure(int status)
-{
-    // snmp++ keeps a failed stream connection in its transport mapping: the
-    // TLSTM object holds the dead socket and every later request writes into
-    // it again, so one dropped TLS connection would otherwise end TLS for
-    // the rest of the session -- and re-selecting the profile would not
-    // help, because the mapping install short-circuits on unchanged
-    // settings. Dropping the mappings here makes the NEXT request rebuild
-    // them and reconnect. Only stream transports are affected; UDP has no
-    // connection to lose.
-    switch (status)
-    {
-    case SNMP_CLASS_TL_FAILED:
-    case SNMP_CLASS_TL_UNSUPPORTED:
-    case SNMP_CLASS_TL_IN_USE:
-    case SNMP_CLASS_TL_ACCESS_DENIED:
-        break;
-    default:
-        return;
-    }
-    if (!Sess() || !TlsProfileSelected())
-        return;
-    // The dead TLS socket was watched by a notifier; the engine drops the
-    // mappings and re-arms the pump (this is a failure path -- no send
-    // follows that would re-derive the fd set).
-    engine->ResetTlsMappings();
-    tls_engine_ids.clear();
-}
 
 void Agent::NoteTransportFailureEvent(SnmpB::EngineEvent event)
 {
@@ -847,13 +760,6 @@ void Agent::NoteTransportFailureEvent(SnmpB::EngineEvent event)
     tls_engine_ids.clear();
 }
 
-void Agent::ReportSendFailure(QueryResultModel *results, const char *request,
-                              int status)
-{
-    NoteTransportFailure(status);
-    results->setStatus(tr("Could not send the %1 request: %2")
-                           .arg(QLatin1String(request), ErrorText(status)), true);
-}
 
 void Agent::ReportSendFailure(QueryResultModel *results, const char *request,
                               const QString &detail)
@@ -2145,103 +2051,7 @@ QueryResultEntry Agent::MakeResultEntry(const SnmpB::EngineVb &evb,
     return entry;
 }
 
-// The printable form of the agent a request went to, for the timeout
-// wording: snmp++ renders UDP targets as "udp:127.0.0.1/161".
-static QString TimeoutLabel(const SnmpTarget &target)
-{
-    GenAddress address;
-    if (!target.get_address(address) || !address.valid())
-        return QStringLiteral("the agent");
-    return QString::fromLatin1(address.get_printable());
-}
 
-Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
-                                        int reason, int iswalk,
-                                        SnmpTarget &target,
-                                        const OperationContext &ctx)
-{
-    ResponseGate gate;
-
-    switch(reason)
-    {
-    case SNMP_CLASS_NOTIFICATION:
-    case SNMP_CLASS_ASYNC_RESPONSE:
-    case SNMP_CLASS_SESSION_DESTROYED:
-        break;
-    case SNMP_CLASS_TIMEOUT:
-        // The budget is part of the diagnosis: "no response in 3s x 2
-        // retries" and "no response in 30s" are different problems. The
-        // target label names which agent stayed silent -- with several
-        // profiles, the wrong one being obvious is half the answer.
-        results->setStatus(
-            tr("Timeout: no response from %1 after %2s x %3 retries")
-                .arg(TimeoutLabel(target))
-                .arg(ctx.timeout)
-                .arg(ctx.retries), true);
-        gate.exit = ResponseGate::Cleanup;
-        return gate;
-    case SNMP_CLASS_TL_FAILED:
-    case SNMP_CLASS_TL_UNSUPPORTED:
-    case SNMP_CLASS_TL_IN_USE:
-    case SNMP_CLASS_TL_ACCESS_DENIED:
-        // A TCP connection that cannot be opened or that the peer closed.
-        // Saying "no response received" here would blame the agent's protocol
-        // handling for what is a transport failure. The dead TLS mapping is
-        // dropped, so the next request reconnects (NoteTransportFailure).
-        NoteTransportFailure(reason);
-        results->setStatus(tr("Transport error: %1")
-                               .arg(ErrorText(reason)), true);
-        gate.exit = ResponseGate::Cleanup;
-        return gate;
-    default:
-        results->setStatus(tr("No response received: %1")
-                               .arg(ErrorText(reason)), true);
-        gate.exit = ResponseGate::Cleanup;
-        return gate;
-    }
-
-    if (RejectReportPdu(pdu, results))
-    {
-        gate.exit = ResponseGate::Cleanup;
-        return gate;
-    }
-
-    // Look at the error status of the Pdu
-    gate.pdu_error = pdu.get_error_status();
-
-    if (gate.pdu_error)
-    {
-        if (iswalk && (gate.pdu_error == SNMP_ERROR_NO_SUCH_NAME))
-        {
-            gate.exit = ResponseGate::End;
-            return gate;
-        }
-
-        gate.pdu_index = pdu.get_error_index();
-        // An indexed error is still an answer: the render loop annotates
-        // the varbind it names (and ends there), and the varbinds before
-        // it are the agent's real answers. The old code hid those behind
-        // a skipped start_index while counting them anyway -- the summary
-        // reported rows that were never drawn.
-        if (gate.pdu_index <= 0)
-        {
-            results->setStatus(Snmp::error_msg(gate.pdu_error), true);
-            gate.exit = ResponseGate::Cleanup;
-            return gate;
-        }
-    }
-
-    // The Pdu must contain at least one Vb
-    if (pdu.get_vb_count() == 0)
-    {
-        results->setStatus(tr("The response contained no variable bindings"),
-                           true);
-        gate.exit = ResponseGate::Cleanup;
-        return gate;
-    }
-
-    return gate;
-}
 
 // The neutral gate, for replies delivered through the engine seam: the
 // same classification and wording as GateResponse, keyed on the neutral
@@ -2336,30 +2146,6 @@ Agent::ResponseGate Agent::GateResponseEngine(SnmpB::EngineEvent event,
     return gate;
 }
 
-void Agent::AsyncCallback(int reason, Pdu &pdu,
-                          SnmpTarget &target, OperationContext *ctx)
-{
-    if (engine->ShuttingDown())
-        return;
-
-    // The legacy callers (the walk, the TLS render, the table walk)
-    // deliver snmp++ shapes; convert once and run the neutral body.
-    const SnmpB::EngineEvent event =
-        SnmpB::SnmpPlusPlusEngine::EventFromReason(reason);
-    QString detail;
-    if (event != SnmpB::EngineEvent::Response &&
-        event != SnmpB::EngineEvent::Notification)
-        detail = ErrorText(reason);
-
-    const bool reissue =
-        AsyncCallbackEngine(event, SnmpB::ToEnginePdu(pdu), detail, ctx);
-    if (!reissue)
-        return;
-
-    // The walk continuation moved behind the seam (stage 1b-ii-3a): no
-    // legacy caller delivers walk pages any more. The TLS render - the
-    // only remaining legacy path - never continues.
-}
 
 // The SET renderer, neutral form (stage 1b-ii-3): the same loop and
 // wording as AsyncCallbackSet, for replies delivered through the
@@ -2672,70 +2458,6 @@ void Agent::ContinueWalk(OperationContext *ctx)
     engine->RearmPump();
 }
 
-void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target,
-                             OperationContext *ctx)
-{
-    if (engine->ShuttingDown())
-        return;
-    QueryResultModel *results = s->MainUI()->Query->results();
-    int vb_error = 0;
-    int z = 0;
-    QString last_error;
-    Vb vb;   // empty Vb
-    (void)target;
-
-    int start_index = 0;
-    int pdu_error = 0;
-    int pdu_index = 0;
-    // iswalk is 0, so the gate cannot answer End.
-    const ResponseGate gate = GateResponse(pdu, results, reason, 0, target, *ctx);
-    if (gate.exit != ResponseGate::Proceed)
-        goto cleanup;
-    start_index = gate.start_index;
-    pdu_error = gate.pdu_error;
-    pdu_index = gate.pdu_index;
-
-    for ( z=start_index; z < pdu.get_vb_count(); z++)
-    {
-        pdu.get_vb( vb, z );
-
-        vb_error = vb.get_syntax();
-
-        if (vb_error == sNMP_SYNTAX_ENDOFMIBVIEW)
-            break;
-
-        if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) &&
-            (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
-            vb_error = 0;
-
-        ctx->objects++;
-
-        if (pdu_error && (z+1 == pdu_index))
-            last_error = Snmp::error_msg(pdu_error);
-        else if (vb_error == sNMP_SYNTAX_NOSUCHOBJECT)
-            last_error = tr("No Such Object");
-        else if (vb_error == sNMP_SYNTAX_NOSUCHINSTANCE)
-            last_error = tr("No Such Instance");
-
-        results->appendEntry(MakeResultEntry(vb, last_error));
-
-        if (!last_error.isEmpty())
-            break;
-    }
-
-    if (last_error.isEmpty())
-        results->setStatus(tr("Set finished: %1 object(s)").arg(ctx->objects));
-    else
-        results->setStatus(tr("Set failed: %1").arg(last_error), true);
-
-cleanup:
-    if (ctx->own)
-        EndOperation(ctx);
-    // The pump re-derives its wake-up sources after every pump; a completed
-    // request just means the next re-derivation finds nothing pending and
-    // the app goes silent until the user asks for more.
-    engine->RearmPump();
-}
 
 void Agent::WalkFrom(const QString& oid)
 {
@@ -2886,26 +2608,6 @@ void Agent::GetFrom(const QString& oid, int op)
     }
 }
 
-int Agent::SendBlocking(Request &req, SnmpOp op)
-{
-    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
-                        (s->MainUI()->AgentProfile->currentText());
-
-    switch(op)
-    {
-    case SnmpOp::Get:
-        return Sess()->get(*req.pdu, *req.target);
-    case SnmpOp::GetNext:
-        return Sess()->get_next(*req.pdu, *req.target);
-    case SnmpOp::GetBulk:
-        return Sess()->get_bulk(*req.pdu, *req.target,
-                              ap ? ap->GetNonRepeaters() : 0,
-                              ap ? ap->GetMaxRepetitions() : 10);
-    case SnmpOp::Set:
-        return Sess()->set(*req.pdu, *req.target);
-    }
-    return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
-}
 
 
 const char *Agent::RequestNoun(SnmpOp op) const
@@ -2918,6 +2620,43 @@ const char *Agent::RequestNoun(SnmpOp op) const
     case SnmpOp::Set:     return "SET";
     }
     return "";
+}
+
+// The neutral request PDU for one query operation: the command, the
+// varbinds (the GET family sends valueless ones named by the OID text;
+// the explicit-varbind forms keep theirs) and the GetBulk page budget.
+// Shared by the async send and the TLS blocking render, so both
+// branches send the same wire request.
+SnmpB::EnginePdu Agent::MakeRequestPdu(SnmpOp op, const QString &oid,
+                                       const QVector<Vb> *vbs)
+{
+    SnmpB::EnginePdu request;
+    request.type = (op == SnmpOp::Get)     ? SnmpB::EnginePduType::Get
+                 : (op == SnmpOp::GetNext) ? SnmpB::EnginePduType::GetNext
+                                           : SnmpB::EnginePduType::GetBulk;
+    if (vbs != nullptr && !vbs->isEmpty())
+    {
+        for (const Vb &vb : *vbs)
+        {
+            SnmpB::EngineVb evb;
+            SnmpB::ToEngineVb(vb, &evb);
+            request.vbs.push_back(std::move(evb));
+        }
+    }
+    else
+    {
+        SnmpB::EngineVb evb;
+        evb.oid = oid;
+        request.vbs.push_back(std::move(evb));
+    }
+
+    // The GetBulk page budget: the profile's, captured now (the
+    // continuation reads the context, not the combo box).
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
+                        (s->MainUI()->AgentProfile->currentText());
+    request.nonrepeaters = ap ? ap->GetNonRepeaters() : 0;
+    request.maxrepetitions = ap ? ap->GetMaxRepetitions() : 10;
+    return request;
 }
 
 void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
@@ -2940,16 +2679,54 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
             request_oid = oid + QStringLiteral(".0");
     }
 
-    // The TLS/TSM render stays on the legacy send until its slice moves
-    // it (ADR 0008 section 6: TLS/TSM requests render synchronously).
-    // Everything else - including SET, whose varbind values round-trip
-    // exactly through the neutral payload - rides the seam.
+    // TLS/TSM renders synchronously (ADR 0008 section 6): the async
+    // path correlates replies through a msgID the TSM response does
+    // not carry. The blocking round trip rides the same seam and
+    // renders through the same neutral bodies as the pump-delivered
+    // path - only the delivery is synchronous.
     if (TlsProfileSelected())
     {
-        SendRequestLegacy(request_oid, vbs, op);
+        Request req;
+        if (Setup(request_oid, &req, vbs) < 0)
+            return;
+
+        OperationContext *ctx = NewOperation(req);
+        s->MainUI()->Query->results()->beginRun(tr("Query started"));
+        stop = false;
+
+        SnmpB::EngineTarget target;
+        QString bind_error;
+        if (!SetupSingleUi(request_oid, &target, &bind_error))
+        {
+            EndOperation(ctx);
+            return;
+        }
+
+        SnmpB::EnginePdu request = MakeRequestPdu(op, request_oid, vbs);
+        SnmpB::EnginePdu response;
+        QString status_text;
+        const SnmpB::EngineStatus status =
+            engine->SendBlocking(request, &response, &status_text);
+        if (status != SnmpB::EngineStatus::Answered)
+        {
+            ReportSendFailure(s->MainUI()->Query->results(),
+                              RequestNoun(op), status_text);
+            EndOperation(ctx);
+            return;
+        }
+
+        // The neutral render bodies classify the reply (a REPORT, an
+        // error status, an empty response) exactly as they do for the
+        // pump-delivered path, and clean the operation up on the way
+        // out (the walk's single-GET render does the same).
+        if (op == SnmpOp::Set)
+            AsyncCallbackSetEngine(SnmpB::EngineEvent::Response, response,
+                                   QString(), ctx);
+        else
+            AsyncCallbackEngine(SnmpB::EngineEvent::Response, response,
+                                QString(), ctx);
         return;
     }
-
     // The engine path (stage 1b-ii-2): the setup still validates and
     // fills the operation's context; the wire send and the reply
     // delivery go through the seam.
@@ -2978,34 +2755,7 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
         return;
     }
 
-    // The neutral request: the varbinds as names (the GET family sends
-    // valueless varbinds; the explicit-varbind forms keep their OIDs).
-    SnmpB::EnginePdu request;
-    request.type = (op == SnmpOp::Get)     ? SnmpB::EnginePduType::Get
-                 : (op == SnmpOp::GetNext) ? SnmpB::EnginePduType::GetNext
-                                           : SnmpB::EnginePduType::GetBulk;
-    if (vbs != nullptr && !vbs->isEmpty())
-    {
-        for (const Vb &vb : *vbs)
-        {
-            SnmpB::EngineVb evb;
-            SnmpB::ToEngineVb(vb, &evb);
-            request.vbs.push_back(std::move(evb));
-        }
-    }
-    else
-    {
-        SnmpB::EngineVb evb;
-        evb.oid = request_oid;
-        request.vbs.push_back(std::move(evb));
-    }
-
-    // The GetBulk page budget: the profile's, captured now (the
-    // continuation reads the context, not the combo box).
-    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
-                        (s->MainUI()->AgentProfile->currentText());
-    request.nonrepeaters = ap ? ap->GetNonRepeaters() : 0;
-    request.maxrepetitions = ap ? ap->GetMaxRepetitions() : 10;
+    SnmpB::EnginePdu request = MakeRequestPdu(op, request_oid, vbs);
 
     QString send_error;
     const bool queued = engine->SendAsync(request,
@@ -3035,62 +2785,6 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
     engine->RearmPump();
 }
 
-// The legacy send: the body SendRequest carried before the engine path
-// existed, verbatim. It serves the TLS/TSM blocking render (ADR 0008
-// section 6) and SET until their slices move them behind the interface.
-void Agent::SendRequestLegacy(const QString &oid, const QVector<Vb> *vbs,
-                              SnmpOp op)
-{
-    // Initialize agent & pdu objects
-    Request req;
-    if (Setup(oid, &req, vbs) < 0)
-        return;
-
-    // The operation's own context (12.4 step 3): the request OID and the
-    // budget travel with the request; the callback reads them there.
-    OperationContext *ctx = NewOperation(req);
-
-    // Start a new result set ...
-    s->MainUI()->Query->results()->beginRun(op == SnmpOp::Set
-        ? tr("Set started") : tr("Query started"));
-
-    stop = false;
-    // TLS/TSM requests always run the blocking render here (ADR 0008
-    // section 6): SendRequestLegacy is only reached for TLS profiles.
-    const int status = SendBlocking(req, op);
-
-    // snmp++'s blocking calls return the PDU's error-status as the call
-    // status when the agent *answered* -- "an error status is a valid pdu,
-    // the caller needs to know about it" (uxsnmp.cpp) -- and a negative
-    // SNMP_CLASS_* code only when the request never completed. The async
-    // send is stricter on both ends: it returns SNMP_CLASS_SUCCESS when the
-    // message was queued, and anything else means the message processor
-    // refused the message BEFORE it was queued -- a negative SNMP_CLASS_*
-    // code, or a positive USM error (SNMPv3_USM_MIN_ERROR..MAX_ERROR, e.g.
-    // 1404 Unknown SecurityName) that the v3 engine discovery produces on
-    // the second build attempt. No queue entry means no callback can ever
-    // fire, so treating such a status as "sent" parked the status line at
-    // "Query started" until an unrelated request pumped the queue.
-    const bool answered_or_queued =
-        (status >= 0 &&
-         !(status >= SNMPv3_USM_MIN_ERROR &&
-           status <= SNMPv3_USM_MAX_ERROR));
-    if (!answered_or_queued)
-    {
-        ReportSendFailure(s->MainUI()->Query->results(), RequestNoun(op),
-                          status);
-        EndOperation(ctx);
-        return;
-    }
-
-    // TLS/TSM answered synchronously: render the response now.
-    if (op == SnmpOp::Set)
-        AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
-                         ctx);
-    else
-        AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
-                      ctx);
-}
 
 void Agent::Get(const QString& oid)
 {
@@ -3284,30 +2978,6 @@ void Agent::TableViewFrom(const QString& oid)
     EndOperation(ctx);
 }
 
-// The failure wording the results view uses (GateResponse), for the table
-// view's status line: a timeout names the budget and the agent, a transport
-// failure is named as a transport failure and drops the dead mapping so the
-// next request reconnects.
-QString Agent::TableFailureText(int reason, SnmpTarget &target,
-                                const TableWalkContext *ctx)
-{
-    switch (reason)
-    {
-    case SNMP_CLASS_TIMEOUT:
-        return tr("Timeout: no response from %1 after %2s x %3 retries")
-            .arg(TimeoutLabel(target))
-            .arg(ctx->timeout)
-            .arg(ctx->retries);
-    case SNMP_CLASS_TL_FAILED:
-    case SNMP_CLASS_TL_UNSUPPORTED:
-    case SNMP_CLASS_TL_IN_USE:
-    case SNMP_CLASS_TL_ACCESS_DENIED:
-        NoteTransportFailure(reason);
-        return tr("Transport error: %1").arg(ErrorText(reason));
-    default:
-        return tr("No response received: %1").arg(ErrorText(reason));
-    }
-}
 
 // The neutral form, for rounds delivered through the engine seam: the
 // same wording, keyed on the delivery event, the engine's wording in

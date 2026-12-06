@@ -237,6 +237,34 @@ public:
      * with. */
     virtual bool ReplyInform(const EnginePdu &reply, const QString &address,
                              unsigned short port, QString *error) = 0;
+
+    /* The installation's SNMPv3 identity (RFC 3411: an engine retains
+     * its engine ID across restarts, and agents key their boots/time
+     * windows to it). The engine builds its v3 processor around the id
+     * and the boot count; the caller owns the identity policy (where
+     * the id comes from, when the counter increments). False fills
+     * `error` with the engine's reason. */
+    virtual bool LocalEngineId(const QByteArray &engineId,
+                               unsigned int boots, QString *error) = 0;
+
+    /* The boot counter file. The format and the I/O are the engine's
+     * (it has to read back what it wrote); the increment policy is the
+     * caller's. Load returns the counter and fills `error` when the
+     * read failed - a file without an entry for this installation is
+     * not a failure (first start: the counter begins at zero). */
+    virtual unsigned int BootCounterLoad(const QString &path,
+                                         const QByteArray &engineId,
+                                         QString *error) = 0;
+    virtual bool BootCounterSave(const QString &path,
+                                 const QByteArray &engineId,
+                                 unsigned int boots, QString *error) = 0;
+
+    /* Seed the v3 user table from the stored user file. The file
+     * format is the engine's to parse (the app only materializes its
+     * credential store around it); users arrive with passphrases and
+     * are localized inside the engine, the way the profile dialog
+     * adds them. False fills `error` with the reason. */
+    virtual bool SeedUsers(const QString &path, QString *error) = 0;
 };
 
 }  // namespace SnmpB

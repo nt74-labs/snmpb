@@ -103,8 +103,6 @@ public:
     bool GetStartupResult(QString &Err);
     void StartTrapTimer();
     void Init();
-    void AsyncCallback(int reason, Pdu &pdu,
-                       SnmpTarget &target, OperationContext *ctx);
     // The engine-delivered events land here: the reply already
     // converted into the neutral shape, the failure wording the engine
     // chose in `detail` (stage 1b-ii-2). Returns true when a walk must
@@ -148,16 +146,12 @@ public:
     // The failure wording the results view uses (GateResponse), for the
     // table view's status line: a timeout names the budget and the agent,
     // a transport failure is named as a transport failure.
-    QString TableFailureText(int reason, SnmpTarget &target,
-                             const TableWalkContext *ctx);
     // The neutral form, for rounds delivered through the engine seam:
     // the same wording, keyed on the delivery event, the engine's
     // wording in `detail`, the peer label from the bound target.
     QString TableFailureTextEngine(SnmpB::EngineEvent event,
                                    const QString &detail,
                                    const TableWalkContext *ctx);
-    // fd is the socket the notification arrived on, so an INFORM is answered
-    // from the same address the sender expects (see TrapReceiver).
     // The engine delivered a notification (or a rejected message): the
     // decode happened in the adapter, this renders the log row and
     // answers INFORMs (RFC 3417), window or not.
@@ -166,8 +160,6 @@ public:
     // id, on the socket it arrived on.
     bool AnswerInform(const SnmpB::EngineNotification &note,
                       QString *error);
-    void AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target,
-                          OperationContext *ctx);
 
     // Re-opens the notification sockets, e.g. after the trap port changed.
     void RestartTrapReceiver();
@@ -279,17 +271,7 @@ protected:
     // keeps the legacy request paths' call shape.
     bool ConfigureTls(AgentProfile *ap, QString *error);
 
-    // Snmp::error_msg() plus the TLS transport's own reason when there is one.
-    QString ErrorText(int status) const;
-    // A stream transport that failed is dead forever in snmp++; called at
-    // every send/response failure site so the next request can reconnect.
-    void NoteTransportFailure(int status);
 
-    // A send that snmp++ refused: the transport note, then the status line
-    // of the query results. @p request is the request noun ("GET",
-    // "next GETBULK"); @p status the snmp++ error code.
-    void ReportSendFailure(QueryResultModel *results, const char *request,
-                           int status);
     // The form for refusals that arrive as wording (the engine's send
     // failures), not as a status code.
     void ReportSendFailure(QueryResultModel *results, const char *request,
@@ -297,33 +279,40 @@ protected:
     // The dead-mapping reset keyed on the neutral delivery event (the
     // same guard and effect as NoteTransportFailure).
     void NoteTransportFailureEvent(SnmpB::EngineEvent event);
-
     // The four query operations. Their engine method, async callback and
     // response renderer differ per op; everything else in the send path is
     // one shared shape (SendRequest).
     enum class SnmpOp { Get, GetNext, GetBulk, Set };
     void SendRequest(const QString &oid, const QVector<Vb> *vbs, SnmpOp op);
-    // The legacy send body: the TLS/TSM blocking render and SET, until
-    // their slices move them behind the interface (stage 1b-ii-3).
-    void SendRequestLegacy(const QString &oid, const QVector<Vb> *vbs,
-                           SnmpOp op);
-
-    // The snmp++ call of one query operation. The blocking overloads serve
-    // the TLS/TSM path, the callback-carrying overloads the async path whose
-    // responses arrive through the pump.
-    int SendBlocking(Request &req, SnmpOp op);
+    // The neutral request PDU for one query operation: the command, the
+    // varbinds (the GET family sends valueless ones named by the OID
+    // text; the explicit-varbind forms keep theirs) and the GetBulk
+    // page budget. Shared by the async send and the TLS blocking
+    // render, so both branches send the same wire request.
+    SnmpB::EnginePdu MakeRequestPdu(SnmpOp op, const QString &oid,
+                                    const QVector<Vb> *vbs);
+    // TLS/TSM requests render synchronously through the engine's
+    // blocking calls (ADR 0008 section 6: the asynchronous v3 path
+    // correlates the response by a msgID that net-snmp's TSM responses
+    // do not carry; see tests/tools/tls-probe). The reply goes through
+    // the same neutral render bodies as the pump-delivered path.
+    bool TlsProfileSelected() const;
 
     // The noun ReportSendFailure names in the status line ("GET", "GETBULK").
     const char *RequestNoun(SnmpOp op) const;
+    // Snmp::error_msg() plus the TLS transport's own reason when there
+    // is one (the picker's wording; the seam paths get the same shape
+    // from the engine's own status text).
+    QString ErrorText(int status) const;
+    // RFC 5343 discovery for the picker's TLS walk (the seam's Open
+    // does the same for its own requests, with its own cache).
+    bool DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
+                             QByteArray *engineId, QString *error);
 
     // The last reason TLSTM recorded (handshake, certificate, socket).
+    // The instance picker's synchronous walk builds its requests
+    // outside the seam, so its TLS error wording stays app-side.
     QString TlsLastError() const;
-
-    // TLS/TSM requests run through the blocking engine calls for now. The
-    // asynchronous v3 path correlates the response by a msgID that net-snmp's
-    // TSM responses do not carry; see tests/tools/tls-probe. The app still
-    // renders the reply through the same callback code.
-    bool TlsProfileSelected() const;
     void WalkTls(const QString &oid);
 
     // True when @p oid names one object with nothing below it: an instance of
@@ -337,8 +326,6 @@ protected:
     // put the answer on the PDU. Cached per address:port.
     bool EnsureTlsContext(AgentProfile *ap, const Address &target, Pdu *pdu,
                           QString *error);
-    bool DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
-                             QByteArray *engineId, QString *error);
 
 private:
 
@@ -370,9 +357,6 @@ private:
         int pdu_error = 0;   // the agent's error status, 0 when none
         int pdu_index = 0;   // 1-based varbind the error status refers to
     };
-    ResponseGate GateResponse(Pdu &pdu, QueryResultModel *results, int reason,
-                              int iswalk, SnmpTarget &target,
-                              const OperationContext &ctx);
     // The neutral form, for replies delivered through the engine seam
     // (stage 1b-ii-2).
     ResponseGate GateResponseEngine(SnmpB::EngineEvent event,
