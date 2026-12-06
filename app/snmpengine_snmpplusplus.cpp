@@ -426,13 +426,14 @@ bool SnmpPlusPlusEngine::DiscoverEngineId(const EngineTarget &target,
 bool SnmpPlusPlusEngine::BuildRequestPdu(const EnginePdu &request, Pdu *pdu,
                                          QString *error)
 {
-    /* Stage 1b-ii-2a serves OID-bearing varbinds (GET/GETNEXT/GETBULK
-     * and the walk seeds). SET's value mapping follows with the varbind
-     * editor's types (the wire encoding of Counter32 vs Gauge32 rides
-     * on the exact snmp++ type). */
+    /* The varbinds, values rebuilt from the neutral payload (the
+     * round trip is exact for every type the varbind editor builds).
+     * The GET family sends valueless varbinds; SET carries the editor's
+     * typed values. */
     for (const EngineVb &evb : request.vbs)
     {
         Vb vb(Oid(evb.oid.toLatin1().constData()));
+        FromEngineVb(evb, &vb);
         *pdu += vb;
     }
 
@@ -517,17 +518,15 @@ bool SnmpPlusPlusEngine::SendAsync(const EnginePdu &request,
                                   request.maxrepetitions, AdapterCallback,
                                   wrapper);
         break;
+    case EnginePduType::Set:
+        status = Sess()->set(pdu, *target_, AdapterCallback, wrapper);
+        break;
     default:
-        // SET arrives behind the seam in stage 1b-ii-3, with the
-        // varbind editor's value types mapped carefully (the wire
-        // encoding of Counter32 vs Gauge32 rides on the exact snmp++
-        // type).
         delete wrapper;
         *error = QObject::tr("This operation is not routed through the "
                              "engine yet");
         return false;
     }
-
     if (status != SNMP_CLASS_SUCCESS)
     {
         // The message processor refused the message before it was

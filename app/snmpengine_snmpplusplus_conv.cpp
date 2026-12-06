@@ -69,6 +69,66 @@ void ToEngineVb(const Vb &vb, EngineVb *out)
 }
 
 
+void FromEngineVb(const EngineVb &in, Vb *out)
+{
+    out->set_oid(Oid(in.oid.toLatin1().constData()));
+
+    switch (in.syntax)
+    {
+    case sNMP_SYNTAX_INT32:
+        out->set_value(SnmpInt32(static_cast<long>(in.signedValue)));
+        break;
+    case sNMP_SYNTAX_CNTR32:
+        out->set_value(Counter32(static_cast<unsigned long>(in.unsignedValue)));
+        break;
+    case sNMP_SYNTAX_UINT32: /* the GAUGE32 alias: same value, same wire encoding */
+        out->set_value(Gauge32(static_cast<unsigned long>(in.unsignedValue)));
+        break;
+    case sNMP_SYNTAX_TIMETICKS:
+        out->set_value(TimeTicks(static_cast<unsigned long>(in.unsignedValue)));
+        break;
+    case sNMP_SYNTAX_CNTR64:
+        out->set_value(snmpb::ULLToCounter64<Counter64>(in.unsignedValue));
+        break;
+    case sNMP_SYNTAX_OCTETS:
+        out->set_value(OctetStr(
+            reinterpret_cast<const unsigned char *>(in.bytes.constData()),
+            static_cast<unsigned int>(in.bytes.size())));
+        break;
+    case sNMP_SYNTAX_OPAQUE:
+        out->set_value(OpaqueStr(
+            reinterpret_cast<const unsigned char *>(in.bytes.constData()),
+            static_cast<unsigned int>(in.bytes.size())));
+        break;
+    case sNMP_SYNTAX_IPADDR:
+    {
+        // The four octets rebuild the dotted quad the library parses
+        // back; the parser guarantees the length on the way in.
+        if (in.bytes.size() == 4)
+        {
+            const QString quad = QStringLiteral("%1.%2.%3.%4")
+                .arg(static_cast<unsigned char>(in.bytes.at(0)))
+                .arg(static_cast<unsigned char>(in.bytes.at(1)))
+                .arg(static_cast<unsigned char>(in.bytes.at(2)))
+                .arg(static_cast<unsigned char>(in.bytes.at(3)));
+            out->set_value(IpAddress(quad.toLatin1().constData()));
+        }
+        break;
+    }
+    case sNMP_SYNTAX_OID:
+    {
+        Oid value;
+        for (int i = 0; i < in.oidValue.size(); i++)
+            value += static_cast<unsigned long>(in.oidValue.at(i));
+        out->set_value(value);
+        break;
+    }
+    default:
+        // A valueless varbind (the GET family): the OID alone.
+        break;
+    }
+}
+
 EnginePdu ToEnginePdu(const Pdu &pdu)
 {
     EnginePdu out;

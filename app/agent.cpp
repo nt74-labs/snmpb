@@ -945,20 +945,40 @@ void Agent::WalkTls(const QString &oid)
     if (Setup(oid, &req) < 0)
         return;
 
+    // The wire side: bind the engine to the same target the request
+    // carries (stage 1b-ii-3; the adapter owns the construction from
+    // here).
+    SnmpB::EngineTarget target;
+    QString bind_error;
+    if (!SetupSingleUi(oid, &target, &bind_error))
+        return;
+
     QueryResultModel *results = s->MainUI()->Query->results();
     results->beginRun(tr("Query started"));
 
     if (WalkIsSingleObject(oid))
     {
         OperationContext *ctx = NewOperation(req);
-        const int status = Sess()->get(*req.pdu, *req.target);
+
+        // One blocking GET through the seam; the reply renders through
+        // the neutral body.
+        SnmpB::EnginePdu request;
+        request.type = SnmpB::EnginePduType::Get;
+        SnmpB::EngineVb request_vb;
+        request_vb.oid = oid;
+        request.vbs.push_back(std::move(request_vb));
+
+        SnmpB::EnginePdu response;
+        QString status_text;
+        const SnmpB::EngineStatus status =
+            engine->SendBlocking(request, &response, &status_text);
         // The blocking-call convention (see SendRequest): an answer comes
-        // back as 0 or as the response PDU's error-status. A REPORT PDU or
-        // an out-of-range MP/USM code is not an answer (see Answered).
-        if (Answered(status, *req.pdu))
+        // back as EngineStatus::Answered - the engine has already folded
+        // the REPORT and out-of-range MP/USM cases into the other states.
+        if (status == SnmpB::EngineStatus::Answered)
         {
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
-                          ctx);
+            AsyncCallbackEngine(SnmpB::EngineEvent::Response, response,
+                                QString(), ctx);
             // The callback may have found a real failure (a REPORT, an empty
             // response, a PDU error-status); do not paper over it with the
             // explanation.
@@ -967,17 +987,16 @@ void Agent::WalkTls(const QString &oid)
                                       "single object with nothing below it, so "
                                       "GET was used."));
         }
-        else if (req.pdu->get_type() == sNMP_PDU_REPORT)
+        else if (response.type == SnmpB::EnginePduType::Report)
         {
-            results->setStatus(ReportReason(*req.pdu), true);
+            results->setStatus(VbReportReason(response), true);
             EndOperation(ctx);
         }
         else
         {
-            ReportSendFailure(results, "GET", status);
+            ReportSendFailure(results, "GET", status_text);
             EndOperation(ctx);
         }
-        return;
     }
 
 
@@ -1008,66 +1027,76 @@ void Agent::WalkTls(const QString &oid)
     // reach it.
     Oid walk_seed(root);
     while (!stop)
+    while (!stop)
     {
-        const int status = Sess()->get_bulk(
-            *req.pdu, *req.target, ctx->nonrepeaters,
-            ctx->maxrepetitions);
-        // Blocking sends answer with the PDU's error-status as a positive
-        // code, but a v3 build failure also comes back positive -- a USM
-        // error in the 1400..1420 range (Unknown SecurityName and friends),
-        // sent before any message was queued. Both are "the request never
-        // went out"; only 1..17 can be an agent's error-status.
-        if (status < 0 || (status >= SNMPv3_USM_MIN_ERROR &&
-                           status <= SNMPv3_USM_MAX_ERROR))
+        // One blocking page through the seam: the seed, the page
+        // budget.
+        SnmpB::EnginePdu request;
+        request.type = SnmpB::EnginePduType::GetBulk;
+        request.nonrepeaters = ctx->nonrepeaters;
+        request.maxrepetitions = ctx->maxrepetitions;
+        SnmpB::EngineVb seed_vb;
+        seed_vb.oid = QString::fromLatin1(walk_seed.get_printable());
+        request.vbs.push_back(std::move(seed_vb));
+
+        SnmpB::EnginePdu response;
+        QString status_text;
+        const SnmpB::EngineStatus status =
+            engine->SendBlocking(request, &response, &status_text);
+        // Blocking sends answer with EngineStatus::Answered when the
+        // agent's reply came back (0..18, the engine has folded the
+        // REPORT and USM-positive cases into the other states already).
+        if (status != SnmpB::EngineStatus::Answered)
         {
-            ReportSendFailure(results, "next GETBULK", status);
+            ReportSendFailure(results, "next GETBULK", status_text);
             break;
         }
 
-        if (req.pdu->get_error_status())
+        if (response.errorStatus)
         {
-            results->setStatus(Snmp::error_msg(req.pdu->get_error_status()), true);
+            results->setStatus(Snmp::error_msg(response.errorStatus), true);
             break;
         }
-        const int count = req.pdu->get_vb_count();
+        const int count = static_cast<int>(response.vbs.size());
         if (count == 0)
         {
             results->setStatus(tr("The response contained no variable bindings"),
                                true);
             break;
         }
-        Vb last;
+        QString last_oid;
         int inScope = 0;
         for (int i = 0; i < count; i++)
         {
-            Vb vb;
-            req.pdu->get_vb(vb, i);
-            if (vb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW)
+            const SnmpB::EngineVb &vb = response.vbs[i];
+            if (vb.syntax == sNMP_SYNTAX_ENDOFMIBVIEW)
                 break;
-            Oid current;
-            vb.get_oid(current);
+            Oid current(vb.oid.toLatin1().constData());
             // GETBULK is lexicographic: once an OID leaves the subtree, so
             // has the walk -- and every vb after that one does too.
             if (current.nCompare(root.len(), root))
                 break;
-            last = vb;
+            last_oid = vb.oid;
             inScope++;
         }
 
         // The page that ends the walk usually carries in-scope rows ahead
         // of the vb that left the subtree or ended the view; rendering only
         // whole pages dropped them. Trim the tail and render the prefix
-        // through the same callback the async path uses. The page's
+        // through the same neutral body the async path uses. The page's
         // counters are read back after the callback returns (the caller
         // owns this context, see own) and accumulate into the loop's
         // totals for the final summary.
         if (inScope > 0)
         {
-            req.pdu->trim(count - inScope);
+            SnmpB::EnginePdu page;
+            page.type = SnmpB::EnginePduType::Response;
+            page.vbs.assign(response.vbs.begin(),
+                            response.vbs.begin() + inScope);
             ctx->requests = 0;
             ctx->objects = 0;
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
-                          ctx);
+            AsyncCallbackEngine(SnmpB::EngineEvent::Response, page,
+                                QString(), ctx);
             total_requests += ctx->requests;
             total_objects += ctx->objects;
         }
@@ -1075,8 +1104,7 @@ void Agent::WalkTls(const QString &oid)
         if (inScope < count)
             break;
 
-        Oid next_seed;
-        last.get_oid(next_seed);
+        Oid next_seed(last_oid.toLatin1().constData());
         if (!(walk_seed < next_seed))
         {
             results->setStatus(
@@ -1085,8 +1113,6 @@ void Agent::WalkTls(const QString &oid)
             break;
         }
         walk_seed = next_seed;
-
-        req.pdu->set_vblist(&last, 1);
     }
 
     const QString summary = stop
@@ -2642,6 +2668,52 @@ void Agent::CleanupOperation(OperationContext *ctx)
     s->MainUI()->actionStop->setEnabled(false);
 }
 
+// The engine-delivered events land here (stage 1b-ii-3): the neutral
+// body runs, and a walk that must continue issues its next page
+// through the seam.
+void Agent::EngineResponseDelivered(SnmpB::EngineEvent event,
+                                    const SnmpB::EnginePdu &pdu,
+                                    const QString &detail, void *cbdata)
+{
+    OperationContext *ctx = static_cast<OperationContext *>(cbdata);
+    if (!AsyncCallbackEngine(event, pdu, detail, ctx))
+        return;
+    ContinueWalk(ctx);
+}
+
+// The walk's next page: the seed the neutral body stored, the page
+// budget the context captured (12.4 step 3: the continuation must not
+// re-read the profile combo box, because the user may have switched
+// profiles while the walk runs).
+void Agent::ContinueWalk(OperationContext *ctx)
+{
+    QueryResultModel *results = s->MainUI()->Query->results();
+
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::GetBulk;
+    request.nonrepeaters = ctx->nonrepeaters;
+    request.maxrepetitions = ctx->maxrepetitions;
+    SnmpB::EngineVb seed;
+    seed.oid = QString::fromLatin1(ctx->walk_last_oid.get_printable());
+    request.vbs.push_back(std::move(seed));
+
+    QString send_error;
+    const bool queued = engine->SendAsync(request,
+        [this](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
+               const QString &detail, void *cbdata)
+        { EngineResponseDelivered(event, pdu, detail, cbdata); },
+        ctx, &send_error);
+    if (!queued)
+    {
+        // Could not send it: no callback will come, so the walk ends
+        // here.
+        ReportSendFailure(results, "next GETBULK", send_error);
+        CleanupOperation(ctx);
+        return;
+    }
+    engine->RearmPump();
+}
+
 void Agent::AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target,
                              OperationContext *ctx)
 {
@@ -2714,14 +2786,27 @@ void Agent::WalkFrom(const QString& oid)
         WalkTls(oid);
         return;
     }
-
-    int status;
+    if (TlsProfileSelected())
+    {
+        WalkTls(oid);
+        return;
+    }
 
     // Initialize agent & pdu objects
     Request req;
     if (Setup(oid, &req) < 0)
+    Request req;
+    if (Setup(oid, &req) < 0)
         return;
 
+    // The wire side: bind the engine to the same target the request
+    // carries (stage 1b-ii-3; the adapter owns the construction from
+    // here). SetupSingleUi re-validates what Setup just checked and
+    // opens the engine's session; both pass or neither reports.
+    SnmpB::EngineTarget target;
+    QString bind_error;
+    if (!SetupSingleUi(oid, &target, &bind_error))
+        return;
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
 
@@ -2731,11 +2816,23 @@ void Agent::WalkFrom(const QString& oid)
     if (WalkIsSingleObject(oid))
     {
         OperationContext *ctx = NewOperation(req);
-        const int status = Sess()->get(*req.pdu, *req.target);
-        if (status == SNMP_CLASS_SUCCESS)
+
+        // One blocking GET through the seam; the reply renders through
+        // the neutral body.
+        SnmpB::EnginePdu request;
+        request.type = SnmpB::EnginePduType::Get;
+        SnmpB::EngineVb request_vb;
+        request_vb.oid = oid;
+        request.vbs.push_back(std::move(request_vb));
+
+        SnmpB::EnginePdu response;
+        QString status_text;
+        const SnmpB::EngineStatus status =
+            engine->SendBlocking(request, &response, &status_text);
+        if (status == SnmpB::EngineStatus::Answered)
         {
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
-                          ctx);
+            AsyncCallbackEngine(SnmpB::EngineEvent::Response, response,
+                                QString(), ctx);
             // The callback may have found a real failure (a REPORT, an empty
             // response); do not paper over it with the explanation.
             QueryResultModel *results = s->MainUI()->Query->results();
@@ -2744,9 +2841,15 @@ void Agent::WalkFrom(const QString& oid)
                     tr("Finished: 1 request(s), 1 object(s) — a single object with "
                        "nothing below it, so GET was used."));
         }
+        else if (response.type == SnmpB::EnginePduType::Report)
+        {
+            s->MainUI()->Query->results()->setStatus(
+                VbReportReason(response), true);
+            EndOperation(ctx);
+        }
         else
         {
-            ReportSendFailure(s->MainUI()->Query->results(), "GET", status);
+            ReportSendFailure(s->MainUI()->Query->results(), "GET", status_text);
             EndOperation(ctx);
         }
         return;
@@ -2777,24 +2880,34 @@ void Agent::WalkFrom(const QString& oid)
     ctx->walk_last_valid = true;
     s->MainUI()->actionStop->setEnabled(true);
 
-    // Now do an async get_bulk
-    status = Sess()->get_bulk(*req.pdu, *req.target, ctx->nonrepeaters,
-                            ctx->maxrepetitions,
-                            callback_walk, ctx);
+    // Now do an async get_bulk, through the seam: the reply pages
+    // arrive through the pump and continue via EngineResponseDelivered.
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::GetBulk;
+    request.nonrepeaters = ctx->nonrepeaters;
+    request.maxrepetitions = ctx->maxrepetitions;
+    SnmpB::EngineVb seed;
+    seed.oid = oid;
+    request.vbs.push_back(std::move(seed));
 
-    // Could we send it?
-    if (status == SNMP_CLASS_SUCCESS)
+    QString send_error;
+    const bool queued = engine->SendAsync(request,
+        [this](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
+               const QString &detail, void *cbdata)
+        { EngineResponseDelivered(event, pdu, detail, cbdata); },
+        ctx, &send_error);
+    if (!queued)
     {
-        engine->RearmPump();
-    }
-    else
-    {
-        ReportSendFailure(s->MainUI()->Query->results(), "GETBULK", status);
-        // The loading policy must go back even when the first page could
-        // not be sent; the walk never started, so no callback will.
+        // Could not send it: no callback will come, so the walk ends
+        // here and the loading policy goes back even though nothing was
+        // read.
+        ReportSendFailure(s->MainUI()->Query->results(), "GETBULK",
+                          send_error);
         s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
         EndOperation(ctx);
+        return;
     }
+    engine->RearmPump();
 }
 
 void Agent::GetFrom(const QString& oid, int op)
@@ -2890,11 +3003,11 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
             request_oid = oid + QStringLiteral(".0");
     }
 
-    // The TLS/TSM path and SET stay on the legacy send until their
-    // slices move them: TLS renders synchronously through the blocking
-    // calls (ADR 0008 section 6), and SET's varbind values need the
-    // exact snmp++ types the varbind editor builds (stage 1b-ii-3).
-    if (TlsProfileSelected() || op == SnmpOp::Set)
+    // The TLS/TSM render stays on the legacy send until its slice moves
+    // it (ADR 0008 section 6: TLS/TSM requests render synchronously).
+    // Everything else - including SET, whose varbind values round-trip
+    // exactly through the neutral payload - rides the seam.
+    if (TlsProfileSelected())
     {
         SendRequestLegacy(request_oid, vbs, op);
         return;

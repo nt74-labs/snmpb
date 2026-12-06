@@ -117,6 +117,15 @@ public:
     // the caller owns it), the pump re-derives, the loading policy goes
     // back.
     void CleanupOperation(OperationContext *ctx);
+    // The engine-delivered events land here (stage 1b-ii-3): the
+    // neutral body runs, and a walk that must continue issues its next
+    // page through the seam.
+    void EngineResponseDelivered(SnmpB::EngineEvent event,
+                                 const SnmpB::EnginePdu &pdu,
+                                 const QString &detail, void *cbdata);
+    // The walk's next page: the seed the neutral body stored, the page
+    // budget the context captured.
+    void ContinueWalk(OperationContext *ctx);
     // The table view's staged walk (see TableWalkContext): one callback
     // per round, the state machine in the context.
     void AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
