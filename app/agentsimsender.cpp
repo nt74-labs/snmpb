@@ -14,6 +14,7 @@
 #include <net-snmp/types.h>
 #include <net-snmp/library/snmp.h>
 #include <net-snmp/library/snmp_api.h>
+#include <net-snmp/library/transform_oids.h>
 #include <net-snmp/library/snmpusm.h>
 #include <net-snmp/library/keytools.h>
 #include <net-snmp/library/tools.h>
@@ -145,13 +146,49 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
             session->engineBoots = spec.boots;
             session->engineTime = spec.seconds;
         }
-        if (!spec.authProto.isEmpty())
+        // The neutral protocol enums as net-snmp's arrays (the
+        // transform_oids.h set). An auth protocol is required for the
+        // session to authenticate; priv rides only with authPriv.
+        const oid *auth = nullptr;
+        size_t authLen = 0;
+        switch (spec.authProto)
+        {
+        case AuthProto::Md5:
+            auth = usmHMACMD5AuthProtocol;  authLen = 10; break;
+        case AuthProto::Sha1:
+            auth = usmHMACSHA1AuthProtocol; authLen = 10; break;
+        case AuthProto::Sha224:
+            auth = usmHMAC128SHA224AuthProtocol; authLen = 10; break;
+        case AuthProto::Sha256:
+            auth = usmHMAC192SHA256AuthProtocol; authLen = 10; break;
+        case AuthProto::Sha384:
+            auth = usmHMAC256SHA384AuthProtocol; authLen = 10; break;
+        case AuthProto::Sha512:
+            auth = usmHMAC384SHA512AuthProtocol; authLen = 10; break;
+        case AuthProto::None:
+            break;
+        }
+        const oid *priv = nullptr;
+        size_t privLen = 0;
+        switch (spec.privProto)
+        {
+        case PrivProto::Des:
+            priv = usmDESPrivProtocol;  privLen = 10; break;
+        case PrivProto::Aes128:
+            priv = usmAESPrivProtocol;  privLen = 10; break;
+        case PrivProto::Aes192:
+            priv = usmAES192PrivProtocol; privLen = 9; break;
+        case PrivProto::Aes256:
+            priv = usmAES256PrivProtocol; privLen = 9; break;
+        case PrivProto::None:
+            break;
+        }
+        if (auth)
         {
             session->securityAuthProto =
-                static_cast<oid *>(netsnmp_memdup(spec.authProto.constData(),
-                                          size_t(spec.authProto.size()) *
-                                              sizeof(oid)));
-            session->securityAuthProtoLen = spec.authProto.size();
+                static_cast<oid *>(netsnmp_memdup(auth, authLen *
+                                                  sizeof(oid)));
+            session->securityAuthProtoLen = authLen;
             const QByteArray pass = spec.authPassphrase.toUtf8();
             session->securityAuthKeyLen = USM_AUTH_KU_LEN;
             if (generate_Ku(session->securityAuthProto,
@@ -168,13 +205,12 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
                 session->securityAuthLocalKeyLen = session->securityAuthKeyLen;
             }
         }
-        if (!spec.privProto.isEmpty())
+        if (priv)
         {
             session->securityPrivProto =
-                static_cast<oid *>(netsnmp_memdup(spec.privProto.constData(),
-                                          size_t(spec.privProto.size()) *
-                                              sizeof(oid)));
-            session->securityPrivProtoLen = spec.privProto.size();
+                static_cast<oid *>(netsnmp_memdup(priv, privLen *
+                                                  sizeof(oid)));
+            session->securityPrivProtoLen = privLen;
             const QByteArray pass = spec.privPassphrase.toUtf8();
             session->securityPrivKeyLen = USM_PRIV_KU_LEN;
             if (generate_Ku(session->securityPrivProto,

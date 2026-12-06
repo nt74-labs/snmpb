@@ -27,6 +27,12 @@ namespace AgentSim {
 
 enum class NotificationVersion { V1, V2c, V3 };
 
+// The USM protocols, engine-neutral: the dialog maps the app's USM
+// table's constants onto these, and each engine maps them onto its own
+// arrays (snmp++'s in the stage-1 adapter, net-snmp's here).
+enum class AuthProto { None, Md5, Sha1, Sha224, Sha256, Sha384, Sha512 };
+enum class PrivProto { None, Des, Aes128, Aes192, Aes256 };
+
 // The presets the section offers, mapped onto the wire fields: v1
 // carries the trap as generic/specific (RFC 1157 s4.1, RFC 2578 s8),
 // v2c/v3 carry it as the snmpTrapOID.0 value (1.3.6.1.6.3.1.1.5.N for
@@ -74,9 +80,9 @@ struct NotificationSpec
     QByteArray engineId;           // the app's engine ID octets
     unsigned int boots = 1;
     unsigned int seconds = 0;      // engine time: seconds since boots
-    QVector<unsigned long> authProto;  // packed sub-identifiers, empty = none
+    AuthProto authProto = AuthProto::None;   // none = noAuth
     QString authPassphrase;
-    QVector<unsigned long> privProto;
+    PrivProto privProto = PrivProto::None;   // none = noPriv
     QString privPassphrase;
 
     // v1 trap fields. An empty enterprise leaves the library's default
@@ -95,6 +101,22 @@ struct NotificationSpec
     int dropEveryNth = 0;          // 0 = never; (seq % n) == 0 drops
     int timeoutSecs = 5;           // informs: the response wait
     int retries = 2;               // informs: retransmissions
+
+    // Session-relevant equality: the dialog reopens its session when
+    // anything here changes.
+    bool operator==(const NotificationSpec &other) const
+    {
+        return version == other.version && inform == other.inform &&
+               host == other.host && port == other.port &&
+               community == other.community &&
+               securityName == other.securityName &&
+               securityLevel == other.securityLevel &&
+               engineId == other.engineId && boots == other.boots &&
+               seconds == other.seconds && authProto == other.authProto &&
+               authPassphrase == other.authPassphrase &&
+               privProto == other.privProto &&
+               privPassphrase == other.privPassphrase;
+    }
 };
 
 // The drop rule, the responder's modulo semantics verbatim: seq counts

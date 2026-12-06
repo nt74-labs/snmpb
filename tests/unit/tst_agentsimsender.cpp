@@ -8,6 +8,9 @@
 
 #include <QtTest>
 
+#include <QElapsedTimer>
+#include <QThread>
+
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
 #include <net-snmp/library/asn1.h>
@@ -20,7 +23,9 @@
 #include <net-snmp/library/tools.h>
 
 #include "agentsimsender.h"
-
+#include "agentsimsendwire.h"
+#include "netsnmp_runtime.h"
+#include "roundtrip_receiver.h"
 using namespace AgentSim;
 
 namespace
@@ -49,6 +54,8 @@ bool OidIs(const netsnmp_variable_list *vb, const QVector<unsigned long> &want)
 
 }  // namespace
 
+
+
 class TestAgentSimSender : public QObject
 {
     Q_OBJECT
@@ -66,18 +73,23 @@ private slots:
     void malformedPayloadRefused();
     void sessionFillsV1Fields();
     void sessionFillsV3Fields();
+    // The wiring's proof: the net-snmp sender fires at the app's
+    // snmp++ TrapReceiver (the manager side until stage 3) and the
+    // notification comes out the other end with the right OID.
+    void roundTripReachesSnmpPlusPlusReceiver();
+
+private:
+    static bool PumpUntil(std::function<bool()> done,
+                          int milliseconds = 3000);
 };
 
 void TestAgentSimSender::initTestCase()
 {
     // The wire model runs against the library's real types; the same
-    // one-shot setup the spike harness used, minus the listeners.
-    SOCK_STARTUP;
-    netsnmp_ds_set_boolean(NETSNMP_DS_LIBRARY_ID,
-                           NETSNMP_DS_LIB_DONT_READ_CONFIGS, 1);
-    netsnmp_ds_set_boolean(NETSNMP_DS_LIBRARY_ID,
-                           NETSNMP_DS_LIB_ALARM_DONT_USE_SIG, 1);
-    init_snmp("snmpb-agentsimsender-test");
+    // one-shot setup the application uses (the skeleton MIB set from
+    // the library's defaults -- the container has no MIB files, so the
+    // skeleton logs warnings and loads nothing, which is fine here).
+    NetSnmpRuntime::Init();
 }
 
 void TestAgentSimSender::presetsMapToWireFields()
@@ -289,8 +301,7 @@ void TestAgentSimSender::sessionFillsV3Fields()
     spec.engineId = QByteArrayLiteral("\x80\x00\x1f\x88\x04");
     spec.boots = 3;
     spec.seconds = 42;
-    spec.authProto =
-        QVector<unsigned long>{ 1, 3, 6, 1, 6, 3, 10, 1, 1, 3 };
+    spec.authProto = AgentSim::AuthProto::Sha1;
     spec.authPassphrase = QStringLiteral("maplesyrup");
     spec.host = QStringLiteral("::1");
     spec.port = 162;
@@ -317,6 +328,75 @@ void TestAgentSimSender::sessionFillsV3Fields()
     QVERIFY(session.securityAuthKeyLen > 0);
     QVERIFY(session.securityAuthKeyLen <= USM_AUTH_KU_LEN);
     QCOMPARE(memcmp(session.securityAuthKey, "maplesyrup", 10) != 0, true);
+}
+
+
+bool TestAgentSimSender::PumpUntil(std::function<bool()> done,
+                                   int milliseconds)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (!done() && timer.elapsed() < milliseconds)
+    {
+        // Two pumps: Qt's event loop drives the snmp++ receiver's
+        // notifier, net-snmp's pump drives the sender session.
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        NetSnmpRuntime::Pump();
+        QThread::msleep(5);
+    }
+    return done();
+}
+
+// The wiring's proof (ADR 0010 stage 2's gate): a v2c coldStart built
+// by the sender model and sent through a net-snmp session arrives at
+// the application's snmp++ TrapReceiver with the right trap OID.
+void TestAgentSimSender::roundTripReachesSnmpPlusPlusReceiver()
+{
+    RoundTripReceiver receiver;
+    QString lastOid;
+    receiver.OnNotify([&lastOid](const QString &notifyOid)
+                      { lastOid = notifyOid; });
+
+    QString error;
+    QVERIFY2(receiver.Start(&error), qPrintable(error));
+    const int port = receiver.Port();
+    QVERIFY2(port > 0, "the receiver did not bind an ephemeral port");
+
+    NotificationSpec spec;
+    spec.version = NotificationVersion::V2c;
+    spec.host = QStringLiteral("127.0.0.1");
+    spec.port = static_cast<unsigned short>(port);
+    spec.community = QStringLiteral("public");
+    spec.notifyOid = QStringLiteral("1.3.6.1.6.3.1.1.5.1");   // coldStart
+    spec.uptimeCs = 4242;
+
+    netsnmp_session session;
+    FillSession(spec, &session);
+    netsnmp_session *opened = snmp_open(&session);
+    QVERIFY2(opened != nullptr, "the sender session did not open");
+    // The fill's scratch allocations are ours; snmp_open copied what
+    // it needs (the wire unit frees them the same way).
+    free(session.peername);
+    free(session.community);
+
+    QString pdu_error;
+    snmp_pdu *pdu = BuildPdu(spec, &pdu_error);
+    QVERIFY2(pdu, qPrintable(pdu_error));
+    QVERIFY(snmp_send(opened, pdu) != 0);
+
+    QVERIFY2(PumpUntil([&receiver] { return receiver.Notifications() > 0; }),
+             qPrintable(QStringLiteral(
+                            "the notification never arrived (rejections "
+                            "%1, last reject status %2)")
+                            .arg(receiver.Rejections())
+                            .arg(receiver.LastRejectStatus())));
+
+    QCOMPARE(receiver.Notifications(), 1);
+    QCOMPARE(receiver.Rejections(), 0);
+    QCOMPARE(lastOid, QStringLiteral("1.3.6.1.6.3.1.1.5.1"));
+
+    AgentSimWire::CloseSendSession(opened);
+    receiver.Stop();
 }
 
 QTEST_MAIN(TestAgentSimSender)

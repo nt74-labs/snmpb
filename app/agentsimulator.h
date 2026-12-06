@@ -1,15 +1,18 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The Tools menu's agent simulator: a small read-only SNMPv1/v2c
-// device the application can point at. It answers slowly, drops every
-// Nth request or truncates a response when told to, which is exactly
-// what the client's timeout, retry and TCP partial-read paths need as
-// a counterpart.
+// The Tools menu's agent simulator: a small SNMP device the
+// application can point at. It answers requests (slowly, dropping
+// every Nth, truncating responses when told to) and sends
+// notifications (traps and informs, v1/v2c/v3), which is exactly what
+// the client's timeout, retry and TCP partial-read paths and the trap
+// receiver need as a counterpart.
 //
-// The responder is a pure function of the request PDU and the view, so
-// its semantics (GET exact match, GETNEXT successor, GETBULK repetition)
-// are unit-tested without sockets; the dialog adds the transport.
+// The responder and the sender's wire shapes are pure functions of
+// their inputs (agentsimresponder.h, agentsimsender.h), so their
+// semantics are unit-tested without sockets; the dialog adds the
+// transport. The sender rides net-snmp (ADR 0010 stage 2), the
+// receiver-side engine stays snmp++ until stage 3.
 
 #ifndef AGENTSIMULATOR_H
 #define AGENTSIMULATOR_H
@@ -18,15 +21,23 @@
 #include <QElapsedTimer>
 #include <QHash>
 
+#include "agentsimsender.h"
+#include "agentsimsendwire.h"
+
 #include <functional>
 
+class QCheckBox;
+class QComboBox;
+class QIODevice;
 class QCheckBox;
 class QIODevice;
 class QHideEvent;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
+class QPushButton;
 class QShowEvent;
+class QTimer;
 class QSpinBox;
 class QUdpSocket;
 class QTcpServer;
@@ -35,13 +46,15 @@ class QTcpSocket;
 // The responder lives in agentsimresponder.h: widget-free, linked
 // into the unit test without this dialog.
 #include "agentsimresponder.h"
+#include "agentsimresponder.h"
 
+class Snmpb;
 class AgentSimulatorDialog : public QDialog
 {
     Q_OBJECT
 
 public:
-    explicit AgentSimulatorDialog(QWidget *parent = nullptr);
+    explicit AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent = nullptr);
     // Automated-verification hook: enable TLS with a certificate pair
     // before the dialog shows. Regular users configure the same fields
     // in the UI.
@@ -55,6 +68,14 @@ private slots:
     void AcceptTls();
     void ReadTcp();
     void TcpGone(QObject *socket);
+
+    // The "Sends traps" section (ADR 0010 stage 2): the burst runs on
+    // the dialog's timer, one notification per tick with the delay
+    // knobs spacing them; the pump timer drains the sender session's
+    // sockets so informs are answered and retransmit while it runs.
+    void SendClicked();
+    void SendTick();
+    void PumpTick();
 
 private:
     void showEvent(QShowEvent *event) override;
@@ -78,6 +99,27 @@ private:
     // Loads the TLS certificate material and binds the TLS listener;
     // empty return = bound, otherwise the reason for the LED.
     QString TlsBind();
+
+    // The sender's side (ADR 0010 stage 2): the widgets read into a
+    // NotificationSpec; the session opens per destination/credential
+    // change and stays open for the dialog's lifetime, pumped while
+    // the dialog is visible.
+    bool BuildSendSpec(AgentSim::NotificationSpec *spec, QString *error);
+    bool EnsureSendSession(const AgentSim::NotificationSpec &spec,
+                           QString *error);
+    void CloseSendSession();
+    void FillUsmUsers();
+    void FinishSending(const QString &summary);
+    // The snmp++ USM table entries as net-snmp protocol OIDs; empty
+    // vectors mean "none" (noAuth / noPriv).
+    // The app's USM table's snmp++ protocol constants as the sender
+    // model's neutral enums (the engine maps them onto its own arrays).
+    static AgentSim::AuthProto ToAuthProto(int libProto);
+    static AgentSim::PrivProto ToPrivProto(int libProto);
+    // Maps the wire unit's delivery verdicts onto the event log.
+    static void SendEventTrampoline(void *magic,
+                                    AgentSimWire::SendEvent event,
+                                    int reqid);
 
     QUdpSocket *udp_ = nullptr;
     QTcpServer *tcp_ = nullptr;
@@ -117,6 +159,34 @@ private:
     QLabel *status_ = nullptr;
     QLabel *counters_ = nullptr;
     QPlainTextEdit *events_ = nullptr;
+
+    // The sender section's widgets and wire state.
+    Snmpb *s_ = nullptr;
+    QLineEdit *send_host_ = nullptr;
+    QSpinBox *send_port_ = nullptr;
+    QComboBox *send_version_ = nullptr;
+    QLineEdit *send_community_ = nullptr;
+    QComboBox *send_usm_ = nullptr;
+    QComboBox *send_level_ = nullptr;
+    QComboBox *send_preset_ = nullptr;
+    QLineEdit *send_oid_ = nullptr;
+    QSpinBox *send_specific_ = nullptr;
+    QLineEdit *send_enterprise_ = nullptr;
+    QCheckBox *send_inform_ = nullptr;
+    QPlainTextEdit *send_payload_ = nullptr;
+    QSpinBox *send_count_ = nullptr;
+    QSpinBox *send_delay_min_ = nullptr;
+    QSpinBox *send_delay_max_ = nullptr;
+    QSpinBox *send_drop_ = nullptr;
+    QPushButton *send_button_ = nullptr;
+    QTimer *send_pump_ = nullptr;
+    struct snmp_session *send_session_ = nullptr;
+    AgentSim::NotificationSpec send_spec_;   // the spec the session was opened for
+    bool send_session_ok_ = false;
+    bool sending_ = false;
+    int send_seq_ = 0;
+    int send_sent_ = 0;
+    int send_dropped_ = 0;
     long requests_ = 0;
     long answers_ = 0;
 };

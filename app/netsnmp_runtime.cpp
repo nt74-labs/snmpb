@@ -1,0 +1,81 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "netsnmp_runtime.h"
+
+#include <net-snmp/net-snmp-config.h>
+#include <net-snmp/types.h>
+#include <net-snmp/library/snmp_alarm.h>
+#include <net-snmp/library/default_store.h>
+#include <net-snmp/library/snmp_api.h>
+#include <net-snmp/library/snmp_impl.h>
+#include <net-snmp/library/system.h>
+
+#include <QDir>
+#include <QtGlobal>
+
+namespace NetSnmpRuntime {
+
+namespace {
+bool initialized = false;
+
+// The net-snmp side's skeleton MIB set: the standard plumbing the wire
+// side names objects with (the v2 SMI/TC/CONF trio, the v2 MIB behind
+// sysUpTime and the standard traps, RFC 1213 for the v1-era tables,
+// IF-MIB behind linkDown/linkUp, and the SNMPv3 framework family) --
+// the same starter set a stock MIB tool like iReasoning's browser
+// carries. The application's own MIB set stays the MIB backend's: this
+// list only fills the net-snmp registry the wire code reads.
+const char *const kSkeletonMibs =
+    "SNMPv2-SMI:SNMPv2-TC:SNMPv2-CONF:SNMPv2-MIB:RFC1213-MIB:IF-MIB:"
+    "SNMP-FRAMEWORK-MIB:SNMP-MPD-MIB:SNMP-USER-BASED-SM-MIB:"
+    "SNMP-VIEW-BASED-ACM-MIB:SNMP-TARGET-MIB:SNMP-NOTIFICATION-MIB:"
+    "NOTIFICATION-LOG-MIB:DISMAN-EVENT-MIB";
+}
+
+void Init(const QStringList &mibDirs)
+{
+    if (initialized)
+        return;
+    initialized = true;
+
+    // Windows: the application owns Winsock startup -- without it every
+    // transport open fails with SNMPERR_BAD_ADDRESS (S1's measured
+    // finding; the net-snmp apps call SOCK_STARTUP from main()).
+    SOCK_STARTUP;
+
+    // The application obeys its profiles, not a config file. The MIB
+    // set: the skeleton above from the application's own directories
+    // when the caller provides them (the backend's search paths), the
+    // library's defaults otherwise.
+    netsnmp_ds_set_boolean(NETSNMP_DS_LIBRARY_ID,
+                           NETSNMP_DS_LIB_DONT_READ_CONFIGS, 1);
+    qputenv("MIBS", kSkeletonMibs);
+    if (!mibDirs.isEmpty())
+        qputenv("MIBDIRS", mibDirs.join(QDir::listSeparator()).toUtf8());
+    // The alarm machinery must not use signals inside a Qt GUI.
+    netsnmp_ds_set_boolean(NETSNMP_DS_LIBRARY_ID,
+                           NETSNMP_DS_LIB_ALARM_DONT_USE_SIG, 1);
+
+    init_snmp("snmpb");
+}
+
+void Pump()
+{
+    fd_set fds;
+    struct timeval tv = { 0, 0 };
+    int numfds = 0;
+    int block = 0;
+    FD_ZERO(&fds);
+    snmp_select_info(&numfds, &fds, &tv, &block);
+    // Non-blocking by contract: a zero timeout makes select return at
+    // once; snmp_timeout and run_alarms cover the timer side either way.
+    tv.tv_sec = 0;
+    tv.tv_usec = 0;
+    if (numfds > 0 && select(numfds, &fds, nullptr, nullptr, &tv) > 0)
+        snmp_read(&fds);
+    snmp_timeout();
+    run_alarms();
+}
+
+}  // namespace NetSnmpRuntime

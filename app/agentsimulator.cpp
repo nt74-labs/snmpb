@@ -8,6 +8,8 @@
 #include "agentsimulator.h"
 
 #include <QCheckBox>
+#include <QComboBox>
+#include <QGroupBox>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QHostAddress>
@@ -35,6 +37,11 @@
 #include <snmp_pp/snmp_pp.h>
 #include <snmp_pp/snmpmsg.h>
 
+#include "engineid.h"
+#include "mibmodule.h"
+#include "netsnmp_runtime.h"
+#include "agent.h"
+#include "engineid.h"
 namespace
 {
 // The defaults behind the dialog's knobs. 10161 needs no privilege and
@@ -74,8 +81,9 @@ protected:
 // The dialog: sockets, knobs, counters.
 // ---------------------------------------------------------------------------
 
-AgentSimulatorDialog::AgentSimulatorDialog(QWidget *parent)
-    : QDialog(parent)
+AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
+    : QDialog(parent),
+      s_(snmpb)
 {
     // Named for the F1 focus map and the manual screenshot hook; a
     // programmatic dialog has no .ui file to set it.
@@ -235,7 +243,158 @@ AgentSimulatorDialog::AgentSimulatorDialog(QWidget *parent)
                          "releases the ports."));
     connect(close, &QPushButton::clicked, this, &QDialog::close);
 
+    // --- The "Sends traps" section (ADR 0010 stage 2) ---------------
+    // The destination and the credentials read like the agent profile
+    // editor's; the notification presets carry the RFC 2578 standard
+    // traps on both engines' wire shapes; the fault knobs mirror the
+    // responder's wording. The session is net-snmp's.
+    auto *send_form = new QFormLayout;
+    send_host_ = new QLineEdit(QStringLiteral("127.0.0.1"), this);
+    send_form->addRow(tr("Destination host"), send_host_);
+    send_port_ = new QSpinBox(this);
+    send_port_->setRange(1, 65535);
+    send_port_->setValue(162);
+    send_form->addRow(tr("Destination port"), send_port_);
+    send_version_ = new QComboBox(this);
+    send_version_->addItem(QStringLiteral("v1"));
+    send_version_->addItem(QStringLiteral("v2c"));
+    send_version_->addItem(QStringLiteral("v3"));
+    send_version_->setCurrentIndex(1);
+    send_form->addRow(tr("Version"), send_version_);
+    send_community_ = new QLineEdit(kCommunity, this);
+    send_community_->setMaxLength(255);
+    send_form->addRow(tr("Community"), send_community_);
+    send_usm_ = new QComboBox(this);
+    send_form->addRow(tr("USM user"), send_usm_);
+    send_level_ = new QComboBox(this);
+    send_level_->addItem(tr("noAuthNoPriv"));
+    send_level_->addItem(tr("authNoPriv"));
+    send_level_->addItem(tr("authPriv"));
+    send_form->addRow(tr("Security level"), send_level_);
+    send_preset_ = new QComboBox(this);
+    send_preset_->addItem(tr("coldStart"));
+    send_preset_->addItem(tr("warmStart"));
+    send_preset_->addItem(tr("linkDown"));
+    send_preset_->addItem(tr("linkUp"));
+    send_preset_->addItem(tr("authenticationFailure"));
+    send_preset_->addItem(tr("egpNeighborLoss"));
+    send_preset_->addItem(tr("Custom"));
+    send_form->addRow(tr("Notification"), send_preset_);
+    send_oid_ = new QLineEdit(this);
+    send_oid_->setToolTip(tr("Numeric dotted OID, or a name from the "
+                             "loaded MIBs."));
+    send_form->addRow(tr("Trap OID"), send_oid_);
+    send_specific_ = new QSpinBox(this);
+    send_specific_->setRange(0, 2147483647);
+    send_form->addRow(tr("Specific code (v1 custom)"), send_specific_);
+    send_enterprise_ = new QLineEdit(this);
+    send_enterprise_->setPlaceholderText(tr("empty: the library's "
+                                            "default enterprise"));
+    send_form->addRow(tr("Enterprise OID (v1)"), send_enterprise_);
+    send_inform_ = new QCheckBox(tr("Request acknowledgement (inform)"),
+                                 this);
+    send_form->addRow(QString(), send_inform_);
+    send_payload_ = new QPlainTextEdit(this);
+    send_payload_->setMaximumHeight(72);
+    send_payload_->setPlaceholderText(
+        QStringLiteral("1.3.6.1.2.1.1.5.0=s:edge-router"));
+    send_payload_->setToolTip(tr(
+        "One varbind per line, OID=type:value. Types: i integer, u "
+        "unsigned, s string, x hex, d decimal hex, o object id, t "
+        "timeticks, a address, b bits, U counter64. The OID is numeric "
+        "or a name from the loaded MIBs."));
+    send_form->addRow(tr("Payload varbinds"), send_payload_);
+    send_count_ = new QSpinBox(this);
+    send_count_->setRange(1, 10000);
+    send_count_->setValue(1);
+    send_form->addRow(tr("Count"), send_count_);
+    // The same delay wording the responder uses: a randomized range,
+    // not one fixed value.
+    send_delay_min_ = new QSpinBox(this);
+    send_delay_min_->setRange(0, 10000);
+    send_delay_min_->setValue(0);
+    send_delay_min_->setSuffix(tr(" ms"));
+    send_form->addRow(tr("Minimum delay between notifications"),
+                      send_delay_min_);
+    send_delay_max_ = new QSpinBox(this);
+    send_delay_max_->setRange(0, 10000);
+    send_delay_max_->setValue(0);
+    send_delay_max_->setSuffix(tr(" ms"));
+    send_form->addRow(tr("Maximum delay between notifications"),
+                      send_delay_max_);
+    send_drop_ = new QSpinBox(this);
+    send_drop_->setRange(0, 100);
+    send_drop_->setValue(0);
+    send_drop_->setSpecialValueText(tr("never"));
+    send_form->addRow(tr("Drop every Nth notification"), send_drop_);
+    send_button_ = new QPushButton(tr("Send"), this);
+    send_button_->setAutoDefault(false);
+    send_button_->setDefault(false);
+    send_form->addRow(QString(), send_button_);
+
+    auto *send_group = new QGroupBox(tr("Sends traps"), this);
+    send_group->setLayout(send_form);
+
+    send_pump_ = new QTimer(this);
+    send_pump_->setInterval(50);
+    connect(send_pump_, &QTimer::timeout, this,
+            &AgentSimulatorDialog::PumpTick);
+    connect(send_button_, &QPushButton::clicked, this,
+            &AgentSimulatorDialog::SendClicked);
+    connect(send_version_, &QComboBox::currentIndexChanged, this, [this](int)
+    {
+        // v3 speaks USM; v1/v2c speak community. The USM list refills
+        // when it becomes visible: the user may have edited the table
+        // in the USM profiles dialog since.
+        const bool v3 = send_version_->currentIndex() == 2;
+        send_community_->setVisible(!v3);
+        send_usm_->setVisible(v3);
+        send_level_->setVisible(v3);
+        if (v3)
+            FillUsmUsers();
+    });
+    connect(send_preset_, &QComboBox::currentIndexChanged, this, [this](int)
+    {
+        // The standard presets carry the RFC 2578 trap numbers: the
+        // field shows the snmpTrapOID value they map to; Custom keeps
+        // whatever the user typed.
+        if (send_preset_->currentIndex() < 0)
+            return;
+        const AgentSim::PresetFields fields = AgentSim::PresetFieldsFor(
+            static_cast<AgentSim::Preset>(send_preset_->currentIndex()),
+            send_oid_->text(), send_specific_->value());
+        if (send_preset_->currentIndex() <
+            static_cast<int>(AgentSim::Preset::Custom))
+            send_oid_->setText(fields.notifyOid);
+    });
+    connect(send_usm_, &QComboBox::currentIndexChanged, this, [this](int)
+    {
+        // The security level starts at what the selected user can do;
+        // the user may lower it (raising it past the user's protocols
+        // fails at send time).
+        USM *usm = s_->AgentObj()->GetUSMObj();
+        if (!usm)
+            return;
+        for (const UsmUserNameTableEntry *u = usm->peek_first_user();
+             u; u = usm->peek_next_user(u))
+        {
+            if (QString::fromLatin1(u->usmUserSecurityName
+                                        .get_printable()) !=
+                send_usm_->currentText())
+                continue;
+            const bool auth = u->usmUserAuthProtocol !=
+                              SNMP_AUTHPROTOCOL_NONE;
+            const bool priv = u->usmUserPrivProtocol !=
+                              SNMP_PRIVPROTOCOL_NONE;
+            send_level_->setCurrentIndex(auth ? (priv ? 2 : 1) : 0);
+            break;
+        }
+    });
+    send_version_->currentIndexChanged(send_version_->currentIndex());
+    send_preset_->currentIndexChanged(send_preset_->currentIndex());
+
     auto *layout = new QVBoxLayout(this);
+    layout->addWidget(send_group);
     layout->addLayout(form);
     layout->addWidget(status_);
     layout->addWidget(counters_);
@@ -718,4 +877,328 @@ void AgentSimulatorDialog::Handle(const QByteArray &datagram,
         return;
     }
     send(wire);
+}
+
+// --- The "Sends traps" section (ADR 0010 stage 2) --------------------
+
+// The snmp++ USM table as the combo's rows. The table is the same one
+// the trap receiver authenticates from, so a v3 self-test (send from
+// this dialog, receive in the Trap Log) exercises one user record.
+void AgentSimulatorDialog::FillUsmUsers()
+{
+    send_usm_->clear();
+    USM *usm = s_->AgentObj()->GetUSMObj();
+    if (!usm)
+        return;
+    for (const UsmUserNameTableEntry *u = usm->peek_first_user(); u;
+         u = usm->peek_next_user(u))
+        send_usm_->addItem(QString::fromLatin1(
+            u->usmUserSecurityName.get_printable()));
+}
+
+// The app's USM table's snmp++ protocol constants as the sender
+// model's neutral enums; the engine maps the enums onto its own arrays
+// (net-snmp's here, snmp++'s in the stage-1 adapter).
+AgentSim::AuthProto AgentSimulatorDialog::ToAuthProto(int libProto)
+{
+    switch (libProto)
+    {
+    case SNMP_AUTHPROTOCOL_HMACMD5:       return AgentSim::AuthProto::Md5;
+    case SNMP_AUTHPROTOCOL_HMACSHA:       return AgentSim::AuthProto::Sha1;
+    case SNMP_AUTHPROTOCOL_HMAC128SHA224: return AgentSim::AuthProto::Sha224;
+    case SNMP_AUTHPROTOCOL_HMAC192SHA256: return AgentSim::AuthProto::Sha256;
+    case SNMP_AUTHPROTOCOL_HMAC256SHA384: return AgentSim::AuthProto::Sha384;
+    case SNMP_AUTHPROTOCOL_HMAC384SHA512: return AgentSim::AuthProto::Sha512;
+    default:                              return AgentSim::AuthProto::None;
+    }
+}
+
+AgentSim::PrivProto AgentSimulatorDialog::ToPrivProto(int libProto)
+{
+    switch (libProto)
+    {
+    case SNMP_PRIVPROTOCOL_DES:    return AgentSim::PrivProto::Des;
+    case SNMP_PRIVPROTOCOL_AES128: return AgentSim::PrivProto::Aes128;
+    case SNMP_PRIVPROTOCOL_AES192: return AgentSim::PrivProto::Aes192;
+    case SNMP_PRIVPROTOCOL_AES256: return AgentSim::PrivProto::Aes256;
+    default:                       return AgentSim::PrivProto::None;
+    }
+}
+
+// The widgets as a NotificationSpec. The OID fields take what the
+// address bar takes (numeric dotted form or a name from the loaded
+// MIBs) and resolve to numeric form before anything goes on the wire.
+bool AgentSimulatorDialog::BuildSendSpec(AgentSim::NotificationSpec *spec,
+                                         QString *error)
+{
+    switch (send_version_->currentIndex())
+    {
+    case 0:  spec->version = AgentSim::NotificationVersion::V1;  break;
+    case 1:  spec->version = AgentSim::NotificationVersion::V2c; break;
+    default: spec->version = AgentSim::NotificationVersion::V3;  break;
+    }
+    spec->inform = send_inform_->isChecked();
+    spec->host = send_host_->text().trimmed();
+    spec->port = static_cast<unsigned short>(send_port_->value());
+
+    // The notification: the field is the truth on v2c/v3; on v1 the
+    // preset decides the generic/specific pair and the field is the
+    // reference display.
+    const AgentSim::PresetFields fields = AgentSim::PresetFieldsFor(
+        static_cast<AgentSim::Preset>(send_preset_->currentIndex()),
+        send_oid_->text(), send_specific_->value());
+    spec->generic = fields.generic;
+    spec->specific = fields.specific;
+    const QString notifyOid =
+        s_->MibModuleObj()->ResolveOid(send_oid_->text());
+    if (notifyOid.isEmpty())
+    {
+        *error = tr("The trap OID %1 is neither numeric dotted form nor "
+                    "a name in the loaded MIBs.").arg(send_oid_->text());
+        return false;
+    }
+    spec->notifyOid = notifyOid;
+
+    const QString enterprise =
+        s_->MibModuleObj()->ResolveOid(send_enterprise_->text());
+    if (!send_enterprise_->text().trimmed().isEmpty() && enterprise.isEmpty())
+    {
+        *error = tr("The enterprise OID %1 is neither numeric dotted "
+                    "form nor a name in the loaded MIBs.")
+                     .arg(send_enterprise_->text());
+        return false;
+    }
+    spec->enterprise = enterprise;
+
+    if (spec->version == AgentSim::NotificationVersion::V3)
+    {
+        spec->securityName = send_usm_->currentText();
+        spec->securityLevel = send_level_->currentIndex() + 1;
+        // The user's material from the app's USM table: the same
+        // record the receiver authenticates from.
+        USM *usm = s_->AgentObj()->GetUSMObj();
+        const UsmUserNameTableEntry *user = nullptr;
+        for (const UsmUserNameTableEntry *u = usm ? usm->peek_first_user()
+                                                  : nullptr;
+             u; u = usm->peek_next_user(u))
+        {
+            if (QString::fromLatin1(u->usmUserSecurityName
+                                        .get_printable()) ==
+                spec->securityName)
+            {
+                user = u;
+                break;
+            }
+        }
+        if (!user)
+        {
+            *error = tr("The USM user %1 is not in the application's "
+                        "user table (USM Profiles).").arg(spec->securityName);
+            return false;
+        }
+        spec->authProto = ToAuthProto(user->usmUserAuthProtocol);
+        spec->privProto = ToPrivProto(user->usmUserPrivProtocol);
+        spec->authPassphrase = QString::fromUtf8(
+            (const char *)user->authPassword, user->authPasswordLength);
+        spec->privPassphrase = QString::fromUtf8(
+            (const char *)user->privPassword, user->privPasswordLength);
+        // The engine identity is the application's own (RFC 3411: an
+        // engine retains it; the boot counter keys to it). The engine
+        // seam owns the counter file's format.
+        spec->engineId = SnmpBEngineId::LoadOrCreate();
+        QString boots_error;
+        spec->boots = qMax(1u, s_->AgentObj()->GetEngine()->BootCounterLoad(
+                                   s_->GetBootCounterConfigFile(),
+                                   spec->engineId, &boots_error));
+        spec->seconds = uptime_.elapsed() / 1000;
+    }
+    else
+        spec->community = send_community_->text();
+
+    spec->uptimeCs = uptime_.elapsed() / 10;
+
+    // The payload: one varbind per line, OID=type:value, the same type
+    // letters snmp_add_var parses.
+    const QStringList lines =
+        send_payload_->toPlainText().split(QLatin1Char('\n'),
+                                           Qt::SkipEmptyParts);
+    for (const QString &line : lines)
+    {
+        const int eq = line.indexOf(QLatin1Char('='));
+        const int colon = line.indexOf(QLatin1Char(':'), eq + 1);
+        if (eq <= 0 || colon <= eq + 1)
+        {
+            *error = tr("The payload line %1 is not OID=type:value.")
+                         .arg(line.trimmed());
+            return false;
+        }
+        AgentSim::Varbind vb;
+        vb.oid = s_->MibModuleObj()->ResolveOid(line.left(eq));
+        vb.type = line.mid(eq + 1, colon - eq - 1).at(0).toLatin1();
+        vb.value = line.mid(colon + 1);
+        if (vb.oid.isEmpty())
+        {
+            *error = tr("The payload OID %1 is neither numeric dotted "
+                        "form nor a name in the loaded MIBs.")
+                         .arg(line.left(eq).trimmed());
+            return false;
+        }
+        spec->payload.append(vb);
+    }
+
+    spec->dropEveryNth = send_drop_->value();
+    return true;
+}
+
+// The sender session: opened for the destination/credential set the
+// last build produced, kept for the dialog's lifetime, pumped while
+// visible. A changed spec reopens it (snmp_open copies what it needs;
+// the fill's own allocations are freed here).
+bool AgentSimulatorDialog::EnsureSendSession(
+    const AgentSim::NotificationSpec &spec, QString *error)
+{
+    if (send_session_ok_ && send_spec_ == spec)
+        return true;
+    CloseSendSession();
+
+    // The net-snmp registry carries the standard skeleton out of the
+    // application's own MIB directories (the same files the Library
+    // tab parses), the way a stock MIB tool's standard set works.
+    send_session_ = AgentSimWire::OpenSendSession(
+        spec, this, &AgentSimulatorDialog::SendEventTrampoline, error);
+    if (!send_session_)
+        return false;
+    send_spec_ = spec;
+    send_session_ok_ = true;
+    send_pump_->start();
+    return true;
+}
+
+void AgentSimulatorDialog::CloseSendSession()
+{
+    if (send_session_)
+        AgentSimWire::CloseSendSession(send_session_);
+    send_session_ = nullptr;
+    send_session_ok_ = false;
+    send_pump_->stop();
+}
+
+void AgentSimulatorDialog::SendEventTrampoline(void *magic,
+                                               AgentSimWire::SendEvent event,
+                                               int reqid)
+{
+    auto *self = static_cast<AgentSimulatorDialog *>(magic);
+    if (!self)
+        return;
+    switch (event)
+    {
+    case AgentSimWire::SendEvent::Acknowledged:
+        self->Count(tr("Inform request %1 acknowledged").arg(reqid));
+        break;
+    case AgentSimWire::SendEvent::TimedOut:
+        self->Count(tr("Inform request %1 timed out").arg(reqid));
+        break;
+    case AgentSimWire::SendEvent::SendFailed:
+        self->Count(tr("Inform request %1 could not be sent").arg(reqid));
+        break;
+    case AgentSimWire::SendEvent::Other:
+        break;
+    }
+}
+
+void AgentSimulatorDialog::SendClicked()
+{
+    if (sending_)
+    {
+        // A second click stops the burst; nothing is destroyed, the
+        // next tick just sees the flag and the summary is written.
+        sending_ = false;
+        send_button_->setText(tr("Send"));
+        return;
+    }
+
+    AgentSim::NotificationSpec spec;
+    QString error;
+    if (!BuildSendSpec(&spec, &error) ||
+        !EnsureSendSession(spec, &error))
+    {
+        Count(tr("Cannot send: %1").arg(error));
+        return;
+    }
+
+    sending_ = true;
+    send_seq_ = 0;
+    send_sent_ = 0;
+    send_dropped_ = 0;
+    send_button_->setText(tr("Stop"));
+    SendTick();
+}
+
+void AgentSimulatorDialog::SendTick()
+{
+    if (!sending_)
+        return;
+    if (send_seq_ >= send_count_->value())
+    {
+        FinishSending(tr("Burst finished: %1 sent, %2 dropped of %3")
+                          .arg(send_sent_)
+                          .arg(send_dropped_)
+                          .arg(send_count_->value()));
+        return;
+    }
+
+    const int seq = ++send_seq_;
+    if (!AgentSim::ShouldSend(seq, send_drop_->value()))
+    {
+        send_dropped_++;
+        Count(tr("Notification %1: dropped on purpose").arg(seq));
+        QTimer::singleShot(0, this, &AgentSimulatorDialog::SendTick);
+        return;
+    }
+
+    // The uptime is per send (the receiver's sysUpTime display reads
+    // it); the session stays as it was opened.
+    AgentSim::NotificationSpec spec = send_spec_;
+    spec.uptimeCs = uptime_.elapsed() / 10;
+    QString error;
+    struct snmp_pdu *pdu = AgentSim::BuildPdu(spec, &error);
+    if (!pdu)
+    {
+        Count(tr("Notification %1: could not be built: %2")
+                  .arg(seq).arg(error));
+        FinishSending(tr("Burst aborted after %1 sent, %2 dropped")
+                          .arg(send_sent_).arg(send_dropped_));
+        return;
+    }
+    QString send_error;
+    if (!AgentSimWire::SendPdu(send_session_, pdu, &send_error))
+    {
+        Count(tr("Notification %1: send failed: %2")
+                  .arg(seq).arg(send_error));
+    }
+    else
+    {
+        send_sent_++;
+        Count(tr("Notification %1 of %2: %3 sent to %4:%5")
+                  .arg(seq)
+                  .arg(send_count_->value())
+                  .arg(spec.inform ? QStringLiteral("inform")
+                                   : QStringLiteral("trap"))
+                  .arg(send_spec_.host)
+                  .arg(send_spec_.port));
+    }
+    QTimer::singleShot(0, this, &AgentSimulatorDialog::SendTick);
+}
+
+void AgentSimulatorDialog::PumpTick()
+{
+    if (send_session_)
+        NetSnmpRuntime::Pump();
+}
+
+void AgentSimulatorDialog::FinishSending(const QString &summary)
+{
+    sending_ = false;
+    send_button_->setText(tr("Send"));
+    Count(summary);
 }
