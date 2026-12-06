@@ -113,6 +113,13 @@ public:
     bool AsyncCallbackEngine(SnmpB::EngineEvent event,
                              const SnmpB::EnginePdu &pdu,
                              const QString &detail, OperationContext *ctx);
+    // The SET renderer, neutral form (stage 1b-ii-3): the same loop and
+    // wording as AsyncCallbackSet, for replies delivered through the
+    // engine seam.
+    void AsyncCallbackSetEngine(SnmpB::EngineEvent event,
+                                const SnmpB::EnginePdu &pdu,
+                                const QString &detail,
+                                OperationContext *ctx);
     // The shared tail of a finished operation: the context dies (unless
     // the caller owns it), the pump re-derives, the loading policy goes
     // back.

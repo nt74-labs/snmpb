@@ -2400,6 +2400,70 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     // legacy caller delivers walk pages any more. The TLS render - the
     // only remaining legacy path - never continues.
 }
+
+// The SET renderer, neutral form (stage 1b-ii-3): the same loop and
+// wording as AsyncCallbackSet, for replies delivered through the
+// engine seam.
+void Agent::AsyncCallbackSetEngine(SnmpB::EngineEvent event,
+                                   const SnmpB::EnginePdu &pdu,
+                                   const QString &detail,
+                                   OperationContext *ctx)
+{
+    if (engine->ShuttingDown())
+        return;
+    QueryResultModel *results = s->MainUI()->Query->results();
+    int vb_error = 0;
+    int z = 0;
+    QString last_error;
+
+    int start_index = 0;
+    int pdu_error = 0;
+    int pdu_index = 0;
+    // iswalk is 0, so the gate cannot answer End.
+    const ResponseGate gate =
+        GateResponseEngine(event, pdu, detail, results, *ctx);
+    if (gate.exit != ResponseGate::Proceed)
+        goto cleanup;
+    start_index = gate.start_index;
+    pdu_error = gate.pdu_error;
+    pdu_index = gate.pdu_index;
+
+    for ( z=start_index; z < (int)pdu.vbs.size(); z++)
+    {
+        const SnmpB::EngineVb &vb = pdu.vbs[z];
+
+        vb_error = vb.syntax;
+
+        if (vb_error == sNMP_SYNTAX_ENDOFMIBVIEW)
+            break;
+
+        if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) &&
+            (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
+            vb_error = 0;
+
+        ctx->objects++;
+
+        if (pdu_error && (z+1 == pdu_index))
+            last_error = Snmp::error_msg(pdu_error);
+        else if (vb_error == sNMP_SYNTAX_NOSUCHOBJECT)
+            last_error = tr("No Such Object");
+        else if (vb_error == sNMP_SYNTAX_NOSUCHINSTANCE)
+            last_error = tr("No Such Instance");
+
+        results->appendEntry(MakeResultEntry(vb, last_error));
+
+        if (!last_error.isEmpty())
+            break;
+    }
+
+    if (last_error.isEmpty())
+        results->setStatus(tr("Set finished: %1 object(s)").arg(ctx->objects));
+    else
+        results->setStatus(tr("Set failed: %1").arg(last_error), true);
+
+cleanup:
+    CleanupOperation(ctx);
+}
 // The neutral body every response callback runs through (stage
 // 1b-ii-2): the reply is already converted into the engine-neutral
 // shape and the failure wording the engine chose is in `detail`.
@@ -2942,6 +3006,18 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
 
     stop = false;
 
+    // The wire side: bind the engine to the target the request carries
+    // (the walks do the same via their setup; the adapter owns the
+    // construction from here). SetupSingleUi re-validates what Setup
+    // just checked and reports its cause in its own dialog.
+    SnmpB::EngineTarget target;
+    QString bind_error;
+    if (!SetupSingleUi(request_oid, &target, &bind_error))
+    {
+        EndOperation(ctx);
+        return;
+    }
+
     // The neutral request: the varbinds as names (the GET family sends
     // valueless varbinds; the explicit-varbind forms keep their OIDs).
     SnmpB::EnginePdu request;
@@ -2973,11 +3049,17 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
 
     QString send_error;
     const bool queued = engine->SendAsync(request,
-        [this](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
-               const QString &detail, void *cbdata)
+        [this, op](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
+                   const QString &detail, void *cbdata)
         {
-            AsyncCallbackEngine(event, pdu, detail,
-                                static_cast<OperationContext *>(cbdata));
+            // The SET renderer has its own wording ("Set finished");
+            // dispatch it here, exactly where the legacy path did.
+            if (op == SnmpOp::Set)
+                AsyncCallbackSetEngine(event, pdu, detail,
+                                       static_cast<OperationContext *>(cbdata));
+            else
+                AsyncCallbackEngine(event, pdu, detail,
+                                    static_cast<OperationContext *>(cbdata));
         },
         ctx, &send_error);
     if (!queued)
