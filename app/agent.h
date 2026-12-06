@@ -158,12 +158,14 @@ public:
                                    const TableWalkContext *ctx);
     // fd is the socket the notification arrived on, so an INFORM is answered
     // from the same address the sender expects (see TrapReceiver).
-    void AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
-                           SnmpSocket fd);
-    // Answers an INFORM from the socket it arrived on -- including the
-    // INFORMs that arrive before the trap window exists; the sender's
-    // retransmission timers cannot tell (RFC 3417).
-    int AnswerInform(SnmpSocket fd, Pdu &pdu, SnmpTarget &target);
+    // The engine delivered a notification (or a rejected message): the
+    // decode happened in the adapter, this renders the log row and
+    // answers INFORMs (RFC 3417), window or not.
+    void TrapDelivered(const SnmpB::EngineNotification &note);
+    // Answers an INFORM with the RFC 3417 echo and the inform's request
+    // id, on the socket it arrived on.
+    bool AnswerInform(const SnmpB::EngineNotification &note,
+                      QString *error);
     void AsyncCallbackSet(int reason, Pdu &pdu, SnmpTarget &target,
                           OperationContext *ctx);
 
@@ -395,12 +397,7 @@ private:
     // Opens the notification sockets from the current preferences. Returns
     // false and fills error if one of them cannot be bound.
     bool StartTrapReceiver(QString *error);
-    void AddRejectedTrap(int status, const UdpAddress &from);
-
-    static void TrapNotificationCallback(void *context, SnmpSocket fd,
-                                         Pdu &pdu, SnmpTarget &target);
-    static void TrapRejectCallback(void *context, int status,
-                                   const UdpAddress &from);
+    void AddRejectedTrap(const SnmpB::EngineNotification &note);
 
 public slots:
     void WalkFrom(const QString& oid);

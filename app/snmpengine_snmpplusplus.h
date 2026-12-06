@@ -55,6 +55,16 @@ public:
                    void *cbdata, QString *error) override;
     QString TargetLabel() const override;
 
+    /* Notification reception (stage 1c): the app-owned TrapReceiver
+     * behind the contract. */
+    bool Listen(const QStringList &specs, TrapFn callback, void *cbdata,
+                QString *error) override;
+    void Unlisten() override;
+    bool IsListening() const override;
+    QString ListenerDescribe() const override;
+    bool ReplyInform(const EnginePdu &reply, const QString &address,
+                     unsigned short port, QString *error) override;
+
     /* snmp++'s reason codes mapped onto the neutral delivery events;
      * public for the legacy send paths until stage 1b-ii-3 retires
      * them. */
@@ -71,11 +81,17 @@ private:
     bool DiscoverEngineId(const EngineTarget &target, QByteArray *engineId,
                           QString *error);
     /* The request PDU built from the neutral form: the shared body of
-     * SendBlocking and SendAsync. Stage 1b-ii-2a serves OID-bearing
-     * varbinds; SET's value mapping follows with the varbind editor's
-     * types (the wire encoding of Counter32 vs Gauge32 rides on the
-     * exact snmp++ type). */
+     * SendBlocking and SendAsync. SET's value mapping rides on the exact
+     * snmp++ type (FromEngineVb keeps the wire encoding). */
     bool BuildRequestPdu(const EnginePdu &request, Pdu *pdu, QString *error);
+
+
+    /* The TrapReceiver trampolines (stage 1c): the context is this
+     * adapter. */
+    static void TrapArrived(void *context, SnmpSocket fd, Pdu &pdu,
+                            SnmpTarget &target);
+    static void TrapRejected(void *context, int status,
+                             const UdpAddress &from);
 
     /* The snmp++ C trampoline for queued requests: converts the reply
      * and hands it to the stored callback with the caller's context
@@ -95,6 +111,18 @@ private:
     bool tls_configured_ = false;
     TlsSecurityCallback tls_callback_;
     QMap<QString, QByteArray> tls_engine_ids_;   // per "host/port"
+
+    /* The trap receiver (stage 1c): the app-owned listener wrapper,
+     * held by the engine; the reply parameters per source address. */
+    struct ReplyTarget
+    {
+        std::unique_ptr<SnmpTarget> target;
+        quintptr fd = 0;
+    };
+    std::unique_ptr<TrapReceiver> traps_;
+    TrapFn trap_fn_;
+    void *trap_cbdata_ = nullptr;
+    std::map<QString, ReplyTarget> reply_targets_;
 
 private:
     SnmpSession session_;   // owned: the snmp++ wire layer

@@ -3,6 +3,7 @@
 #include "mibbackend.h"
 #include "snmpcompat.h"
 #include "trap.h"
+#include "vbview.h"
 #include "agent.h"
 #include "detailstyle.h"
 #include "syntaxnames.h"
@@ -31,15 +32,16 @@ namespace
 constexpr int kMaxTrapLog = 10000;
 }
 
-TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
-                   QString community, QString seclevel, 
+TrapItem::TrapItem(const QString &notifyId, QTreeWidget* parent,
+                   const QStringList &values,
+                   QString community, QString seclevel,
                    QString ctxname, QString ctxid, QString msgid,
                    const QString &enterprise, bool expand,
                    const QString &error):
                    QTreeWidgetItem(parent, values)
 {
-    oid = id;
-    
+    oid = notifyId;
+
     _community = community;
     _seclevel = seclevel;
     _ctxname = ctxname;
@@ -51,26 +53,26 @@ TrapItem::TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
     _expand = expand;
 }
 
-// The bindings were copied as Vb objects at arrival time (the PDU's Vbs do
-// not outlive the callback); they are ours, and the tree item's tree does
-// not know about them.
+// The bindings were copied as neutral varbinds at arrival time (the
+// reply's PDU does not outlive the callback); they are ours, and the
+// tree item's tree does not know about them.
 TrapItem::~TrapItem()
 {
-    qDeleteAll(content);
     content.clear();
 }
 
 void TrapItem::PrintProperties(QString& text)
 {
     const MibNodeInfo *Node = nullptr;
-    const int oidlen = oid.len();
 
-    if (oidlen > 0)
+    // The notification's OID, as components for the MIB lookup.
+    const QStringList parts = oid.split('.', Qt::SkipEmptyParts);
+    QVector<quint32> subids;
+    subids.reserve(parts.size());
+    for (const QString &part : parts)
+        subids.append(part.toUInt());
+    if (!subids.isEmpty())
     {
-        QVector<quint32> subids;
-        subids.reserve(oidlen);
-        for (int idx = 0; idx < oidlen; idx++)
-            subids.append(oid[idx]);
         Node = Mib()->NodeByOid(subids);
         if (Node && (Node->Kind() != MibKind::Notification))
             Node = nullptr;
@@ -81,25 +83,25 @@ void TrapItem::PrintProperties(QString& text)
     // enterprise, are still honest facts worth the space.
     if (!Node && _enterprise.isEmpty())
         return;
-        
+
     // Create a table and add elements ...
-    text = QString("<table border=\"1\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\">");  
-       
+    text = QString("<table border=\"1\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\">");
+
     if (Node)
     {
     // Add the name
     text += tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>")
             .arg(Node->Name().toHtmlEscaped());
-	   
+
     // Add the full Oid
     text += tr("<tr><td><b>Oid:</b></td><td>%1</td></tr>")
             .arg(Node->OidString().toHtmlEscaped());
-              
+
     // Add units (seconds, bits, ....)
     if (!Node->Units().isEmpty())
         text += tr("<tr><td><b>Units:</b></td><td>%1</td></tr>")
                 .arg(Node->Units().toHtmlEscaped());
-       
+
     // Add module
     if (Node->Module())
         text += tr("<tr><td><b>Module:</b></td><td>%1</td></tr>")
@@ -112,7 +114,7 @@ void TrapItem::PrintProperties(QString& text)
         text += Qt::convertFromPlainText (Node->Reference());
         text += tr("</font></td></tr>");
     }
-       
+
     // Add the description
     text += tr("<tr><td><b>Description:</b></td><td><font face=fixed color=blue>");
     text += Qt::convertFromPlainText (Node->Description());
@@ -123,7 +125,7 @@ void TrapItem::PrintProperties(QString& text)
         // No loaded module names this notification: the raw OID is all
         // this pane can say without pretending.
         text += tr("<tr><td><b>Oid:</b></td><td>%1</td></tr>")
-                .arg(QString::fromLatin1(oid.get_printable()));
+                .arg(oid.toHtmlEscaped());
     }
 	   
     // A v1 trap names the enterprise that defined it; generic traps from
@@ -155,41 +157,36 @@ void TrapItem::PrintContent(QTreeWidget* TrapContent)
     QTreeWidgetItem *bd = new QTreeWidgetItem(TrapContent, QStringList(bd_title));
     bd->setExpanded(_expand);
  
-    Vb *vb;
-    Oid id;
-    QString bd_val;
-   
-    for (int i = 0; i < content.count(); i++) 
-    {    
-        vb = content[i];
-        bd_val = QString("");
-        vb->get_oid(id);
-        
+    for (int i = 0; i < content.count(); i++)
+    {
+        const SnmpB::EngineVb &vb = content[i];
+        QString bd_val;
+        Oid id(vb.oid.toLatin1().constData());
+
         const MibNodeInfo *node = Agent::GetNodeFromOid(id);
         if (node)
         {
             // Print the OID part
             bd_val += QString("#%1 %2").arg(i)
-                      .arg(MibNameWithInstance(node,
-                                QString::fromLatin1(vb->get_printable_oid())));
-            
+                      .arg(MibNameWithInstance(node, vb.oid));
+
             // Print the value part
-            bd_val += QString(": %1").arg(Agent::GetPrintableValue(node, vb));            
+            bd_val += QString(": %1").arg(VbValueView(node, vb).pretty);
         }
         else
         {
             /* Unknown OID */
-            bd_val += QString("#%1 %2: %3").arg(i).arg(vb->get_printable_oid())
-                                           .arg(vb->get_printable_value());
+            bd_val += QString("#%1 %2: %3").arg(i).arg(vb.oid)
+                                           .arg(vb.printable);
         }
-        
+
         new QTreeWidgetItem(bd, QStringList(bd_val));
     }
 }
 
-void TrapItem::AddVarBind(Vb& vb)
+void TrapItem::AddVarBind(const SnmpB::EngineVb &vb)
 {
-    content.append(new Vb(vb));
+    content.append(vb);
 }
    
 Trap::Trap(Snmpb *snmpb)
@@ -267,7 +264,7 @@ void Trap::SetListenStatus()
         tr("Trap log (%1)").arg(s->AgentObj()->GetTrapReceiverStatus()));
 }
 
-TrapItem* Trap::Add(Oid &id, const QStringList &values,
+TrapItem* Trap::Add(const QString &notifyId, const QStringList &values,
                     QString &community, QString &seclevel,
                     QString &ctxname, QString &ctxid, QString &msgid,
                     const QString &enterprise, const QString &error)
@@ -280,7 +277,7 @@ TrapItem* Trap::Add(Oid &id, const QStringList &values,
         delete s->MainUI()->TrapLog->takeTopLevelItem(0);
 
     // Create the trap item
-    TrapItem *ti = new TrapItem(id, s->MainUI()->TrapLog, 
+    TrapItem *ti = new TrapItem(notifyId, s->MainUI()->TrapLog,
                                 values, community, seclevel, 
                                 ctxname, ctxid, msgid, enterprise,
                                 s->PreferencesObj()->GetExpandTrapBinding(),
@@ -321,59 +318,34 @@ namespace
 // The exact value, independent of how the UI renders it: decimal digits for
 // numbers (Counter64 keeps all 64 bits, never a double), hex for byte strings
 // that are not safe to write as text.
-QString rawValue(Vb *vb)
+QString rawValue(const SnmpB::EngineVb &vb)
 {
-    switch (vb->get_syntax())
+    switch (vb.syntax)
     {
     case sNMP_SYNTAX_INT32:
-    {
-        long value = 0;
-        vb->get_value(value);
-        return QString::number(value);
-    }
+        return QString::number(vb.signedValue);
     case sNMP_SYNTAX_CNTR32:
-    case sNMP_SYNTAX_GAUGE32:
+    case sNMP_SYNTAX_UINT32: /* the GAUGE32 alias: same value, same wire */
     case sNMP_SYNTAX_TIMETICKS:
-    {
-        unsigned long value = 0;
-        vb->get_value(value);
-        return QString::number(value);
-    }
     case sNMP_SYNTAX_CNTR64:
-    {
-        Counter64 value;
-        if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
-            return QString();
-        return QString::number(snmpb::Counter64ToULL(value));
-    }
+        return QString::number(vb.unsignedValue);
     case sNMP_SYNTAX_OCTETS:
-    {
-        OctetStr value;
-        if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
-            return QString();
-
-        const QByteArray raw(reinterpret_cast<const char *>(value.data()),
-                             (int) value.len());
-        return SnmpBExport::needsHex(raw) ? SnmpBExport::hexBytes(raw)
-                                          : QString();
-    }
+        return SnmpBExport::needsHex(vb.bytes) ? SnmpBExport::hexBytes(vb.bytes)
+                                               : QString();
     case sNMP_SYNTAX_IPADDR:
     case sNMP_SYNTAX_OPAQUE:
-    {
-        OctetStr value;
-        if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
-            return QString();
-
-        const QByteArray raw(reinterpret_cast<const char *>(value.data()),
-                             (int) value.len());
-        return SnmpBExport::hexBytes(raw);
-    }
+        return SnmpBExport::hexBytes(vb.bytes);
     case sNMP_SYNTAX_OID:
     {
-        Oid value;
-        if (vb->get_value(value) != SNMP_CLASS_SUCCESS)
-            return QString();
-        return QString(value.get_printable());
+        // The value's OID, joined from the neutral components.
+        QString joined;
+        for (int i = 0; i < vb.oidValue.size(); i++)
+        {
+            if (i)
+                joined += QLatin1Char('.');
+            joined += QString::number(vb.oidValue.at(i));
+        }
+        return joined;
     }
     default:
         return QString();
@@ -392,24 +364,23 @@ QString bindingName(const MibNodeInfo *node, Oid &id)
 }
 
 // index, oid, name, type, value, raw -- one entry per binding.
-QList<QStringList> extractBindings(const QList<Vb *> &content)
+QList<QStringList> extractBindings(const QList<SnmpB::EngineVb> &content)
 {
     QList<QStringList> bindings;
 
     for (int i = 0; i < content.count(); i++)
     {
-        Vb *vb = content.at(i);
-        Oid id;
-        vb->get_oid(id);
+        const SnmpB::EngineVb &vb = content.at(i);
+        Oid id(vb.oid.toLatin1().constData());
 
         const MibNodeInfo *node = Agent::GetNodeFromOid(id);
-        const QString rendered = Agent::GetPrintableValue(node, vb);
+        const QString rendered = VbValueView(node, vb).pretty;
 
         QStringList binding;
         binding << QString::number(i)
-                << QString(id.get_printable())
+                << vb.oid
                 << bindingName(node, id)
-                << SyntaxNames::CsvField(vb->get_syntax())
+                << SyntaxNames::CsvField(vb.syntax)
                 << rendered
                 << rawValue(vb);
 
@@ -470,7 +441,7 @@ const char *const bindingKeys[] =
 
 QString TrapItem::NotificationOid()
 {
-    return QString(oid.get_printable());
+    return oid;
 }
 
 void TrapItem::AppendCsvRows(QList<QStringList> &rows)
