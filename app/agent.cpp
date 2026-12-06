@@ -76,17 +76,21 @@ Agent::~Agent()
     // in ~Snmpb is then a no-op.
     DefaultLog::cleanup();
 
-    // The session next: ~SnmpSession tears down the notification sockets
-    // (they use the session), then the session -- the snmp++ graph behind
-    // it (transport mappings, which close their sockets, the event list,
-    // the notify queues) goes with it -- then the v3 message processor,
-    // which owns the USM and the security models.
+    // The engine next: it owns the session (SnmpSession is its member),
+    // and destroying it tears the whole wire layer down -- the
+    // notification sockets, then the session itself (the snmp++ graph
+    // behind it: transport mappings, which close their sockets, the
+    // event list, the notify queues), then the v3 message processor,
+    // which owns the USM and the security models. The session pointer is
+    // an interior pointer into the engine block; deleting it directly
+    // would free memory inside a live allocation (the shots walk's
+    // graceful exit found this).
     //
     // Inside ~SnmpSession, before the session dies: ~Snmp answers every
     // still-outstanding request with a SESSION_DESTROYED callback, and the
     // callbacks touch the query view -- already freed, because the main
     // window is gone by the time ~Snmpb runs. Responses have no reader
-    delete session;
+    delete engine;
 
     // The varbinds form's Ui struct is ours (the dialog itself is parented
     // to the tree and goes with the window).
