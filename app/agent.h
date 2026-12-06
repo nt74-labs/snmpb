@@ -100,6 +100,10 @@ class Agent: public QObject
 public:
     Agent(Snmpb *snmpb);
     ~Agent();
+    // The seam engine (ADR 0010): the boot counter and the USM file
+    // are its contract surface; the simulator's v3 sender reads the
+    // app's engine identity bookkeeping through it.
+    SnmpB::SnmpEngine *GetEngine() const { return engine; }
     bool GetStartupResult(QString &Err);
     void StartTrapTimer();
     void Init();

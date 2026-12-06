@@ -233,6 +233,34 @@ void MibModule::SaveMibFirstLoads()
     WriteStringArray(settings, "mibstuck", "mib", Stuck);
 }
 
+
+QString MibModule::ResolveOid(const QString &nameOrOid) const
+{
+    const QString trimmed = nameOrOid.trimmed();
+    if (trimmed.isEmpty())
+        return QString();
+
+    // Numeric dotted form passes through untouched; anything else is a
+    // label the loaded modules may know (the address bar's rule).
+    const QStringList parts = trimmed.split('.');
+    bool numeric = !parts.isEmpty();
+    for (const QString &part : parts)
+    {
+        bool ok = false;
+        part.toULong(&ok);
+        if (part.isEmpty() || !ok)
+        {
+            numeric = false;
+            break;
+        }
+    }
+    if (numeric)
+        return trimmed;
+
+    if (const MibNodeInfo *node = Mib()->NodeByName(trimmed))
+        return node->OidString();
+    return QString();
+}
 QString MibModule::ResolveModuleName(const QString &nameOrFile) const
 {
     if (nameOrFile.isEmpty())

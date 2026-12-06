@@ -154,10 +154,14 @@ target_link_libraries(tst_agentsimulator PRIVATE
 # stage 2): the preset mapping, the drop rule and the net-snmp shapes
 # the dialog sends. The library link brings the net-snmp headers and
 # the runtime the model's build pins call for.
-add_executable(tst_agentsimsender unit/tst_agentsimsender.cpp)
+add_executable(tst_agentsimsender
+    unit/tst_agentsimsender.cpp
+    unit/roundtrip_receiver.cpp
+    unit/roundtrip_receiver.h)
 target_link_libraries(tst_agentsimsender PRIVATE
     Qt6::Test
     snmpb_agentsimsender
+    snmpb_trapreceiver
     SnmpB::warnings)
 add_test(NAME unit-agentsimsender COMMAND tst_agentsimsender)
 add_test(NAME unit-agentsimulator COMMAND tst_agentsimulator)

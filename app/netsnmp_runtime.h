@@ -1,0 +1,38 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// One-shot net-snmp runtime setup for the application's wire uses of
+// net-snmp: the agent simulator's sender today (ADR 0010 stage 2), the
+// stage-3 trap receiver and the stage-5 manager adapter after it.
+//
+// The MIB backend deliberately does not call init_snmp()
+// (netsnmp_backend.cpp): MIB parsing needs no runtime, and init_snmp
+// would read config files and pre-load MIBs behind the application's
+// back. The wire side is different: sessions need the transport layer,
+// the USM and the alarm machinery, so the first wire user initializes
+// them once, with the configuration knobs set so the application obeys
+// its own profiles and its own MIB set.
+
+#ifndef NETSNMP_RUNTIME_H
+#define NETSNMP_RUNTIME_H
+
+#include <QStringList>
+
+namespace NetSnmpRuntime {
+
+// Idempotent; the first call owns Winsock startup on Windows (the S1
+// spike's finding), the library knobs and init_snmp(). @p mibDirs, when
+// given, becomes the net-snmp side's MIB search path, so its registry
+// carries the standard skeleton the same way a stock MIB tool's does.
+void Init(const QStringList &mibDirs = QStringList());
+
+// One non-blocking pump pass over net-snmp's socket set: readable
+// sockets are drained, expired timeouts fire, alarms run. The
+// simulator's timer ticks this while a burst runs (informs
+// retransmit through the alarms and are answered through the reads);
+// the round-trip test loops it until a reply arrives.
+void Pump();
+
+}  // namespace NetSnmpRuntime
+
+#endif  // NETSNMP_RUNTIME_H

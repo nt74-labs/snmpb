@@ -82,6 +82,11 @@ public slots:
     void Refresh();
     void RescanPath();
 
+    // A name or numeric dotted OID as numeric dotted form; empty when
+    // the name is not in the loaded modules. The sender's OID fields
+    // take the same text the address bar does, numeric or not.
+    QString ResolveOid(const QString &nameOrOid) const;
+
 private:
     void InitLib(int restart);
     void RebuildRoots();

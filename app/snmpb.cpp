@@ -857,7 +857,7 @@ void Snmpb::ShowAgentSimulator()
         // still-open dialog.
         if (!agentsim)
         {
-            agentsim = new AgentSimulatorDialog(mainwin);
+            agentsim = new AgentSimulatorDialog(this, mainwin);
             agentsim->SetTlsFixture(
                 qEnvironmentVariable("SNMPB_TEST_AGENT_TLS") == "1",
                 qEnvironmentVariable("SNMPB_TEST_AGENT_CERT"),
@@ -871,7 +871,7 @@ void Snmpb::ShowAgentSimulator()
         return;
     }
     if (!agentsim)
-        agentsim = new AgentSimulatorDialog(mainwin);
+        agentsim = new AgentSimulatorDialog(this, mainwin);
     agentsim->show();
     agentsim->raise();
     agentsim->activateWindow();

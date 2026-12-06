@@ -193,16 +193,32 @@ target_link_libraries(snmpb_agentsimresponder
 target_include_directories(snmpb_agentsimresponder
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# One-shot net-snmp runtime setup for the application's wire uses of
+# net-snmp (the simulator's sender; the stage-3 receiver and the
+# stage-5 manager adapter after it). The MIB backend intentionally does
+# not initialize the runtime; this owns it.
+add_library(snmpb_netsnmpruntime STATIC
+    netsnmp_runtime.cpp
+    netsnmp_runtime.h)
+target_link_libraries(snmpb_netsnmpruntime
+    PUBLIC Qt6::Core SnmpB::netsnmp SnmpB::warnings)
+target_include_directories(snmpb_netsnmpruntime
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 # The agent simulator's notification sender (ADR 0010 stage 2):
-# widget-free the same way, on net-snmp -- the first wire code in the
-# application that is not snmp++. The header forward-declares the
-# net-snmp types, so only this library's build and its users pull the
+# widget-free, on net-snmp -- the first wire code in the application
+# that is not snmp++. The wire glue (agentsimsendwire) lives in its own
+# translation unit: snmp++ and net-snmp cannot share one (both define
+# the classic snmp_pdu structs). The headers forward-declare the
+# net-snmp types, so only the library's build and its users pull the
 # headers in.
 add_library(snmpb_agentsimsender STATIC
     agentsimsender.cpp
-    agentsimsender.h)
+    agentsimsender.h
+    agentsimsendwire.cpp
+    agentsimsendwire.h)
 target_link_libraries(snmpb_agentsimsender
-    PUBLIC Qt6::Core SnmpB::netsnmp SnmpB::warnings)
+    PUBLIC Qt6::Core snmpb_netsnmpruntime SnmpB::warnings)
 target_include_directories(snmpb_agentsimsender
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(snmpb_vbview
