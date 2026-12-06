@@ -4,7 +4,7 @@
 #define SNMPENGINE_H
 
 #include <QByteArray>
-#include "tlssupport.h"
+#include "tlssettings.h"
 #include <QString>
 #include <QVector>
 

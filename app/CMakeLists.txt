@@ -102,6 +102,7 @@ set(GUI_SOURCES
     trap.cpp
     trap.h
     tlssupport.cpp
+    tlssettings.h
     tlssupport.h
     usmprofile.cpp
     usmprofile.h
@@ -221,6 +222,17 @@ target_link_libraries(snmpb_agentsimsender
     PUBLIC Qt6::Core snmpb_netsnmpruntime SnmpB::warnings)
 target_include_directories(snmpb_agentsimsender
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+# The trap receiver's net-snmp implementation (ADR 0010 stage 3): the
+# listeners are net-snmp sessions and the delivery is the seam's
+# TrapFn. Own translation unit for the same no-mixing rule as the
+# sender above; snmpengine.h is the neutral header both engines read.
+add_library(snmpb_netsnmptrapreceive STATIC
+    netsnmptrapreceive.cpp
+    netsnmptrapreceive.h)
+target_link_libraries(snmpb_netsnmptrapreceive
+    PUBLIC Qt6::Core snmpb_netsnmpruntime SnmpB::warnings)
+target_include_directories(snmpb_netsnmptrapreceive
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(snmpb_vbview
     PUBLIC Qt6::Core SnmpB::snmp++ snmpb_mib snmpb_value
     PRIVATE SnmpB::warnings)
@@ -318,6 +330,7 @@ target_link_libraries(snmpb PRIVATE
     snmpb_vbview
     snmpb_agentsimresponder
     snmpb_agentsimsender
+    snmpb_netsnmptrapreceive
     snmpb_credentials
     snmpb_value
     snmpb_export
