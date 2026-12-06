@@ -10,8 +10,9 @@
 application, so you can try requests, transports and error handling
 against a well-behaved but mischievous target without touching a real
 device. It answers GET, GETNEXT and GETBULK for SNMPv1 and SNMPv2c over
-UDP, TCP and TLS, and can be told to answer slowly, drop requests or
-truncate answers.</p>
+UDP, TCP and TLS, can be told to answer slowly, drop requests or
+truncate answers, and can send trap and inform notifications to a
+receiver of your choosing.</p>
 
 <p><img src="images/AgentSimulatorDialog.png" alt="The agent simulator dialog listening on its transports"></p>
 
@@ -26,6 +27,11 @@ truncate answers.</p>
     <li>Rehearse <a href="credentials.html">transport security</a> with
     certificates before pointing anything at production.</li>
 </ul>
+    <li>Rehearse the receiving side: point the <em>Sends traps</em>
+    section at a monitoring system or at the application's own
+    <a href="traps.html">trap console</a> and watch the notifications
+    arrive.</li>
+
 
 <h2>Procedure</h2>
 <ol>
@@ -55,6 +61,36 @@ partial-read paths: <em>Drop every Nth request</em> skips an answer,
 (what a TCP or TLS stream split looks like), and the delay knobs spread
 answer times between a minimum and a maximum.</p>
 
+<h2>Sending traps and informs</h2>
+<p>The <em>Sends traps</em> section is the mirror image of the listener:
+the same dialog can send notifications, so a trap receiver can be
+rehearsed without a real device. Point it at the receiver's host and
+port (the standard trap port is 162), pick the SNMP version, and press
+<em>Send</em>.</p>
+<ul>
+    <li><strong>v1 and v2c</strong> authenticate with the community
+    field. <strong>v3</strong> sends as a user from the application's
+    <a href="usm.html">USM table</a> — the same records the trap
+    receiver authenticates with — and the security level follows the
+    user's authentication and privacy protocols.</li>
+    <li>The <em>Notification</em> presets are the standard traps of RFC
+    2578 (coldStart, warmStart, linkDown, …). <em>Custom</em> takes any
+    OID — numeric dotted, or a name resolved from the loaded MIBs. A v1
+    custom trap also carries the specific code and the enterprise OID
+    that name the source.</li>
+    <li><em>Request acknowledgement (inform)</em> waits for the
+    receiver's answer and reports it in the log; a trap is
+    fire-and-forget. An inform that is never acknowledged is retried
+    and eventually reported as timed out.</li>
+    <li><em>Payload varbinds</em> adds extra variables to every
+    notification, one per line as <code>OID=type:value</code> — for
+    example <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
+    <li>The fault knobs mirror the listener's: a count, a delay range
+    between notifications, and <em>Drop every Nth</em> exercise a
+    receiver's timeout and deduplication paths. <em>Send</em> becomes
+    <em>Stop</em> while a burst is running; every notification, answer
+    and refusal appears in the event log.</li>
+</ul>
 <h2>Notes</h2>
 <ul>
     <li>The agent is read-only: SET requests get no answer, exactly as

@@ -12,6 +12,12 @@
 # bad call cannot lose the run. Placeholders (%1, %2, %L1) are checked
 # against the source; a mismatched chunk is re-asked, then left empty.
 #
+# Plural messages: a numerus="yes" message is expanded into one slot per
+# numerus category of the target locale before translation, and the
+# writer emits one <numerusform> per slot. The slot counts come from the
+# same table ts-audit.py enforces; a refill that collapses them fails
+# the audit.
+#
 # Usage: tools/translate-ts.py [lang ...]   (default: all languages below)
 # Reads app/l10n/snmpb_strings.ts, writes app/l10n/snmpb.<locale>.ts.
 
@@ -45,8 +51,13 @@ LANGS = {
     "it_IT": "Italian",
     "es_ES": "Spanish (Spain)",
     "pt_PT": "Portuguese (Portugal)",
+    "pt_PT": "Portuguese (Portugal)",
 }
 
+# Numerus categories per locale -- the same table ts-audit.py enforces.
+# Chinese has no plural inflection; Ukrainian and Russian have three
+# (one / few / many).
+NPLURALS = {"uk_UA": 3, "ru_RU": 3, "zh_CN": 1}
 SYSTEM = (
     "You translate the user interface of SnmpB, a desktop SNMP MIB "
     "browser (network engineering tool). Translate into {language}. "
@@ -157,9 +168,49 @@ def load_template(path):
     return tree, items
 
 
+def expand(items, nplurals):
+    """One translation slot per numerus category: a plural message
+    becomes n copies of its source, a plain message one. Returns the
+    flat slot list (source, message, form-index) the whole pipeline
+    works on."""
+    slots = []
+    for src, msg in items:
+        n = nplurals if msg.get("numerus") == "yes" else 1
+        for form in range(n):
+            slots.append((src, msg, form))
+    return slots
+
+
+def plural_groups(pairs):
+    """Consecutive slots sharing one numerus message: the model must
+    return one form per category for them, not n independent strings."""
+    groups = []
+    i = 0
+    while i < len(pairs):
+        msg = pairs[i][1]
+        n = 1
+        while (i + n < len(pairs) and pairs[i + n][1] is msg
+               and msg.get("numerus") == "yes"):
+            n += 1
+        if n > 1:
+            groups.append({"first": i, "count": n, "source": pairs[i][0]})
+        i += n
+    return groups
+
+
 def translate(lang, pairs):
     srcs = [p[0] for p in pairs]
-    user = json.dumps({"strings": srcs}, ensure_ascii=False)
+    payload = {"strings": srcs}
+    groups = plural_groups(pairs)
+    if groups:
+        payload["plural_groups"] = groups
+        payload["plural_instruction"] = (
+            "Each entry in plural_groups spans count consecutive strings: "
+            "they are the numerus forms of ONE message. Return exactly "
+            "count strings for those positions, one per category in the "
+            "language's canonical order (for example one / few / many), "
+            "each keeping %n, differing by grammatical number.")
+    user = json.dumps(payload, ensure_ascii=False)
     text = api(DRAFTER, [
         {"role": "system", "content": SYSTEM.format(language=LANGS[lang])},
         {"role": "user", "content": user},
@@ -168,8 +219,16 @@ def translate(lang, pairs):
 
 
 def review(lang, pairs, drafts):
-    user = json.dumps({"pairs": [[p[0], d] for p, d in zip(pairs, drafts)]},
-                      ensure_ascii=False)
+    payload = {"pairs": [[p[0], d] for p, d in zip(pairs, drafts)]}
+    groups = plural_groups(pairs)
+    if groups:
+        payload["plural_groups"] = groups
+        payload["plural_instruction"] = (
+            "Each entry in plural_groups spans count consecutive pairs: "
+            "they are the numerus forms of ONE message. Keep exactly count "
+            "distinct forms, one per category in the language's canonical "
+            "order, each keeping %n.")
+    user = json.dumps(payload, ensure_ascii=False)
     text = api(REVIEWER, [
         {"role": "system", "content": REVIEW.format(language=LANGS[lang])},
         {"role": "user", "content": user},
@@ -227,7 +286,8 @@ def main():
           flush=True)
 
     for lang in langs:
-        chunks = [items[i:i + CHUNK] for i in range(0, len(items), CHUNK)]
+        slots = expand(items, NPLURALS.get(lang, 2))
+        chunks = [slots[i:i + CHUNK] for i in range(0, len(slots), CHUNK)]
         results = [None] * len(chunks)
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as ex:
             futs = {ex.submit(do_chunk, lang, c, template): k
@@ -238,7 +298,11 @@ def main():
                 print(f"{lang}: {done}/{len(chunks)} chunks", flush=True)
 
         out = f"app/l10n/snmpb.{lang}.ts"
-        # Start from the template so locations stay identical.
+        # Start from the template so locations stay identical. The slots
+        # reference the load-time tree; the file is written from THIS
+        # re-parse, so the writer walks the written tree's messages in
+        # order (identical to the template's) and consumes n slots per
+        # message -- one per numerus category.
         ltree = ET.parse(template)
         root = ltree.getroot()
         root.set("language", lang)
@@ -246,26 +310,33 @@ def main():
         k = 0
         filled = 0
         for msg in root.iter("message"):
-            if not msg.findtext("source"):
+            src = msg.findtext("source")
+            if not src:
                 continue
+            n = NPLURALS.get(lang, 2) if msg.get("numerus") == "yes" else 1
             tr = msg.find("translation")
             if tr is None:
                 tr = ET.SubElement(msg, "translation")
-            text = flat[k] if k < len(flat) else None
-            k += 1
-            src = msg.findtext("source") or ""
-            if text:
-                text = sanitize(src, text)
+            texts = [flat[k + i] if k + i < len(flat) else None
+                     for i in range(n)]
+            k += n
+            if all(texts):
+                texts = [sanitize(src, t) for t in texts]
                 # Plural messages carry <numerusform> children, not text;
-                # lrelease rejects raw %n in a plain translation.
+                # lrelease rejects raw %n in a plain translation. One child
+                # per numerus category, in the locale's canonical order.
                 if msg.get("numerus") == "yes":
-                    nf = tr.find("numerusform")
-                    if nf is None:
+                    # The template carries one empty <numerusform>; drop
+                    # it before writing this locale's forms, or the
+                    # counts double up and lrelease misreads the message.
+                    for old in tr.findall("numerusform"):
+                        tr.remove(old)
+                    for text in texts:
                         nf = ET.SubElement(tr, "numerusform")
-                    nf.text = text
+                        nf.text = text
                     tr.text = None
                 else:
-                    tr.text = text
+                    tr.text = texts[0]
                 tr.attrib.pop("type", None)
                 filled += 1
             else:

@@ -7,65 +7,101 @@
 <body>
 <h1>El simulador de agente</h1>
 <p class="purpose">Un pequeño agente SNMP de solo lectura integrado en la
-aplicación, para que pueda probar peticiones, transportes y tratamiento de errores
-contra un destino que se comporta bien pero es travieso sin tocar un dispositivo
-real. Responde a GET, GETNEXT y GETBULK para SNMPv1 y SNMPv2c sobre
-UDP, TCP y TLS, y se le puede indicar que responda despacio, descarte peticiones o
-trunque respuestas.</p>
+aplicación, para que puedas probar solicitudes, transportes y gestión de errores
+contra un objetivo bien portado pero travieso sin tocar un
+dispositivo real. Responde a GET, GETNEXT y GETBULK para SNMPv1 y SNMPv2c sobre
+UDP, TCP y TLS, se le puede indicar que responda despacio, descarte solicitudes o
+trunque respuestas, y puede enviar notificaciones trap e inform a un
+receptor que elijas.</p>
 
 <p><img src="images/AgentSimulatorDialog.png" alt="El diálogo del simulador de agente a la escucha en sus transportes"></p>
 
 <h2>Para qué sirve</h2>
 <ul>
-    <li>Pruebe <a href="first-get.html">su primer GET</a> cuando no tenga a mano un
-    agente real.</li>
-    <li>Compruebe cómo se comporta un sistema de monitorización cuando las respuestas llegan tarde,
-    nunca o a trozos — los mismos fallos que la
-    <a href="troubleshooting.html">resolución de problemas</a> página explica
+    <li>Prueba <a href="first-get.html">tu primer GET</a> cuando no haya ningún
+    agente real a mano.</li>
+    <li>Comprueba cómo se comporta un sistema de monitorización cuando las respuestas llegan tarde,
+    no llegan nunca o llegan a trozos — los mismos fallos que
+    <a href="troubleshooting.html">solución de problemas</a> Esta página explica
     desde el lado del cliente.</li>
-    <li>Ensaye <a href="credentials.html">la seguridad del transporte</a> con
-    certificados antes de apuntar nada a producción.</li>
+    <li>Practique <a href="credentials.html">seguridad del transporte</a> con
+    certificados antes de dirigir nada a producción.</li>
 </ul>
+    <li>Practique el lado receptor: dirija la sección «<em>Envía traps</em>»
+    a un sistema de monitorización o a la propia
+    <a href="traps.html">consola de traps</a> de la aplicación y observe cómo llegan
+    las notificaciones.</li>
+
 
 <h2>Procedimiento</h2>
 <ol>
-    <li>Ábralo con <em>Herramientas → Simulador de agente SnmpB…</em>. La ventana
+    <li>Ábrelo con <em>Herramientas → Simulador de agente SnmpB…</em>. La ventana
     permanece abierta junto al navegador; al cerrarla se detiene el agente y
     se liberan los puertos.</li>
-    <li>Elija los transportes. Cada uno es un servicio de escucha independiente con su
-    propio puerto: UDP y TCP pueden compartir un número de puerto (son
-    protocolos IP distintos), pero TLS va sobre TCP y no puede compartir un puerto con el
-    servicio de escucha TCP — la línea de estado marca el conflicto en rojo y lo
+    <li>Elige los transportes. Cada uno es un servicio de escucha independiente con su
+    propio puerto: UDP y TCP pueden compartir número de puerto (son protocolos
+    IP distintos), pero TLS va sobre TCP y no puede compartir puerto con el
+    servicio de escucha TCP; la línea de estado marca el conflicto en rojo y lo
     identifica.</li>
-    <li>Para TLS, indique en el diálogo un certificado de servidor PEM y su
-    clave privada (un campo de frase de contraseña cubre las claves cifradas). Proporcione un
-    paquete de CA para que se verifiquen los certificados de cliente, y marque <em>Requerir un
-    certificado de cliente</em> para exigir un certificado de cliente.</li>
-    <li>Establezca la comunidad (el agente solo responde a v1 y v2c) y la
-    forma de la tabla: filas, retardo, límite de GETBULK.</li>
-    <li>Apunte el navegador a <code>localhost</code> y el puerto, y
-    ejecute peticiones. El registro de eventos muestra cada petición, respuesta y fallo a
-    medida que se producen.</li>
+    <li>Para TLS, selecciona en el diálogo un certificado de servidor PEM y su
+    clave privada (un campo de frase de contraseña cubre las claves cifradas). Proporciona un conjunto de CA
+    para verificar los certificados de cliente y marca <em>Exigir un
+    certificado de cliente</em> para hacer obligatorio un certificado de cliente.</li>
+    <li>Configura la comunidad (el agente solo responde a v1 y v2c) y la
+    forma de la tabla: filas, retardo y límite de GETBULK.</li>
+    <li>Dirige el navegador a <code>localhost</code> y al puerto, y
+    ejecuta las peticiones. El registro de eventos muestra cada petición, respuesta y fallo a medida que
+    se producen.</li>
 </ol>
 
 <h2>Fallos</h2>
-<p>Los controles de fallo sirven para probar las rutas de tiempo de espera, reintento y
-lectura parcial del cliente: <em>Descartar cada N-ésima petición</em> omite una respuesta,
-<em>Enviar solo la mitad de cada respuesta</em> truncates a response mid-message
-(what a TCP or TLS stream split looks like), and the delay knobs spread
-answer times between a minimum and a maximum.</p>
+<p>Los controles de fallos sirven para ejercitar las rutas de tiempo de espera, reintento y
+lectura parcial del cliente: <em>Descartar cada N-ésima solicitud</em> omite una respuesta,
+<em>Enviar solo la mitad de cada respuesta</em> trunca una respuesta a mitad del mensaje
+(como se vería una división de un flujo TCP o TLS), y los controles de retardo reparten
+los tiempos de respuesta entre un mínimo y un máximo.</p>
 
-<h2>Notes</h2>
+<h2>Envío de traps e informs</h2>
+<p>La sección <em>Envío de traps</em> es la imagen especular del receptor:
+el mismo diálogo puede enviar notificaciones, de modo que se puede ensayar
+un receptor de traps sin necesidad de un dispositivo real. Apúntelo al host y
+puerto del receptor (el puerto estándar de traps es 162), elija la versión de SNMP y pulse
+<em>Enviar</em>.</p>
 <ul>
-    <li>The agent is read-only: SET requests get no answer, exactly as
-    a read-only community on a real agent would behave.</li>
-    <li>It serves SNMPv1 and v2c. TLS here encrypts the transport; the
-    certificate-based security model of RFC 6353 (TSM) is a client-side
-    feature — see <a href="credentials.html">How credentials are
-    stored</a> and the agent profile's TLS transport in
-    <a href="profiles.html">Agent profiles and transports</a>.</li>
-    <li>Ports below 1024 need a privilege on some operating systems; the
-    defaults (10161 for UDP and TCP, 10162 for TLS) do not.</li>
+    <li><strong>v1 y v2c</strong> se autentican con el campo de
+    comunidad. <strong>v3</strong> envía como un usuario de la
+    <a href="usm.html">tabla USM de la aplicación</a> — los mismos registros con los que se autentica el
+    receptor de traps — y el nivel de seguridad sigue los
+    protocolos de autenticación y privacidad del usuario.</li>
+    <li>La <em>notificación</em> Los preajustes son las traps estándar de la RFC
+    2578 (coldStart, warmStart, linkDown, …). <em>Personalizado</em> acepta cualquier
+    OID —numérico con puntos, o un nombre resuelto a partir de las MIB cargadas. Una trap
+    personalizada v1 también incluye el código específico y el OID de empresa
+    que identifican el origen.</li>
+    <li><em>Solicitar confirmación (inform)</em> espera la
+    respuesta del receptor y la anota en el registro; una trap es
+    de envío sin confirmación. Un inform que nunca se confirma se reintenta
+    y finalmente se notifica como agotado el tiempo de espera.</li>
+    <li><em>Varbinds de carga útil</em> añade variables adicionales a cada
+    notificación, una por línea como <code>OID=type:value</code> — por
+    ejemplo <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
+    <li>Los controles de fallos reflejan los del listener: un recuento, un rango de retraso
+    entre notificaciones y <em>Descartar uno de cada N</em> ejercitar las rutas de tiempo de espera y deduplicación de un
+    receptor. <em>Enviar</em> se convierte en
+    <em>Detener</em> mientras hay una ráfaga en curso; cada notificación, respuesta
+    y rechazo aparece en el registro de eventos.</li>
+</ul>
+<h2>Notas</h2>
+<ul>
+    <li>El agente es de solo lectura: las solicitudes SET no obtienen respuesta, exactamente como
+    se comportaría una comunidad de solo lectura en un agente real.</li>
+    <li>Atiende SNMPv1 y v2c. Aquí TLS cifra el transporte; el
+    modelo de seguridad basado en certificados de la RFC 6353 (TSM) es una función
+    del lado del cliente — véase <a href="credentials.html">Cómo se
+    almacenan las credenciales</a> y el transporte TLS del perfil de agente en
+    <a href="profiles.html">Perfiles de agente y transportes</a>.</li>
+    <li>Los puertos inferiores a 1024 necesitan un privilegio en algunos sistemas operativos; los
+    valores predeterminados (10161 para UDP y TCP, 10162 para TLS) no.</li>
 </ul>
 </body>
 </html>
