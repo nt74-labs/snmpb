@@ -564,5 +564,179 @@ QString SnmpPlusPlusEngine::TargetLabel() const
     return QString::fromLatin1(address.get_printable());
 }
 
+bool SnmpPlusPlusEngine::Listen(const QStringList &specs, TrapFn callback,
+                                void *cbdata, QString *error)
+{
+    if (!traps_)
+        traps_.reset(new TrapReceiver(Sess(), this));
+
+    trap_fn_ = std::move(callback);
+    trap_cbdata_ = cbdata;
+    traps_->SetCallbacks(&SnmpPlusPlusEngine::TrapArrived,
+                         &SnmpPlusPlusEngine::TrapRejected, this);
+
+    QVector<UdpAddress> addresses;
+    for (const QString &spec : specs)
+    {
+        // "udp:162" binds all IPv4 interfaces, "udp6:162" all IPv6 -
+        // the same all-interface rule StartTrapReceiver applied.
+        const QString transport = spec.section(':', 0, 0);
+        bool port_ok = false;
+        const int port = spec.section(':', 1).toInt(&port_ok);
+        if (!port_ok || port <= 0 || port > 65535)
+        {
+            *error = QObject::tr("Invalid trap listener specification: %1")
+                         .arg(spec);
+            return false;
+        }
+        UdpAddress address(transport == QStringLiteral("udp6")
+                               ? "::"
+                               : "0.0.0.0");
+        address.set_port(static_cast<unsigned short>(port));
+        addresses.append(address);
+    }
+
+    if (!traps_->Start(addresses, error))
+    {
+        traps_->SetCallbacks(nullptr, nullptr, nullptr);
+        return false;
+    }
+    return true;
+}
+
+void SnmpPlusPlusEngine::Unlisten()
+{
+    if (traps_)
+        traps_->Stop();
+}
+
+bool SnmpPlusPlusEngine::IsListening() const
+{
+    return traps_ && traps_->IsRunning();
+}
+
+QString SnmpPlusPlusEngine::ListenerDescribe() const
+{
+    return traps_ ? traps_->Describe() : QString();
+}
+
+void SnmpPlusPlusEngine::TrapArrived(void *context, SnmpSocket fd, Pdu &pdu,
+                                     SnmpTarget &target)
+{
+    auto *self = static_cast<SnmpPlusPlusEngine *>(context);
+    if (!self || !self->trap_fn_)
+        return;
+
+    EngineNotification note;
+    note.pdu = ToEnginePdu(pdu);
+
+    // The effective source: a v1 trap's embedded agent wins over the
+    // UDP source (a forwarder or a NAT shows itself there, not the
+    // agent).
+    QString from;
+    GenAddress addr;
+    target.get_address(addr);
+    // The effective source: a v1 trap's embedded agent wins over the
+    // UDP source (a forwarder or a NAT shows itself there, not the
+    // agent).
+    QString address;
+    unsigned short port = 0;
+    if (addr.valid())
+    {
+        address = QString::fromLatin1(
+            IpAddress(addr).get_printable());
+        port = static_cast<unsigned short>(addr.get_port());
+    }
+    if (!note.pdu.v1AgentAddress.isEmpty())
+    {
+        // The embedded agent carries no port of its own; the UDP source
+        // port still names the arrival socket.
+        address = note.pdu.v1AgentAddress;
+    }
+    note.sourceAddress = address;
+    note.sourcePort = port;
+
+    note.version = target.get_version() == version1
+                       ? EngineVersion::V1
+                   : target.get_version() == version2c ? EngineVersion::V2c
+                                                       : EngineVersion::V3;
+    if (target.get_type() == SnmpTarget::type_ctarget)
+        note.community = QString::fromUtf8(
+            static_cast<const CTarget &>(target).get_readcommunity());
+    else
+        note.securityLevel = pdu.get_security_level();
+
+    // The reply parameters travel with the source: an INFORM is answered
+    // on the socket it arrived on, with the message parameters it
+    // arrived with.
+    ReplyTarget reply;
+    if (target.get_type() == SnmpTarget::type_ctarget)
+        reply.target.reset(new CTarget(static_cast<const CTarget &>(target)));
+    else
+        reply.target.reset(new UTarget(static_cast<const UTarget &>(target)));
+    reply.fd = fd;
+    self->reply_targets_[note.sourceAddress + ':' +
+                         QString::number(note.sourcePort)] = std::move(reply);
+
+    self->trap_fn_(note, self->trap_cbdata_);
+}
+
+void SnmpPlusPlusEngine::TrapRejected(void *context, int status,
+                                      const UdpAddress &from)
+{
+    auto *self = static_cast<SnmpPlusPlusEngine *>(context);
+    if (!self || !self->trap_fn_)
+        return;
+
+    EngineNotification note;
+    note.detail = StatusText(status, self->tls_configured_,
+                             self->TlsLastError());
+    note.sourceAddress = QString::fromLatin1(
+        IpAddress(from).get_printable());
+    note.sourcePort = static_cast<unsigned short>(from.get_port());
+    self->trap_fn_(note, self->trap_cbdata_);
+}
+
+bool SnmpPlusPlusEngine::ReplyInform(const EnginePdu &reply,
+                                     const QString &address,
+                                     unsigned short port, QString *error)
+{
+    if (!traps_)
+    {
+        *error = QObject::tr("The trap receiver is not running");
+        return false;
+    }
+
+    const auto it =
+        reply_targets_.find(address + ':' + QString::number(port));
+    {
+        *error = QObject::tr("No notification arrived from %1")
+                     .arg(address + ':' + QString::number(port));
+        return false;
+    }
+
+    // The reply PDU: the inform's varbinds (the app has already added
+    // the RFC 3417 sysUpTime.0 and snmpTrapOID.0) and its request id;
+    // Reply stamps the RESPONSE type and encodes with the arriving
+    // message's parameters.
+    Pdu out;
+    for (const EngineVb &evb : reply.vbs)
+    {
+        Vb vb(Oid(evb.oid.toLatin1().constData()));
+        FromEngineVb(evb, &vb);
+        out += vb;
+    }
+    out.set_request_id(reply.requestId);
+
+    const int status =
+        traps_->Reply(it->second.fd, out, *it->second.target);
+    if (status != SNMP_CLASS_SUCCESS)
+    {
+        *error = StatusText(status, tls_configured_, TlsLastError());
+        return false;
+    }
+    return true;
+}
+
 }  // namespace SnmpB
 

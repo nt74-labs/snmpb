@@ -110,7 +110,7 @@ struct EngineVb
 enum class EnginePduType
 {
     Get, GetNext, GetBulk, Set,
-    Response, Trap, Inform, Report
+    Response, Trap, V1Trap, Inform, Report
 };
 
 
@@ -124,7 +124,35 @@ struct EnginePdu
     int errorIndex = 0;
     QByteArray contextEngineId;
     QString contextName;
+    int requestId = 0;              // a reply echoes the request's
+    int messageId = 0;              // v3 msgID
+    QString notifyId;               // the trap OID (snmpTrapOID.0, or the
+                                    // v1 enterprise+generic derivation)
+    quint64 timestamp = 0;          // a notification's TimeTicks
+    QString v1Enterprise;           // a v1 trap's enterprise OID
+    QString v1AgentAddress;         // a v1 trap's agent; wins over the UDP
+                                    // source when it carries one
 };
+
+/* One decoded notification (or rejection) as delivered to the trap
+ * panel. `source` is the effective agent address: a v1 trap's embedded
+ * agent when it carries one, the UDP source otherwise - the delivery
+ * rule lives in the adapter, next to the fields it reads. */
+struct EngineNotification
+{
+    EnginePdu pdu;
+    EngineVersion version = EngineVersion::V1;
+    QString community;              // v1/v2c
+    int securityLevel = 0;          // v3: 1 noAuthNoPriv, 2 authNoPriv, 3 authPriv
+    QString sourceAddress;          // the bare IP the notification came from
+    unsigned short sourcePort = 0;  // its UDP source port
+    QString detail;                 // the reject reason, for failures
+};
+
+/* The trap delivery callback. Failures arrive with an empty pdu and
+ * the reason in `detail`. */
+using TrapFn = std::function<void(const EngineNotification &note,
+                                  void *cbdata)>;
 /* The delivery events a response callback receives, neutral. The
  * adapter maps its library's reason codes onto these; the callback's
  * `detail` carries the engine's own wording for the failure events. */
@@ -191,8 +219,25 @@ public:
     /* The printable form of the bound target ("udp:127.0.0.1/161"),
      * for the timeout wording. "the agent" when nothing is bound. */
     virtual QString TargetLabel() const = 0;
-};
 
+    /* Notification reception (stage 1c). The engine owns the listener
+     * sockets; each decoded notification (and each rejected message,
+     * with `note.pdu` empty and `detail` naming the reason) arrives
+     * through `callback`. The specs are "udp:162", "udp6:162", ... -
+     * the same wording the trap panel's status line shows. */
+    virtual bool Listen(const QStringList &specs, TrapFn callback,
+                        void *cbdata, QString *error) = 0;
+    virtual void Unlisten() = 0;
+    virtual bool IsListening() const = 0;
+    virtual QString ListenerDescribe() const = 0;
+
+    /* Answer a confirmed notification (INFORM) on the socket it arrived
+     * on. The reply carries the inform's varbinds and request id; the
+     * engine remembers the message parameters the notification arrived
+     * with. */
+    virtual bool ReplyInform(const EnginePdu &reply, const QString &address,
+                             unsigned short port, QString *error) = 0;
+};
 
 }  // namespace SnmpB
 

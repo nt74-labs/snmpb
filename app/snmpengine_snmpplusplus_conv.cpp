@@ -135,13 +135,9 @@ EnginePdu ToEnginePdu(const Pdu &pdu)
 
     switch (pdu.get_type())
     {
-    case sNMP_PDU_GET:        out.type = EnginePduType::Get;      break;
-    case sNMP_PDU_GETNEXT:    out.type = EnginePduType::GetNext;  break;
-    case sNMP_PDU_GETBULK:    out.type = EnginePduType::GetBulk;  break;
-    case sNMP_PDU_SET:        out.type = EnginePduType::Set;      break;
     case sNMP_PDU_RESPONSE:   out.type = EnginePduType::Response; break;
-    case sNMP_PDU_TRAP:
-    case sNMP_PDU_V1TRAP:     out.type = EnginePduType::Trap;     break;
+    case sNMP_PDU_TRAP:       out.type = EnginePduType::Trap;     break;
+    case sNMP_PDU_V1TRAP:     out.type = EnginePduType::V1Trap;   break;
     case sNMP_PDU_INFORM:     out.type = EnginePduType::Inform;   break;
     case sNMP_PDU_REPORT:     out.type = EnginePduType::Report;   break;
     default:                  break;
@@ -159,6 +155,30 @@ EnginePdu ToEnginePdu(const Pdu &pdu)
         static_cast<int>(ctx_id.len()));
     out.contextName =
         QString::fromLatin1(pdu.get_context_name().get_printable());
+    out.requestId = pdu.get_request_id();
+    out.messageId = pdu.get_message_id();
+
+    // The notification fields: the TimeTicks timestamp, the v2c/v3 trap
+    // OID (get_notify_id abstracts snmpTrapOID.0), the v1 enterprise and
+    // the v1 embedded agent address. The getters answer cleanly on
+    // non-notification PDUs too.
+    TimeTicks ts;
+    pdu.get_notify_timestamp(ts);
+    out.timestamp = ts;   // TimeTicks converts to unsigned long
+    Oid notify_id;
+    pdu.get_notify_id(notify_id);
+    out.notifyId = QString::fromLatin1(notify_id.get_printable());
+    GenAddress v1agent;
+    Oid enterprise;
+    if (pdu.get_type() == sNMP_PDU_V1TRAP)
+    {
+        if (pdu.get_v1_trap_address(v1agent))
+            out.v1AgentAddress =
+                QString::fromLatin1(v1agent.get_printable());
+        if (pdu.get_notify_enterprise(enterprise))
+            out.v1Enterprise =
+                QString::fromLatin1(enterprise.get_printable());
+    }
 
     out.vbs.reserve(pdu.get_vb_count());
     for (int i = 0; i < pdu.get_vb_count(); i++)

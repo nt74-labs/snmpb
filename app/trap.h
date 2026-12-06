@@ -9,6 +9,7 @@
 #include "snmpb.h"
 
 #include "snmp_pp/snmp_pp.h"
+#include "snmpengine.h"
 
 
 class TrapItem : public QTreeWidgetItem
@@ -24,7 +25,8 @@ public:
     // @p enterprise carries a v1 trap's enterprise OID, read from the Pdu;
     // every other kind of notification passes an empty string and the
     // properties pane omits the row.
-    TrapItem(Oid &id, QTreeWidget* parent, const QStringList &values,
+    TrapItem(const QString &notifyId, QTreeWidget* parent,
+             const QStringList &values,
              QString community, QString seclevel,
              QString ctxname, QString ctxid, QString msgid,
              const QString &enterprise, bool expand,
@@ -33,7 +35,7 @@ public:
 
     void PrintProperties(QString& text);
     void PrintContent(QTreeWidget* TrapContent);
-    void AddVarBind(Vb& vb);
+    void AddVarBind(const SnmpB::EngineVb &vb);
 
     // Adds a reason to a notification that needs one (a rejected message, an
     // INFORM that could not be answered). Read by PrintContent().
@@ -46,7 +48,7 @@ public:
     QJsonObject ToJson();
     
 private:
-    Oid oid;
+    QString oid;    // the notification's trap OID, dotted-numeric
     QString _community;
     QString _seclevel;
     QString _ctxname;
@@ -56,7 +58,7 @@ private:
 
     bool _expand;
 
-    QList<Vb*> content;
+    QList<SnmpB::EngineVb> content;
     QString _error;
 };
 
@@ -69,7 +71,7 @@ public:
     // Puts the receiver state in the panel heading: where notifications are
     // arriving, or why they are not.
     void SetListenStatus();
-    TrapItem* Add(Oid &id, const QStringList &values, 
+    TrapItem* Add(const QString &notifyId, const QStringList &values,
                   QString &community, QString &seclevel,
                   QString &ctxname, QString &ctxid, QString &msgid,
                   const QString &enterprise = QString(),

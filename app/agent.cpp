@@ -59,16 +59,12 @@ Agent::Agent(Snmpb *snmpb)
     s->PreferencesObj()->SetEnableIPv4(v4);
     s->PreferencesObj()->SetEnableIPv6(v6);
 
-    // The trap panel's callbacks: the receiver is owned by the session
-    // (roadmap 12.4 step 4b), the decoded traps belong to this controller.
-    session->Traps()->SetCallbacks(&Agent::TrapNotificationCallback,
-                        &Agent::TrapRejectCallback, this);
-
+    // The trap receiver lives on the engine (stage 1c); its delivery
+    // callback lands in TrapDelivered.
     QString traperr;
     if (!StartTrapReceiver(&traperr))
         trap_error = traperr;
 }
-
 Agent::~Agent()
 {
     // First: release the log singleton. The session objects log while they
@@ -105,24 +101,23 @@ bool Agent::GetStartupResult(QString &err)
 
 bool Agent::StartTrapReceiver(QString *error)
 {
-    QVector<UdpAddress> addresses;
-
+    // "udp:162" binds all IPv4 interfaces, "udp6:162" all IPv6 - the
+    // ports from the preferences, both stacks when both are enabled.
+    QStringList specs;
     if (s->PreferencesObj()->GetEnableIPv4())
-    {
-        UdpAddress address("0.0.0.0");
-        address.set_port(s->PreferencesObj()->GetTrapPort4());
-        addresses.append(address);
-    }
+        specs << QStringLiteral("udp:%1")
+                      .arg(s->PreferencesObj()->GetTrapPort4());
     if (s->PreferencesObj()->GetEnableIPv6())
-    {
-        UdpAddress address("::");
-        address.set_port(s->PreferencesObj()->GetTrapPort6());
-        addresses.append(address);
-    }
+        specs << QStringLiteral("udp6:%1")
+                      .arg(s->PreferencesObj()->GetTrapPort6());
+    if (specs.isEmpty())
+        return true;
 
-    return session->Traps()->Start(addresses, error);
+    return engine->Listen(specs,
+        [this](const SnmpB::EngineNotification &note, void *cbdata)
+        { static_cast<Agent *>(cbdata)->TrapDelivered(note); },
+        this, error);
 }
-
 void Agent::RestartTrapReceiver()
 {
     // Only re-open what was open. Stopping the receiver is how a user hands
@@ -174,31 +169,21 @@ QString Agent::GetTrapReceiverStatus() const
     return tr("listening on %1").arg(session->Traps()->Describe());
 }
 
-// Two plain C thunks, because TrapReceiver has no business knowing about Qt
-// signals for snmp++ types that are not registered meta-types.
-void Agent::TrapNotificationCallback(void *context, SnmpSocket fd, Pdu &pdu,
-                                     SnmpTarget &target)
-{
-    static_cast<Agent *>(context)->AsyncCallbackTrap(SNMP_CLASS_NOTIFICATION,
-                                                     pdu, target, fd);
-}
-
-void Agent::TrapRejectCallback(void *context, int status,
-                               const UdpAddress &from)
-{
-    static_cast<Agent *>(context)->AddRejectedTrap(status, from);
-}
 
 // A notification that arrived but could not be decoded (unknown USM user, bad
 // digest, undecodable packet). It is shown in the trap log rather than dropped:
 // "nothing arrives" and "arrives and is rejected" look identical otherwise,
 // and the difference is the whole answer while debugging traps.
-void Agent::AddRejectedTrap(int status, const UdpAddress &from)
+// A notification that arrived but could not be decoded (unknown USM user, bad
+// digest, undecodable packet). It is shown in the trap log rather than dropped:
+// "nothing arrives" and "arrives and is rejected" look identical otherwise,
+// and the difference is the whole answer while debugging traps.
+void Agent::AddRejectedTrap(const SnmpB::EngineNotification &note)
 {
     if (!s->TrapObj())
         return;
 
-    const QString reason = Snmp::error_msg(status);
+    const QString reason = note.detail;
     QString empty;
 
     QStringList values;
@@ -211,17 +196,16 @@ void Agent::AddRejectedTrap(int status, const UdpAddress &from)
            << tr("Unknown")
            // Address without the port, like a decoded notification: the port has
            // its own column. A transport failure has no source at all.
-           << (from.valid() ? QString::fromLatin1(IpAddress(from).get_printable())
-                            : QStringLiteral("-"))
-           << (from.valid() ? QString::number(from.get_port())
-                            : QStringLiteral("-"));
+           << (note.sourceAddress.isEmpty()
+                   ? QStringLiteral("-") : note.sourceAddress)
+           << (note.sourceAddress.isEmpty()
+                   ? QStringLiteral("-")
+                   : QString::number(note.sourcePort));
 
-    Oid noid;
-    s->TrapObj()->Add(noid, values, empty, empty, empty, empty, empty,
+    s->TrapObj()->Add(QString(), values, empty, empty, empty, empty, empty,
                       QString(),
                       tr("Notification rejected: %1").arg(reason));
 }
-
 void Agent::StartTrapTimer()
 {
     // Legacy name from the polled design: notification reception does not go
@@ -1633,38 +1617,12 @@ const MibNodeInfo *Agent::GetNodeFromOid(Oid &oid)
     return VbNodeFromOid(oid);
 }
 
-// Answer an INFORM from the socket the request arrived on, with the
-// response a notification receiver owes the sender (RFC 3417). It also
-// runs for INFORMs that arrive before the trap window exists: the
-// sender holds retransmission timers that read silence as a timeout,
-// whether or not a receiver has a window to log the message in.
-//
-// Answer from the arrival socket. Snmp::response() would not: in snmp++
-// 4.0.x its fd argument is unused and the reply leaves from the
-// session's own socket, which the originator discards as coming from
-// the wrong port -- the inform then "times out" even though we answered.
-int Agent::AnswerInform(SnmpSocket fd, Pdu &pdu, SnmpTarget &target)
-{
-    // Copy the PDU object to feed back in the response
-    Pdu ipdu = pdu;
-    TimeTicks ts;
-    pdu.get_notify_timestamp(ts);
-    Vb t(Oid("1.3.6.1.2.1.1.3.0"));
-    t.set_value(ts);
-    Oid id;
-    pdu.get_notify_id(id);
-    Vb d(Oid("1.3.6.1.6.3.1.1.4.1.0"));
-    d.set_value(id);
-    ipdu.trim(pdu.get_vb_count()); // Remove all varbinds first
-    ipdu += t; ipdu += d;
-    for (int i=0; i < pdu.get_vb_count(); i++)
-        ipdu += pdu[i];
-
-    return session->Traps()->Reply(fd, ipdu, target);
-}
-
-void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
-                              SnmpSocket fd)
+// The engine delivered a notification (or a rejected message): the
+// decode happened in the adapter, this renders the log row and answers
+// INFORMs (RFC 3417). An INFORM is answered even before the trap window
+// exists: the sender holds retransmission timers that read silence as a
+// timeout.
+void Agent::TrapDelivered(const SnmpB::EngineNotification &note)
 {
     // The sockets are open before the trap window exists (see the comment in
     // Snmpb::Snmpb), and the Qt event loop runs inside the startup dialogs, so
@@ -1674,87 +1632,61 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
     // silence as a timeout -- so it is answered from here, window or not.
     if (!s->TrapObj())
     {
-        if ((reason == SNMP_CLASS_NOTIFICATION) &&
-            (pdu.get_type() == sNMP_PDU_INFORM) && !pdu.get_error_status())
-            AnswerInform(fd, pdu, target);
+        if (note.detail.isEmpty() &&
+            note.pdu.type == SnmpB::EnginePduType::Inform &&
+            !note.pdu.errorStatus)
+        {
+            QString reply_error;
+            AnswerInform(note, &reply_error);
+        }
         return;
     }
 
-    Vb vb;
-    GenAddress addr;
-    TimeTicks ts;
-    Oid id;
-    int status = 0;
-                
-    // Bad message type or if there's an error in the pdu, bail out ...
-    if ((reason != SNMP_CLASS_NOTIFICATION) || pdu.get_error_status())
+    // A message that could not be decoded: the reason is the whole
+    // answer (the adapter fills `detail` only on the reject path).
+    if (!note.detail.isEmpty())
+    {
+        AddRejectedTrap(note);
         return;
-    
-    // Create string objects and collect info below
-    QString no, date, time, timestamp, nottype, 
-            msgtype, version, agtaddr, agtport, 
+    }
+
+    QString no, date, time, timestamp, nottype,
+            msgtype, version, agtaddr, agtport,
             community, seclevel, ctxname, ctxid, msgid;
-    
-    target.get_address(addr);
+    int status = 0;
+
     // A v1 trap names the sending agent inside the PDU. The UDP source is
     // only the last hop -- a forwarder or a NAT shows itself there, not
-    // the agent -- so the PDU's word wins whenever it carries one.
-    QString enterprise;
-    if (pdu.get_type() == sNMP_PDU_V1TRAP)
-    {
-        GenAddress v1agent;
-        if (pdu.get_v1_trap_address(v1agent))
-            addr = v1agent;
-        Oid ent;
-        if (pdu.get_notify_enterprise(ent))
-            enterprise = QString::fromLatin1(ent.get_printable());
-    }
+    // the agent -- so the PDU's word wins whenever it carries one; the
+    // adapter already applied that rule to the source address.
+    QString enterprise = note.pdu.v1Enterprise;
 
-    IpAddress agent(addr);
-    UdpAddress agentUDP(addr);
-    
     no = QString("%1").arg(trapcount, 4);
     date = QDate::currentDate().toString(Qt::ISODate);
-    time = QTime::currentTime().toString(Qt::ISODate);  
-    pdu.get_notify_timestamp(ts);
-    timestamp = ts.get_printable();
-  
-    pdu.get_notify_id(id);
+    time = QTime::currentTime().toString(Qt::ISODate);
+    timestamp = TimeTicks(note.pdu.timestamp).get_printable();
+
+    Oid id(note.pdu.notifyId.toLatin1().constData());
     const MibNodeInfo *node = GetNodeFromOid(id);
     if (node)
-        nottype = MibNameWithInstance(node,
-                                      QString::fromLatin1(id.get_printable()));
+        nottype = MibNameWithInstance(node, note.pdu.notifyId);
     else
-        nottype = id.get_printable();
-      
-    switch(pdu.get_type())
+        nottype = note.pdu.notifyId;
+
+    switch (note.pdu.type)
     {
-    case sNMP_PDU_V1TRAP:
-        msgtype = "Trap(v1)";
-        break;
-    case sNMP_PDU_TRAP:
-        msgtype = "Trap(v2)";
-        break;
-    case sNMP_PDU_INFORM:
-        msgtype = "Inform";
-        break;
-    case sNMP_PDU_REPORT:
-        msgtype = "Report";
-        break;
-    default:
-        msgtype = "Unknown";
-        break;
+    case SnmpB::EnginePduType::V1Trap: msgtype = "Trap(v1)"; break;
+    case SnmpB::EnginePduType::Trap:   msgtype = "Trap(v2)"; break;
+    case SnmpB::EnginePduType::Inform: msgtype = "Inform";   break;
+    case SnmpB::EnginePduType::Report: msgtype = "Report";   break;
+    default:                           msgtype = "Unknown";  break;
     }
-  
-    switch(target.get_version())
+
+    switch (note.version)
     {
-    case version1:
-        version = "SNMPv1";
-        break;
-    case version2c:
-        version = "SNMPv2c";
-        break;
-    case version3:
+    case SnmpB::EngineVersion::V1:  version = "SNMPv1";  break;
+    case SnmpB::EngineVersion::V2c: version = "SNMPv2c"; break;
+    case SnmpB::EngineVersion::V3:
         version = "SNMPv3";
         // SNMPv3 carries notifications in the v2 PDU format; "Trap(v2)" beside
         // an SNMPv3 version column reads like a protocol mix-up.
@@ -1765,7 +1697,8 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
         version = "Unknown";
         break;
     }
-    
+
+    IpAddress agent(note.sourceAddress.toLatin1().constData());
     const char *add = agent.get_printable();
     const char *name;
 
@@ -1775,57 +1708,84 @@ void Agent::AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
         agtaddr = QString("%1/%2").arg(name).arg(add);
     else
         agtaddr = add;
-    
-    agtport = QString("%1").arg(agentUDP.get_port());
-            
-    if (target.get_type() == SnmpTarget::type_ctarget)
+
+    agtport = QString::number(note.sourcePort);
+
+    if (note.version == SnmpB::EngineVersion::V3)
     {
-        community = ((CTarget*)&target)->get_readcommunity();
-    }
-    else
-    {
-        ctxname = pdu.get_context_name().get_printable();
-        ctxid = pdu.get_context_engine_id().get_printable();
-        msgid = QString::number(pdu.get_message_id());
-        switch(pdu.get_security_level())
+        ctxname = note.pdu.contextName;
+        // The context engine id shows as hex, the way the OctetStr
+        // printable rendered it.
+        ctxid = QString::fromLatin1(note.pdu.contextEngineId.toHex());
+        msgid = QString::number(note.pdu.messageId);
+        switch (note.securityLevel)
         {
-            case SNMP_SECURITY_LEVEL_NOAUTH_NOPRIV:
-                seclevel = "NoAuthNoPriv";
-            break;
-            case SNMP_SECURITY_LEVEL_AUTH_NOPRIV:
-                seclevel = "AuthNoPriv";
-            break;
-            case SNMP_SECURITY_LEVEL_AUTH_PRIV:
-                seclevel = "AuthPriv";
-            break;
-            default:
-                seclevel = "Unknown";
+        case 1:  seclevel = "NoAuthNoPriv"; break;
+        case 2:  seclevel = "AuthNoPriv";   break;
+        case 3:  seclevel = "AuthPriv";     break;
+        default: seclevel = "Unknown";      break;
         }
     }
+    else
+        community = note.community;
 
     // Add the trap ...
     QStringList values;
-    values << no << date << time << timestamp << nottype 
+    values << no << date << time << timestamp << nottype
            << msgtype << version << agtaddr << agtport;
-    TrapItem *ti = s->TrapObj()->Add(id, values, community, seclevel, 
-                                     ctxname, ctxid, msgid, enterprise);
- 
+    TrapItem *ti = s->TrapObj()->Add(note.pdu.notifyId, values, community,
+                                     seclevel, ctxname, ctxid, msgid,
+                                     enterprise);
+
     // Now, loop thru all varbinds and extract info ...
-    for (int i=0; i < pdu.get_vb_count(); i++)
-    {
-        pdu.get_vb(vb, i);
+    for (const SnmpB::EngineVb &vb : note.pdu.vbs)
         ti->AddVarBind(vb);
-    }
-  
+
     // If its an inform, we have to reply ...
-    if (pdu.get_type() == sNMP_PDU_INFORM)
+    if (note.pdu.type == SnmpB::EnginePduType::Inform)
     {
-        const int reply = AnswerInform(fd, pdu, target);
-        if (reply != SNMP_CLASS_SUCCESS)
-            ti->SetError(tr("INFORM not answered: %1").arg(Snmp::error_msg(reply)));
+        QString reply_error;
+        if (!AnswerInform(note, &reply_error))
+            ti->SetError(tr("INFORM not answered: %1").arg(reply_error));
     }
 
     trapcount++;
+}
+
+// Answer an INFORM with the response a notification receiver owes the
+// sender (RFC 3417): the reply echoes sysUpTime.0 and snmpTrapOID.0
+// ahead of the inform's bindings, and carries the inform's request id.
+// The engine answers on the socket the inform arrived on, with the
+// message parameters it arrived with - a reply from any other socket
+// the originator discards as coming from the wrong port, and the inform
+// then "times out" even though we answered.
+bool Agent::AnswerInform(const SnmpB::EngineNotification &note,
+                         QString *error)
+{
+    SnmpB::EnginePdu reply;
+    reply.type = SnmpB::EnginePduType::Response;
+    reply.requestId = note.pdu.requestId;
+
+    SnmpB::EngineVb uptime;
+    uptime.oid = QStringLiteral("1.3.6.1.2.1.1.3.0");
+    uptime.syntax = sNMP_SYNTAX_TIMETICKS;
+    uptime.unsignedValue = note.pdu.timestamp;
+    reply.vbs.push_back(std::move(uptime));
+
+    SnmpB::EngineVb trapoid;
+    trapoid.oid = QStringLiteral("1.3.6.1.6.3.1.1.4.1.0");
+    trapoid.syntax = sNMP_SYNTAX_OID;
+    const QStringList parts =
+        note.pdu.notifyId.split('.', Qt::SkipEmptyParts);
+    for (const QString &part : parts)
+        trapoid.oidValue.append(part.toUInt());
+    reply.vbs.push_back(std::move(trapoid));
+
+    for (const SnmpB::EngineVb &vb : note.pdu.vbs)
+        reply.vbs.push_back(vb);
+
+    return engine->ReplyInform(reply, note.sourceAddress,
+                               note.sourcePort, error);
 }
 
 // Turns one varbind into a result row. The MIB work (finding the defining
