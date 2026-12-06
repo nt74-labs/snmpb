@@ -32,14 +32,15 @@ public:
     void SuspendDeadline() override;
     bool ShuttingDown() const override;
 
-    /* Transitional accessors (retire in slices 1b-1d): the request
-     * paths, the trap panel wiring and the v3 setup still work on the
-     * concrete pieces. */
+    /* Transitional accessors: the instance picker's synchronous column
+     * walk and the USM profile dialog still work on the concrete
+     * pieces (stage 5 gives them their own net-snmp shape). The
+     * request, trap, TLS and USM surfaces moved behind the interface
+     * in slices 1b-1d. */
     SnmpSession *Session() { return &session_; }
     TrapReceiver *Traps() { return session_.Traps(); }
     SnmpbSession *Sess() { return session_.Sess(); }
     USM *GetUSMObj() { return session_.GetUSMObj(); }
-    void AdoptV3MP(v3MP *mp) { session_.AdoptV3MP(mp); }
     bool Create(bool &v4, bool &v6, QString *err)
     {
         return session_.Create(v4, v6, err);
@@ -65,18 +66,32 @@ public:
     bool ReplyInform(const EnginePdu &reply, const QString &address,
                      unsigned short port, QString *error) override;
 
+    /* The installation's v3 identity and the USM user seeding (stage
+     * 1d): the v3 processor, the boot counter file and the stored user
+     * file are the engine's pieces; the app owns the identity policy. */
+    bool LocalEngineId(const QByteArray &engineId, unsigned int boots,
+                       QString *error) override;
+    unsigned int BootCounterLoad(const QString &path,
+                                 const QByteArray &engineId,
+                                 QString *error) override;
+    bool BootCounterSave(const QString &path, const QByteArray &engineId,
+                         unsigned int boots, QString *error) override;
+    bool SeedUsers(const QString &path, QString *error) override;
+
     /* snmp++'s reason codes mapped onto the neutral delivery events;
      * public for the legacy send paths until stage 1b-ii-3 retires
      * them. */
     static EngineEvent EventFromReason(int reason);
-    /* The TLS mapping install, shared with the legacy request paths
-     * through Agent::ConfigureTls until 1b-ii-2 moves them behind the
-     * interface too: one implementation so both callers stay in step. */
+    /* The TLS mapping install. Open() drives it from the bound
+     * target's material; Agent::ConfigureTls also calls it directly for
+     * the instance picker's synchronous walk, whose requests are built
+     * outside the seam. */
     bool EnsureTlsMappings(const TlsSettings &settings, int timeout,
                            QString *error);
     void ResetTlsMappings();
 
 private:
+    static QString BootCounterProblem(int status);
     QString TlsLastError();
     bool DiscoverEngineId(const EngineTarget &target, QByteArray *engineId,
                           QString *error);
