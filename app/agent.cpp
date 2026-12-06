@@ -12,6 +12,7 @@
 #include <algorithm>
 #include "agent.h"
 #include "vbview.h"
+#include "snmpengine_snmpplusplus_conv.h"
 #include "valueformatter.h"
 #include "valueparser.h"
 #include "syntaxnames.h"
@@ -73,7 +74,6 @@ Agent::Agent(Snmpb *snmpb)
 {
     s = snmpb;
 
-    tls_configured = false;
     trapcount = 1;
 
     Snmp::socket_startup();  // Initialize socket subsystem
@@ -857,10 +857,10 @@ void Agent::NoteTransportFailure(int status)
     // TLSTM object holds the dead socket and every later request writes into
     // it again, so one dropped TLS connection would otherwise end TLS for
     // the rest of the session -- and re-selecting the profile would not
-    // help, because ConfigureTls short-circuits on unchanged settings.
-    // Dropping the mappings here makes the NEXT request rebuild them
-    // (tls_configured = false) and reconnect.
-    // Only stream transports are affected; UDP has no connection to lose.
+    // help, because the mapping install short-circuits on unchanged
+    // settings. Dropping the mappings here makes the NEXT request rebuild
+    // them and reconnect. Only stream transports are affected; UDP has no
+    // connection to lose.
     switch (status)
     {
     case SNMP_CLASS_TL_FAILED:
@@ -873,11 +873,32 @@ void Agent::NoteTransportFailure(int status)
     }
     if (!Sess() || !TlsProfileSelected())
         return;
-    // The dead TLS socket was watched by a notifier; drop it now (this is a
-    // failure path -- no send follows that would re-derive the fd set).
-    Sess()->RemoveTlsMappings();
-    engine->RearmPump();
-    tls_configured = false;
+    // The dead TLS socket was watched by a notifier; the engine drops the
+    // mappings and re-arms the pump (this is a failure path -- no send
+    // follows that would re-derive the fd set).
+    engine->ResetTlsMappings();
+    tls_engine_ids.clear();
+}
+
+void Agent::NoteTransportFailureEvent(SnmpB::EngineEvent event)
+{
+    // The same reset NoteTransportFailure performs, keyed on the
+    // neutral delivery event: a dead TLS mapping must not end TLS for
+    // the rest of the session. Only stream transports are affected;
+    // UDP has no connection to lose.
+    switch (event)
+    {
+    case SnmpB::EngineEvent::TransportFailure:
+    case SnmpB::EngineEvent::TransportUnsupported:
+    case SnmpB::EngineEvent::TransportInUse:
+    case SnmpB::EngineEvent::TransportAccessDenied:
+        break;
+    default:
+        return;
+    }
+    if (!Sess() || !TlsProfileSelected())
+        return;
+    engine->ResetTlsMappings();
     tls_engine_ids.clear();
 }
 
@@ -887,6 +908,13 @@ void Agent::ReportSendFailure(QueryResultModel *results, const char *request,
     NoteTransportFailure(status);
     results->setStatus(tr("Could not send the %1 request: %2")
                            .arg(QLatin1String(request), ErrorText(status)), true);
+}
+
+void Agent::ReportSendFailure(QueryResultModel *results, const char *request,
+                              const QString &detail)
+{
+    results->setStatus(tr("Could not send the %1 request: %2")
+                           .arg(QLatin1String(request), detail), true);
 }
 
 bool Agent::WalkIsSingleObject(const QString &oid)
@@ -1116,52 +1144,10 @@ void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
 
 bool Agent::ConfigureTls(AgentProfile *ap, QString *error)
 {
-    TlsSettings wanted = TlsSettings::FromProfile(ap);
-    if (tls_configured && wanted == tls_settings)
-        return true;
-
-    if (!wanted.Validate(error))
-        return false;
-
-    const QByteArray cert = wanted.certFile.toLocal8Bit();
-    const QByteArray key =
-        (wanted.keyFile.isEmpty() ? wanted.certFile : wanted.keyFile)
-            .toLocal8Bit();
-    const QByteArray ca = wanted.caFile.toLocal8Bit();
-    const QByteArray passphrase = wanted.passphrase.toLocal8Bit();
-    const QByteArray identity = wanted.identity.toLocal8Bit();
-
-    tls_callback.SetPin(wanted.pin.toLatin1());
-
-    // One mapping per address family: the session selects a mapping by
-    // address type and IP version, and TLSTM is a client and a server in one
-    // object. Port 0 means "never listen"; bind addresses are selectors only.
-    const char *families[] = { "0.0.0.0", "::" };
-    std::vector<TransportMapping *> mappings;
-    for (const char *family : families)
-    {
-        TLSTM *tls = new TLSTM(TcpAddress(family), cert.constData(),
-                               key.constData(), ca.constData(),
-                               &tls_callback);
-        tls->set_key_passphrase(passphrase.constData());
-        tls->set_min_tls_version(wanted.minVersion == 13 ? "TLSv1.3"
-                                                         : "TLSv1.2");
-        if (!identity.isEmpty())
-            tls->set_server_identity(identity.constData());
-        tls->set_verify_server_identity(wanted.verifyIdentity);
-        tls->set_connect_timeout(
-            static_cast<unsigned int>(qMax(1, ap->GetTimeout())) * 1000u);
-        mappings.push_back(tls);
-    }
-
-    Sess()->ReplaceTlsMappings(mappings);
-    // The new connection's socket joins the session's fd set; the next send
-    // would arm it anyway, but a TLS reconfiguration without an immediate
-    // send is possible and the old fd must not linger.
-    engine->RearmPump();
-    tls_settings = wanted;
-    tls_configured = true;
-    return true;
+    // The implementation lives on the engine (stage 1b-ii-1): the
+    // mappings it installs are the ones its Open() drives.
+    return engine->EnsureTlsMappings(TlsSettings::FromProfile(ap),
+                                     ap->GetTimeout(), error);
 }
 
 QString Agent::TlsLastError() const
@@ -1187,7 +1173,7 @@ QString Agent::ErrorText(int status) const
     QString text = Snmp::error_msg(status);
     if ((status == SNMP_CLASS_TL_FAILED) ||
         (status == SNMP_CLASS_TL_UNSUPPORTED) ||
-        (status == SNMP_CLASS_TIMEOUT && tls_configured))
+        status == SNMP_CLASS_TIMEOUT)
     {
         const QString detail = TlsLastError();
         if (!detail.isEmpty() && !text.contains(detail))
@@ -1430,18 +1416,19 @@ Agent::SingleResult Agent::GetSingleValue(const QString &oid,
                                           ValueFormatting::View *view,
                                           QString *error)
 {
-    Request req;
+    SnmpB::EngineTarget target;
 
-    if (Setup(oid, &req) < 0)
+    if (!SetupSingleUi(oid, &target, error))
     {
-        // Setup() reported the concrete cause (address, TLS material) in its
-        // own dialog; the row still needs a status naming what did not happen.
+        // The setup reported the concrete cause (address, TLS material)
+        // in its own dialog; the row still needs a status naming what did
+        // not happen.
         *error = tr("The request was not built: the current agent profile "
                     "cannot be used (see the message just shown).");
         return SingleResult::RequestFailed;
     }
 
-    return SingleGet(std::move(req), view, error);
+    return SingleGet(target, oid, view, error);
 }
 
 // One synchronous GET against a *named* agent profile, independent of what
@@ -1455,8 +1442,6 @@ Agent::SingleResult Agent::GetSingleValueForProfile(const QString &profile,
                                                     ValueFormatting::View *view,
                                                     QString *error)
 {
-    Request req;
-
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile(profile);
     if (!ap)
     {
@@ -1476,51 +1461,166 @@ Agent::SingleResult Agent::GetSingleValueForProfile(const QString &profile,
         v3 = false;
     const int proto = v3 ? version3 : (v2 ? version2c : version1);
 
-    // On failure `req` is untouched -- SetupForProfile's locals owned and
-    // freed both objects -- so there is nothing to clean up here.
-    if (!SetupForProfile(ap, proto, oid, nullptr, &req, error))
+    SnmpB::EngineTarget target;
+    if (!SetupSingle(ap, proto, oid, &target, error))
         return SingleResult::RequestFailed;
 
-    return SingleGet(std::move(req), view, error);
+    return SingleGet(target, oid, view, error);
 }
 
-// The request/response half shared by both single-GET paths above: send,
-// classify the failure, render the answer through the formatter the result
-// table uses. Takes ownership of the request; it lives until the return.
-Agent::SingleResult Agent::SingleGet(Request req,
+// The setup half the single-GET paths share, split like Setup and
+// SetupForProfile: the Ui form derives the current profile and protocol
+// and keeps the modal report the interactive paths expect; the core
+// validates, maps the profile onto the engine-neutral target and binds
+// the engine (stage 1b-ii-1). No dialogs in the core, because the caller
+// may be a timer driven poll that must never block the GUI on a dead
+// agent.
+bool Agent::SetupSingleUi(const QString &oid, SnmpB::EngineTarget *target,
+                          QString *error)
+{
+    if (!Sess())
+        return false;
+
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
+                        (s->MainUI()->AgentProfile->currentText());
+    if (!ap)
+        return false;
+
+    // The protocol the radio buttons select; the profile only records what
+    // the agent supports.
+    int proto = version1;
+    if (s->MainUI()->AgentProtoV3->isChecked())
+        proto = version3;
+    else if (s->MainUI()->AgentProtoV2->isChecked())
+        proto = version2c;
+
+    if (!SetupSingle(ap, proto, oid, target, error))
+    {
+        if (!error->isEmpty())
+        {
+            // The interactive paths keep the modal report the user just
+            // asked for; background callers (the polls) read `error`
+            // instead.
+            QMessageBox::warning(nullptr, tr("SnmpB"), *error,
+                                 QMessageBox::Ok);
+        }
+        return false;
+    }
+    return true;
+}
+
+bool Agent::SetupSingle(AgentProfile *ap, int proto, const QString &oid,
+                        SnmpB::EngineTarget *target, QString *error)
+{
+    // The OID text is the user's field: reject an unusable one before any
+    // request is built, with the cause named.
+    const QString oid_error = SnmpBValueParser::ValidateOid(oid);
+    if (!oid_error.isEmpty())
+    {
+        *error = tr("The OID of this request is not valid: %1")
+                     .arg(oid_error);
+        return false;
+    }
+
+    // A v1/v2c TLS request is not a thing the protocol defines, so say so
+    // instead of sending a message the agent will discard.
+    if (ap->UsesTls() && proto != version3)
+    {
+        *error = tr("The TLS profile \"%1\" requires SNMPv3 (TSM). "
+                    "Select SNMPv3 for this agent.").arg(ap->GetName());
+        return false;
+    }
+
+    // The profile mapped onto the engine-neutral target: the wire fields
+    // only, the adapter builds its own objects from them.
+    target->addressText = ap->GetAddress() + "/" + ap->GetPort();
+    target->version = (proto == version3) ? SnmpB::EngineVersion::V3
+                      : ((proto == version2c) ? SnmpB::EngineVersion::V2c
+                                              : SnmpB::EngineVersion::V1);
+    target->readCommunity = ap->GetReadComm();
+    target->writeCommunity = ap->GetWriteComm();
+    target->securityName = ap->GetSecName();
+    target->securityLevel = ap->GetSecLevel();
+    target->contextName = ap->GetContextName();
+    target->contextEngineId = QByteArray::fromHex(
+        ap->GetContextEngineID().toLatin1());
+    target->timeout = ap->GetTimeout();
+    target->retries = ap->GetRetries();
+    target->transport =
+        ap->UsesTls() ? SnmpB::EngineTarget::Transport::Tls
+        : (ap->UsesTcp() ? SnmpB::EngineTarget::Transport::Tcp
+                         : SnmpB::EngineTarget::Transport::Udp);
+    target->tls = TlsSettings::FromProfile(ap);
+
+    // The TLS material is checked with the profile's name in the
+    // sentence, as SetupForProfile reported it; the adapter re-validates
+    // inside Open (idempotent).
+    if (target->transport == SnmpB::EngineTarget::Transport::Tls)
+    {
+        QString tls_error;
+        if (!target->tls.Validate(&tls_error))
+        {
+            *error = tr("The TLS settings of profile \"%1\" cannot be "
+                        "used: %2").arg(ap->GetName(), tls_error);
+            return false;
+        }
+    }
+
+    if (!engine->Open(*target, error))
+        return false;
+    return true;
+}
+
+// The request/response half shared by both single-GET paths above: one
+// blocking round trip through the engine, then classify the failure and
+// render the answer through the formatter the result table uses.
+Agent::SingleResult Agent::SingleGet(const SnmpB::EngineTarget &target,
+                                     const QString &oid,
                                      ValueFormatting::View *view,
                                      QString *error)
 {
-    const int status = Sess()->get(*req.pdu, *req.target);
-    // The blocking call returns the PDU's error-status when the agent
-    // answered and a negative class code when it did not (see
-    // SendRequest). A REPORT PDU or an out-of-range MP/USM code is no
-    // answer either (see Answered) -- polls and watches read through
-    // here, so a v3 REPORT must not look like a successful probe.
-    const bool answered = Answered(status, *req.pdu);
-    const int pdu_error = answered ? req.pdu->get_error_status()
-                                   : SNMP_ERROR_SUCCESS;
-    Vb vb;
-    if (answered)
-        req.pdu->get_vb(vb, 0);
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::Get;
+    SnmpB::EngineVb request_vb;
+    request_vb.oid = oid;
+    request.vbs.push_back(request_vb);
 
-    if (!answered)
+    SnmpB::EnginePdu response;
+    QString status_text;
+    const SnmpB::EngineStatus status =
+        engine->SendBlocking(request, &response, &status_text);
+
+    if (status != SnmpB::EngineStatus::Answered)
     {
-        if (req.pdu->get_type() == sNMP_PDU_REPORT)
-            *error = ReportReason(*req.pdu);
-        else
-            *error = tr("The agent did not answer: %1").arg(ErrorText(status));
+        *error = tr("The agent did not answer: %1").arg(status_text);
         return SingleResult::RequestFailed;
     }
 
-    if (pdu_error != SNMP_ERROR_SUCCESS)
+    // A REPORT PDU is no answer (see Answered) -- polls and watches read
+    // through here, so a v3 REPORT must not look like a successful probe.
+    if (response.type == SnmpB::EnginePduType::Report)
+    {
+        *error = VbReportReason(response);
+        return SingleResult::RequestFailed;
+    }
+
+    if (response.errorStatus != SNMP_ERROR_SUCCESS)
     {
         *error = tr("The agent refused the request: %1")
-                     .arg(Snmp::error_msg(pdu_error));
+                     .arg(Snmp::error_msg(response.errorStatus));
         return SingleResult::AgentRefused;
     }
 
-    switch (vb.get_syntax())
+    if (response.vbs.empty())
+    {
+        // An answered PDU without varbinds renders an empty text cell,
+        // as the old default-varbind path did.
+        view->kind = ValueFormatting::Kind::Text;
+        return SingleResult::Answered;
+    }
+
+    const SnmpB::EngineVb &vb = response.vbs[0];
+    switch (vb.syntax)
     {
     case sNMP_SYNTAX_NOSUCHOBJECT:
         *error = tr("No Such Object");
@@ -1535,12 +1635,10 @@ Agent::SingleResult Agent::SingleGet(Request req,
         break;
     }
 
-    Oid wire_oid;
-    vb.get_oid(wire_oid);
-    *view = GetValueView(GetNodeFromOid(wire_oid), &vb);
+    Oid wire_oid(vb.oid.toLatin1().constData());
+    *view = VbValueView(VbNodeFromOid(wire_oid), vb);
     return SingleResult::Answered;
 }
-
 // Longest-prefix MIB lookup: an instance OID resolves to the object that
 // defines it.
 const MibNodeInfo *Agent::GetNodeFromOid(Oid &oid)
@@ -1938,6 +2036,168 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
     return entry;
 }
 
+// The neutral form: the same row assembly, reading the converted
+// varbind. The snmp++ form converts and delegates; this one is what
+// the engine-delivered replies run through.
+QueryResultEntry Agent::MakeResultEntry(const SnmpB::EngineVb &evb,
+                                        const QString &errorText)
+{
+    QueryResultEntry entry;
+
+    Oid oid(evb.oid.toLatin1().constData());
+
+    const QString oidString = evb.oid;
+    entry.oid = QueryResultModel::normalizeOid(oidString);
+
+    if (!errorText.isEmpty())
+    {
+        entry.status = errorText;
+        return entry;
+    }
+
+    entry.type = SyntaxNames::Label(evb.syntax);
+    entry.wireType = entry.type;
+    entry.syntax = evb.syntax;
+
+    // Keep the octets as sent. The table shows the rendered text; the row
+    // inspector can show the same value as a hex dump, which is the only way to
+    // answer "did the agent send UTF-8, Latin-1, or something with a trailing
+    // NUL?" without guessing from the text. The conversion already capped
+    // and carried the octets, OPAQUE and IPADDR alike.
+    switch (evb.syntax)
+    {
+    case sNMP_SYNTAX_OCTETS:
+    case sNMP_SYNTAX_OPAQUE:
+    case sNMP_SYNTAX_IPADDR:
+        entry.raw = evb.bytes;
+        break;
+    default:
+        break;
+    }
+
+    const MibNodeInfo *node = nullptr;
+
+    // A walk can leave the loaded tree; each round either loads the module that
+    // explains the OID or ends the loop. The counter only guards against a
+    // backend that reports success without learning anything.
+    for (int attempt = 0; attempt < 8; attempt++)
+    {
+        node = GetNodeFromOid(oid);
+
+        if (!node)
+        {
+            const QString module =
+                s->MibModuleObj()->LoadBestModule(oidString);
+            if (module.isEmpty())
+                break;
+
+            s->MainUI()->Query->results()->setStatus(tr("Loading %1…").arg(module));
+            continue;
+        }
+
+        // Only a whole-sub-identifier suffix is an instance of this node; a
+        // partial match means the defining module is still missing.
+        if (MibInstanceSuffix(node, oidString) != QLatin1String(".0"))
+        {
+            const QString module =
+                s->MibModuleObj()->LoadBestModule(oidString);
+            if (!module.isEmpty())
+            {
+                s->MainUI()->Query->results()->setStatus(tr("Loading %1…").arg(module));
+                continue;
+            }
+        }
+
+        // A value that is itself an OID is only readable once its target is
+        // known.
+        const MibTypeInfo *type = node->Type();
+        if (type && (type->BaseType() == MibBaseType::ObjectIdentifier))
+        {
+            // The value's OID, joined from the neutral components.
+            QString value_oid_string;
+            for (int i = 0; i < evb.oidValue.size(); i++)
+            {
+                if (i)
+                    value_oid_string += QLatin1Char('.');
+                value_oid_string += QString::number(evb.oidValue.at(i));
+            }
+
+            const QString module =
+                s->MibModuleObj()->LoadBestModule(value_oid_string);
+            if (!module.isEmpty())
+            {
+                s->MainUI()->Query->results()->setStatus(tr("Loading %1…").arg(module));
+                continue;
+            }
+        }
+
+        break;
+    }
+
+    if (!node)
+    {
+        entry.value = evb.printable;
+        return entry;
+    }
+
+    entry.name = MibNameWithInstance(node, oidString);
+    entry.objectOid = node->OidString();
+
+    // The object half of the inspector. Cached by object OID because a walk
+    // asks for the same column once per row; QString sharing makes every copy
+    // after the first one a pointer assignment, not a DESCRIPTION per row.
+    const QString objectOid = node->OidString();
+    auto cached = object_details.constFind(objectOid);
+    if (cached == object_details.constEnd())
+        cached = object_details.insert(objectOid, DescribeNode(node, Mib()));
+    entry.object = cached.value();
+
+    // A cell knows its table only by walking up the MIB: column -> row ->
+    // table. The row inspector uses it to offer Table View for a cell, which
+    // is the row a user actually clicked.
+    switch (node->Kind())
+    {
+    case MibKind::Column:
+    {
+        const MibNodeInfo *row = Mib()->Parent(node);
+        const MibNodeInfo *table = row ? Mib()->Parent(row) : nullptr;
+
+        if (table && (table->Kind() == MibKind::Table))
+            entry.tableOid = table->OidString();
+        break;
+    }
+    case MibKind::Row:
+    {
+        const MibNodeInfo *table = Mib()->Parent(node);
+
+        if (table && (table->Kind() == MibKind::Table))
+            entry.tableOid = table->OidString();
+        break;
+    }
+    default:
+        break;
+    }
+
+    // The textual convention is what a user recognizes ("DisplayString",
+    // "InterfaceIndex"); the wire syntax from above stays only when the MIB
+    // has no name for the type.
+    const MibTypeInfo *type = node->Type();
+    if (type && !type->Name().isEmpty())
+        entry.type = type->Name();
+
+    // One rendering, kept whole: the cell takes the pretty line, the
+    // tooltip and the inspector take the rest.
+    const ValueFormatting::View view = VbValueView(node, evb);
+    entry.value = view.pretty;
+    entry.valueFull = view.full;
+    entry.valueRaw = view.raw;
+    entry.unit = view.unit;
+    entry.detail = view.detail;
+    entry.valueKind = static_cast<int>(view.kind);
+
+    return entry;
+}
+
 // The printable form of the agent a request went to, for the timeout
 // wording: snmp++ renders UDP targets as "udp:127.0.0.1/161".
 static QString TimeoutLabel(const SnmpTarget &target)
@@ -2036,15 +2296,162 @@ Agent::ResponseGate Agent::GateResponse(Pdu &pdu, QueryResultModel *results,
     return gate;
 }
 
+// The neutral gate, for replies delivered through the engine seam: the
+// same classification and wording as GateResponse, keyed on the neutral
+// delivery event and reading the converted PDU. The engine's own
+// failure wording arrives in `detail`.
+Agent::ResponseGate Agent::GateResponseEngine(SnmpB::EngineEvent event,
+                                              const SnmpB::EnginePdu &pdu,
+                                              const QString &detail,
+                                              QueryResultModel *results,
+                                              const OperationContext &ctx)
+{
+    ResponseGate gate;
+
+    switch (event)
+    {
+    case SnmpB::EngineEvent::Response:
+    case SnmpB::EngineEvent::Notification:
+    case SnmpB::EngineEvent::SessionDestroyed:
+        break;
+    case SnmpB::EngineEvent::Timeout:
+        // The budget is part of the diagnosis: "no response in 3s x 2
+        // retries" and "no response in 30s" are different problems. The
+        // target label names which agent stayed silent -- with several
+        // profiles, the wrong one being obvious is half the answer.
+        results->setStatus(
+            tr("Timeout: no response from %1 after %2s x %3 retries")
+                .arg(engine->TargetLabel())
+                .arg(ctx.timeout)
+                .arg(ctx.retries), true);
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
+    case SnmpB::EngineEvent::TransportFailure:
+    case SnmpB::EngineEvent::TransportUnsupported:
+    case SnmpB::EngineEvent::TransportInUse:
+    case SnmpB::EngineEvent::TransportAccessDenied:
+        // A TCP connection that cannot be opened or that the peer closed.
+        // Saying "no response received" here would blame the agent's protocol
+        // handling for what is a transport failure. The dead TLS mapping is
+        // dropped, so the next request reconnects (NoteTransportFailure).
+        NoteTransportFailureEvent(event);
+        results->setStatus(tr("Transport error: %1").arg(detail), true);
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
+    case SnmpB::EngineEvent::Failure:
+        results->setStatus(tr("No response received: %1").arg(detail), true);
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
+    }
+
+    // A v3 REPORT is not an answer.
+    if (pdu.type == SnmpB::EnginePduType::Report)
+    {
+        results->setStatus(VbReportReason(pdu), true);
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
+    }
+
+    // Look at the error status of the PDU
+    gate.pdu_error = pdu.errorStatus;
+
+    if (gate.pdu_error)
+    {
+        if (ctx.iswalk && (gate.pdu_error == SNMP_ERROR_NO_SUCH_NAME))
+        {
+            gate.exit = ResponseGate::End;
+            return gate;
+        }
+
+        gate.pdu_index = pdu.errorIndex;
+        // An indexed error is still an answer: the render loop annotates
+        // the varbind it names (and ends there), and the varbinds before
+        // it are the agent's real answers. The old code hid those behind
+        // a skipped start_index while counting them anyway -- the summary
+        // reported rows that were never drawn.
+        if (gate.pdu_index <= 0)
+        {
+            results->setStatus(Snmp::error_msg(gate.pdu_error), true);
+            gate.exit = ResponseGate::Cleanup;
+            return gate;
+        }
+    }
+
+    // The PDU must contain at least one varbind
+    if (pdu.vbs.empty())
+    {
+        results->setStatus(tr("The response contained no variable bindings"),
+                           true);
+        gate.exit = ResponseGate::Cleanup;
+        return gate;
+    }
+
+    return gate;
+}
+
 void Agent::AsyncCallback(int reason, Pdu &pdu,
                           SnmpTarget &target, OperationContext *ctx)
 {
     if (engine->ShuttingDown())
         return;
+
+    // The legacy callers (the walk, the TLS render, the table walk)
+    // deliver snmp++ shapes; convert once and run the neutral body.
+    const SnmpB::EngineEvent event =
+        SnmpB::SnmpPlusPlusEngine::EventFromReason(reason);
+    QString detail;
+    if (event != SnmpB::EngineEvent::Response &&
+        event != SnmpB::EngineEvent::Notification)
+        detail = ErrorText(reason);
+
+    const bool reissue =
+        AsyncCallbackEngine(event, SnmpB::ToEnginePdu(pdu), detail, ctx);
+    if (!reissue)
+        return;
+
+    // The walk's next page: the legacy send path until 1b-ii-3 moves it
+    // behind the interface. The seed bookkeeping and the strict-advance
+    // check ran in the neutral body; the page's last varbind seeds the
+    // next request.
+    QueryResultModel *results = s->MainUI()->Query->results();
+    Vb vb;   // the page's last varbind
+    pdu.get_vb(vb, pdu.get_vb_count() - 1);
+
+    // Issue next get_bulk ...
+    // last vb becomes seed of next request
+    pdu.set_vblist(&vb, 1);
+
+    // Now do an async get_bulk. The page budget comes from the
+    // context, captured when the walk started (12.4 step 3): the
+    // continuation must not re-read the profile combo box, because
+    // the user may have switched profiles while the walk runs.
+    int status = Sess()->get_bulk(pdu, target, ctx->nonrepeaters,
+                                  ctx->maxrepetitions,
+                                  callback_walk, ctx);
+
+    // Could we send it?
+    if (status == SNMP_CLASS_SUCCESS)
+    {
+        engine->RearmPump();
+        return;
+    }
+
+    ReportSendFailure(results, "next GETBULK", status);
+    CleanupOperation(ctx);
+}
+
+// The neutral body every response callback runs through (stage
+// 1b-ii-2): the reply is already converted into the engine-neutral
+// shape and the failure wording the engine chose is in `detail`.
+// Returns true when a walk must issue its next page - the snmp++
+// caller reissues, the engine path never continues.
+bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
+                                const SnmpB::EnginePdu &pdu,
+                                const QString &detail,
+                                OperationContext *ctx)
+{
     QueryResultModel *results = s->MainUI()->Query->results();
     int vb_error = 0;
-    int status;
-    Vb vb;   // empty Vb
     int z = 0;
     // Set when a walk's first response leaves the subtree: names what the
     // agent does have and fills the "0 object(s)" summary (see the end label).
@@ -2054,7 +2461,7 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     int pdu_error = 0;
     int pdu_index = 0;
     const ResponseGate gate =
-        GateResponse(pdu, results, reason, ctx->iswalk, target, *ctx);
+        GateResponseEngine(event, pdu, detail, results, *ctx);
     if (gate.exit == ResponseGate::End)
         goto end;
     if (gate.exit != ResponseGate::Proceed)
@@ -2065,19 +2472,18 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
 
     ctx->requests++;
 
-    for ( z=start_index; z < pdu.get_vb_count(); z++)
+    for ( z=start_index; z < (int)pdu.vbs.size(); z++)
     {
-        pdu.get_vb( vb, z );
+        const SnmpB::EngineVb &vb = pdu.vbs[z];
 
-        vb_error = vb.get_syntax();
+        vb_error = vb.syntax;
 
         // The walk reached the end of what the agent serves. That is a normal
         // end, not an error.
         if (vb_error == sNMP_SYNTAX_ENDOFMIBVIEW)
             goto end;
 
-        Oid tmp;
-        vb.get_oid(tmp);
+        Oid tmp(vb.oid.toLatin1().constData());
 
         if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) &&
             (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
@@ -2148,49 +2554,24 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
             goto end;
     } // for
 
-    // Walk request, reissue a get_bulk ...
+    // Walk continuation: the page's last varbind seeds the next request,
+    // and it must strictly advance past the previous seed: an agent
+    // answering at or below the OID it was asked for -- or a profile whose
+    // NonRepeaters covers the single seed -- otherwise repeats one
+    // identical request forever, and only Stop could end it. snmpwalk
+    // stops with the same words.
     if (ctx->iswalk && (stop == false))
     {
-
-        // The page's last varbind seeds the next request, and it must
-        // strictly advance past the previous seed: an agent answering at
-        // or below the OID it was asked for -- or a profile whose
-        // NonRepeaters covers the single seed -- otherwise repeats one
-        // identical request forever, and only Stop could end it. snmpwalk
-        // stops with the same words.
+        Oid next_seed(pdu.vbs.back().oid.toLatin1().constData());
+        if (ctx->walk_last_valid && !(ctx->walk_last_oid < next_seed))
         {
-            Oid next_seed;
-            vb.get_oid(next_seed);
-            if (ctx->walk_last_valid && !(ctx->walk_last_oid < next_seed))
-            {
-                results->setStatus(
-                    tr("OID not increasing: the walk stopped at %1")
-                        .arg(next_seed.get_printable()), true);
-                goto end;
-            }
-            ctx->walk_last_oid = next_seed;
+            results->setStatus(
+                tr("OID not increasing: the walk stopped at %1")
+                    .arg(next_seed.get_printable()), true);
+            goto end;
         }
-        // Issue next get_bulk ...
-        // last vb becomes seed of next request
-        pdu.set_vblist(&vb, 1);
-
-        // Now do an async get_bulk. The page budget comes from the
-        // context, captured when the walk started (12.4 step 3): the
-        // continuation must not re-read the profile combo box, because
-        // the user may have switched profiles while the walk runs.
-        status = Sess()->get_bulk(pdu, target, ctx->nonrepeaters,
-                                ctx->maxrepetitions,
-                                callback_walk, ctx);
-
-        // Could we send it?
-        if (status == SNMP_CLASS_SUCCESS)
-        {
-            engine->RearmPump();
-            return;
-        }
-
-        ReportSendFailure(results, "next GETBULK", status);
-        goto cleanup;
+        ctx->walk_last_oid = next_seed;
+        return true;
     }
 
 end:
@@ -2229,11 +2610,19 @@ end:
             results->setStatus(summary);
     }
 cleanup:
+    CleanupOperation(ctx);
+    return false;
+}
+
+// The shared tail of a finished operation (the cleanup label of the
+// render callbacks): the context dies (unless the caller owns it), the
+// pump re-derives its wake-up sources, the walk's loading policy goes
+// back.
+void Agent::CleanupOperation(OperationContext *ctx)
+{
     // The operation is over (or the callback decided the status line is
     // already set): its context dies here -- unless the caller owns it
-    // (the synchronous page loop, see OperationContext::own). The reissue
-    // path above returns before this label, keeping the context alive for
-    // the next page.
+    // (the synchronous page loop, see OperationContext::own).
     if (ctx->own)
         EndOperation(ctx);
     // The pump re-derives its wake-up sources after every pump; a completed
@@ -2501,9 +2890,92 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
             request_oid = oid + QStringLiteral(".0");
     }
 
-    // Initialize agent & pdu objects
+    // The TLS/TSM path and SET stay on the legacy send until their
+    // slices move them: TLS renders synchronously through the blocking
+    // calls (ADR 0008 section 6), and SET's varbind values need the
+    // exact snmp++ types the varbind editor builds (stage 1b-ii-3).
+    if (TlsProfileSelected() || op == SnmpOp::Set)
+    {
+        SendRequestLegacy(request_oid, vbs, op);
+        return;
+    }
+
+    // The engine path (stage 1b-ii-2): the setup still validates and
+    // fills the operation's context; the wire send and the reply
+    // delivery go through the seam.
     Request req;
     if (Setup(request_oid, &req, vbs) < 0)
+        return;
+
+    // The operation's own context (12.4 step 3): the request OID and the
+    // budget travel with the request; the callback reads them there.
+    OperationContext *ctx = NewOperation(req);
+
+    // Start a new result set ...
+    s->MainUI()->Query->results()->beginRun(tr("Query started"));
+
+    stop = false;
+
+    // The neutral request: the varbinds as names (the GET family sends
+    // valueless varbinds; the explicit-varbind forms keep their OIDs).
+    SnmpB::EnginePdu request;
+    request.type = (op == SnmpOp::Get)     ? SnmpB::EnginePduType::Get
+                 : (op == SnmpOp::GetNext) ? SnmpB::EnginePduType::GetNext
+                                           : SnmpB::EnginePduType::GetBulk;
+    if (vbs != nullptr && !vbs->isEmpty())
+    {
+        for (const Vb &vb : *vbs)
+        {
+            SnmpB::EngineVb evb;
+            SnmpB::ToEngineVb(vb, &evb);
+            request.vbs.push_back(std::move(evb));
+        }
+    }
+    else
+    {
+        SnmpB::EngineVb evb;
+        evb.oid = request_oid;
+        request.vbs.push_back(std::move(evb));
+    }
+
+    // The GetBulk page budget: the profile's, captured now (the
+    // continuation reads the context, not the combo box).
+    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
+                        (s->MainUI()->AgentProfile->currentText());
+    request.nonrepeaters = ap ? ap->GetNonRepeaters() : 0;
+    request.maxrepetitions = ap ? ap->GetMaxRepetitions() : 10;
+
+    QString send_error;
+    const bool queued = engine->SendAsync(request,
+        [this](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
+               const QString &detail, void *cbdata)
+        {
+            AsyncCallbackEngine(event, pdu, detail,
+                                static_cast<OperationContext *>(cbdata));
+        },
+        ctx, &send_error);
+    if (!queued)
+    {
+        ReportSendFailure(s->MainUI()->Query->results(), RequestNoun(op),
+                          send_error);
+        EndOperation(ctx);
+        return;
+    }
+
+    // The reply arrives through the pump; the wake-up sources are
+    // re-derived now that a request is pending.
+    engine->RearmPump();
+}
+
+// The legacy send: the body SendRequest carried before the engine path
+// existed, verbatim. It serves the TLS/TSM blocking render (ADR 0008
+// section 6) and SET until their slices move them behind the interface.
+void Agent::SendRequestLegacy(const QString &oid, const QVector<Vb> *vbs,
+                              SnmpOp op)
+{
+    // Initialize agent & pdu objects
+    Request req;
+    if (Setup(oid, &req, vbs) < 0)
         return;
 
     // The operation's own context (12.4 step 3): the request OID and the

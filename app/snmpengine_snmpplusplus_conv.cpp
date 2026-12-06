@@ -45,10 +45,13 @@ void ToEngineVb(const Vb &vb, EngineVb *out)
         break;
     }
     case sNMP_SYNTAX_OCTETS:
+    case sNMP_SYNTAX_OPAQUE:
+    case sNMP_SYNTAX_IPADDR:
     {
         // The 5000-byte ceiling is deliberate and pinned by tst_vbview:
         // a varbind larger than it renders truncated rather than growing
-        // an unbounded buffer.
+        // an unbounded buffer. OPAQUE and IPADDR carry their raw octets
+        // too: the row inspector's hex dump reads the same field.
         unsigned char buf[5000];
         unsigned long len = 0;
         vb.get_value(buf, len, sizeof(buf));
@@ -57,12 +60,56 @@ void ToEngineVb(const Vb &vb, EngineVb *out)
         break;
     }
     default:
-        // OPAQUE, IPADDR, BITS-as-octets and the exception codes carry
-        // only the printable form; the rendering path decides.
+        // BITS-as-octets and the exception codes carry only the
+        // printable form; the rendering path decides.
         break;
     }
 
     out->printable = QString::fromLatin1(vb.get_printable_value());
 }
 
+
+EnginePdu ToEnginePdu(const Pdu &pdu)
+{
+    EnginePdu out;
+
+    switch (pdu.get_type())
+    {
+    case sNMP_PDU_GET:        out.type = EnginePduType::Get;      break;
+    case sNMP_PDU_GETNEXT:    out.type = EnginePduType::GetNext;  break;
+    case sNMP_PDU_GETBULK:    out.type = EnginePduType::GetBulk;  break;
+    case sNMP_PDU_SET:        out.type = EnginePduType::Set;      break;
+    case sNMP_PDU_RESPONSE:   out.type = EnginePduType::Response; break;
+    case sNMP_PDU_TRAP:
+    case sNMP_PDU_V1TRAP:     out.type = EnginePduType::Trap;     break;
+    case sNMP_PDU_INFORM:     out.type = EnginePduType::Inform;   break;
+    case sNMP_PDU_REPORT:     out.type = EnginePduType::Report;   break;
+    default:                  break;
+    }
+
+    out.errorStatus = pdu.get_error_status();
+    out.errorIndex = pdu.get_error_index();
+    // The GetBulk repeat counts are per-call arguments in snmp++, not
+    // PDU fields (net-snmp's pdu carries them; adapter #2 fills them
+    // here when the seam's requests carry them).
+
+    OctetStr ctx_id = pdu.get_context_engine_id();
+    out.contextEngineId = QByteArray(
+        reinterpret_cast<const char *>(ctx_id.data()),
+        static_cast<int>(ctx_id.len()));
+    out.contextName =
+        QString::fromLatin1(pdu.get_context_name().get_printable());
+
+    out.vbs.reserve(pdu.get_vb_count());
+    for (int i = 0; i < pdu.get_vb_count(); i++)
+    {
+        Vb vb;
+        pdu.get_vb(vb, i);
+        EngineVb evb;
+        ToEngineVb(vb, &evb);
+        out.vbs.push_back(std::move(evb));
+    }
+
+    return out;
+}
 }  // namespace SnmpB

@@ -4,9 +4,11 @@
 #define SNMPENGINE_H
 
 #include <QByteArray>
+#include "tlssupport.h"
 #include <QString>
 #include <QVector>
 
+#include <functional>
 #include <vector>
 
 /*
@@ -24,24 +26,62 @@
 
 namespace SnmpB {
 
-class SnmpEngine
+/* The SNMP version, neutral. The values match both stacks' numbering
+ * (snmp_version and net-snmp's SNMP_VERSION_*). */
+enum class EngineVersion
 {
-public:
-    virtual ~SnmpEngine() = default;
+    V1 = 0,
+    V2c = 1,
+    V3 = 3
+};
 
-    /* The event pump. Qt owns the loop for both engines (ADR 0004's
-     * rule; S1 measured the same contract on net-snmp). Pump services
-     * readable session sockets and expired requests; RearmPump
-     * reschedules after a synchronous detour; SuspendDeadline pauses
-     * the retry timer while a modal dialog is up. */
-    virtual void Pump() = 0;
-    virtual void RearmPump() = 0;
-    virtual void SuspendDeadline() = 0;
+/* Everything a profile carries that the wire needs (ADR 0010, stage
+ * 1b). The struct is engine-agnostic config data: each adapter maps it
+ * to its own library's objects (snmp++: CTarget/UTarget plus the
+ * address and TLS mappings; net-snmp: a netsnmp_session).
+ * securityLevel is the profile's 0/1/2 index (noAuthNoPriv /
+ * authNoPriv / authPriv); each adapter maps it to its library's
+ * constants, exactly where ConfigPduFromSettings did. */
+struct EngineTarget
+{
+    QString addressText;             // "host/port" as the profile carries it
+    EngineVersion version = EngineVersion::V1;
 
-    /* Set while the engine is being destroyed, before the session goes
-     * away: an outstanding request's SESSION_DESTROYED callback would
-     * otherwise touch freed UI. */
-    virtual bool ShuttingDown() const = 0;
+    QString readCommunity;           // v1/v2c
+    QString writeCommunity;
+
+    /* v3 */
+    QString securityName;
+    int securityLevel = 2;           // the profile's index, see above
+    QString contextName;
+    QByteArray contextEngineId;      // decoded octets; empty = discover
+
+    int timeout = 1;                 // seconds
+    int retries = 0;
+
+    enum class Transport
+    {
+        Udp,
+        Tcp,
+        Tls
+    } transport = Transport::Udp;
+
+    TlsSettings tls;                 // the profile's TLS material (ADR 0008)
+};
+
+/* The send's outcome, neutral. Answered means a response PDU is in
+ * `response` - including an agent refusal (a non-zero error status or
+ * a noSuchObject exception), which the caller classifies from the PDU
+ * itself. statusText names any failure in the engine's own wording. */
+enum class EngineStatus
+{
+    Answered,
+    Timeout,
+    TransportFailure,                // cannot open / peer closed (stream)
+    TransportUnsupported,
+    TransportInUse,
+    TransportAccessDenied,
+    Failure                          // anything else; statusText has the words
 };
 
 /* One varbind, engine-neutral (ADR 0010, stage 1b). The syntax is the
@@ -73,6 +113,7 @@ enum class EnginePduType
     Response, Trap, Inform, Report
 };
 
+
 struct EnginePdu
 {
     EnginePduType type = EnginePduType::Get;
@@ -84,6 +125,74 @@ struct EnginePdu
     QByteArray contextEngineId;
     QString contextName;
 };
+/* The delivery events a response callback receives, neutral. The
+ * adapter maps its library's reason codes onto these; the callback's
+ * `detail` carries the engine's own wording for the failure events. */
+enum class EngineEvent
+{
+    Response,           // an answer PDU arrived; `pdu` carries it
+    Timeout,            // the request timed out; `pdu` is empty
+    TransportFailure,   // the transport died delivering (stream)
+    TransportUnsupported,
+    TransportInUse,
+    TransportAccessDenied,
+    Failure,            // anything else; `detail` has the engine's words
+    Notification,       // a trap/inform arrived (stage 1c routes these)
+    SessionDestroyed    // the engine is going away; handlers must not
+                        // touch freed UI
+};
+
+/* The response callback. `cbdata` is the caller's operation context,
+ * handed back untouched - the adapter never looks inside it. */
+using ResponseFn = std::function<void(EngineEvent event,
+                                      const EnginePdu &pdu,
+                                      const QString &detail,
+                                      void *cbdata)>;
+class SnmpEngine
+{
+public:
+    virtual ~SnmpEngine() = default;
+
+    /* The event pump. Qt owns the loop for both engines (ADR 0004's
+     * rule; S1 measured the same contract on net-snmp). Pump services
+     * readable session sockets and expired requests; RearmPump
+     * reschedules after a synchronous detour; SuspendDeadline pauses
+     * the retry timer while a modal dialog is up. */
+    virtual void Pump() = 0;
+    virtual void RearmPump() = 0;
+    virtual void SuspendDeadline() = 0;
+
+    /* Set while the engine is being destroyed, before the session goes
+     * away: an outstanding request's SESSION_DESTROYED callback would
+     * otherwise touch freed UI. */
+    virtual bool ShuttingDown() const = 0;
+
+    /* Bind the engine to one target (ADR 0010's session-per-target
+     * model; the snmp++ adapter maps it onto its session's address
+     * selection, the TLS mapping install and the RFC 5343 engine-ID
+     * discovery). Re-Open with changed material rebinds. */
+    virtual bool Open(const EngineTarget &target, QString *error) = 0;
+    virtual void Close() = 0;
+
+    /* One blocking request-response round trip (the single-GET path;
+     * TLS/TSM stays blocking per ADR 0008 section 6). On Answered the
+     * reply is in `response`. */
+    virtual EngineStatus SendBlocking(const EnginePdu &request,
+                                      EnginePdu *response,
+                                      QString *statusText) = 0;
+
+    /* Queue one asynchronous request; the reply arrives through the
+     * pump-delivered callback. False means the engine refused the
+     * message before queuing - no callback will ever fire - and `error`
+     * says why. */
+    virtual bool SendAsync(const EnginePdu &request, ResponseFn callback,
+                           void *cbdata, QString *error) = 0;
+
+    /* The printable form of the bound target ("udp:127.0.0.1/161"),
+     * for the timeout wording. "the agent" when nothing is bound. */
+    virtual QString TargetLabel() const = 0;
+};
+
 
 }  // namespace SnmpB
 

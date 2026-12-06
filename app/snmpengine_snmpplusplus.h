@@ -5,6 +5,11 @@
 
 #include "snmpengine.h"
 #include "snmpsession.h"
+#include "tlssupport.h"
+
+#include <QMap>
+
+#include <memory>
 
 namespace SnmpB {
 
@@ -40,6 +45,56 @@ public:
         return session_.Create(v4, v6, err);
     }
 
+    /* SnmpEngine: the single-GET surface (stage 1b-ii-1). */
+    bool Open(const EngineTarget &target, QString *error) override;
+    void Close() override;
+    EngineStatus SendBlocking(const EnginePdu &request,
+                              EnginePdu *response,
+                              QString *statusText) override;
+    bool SendAsync(const EnginePdu &request, ResponseFn callback,
+                   void *cbdata, QString *error) override;
+    QString TargetLabel() const override;
+
+    /* snmp++'s reason codes mapped onto the neutral delivery events;
+     * public for the legacy send paths until stage 1b-ii-3 retires
+     * them. */
+    static EngineEvent EventFromReason(int reason);
+    /* The TLS mapping install, shared with the legacy request paths
+     * through Agent::ConfigureTls until 1b-ii-2 moves them behind the
+     * interface too: one implementation so both callers stay in step. */
+    bool EnsureTlsMappings(const TlsSettings &settings, int timeout,
+                           QString *error);
+    void ResetTlsMappings();
+
+private:
+    QString TlsLastError();
+    bool DiscoverEngineId(const EngineTarget &target, QByteArray *engineId,
+                          QString *error);
+    /* The request PDU built from the neutral form: the shared body of
+     * SendBlocking and SendAsync. Stage 1b-ii-2a serves OID-bearing
+     * varbinds; SET's value mapping follows with the varbind editor's
+     * types (the wire encoding of Counter32 vs Gauge32 rides on the
+     * exact snmp++ type). */
+    bool BuildRequestPdu(const EnginePdu &request, Pdu *pdu, QString *error);
+
+    /* The snmp++ C trampoline for queued requests: converts the reply
+     * and hands it to the stored callback with the caller's context
+     * (one delivery per queued request). */
+    static void AdapterCallback(int reason, Snmp *snmp, Pdu &pdu,
+                                SnmpTarget &target, void *cd);
+
+    /* The bound target's snmp++ pieces (stage 1b-ii-1: the single-GET
+     * path; later slices move the rest behind the interface). */
+    std::unique_ptr<SnmpTarget> target_;
+    EngineTarget bound_;        // the target Open last bound
+    bool has_target_ = false;
+
+    /* The TLS state Agent::ConfigureTls used to own; moved here so the
+     * install lives with the mappings it drives. */
+    TlsSettings tls_settings_;
+    bool tls_configured_ = false;
+    TlsSecurityCallback tls_callback_;
+    QMap<QString, QByteArray> tls_engine_ids_;   // per "host/port"
 
 private:
     SnmpSession session_;   // owned: the snmp++ wire layer

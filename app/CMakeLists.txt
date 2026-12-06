@@ -178,7 +178,10 @@ target_include_directories(snmpb_mib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # 1), unit-testable against hand-built varbinds without a GUI (tst_vbview).
 add_library(snmpb_vbview STATIC
     vbview.cpp
-    vbview.h)
+    vbview.h
+    snmpengine.h
+    snmpengine_snmpplusplus_conv.cpp
+    snmpengine_snmpplusplus_conv.h)
 
 # The agent simulator's responder (agentsimulator.h): widget-free so the unit test
 # links the semantics without QDialog, the same way snmpb_vbview works.

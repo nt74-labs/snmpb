@@ -14,14 +14,18 @@
 #include <QString>
 
 #include "mibbackend.h"
+#include "snmpengine.h"
 #include "valueformatter.h"
-
 #include <snmp_pp/snmp_pp.h>
 
 // The rendered form of a varbind's value, resolved against the node's MIB
 // type when a module defining it is loaded; what the wire said otherwise.
+// The EngineVb form is the seam's front door (stage 1b); the Vb* overload
+// converts and delegates, and retires when the walk and table paths move
+// behind the interface.
 ValueFormatting::View VbValueView(const MibNodeInfo *node, Vb *vb);
-
+ValueFormatting::View VbValueView(const MibNodeInfo *node,
+                                  const SnmpB::EngineVb &vb);
 // The pretty half of VbValueView, for callers that only format text.
 QString VbPrintableValue(const MibNodeInfo *node, Vb *vb);
 
@@ -32,5 +36,7 @@ const MibNodeInfo *VbNodeFromOid(Oid &oid);
 // The sentence a REPORT PDU turns into: the rejected counter's name is the
 // whole diagnostic value. Translates under the QObject context.
 QString VbReportReason(Pdu &pdu);
+// The neutral form, for replies that arrived through the engine seam.
+QString VbReportReason(const SnmpB::EnginePdu &pdu);
 
 #endif // SNMPB_VBVIEW_H
