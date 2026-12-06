@@ -81,7 +81,7 @@ struct TableWalkContext : OperationContext
 
     QStringList column_oids;
     int version = version2c;   // v1 fails a whole row PDU on one bad column
-    QVector<Vb> row_vbs;       // the row GET's varbinds, owned here
+    QStringList row_oids;      // the row GET's per-column request OIDs
     QStringList cells;         // the row under assembly
     QStringList raws;
     int cell_i = 0;            // v1 per-cell fallback position
@@ -127,14 +127,28 @@ public:
     // budget the context captured.
     void ContinueWalk(OperationContext *ctx);
     // The table view's staged walk (see TableWalkContext): one callback
-    // per round, the state machine in the context.
-    void AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
-                            TableWalkContext *ctx);
+    // per round, the state machine in the context. The rounds ride the
+    // engine seam (stage 1b-ii-3b); the replies arrive as the neutral
+    // PDU.
+    void AsyncCallbackTableEngine(SnmpB::EngineEvent event,
+                                  const SnmpB::EnginePdu &pdu,
+                                  const QString &detail,
+                                  TableWalkContext *ctx);
+    // One table-walk round sent through the seam; false ends the walk.
+    bool ContinueTable(TableWalkContext *ctx,
+                       const SnmpB::EnginePdu &request,
+                       const char *request_name);
     // The failure wording the results view uses (GateResponse), for the
     // table view's status line: a timeout names the budget and the agent,
     // a transport failure is named as a transport failure.
     QString TableFailureText(int reason, SnmpTarget &target,
                              const TableWalkContext *ctx);
+    // The neutral form, for rounds delivered through the engine seam:
+    // the same wording, keyed on the delivery event, the engine's
+    // wording in `detail`, the peer label from the bound target.
+    QString TableFailureTextEngine(SnmpB::EngineEvent event,
+                                   const QString &detail,
+                                   const TableWalkContext *ctx);
     // fd is the socket the notification arrived on, so an INFORM is answered
     // from the same address the sender expects (see TrapReceiver).
     void AsyncCallbackTrap(int reason, Pdu &pdu, SnmpTarget &target,
@@ -289,7 +303,6 @@ protected:
     // the TLS/TSM path, the callback-carrying overloads the async path whose
     // responses arrive through the pump.
     int SendBlocking(Request &req, SnmpOp op);
-    int SendAsync(Request &req, SnmpOp op, OperationContext *ctx);
 
     // The noun ReportSendFailure names in the status line ("GET", "GETBULK").
     const char *RequestNoun(SnmpOp op) const;

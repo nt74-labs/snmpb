@@ -30,45 +30,6 @@
 
 
 // C Callback functions for snmp++
-// The snmp++ C trampolines. The callback data is the operation's heap
-// context (see OperationContext): the context knows its owner, so the
-// callback reaches the Agent through it instead of through a raw
-// Agent* that carries no operation state.
-void callback_walk(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
-{
-    if (cd)
-    {
-        OperationContext *ctx = static_cast<OperationContext *>(cd);
-        ctx->agent->AsyncCallback(reason, pdu, target, ctx);
-    }
-}
-
-void callback_set(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
-{
-    if (cd)
-    {
-        OperationContext *ctx = static_cast<OperationContext *>(cd);
-        ctx->agent->AsyncCallbackSet(reason, pdu, target, ctx);
-    }
-}
-
-void callback_table(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
-{
-    if (cd)
-    {
-        TableWalkContext *ctx = static_cast<TableWalkContext *>(cd);
-        ctx->agent->AsyncCallbackTable(reason, pdu, target, ctx);
-    }
-}
-
-void callback(int reason, Snmp *, Pdu &pdu, SnmpTarget &target, void *cd)
-{
-    if (cd)
-    {
-        OperationContext *ctx = static_cast<OperationContext *>(cd);
-        ctx->agent->AsyncCallback(reason, pdu, target, ctx);
-    }
-}
 
 Agent::Agent(Snmpb *snmpb)
 {
@@ -2435,37 +2396,10 @@ void Agent::AsyncCallback(int reason, Pdu &pdu,
     if (!reissue)
         return;
 
-    // The walk's next page: the legacy send path until 1b-ii-3 moves it
-    // behind the interface. The seed bookkeeping and the strict-advance
-    // check ran in the neutral body; the page's last varbind seeds the
-    // next request.
-    QueryResultModel *results = s->MainUI()->Query->results();
-    Vb vb;   // the page's last varbind
-    pdu.get_vb(vb, pdu.get_vb_count() - 1);
-
-    // Issue next get_bulk ...
-    // last vb becomes seed of next request
-    pdu.set_vblist(&vb, 1);
-
-    // Now do an async get_bulk. The page budget comes from the
-    // context, captured when the walk started (12.4 step 3): the
-    // continuation must not re-read the profile combo box, because
-    // the user may have switched profiles while the walk runs.
-    int status = Sess()->get_bulk(pdu, target, ctx->nonrepeaters,
-                                  ctx->maxrepetitions,
-                                  callback_walk, ctx);
-
-    // Could we send it?
-    if (status == SNMP_CLASS_SUCCESS)
-    {
-        engine->RearmPump();
-        return;
-    }
-
-    ReportSendFailure(results, "next GETBULK", status);
-    CleanupOperation(ctx);
+    // The walk continuation moved behind the seam (stage 1b-ii-3a): no
+    // legacy caller delivers walk pages any more. The TLS render - the
+    // only remaining legacy path - never continues.
 }
-
 // The neutral body every response callback runs through (stage
 // 1b-ii-2): the reply is already converted into the engine-neutral
 // shape and the failure wording the engine chose is in `detail`.
@@ -2949,27 +2883,6 @@ int Agent::SendBlocking(Request &req, SnmpOp op)
     return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
 }
 
-int Agent::SendAsync(Request &req, SnmpOp op, OperationContext *ctx)
-{
-    AgentProfile *ap = s->APManagerObj()->GetAgentProfile
-                        (s->MainUI()->AgentProfile->currentText());
-    const snmp_callback cb = (op == SnmpOp::Set) ? callback_set : callback;
-
-    switch(op)
-    {
-    case SnmpOp::Get:
-        return Sess()->get(*req.pdu, *req.target, cb, ctx);
-    case SnmpOp::GetNext:
-        return Sess()->get_next(*req.pdu, *req.target, cb, ctx);
-    case SnmpOp::GetBulk:
-        return Sess()->get_bulk(*req.pdu, *req.target,
-                              ap ? ap->GetNonRepeaters() : 0,
-                              ap ? ap->GetMaxRepetitions() : 10, cb, ctx);
-    case SnmpOp::Set:
-        return Sess()->set(*req.pdu, *req.target, cb, ctx);
-    }
-    return SNMP_CLASS_INTERNAL_ERROR; // the switch covers all four
-}
 
 const char *Agent::RequestNoun(SnmpOp op) const
 {
@@ -3100,8 +3013,9 @@ void Agent::SendRequestLegacy(const QString &oid, const QVector<Vb> *vbs,
         ? tr("Set started") : tr("Query started"));
 
     stop = false;
-    const bool tls = TlsProfileSelected();
-    const int status = tls ? SendBlocking(req, op) : SendAsync(req, op, ctx);
+    // TLS/TSM requests always run the blocking render here (ADR 0008
+    // section 6): SendRequestLegacy is only reached for TLS profiles.
+    const int status = SendBlocking(req, op);
 
     // snmp++'s blocking calls return the PDU's error-status as the call
     // status when the agent *answered* -- "an error status is a valid pdu,
@@ -3116,10 +3030,9 @@ void Agent::SendRequestLegacy(const QString &oid, const QVector<Vb> *vbs,
     // fire, so treating such a status as "sent" parked the status line at
     // "Query started" until an unrelated request pumped the queue.
     const bool answered_or_queued =
-        tls ? (status >= 0 &&
-               !(status >= SNMPv3_USM_MIN_ERROR &&
-                 status <= SNMPv3_USM_MAX_ERROR))
-            : (status == SNMP_CLASS_SUCCESS);
+        (status >= 0 &&
+         !(status >= SNMPv3_USM_MIN_ERROR &&
+           status <= SNMPv3_USM_MAX_ERROR));
     if (!answered_or_queued)
     {
         ReportSendFailure(s->MainUI()->Query->results(), RequestNoun(op),
@@ -3128,19 +3041,13 @@ void Agent::SendRequestLegacy(const QString &oid, const QVector<Vb> *vbs,
         return;
     }
 
-    // TLS/TSM answered synchronously: render the response now. The async
-    // paths arm the pump and wait for the callback.
-    if (tls)
-    {
-        if (op == SnmpOp::Set)
-            AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
-                             ctx);
-        else
-            AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
-                          ctx);
-    }
+    // TLS/TSM answered synchronously: render the response now.
+    if (op == SnmpOp::Set)
+        AsyncCallbackSet(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
+                         ctx);
     else
-        engine->RearmPump();
+        AsyncCallback(SNMP_CLASS_ASYNC_RESPONSE, *req.pdu, *req.target,
+                      ctx);
 }
 
 void Agent::Get(const QString& oid)
@@ -3290,15 +3197,38 @@ void Agent::TableViewFrom(const QString& oid)
     emit StartWalk(true);
     s->MainUI()->actionStop->setEnabled(true);
 
-    // Locator round: one get_next on the row entry names the column the
-    // walk will iterate on.
-    Vb tvb;
-    tvb.set_oid(poid);
-    req.pdu->set_vblist(&tvb, 1);
+    // The wire side: bind the engine to the same target the request
+    // carries (stage 1b-ii-3b; the adapter owns the construction from
+    // here).
+    SnmpB::EngineTarget target;
+    QString bind_error;
+    if (!SetupSingleUi(oid, &target, &bind_error))
+    {
+        // The setup reported its cause in its own dialog; the walk ends
+        // here and the loading policy goes back.
+        s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
+        EndOperation(ctx);
+        return;
+    }
 
-    const int status = Sess()->get_next(*req.pdu, *req.target,
-                                        callback_table, ctx);
-    if (status == SNMP_CLASS_SUCCESS)
+    // Locator round: one get_next on the row entry names the column the
+    // walk will iterate on, through the seam.
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::GetNext;
+    SnmpB::EngineVb locator;
+    locator.oid = QString::fromLatin1(poid.get_printable());
+    request.vbs.push_back(std::move(locator));
+
+    QString send_error;
+    const bool queued = engine->SendAsync(request,
+        [this](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
+               const QString &detail, void *cbdata)
+        {
+            AsyncCallbackTableEngine(event, pdu, detail,
+                                     static_cast<TableWalkContext *>(cbdata));
+        },
+        ctx, &send_error);
+    if (queued)
     {
         engine->RearmPump();
         return;
@@ -3306,7 +3236,8 @@ void Agent::TableViewFrom(const QString& oid)
 
     // Could not send it: no callback will come, so the walk ends here and
     // the loading policy goes back even though nothing was read.
-    table->setStatus(TableFailureText(status, *req.target, ctx), true);
+    table->setStatus(TableFailureTextEngine(SnmpB::EngineEvent::Failure,
+                                            send_error, ctx), true);
     s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
     EndOperation(ctx);
 }
@@ -3336,6 +3267,31 @@ QString Agent::TableFailureText(int reason, SnmpTarget &target,
     }
 }
 
+// The neutral form, for rounds delivered through the engine seam: the
+// same wording, keyed on the delivery event, the engine's wording in
+// `detail`, the peer label from the bound target.
+QString Agent::TableFailureTextEngine(SnmpB::EngineEvent event,
+                                      const QString &detail,
+                                      const TableWalkContext *ctx)
+{
+    switch (event)
+    {
+    case SnmpB::EngineEvent::Timeout:
+        return tr("Timeout: no response from %1 after %2s x %3 retries")
+            .arg(engine->TargetLabel())
+            .arg(ctx->timeout)
+            .arg(ctx->retries);
+    case SnmpB::EngineEvent::TransportFailure:
+    case SnmpB::EngineEvent::TransportUnsupported:
+    case SnmpB::EngineEvent::TransportInUse:
+    case SnmpB::EngineEvent::TransportAccessDenied:
+        NoteTransportFailureEvent(event);
+        return tr("Transport error: %1").arg(detail);
+    default:
+        return tr("No response received: %1").arg(detail);
+    }
+}
+
 TableWalkContext *Agent::NewTableOperation(const Request &req)
 {
     ops.push_back(std::make_unique<TableWalkContext>(this));
@@ -3352,14 +3308,49 @@ TableWalkContext *Agent::NewTableOperation(const Request &req)
 // behaviours and their wording match the synchronous walk this replaced:
 // same scope rule, same strict-advance guard, same v1 per-cell fallback,
 // same "Finished: N row(s)".
-void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
-                               TableWalkContext *ctx)
+// One table-walk round sent through the seam. False = the send was
+// refused (no callback will come); the walk ends with the named
+// request in the reason.
+bool Agent::ContinueTable(TableWalkContext *ctx,
+                          const SnmpB::EnginePdu &request,
+                          const char *request_name)
+{
+    QString send_error;
+    const bool queued = engine->SendAsync(request,
+        [this](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
+               const QString &detail, void *cbdata)
+        {
+            AsyncCallbackTableEngine(event, pdu, detail,
+                                     static_cast<TableWalkContext *>(cbdata));
+        },
+        ctx, &send_error);
+    if (!queued)
+    {
+        ctx->stop_reason = tr("Could not read the table: could not send %1")
+                               .arg(QLatin1String(request_name));
+        return false;
+    }
+    engine->RearmPump();
+    return true;
+}
+
+// One round of the table walk (stage 1b-ii-3b: the rounds ride the
+// engine seam, the replies arrive as the neutral PDU). Each case sends
+// the next request and returns -- the next callback enters the
+// following state -- or jumps to the end labels, which write the status
+// line and retire the context. The behaviours and their wording match
+// the synchronous walk this replaced: same scope rule, same
+// strict-advance guard, same v1 per-cell fallback, same "Finished: N
+// row(s)".
+void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
+                                     const SnmpB::EnginePdu &pdu,
+                                     const QString &detail,
+                                     TableWalkContext *ctx)
 {
     if (engine->ShuttingDown())
         return;
 
     QueryTableModel *table = s->MainUI()->Query->table();
-    Vb vb;
 
     if (stop)
         goto stopped;
@@ -3369,26 +3360,29 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
     case TableWalkContext::State::Locator:
     {
         ctx->requests++;
-        if (pdu.get_type() == sNMP_PDU_REPORT)
+        if (pdu.type == SnmpB::EnginePduType::Report)
         {
-            ctx->stop_reason = ReportReason(pdu);
+            ctx->stop_reason = VbReportReason(pdu);
             goto finish;
         }
-        if (reason != SNMP_CLASS_ASYNC_RESPONSE &&
-            reason != SNMP_CLASS_SESSION_DESTROYED)
+        if (event != SnmpB::EngineEvent::Response &&
+            event != SnmpB::EngineEvent::SessionDestroyed)
         {
-            ctx->stop_reason = TableFailureText(reason, target, ctx);
+            ctx->stop_reason = TableFailureTextEngine(event, detail, ctx);
             goto finish;
         }
 
-        pdu.get_vb(vb, 0);
-        Oid toid;
-        vb.get_oid(toid);
+        // An empty reply ends the walk the same way a default varbind
+        // did: no instance under the row entry, an empty table.
+        if (pdu.vbs.empty())
+            goto finish;
+        const SnmpB::EngineVb &vb = pdu.vbs[0];
+        Oid toid(vb.oid.toLatin1().constData());
 
         // Not an instance under this row entry (or endOfMibView): an empty
         // table, a normal end, never a read past the OID (see tablewalk.h).
         unsigned long column = 0;
-        if (vb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW ||
+        if (vb.syntax == sNMP_SYNTAX_ENDOFMIBVIEW ||
             !SnmpBTableWalk::LocatorColumn(ctx->row_entry, toid, &column))
             goto finish;
 
@@ -3397,38 +3391,39 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
         ctx->row_seed = toid;
         ctx->state = TableWalkContext::State::Row;
 
-        pdu.set_vblist(&vb, 1);
-        if (Sess()->get_next(pdu, target, callback_table, ctx)
-                == SNMP_CLASS_SUCCESS)
         {
-            engine->RearmPump();
-            return;
+            SnmpB::EnginePdu request;
+            request.type = SnmpB::EnginePduType::GetNext;
+            SnmpB::EngineVb seed;
+            seed.oid = vb.oid;
+            request.vbs.push_back(std::move(seed));
+            if (ContinueTable(ctx, request, "the first row request"))
+                return;
         }
-        ctx->stop_reason = tr("Could not read the table: could not send "
-                              "the first row request");
         goto finish;
     }
 
     case TableWalkContext::State::Row:
     {
         ctx->requests++;
-        if (pdu.get_type() == sNMP_PDU_REPORT)
+        if (pdu.type == SnmpB::EnginePduType::Report)
         {
-            ctx->stop_reason = ReportReason(pdu);
+            ctx->stop_reason = VbReportReason(pdu);
             goto finish;
         }
-        if (reason != SNMP_CLASS_ASYNC_RESPONSE &&
-            reason != SNMP_CLASS_SESSION_DESTROYED)
+        if (event != SnmpB::EngineEvent::Response &&
+            event != SnmpB::EngineEvent::SessionDestroyed)
         {
-            ctx->stop_reason = TableFailureText(reason, target, ctx);
+            ctx->stop_reason = TableFailureTextEngine(event, detail, ctx);
             goto finish;
         }
 
-        pdu.get_vb(vb, 0);
-        Oid toid;
-        vb.get_oid(toid);
+        if (pdu.vbs.empty())
+            goto finish;    // an empty reply: the column is exhausted
+        const SnmpB::EngineVb &vb = pdu.vbs[0];
+        Oid toid(vb.oid.toLatin1().constData());
 
-        if (vb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW)
+        if (vb.syntax == sNMP_SYNTAX_ENDOFMIBVIEW)
             goto finish;    // the column is exhausted: normal end
 
         // Out of the walked column's scope: the table is done.
@@ -3459,39 +3454,39 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
         // ifTable costs 1 100 round trips. v2c marks a missing column per
         // varbind; v1 fails the entire PDU (noSuchName), so there the
         // per-cell fallback below stays.
-        ctx->row_vbs.resize(ctx->column_oids.size());
+        ctx->row_oids.clear();
         for (int i = 0; i < ctx->column_oids.size(); i++)
-        {
-            Oid coid(ctx->column_oids[i].toLatin1().constData());
-            coid += ctx->instance.toLatin1().constData();
-            ctx->row_vbs[i].set_oid(coid);
-        }
-        pdu.set_vblist(ctx->row_vbs.data(), ctx->row_vbs.size());
+            ctx->row_oids << ctx->column_oids[i] + QLatin1Char('.') +
+                              ctx->instance;
         ctx->state = TableWalkContext::State::Cells;
 
-        if (Sess()->get(pdu, target, callback_table, ctx)
-                == SNMP_CLASS_SUCCESS)
         {
-            engine->RearmPump();
-            return;
+            SnmpB::EnginePdu request;
+            request.type = SnmpB::EnginePduType::Get;
+            for (const QString &row_oid : ctx->row_oids)
+            {
+                SnmpB::EngineVb cell;
+                cell.oid = row_oid;
+                request.vbs.push_back(std::move(cell));
+            }
+            if (ContinueTable(ctx, request, "a row request"))
+                return;
         }
-        ctx->stop_reason = tr("Could not read the table: could not send "
-                              "a row request");
         goto finish;
     }
 
     case TableWalkContext::State::Cells:
     {
         ctx->requests++;
-        if (pdu.get_type() == sNMP_PDU_REPORT)
+        if (pdu.type == SnmpB::EnginePduType::Report)
         {
-            ctx->stop_reason = ReportReason(pdu);
+            ctx->stop_reason = VbReportReason(pdu);
             goto finish;
         }
 
-        const int error = pdu.get_error_status();
-        const bool answered = (reason == SNMP_CLASS_ASYNC_RESPONSE ||
-                               reason == SNMP_CLASS_SESSION_DESTROYED);
+        const int error = pdu.errorStatus;
+        const bool answered = (event == SnmpB::EngineEvent::Response ||
+                               event == SnmpB::EngineEvent::SessionDestroyed);
 
         // v1: one missing column poisons the PDU, so ask cell by cell and
         // let each one fail (or succeed) on its own.
@@ -3500,15 +3495,15 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
         {
             ctx->cell_i = 0;
             ctx->state = TableWalkContext::State::Cell;
-            pdu.set_vblist(&ctx->row_vbs[0], 1);
-            if (Sess()->get(pdu, target, callback_table, ctx)
-                    == SNMP_CLASS_SUCCESS)
             {
-                engine->RearmPump();
-                return;
+                SnmpB::EnginePdu request;
+                request.type = SnmpB::EnginePduType::Get;
+                SnmpB::EngineVb cell;
+                cell.oid = ctx->row_oids[0];
+                request.vbs.push_back(std::move(cell));
+                if (ContinueTable(ctx, request, "a cell request"))
+                    return;
             }
-            ctx->stop_reason = tr("Could not read the table: could not send "
-                                  "a cell request");
             goto finish;
         }
 
@@ -3526,17 +3521,17 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
                 ctx->stop_reason = tr("Could not read the table: %1")
                                        .arg(Snmp::error_msg(error));
             else
-                ctx->stop_reason = TableFailureText(reason, target, ctx);
+                ctx->stop_reason = TableFailureTextEngine(event, detail, ctx);
             goto finish;
         }
 
-        pdu.get_vblist(ctx->row_vbs.data(), ctx->row_vbs.size());
-        for (int i = 0; i < ctx->column_oids.size(); i++)
+        for (int i = 0; i < ctx->column_oids.size() && i < (int)pdu.vbs.size();
+             i++)
         {
-            Vb &svb = ctx->row_vbs[i];
-            if ((svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
-                (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE) ||
-                (svb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW))
+            const SnmpB::EngineVb &svb = pdu.vbs[i];
+            if ((svb.syntax == sNMP_SYNTAX_NOSUCHOBJECT) ||
+                (svb.syntax == sNMP_SYNTAX_NOSUCHINSTANCE) ||
+                (svb.syntax == sNMP_SYNTAX_ENDOFMIBVIEW))
             {
                 ctx->cells << tr("not available");
                 ctx->raws << QString();
@@ -3545,7 +3540,7 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
             {
                 Oid coid(ctx->column_oids[i].toLatin1().constData());
                 const MibNodeInfo *node = GetNodeFromOid(coid);
-                const ValueFormatting::View view = GetValueView(node, &svb);
+                const ValueFormatting::View view = VbValueView(node, svb);
                 ctx->cells << view.pretty;
                 ctx->raws << view.raw;
             }
@@ -3556,16 +3551,14 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
     case TableWalkContext::State::Cell:
     {
         ctx->requests++;
-        Vb &svb = ctx->row_vbs[ctx->cell_i];
-        pdu.get_vb(svb, 0);
-
         const bool unavailable =
-            (reason != SNMP_CLASS_ASYNC_RESPONSE &&
-             reason != SNMP_CLASS_SESSION_DESTROYED) ||
-            (pdu.get_type() == sNMP_PDU_REPORT) ||
-            (pdu.get_error_status() == SNMP_ERROR_NO_SUCH_NAME) ||
-            (svb.get_syntax() == sNMP_SYNTAX_NOSUCHOBJECT) ||
-            (svb.get_syntax() == sNMP_SYNTAX_NOSUCHINSTANCE);
+            (event != SnmpB::EngineEvent::Response &&
+             event != SnmpB::EngineEvent::SessionDestroyed) ||
+            (pdu.type == SnmpB::EnginePduType::Report) ||
+            pdu.vbs.empty() ||
+            (pdu.errorStatus == SNMP_ERROR_NO_SUCH_NAME) ||
+            (pdu.vbs[0].syntax == sNMP_SYNTAX_NOSUCHOBJECT) ||
+            (pdu.vbs[0].syntax == sNMP_SYNTAX_NOSUCHINSTANCE);
         if (unavailable)
         {
             ctx->cells << tr("not available");
@@ -3575,7 +3568,7 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
         {
             Oid coid(ctx->column_oids[ctx->cell_i].toLatin1().constData());
             const MibNodeInfo *node = GetNodeFromOid(coid);
-            const ValueFormatting::View view = GetValueView(node, &svb);
+            const ValueFormatting::View view = VbValueView(node, pdu.vbs[0]);
             ctx->cells << view.pretty;
             ctx->raws << view.raw;
         }
@@ -3583,16 +3576,13 @@ void Agent::AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
         ctx->cell_i++;
         if (ctx->cell_i < ctx->column_oids.size())
         {
-            pdu.set_vblist(&ctx->row_vbs[ctx->cell_i], 1);
-            if (Sess()->get(pdu, target, callback_table, ctx)
-                    == SNMP_CLASS_SUCCESS)
-            {
-                engine->RearmPump();
+            SnmpB::EnginePdu request;
+            request.type = SnmpB::EnginePduType::Get;
+            SnmpB::EngineVb cell;
+            cell.oid = ctx->row_oids[ctx->cell_i];
+            request.vbs.push_back(std::move(cell));
+            if (ContinueTable(ctx, request, "a cell request"))
                 return;
-            }
-            ctx->stop_reason = tr("Could not read the table: could not send "
-                                  "a cell request");
-            goto finish;
         }
         goto row_done;
     }
@@ -3607,16 +3597,15 @@ row_done:
     // Next locator round, seeded with the row locator that produced this
     // row.
     ctx->state = TableWalkContext::State::Row;
-    vb.set_oid(ctx->row_seed);
-    pdu.set_vblist(&vb, 1);
-    if (Sess()->get_next(pdu, target, callback_table, ctx)
-            == SNMP_CLASS_SUCCESS)
     {
-        engine->RearmPump();
-        return;
+        SnmpB::EnginePdu request;
+        request.type = SnmpB::EnginePduType::GetNext;
+        SnmpB::EngineVb seed;
+        seed.oid = QString::fromLatin1(ctx->row_seed.get_printable());
+        request.vbs.push_back(std::move(seed));
+        if (ContinueTable(ctx, request, "the next row request"))
+            return;
     }
-    ctx->stop_reason = tr("Could not read the table: could not send "
-                          "the next row request");
 
 finish:
     if (ctx->stop_reason.isEmpty())
