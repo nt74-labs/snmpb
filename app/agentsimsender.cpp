@@ -1,0 +1,292 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// The sender model's net-snmp side. The field-by-field recipe is the
+// one spike S4 measured (see the S3/S4 harness): a v1 trap is the PDU's
+// own generic/specific/time fields, a v2c/v3 notification is the
+// sysUpTime.0 + snmpTrapOID.0 pair, and a v3 sender carries the
+// application's own engine identity and a USM user derived from the
+// passphrase the same way the receiver seeds its table.
+
+#include "agentsimsender.h"
+
+#include <net-snmp/net-snmp-config.h>
+#include <net-snmp/types.h>
+#include <net-snmp/library/snmp.h>
+#include <net-snmp/library/snmp_api.h>
+#include <net-snmp/library/snmpusm.h>
+#include <net-snmp/library/keytools.h>
+#include <net-snmp/library/tools.h>
+
+#include <QObject>
+
+namespace AgentSim {
+
+namespace {
+
+// The mandatory varbind pair of a v2-style notification (RFC 3416 s4.2),
+// in the order receivers expect.
+const oid kSysUpTimeOid[] = { 1, 3, 6, 1, 2, 1, 1, 3, 0 };
+const oid kSnmpTrapOid[] = { 1, 3, 6, 1, 6, 3, 1, 1, 4, 1, 0 };
+
+char *CopyString(const QByteArray &text)
+{
+    return static_cast<char *>(netsnmp_memdup(text.constData(),
+                                              text.size() + 1));
+}
+
+// "udp6:[::1]:162" for v6 literals, "127.0.0.1:162" otherwise: the
+// bracketed form is what net-snmp's peername parser documents for IPv6.
+QString PeerName(const NotificationSpec &spec)
+{
+    if (spec.host.contains(QLatin1Char(':')))
+        return QStringLiteral("[%1]:%2").arg(spec.host).arg(spec.port);
+    return QStringLiteral("%1:%2").arg(spec.host).arg(spec.port);
+}
+
+// A dotted OID string as packed sub-identifiers; false when the text is
+// not all-numeric dotted form.
+bool ParseOid(const QString &text, QVector<unsigned long> *out)
+{
+    const QStringList parts = text.split('.', Qt::SkipEmptyParts);
+    if (parts.isEmpty())
+        return false;
+    for (const QString &part : parts)
+    {
+        bool ok = false;
+        const unsigned long value = part.toULong(&ok);
+        if (!ok)
+            return false;
+        out->append(static_cast<unsigned int>(value));
+    }
+    return true;
+}
+
+// One payload varbind. The model insists on numeric OIDs so the
+// behaviour cannot depend on what the process happens to have loaded;
+// the dialog resolves names before the spec is built.
+bool AddVar(snmp_pdu *pdu, const Varbind &vb)
+{
+    QVector<unsigned long> parsed;
+    if (!ParseOid(vb.oid, &parsed))
+        return false;
+    return snmp_add_var(pdu, parsed.constData(), parsed.size(), vb.type,
+                        vb.value.toUtf8().constData()) == 0;
+}
+
+}  // namespace
+
+PresetFields PresetFieldsFor(Preset preset, const QString &customOid,
+                             int specific)
+{
+    // The standard trap numbers are shared: RFC 2578 s8's generic
+    // values are also the last component of the snmpTrapOID values
+    // 1.3.6.1.6.3.1.1.5.N. "Custom" is generic 6 (enterprise-specific)
+    // on v1, with the specific code the user typed.
+    static const struct
+    {
+        Preset preset;
+        int generic;
+        const char *oidSuffix;
+    } table[] = {
+        { Preset::ColdStart,             0, "1" },
+        { Preset::WarmStart,             1, "2" },
+        { Preset::LinkDown,              2, "3" },
+        { Preset::LinkUp,                3, "4" },
+        { Preset::AuthenticationFailure, 4, "5" },
+        { Preset::EgpNeighborLoss,       5, "6" },
+    };
+    for (const auto &row : table)
+        if (row.preset == preset)
+            return { row.generic, 0,
+                     QStringLiteral("1.3.6.1.6.3.1.1.5.") + row.oidSuffix };
+    return { 6, specific, customOid };
+}
+
+bool ShouldSend(int seq, int dropEveryNth)
+{
+    return !(dropEveryNth > 0 && (seq % dropEveryNth) == 0);
+}
+
+void FillSession(const NotificationSpec &spec, struct snmp_session *session)
+{
+    snmp_sess_init(session);   // the library's defaults, then ours
+
+    session->peername = CopyString(PeerName(spec).toLatin1());
+    switch (spec.version)
+    {
+    case NotificationVersion::V1:  session->version = SNMP_VERSION_1;  break;
+    case NotificationVersion::V2c: session->version = SNMP_VERSION_2c; break;
+    case NotificationVersion::V3:  session->version = SNMP_VERSION_3;  break;
+    }
+
+    if (spec.version == NotificationVersion::V3)
+    {
+        const QByteArray name = spec.securityName.toUtf8();
+        session->securityName = CopyString(name);
+        session->securityNameLen = static_cast<int>(name.size());
+        switch (spec.securityLevel)
+        {
+        case 1:  session->securityLevel = SNMP_SEC_LEVEL_NOAUTH;       break;
+        case 2:  session->securityLevel = SNMP_SEC_LEVEL_AUTHNOPRIV;   break;
+        default: session->securityLevel = SNMP_SEC_LEVEL_AUTHPRIV;     break;
+        }
+        session->securityModel = SNMP_SEC_MODEL_USM;
+        if (!spec.engineId.isEmpty())
+        {
+            // The sender is authoritative for its own engine identity
+            // (RFC 3411); the boots/time record must exist before the
+            // first send, which is SeedUsmUser's and the app's
+            // engine-id bookkeeping's job.
+            session->securityEngineID =
+                reinterpret_cast<u_char *>(netsnmp_memdup(spec.engineId.constData(),
+                                                  spec.engineId.size()));
+            session->securityEngineIDLen = spec.engineId.size();
+            session->engineBoots = spec.boots;
+            session->engineTime = spec.seconds;
+        }
+        if (!spec.authProto.isEmpty())
+        {
+            session->securityAuthProto =
+                static_cast<oid *>(netsnmp_memdup(spec.authProto.constData(),
+                                          size_t(spec.authProto.size()) *
+                                              sizeof(oid)));
+            session->securityAuthProtoLen = spec.authProto.size();
+            const QByteArray pass = spec.authPassphrase.toUtf8();
+            session->securityAuthKeyLen = USM_AUTH_KU_LEN;
+            if (generate_Ku(session->securityAuthProto,
+                            session->securityAuthProtoLen,
+                            reinterpret_cast<const u_char *>(pass.constData()),
+                            pass.size(),
+                            session->securityAuthKey,
+                            &session->securityAuthKeyLen) == SNMPERR_SUCCESS)
+            {
+                // The derived key handed over as the already-localized
+                // key, so the user seed skips its own derivation: the
+                // spike S4 recipe.
+                session->securityAuthLocalKey = session->securityAuthKey;
+                session->securityAuthLocalKeyLen = session->securityAuthKeyLen;
+            }
+        }
+        if (!spec.privProto.isEmpty())
+        {
+            session->securityPrivProto =
+                static_cast<oid *>(netsnmp_memdup(spec.privProto.constData(),
+                                          size_t(spec.privProto.size()) *
+                                              sizeof(oid)));
+            session->securityPrivProtoLen = spec.privProto.size();
+            const QByteArray pass = spec.privPassphrase.toUtf8();
+            session->securityPrivKeyLen = USM_PRIV_KU_LEN;
+            if (generate_Ku(session->securityPrivProto,
+                            session->securityPrivProtoLen,
+                            reinterpret_cast<const u_char *>(pass.constData()),
+                            pass.size(),
+                            session->securityPrivKey,
+                            &session->securityPrivKeyLen) == SNMPERR_SUCCESS)
+            {
+                session->securityPrivLocalKey = session->securityPrivKey;
+                session->securityPrivLocalKeyLen = session->securityPrivKeyLen;
+            }
+        }
+    }
+    else
+    {
+        const QByteArray community = spec.community.toUtf8();
+        session->community =
+            reinterpret_cast<u_char *>(netsnmp_memdup(community.constData(),
+                                              community.size()));
+        session->community_len = community.size();
+    }
+
+    // The inform knobs: the response wait and the retransmissions.
+    session->timeout = static_cast<long>(spec.timeoutSecs) * 1000L * 1000L;
+    session->retries = spec.retries;
+}
+
+int SeedUsmUser(struct snmp_session *session)
+{
+    return usm_create_user_from_session(session);
+}
+
+snmp_pdu *BuildPdu(const NotificationSpec &spec, QString *error)
+{
+    if (spec.version == NotificationVersion::V1 && spec.inform)
+    {
+        *error = QObject::tr("SNMPv1 has no confirmed notifications; an "
+                             "inform needs v2c or v3.");
+        return nullptr;
+    }
+
+    snmp_pdu *pdu = snmp_pdu_create(
+        spec.version == NotificationVersion::V1
+            ? SNMP_MSG_TRAP
+            : (spec.inform ? SNMP_MSG_INFORM : SNMP_MSG_TRAP2));
+
+    if (spec.version == NotificationVersion::V1)
+    {
+        // A v1 trap carries the trap in the PDU's own fields (RFC 1157
+        // s4.1): the generic number, the specific code under it, and
+        // the time since the agent booted. The enterprise names the
+        // subtree the trap is defined under; empty keeps the library's
+        // default (spike S4's measured behaviour).
+        pdu->trap_type = spec.generic;
+        pdu->specific_type = spec.specific;
+        pdu->time = spec.uptimeCs;
+        if (!spec.enterprise.isEmpty())
+        {
+            QVector<unsigned long> parsed;
+            if (!ParseOid(spec.enterprise, &parsed))
+            {
+                *error = QObject::tr("The enterprise OID %1 is not numeric "
+                                     "dotted form.").arg(spec.enterprise);
+                snmp_free_pdu(pdu);
+                return nullptr;
+            }
+            pdu->enterprise = static_cast<oid *>(
+                netsnmp_memdup(parsed.constData(), size_t(parsed.size()) *
+                                               sizeof(oid)));
+            pdu->enterprise_length = parsed.size();
+        }
+    }
+    else
+    {
+        // A v2-style notification is the varbind pair first (the
+        // uptime, the trap OID), then the payload (RFC 3416 s4.2). A
+        // v3 notification the engine originates also carries its own
+        // contextEngineID; the library does not fill it in (spike S4
+        // scenario 4).
+        if (snmp_add_var(pdu, kSysUpTimeOid, OID_LENGTH(kSysUpTimeOid), 't',
+                         QString::number(spec.uptimeCs)
+                             .toLatin1().constData()) != 0 ||
+            snmp_add_var(pdu, kSnmpTrapOid, OID_LENGTH(kSnmpTrapOid), 'o',
+                         spec.notifyOid.toLatin1().constData()) != 0)
+        {
+            *error = QObject::tr("The notification's mandatory varbinds "
+                                 "could not be encoded.");
+            snmp_free_pdu(pdu);
+            return nullptr;
+        }
+        if (spec.version == NotificationVersion::V3 &&
+            !spec.engineId.isEmpty())
+        {
+            pdu->contextEngineID =
+                reinterpret_cast<u_char *>(netsnmp_memdup(spec.engineId.constData(),
+                                                  spec.engineId.size()));
+            pdu->contextEngineIDLen = spec.engineId.size();
+        }
+    }
+
+    for (const Varbind &vb : spec.payload)
+    {
+        if (!AddVar(pdu, vb))
+        {
+            *error = QObject::tr("The varbind %1 = %2 cannot be encoded.")
+                         .arg(vb.oid, vb.value);
+            snmp_free_pdu(pdu);
+            return nullptr;
+        }
+    }
+    return pdu;
+}
+
+}  // namespace AgentSim

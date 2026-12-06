@@ -192,6 +192,19 @@ target_link_libraries(snmpb_agentsimresponder
     PUBLIC Qt6::Core SnmpB::snmp++ SnmpB::warnings)
 target_include_directories(snmpb_agentsimresponder
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+# The agent simulator's notification sender (ADR 0010 stage 2):
+# widget-free the same way, on net-snmp -- the first wire code in the
+# application that is not snmp++. The header forward-declares the
+# net-snmp types, so only this library's build and its users pull the
+# headers in.
+add_library(snmpb_agentsimsender STATIC
+    agentsimsender.cpp
+    agentsimsender.h)
+target_link_libraries(snmpb_agentsimsender
+    PUBLIC Qt6::Core SnmpB::netsnmp SnmpB::warnings)
+target_include_directories(snmpb_agentsimsender
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(snmpb_vbview
     PUBLIC Qt6::Core SnmpB::snmp++ snmpb_mib snmpb_value
     PRIVATE SnmpB::warnings)
@@ -288,6 +301,7 @@ target_link_libraries(snmpb PRIVATE
     snmpb_mib
     snmpb_vbview
     snmpb_agentsimresponder
+    snmpb_agentsimsender
     snmpb_credentials
     snmpb_value
     snmpb_export
