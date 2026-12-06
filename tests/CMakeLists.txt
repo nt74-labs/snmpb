@@ -149,6 +149,17 @@ target_link_libraries(tst_agentsimulator PRIVATE
     Qt6::Test
     snmpb_agentsimresponder
     SnmpB::warnings)
+
+# The agent simulator's notification sender, model level (ADR 0010
+# stage 2): the preset mapping, the drop rule and the net-snmp shapes
+# the dialog sends. The library link brings the net-snmp headers and
+# the runtime the model's build pins call for.
+add_executable(tst_agentsimsender unit/tst_agentsimsender.cpp)
+target_link_libraries(tst_agentsimsender PRIVATE
+    Qt6::Test
+    snmpb_agentsimsender
+    SnmpB::warnings)
+add_test(NAME unit-agentsimsender COMMAND tst_agentsimsender)
 add_test(NAME unit-agentsimulator COMMAND tst_agentsimulator)
 
 # The varbind decoder must refuse integers a long cannot hold (patch 0009):
