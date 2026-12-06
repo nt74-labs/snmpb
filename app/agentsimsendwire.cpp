@@ -30,7 +30,7 @@ int SessionCallback(int op, struct snmp_session *, int reqid,
 {
     auto *data = static_cast<CallbackData *>(magic);
     if (!data || !data->onEvent)
-        return 0;
+        return 1;
 
     // The verdicts the sender's log words: an inform acknowledged by a
     // RESPONSE, the retransmission budget running out, the message
@@ -40,7 +40,7 @@ int SessionCallback(int op, struct snmp_session *, int reqid,
     {
     case NETSNMP_CALLBACK_OP_RECEIVED_MESSAGE:
         if (!pdu || pdu->command != SNMP_MSG_RESPONSE)
-            return 0;
+            return 1;
         event = SendEvent::Acknowledged;
         break;
     case NETSNMP_CALLBACK_OP_TIMED_OUT:
@@ -50,10 +50,13 @@ int SessionCallback(int op, struct snmp_session *, int reqid,
         event = SendEvent::SendFailed;
         break;
     default:
-        return 0;
+        return 1;
     }
     data->onEvent(data->magic, event, reqid);
-    return 0;
+    // Returning 1 completes the pending request; 0 keeps it queued, and
+    // the library retransmits an acknowledged inform to its retry
+    // budget and then reports a timeout (spike S5).
+    return 1;
 }
 
 }  // namespace
