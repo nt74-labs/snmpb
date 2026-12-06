@@ -166,6 +166,17 @@ target_link_libraries(tst_agentsimsender PRIVATE
 add_test(NAME unit-agentsimsender COMMAND tst_agentsimsender)
 add_test(NAME unit-agentsimulator COMMAND tst_agentsimulator)
 
+# The stage 3 round trip: the sender model (2b) fires v1/v2c traps and a
+# v2c inform at the trap receiver's net-snmp implementation; the
+# acknowledgement comes back to the sender's session.
+add_executable(tst_netsnmptrapreceive unit/tst_netsnmptrapreceive.cpp)
+target_link_libraries(tst_netsnmptrapreceive PRIVATE
+    Qt6::Test
+    snmpb_agentsimsender
+    snmpb_netsnmptrapreceive
+    SnmpB::warnings)
+add_test(NAME unit-netsnmptrapreceive COMMAND tst_netsnmptrapreceive)
+
 # The varbind decoder must refuse integers a long cannot hold (patch 0009):
 # hand-built BER blobs straight into snmp_parse_vb, the same call the
 # message decoder makes.

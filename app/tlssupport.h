@@ -1,56 +1,34 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
+
+// TLS transport support for the snmp++ engine (RFC 6353 + TSM, RFC 5591).
 //
-// TLS transport support (RFC 6353 + TSM, RFC 5591).
-//
-// The transport itself is snmp++'s TLSTM; this file owns the three pieces the
+// The transport itself is snmp++'s TLSTM; this file owns the pieces the
 // library deliberately leaves to the application (ADR 0006):
 //
-//   - the profile's certificate/trust settings and their validation,
 //   - the TlsTmSecurityCallback, which maps a peer certificate to a security
 //     name and enforces an optional pinned fingerprint,
 //   - the one session-level operation the Snmp API lacks: replacing the TLS
 //     transport mappings when the selected profile's TLS settings change.
+//
+// The profile's certificate/trust settings live engine-neutrally in
+// tlssettings.h (ADR 0010: both adapters read them); this header is the
+// snmp++-side machinery around them and must stay out of the net-snmp
+// translation units.
 #ifndef TLSSUPPORT_H
 #define TLSSUPPORT_H
 
 #include <QByteArray>
 #include <QString>
 
+#include <string>
 #include <vector>
+
+#include "tlssettings.h"
 
 #include <snmp_pp/tls_tm_security_callback.h>
 #include <snmp_pp/tls_transport_mapping.h>
 #include <snmp_pp/uxsnmp.h>
-
-class AgentProfile;
-
-// Certificate material for one TLS profile. The fields map one-to-one onto
-// the profile dialog, and are kept in QString because that is what both the
-// dialog and QSettings use.
-struct TlsSettings
-{
-    QString certFile;
-    QString keyFile;        // empty: the private key is in certFile
-    QString passphrase;
-    QString caFile;         // file (PEM bundle) or directory
-    QString securityName;   // tmSecurityName sent with requests
-    QString identity;       // expected server identity; empty: the address
-    QString pin;            // optional SHA-256 fingerprint (hex)
-    bool verifyIdentity = true;
-    int minVersion = 12;    // 12 or 13
-
-    static TlsSettings FromProfile(const AgentProfile *profile);
-
-    bool operator==(const TlsSettings &other) const;
-
-    // Check the local material before a request: absolute paths, readable
-    // files, PEM that parses, a key that belongs to the certificate and a
-    // certificate inside its validity window. Remote failures (untrusted
-    // issuer, identity mismatch, rejected security name) are reported by
-    // TLSTM::get_last_error() after the handshake.
-    bool Validate(QString *error) const;
-};
 
 // RFC 6353 §3.1.2 mapping: prefer a subjectAltName (dNSName, rfc822Name,
 // iPAddress), then the subject CN, then the certificate's SHA-256 fingerprint.
