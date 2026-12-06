@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "vbview.h"
+#include "vbview.h"
 
 #include "snmpcompat.h"
-
+#include "snmpengine_snmpplusplus_conv.h"
 #include <QByteArray>
 #include <QObject>
 
 // The rendered form of a varbind's value. Moved verbatim from Agent::
 // GetValueView (roadmap 12.4 step 1); the only change is the free-function
 // form and the translation context (QObject instead of Agent).
-ValueFormatting::View VbValueView(const MibNodeInfo *node, Vb *vb)
+ValueFormatting::View VbValueView(const MibNodeInfo *node,
+                                  const SnmpB::EngineVb &vb)
 {
     const MibTypeInfo *type = node ? node->Type() : nullptr;
 
@@ -30,34 +32,26 @@ ValueFormatting::View VbValueView(const MibNodeInfo *node, Vb *vb)
         {
         case MibBaseType::Unsigned32:
         {
-            unsigned long raw = 0;
-            vb->get_value(raw);
-            value.unsignedValue = raw;
+            value.unsignedValue = vb.unsignedValue;
 
             // A TIMETICKS object is declared Unsigned32 in some MIBs, but the
             // tag on the wire is what it is: a duration in hundredths of a
             // second, not a count. Rendering it as a number would be wrong by
             // two orders of magnitude to anyone reading "123456789".
-            if (vb->get_syntax() == sNMP_SYNTAX_TIMETICKS)
-                return ValueFormatting::Ticks(raw);
+            if (vb.syntax == sNMP_SYNTAX_TIMETICKS)
+                return ValueFormatting::Ticks(vb.unsignedValue);
 
             return mib->RenderValue(value, type);
         }
         case MibBaseType::Integer32:
         case MibBaseType::Enum:
         {
-            long raw = 0;
-            vb->get_value(raw);
-            value.signedValue = raw;
+            value.signedValue = vb.signedValue;
             return mib->RenderValue(value, type);
         }
         case MibBaseType::ObjectIdentifier:
         {
-            Oid val;
-            vb->get_value(val);
-
-            for (unsigned int i = 0; i < val.len(); i++)
-                value.oid.append(val[i]);
+            value.oid = vb.oidValue;
 
             // An empty OID list is not an OID value; an empty cell is more
             // honest than ".0".
@@ -69,18 +63,16 @@ ValueFormatting::View VbValueView(const MibNodeInfo *node, Vb *vb)
         case MibBaseType::OctetString:
         case MibBaseType::Bits: /* Always OCTETS case in the switch below */
         {
-            switch(vb->get_syntax())
+            switch (vb.syntax)
             {
             case sNMP_SYNTAX_OCTETS:
             {
-                // The 5000-byte ceiling is deliberate and pinned by
-                // tst_vbview: a varbind larger than it renders truncated
-                // rather than growing an unbounded buffer in the engine.
-                static unsigned char buf[5000];
-                unsigned long len = 0;
-                vb->get_value(buf, len, sizeof(buf));
-                value.bytes = QByteArray(reinterpret_cast<const char *>(buf),
-                                         static_cast<int>(len));
+                // The 5000-byte ceiling lives in the conversion
+                // (snmpengine_snmpplusplus_conv.cpp), pinned by
+                // tst_snmpengine and tst_vbview: a varbind larger than it
+                // renders truncated rather than growing an unbounded
+                // buffer.
+                value.bytes = vb.bytes;
                 return mib->RenderValue(value, type);
             }
             case sNMP_SYNTAX_OPAQUE:
@@ -88,11 +80,10 @@ ValueFormatting::View VbValueView(const MibNodeInfo *node, Vb *vb)
             {
                 // Both print as text in snmp++; an IpAddress deserves the
                 // address kind so a caller can treat it as one.
-                const QString printable =
-                    QString::fromLatin1(vb->get_printable_value());
+                const QString printable = vb.printable;
 
                 ValueFormatting::View view;
-                view.kind = (vb->get_syntax() == sNMP_SYNTAX_IPADDR)
+                view.kind = (vb.syntax == sNMP_SYNTAX_IPADDR)
                                 ? ValueFormatting::Kind::Address
                                 : ValueFormatting::Kind::Text;
                 view.pretty = printable;
@@ -112,12 +103,16 @@ ValueFormatting::View VbValueView(const MibNodeInfo *node, Vb *vb)
         }
         case MibBaseType::Unsigned64:
         {
-            Counter64 cntr64;
-            if (vb->get_value(cntr64) == SNMP_CLASS_SUCCESS)
+            // Only a varbind that arrived as a Counter64 renders
+            // numerically here (the original's get_value(Counter64&)
+            // fails for anything else and falls to the printable
+            // fallback).
+            if (vb.syntax == sNMP_SYNTAX_CNTR64)
             {
-                value.unsignedValue = snmpb::Counter64ToULL(cntr64);
+                value.unsignedValue = vb.unsignedValue;
                 return mib->RenderValue(value, type);
             }
+            break;
         }
         case MibBaseType::Unknown:
         default:
@@ -129,10 +124,20 @@ ValueFormatting::View VbValueView(const MibNodeInfo *node, Vb *vb)
     // and mark it as text so no caller treats it as a number.
     ValueFormatting::View view;
     view.kind = ValueFormatting::Kind::Text;
-    view.pretty = QString::fromLatin1(vb->get_printable_value());
+    view.pretty = vb.printable;
     view.full = view.pretty;
     view.raw = view.pretty;
     return view;
+}
+
+// The snmp++ varbind, converted once and rendered through the neutral
+// form: one switch, two front doors. The Vb* overload retires when the
+// walk and table paths move behind the seam (stage 1b-ii-2).
+ValueFormatting::View VbValueView(const MibNodeInfo *node, Vb *vb)
+{
+    SnmpB::EngineVb converted;
+    SnmpB::ToEngineVb(*vb, &converted);
+    return VbValueView(node, converted);
 }
 
 QString VbPrintableValue(const MibNodeInfo *node, Vb *vb)
@@ -168,4 +173,14 @@ QString VbReportReason(Pdu &pdu)
     pdu.get_vb(report_vb, 0);
     return QObject::tr("The agent rejected the request: %1")
                .arg(Snmp::error_msg(report_vb.get_oid()));
+}
+
+QString VbReportReason(const SnmpB::EnginePdu &pdu)
+{
+    if (pdu.vbs.empty())
+        return QObject::tr("The agent rejected the request");
+
+    Oid oid(pdu.vbs[0].oid.toLatin1().constData());
+    return QObject::tr("The agent rejected the request: %1")
+               .arg(Snmp::error_msg(oid));
 }

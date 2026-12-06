@@ -105,6 +105,18 @@ public:
     void Init();
     void AsyncCallback(int reason, Pdu &pdu,
                        SnmpTarget &target, OperationContext *ctx);
+    // The engine-delivered events land here: the reply already
+    // converted into the neutral shape, the failure wording the engine
+    // chose in `detail` (stage 1b-ii-2). Returns true when a walk must
+    // issue its next page; the snmp++ caller reissues, the engine path
+    // never continues.
+    bool AsyncCallbackEngine(SnmpB::EngineEvent event,
+                             const SnmpB::EnginePdu &pdu,
+                             const QString &detail, OperationContext *ctx);
+    // The shared tail of a finished operation: the context dies (unless
+    // the caller owns it), the pump re-derives, the loading policy goes
+    // back.
+    void CleanupOperation(OperationContext *ctx);
     // The table view's staged walk (see TableWalkContext): one callback
     // per round, the state machine in the context.
     void AsyncCallbackTable(int reason, Pdu &pdu, SnmpTarget &target,
@@ -208,16 +220,31 @@ protected:
                          const QVector<Vb> *vbs, Request *req,
                          QString *error);
 
-    // The send/classify/render half shared by both single-GET paths.
-    // Takes ownership of the request.
-    SingleResult SingleGet(Request req,
+    // The single-GET path's setup, split like Setup/SetupForProfile: the
+    // Ui form derives the current profile and protocol and keeps the
+    // modal report the interactive paths expect; the core validates,
+    // maps the profile onto the engine-neutral target and binds the
+    // engine (stage 1b-ii-1). No dialogs in the core, because the caller
+    // may be a timer driven poll.
+    bool SetupSingleUi(const QString &oid, SnmpB::EngineTarget *target,
+                       QString *error);
+    bool SetupSingle(AgentProfile *ap, int proto, const QString &oid,
+                     SnmpB::EngineTarget *target, QString *error);
+
+    // The send/classify/render half shared by both single-GET paths,
+    // carried by the engine's blocking round trip (stage 1b-ii-1). The
+    // target is the bound one from SetupSingle.
+    SingleResult SingleGet(const SnmpB::EngineTarget &target,
+                           const QString &oid,
                            ValueFormatting::View *view, QString *error);
     // Chooses the stream mapping's connect bound for this target, if the
     // profile uses TCP or TLS. A no-op for UDP and for an unpatched snmp++.
     void ConfigureTransport(AgentProfile *ap, const Address &target);
 
     // Installs TLSTM mappings for the profile's certificate material, once
-    // per settings change. False means @p error says what to fix.
+    // per settings change. False means @p error says what to fix. The
+    // implementation lives on the engine (stage 1b-ii-1); this wrapper
+    // keeps the legacy request paths' call shape.
     bool ConfigureTls(AgentProfile *ap, QString *error);
 
     // Snmp::error_msg() plus the TLS transport's own reason when there is one.
@@ -231,12 +258,23 @@ protected:
     // "next GETBULK"); @p status the snmp++ error code.
     void ReportSendFailure(QueryResultModel *results, const char *request,
                            int status);
+    // The form for refusals that arrive as wording (the engine's send
+    // failures), not as a status code.
+    void ReportSendFailure(QueryResultModel *results, const char *request,
+                           const QString &detail);
+    // The dead-mapping reset keyed on the neutral delivery event (the
+    // same guard and effect as NoteTransportFailure).
+    void NoteTransportFailureEvent(SnmpB::EngineEvent event);
 
-    // The four query operations. Their snmp++ method, async callback and
+    // The four query operations. Their engine method, async callback and
     // response renderer differ per op; everything else in the send path is
     // one shared shape (SendRequest).
     enum class SnmpOp { Get, GetNext, GetBulk, Set };
     void SendRequest(const QString &oid, const QVector<Vb> *vbs, SnmpOp op);
+    // The legacy send body: the TLS/TSM blocking render and SET, until
+    // their slices move them behind the interface (stage 1b-ii-3).
+    void SendRequestLegacy(const QString &oid, const QVector<Vb> *vbs,
+                           SnmpOp op);
 
     // The snmp++ call of one query operation. The blocking overloads serve
     // the TLS/TSM path, the callback-carrying overloads the async path whose
@@ -275,6 +313,10 @@ private:
 
     // Renders one response varbind into a row of the results table.
     QueryResultEntry MakeResultEntry(Vb &vb, const QString &errorText);
+    // The neutral form, for replies delivered through the engine seam;
+    // the snmp++ form converts and delegates.
+    QueryResultEntry MakeResultEntry(const SnmpB::EngineVb &vb,
+                                     const QString &errorText);
 
     // A v3 REPORT is not an answer: when authentication, privacy or the time
     // window fails, snmp++ returns SNMP_CLASS_SUCCESS with the agent's
@@ -300,6 +342,13 @@ private:
     ResponseGate GateResponse(Pdu &pdu, QueryResultModel *results, int reason,
                               int iswalk, SnmpTarget &target,
                               const OperationContext &ctx);
+    // The neutral form, for replies delivered through the engine seam
+    // (stage 1b-ii-2).
+    ResponseGate GateResponseEngine(SnmpB::EngineEvent event,
+                                    const SnmpB::EnginePdu &pdu,
+                                    const QString &detail,
+                                    QueryResultModel *results,
+                                    const OperationContext &ctx);
 
     // The sentence RejectReportPdu puts in the status line, for the paths that
     // have no QueryResultModel (the table view has its own model).
@@ -385,9 +434,9 @@ private:
     // paths configure and call through it in place.
     inline SnmpbSession *Sess() const { return session->Sess(); }
 
-    TlsSettings tls_settings;
-    TlsSecurityCallback tls_callback;
-    bool tls_configured;
+    // The TLS mapping state lives on the engine (stage 1b-ii-1); the
+    // RFC 5343 discovery cache stays here for the legacy request paths
+    // until 1b-ii-2 moves them behind the interface.
     QHash<QString, QByteArray> tls_engine_ids;
 
     // Object descriptions already built for the current MIB set, keyed by the

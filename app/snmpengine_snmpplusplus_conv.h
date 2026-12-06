@@ -4,6 +4,7 @@
 #define SNMPENGINE_SNMPPLUSPLUS_CONV_H
 
 #include "snmpengine.h"
+#include "tlssupport.h"
 
 #include <snmp_pp/snmp_pp.h>
 
@@ -17,6 +18,10 @@ namespace SnmpB {
  * session's object tree; adapter #2 grows its mirror of this file. */
 void ToEngineVb(const Vb &vb, EngineVb *out);
 
+/* One PDU converted into the engine-neutral shape: the type mapped to
+ * the neutral enum, the varbinds through ToEngineVb, the error fields
+ * and the v3 context carried as-is. */
+EnginePdu ToEnginePdu(const Pdu &pdu);
 }  // namespace SnmpB
 
 #endif /* SNMPENGINE_SNMPPLUSPLUS_CONV_H */
