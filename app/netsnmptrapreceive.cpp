@@ -32,29 +32,13 @@ namespace SnmpB
 namespace
 {
 
-/* The dotted-numeric form of an OID, always: snprint_objid resolves
- * through the MIB name space and prints "iso.3.6..." when no module
- * names the first arc, and the seam's OIDs are numeric dotted strings
- * everywhere else (the snmp++ conv prints them the same way). */
-QString DottedOid(const oid *values, size_t length)
-{
-    QString out;
-    for (size_t i = 0; i < length; i++)
-    {
-        if (i)
-            out += QLatin1Char('.');
-        out += QString::number(static_cast<quint32>(values[i]));
-    }
-    return out;
-}
-
 /* One net-snmp varbind as the seam's neutral varbind. The neutral
  * syntax space is the RFC 2578 tag, which is numerically identical to
  * net-snmp's ASN_* constants, so the type passes through unchanged -
  * the same trick the snmp++ conv file relies on. */
 void ToEngineVb(const netsnmp_variable_list *var, EngineVb *out)
 {
-    out->oid = DottedOid(var->name, var->name_length);
+    out->oid = NetSnmpRuntime::DottedOid(var->name, var->name_length);
     out->syntax = var->type;
 
     switch (var->type)
@@ -90,7 +74,7 @@ void ToEngineVb(const netsnmp_variable_list *var, EngineVb *out)
     case ASN_OBJECT_ID:
         for (size_t i = 0; i < var->val_len / sizeof(oid); i++)
             out->oidValue.append(static_cast<quint32>(var->val.objid[i]));
-        out->printable = DottedOid(var->val.objid, var->val_len / sizeof(oid));
+        out->printable = NetSnmpRuntime::DottedOid(var->val.objid, var->val_len / sizeof(oid));
         return;   // the printable below would resolve names
     default:
         // BITS-as-octets and the exception codes carry only the
@@ -544,7 +528,7 @@ int NetSnmpTrapReceiver::ReceiveCallback(int op, snmp_session *session,
         if (pdu->enterprise)
         {
             note.pdu.v1Enterprise =
-                DottedOid(pdu->enterprise, pdu->enterprise_length);
+                NetSnmpRuntime::DottedOid(pdu->enterprise, pdu->enterprise_length);
             note.pdu.notifyId = V1NotifyOid(pdu->trap_type, pdu->specific_type,
                                             note.pdu.v1Enterprise);
         }
@@ -569,7 +553,7 @@ int NetSnmpTrapReceiver::ReceiveCallback(int op, snmp_session *session,
         {
             if (var->type != ASN_OBJECT_ID && var->type != ASN_TIMETICKS)
                 continue;
-            const QString name = DottedOid(var->name, var->name_length);
+            const QString name = NetSnmpRuntime::DottedOid(var->name, var->name_length);
             if (var->type == ASN_TIMETICKS)
             {
                 if (name == QStringLiteral("1.3.6.1.2.1.1.3.0"))
@@ -580,7 +564,7 @@ int NetSnmpTrapReceiver::ReceiveCallback(int op, snmp_session *session,
             if (name != QStringLiteral("1.3.6.1.6.3.1.1.4.1.0"))
                 continue;
             note.pdu.notifyId =
-                DottedOid(var->val.objid, var->val_len / sizeof(oid));
+                NetSnmpRuntime::DottedOid(var->val.objid, var->val_len / sizeof(oid));
         }
     }
 

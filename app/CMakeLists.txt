@@ -189,9 +189,24 @@ add_library(snmpb_vbview STATIC
 add_library(snmpb_agentsimresponder STATIC
     agentsimresponder.cpp
     agentsimresponder.h)
+# The semantics run on the seam's neutral types (snmpengine.h) - no
+# engine library, either one's (stage 4).
 target_link_libraries(snmpb_agentsimresponder
-    PUBLIC Qt6::Core SnmpB::snmp++ SnmpB::warnings)
+    PUBLIC Qt6::Core SnmpB::warnings)
 target_include_directories(snmpb_agentsimresponder
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+# The agent simulator's responder wire half (ADR 0010 stage 4): the
+# datagram decode, the community check and the answer encode on
+# net-snmp's PDU API. Own translation unit: the two stacks' headers
+# cannot share one.
+add_library(snmpb_agentsimresponderwire STATIC
+    agentsimresponderwire.cpp
+    agentsimresponderwire.h)
+target_link_libraries(snmpb_agentsimresponderwire
+    PUBLIC Qt6::Core snmpb_agentsimresponder snmpb_netsnmpruntime
+           SnmpB::netsnmp SnmpB::warnings)
+target_include_directories(snmpb_agentsimresponderwire
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # One-shot net-snmp runtime setup for the application's wire uses of
@@ -329,6 +344,7 @@ target_link_libraries(snmpb PRIVATE
     snmpb_mib
     snmpb_vbview
     snmpb_agentsimresponder
+    snmpb_agentsimresponderwire
     snmpb_agentsimsender
     snmpb_netsnmptrapreceive
     snmpb_credentials

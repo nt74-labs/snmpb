@@ -7,8 +7,6 @@
 
 #include <QtTest>
 
-#include <snmp_pp/snmp_pp.h>
-
 #include "agentsimresponder.h"
 
 namespace sta = AgentSim;
@@ -16,13 +14,23 @@ namespace sta = AgentSim;
 namespace
 {
 
+// The RFC 2578 syntax tags (the seam's neutral tags; both engines'
+// constants carry the same values).
+constexpr int kInt = 0x02;
+constexpr int kOctets = 0x04;
+constexpr int kNull = 0x05;
+constexpr int kOid = 0x06;
+constexpr int kNoSuchInstance = 0x81;
+constexpr int kEndOfMibView = 0x83;
+
 // A request PDU with one varbind naming `oid`.
-Pdu Request(int type, const char *oid)
+SnmpB::EnginePdu Request(SnmpB::EnginePduType type, const char *oid)
 {
-    Pdu pdu;
-    pdu.set_type(type);
-    Vb vb{Oid(oid)};    // braces: Vb vb(Oid(oid)) parses as a function
-    pdu += vb;
+    SnmpB::EnginePdu pdu;
+    pdu.type = type;
+    SnmpB::EngineVb vb;
+    vb.oid = oid;
+    pdu.vbs.push_back(vb);
     return pdu;
 }
 
@@ -55,19 +63,14 @@ private slots:
 void TestAgentSimulator::getAnswersTheExactInstance()
 {
     const auto view = sta::BuildView(10);
-    Pdu response = sta::Respond(Request(sNMP_PDU_GET, kRow1Col1), view, 7);
+    const auto response =
+        sta::Respond(Request(SnmpB::EnginePduType::Get, kRow1Col1), view, 7);
 
-    QCOMPARE(response.get_type(), sNMP_PDU_RESPONSE);
-    QCOMPARE(response.get_vb_count(), 1);
-    Vb vb;
-    response.get_vb(vb, 0);
-    Oid answered;
-    vb.get_oid(answered);
-    QCOMPARE(answered, Oid(kRow1Col1));
-    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_INT32);
-    long value = 0;
-    vb.get_value(value);
-    QCOMPARE(value, 1L);
+    QCOMPARE(response.type, SnmpB::EnginePduType::Response);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QCOMPARE(response.vbs.at(0).oid, QString(kRow1Col1));
+    QCOMPARE(response.vbs.at(0).syntax, kInt);
+    QCOMPARE(response.vbs.at(0).signedValue, qint64(1));
 }
 
 void TestAgentSimulator::getNamesAMissingInstance()
@@ -75,82 +78,75 @@ void TestAgentSimulator::getNamesAMissingInstance()
     // RFC 3416: a v2c GET reports a missing column per varbind, not a
     // PDU error.
     const auto view = sta::BuildView(10);
-    Pdu response = sta::Respond(
-        Request(sNMP_PDU_GET, "1.3.6.1.4.1.4711.1.1.1.99"), view, 7);
+    const auto response = sta::Respond(
+        Request(SnmpB::EnginePduType::Get, "1.3.6.1.4.1.4711.1.1.1.99"),
+        view, 7);
 
-    QCOMPARE(response.get_vb_count(), 1);
-    Vb vb;
-    response.get_vb(vb, 0);
-    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_NOSUCHINSTANCE);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QCOMPARE(response.vbs.at(0).syntax, kNoSuchInstance);
 }
 
 void TestAgentSimulator::getNextAnswersTheSuccessorUnderItsOwnName()
 {
     const auto view = sta::BuildView(10);
     // The successor of the last system scalar is the table's first cell.
-    Pdu response = sta::Respond(
-        Request(sNMP_PDU_GETNEXT, "1.3.6.1.2.1.1.7.0"), view, 7);
+    const auto response = sta::Respond(
+        Request(SnmpB::EnginePduType::GetNext, "1.3.6.1.2.1.1.7.0"), view, 7);
 
-    QCOMPARE(response.get_vb_count(), 1);
-    Vb vb;
-    response.get_vb(vb, 0);
-    Oid answered;
-    vb.get_oid(answered);
-    QCOMPARE(answered, Oid(kRow1Col1));
-    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_INT32);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QCOMPARE(response.vbs.at(0).oid, QString(kRow1Col1));
+    QCOMPARE(response.vbs.at(0).syntax, kInt);
 }
 
 void TestAgentSimulator::getNextAtTheEndSaysEndOfMibView()
 {
     const auto view = sta::BuildView(10);
-    Pdu response = sta::Respond(
-        Request(sNMP_PDU_GETNEXT, "1.3.6.1.4.1.4711.1.4.10"), view, 7);
+    const auto response = sta::Respond(
+        Request(SnmpB::EnginePduType::GetNext, "1.3.6.1.4.1.4711.1.4.10"),
+        view, 7);
 
-    QCOMPARE(response.get_vb_count(), 1);
-    Vb vb;
-    response.get_vb(vb, 0);
-    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_ENDOFMIBVIEW);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QCOMPARE(response.vbs.at(0).syntax, kEndOfMibView);
 }
 
 void TestAgentSimulator::getBulkRepeatsAndStops()
 {
     // max-repetitions rides in the request's error-index (RFC 3416 s2).
-    Pdu request = Request(sNMP_PDU_GETBULK, kRow1Col1);
-    request.set_error_status(0);    // non-repeaters
-    request.set_error_index(10);    // max-repetitions
+    auto request = Request(SnmpB::EnginePduType::GetBulk, kRow1Col1);
+    request.nonrepeaters = 0;
+    request.maxrepetitions = 10;
 
     const auto view = sta::BuildView(2);   // table ends after row 2
-    Pdu response = sta::Respond(request, view, 7);
+    const auto response = sta::Respond(request, view, 7);
 
     // The repeater walks past the whole table (7 cells left after the
     // first row's first cell) and then says endOfMibView instead of
     // padding the round with filler.
-    QCOMPARE(response.get_vb_count(), 8);
-    Vb last;
-    response.get_vb(last, response.get_vb_count() - 1);
-    QCOMPARE(last.get_syntax(), sNMP_SYNTAX_ENDOFMIBVIEW);
+    QCOMPARE(int(response.vbs.size()), 8);
+    QCOMPARE(response.vbs.back().syntax, kEndOfMibView);
 }
 
 void TestAgentSimulator::getBulkNonRepeatersAnswerOnce()
 {
     // Two non-repeaters answer one successor each; the repeater walks.
-    Pdu request;
-    request.set_type(sNMP_PDU_GETBULK);
-    request.set_error_status(1);    // non-repeaters
-    request.set_error_index(2);     // max-repetitions
-    request += Vb(Oid("1.3.6.1.2.1.1.6.0"));   // non-repeater
-    request += Vb(Oid("1.3.6.1.2.1.1.1.0"));   // repeater
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::GetBulk;
+    request.nonrepeaters = 1;
+    request.maxrepetitions = 2;
+    for (const char *oid : {"1.3.6.1.2.1.1.6.0",   // non-repeater
+                            "1.3.6.1.2.1.1.1.0"})  // repeater
+    {
+        SnmpB::EngineVb vb;
+        vb.oid = oid;
+        request.vbs.push_back(vb);
+    }
 
     const auto view = sta::BuildView(10);
-    Pdu response = sta::Respond(request, view, 7);
+    const auto response = sta::Respond(request, view, 7);
 
-    QCOMPARE(response.get_vb_count(), 3);
-    Vb vb;
-    response.get_vb(vb, 0);
-    Oid answered;
-    vb.get_oid(answered);
+    QCOMPARE(int(response.vbs.size()), 3);
     // The non-repeater produced exactly one successor.
-    QCOMPARE(answered, Oid("1.3.6.1.2.1.1.7.0"));
+    QCOMPARE(response.vbs.at(0).oid, QStringLiteral("1.3.6.1.2.1.1.7.0"));
 }
 
 void TestAgentSimulator::getBulkRepetitionsInterleave()
@@ -158,32 +154,30 @@ void TestAgentSimulator::getBulkRepetitionsInterleave()
     // RFC 3416 4.2.3: the rounds interleave the repeaters -- one successor
     // per live repeater per round -- instead of [all of column 1]
     // [all of column 2].
-    Pdu request;
-    request.set_type(sNMP_PDU_GETBULK);
-    request.set_error_status(0);    // non-repeaters
-    request.set_error_index(3);     // max-repetitions
-    request += Vb(Oid(kRow1Col1));  // repeater 1: table row 1, col 1
-    request += Vb(Oid(kRow2Col1));  // repeater 2: table row 2, col 1
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::GetBulk;
+    request.nonrepeaters = 0;
+    request.maxrepetitions = 3;
+    for (const char *oid : {kRow1Col1, kRow2Col1})
+    {
+        SnmpB::EngineVb vb;
+        vb.oid = oid;
+        request.vbs.push_back(vb);
+    }
 
     const auto view = sta::BuildView(3);
-    Pdu response = sta::Respond(request, view, 7);
+    const auto response = sta::Respond(request, view, 7);
 
     // Round 1 answers .1.2 and .1.3, round 2 .1.3 and .2.1, round 3
     // .2.1 and .2.2: both repeaters advance every round.
-    QCOMPARE(response.get_vb_count(), 6);
+    QCOMPARE(int(response.vbs.size()), 6);
     const char *expected[] = {
         "1.3.6.1.4.1.4711.1.1.2", "1.3.6.1.4.1.4711.1.1.3",
         "1.3.6.1.4.1.4711.1.1.3", "1.3.6.1.4.1.4711.1.2.1",
         "1.3.6.1.4.1.4711.1.2.1", "1.3.6.1.4.1.4711.1.2.2",
     };
     for (int z = 0; z < 6; z++)
-    {
-        Vb vb;
-        response.get_vb(vb, z);
-        Oid answered;
-        vb.get_oid(answered);
-        QCOMPARE(answered, Oid(expected[z]));
-    }
+        QCOMPARE(response.vbs.at(z).oid, QString(expected[z]));
 }
 
 void TestAgentSimulator::getBulkTotalCapBoundsTheResponse()
@@ -191,26 +185,30 @@ void TestAgentSimulator::getBulkTotalCapBoundsTheResponse()
     // bulk_cap bounds the response's total varbinds, not each repeater's
     // share (net-snmp's maxGetbulkResponses is a total, too): two
     // repeaters with a cap of 6 answer 6 varbinds, not 12.
-    Pdu request;
-    request.set_type(sNMP_PDU_GETBULK);
-    request.set_error_status(0);
-    request.set_error_index(50);    // far more than the cap allows
-    request += Vb(Oid(kRow1Col1));
-    request += Vb(Oid("1.3.6.1.2.1.1.1.0"));    // repeater 2 from sysDescr
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::GetBulk;
+    request.nonrepeaters = 0;
+    request.maxrepetitions = 50;    // far more than the cap allows
+    for (const char *oid : {kRow1Col1, "1.3.6.1.2.1.1.1.0"})
+    {
+        SnmpB::EngineVb vb;
+        vb.oid = oid;
+        request.vbs.push_back(vb);
+    }
 
     const auto view = sta::BuildView(10);
-    Pdu response = sta::Respond(request, view, 7, /*bulk_cap*/ 6);
+    const auto response = sta::Respond(request, view, 7, /*bulk_cap*/ 6);
 
-    QCOMPARE(response.get_vb_count(), 6);
+    QCOMPARE(int(response.vbs.size()), 6);
 }
 
 void TestAgentSimulator::theResponseEchoesTheRequestId()
 {
     const auto view = sta::BuildView(10);
-    Pdu request = Request(sNMP_PDU_GET, kRow2Col1);
-    request.set_request_id(4711);
-    Pdu response = sta::Respond(request, view, 7);
-    QCOMPARE(response.get_request_id(), 4711ul);
+    auto request = Request(SnmpB::EnginePduType::Get, kRow2Col1);
+    request.requestId = 4711;
+    const auto response = sta::Respond(request, view, 7);
+    QCOMPARE(response.requestId, 4711);
 }
 
 void TestAgentSimulator::v1GetMissingIsAPduLevelNoSuchName()
@@ -219,28 +217,26 @@ void TestAgentSimulator::v1GetMissingIsAPduLevelNoSuchName()
     // is a PDU-level noSuchName with the 1-based index and the request's
     // varbinds mirrored with null values.
     const auto view = sta::BuildView(10);
-    Pdu response = sta::Respond(
-        Request(sNMP_PDU_GET, "1.3.6.1.4.1.4711.1.1.1.99"), view, 7,
-        100, version1);
+    const auto response = sta::Respond(
+        Request(SnmpB::EnginePduType::Get, "1.3.6.1.4.1.4711.1.1.1.99"),
+        view, 7, 100, SnmpB::EngineVersion::V1);
 
-    QCOMPARE(response.get_error_status(), SNMP_ERROR_NO_SUCH_NAME);
-    QCOMPARE(response.get_error_index(), 1);
-    QCOMPARE(response.get_vb_count(), 1);
-    Vb vb;
-    response.get_vb(vb, 0);
-    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_NULL);
+    QCOMPARE(response.errorStatus, 2);      // noSuchName (RFC 1157)
+    QCOMPARE(response.errorIndex, 1);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QCOMPARE(response.vbs.at(0).syntax, kNull);
 }
 
 void TestAgentSimulator::v1getNextPastEndIsNoSuchName()
 {
     // v1 has no endOfMibView: stepping past the view is noSuchName.
     const auto view = sta::BuildView(10);
-    Pdu response = sta::Respond(
-        Request(sNMP_PDU_GETNEXT, "1.3.6.1.4.1.4711.1.4.10"), view, 7,
-        100, version1);
+    const auto response = sta::Respond(
+        Request(SnmpB::EnginePduType::GetNext, "1.3.6.1.4.1.4711.1.4.10"),
+        view, 7, 100, SnmpB::EngineVersion::V1);
 
-    QCOMPARE(response.get_error_status(), SNMP_ERROR_NO_SUCH_NAME);
-    QCOMPARE(response.get_error_index(), 1);
+    QCOMPARE(response.errorStatus, 2);      // noSuchName (RFC 1157)
+    QCOMPARE(response.errorIndex, 1);
 }
 
 void TestAgentSimulator::setGetsNotWritable()
@@ -249,12 +245,12 @@ void TestAgentSimulator::setGetsNotWritable()
     // net-snmp's read_only helper does the same) instead of leaving the
     // client in a timeout.
     const auto view = sta::BuildView(10);
-    Pdu response = sta::Respond(
-        Request(sNMP_PDU_SET, kRow1Col1), view, 7);
+    const auto response =
+        sta::Respond(Request(SnmpB::EnginePduType::Set, kRow1Col1), view, 7);
 
-    QCOMPARE(response.get_type(), sNMP_PDU_RESPONSE);
-    QCOMPARE(response.get_error_status(), SNMP_ERROR_NOT_WRITEABLE);
-    QCOMPARE(response.get_error_index(), 1);
+    QCOMPARE(response.type, SnmpB::EnginePduType::Response);
+    QCOMPARE(response.errorStatus, 6);      // notWritable (RFC 3416)
+    QCOMPARE(response.errorIndex, 1);
 }
 
 

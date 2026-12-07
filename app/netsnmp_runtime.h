@@ -17,6 +17,7 @@
 #define NETSNMP_RUNTIME_H
 
 #include <QStringList>
+#include <QVector>
 
 namespace NetSnmpRuntime {
 
@@ -36,6 +37,11 @@ void Init(const QStringList &mibDirs = QStringList());
 // Init() and before the USM users are seeded (the keys localize
 // against this identity).
 void SetEngineIdentity(const QByteArray &engineId);
+
+// An OID as the seam's dotted-numeric string. snprint_objid resolves
+// through the MIB name space and prints "iso.3.6..." when no module
+// names the first arc; every seam OID is numeric dotted (spike S5/S6).
+QString DottedOid(const unsigned long *values, size_t length);
 
 // One non-blocking pump pass over net-snmp's socket set: readable
 // sockets are drained, expired timeouts fire, alarms run. The

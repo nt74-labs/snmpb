@@ -76,6 +76,22 @@ public:
      * store's own, the passphrases still UTF-8. */
     QVector<USMProfileState> Users() const;
 
+    /* The running USM table's user names (the simulator's combo) and
+     * its rows with the passphrases and the snmp++ protocol constants
+     * as plain ints. The reads touch snmp++'s USM and therefore live in
+     * this snmp++-side translation unit: the two stacks' headers cannot
+     * share one. */
+    QStringList EngineUserNames();
+    struct EngineUsmRow
+    {
+        QString name;
+        int authproto = 0;      // snmp++'s SNMP_AUTHPROTOCOL_*
+        int privproto = 0;      // snmp++'s SNMP_PRIVPROTOCOL_*
+        QByteArray authpass;
+        QByteArray privpass;
+    };
+    QVector<EngineUsmRow> EngineUsmTable();
+
 protected:
     QAction *addAct;
     QAction *deleteAct;
