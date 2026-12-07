@@ -44,6 +44,20 @@ void ToEnginePdu(const netsnmp_pdu &pdu, EnginePdu *out);
  * A.2). False when the profile cannot be honored. */
 bool SeedUsmUser(const EngineUsmUser &user);
 
+/* The same seeding bound to a PEER's engine identity instead, with the
+ * peer's boots/time put in the library's engine LCD (stage 5b: the
+ * agent side of the test's round trips answers authenticated requests
+ * against the manager's identity). False when the profile cannot be
+ * honored. */
+bool SeedUsmUserFor(const EngineUsmUser &user, const QByteArray &engineId,
+                    quint32 boots, quint32 time);
+
+/* The request side's session fields (stage 5b): the protocol OIDs and
+ * the Ku's for the profile land on the session, whose post-probe hook
+ * creates the user against the target's engine identity. False when
+ * the profile cannot be honored. */
+bool FillSessionUsmKeys(netsnmp_session *config, const EngineUsmUser &user);
+
 }  // namespace SnmpB
 
 #endif  // SNMPENGINE_NETSNMP_CONV_H

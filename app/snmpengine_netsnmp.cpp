@@ -12,6 +12,8 @@
 #include <net-snmp/library/callback.h>
 #include <net-snmp/library/snmp_alarm.h>
 #include <net-snmp/library/large_fd_set.h>
+#include <net-snmp/library/lcd_time.h>
+#include <net-snmp/library/large_fd_set.h>
 #include <net-snmp/library/tools.h>
 #include <net-snmp/library/snmpv3.h>
 
@@ -131,10 +133,34 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
 
     if (target.version == EngineVersion::V3)
     {
-        // v3 speaks USM; the user's keys come from the seeded table,
-        // selected by the security name. An empty context engine ID
-        // starts the library's RFC 5343 discovery on the first
-        // exchange (the agent's report carries it).
+        // v3 speaks USM; the profile's protocol OIDs and Ku's ride the
+        // session and the library's post-probe hook creates the user
+        // against the target's engine identity. An empty context
+        // engine ID starts the library's RFC 5343 discovery on the
+        // first exchange (the agent's report carries it); a known one
+        // skips the probe, and the profile's cached boots/time land in
+        // the engine LCD so the outgoing requests stamp a window the
+        // agent accepts.
+        const EngineUsmUser *user = nullptr;
+        for (const EngineUsmUser &row : users_)
+            if (row.name == target.securityName)
+            {
+                user = &row;
+                break;
+            }
+        if (!user)
+        {
+            *error = QObject::tr("No v3 user named %1 is seeded")
+                         .arg(target.securityName);
+            return false;
+        }
+        if (!SnmpB::FillSessionUsmKeys(&config, *user))
+        {
+            *error = QObject::tr("The v3 profile for %1 cannot be "
+                                 "honored by this engine")
+                         .arg(target.securityName);
+            return false;
+        }
         const QByteArray name = target.securityName.toUtf8();
         config.securityName = reinterpret_cast<char *>(
             netsnmp_memdup_nt(name.constData(), size_t(name.size()),
@@ -152,6 +178,14 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
                                   size_t(target.contextEngineId.size()),
                                   nullptr));
             config.securityEngineIDLen = int(target.contextEngineId.size());
+            // The engine identity is known: the open-time probe would
+            // only block the caller waiting for a report the session
+            // does not need (the LCD record below answers the build).
+            config.flags |= SNMP_FLAGS_DONT_PROBE;
+            if (target.engineBoots || target.engineTime)
+                set_enginetime(
+                    config.securityEngineID, config.securityEngineIDLen,
+                    target.engineBoots, target.engineTime, TRUE);
         }
     }
     else
@@ -176,6 +210,8 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
     free(config.peername);
     free(config.securityName);
     free(config.securityEngineID);
+    free(config.securityAuthProto);
+    free(config.securityPrivProto);
     free(config.community);
     if (!session_)
     {
@@ -597,6 +633,7 @@ bool NetSnmpEngine::SeedUsers(const QString &path, QString *error)
         user.authPass = QString::fromUtf8(authPass);
         user.privProto = privProto;
         user.privPass = QString::fromUtf8(privPass);
+        users_.append(user);
         if (!SeedUsmUser(user))
             failures++;
     }
