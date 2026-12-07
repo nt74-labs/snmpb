@@ -1,0 +1,609 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include "snmpengine_netsnmp.h"
+#include "snmpengine_netsnmp_conv.h"
+#include "netsnmp_runtime.h"
+
+#include <net-snmp/net-snmp-config.h>
+#include <net-snmp/types.h>
+#include <net-snmp/library/snmp_api.h>
+#include <net-snmp/library/snmp_client.h>
+#include <net-snmp/library/snmp_impl.h>
+#include <net-snmp/library/callback.h>
+#include <net-snmp/library/snmp_alarm.h>
+#include <net-snmp/library/large_fd_set.h>
+#include <net-snmp/library/tools.h>
+#include <net-snmp/library/snmpv3.h>
+
+#include <QFile>
+#include <QTextStream>
+
+namespace SnmpB {
+
+NetSnmpEngine::NetSnmpEngine(QObject *parent)
+    : QObject(parent)
+{
+}
+
+NetSnmpEngine::~NetSnmpEngine()
+{
+    // Before the session goes away: an outstanding request's
+    // SESSION_DESTROYED callback would otherwise touch freed UI.
+    shutting_down_ = true;
+    CloseSession();
+}
+
+void NetSnmpEngine::Pump()
+{
+    // The sess-opened sessions do not register in the library's global
+    // select set (the trap receiver's snmp_add sessions do), so this
+    // engine pumps its own session: readable sockets drained, expired
+    // timers fired. While the deadlines are suspended (a modal dialog
+    // is up) the retry timers and alarms hold still; the reads drain
+    // as usual.
+    if (!session_)
+    {
+        NetSnmpRuntime::Pump(deadlines_suspended_);
+        return;
+    }
+    // The plain fd_set variant of sess_select_info fills nothing in
+    // this library version (the test's timeout caught it): the large
+    // set is the real one, and its storage is the lfs_setptr member
+    // the select and the read both take.
+    netsnmp_large_fd_set fds;
+    netsnmp_large_fd_set_init(&fds, FD_SETSIZE);
+    NETSNMP_LARGE_FD_ZERO(&fds);
+    int numfds = 0;
+    int block = 0;
+    struct timeval tv = { 0, 0 };
+    snmp_sess_select_info2_flags(session_, &numfds, &fds, &tv, &block, 0);
+    tv.tv_sec = 0;
+    tv.tv_usec = 0;
+    if (numfds > 0 && select(numfds, fds.lfs_setptr, nullptr, nullptr,
+                             &tv) > 0)
+        snmp_sess_read(session_, fds.lfs_setptr);
+    netsnmp_large_fd_set_cleanup(&fds);
+    if (!deadlines_suspended_)
+    {
+        snmp_timeout();
+        run_alarms();
+    }
+}
+
+void NetSnmpEngine::RearmPump()
+{
+    // The Qt timer above the seam owns the wake-ups; the synchronous
+    // detours it guards against do not touch net-snmp's timers.
+}
+
+void NetSnmpEngine::SuspendDeadline()
+{
+    deadlines_suspended_ = true;
+}
+
+bool NetSnmpEngine::ShuttingDown() const
+{
+    return shutting_down_;
+}
+
+namespace {
+
+/* The peername for a target: "host/port" as the profile carries it,
+ * prefixed with the transport ("udp:host/port"; net-snmp's form uses a
+ * colon for the port, so the slash becomes one). */
+QString PeerName(const EngineTarget &target)
+{
+    const QString prefix =
+        target.transport == EngineTarget::Transport::Tcp ? QStringLiteral("tcp:")
+        : target.transport == EngineTarget::Transport::Tls
+            ? QStringLiteral("tlstcp:") : QStringLiteral("udp:");
+    return prefix + target.addressText.section('/', 0, 0) +
+           QLatin1Char(':') + target.addressText.section('/', 1);
+}
+
+}  // namespace
+
+bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
+{
+    if (target.transport != EngineTarget::Transport::Udp)
+    {
+        // Slice 5c: the stream transports ride the same session ladder;
+        // the datagram path lands first.
+        *error = QObject::tr("The %1 transport is not available on this "
+                             "engine yet")
+                     .arg(target.transport == EngineTarget::Transport::Tcp
+                              ? QStringLiteral("TCP")
+                              : QStringLiteral("TLS"));
+        return false;
+    }
+
+    netsnmp_session config;
+    snmp_sess_init(&config);
+    config.peername = strdup(PeerName(target).toLatin1().constData());
+    switch (target.version)
+    {
+    case EngineVersion::V1:  config.version = SNMP_VERSION_1;  break;
+    case EngineVersion::V2c: config.version = SNMP_VERSION_2c; break;
+    case EngineVersion::V3:  config.version = SNMP_VERSION_3;  break;
+    }
+    config.timeout = qMax(1, target.timeout) * 1000000L;
+    config.retries = target.retries;
+
+    if (target.version == EngineVersion::V3)
+    {
+        // v3 speaks USM; the user's keys come from the seeded table,
+        // selected by the security name. An empty context engine ID
+        // starts the library's RFC 5343 discovery on the first
+        // exchange (the agent's report carries it).
+        const QByteArray name = target.securityName.toUtf8();
+        config.securityName = reinterpret_cast<char *>(
+            netsnmp_memdup_nt(name.constData(), size_t(name.size()),
+                              nullptr));
+        config.securityNameLen = int(name.size());
+        config.securityLevel =
+            target.securityLevel >= 3 ? SNMP_SEC_LEVEL_AUTHPRIV
+            : target.securityLevel == 2 ? SNMP_SEC_LEVEL_AUTHNOPRIV
+                                        : SNMP_SEC_LEVEL_NOAUTH;
+        config.securityModel = SNMP_SEC_MODEL_USM;
+        if (!target.contextEngineId.isEmpty())
+        {
+            config.securityEngineID = reinterpret_cast<u_char *>(
+                netsnmp_memdup_nt(target.contextEngineId.constData(),
+                                  size_t(target.contextEngineId.size()),
+                                  nullptr));
+            config.securityEngineIDLen = int(target.contextEngineId.size());
+        }
+    }
+    else
+    {
+        // Communities go on the wire as UTF-8 bytes (RFC 3411's
+        // SnmpAdminString); byte-exactness is the profile's contract.
+        const QByteArray community = target.readCommunity.toUtf8();
+        config.community = reinterpret_cast<u_char *>(
+            netsnmp_memdup_nt(community.constData(), size_t(community.size()),
+                              nullptr));
+        config.community_len = size_t(community.size());
+    }
+    // The callback rides the session: the async replies arrive through
+    // the pump.
+    config.callback = &NetSnmpEngine::SessionCallback;
+    config.callback_magic = this;
+
+    CloseSession();
+    // The sess API: snmp_open's legacy overload in snmp_client.h
+    // shadows the session_list form.
+    session_ = snmp_sess_open(&config);
+    free(config.peername);
+    free(config.securityName);
+    free(config.securityEngineID);
+    free(config.community);
+    if (!session_)
+    {
+        *error = QObject::tr("The session to %1 could not be opened: %2")
+                     .arg(target.addressText.section('/', 0, 0),
+                          QString::fromLatin1(snmp_api_errstring(0)));
+        return false;
+    }
+
+    bound_ = target;
+    has_target_ = true;
+    return true;
+}
+
+void NetSnmpEngine::Close()
+{
+    CloseSession();
+    has_target_ = false;
+}
+
+void NetSnmpEngine::CloseSession()
+{
+    if (session_)
+    {
+        snmp_sess_close(session_);
+        session_ = nullptr;
+    }
+    pending_.clear();
+}
+
+EngineStatus NetSnmpEngine::SendBlocking(const EnginePdu &request,
+                                         EnginePdu *response,
+                                         QString *statusText)
+{
+    if (!has_target_ || !session_)
+    {
+        *statusText = QObject::tr("The engine is not bound to a target");
+        return EngineStatus::Failure;
+    }
+
+    netsnmp_pdu *pdu = BuildRequestPdu(request);
+    if (!pdu)
+    {
+        *statusText = QObject::tr("The request is not a command the "
+                                  "engine can send");
+        return EngineStatus::Failure;
+    }
+    for (const EngineVb &vb : request.vbs)
+    {
+        QString vb_error;
+        if (!AddEngineVb(pdu, vb, &vb_error))
+        {
+            *statusText = vb_error;
+            snmp_free_pdu(pdu);
+            return EngineStatus::Failure;
+        }
+    }
+
+    // A SET carries the write community (the snmp++ adapter's CTarget
+    // keeps both; the open session's community swaps for the call).
+    const bool is_set = request.type == EnginePduType::Set;
+    QByteArray write_community;
+    u_char *saved_community = nullptr;
+    size_t saved_len = 0;
+    if (is_set && bound_.version != EngineVersion::V3)
+    {
+        write_community = bound_.writeCommunity.toUtf8();
+        netsnmp_session *live = snmp_sess_session(session_);
+        saved_community = live->community;
+        saved_len = live->community_len;
+        free(live->community);
+        live->community = reinterpret_cast<u_char *>(
+            netsnmp_memdup_nt(write_community.constData(),
+                              size_t(write_community.size()), nullptr));
+        live->community_len = size_t(write_community.size());
+    }
+
+    netsnmp_pdu *reply = nullptr;
+    const int status = snmp_sess_synch_response(session_, pdu, &reply);
+
+    if (saved_community)
+    {
+        netsnmp_session *live = snmp_sess_session(session_);
+        free(live->community);
+        live->community = saved_community;
+        live->community_len = saved_len;
+    }
+
+    if (status == STAT_SUCCESS && reply &&
+        reply->command == SNMP_MSG_RESPONSE)
+    {
+        ToEnginePdu(*reply, response);
+        snmp_free_pdu(reply);
+        return EngineStatus::Answered;
+    }
+    // A report PDU answers a v3 failure (an unknown engine, a time
+    // window, an unknown user): the seam carries it as the engine's
+    // own wording, the caller classifies from the status.
+    if (status == STAT_SUCCESS && reply && reply->command == SNMP_MSG_REPORT)
+    {
+        ToEnginePdu(*reply, response);
+        *statusText = QObject::tr("the agent reported: %1")
+                          .arg(QString::fromLatin1(
+                              snmp_errstring(int(reply->errstat))));
+        snmp_free_pdu(reply);
+        return EngineStatus::Failure;
+    }
+
+    if (status == STAT_TIMEOUT)
+    {
+        *statusText = QObject::tr("Timeout: No Response from %1")
+                          .arg(TargetLabel());
+        snmp_free_pdu(reply);
+        return EngineStatus::Timeout;
+    }
+    *statusText = QString::fromLatin1(snmp_api_errstring(
+        snmp_sess_session(session_)->s_snmp_errno));
+    snmp_free_pdu(reply);
+    return EngineStatus::Failure;
+}
+
+int NetSnmpEngine::SessionCallback(int op, struct snmp_session *session,
+                                   int reqid, struct snmp_pdu *pdu,
+                                   void *magic)
+{
+    auto *self = static_cast<NetSnmpEngine *>(magic);
+    if (!self)
+        return 1;
+
+    const auto it = self->pending_.constFind(reqid);
+    if (it == self->pending_.constEnd())
+        return 1;   // not ours (or already delivered)
+    const Pending pending = it.value();
+    self->pending_.erase(it);
+
+    if (self->shutting_down_)
+    {
+        // The engine is going away: the handlers must not touch freed
+        // UI (the seam's rule).
+        return 1;
+    }
+
+    EngineEvent event;
+    switch (op)
+    {
+    case NETSNMP_CALLBACK_OP_RECEIVED_MESSAGE:
+        event = EngineEvent::Response;
+        break;
+    case NETSNMP_CALLBACK_OP_TIMED_OUT:
+        event = EngineEvent::Timeout;
+        break;
+    case NETSNMP_CALLBACK_OP_SEND_FAILED:
+        event = EngineEvent::Failure;
+        break;
+    case NETSNMP_CALLBACK_OP_SEC_ERROR:
+        event = EngineEvent::Failure;
+        break;
+    default:
+        event = EngineEvent::Failure;
+        break;
+    }
+
+    EnginePdu response;
+    QString detail;
+    if (event == EngineEvent::Response && pdu)
+        ToEnginePdu(*reinterpret_cast<netsnmp_pdu *>(pdu), &response);
+    if (event == EngineEvent::Failure)
+        detail = QString::fromLatin1(snmp_api_errstring(
+            session ? session->s_snmp_errno : 0));
+
+    pending.fn(event, response, detail, pending.cbdata);
+    return 1;   // a handled message completes the pending request
+}
+
+bool NetSnmpEngine::SendAsync(const EnginePdu &request, ResponseFn callback,
+                              void *cbdata, QString *error)
+{
+    if (!has_target_ || !session_)
+    {
+        *error = QObject::tr("The engine is not bound to a target");
+        return false;
+    }
+
+    netsnmp_pdu *pdu = BuildRequestPdu(request);
+    if (!pdu)
+    {
+        *error = QObject::tr("The request is not a command the engine "
+                             "can send");
+        return false;
+    }
+    for (const EngineVb &vb : request.vbs)
+    {
+        QString vb_error;
+        if (!AddEngineVb(pdu, vb, &vb_error))
+        {
+            *error = vb_error;
+            snmp_free_pdu(pdu);
+            return false;
+        }
+    }
+
+    // The library stamps the request id; the pending map keys on it.
+    const int reqid = snmp_sess_send(session_, pdu);
+    if (reqid == 0)
+    {
+        *error = QString::fromLatin1(snmp_api_errstring(
+            snmp_sess_session(session_)->s_snmp_errno));
+        snmp_free_pdu(pdu);
+        return false;
+    }
+    pending_.insert(reqid, Pending{std::move(callback), cbdata});
+    return true;
+}
+
+QString NetSnmpEngine::TargetLabel() const
+{
+    if (!has_target_)
+        return QStringLiteral("the agent");
+    const QString prefix =
+        bound_.transport == EngineTarget::Transport::Tcp
+            ? QStringLiteral("tcp")
+        : bound_.transport == EngineTarget::Transport::Tls
+            ? QStringLiteral("tlstcp") : QStringLiteral("udp");
+    return prefix + QLatin1Char(':') +
+           bound_.addressText.section('/', 0, 0) + QLatin1Char('/') +
+           bound_.addressText.section('/', 1);
+}
+
+bool NetSnmpEngine::Listen(const QStringList &specs,
+                           const QVector<EngineUsmUser> &users,
+                           TrapFn callback, void *cbdata, QString *error)
+{
+    if (!receiver_)
+        receiver_ = std::make_unique<NetSnmpTrapReceiver>();
+    return receiver_->Listen(specs, users, std::move(callback), cbdata,
+                             error);
+}
+
+void NetSnmpEngine::Unlisten()
+{
+    if (receiver_)
+        receiver_->Stop();
+}
+
+bool NetSnmpEngine::IsListening() const
+{
+    return receiver_ && receiver_->IsRunning();
+}
+
+QString NetSnmpEngine::ListenerDescribe() const
+{
+    return receiver_ ? receiver_->Describe() : QString();
+}
+
+bool NetSnmpEngine::ReplyInform(const EnginePdu &reply, const QString &address,
+                                unsigned short port, QString *error)
+{
+    if (!receiver_)
+    {
+        *error = QObject::tr("The trap receiver is not running");
+        return false;
+    }
+    return receiver_->ReplyInform(reply, address, port, error);
+}
+
+bool NetSnmpEngine::LocalEngineId(const QByteArray &engineId,
+                                  unsigned int boots, QString *error)
+{
+    // The boots parameter is the caller's policy record; the library
+    // keeps its own boot count (the distro build does not export the
+    // setter, spike S6), and the LCD record seeds from it.
+    Q_UNUSED(boots)
+    NetSnmpRuntime::SetEngineIdentity(engineId);
+    return true;
+}
+
+namespace {
+
+/* The boot-counter file's lines: "<hex engine id> <counter>", '#'
+ * comments (the snmp++ v3.cpp format both engines read and write, so
+ * the counters survive the stage-6 flip). */
+QString HexEncode(const QByteArray &bytes)
+{
+    return QString::fromLatin1(bytes.toHex());
+}
+
+QByteArray HexDecode(const QString &hex)
+{
+    return QByteArray::fromHex(hex.toLatin1());
+}
+
+}  // namespace
+
+unsigned int NetSnmpEngine::BootCounterLoad(const QString &path,
+                                            const QByteArray &engineId,
+                                            QString *error)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return 0;   // a first start: the counter begins at zero
+    const QString wanted = HexEncode(engineId);
+    QTextStream stream(&file);
+    while (!stream.atEnd())
+    {
+        const QString line = stream.readLine().trimmed();
+        if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
+            continue;
+        const QStringList fields = line.split(QLatin1Char(' '));
+        if (fields.size() != 2 || fields.first() != wanted)
+            continue;
+        bool ok = false;
+        const unsigned int boots = fields.last().toUInt(&ok);
+        if (!ok)
+        {
+            *error = QObject::tr("the boot counter entry is not a number");
+            return 0;
+        }
+        return boots;
+    }
+    return 0;   // no entry for this installation: a first start
+}
+
+bool NetSnmpEngine::BootCounterSave(const QString &path,
+                                    const QByteArray &engineId,
+                                    unsigned int boots, QString *error)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadWrite | QIODevice::Text))
+    {
+        *error = QObject::tr("the file could not be opened");
+        return false;
+    }
+    const QString wanted = HexEncode(engineId);
+
+    QStringList lines;
+    bool found = false;
+    QTextStream stream(&file);
+    while (!stream.atEnd())
+    {
+        const QString line = stream.readLine();
+        const QString trimmed = line.trimmed();
+        if (trimmed.isEmpty() || trimmed.startsWith(QLatin1Char('#')))
+        {
+            lines.append(line);
+            continue;
+        }
+        const QStringList fields = trimmed.split(QLatin1Char(' '));
+        if (fields.size() == 2 && fields.first() == wanted)
+        {
+            lines.append(wanted + QLatin1Char(' ') + QString::number(boots));
+            found = true;
+        }
+        else
+        {
+            lines.append(line);
+        }
+    }
+    if (!found)
+        lines.append(wanted + QLatin1Char(' ') + QString::number(boots));
+
+    file.resize(0);
+    QTextStream out(&file);
+    for (const QString &line : lines)
+        out << line << Qt::endl;
+    return true;
+}
+
+bool NetSnmpEngine::SeedUsers(const QString &path, QString *error)
+{
+    /* The stored user file is the snmp++ USM name table's format (the
+     * stage-1 adapter wrote it): one user is six lines - the user name,
+     * the security name, the auth password, the priv password (each
+     * hex), then the auth and priv protocol id strings ("HMAC-SHA",
+     * "AES128", ... or "none"). The passphrases localize against this
+     * installation's identity here, the way the profile dialog adds
+     * them. */
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        *error = QObject::tr("the user file could not be opened");
+        return false;
+    }
+
+    const QStringList id_strings{
+        QStringLiteral("none"),
+        QStringLiteral("HMAC-MD5"),          QStringLiteral("HMAC-SHA"),
+        QStringLiteral("HMAC-128-SHA-224"),  QStringLiteral("HMAC-192-SHA-256"),
+        QStringLiteral("HMAC-256-SHA-384"),  QStringLiteral("HMAC-384-SHA-512"),
+    };
+    const QStringList priv_strings{
+        QStringLiteral("none"),   QStringLiteral("DES"),
+        QStringLiteral("IDEA"),   QStringLiteral("3DESEDE"),
+        QStringLiteral("AES128"), QStringLiteral("AES192"),
+        QStringLiteral("AES256"),
+    };
+
+    QStringList lines;
+    QTextStream stream(&file);
+    while (!stream.atEnd())
+        lines.append(stream.readLine());
+
+    int failures = 0;
+    for (int i = 0; i + 5 < lines.size(); i += 6)
+    {
+        const QByteArray name = HexDecode(lines.at(i));
+        const QByteArray secName = HexDecode(lines.at(i + 1));
+        const QByteArray authPass = HexDecode(lines.at(i + 2));
+        const QByteArray privPass = HexDecode(lines.at(i + 3));
+        const int authProto = id_strings.indexOf(lines.at(i + 4).trimmed());
+        const int privProto = priv_strings.indexOf(lines.at(i + 5).trimmed());
+        if (authProto < 0 || privProto < 0)
+        {
+            failures++;
+            continue;
+        }
+        EngineUsmUser user;
+        user.name = QString::fromUtf8(name);
+        user.authProto = authProto;
+        user.authPass = QString::fromUtf8(authPass);
+        user.privProto = privProto;
+        user.privPass = QString::fromUtf8(privPass);
+        if (!SeedUsmUser(user))
+            failures++;
+    }
+    if (failures)
+        *error = QObject::tr("%1 user record(s) could not be seeded")
+                     .arg(failures);
+    return failures == 0;
+}
+
+}  // namespace SnmpB

@@ -196,6 +196,28 @@ target_link_libraries(snmpb_agentsimresponder
 target_include_directories(snmpb_agentsimresponder
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# Adapter #2's mapping file (ADR 0010 stage 5): the net-snmp varbind
+# and PDU API against the seam's neutral shapes.
+add_library(snmpb_netsnmpconv STATIC
+    snmpengine_netsnmp_conv.cpp
+    snmpengine_netsnmp_conv.h)
+target_link_libraries(snmpb_netsnmpconv
+    PUBLIC Qt6::Core snmpb_netsnmpruntime SnmpB::netsnmp SnmpB::warnings)
+target_include_directories(snmpb_netsnmpconv
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+# Adapter #2 (ADR 0010 stage 5): the net-snmp wire layer behind the
+# SnmpEngine contract. The listener side delegates to the stage-3
+# receiver.
+add_library(snmpb_netsnmpengine STATIC
+    snmpengine_netsnmp.cpp
+    snmpengine_netsnmp.h)
+target_link_libraries(snmpb_netsnmpengine
+    PUBLIC Qt6::Core snmpb_netsnmpconv snmpb_netsnmptrapreceive
+           snmpb_netsnmpruntime SnmpB::netsnmp SnmpB::warnings)
+target_include_directories(snmpb_netsnmpengine
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 # The agent simulator's responder wire half (ADR 0010 stage 4): the
 # datagram decode, the community check and the answer encode on
 # net-snmp's PDU API. Own translation unit: the two stacks' headers
@@ -245,7 +267,8 @@ add_library(snmpb_netsnmptrapreceive STATIC
     netsnmptrapreceive.cpp
     netsnmptrapreceive.h)
 target_link_libraries(snmpb_netsnmptrapreceive
-    PUBLIC Qt6::Core snmpb_netsnmpruntime SnmpB::warnings)
+    PUBLIC Qt6::Core snmpb_netsnmpruntime SnmpB::warnings    snmpb_netsnmpconv
+)
 target_include_directories(snmpb_netsnmptrapreceive
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(snmpb_vbview
@@ -346,6 +369,7 @@ target_link_libraries(snmpb PRIVATE
     snmpb_agentsimresponder
     snmpb_agentsimresponderwire
     snmpb_agentsimsender
+    snmpb_netsnmpengine
     snmpb_netsnmptrapreceive
     snmpb_credentials
     snmpb_value

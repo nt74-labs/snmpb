@@ -112,7 +112,12 @@ void HandleRequest(const QByteArray &datagram,
     // error fields and varbinds, and encodes with the arriving message's
     // community and version.
     netsnmp_pdu *response = snmp_pdu_create(SNMP_MSG_RESPONSE);
-    response->reqid = answerPdu.requestId;
+    // The direct build reads the PDU's own version field (the send
+    // path stamps it from the session; this path must set it). The
+    // request id echoes the wire request's: the caller's neutral value
+    // may be a zero default the library stamped over.
+    response->version = request->version;
+    response->reqid = request->reqid;
     response->errstat = answerPdu.errorStatus;
     response->errindex = answerPdu.errorIndex;
     for (const SnmpB::EngineVb &vb : answerPdu.vbs)
@@ -162,11 +167,15 @@ void HandleRequest(const QByteArray &datagram,
                           nullptr));
     build_session.community_len = request->community_len;
 
-    u_char *packet = nullptr;
-    size_t packet_len = 0;
+    // The build writes into the caller's buffer with the library's
+    // default reverse encoding: the message lands at the buffer's end,
+    // *offset carries its length, *pkt_len the start distance. The
+    // reader takes the tail - the same form snmptrapd's send uses.
+    u_char *packet = static_cast<u_char *>(calloc(1, SNMP_MAX_PACKET_LEN));
+    size_t packet_len = SNMP_MAX_PACKET_LEN;
     size_t offset = 0;
-    if (snmp_build(&packet, &packet_len, &offset, &build_session,
-                   response) != SNMPERR_SUCCESS)
+    if (!packet || snmp_build(&packet, &packet_len, &offset,
+                              &build_session, response) != SNMPERR_SUCCESS)
     {
         *log = QObject::tr("Request %1: could not encode the answer")
                    .arg(requestNumber);
@@ -200,7 +209,9 @@ void HandleRequest(const QByteArray &datagram,
                .arg(int(answerPdu.vbs.size()));
     *answered = true;
 
-    QByteArray wire(reinterpret_cast<const char *>(packet), int(offset));
+    QByteArray wire(reinterpret_cast<const char *>(packet) +
+                        (SNMP_MAX_PACKET_LEN - offset),
+                    int(offset));
     free(packet);
     free(build_session.community);
     snmp_free_pdu(response);

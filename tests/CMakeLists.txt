@@ -150,6 +150,18 @@ target_link_libraries(tst_agentsimulator PRIVATE
     snmpb_agentsimresponder
     SnmpB::warnings)
 
+# Adapter #2's golden walk (ADR 0010 stage 5): the net-snmp engine
+# against the same in-process agent the dialog's wire half serves.
+add_executable(tst_netsnmpengine unit/tst_netsnmpengine.cpp)
+target_link_libraries(tst_netsnmpengine PRIVATE
+    Qt6::Test Qt6::Network
+    snmpb_netsnmpengine
+    snmpb_agentsimresponder snmpb_agentsimresponderwire
+    snmpb_netsnmpruntime
+    SnmpB::netsnmp
+    SnmpB::warnings)
+add_test(NAME unit-netsnmpengine COMMAND tst_netsnmpengine)
+
 # The agent simulator's notification sender, model level (ADR 0010
 # stage 2): the preset mapping, the drop rule and the net-snmp shapes
 # the dialog sends. The library link brings the net-snmp headers and

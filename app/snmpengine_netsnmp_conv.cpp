@@ -1,0 +1,442 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+#include "snmpengine_netsnmp_conv.h"
+
+#include "netsnmp_runtime.h"
+
+#include <QObject>
+
+#include <net-snmp/library/snmpusm.h>
+#include <net-snmp/library/keytools.h>
+#include <net-snmp/library/transform_oids.h>
+#include <net-snmp/library/snmpv3.h>
+#include <net-snmp/library/tools.h>
+
+namespace SnmpB {
+
+namespace {
+
+// The shared RFC 2578 tags (the seam's neutral values).
+constexpr int kSyntaxInt = 0x02;
+constexpr int kSyntaxOctets = 0x04;
+constexpr int kSyntaxOid = 0x06;
+constexpr int kSyntaxIpAddress = 0x40;
+constexpr int kSyntaxCounter = 0x41;
+constexpr int kSyntaxGauge = 0x42;
+constexpr int kSyntaxTimeTicks = 0x43;
+constexpr int kSyntaxCounter64 = 0x46;
+constexpr int kSyntaxUinteger = 0x47;
+
+// The wire command for each neutral request type.
+int CommandFor(SnmpB::EnginePduType type)
+{
+    switch (type)
+    {
+    case SnmpB::EnginePduType::Get:      return SNMP_MSG_GET;
+    case SnmpB::EnginePduType::GetNext:  return SNMP_MSG_GETNEXT;
+    case SnmpB::EnginePduType::GetBulk:  return SNMP_MSG_GETBULK;
+    case SnmpB::EnginePduType::Set:      return SNMP_MSG_SET;
+    case SnmpB::EnginePduType::Response: return SNMP_MSG_RESPONSE;
+    case SnmpB::EnginePduType::Trap:     return SNMP_MSG_TRAP2;
+    case SnmpB::EnginePduType::V1Trap:   return SNMP_MSG_TRAP;
+    case SnmpB::EnginePduType::Inform:   return SNMP_MSG_INFORM;
+    case SnmpB::EnginePduType::Report:   return SNMP_MSG_REPORT;
+    }
+    return 0;
+}
+
+SnmpB::EnginePduType TypeFor(int command)
+{
+    switch (command)
+    {
+    case SNMP_MSG_GET:      return SnmpB::EnginePduType::Get;
+    case SNMP_MSG_GETNEXT:  return SnmpB::EnginePduType::GetNext;
+    case SNMP_MSG_GETBULK:  return SnmpB::EnginePduType::GetBulk;
+    case SNMP_MSG_SET:      return SnmpB::EnginePduType::Set;
+    case SNMP_MSG_RESPONSE: return SnmpB::EnginePduType::Response;
+    case SNMP_MSG_TRAP:     return SnmpB::EnginePduType::V1Trap;
+    case SNMP_MSG_TRAP2:    return SnmpB::EnginePduType::Trap;
+    case SNMP_MSG_INFORM:   return SnmpB::EnginePduType::Inform;
+    case SNMP_MSG_REPORT:   return SnmpB::EnginePduType::Report;
+    }
+    return SnmpB::EnginePduType::Get;
+}
+
+// The snmp++ conv's printable forms, mirrored: printable ASCII octets
+// as-is, anything else as hex; numbers as numbers; OIDs dotted.
+QString PrintableOctets(const u_char *data, size_t len)
+{
+    QByteArray bytes(reinterpret_cast<const char *>(data), int(len));
+    for (unsigned char ch : bytes)
+        if (ch < 0x20 || ch > 0x7e)
+            return QString::fromLatin1(bytes.toHex());
+    return QString::fromLatin1(bytes);
+}
+
+QString PrintableNumber(quint64 value)
+{
+    return QString::number(value);
+}
+
+}  // namespace
+
+void ToEngineVb(const netsnmp_variable_list *vp, EngineVb *out)
+{
+    out->oid = NetSnmpRuntime::DottedOid(vp->name, vp->name_length);
+    out->syntax = vp->type;
+
+    switch (vp->type)
+    {
+    case ASN_INTEGER:
+    {
+        const long raw = *vp->val.integer;
+        out->signedValue = raw;
+        out->printable = QString::number(raw);
+        break;
+    }
+    case ASN_COUNTER:
+    case ASN_GAUGE:
+    case ASN_TIMETICKS:
+    case ASN_UINTEGER:
+    {
+        const unsigned long raw = *vp->val.integer;
+        out->unsignedValue = raw;
+        out->printable = PrintableNumber(raw);
+        break;
+    }
+    case ASN_COUNTER64:
+    {
+        const quint64 raw =
+            (quint64(vp->val.counter64->high) << 32) |
+            quint64(vp->val.counter64->low);
+        out->unsignedValue = raw;
+        out->printable = PrintableNumber(raw);
+        break;
+    }
+    case ASN_OCTET_STR:
+    case ASN_OPAQUE:
+    case ASN_IPADDRESS:
+    case ASN_BIT_STR:
+    {
+        // The 5000-byte ceiling is deliberate and pinned by tst_vbview:
+        // a varbind larger than it renders truncated rather than growing
+        // an unbounded buffer. OPAQUE, IPADDRESS and BITS carry their
+        // raw octets too: the row inspector's hex dump reads the same
+        // field.
+        const size_t len = qMin(vp->val_len, size_t(5000));
+        out->bytes = QByteArray(
+            reinterpret_cast<const char *>(vp->val.string), int(len));
+        out->printable = PrintableOctets(vp->val.string, len);
+        break;
+    }
+    case ASN_OBJECT_ID:
+    {
+        for (size_t i = 0; i < vp->val_len / sizeof(oid); i++)
+            out->oidValue.append(quint32(vp->val.objid[i]));
+        out->printable = NetSnmpRuntime::DottedOid(
+            vp->val.objid, vp->val_len / sizeof(oid));
+        break;
+    }
+    case ASN_NULL:
+        break;   // a valueless varbind: the name alone
+    case 0x80:   // noSuchObject
+    case 0x81:   // noSuchInstance
+    case 0x82:   // endOfMibView
+        // noSuchInstance (0x81), noSuchObject (0x82), endOfMibView
+        // (0x80..0x82): the rendering path decides; the printable
+        // names it.
+        out->printable =
+            vp->type == 0x80 ? QStringLiteral("noSuchObject") :
+            vp->type == 0x81 ? QStringLiteral("noSuchInstance") :
+                               QStringLiteral("endOfMibView");
+        break;
+    default:
+        // Anything unrecognized carries only the printable fallback.
+        out->printable = QStringLiteral("(unknown syntax %1)").arg(vp->type);
+        break;
+    }
+}
+
+bool AddEngineVb(netsnmp_pdu *pdu, const EngineVb &vb, QString *error)
+{
+    const auto key = NetSnmpRuntime::ParseOid(vb.oid);
+    if (key.isEmpty())
+    {
+        *error = QObject::tr("The varbind OID %1 is not numeric dotted "
+                             "form.").arg(vb.oid);
+        return false;
+    }
+    const QVector<unsigned long> arcs(key.cbegin(), key.cend());
+
+    // The real types go through snmp_add_var's string forms (the
+    // measured path); the exceptions and Null are empty varbinds of
+    // their own tag.
+    switch (vb.syntax)
+    {
+    case kSyntaxInt:
+    case kSyntaxTimeTicks:
+    case kSyntaxCounter64:
+    case kSyntaxCounter:
+    case kSyntaxGauge:
+    case kSyntaxUinteger:
+    case kSyntaxOid:
+    case kSyntaxOctets:
+    case kSyntaxIpAddress:
+    {
+        const char kind = vb.syntax == kSyntaxInt ? 'i'
+                          : vb.syntax == kSyntaxTimeTicks ? 't'
+                          : vb.syntax == kSyntaxCounter64 ? 'C'
+                          : (vb.syntax == kSyntaxCounter ||
+                             vb.syntax == kSyntaxGauge ||
+                             vb.syntax == kSyntaxUinteger) ? 'u'
+                          : vb.syntax == kSyntaxOid ? 'o'
+                          : vb.syntax == kSyntaxIpAddress ? 'a' : 's';
+        QByteArray text;
+        switch (vb.syntax)
+        {
+        case kSyntaxInt:
+            text = QByteArray::number(qint64(vb.signedValue));
+            break;
+        case kSyntaxOid:
+            text = vb.printable.toLatin1();
+            break;
+        case kSyntaxIpAddress:
+            // The four octets rebuild the dotted quad the library
+            // parses back; the parser guarantees the length on the way
+            // in (the snmp++ conv's rule).
+            if (vb.bytes.size() != 4)
+            {
+                *error = QObject::tr("The IP address varbind %1 does not "
+                                     "carry four octets.").arg(vb.oid);
+                return false;
+            }
+            text = QStringLiteral("%1.%2.%3.%4")
+                       .arg(quint8(vb.bytes.at(0)))
+                       .arg(quint8(vb.bytes.at(1)))
+                       .arg(quint8(vb.bytes.at(2)))
+                       .arg(quint8(vb.bytes.at(3)))
+                       .toLatin1();
+            break;
+        case kSyntaxOctets:
+            text = vb.bytes;
+            break;
+        default:
+            text = QByteArray::number(quint64(vb.unsignedValue));
+            break;
+        }
+        if (snmp_add_var(pdu, arcs.constData(), size_t(arcs.size()),
+                         kind, text.constData()) != 0)
+        {
+            *error = QObject::tr("The varbind %1 cannot be encoded.")
+                         .arg(vb.oid);
+            return false;
+        }
+        return true;
+    }
+    default:
+    {
+        // The GET family's valueless varbinds ride the wire as Null;
+        // 0x05 Null, 0x80 noSuchObject, 0x81 noSuchInstance and 0x82
+        // endOfMibView are
+        // empty varbinds of their own tag.
+        const u_char tag = vb.syntax == 0 ? ASN_NULL : u_char(vb.syntax);
+        snmp_varlist_add_variable(&pdu->variables, arcs.constData(),
+                                  size_t(arcs.size()), tag, nullptr, 0);
+        return true;
+    }
+    }
+}
+
+netsnmp_pdu *BuildRequestPdu(const EnginePdu &request)
+{
+    const int command = CommandFor(request.type);
+    if (command == 0)
+        return nullptr;
+    netsnmp_pdu *pdu = snmp_pdu_create(command);
+    if (!pdu)
+        return nullptr;
+    if (request.type == SnmpB::EnginePduType::GetBulk)
+    {
+        // The repeat counts ride in the error fields (RFC 3416 s2).
+        pdu->errstat = request.nonrepeaters;
+        pdu->errindex = request.maxrepetitions;
+    }
+    if (!request.contextEngineId.isEmpty())
+    {
+        pdu->contextEngineID = reinterpret_cast<u_char *>(
+            netsnmp_memdup_nt(request.contextEngineId.constData(),
+                              size_t(request.contextEngineId.size()),
+                              nullptr));
+        pdu->contextEngineIDLen = request.contextEngineId.size();
+    }
+    if (!request.contextName.isEmpty())
+    {
+        const QByteArray name = request.contextName.toUtf8();
+        pdu->contextName = static_cast<char *>(
+            netsnmp_memdup_nt(name.constData(), size_t(name.size()),
+                              nullptr));
+        pdu->contextNameLen = size_t(name.size());
+    }
+    // The library does not stamp request ids (only traps get a bogus
+    // one): a caller's zero default must become a unique id here, or
+    // the reply's echo never matches the pending request (the test
+    // caught exactly that).
+    pdu->reqid = request.requestId != 0
+                     ? request.requestId
+                     : snmp_get_next_reqid();
+    return pdu;
+}
+
+void ToEnginePdu(const netsnmp_pdu &pdu, EnginePdu *out)
+{
+    out->type = TypeFor(pdu.command);
+    out->errorStatus = int(pdu.errstat);
+    out->errorIndex = int(pdu.errindex);
+    if (pdu.command == SNMP_MSG_GETBULK)
+    {
+        out->nonrepeaters = int(pdu.errstat);
+        out->maxrepetitions = int(pdu.errindex);
+    }
+    if (pdu.contextEngineID)
+        out->contextEngineId = QByteArray(
+            reinterpret_cast<const char *>(pdu.contextEngineID),
+            int(pdu.contextEngineIDLen));
+    if (pdu.contextName)
+        out->contextName = QString::fromLatin1(
+            pdu.contextName, int(pdu.contextNameLen));
+    out->requestId = pdu.reqid;
+    out->messageId = pdu.msgid;
+
+    for (netsnmp_variable_list *vp = pdu.variables; vp;
+         vp = vp->next_variable)
+    {
+        EngineVb vb;
+        ToEngineVb(vp, &vb);
+        out->vbs.push_back(std::move(vb));
+    }
+}
+
+bool SeedUsmUser(const EngineUsmUser &user)
+{
+    // The profile's protocol ints as net-snmp's protocol OIDs
+    // (transform_oids.h). usmAES128PrivProtocol is a pointer in the
+    // header ("backwards compat") - OID_LENGTH of it is 2, not 10, and
+    // the priv-protocol lookup fails on the shortened OID (spike S6),
+    // so AES-128 reads through usmAESPrivProtocol. 3DES and IDEA have
+    // no net-snmp algorithm and yield nullptr: the seed skips such a
+    // user with a warning.
+    const oid *auth = nullptr;
+    size_t auth_len = 0;
+    switch (user.authProto)
+    {
+    case 1:  auth = usmHMACMD5AuthProtocol;
+             auth_len = OID_LENGTH(usmHMACMD5AuthProtocol); break;
+    case 2:  auth = usmHMACSHA1AuthProtocol;
+             auth_len = OID_LENGTH(usmHMACSHA1AuthProtocol); break;
+    case 3:  auth = usmHMAC128SHA224AuthProtocol;
+             auth_len = OID_LENGTH(usmHMAC128SHA224AuthProtocol); break;
+    case 4:  auth = usmHMAC192SHA256AuthProtocol;
+             auth_len = OID_LENGTH(usmHMAC192SHA256AuthProtocol); break;
+    case 5:  auth = usmHMAC256SHA384AuthProtocol;
+             auth_len = OID_LENGTH(usmHMAC256SHA384AuthProtocol); break;
+    case 6:  auth = usmHMAC384SHA512AuthProtocol;
+             auth_len = OID_LENGTH(usmHMAC384SHA512AuthProtocol); break;
+    default: break;
+    }
+    const oid *priv = nullptr;
+    size_t priv_len = 0;
+    switch (user.privProto)
+    {
+    case 1:  priv = usmDESPrivProtocol;
+             priv_len = OID_LENGTH(usmDESPrivProtocol); break;
+    // 3DES: removed from net-snmp (absent from transform_oids.h); the
+    // seed skips such a profile with a warning, like IDEA.
+    case 4:  priv = usmAESPrivProtocol;
+             priv_len = OID_LENGTH(usmAESPrivProtocol); break;
+    case 5:  priv = usmAES192PrivProtocol;
+             priv_len = OID_LENGTH(usmAES192PrivProtocol); break;
+    case 6:  priv = usmAES256PrivProtocol;
+             priv_len = OID_LENGTH(usmAES256PrivProtocol); break;
+    default: break;
+    }
+
+    if (user.name.trimmed().isEmpty())
+        return false;
+    if (user.privProto != 0 && (user.authProto == 0 || !auth || !priv))
+        return false;   // RFC 3414: privacy rides on authentication
+    if (user.authProto != 0 && !auth)
+        return false;
+    if (user.privProto != 0 && !priv)
+        return false;
+
+    // The user binds to THIS installation's engine identity: the
+    // library's create-from-session refuses a session with no engine ID
+    // (a silent no-op, spike S6), and net-snmp has no name-only
+    // wildcard - engine users bind per engine.
+    u_char localId[USM_MAX_ID_LENGTH];
+    const size_t localLen = snmpv3_get_engineID(localId, sizeof(localId));
+    if (localLen == 0)
+        return false;
+
+    netsnmp_session seed;
+    snmp_sess_init(&seed);
+    seed.version = SNMP_VERSION_3;
+    seed.securityEngineID = reinterpret_cast<u_char *>(
+        netsnmp_memdup_nt(localId, localLen, nullptr));
+    seed.securityEngineIDLen = int(localLen);
+    const QByteArray name = user.name.toUtf8();
+    seed.securityName = reinterpret_cast<char *>(
+        netsnmp_memdup_nt(name.constData(), size_t(name.size()), nullptr));
+    seed.securityNameLen = int(name.size());
+    seed.securityModel = SNMP_SEC_MODEL_USM;
+    seed.securityLevel = user.privProto != 0 ? SNMP_SEC_LEVEL_AUTHPRIV
+                         : user.authProto != 0 ? SNMP_SEC_LEVEL_AUTHNOPRIV
+                                               : SNMP_SEC_LEVEL_NOAUTH;
+    if (auth)
+    {
+        seed.securityAuthProto = static_cast<oid *>(
+            netsnmp_memdup_nt(auth, auth_len * sizeof(oid), nullptr));
+        seed.securityAuthProtoLen = int(auth_len);
+        const QByteArray pass = user.authPass.toUtf8();
+        seed.securityAuthKeyLen = USM_AUTH_KU_LEN;
+        if (generate_Ku(seed.securityAuthProto, seed.securityAuthProtoLen,
+                        reinterpret_cast<const u_char *>(pass.constData()),
+                        size_t(pass.size()), seed.securityAuthKey,
+                        &seed.securityAuthKeyLen) != SNMPERR_SUCCESS)
+        {
+            free(seed.securityEngineID);
+            free(seed.securityName);
+            free(seed.securityAuthProto);
+            return false;
+        }
+    }
+    if (priv)
+    {
+        seed.securityPrivProto = static_cast<oid *>(
+            netsnmp_memdup_nt(priv, priv_len * sizeof(oid), nullptr));
+        seed.securityPrivProtoLen = int(priv_len);
+        const QByteArray pass = user.privPass.toUtf8();
+        seed.securityPrivKeyLen = USM_PRIV_KU_LEN;
+        // The AUTH protocol's hash derives the privacy key (RFC 3414
+        // A.2, spike S6's measured recipe).
+        if (generate_Ku(seed.securityAuthProto, seed.securityAuthProtoLen,
+                        reinterpret_cast<const u_char *>(pass.constData()),
+                        size_t(pass.size()), seed.securityPrivKey,
+                        &seed.securityPrivKeyLen) != SNMPERR_SUCCESS)
+        {
+            free(seed.securityEngineID);
+            free(seed.securityName);
+            free(seed.securityAuthProto);
+            free(seed.securityPrivProto);
+            return false;
+        }
+    }
+    const int rc = usm_create_user_from_session(&seed);
+    free(seed.securityEngineID);
+    free(seed.securityName);
+    free(seed.securityAuthProto);
+    free(seed.securityPrivProto);
+    return rc == SNMPERR_SUCCESS;
+}
+
+}  // namespace SnmpB
