@@ -16,6 +16,8 @@
 #include <net-snmp/library/asn1.h>
 #include <net-snmp/library/snmp.h>
 #include <net-snmp/library/default_store.h>
+#include <net-snmp/library/keytools.h>
+#include <net-snmp/library/transform_oids.h>
 #include <net-snmp/library/system.h>
 #include <net-snmp/library/snmp_api.h>
 #include <net-snmp/library/snmpusm.h>
@@ -73,6 +75,7 @@ private slots:
     void malformedPayloadRefused();
     void sessionFillsV1Fields();
     void sessionFillsV3Fields();
+    void privacyKeyLocalizesWithTheAuthHash();
     // The wiring's proof: the net-snmp sender fires at the app's
     // snmp++ TrapReceiver (the manager side until stage 3) and the
     // notification comes out the other end with the right OID.
@@ -324,10 +327,47 @@ void TestAgentSimSender::sessionFillsV3Fields()
     // The passphrase is derived (the spike S4 recipe: the Ku handed
     // over as the already-localized key), not carried raw.
     QVERIFY(session.securityAuthProtoLen > 0);
-    QCOMPARE(session.securityAuthLocalKey, session.securityAuthKey);
+    // The local key is a heap copy of the derived key (the session
+    // close frees it; an interior pointer into the key array is an
+    // invalid free there, spike S6).
+    QVERIFY(session.securityAuthLocalKey != session.securityAuthKey);
+    QCOMPARE(session.securityAuthLocalKeyLen, session.securityAuthKeyLen);
+    QCOMPARE(memcmp(session.securityAuthLocalKey, session.securityAuthKey,
+                    session.securityAuthKeyLen), 0);
     QVERIFY(session.securityAuthKeyLen > 0);
     QVERIFY(session.securityAuthKeyLen <= USM_AUTH_KU_LEN);
     QCOMPARE(memcmp(session.securityAuthKey, "maplesyrup", 10) != 0, true);
+}
+
+void TestAgentSimSender::privacyKeyLocalizesWithTheAuthHash()
+{
+    // RFC 3414 A.2: the privacy key's Ku is derived with the AUTH
+    // protocol's hash. Deriving it with the privacy protocol's produced
+    // a key the peer could not decrypt - spike S6 measured the failure
+    // end to end, and the fix here.
+    NotificationSpec spec;
+    spec.version = NotificationVersion::V3;
+    spec.securityName = QStringLiteral("sender");
+    spec.securityLevel = 3;
+    spec.engineId = QByteArrayLiteral("\x80\x00\x1f\x88\x04");
+    spec.authProto = AgentSim::AuthProto::Sha1;
+    spec.authPassphrase = QStringLiteral("maplesyrup");
+    spec.privProto = AgentSim::PrivProto::Aes128;
+    spec.privPassphrase = QStringLiteral("honeypot123");
+    spec.host = QStringLiteral("127.0.0.1");
+    spec.port = 162;
+
+    netsnmp_session session;
+    FillSession(spec, &session);
+    QVERIFY(session.securityAuthKeyLen > 0);
+    u_char privKu[USM_PRIV_KU_LEN];
+    size_t privKuLen = USM_PRIV_KU_LEN;
+    QCOMPARE(generate_Ku(session.securityAuthProto,
+                         session.securityAuthProtoLen,
+                         reinterpret_cast<const u_char *>("honeypot123"),
+                         11, privKu, &privKuLen), SNMPERR_SUCCESS);
+    QCOMPARE(session.securityPrivKeyLen, privKuLen);
+    QCOMPARE(memcmp(session.securityPrivKey, privKu, privKuLen), 0);
 }
 
 
