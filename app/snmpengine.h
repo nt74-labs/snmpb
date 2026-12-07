@@ -55,6 +55,9 @@ struct EngineTarget
     int securityLevel = 2;           // the profile's index, see above
     QString contextName;
     QByteArray contextEngineId;      // decoded octets; empty = discover
+    quint32 engineBoots = 0;         // the target's cached engine state;
+    quint32 engineTime = 0;          // zero lets the discovery probe and
+                                     // the report dance fill the LCD
 
     int timeout = 1;                 // seconds
     int retries = 0;

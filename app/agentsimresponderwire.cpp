@@ -9,12 +9,15 @@
 #include "agentsimresponderwire.h"
 
 #include "netsnmp_runtime.h"
+#include "snmpengine_netsnmp_conv.h"
 
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
 #include <net-snmp/library/snmp_api.h>
 #include <net-snmp/library/snmp_impl.h>
 #include <net-snmp/library/snmp_client.h>
+#include <net-snmp/library/snmpusm.h>
+#include <net-snmp/library/lcd_time.h>
 #include <net-snmp/library/tools.h>
 
 #include <QTimer>
@@ -22,11 +25,88 @@
 namespace AgentSimResponderWire
 {
 
+namespace {
+
+/* One v3 answer (a report or a response) encoded and handed back. The
+ * v3 build reads the PDU's own security material; the community-less
+ * session carries the version. The reverse-encode tail read matches
+ * the v1/v2c path below. */
+bool BuildV3Answer(netsnmp_pdu *pdu, const QByteArray &agentId,
+                   int requestNumber, QByteArray *answer, QString *log)
+{
+    netsnmp_session build_session;
+    snmp_sess_init(&build_session);
+    build_session.version = SNMP_VERSION_3;
+
+    u_char *packet = static_cast<u_char *>(calloc(1, SNMP_MAX_PACKET_LEN));
+    size_t packet_len = SNMP_MAX_PACKET_LEN;
+    size_t offset = 0;
+    if (!packet || snmp_build(&packet, &packet_len, &offset,
+                              &build_session, pdu) != SNMPERR_SUCCESS)
+    {
+        *log = QObject::tr("Request %1: could not encode the v3 answer")
+                   .arg(requestNumber);
+        free(packet);
+        return false;
+    }
+    // The reverse-encode convention: the message sits at the buffer's
+    // end, *offset is its length (see the v1/v2c answer below).
+    *answer = QByteArray(
+        reinterpret_cast<const char *>(packet) +
+            (SNMP_MAX_PACKET_LEN - offset),
+        int(offset));
+    free(packet);
+    Q_UNUSED(agentId);
+    return true;
+}
+
+/* The agent's identity stamped over a report the library generated:
+ * snmpv3_make_report fills snmpv3_generate_engineID() - the process's
+ * own identity, which in the test process is the MANAGER's - with the
+ * simulator's declared one. */
+void StampAgentIdentity(netsnmp_pdu *pdu, const V3Context &v3)
+{
+    free(pdu->securityEngineID);
+    pdu->securityEngineID = reinterpret_cast<u_char *>(
+        netsnmp_memdup_nt(v3.engineId.constData(),
+                          size_t(v3.engineId.size()), nullptr));
+    pdu->securityEngineIDLen = int(v3.engineId.size());
+    free(pdu->contextEngineID);
+    pdu->contextEngineID = reinterpret_cast<u_char *>(
+        netsnmp_memdup_nt(v3.engineId.constData(),
+                          size_t(v3.engineId.size()), nullptr));
+    pdu->contextEngineIDLen = int(v3.engineId.size());
+}
+
+void SeedV3Users(const V3Context &v3)
+{
+    // The users seed against both identities every call: the create
+    // call keeps an existing record (idempotent), and the LCD records
+    // make the incoming time-window check pass.
+    set_enginetime(reinterpret_cast<const u_char *>(v3.engineId.constData()),
+                   size_t(v3.engineId.size()), v3.boots, v3.time, TRUE);
+    if (!v3.peerEngineId.isEmpty())
+        set_enginetime(
+            reinterpret_cast<const u_char *>(v3.peerEngineId.constData()),
+            size_t(v3.peerEngineId.size()), v3.peerBoots, v3.peerTime,
+            TRUE);
+    for (const SnmpB::EngineUsmUser &user : v3.users)
+    {
+        SnmpB::SeedUsmUserFor(user, v3.engineId, v3.boots, v3.time);
+        if (!v3.peerEngineId.isEmpty())
+            SnmpB::SeedUsmUserFor(user, v3.peerEngineId, v3.peerBoots,
+                                  v3.peerTime);
+    }
+}
+
+}  // namespace
+
 void HandleRequest(const QByteArray &datagram,
                    const QVector<AgentSim::ViewEntry> &view,
                    quint64 now, int bulk_cap, const QString &community,
                    int dropEvery, bool truncate, int requestNumber,
-                   QByteArray *answer, QString *log, bool *answered)
+                   QByteArray *answer, QString *log, bool *answered,
+                   const V3Context &v3)
 {
     *answer = QByteArray();
     *log = QString();
@@ -40,13 +120,32 @@ void HandleRequest(const QByteArray &datagram,
     snmp_sess_init(&parse_session);
     parse_session.version = SNMP_DEFAULT_VERSION;
     netsnmp_pdu *request = snmp_pdu_create(0);
-    if (snmp_parse(nullptr, &parse_session, request,
-                   reinterpret_cast<u_char *>(const_cast<char *>(
-                       datagram.constData())),
-                   static_cast<size_t>(datagram.size())) != SNMPERR_SUCCESS)
+    const int parsed = snmp_parse(
+        nullptr, &parse_session, request,
+        reinterpret_cast<u_char *>(const_cast<char *>(datagram.constData())),
+        static_cast<size_t>(datagram.size()));
+    if (parsed != SNMPERR_SUCCESS)
     {
-        *log = QObject::tr("Request %1: undecodable datagram, dropped")
-                   .arg(requestNumber);
+        // A v3 message the USM rejected still parsed far enough to name
+        // its version: the library's own agent answers such a request
+        // with a report (snmp_api.c hands sessp sessions to the security
+        // model's handle_report; the parse-and-answer form does it
+        // here). Without the v3 surface it is the plain undecodable
+        // drop.
+        if (request->version == SNMP_VERSION_3 && !v3.engineId.isEmpty())
+        {
+            SeedV3Users(v3);
+            snmpv3_make_report(request, parsed);
+            StampAgentIdentity(request, v3);
+            if (BuildV3Answer(request, v3.engineId, requestNumber, answer,
+                              log))
+                *answered = true;
+        }
+        else
+        {
+            *log = QObject::tr("Request %1: undecodable datagram, dropped")
+                       .arg(requestNumber);
+        }
         snmp_free_pdu(request);
         return;
     }
@@ -57,18 +156,44 @@ void HandleRequest(const QByteArray &datagram,
     // and v2c are served (a real agent answers several versions);
     // version3 is not. Same UTF-8 convention the client uses (see
     // Agent::SetupForProfile).
-    const QByteArray wanted = community.toUtf8();
-    if (request->version == SNMP_VERSION_3 ||
-        request->community_len != static_cast<size_t>(wanted.size()) ||
-        memcmp(request->community, wanted.constData(), wanted.size()) != 0)
+    if (request->version == SNMP_VERSION_3 && v3.engineId.isEmpty())
     {
-        *log = QObject::tr("Request %1: refused (%2), dropped")
-                   .arg(requestNumber)
-                   .arg(request->version == SNMP_VERSION_3
-                            ? QObject::tr("v3 is not served")
-                            : QObject::tr("wrong community"));
+        *log = QObject::tr("Request %1: refused (v3 is not served), dropped")
+                   .arg(requestNumber);
         snmp_free_pdu(request);
         return;
+    }
+
+    const QByteArray wanted = community.toUtf8();
+    if (request->version != SNMP_VERSION_3 &&
+        (request->community_len != static_cast<size_t>(wanted.size()) ||
+         memcmp(request->community, wanted.constData(), wanted.size()) != 0))
+    {
+        *log = QObject::tr("Request %1: refused (wrong community), dropped")
+                   .arg(requestNumber);
+        snmp_free_pdu(request);
+        return;
+    }
+
+    if (request->version == SNMP_VERSION_3)
+    {
+        SeedV3Users(v3);
+
+        // The RFC 5343 discovery probe: a noAuthNoPriv GET with an
+        // empty security name and no varbinds. The expected answer is
+        // the report carrying the agent's identity - the library's
+        // probe counts a report response as its success.
+        if (request->securityNameLen == 0 &&
+            request->command == SNMP_MSG_GET && request->variables == nullptr)
+        {
+            snmpv3_make_report(request, SNMPERR_USM_UNKNOWNENGINEID);
+            StampAgentIdentity(request, v3);
+            if (BuildV3Answer(request, v3.engineId, requestNumber, answer,
+                              log))
+                *answered = true;
+            snmp_free_pdu(request);
+            return;
+        }
     }
 
     // The neutral request: the four served PDU types; anything else is
@@ -120,6 +245,31 @@ void HandleRequest(const QByteArray &datagram,
     response->reqid = request->reqid;
     response->errstat = answerPdu.errorStatus;
     response->errindex = answerPdu.errorIndex;
+    if (request->version == SNMP_VERSION_3)
+    {
+        // The v3 response carries the received message's security
+        // material (spike S6's measured echo recipe): the reply builds
+        // from the usmStateReference the parse left on the request, so
+        // it authenticates and encrypts back to the manager with the
+        // same user. Ownership of the reference moves.
+        response->msgid = request->msgid;
+        response->securityModel = request->securityModel;
+        response->securityLevel = request->securityLevel;
+        response->securityName = static_cast<char *>(
+            netsnmp_memdup_nt(request->securityName,
+                              size_t(request->securityNameLen), nullptr));
+        response->securityNameLen = request->securityNameLen;
+        response->contextEngineID = reinterpret_cast<u_char *>(
+            netsnmp_memdup_nt(request->contextEngineID,
+                              size_t(request->contextEngineIDLen), nullptr));
+        response->contextEngineIDLen = request->contextEngineIDLen;
+        response->contextName = reinterpret_cast<char *>(
+            netsnmp_memdup_nt(request->contextName,
+                              size_t(request->contextNameLen), nullptr));
+        response->contextNameLen = request->contextNameLen;
+        response->securityStateRef = request->securityStateRef;
+        request->securityStateRef = nullptr;
+    }
     for (const SnmpB::EngineVb &vb : answerPdu.vbs)
     {
         const auto key = AgentSim::ParseOid(vb.oid);
@@ -184,6 +334,9 @@ void HandleRequest(const QByteArray &datagram,
         snmp_free_pdu(request);
         return;
     }
+    // The v3 build consumed the response's usmStateReference (the USM
+    // frees it after one use); the pdu free below must not see it.
+    response->securityStateRef = nullptr;
 
     // The fault knobs. Drop uses the request counter: a dropped request
     // is not answered, so answers_ must not tick for it (the counter row

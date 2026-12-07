@@ -16,8 +16,29 @@
 
 #include "agentsimresponder.h"
 
+#include "snmpengine.h"
+
 namespace AgentSimResponderWire
 {
+
+/* The agent's v3 identity and the USM rows the simulator serves
+ * (stage 5b). engineId/boots/time stamp the agent's answers and
+ * reports; peerEngineId/peerBoots/peerTime pre-seed the library's
+ * engine LCD with the manager's state so its authenticated requests
+ * pass the time-window check; the users seed twice, bound to both
+ * identities (the incoming verification uses the peer's binding, the
+ * outgoing reports and responses the agent's own). An empty engineId
+ * keeps v3 refused, the pre-5b behavior. */
+struct V3Context
+{
+    QByteArray engineId;
+    quint32 boots = 1;
+    quint32 time = 0;
+    QByteArray peerEngineId;
+    quint32 peerBoots = 1;
+    quint32 peerTime = 0;
+    QVector<SnmpB::EngineUsmUser> users;
+};
 
 // Decodes the request (v1/v2c; v3 is refused with the same wording as
 // before), checks the community (a wrong one is dropped silently, RFC
@@ -32,7 +53,8 @@ void HandleRequest(const QByteArray &datagram,
                    const QVector<AgentSim::ViewEntry> &view,
                    quint64 now, int bulk_cap, const QString &community,
                    int dropEvery, bool truncate, int requestNumber,
-                   QByteArray *answer, QString *log, bool *answered);
+                   QByteArray *answer, QString *log, bool *answered,
+                   const V3Context &v3 = V3Context());
 
 }  // namespace AgentSimResponderWire
 

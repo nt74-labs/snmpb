@@ -32,6 +32,9 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QThread>
+#include <QTemporaryDir>
+#include <QFile>
+#include <QTextStream>
 
 
 using namespace SnmpB;
@@ -43,6 +46,8 @@ namespace {
 class FakeAgent : public QObject
 {
 public:
+    void SetV3(const AgentSimResponderWire::V3Context &v3) { v3_ = v3; }
+
     bool Start(int tableRows, QString *error)
     {
         view_ = AgentSim::BuildView(tableRows);
@@ -69,7 +74,7 @@ public:
                     datagram, view_,
                     quint64(uptime_.elapsed() / 10), 100,
                     QStringLiteral("public"), 0, false,
-                    ++requests_, &answer, &log, &answered);
+                    ++requests_, &answer, &log, &answered, v3_);
                 if (!answer.isEmpty())
                     socket_.writeDatagram(answer, sender, senderPort);
             }
@@ -81,6 +86,7 @@ public:
 
 private:
     QUdpSocket socket_;
+    AgentSimResponderWire::V3Context v3_;
     QVector<AgentSim::ViewEntry> view_;
     QElapsedTimer uptime_;
     unsigned short port_ = 0;
@@ -124,6 +130,7 @@ class TestNetSnmpEngine final : public QObject
 private slots:
     void initTestCase();
     void parityGetsWalksAndSets();
+    void v3GetRoundTripWithProfileUser();
 
 private:
     static void Exercise(SnmpEngine *engine, unsigned short port);
@@ -284,6 +291,88 @@ void TestNetSnmpEngine::parityGetsWalksAndSets()
 
     NetSnmpEngine engine;
     Exercise(&engine, agent.port());
+}
+
+void TestNetSnmpEngine::v3GetRoundTripWithProfileUser()
+{
+    // The stage-5b slice: an authenticated, encrypted v3 GET through
+    // the adapter, answered by the simulator's wire. The user rides
+    // the snmp++-format user file the profile store writes (the six
+    // hex/text lines SeedUsers parses); the manager's target carries
+    // the agent's engine identity so the open skips the discovery
+    // probe (which would block this thread), and the profile's cached
+    // boots land in the engine LCD so the request stamps a window the
+    // agent accepts.
+    static const QByteArray agentId("\xa7\x01\x02\x03\x04\x05\x06\x07");
+    static const QByteArray managerId(
+        "\xff\x78\x00\x00\x11\x22\x33\x44");
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("usm.conf"));
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+        QTextStream stream(&file);
+        stream << QByteArray("testuser").toHex() << "\n"
+               << QByteArray("testuser").toHex() << "\n"
+               << QByteArray("authpass123").toHex() << "\n"
+               << QByteArray("privpass123").toHex() << "\n"
+               << "HMAC-SHA\n" << "AES128\n";
+    }
+
+    NetSnmpEngine engine;
+    QString error;
+    QVERIFY2(engine.SeedUsers(path, &error), qPrintable(error));
+
+    FakeAgent agent;
+    AgentSimResponderWire::V3Context v3;
+    v3.engineId = agentId;
+    v3.boots = 1;
+    v3.peerEngineId = managerId;
+    v3.peerBoots = 1;
+    SnmpB::EngineUsmUser user;
+    user.name = QStringLiteral("testuser");
+    user.authProto = 2;    // SHA-1
+    user.authPass = QStringLiteral("authpass123");
+    user.privProto = 4;    // AES-128
+    user.privPass = QStringLiteral("privpass123");
+    v3.users.append(user);
+    agent.SetV3(v3);
+    QVERIFY2(agent.Start(10, &error), qPrintable(error));
+
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
+    target.version = EngineVersion::V3;
+    target.securityName = QStringLiteral("testuser");
+    target.securityLevel = 3;   // authPriv
+    target.contextEngineId = agentId;
+    target.engineBoots = 1;
+    target.engineTime = 0;
+    target.timeout = 2;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Get;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    request.vbs.push_back(vb);
+    EnginePdu response;
+    EngineEvent event = EngineEvent::Failure;
+    QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+             qPrintable(error));
+    QCOMPARE(event, EngineEvent::Response);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QCOMPARE(response.vbs.front().oid,
+             QStringLiteral("1.3.6.1.2.1.1.5.0"));
+    // The simulated sysName's value: "snmpb-agent" plus the row count
+    // is sysDescr's; sysName.0 is the fixed agent name (the same
+    // assertions the v2c walk pins).
+    QVERIFY(!response.vbs.front().printable.isEmpty());
+    // The context echo: the response's scoped PDU carries the
+    // request's context engine identity.
+    QCOMPARE(response.contextEngineId, agentId);
+    engine.Close();
 }
 
 void TestNetSnmpEngine::PumpUntil(std::function<bool()> done,

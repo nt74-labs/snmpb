@@ -78,6 +78,7 @@ private:
     bool shutting_down_ = false;
     bool deadlines_suspended_ = false;
     void *session_ = nullptr;   // the open target session (the sess API)
+    QVector<EngineUsmUser> users_;   // the request side reads these
 
     /* The outstanding async requests: the caller's callback and context
      * keyed by request id. */

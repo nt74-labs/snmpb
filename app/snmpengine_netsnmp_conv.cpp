@@ -10,6 +10,7 @@
 #include <net-snmp/library/keytools.h>
 #include <net-snmp/library/transform_oids.h>
 #include <net-snmp/library/snmpv3.h>
+#include <net-snmp/library/lcd_time.h>
 #include <net-snmp/library/tools.h>
 
 namespace SnmpB {
@@ -316,7 +317,17 @@ void ToEnginePdu(const netsnmp_pdu &pdu, EnginePdu *out)
     }
 }
 
-bool SeedUsmUser(const EngineUsmUser &user)
+namespace {
+
+/* The protocol ints mapped to net-snmp's protocol OIDs, the Ku's
+ * derived (the privacy key with the AUTH protocol's hash, RFC 3414
+ * A.2), the security level from the protocol pair, and the given
+ * engine identity - everything usm_create_user_from_session reads.
+ * False with the session cleaned up when the profile cannot be
+ * honored. */
+bool FillUsmSessionFields(const EngineUsmUser &user,
+                          const u_char *engineId, size_t engineIdLen,
+                          netsnmp_session *seed)
 {
     // The profile's protocol ints as net-snmp's protocol OIDs
     // (transform_oids.h). usmAES128PrivProtocol is a pointer in the
@@ -369,74 +380,139 @@ bool SeedUsmUser(const EngineUsmUser &user)
     if (user.privProto != 0 && !priv)
         return false;
 
-    // The user binds to THIS installation's engine identity: the
-    // library's create-from-session refuses a session with no engine ID
-    // (a silent no-op, spike S6), and net-snmp has no name-only
-    // wildcard - engine users bind per engine.
-    u_char localId[USM_MAX_ID_LENGTH];
-    const size_t localLen = snmpv3_get_engineID(localId, sizeof(localId));
-    if (localLen == 0)
-        return false;
-
-    netsnmp_session seed;
-    snmp_sess_init(&seed);
-    seed.version = SNMP_VERSION_3;
-    seed.securityEngineID = reinterpret_cast<u_char *>(
-        netsnmp_memdup_nt(localId, localLen, nullptr));
-    seed.securityEngineIDLen = int(localLen);
+    // The user binds to the given engine identity: the library's
+    // create-from-session refuses a session with no engine ID (a
+    // silent no-op, spike S6), and net-snmp has no name-only wildcard -
+    // engine users bind per engine.
+    snmp_sess_init(seed);
+    seed->version = SNMP_VERSION_3;
+    seed->securityEngineID = reinterpret_cast<u_char *>(
+        netsnmp_memdup_nt(engineId, engineIdLen, nullptr));
+    seed->securityEngineIDLen = int(engineIdLen);
     const QByteArray name = user.name.toUtf8();
-    seed.securityName = reinterpret_cast<char *>(
+    seed->securityName = reinterpret_cast<char *>(
         netsnmp_memdup_nt(name.constData(), size_t(name.size()), nullptr));
-    seed.securityNameLen = int(name.size());
-    seed.securityModel = SNMP_SEC_MODEL_USM;
-    seed.securityLevel = user.privProto != 0 ? SNMP_SEC_LEVEL_AUTHPRIV
+    seed->securityNameLen = int(name.size());
+    seed->securityModel = SNMP_SEC_MODEL_USM;
+    seed->securityLevel = user.privProto != 0 ? SNMP_SEC_LEVEL_AUTHPRIV
                          : user.authProto != 0 ? SNMP_SEC_LEVEL_AUTHNOPRIV
                                                : SNMP_SEC_LEVEL_NOAUTH;
     if (auth)
     {
-        seed.securityAuthProto = static_cast<oid *>(
+        seed->securityAuthProto = static_cast<oid *>(
             netsnmp_memdup_nt(auth, auth_len * sizeof(oid), nullptr));
-        seed.securityAuthProtoLen = int(auth_len);
+        seed->securityAuthProtoLen = int(auth_len);
         const QByteArray pass = user.authPass.toUtf8();
-        seed.securityAuthKeyLen = USM_AUTH_KU_LEN;
-        if (generate_Ku(seed.securityAuthProto, seed.securityAuthProtoLen,
+        seed->securityAuthKeyLen = USM_AUTH_KU_LEN;
+        if (generate_Ku(seed->securityAuthProto, seed->securityAuthProtoLen,
                         reinterpret_cast<const u_char *>(pass.constData()),
-                        size_t(pass.size()), seed.securityAuthKey,
-                        &seed.securityAuthKeyLen) != SNMPERR_SUCCESS)
+                        size_t(pass.size()), seed->securityAuthKey,
+                        &seed->securityAuthKeyLen) != SNMPERR_SUCCESS)
         {
-            free(seed.securityEngineID);
-            free(seed.securityName);
-            free(seed.securityAuthProto);
+            free(seed->securityEngineID);
+            free(seed->securityName);
+            free(seed->securityAuthProto);
             return false;
         }
     }
     if (priv)
     {
-        seed.securityPrivProto = static_cast<oid *>(
+        seed->securityPrivProto = static_cast<oid *>(
             netsnmp_memdup_nt(priv, priv_len * sizeof(oid), nullptr));
-        seed.securityPrivProtoLen = int(priv_len);
+        seed->securityPrivProtoLen = int(priv_len);
         const QByteArray pass = user.privPass.toUtf8();
-        seed.securityPrivKeyLen = USM_PRIV_KU_LEN;
+        seed->securityPrivKeyLen = USM_PRIV_KU_LEN;
         // The AUTH protocol's hash derives the privacy key (RFC 3414
         // A.2, spike S6's measured recipe).
-        if (generate_Ku(seed.securityAuthProto, seed.securityAuthProtoLen,
+        if (generate_Ku(seed->securityAuthProto, seed->securityAuthProtoLen,
                         reinterpret_cast<const u_char *>(pass.constData()),
-                        size_t(pass.size()), seed.securityPrivKey,
-                        &seed.securityPrivKeyLen) != SNMPERR_SUCCESS)
+                        size_t(pass.size()), seed->securityPrivKey,
+                        &seed->securityPrivKeyLen) != SNMPERR_SUCCESS)
         {
-            free(seed.securityEngineID);
-            free(seed.securityName);
-            free(seed.securityAuthProto);
-            free(seed.securityPrivProto);
+            free(seed->securityEngineID);
+            free(seed->securityName);
+            free(seed->securityAuthProto);
+            free(seed->securityPrivProto);
             return false;
         }
     }
+    return true;
+}
+
+/* The field fill plus the table create: the seed's scratch is freed
+ * here, the created user owns copies. */
+bool SeedUsmSession(const EngineUsmUser &user, const u_char *engineId,
+                    size_t engineIdLen)
+{
+    netsnmp_session seed;
+    if (!FillUsmSessionFields(user, engineId, engineIdLen, &seed))
+        return false;
     const int rc = usm_create_user_from_session(&seed);
     free(seed.securityEngineID);
     free(seed.securityName);
     free(seed.securityAuthProto);
     free(seed.securityPrivProto);
     return rc == SNMPERR_SUCCESS;
+}
+
+}  // namespace
+
+bool SeedUsmUser(const EngineUsmUser &user)
+{
+    // The receiver's contract: the users bind to THIS installation's
+    // engine identity, which SetEngineIdentity installed.
+    u_char localId[USM_MAX_ID_LENGTH];
+    const size_t localLen = snmpv3_get_engineID(localId, sizeof(localId));
+    if (localLen == 0)
+        return false;
+    return SeedUsmSession(user, localId, localLen);
+}
+
+bool SeedUsmUserFor(const EngineUsmUser &user, const QByteArray &engineId,
+                    quint32 boots, quint32 time)
+{
+    // The agent-side contract (stage 5b): the users bind to the PEER's
+    // engine identity, and the peer's boots/time land in the library's
+    // LCD so the incoming time-window check has a record to compare.
+    if (engineId.isEmpty() ||
+        engineId.size() > USM_MAX_ID_LENGTH)
+        return false;
+    if (boots || time)
+        set_enginetime(reinterpret_cast<const u_char *>(engineId.constData()),
+                       size_t(engineId.size()), boots, time, TRUE);
+    return SeedUsmSession(
+        user, reinterpret_cast<const u_char *>(engineId.constData()),
+        size_t(engineId.size()));
+}
+
+bool FillSessionUsmKeys(netsnmp_session *config, const EngineUsmUser &user)
+{
+    // The request side (stage 5b): the session carries the profile's
+    // protocol OIDs and Ku's; the library's post-probe hook creates the
+    // user from them against the target's engine identity. The filled
+    // session's protocol allocations move to the caller's config; the
+    // engine identity and name scratch dies here.
+    u_char localId[USM_MAX_ID_LENGTH];
+    const size_t localLen = snmpv3_get_engineID(localId, sizeof(localId));
+    if (localLen == 0)
+        return false;
+    netsnmp_session seed;
+    if (!FillUsmSessionFields(user, localId, localLen, &seed))
+        return false;
+    config->securityLevel = seed.securityLevel;
+    config->securityAuthProto = seed.securityAuthProto;
+    config->securityAuthProtoLen = seed.securityAuthProtoLen;
+    memcpy(config->securityAuthKey, seed.securityAuthKey,
+           seed.securityAuthKeyLen);
+    config->securityAuthKeyLen = seed.securityAuthKeyLen;
+    config->securityPrivProto = seed.securityPrivProto;
+    config->securityPrivProtoLen = seed.securityPrivProtoLen;
+    memcpy(config->securityPrivKey, seed.securityPrivKey,
+           seed.securityPrivKeyLen);
+    config->securityPrivKeyLen = seed.securityPrivKeyLen;
+    free(seed.securityEngineID);
+    free(seed.securityName);
+    return true;
 }
 
 }  // namespace SnmpB
