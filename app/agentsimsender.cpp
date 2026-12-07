@@ -199,10 +199,15 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
                             &session->securityAuthKeyLen) == SNMPERR_SUCCESS)
             {
                 // The derived key handed over as the already-localized
-                // key, so the user seed skips its own derivation: the
-                // spike S4 recipe.
-                session->securityAuthLocalKey = session->securityAuthKey;
-                session->securityAuthLocalKeyLen = session->securityAuthKeyLen;
+                // key, so the user seed skips its own derivation (the
+                // spike S4 recipe). Heap-owned: the session close frees
+                // the local-key pointer, and an interior pointer into
+                // the key array is an invalid free there (spike S6).
+                session->securityAuthLocalKey = reinterpret_cast<u_char *>(
+                    netsnmp_memdup_nt(session->securityAuthKey,
+                                      session->securityAuthKeyLen, nullptr));
+                session->securityAuthLocalKeyLen =
+                    session->securityAuthKeyLen;
             }
         }
         if (priv)
@@ -213,15 +218,22 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
             session->securityPrivProtoLen = privLen;
             const QByteArray pass = spec.privPassphrase.toUtf8();
             session->securityPrivKeyLen = USM_PRIV_KU_LEN;
-            if (generate_Ku(session->securityPrivProto,
-                            session->securityPrivProtoLen,
+            // The privacy key's Ku is derived with the AUTH protocol's
+            // hash, not the privacy protocol's (RFC 3414 A.2; spike S6
+            // measured the wrong-key encryption end to end).
+            if (generate_Ku(session->securityAuthProto,
+                            session->securityAuthProtoLen,
                             reinterpret_cast<const u_char *>(pass.constData()),
                             pass.size(),
                             session->securityPrivKey,
                             &session->securityPrivKeyLen) == SNMPERR_SUCCESS)
             {
-                session->securityPrivLocalKey = session->securityPrivKey;
-                session->securityPrivLocalKeyLen = session->securityPrivKeyLen;
+                // Heap-owned like the auth local key (spike S6).
+                session->securityPrivLocalKey = reinterpret_cast<u_char *>(
+                    netsnmp_memdup_nt(session->securityPrivKey,
+                                      session->securityPrivKeyLen, nullptr));
+                session->securityPrivLocalKeyLen =
+                    session->securityPrivKeyLen;
             }
         }
     }
