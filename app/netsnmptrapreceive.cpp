@@ -10,6 +10,10 @@
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
 #include <net-snmp/library/snmp_api.h>
+#include <net-snmp/library/snmpusm.h>
+#include <net-snmp/library/snmpv3.h>
+#include <net-snmp/library/keytools.h>
+#include <net-snmp/library/transform_oids.h>
 #include <net-snmp/library/callback.h>
 #include <net-snmp/library/snmp_alarm.h>
 #include <net-snmp/library/snmp_transport.h>
@@ -138,6 +142,147 @@ QString V1NotifyOid(long generic, long specific, const QString &enterprise)
     return QStringLiteral("%1.0.%2").arg(enterprise).arg(specific);
 }
 
+
+/* The USM profile store's protocol ints as net-snmp's protocol OIDs
+ * (transform_oids.h). usmAES128PrivProtocol is a pointer in the header
+ * ("backwards compat") - OID_LENGTH of it is 2, not 10, and the
+ * priv-protocol lookup fails on the shortened OID (spike S6), so AES-128
+ * reads through usmAESPrivProtocol. IDEA has no net-snmp algorithm and
+ * yields nullptr: the seed skips such a user with a warning. */
+const oid *AuthProtoOid(int proto, size_t *len)
+{
+    switch (proto)
+    {
+    case 1:  *len = OID_LENGTH(usmHMACMD5AuthProtocol);
+             return usmHMACMD5AuthProtocol;
+    case 2:  *len = OID_LENGTH(usmHMACSHA1AuthProtocol);
+             return usmHMACSHA1AuthProtocol;
+    case 3:  *len = OID_LENGTH(usmHMAC128SHA224AuthProtocol);
+             return usmHMAC128SHA224AuthProtocol;
+    case 4:  *len = OID_LENGTH(usmHMAC192SHA256AuthProtocol);
+             return usmHMAC192SHA256AuthProtocol;
+    case 5:  *len = OID_LENGTH(usmHMAC256SHA384AuthProtocol);
+             return usmHMAC256SHA384AuthProtocol;
+    case 6:  *len = OID_LENGTH(usmHMAC384SHA512AuthProtocol);
+             return usmHMAC384SHA512AuthProtocol;
+    default: *len = 0; return nullptr;
+    }
+}
+
+const oid *PrivProtoOid(int proto, size_t *len)
+{
+    switch (proto)
+    {
+    case 1:  *len = OID_LENGTH(usmDESPrivProtocol);
+             return usmDESPrivProtocol;
+    // 3DES: removed from net-snmp (absent from transform_oids.h); the
+    // seed skips such a profile with a warning, like IDEA.
+    case 4:  *len = OID_LENGTH(usmAESPrivProtocol);
+             return usmAESPrivProtocol;
+    case 5:  *len = OID_LENGTH(usmAES192PrivProtocol);
+             return usmAES192PrivProtocol;
+    case 6:  *len = OID_LENGTH(usmAES256PrivProtocol);
+             return usmAES256PrivProtocol;
+    default: *len = 0; return nullptr;
+    }
+}
+
+/* One profile as a USM user, bound to this installation's engine
+ * identity (a NULL session engineID makes the library bind the local
+ * one, spike S6). The keys localize against that identity; the privacy
+ * key's Ku is derived with the AUTH protocol's hash (RFC 3414 A.2) -
+ * the same recipe the sender's FillSession follows. False when the
+ * profile cannot be honored (IDEA, or privacy without authentication):
+ * the caller warns and carries the rest. */
+bool SeedUsmUser(const EngineUsmUser &user)
+{
+    size_t auth_len = 0;
+    size_t priv_len = 0;
+    const oid *auth = AuthProtoOid(user.authProto, &auth_len);
+    const oid *priv = PrivProtoOid(user.privProto, &priv_len);
+    if (user.name.trimmed().isEmpty())
+        return false;
+    if (user.privProto != 0 && (user.authProto == 0 || !auth || !priv))
+        return false;   // RFC 3414: privacy rides on authentication
+    if (user.authProto != 0 && !auth)
+        return false;
+    if (user.privProto != 0 && !priv)
+        return false;
+
+    // The user binds to THIS installation's engine identity: the
+    // library's create-from-session refuses a session with no engine ID
+    // (a silent no-op, spike S6), and net-snmp has no name-only wildcard
+    // - engine users bind per engine.
+    u_char localId[USM_MAX_ID_LENGTH];
+    const size_t localLen =
+        snmpv3_get_engineID(localId, sizeof(localId));
+    if (localLen == 0)
+        return false;
+
+    snmp_session seed;
+    snmp_sess_init(&seed);
+    seed.version = SNMP_VERSION_3;
+    seed.securityEngineID = reinterpret_cast<u_char *>(
+        netsnmp_memdup_nt(localId, localLen, nullptr));
+    seed.securityEngineIDLen = static_cast<int>(localLen);
+    const QByteArray name = user.name.toUtf8();
+    seed.securityName = reinterpret_cast<char *>(
+        netsnmp_memdup_nt(name.constData(),
+                          static_cast<size_t>(name.size()), nullptr));
+    seed.securityNameLen = static_cast<int>(name.size());
+    seed.securityModel = SNMP_SEC_MODEL_USM;
+    seed.securityLevel = user.privProto != 0 ? SNMP_SEC_LEVEL_AUTHPRIV
+                         : user.authProto != 0 ? SNMP_SEC_LEVEL_AUTHNOPRIV
+                                               : SNMP_SEC_LEVEL_NOAUTH;
+    if (auth)
+    {
+        seed.securityAuthProto = static_cast<oid *>(
+            netsnmp_memdup_nt(auth, auth_len * sizeof(oid), nullptr));
+        seed.securityAuthProtoLen = static_cast<int>(auth_len);
+        const QByteArray pass = user.authPass.toUtf8();
+        seed.securityAuthKeyLen = USM_AUTH_KU_LEN;
+        if (generate_Ku(seed.securityAuthProto, seed.securityAuthProtoLen,
+                        reinterpret_cast<const u_char *>(pass.constData()),
+                        static_cast<size_t>(pass.size()),
+                        seed.securityAuthKey,
+                        &seed.securityAuthKeyLen) != SNMPERR_SUCCESS)
+        {
+            free(seed.securityEngineID);
+            free(seed.securityName);
+            free(seed.securityAuthProto);
+            return false;
+        }
+    }
+    if (priv)
+    {
+        seed.securityPrivProto = static_cast<oid *>(
+            netsnmp_memdup_nt(priv, priv_len * sizeof(oid), nullptr));
+        seed.securityPrivProtoLen = static_cast<int>(priv_len);
+        const QByteArray pass = user.privPass.toUtf8();
+        seed.securityPrivKeyLen = USM_PRIV_KU_LEN;
+        // The AUTH protocol's hash derives the privacy key (RFC 3414
+        // A.2, spike S6's measured recipe).
+        if (generate_Ku(seed.securityAuthProto, seed.securityAuthProtoLen,
+                        reinterpret_cast<const u_char *>(pass.constData()),
+                        static_cast<size_t>(pass.size()),
+                        seed.securityPrivKey,
+                        &seed.securityPrivKeyLen) != SNMPERR_SUCCESS)
+        {
+            free(seed.securityEngineID);
+            free(seed.securityName);
+            free(seed.securityAuthProto);
+            free(seed.securityPrivProto);
+            return false;
+        }
+    }
+    const int rc = usm_create_user_from_session(&seed);
+    free(seed.securityEngineID);
+    free(seed.securityName);
+    free(seed.securityAuthProto);
+    free(seed.securityPrivProto);
+    return rc == SNMPERR_SUCCESS;
+}
+
 }  // namespace
 
 NetSnmpTrapReceiver::NetSnmpTrapReceiver(QObject *parent)
@@ -153,13 +298,25 @@ NetSnmpTrapReceiver::~NetSnmpTrapReceiver()
     Stop();
 }
 
-bool NetSnmpTrapReceiver::Listen(const QStringList &specs, TrapFn callback,
-                                 void *cbdata, QString *error)
+bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
+                                 const QVector<EngineUsmUser> &users,
+                                 TrapFn callback, void *cbdata, QString *error)
 {
     NetSnmpRuntime::Init();
 
     trap_fn_ = std::move(callback);
     trap_cbdata_ = cbdata;
+
+    // The users before the listeners open: a v3 notification arriving in
+    // the first pump pass authenticates against them.
+    for (const EngineUsmUser &user : users)
+    {
+        if (!SeedUsmUser(user))
+            qWarning("SnmpB: the USM user %s cannot be used by the trap "
+                     "receiver; notifications for it are rejected by the "
+                     "engine",
+                     user.name.toUtf8().constData());
+    }
 
     for (const QString &spec : specs)
     {
@@ -170,7 +327,6 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs, TrapFn callback,
         // snmptrapd's - open the transport explicitly, then snmp_add it.
         netsnmp_transport *transport =
             netsnmp_transport_open_server("snmptrap", spec.toLatin1());
-        if (!transport)
         if (!transport)
         {
             *error = QObject::tr("The trap listener %1 could not be bound: "
@@ -357,7 +513,10 @@ int NetSnmpTrapReceiver::ReceiveCallback(int op, snmp_session *session,
     case SNMP_VERSION_3:  note.version = EngineVersion::V3;  break;
     default: break;
     }
-    if (pdu->community)
+    // For v3 the library puts the securityName in the community field;
+    // the seam leaves it empty there (the snmp++ adapter's shape - the
+    // parity target) and carries the level instead.
+    if (pdu->community && pdu->version != SNMP_VERSION_3)
         note.community = QString::fromLatin1(
             reinterpret_cast<const char *>(pdu->community),
             static_cast<int>(pdu->community_len));
@@ -463,6 +622,31 @@ int NetSnmpTrapReceiver::ReceiveCallback(int op, snmp_session *session,
             response->version = pdu->version;
             response->securityModel = pdu->securityModel;
             response->securityLevel = pdu->securityLevel;
+            response->msgid = pdu->msgid;
+            // The sender's pending-request verification compares the
+            // security name and the context fields against the original
+            // request (snmpv3_verify_msg), and the response build reads
+            // its security material from the received message's state
+            // reference - not the listener session's, which carries
+            // none (spike S6). Ownership moves: the received pdu is
+            // freed when the callback returns.
+            response->securityStateRef = pdu->securityStateRef;
+            pdu->securityStateRef = nullptr;
+            response->securityName = reinterpret_cast<char *>(
+                netsnmp_memdup_nt(pdu->securityName,
+                                  static_cast<size_t>(pdu->securityNameLen),
+                                  nullptr));
+            response->securityNameLen = pdu->securityNameLen;
+            response->contextEngineID = reinterpret_cast<u_char *>(
+                netsnmp_memdup_nt(pdu->contextEngineID,
+                                  static_cast<size_t>(pdu->contextEngineIDLen),
+                                  nullptr));
+            response->contextEngineIDLen = pdu->contextEngineIDLen;
+            response->contextName = static_cast<char *>(
+                netsnmp_memdup_nt(pdu->contextName,
+                                  static_cast<size_t>(pdu->contextNameLen),
+                                  nullptr));
+            response->contextNameLen = pdu->contextNameLen;
             // The destination: without the received datagram's
             // transport_data the send has no target (spike S5).
             if (pdu->transport_data)

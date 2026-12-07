@@ -58,8 +58,9 @@ public:
 
     /* Notification reception (stage 1c): the app-owned TrapReceiver
      * behind the contract. */
-    bool Listen(const QStringList &specs, TrapFn callback, void *cbdata,
-                QString *error) override;
+    bool Listen(const QStringList &specs,
+                const QVector<EngineUsmUser> &users, TrapFn callback,
+                void *cbdata, QString *error) override;
     void Unlisten() override;
     bool IsListening() const override;
     QString ListenerDescribe() const override;

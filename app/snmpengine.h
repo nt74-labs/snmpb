@@ -149,6 +149,20 @@ struct EngineNotification
     QString detail;                 // the reject reason, for failures
 };
 
+/* One USM user as the receiver seeds it (stage 3b): the profile
+ * store's protocol ints (auth 0 none, 1 MD5, 2 SHA1, 3 SHA-224,
+ * 4 SHA-256, 5 SHA-384, 6 SHA-512; priv 0 none, 1 DES, 2 3DES,
+ * 3 IDEA, 4 AES-128, 5 AES-192, 6 AES-256), the passphrases in UTF-8.
+ * The engine localizes the keys against its own identity (RFC 3414). */
+struct EngineUsmUser
+{
+    QString name;
+    int authProto = 0;
+    QString authPass;
+    int privProto = 0;
+    QString privPass;
+};
+
 /* The trap delivery callback. Failures arrive with an empty pdu and
  * the reason in `detail`. */
 using TrapFn = std::function<void(const EngineNotification &note,
@@ -225,7 +239,8 @@ public:
      * with `note.pdu` empty and `detail` naming the reason) arrives
      * through `callback`. The specs are "udp:162", "udp6:162", ... -
      * the same wording the trap panel's status line shows. */
-    virtual bool Listen(const QStringList &specs, TrapFn callback,
+    virtual bool Listen(const QStringList &specs,
+                        const QVector<EngineUsmUser> &users, TrapFn callback,
                         void *cbdata, QString *error) = 0;
     virtual void Unlisten() = 0;
     virtual bool IsListening() const = 0;

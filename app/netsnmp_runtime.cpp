@@ -10,6 +10,8 @@
 #include <net-snmp/library/snmp_api.h>
 #include <net-snmp/library/snmp_impl.h>
 #include <net-snmp/library/system.h>
+#include <net-snmp/library/snmpv3.h>
+#include <net-snmp/library/lcd_time.h>
 
 #include <QDir>
 #include <QtGlobal>
@@ -58,6 +60,31 @@ void Init(const QStringList &mibDirs)
                            NETSNMP_DS_LIB_ALARM_DONT_USE_SIG, 1);
 
     init_snmp("snmpb");
+}
+
+void SetEngineIdentity(const QByteArray &engineId)
+{
+    if (!initialized || engineId.isEmpty())
+        return;
+
+    // Verbatim: the application's identity is not a config-file
+    // suggestion (spike S6: set_exact_engineID is the 5.9 setter; the
+    // engineBootsAndTime setter is declared but not exported in the
+    // distro build, so the boots stay at the library's default).
+    if (set_exact_engineID(reinterpret_cast<const u_char *>(
+                               engineId.constData()),
+                           static_cast<size_t>(engineId.size()))
+        != SNMPERR_SUCCESS)
+        return;
+
+    // Our own engine-time record: the response build reads the
+    // authoritative engine's boots/time from the LCD, and without this
+    // entry an INFORM echo went out stamped (0,0) - the peer's
+    // timeliness check rejected it (spike S6).
+    set_enginetime(reinterpret_cast<const u_char *>(engineId.constData()),
+                   static_cast<size_t>(engineId.size()),
+                   snmpv3_local_snmpEngineBoots(),
+                   snmpv3_local_snmpEngineTime(), TRUE);
 }
 
 void Pump()

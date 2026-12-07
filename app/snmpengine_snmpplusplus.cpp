@@ -587,9 +587,15 @@ QString SnmpPlusPlusEngine::TargetLabel() const
     return QString::fromLatin1(address.get_printable());
 }
 
-bool SnmpPlusPlusEngine::Listen(const QStringList &specs, TrapFn callback,
-                                void *cbdata, QString *error)
+bool SnmpPlusPlusEngine::Listen(const QStringList &specs,
+                                const QVector<EngineUsmUser> &users,
+                                TrapFn callback, void *cbdata, QString *error)
 {
+    // The users param is the net-snmp receiver's seeding contract; this
+    // engine's USM users live in the session's own v3MP (loaded from
+    // the profile store) and stage 5 reconciles the two. Unused here.
+    Q_UNUSED(users)
+
     if (!traps_)
         traps_.reset(new TrapReceiver(Sess(), this));
 

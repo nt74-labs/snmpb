@@ -12,11 +12,13 @@
 
 #include "agentsimsender.h"
 #include "netsnmp_runtime.h"
+
 #include "netsnmptrapreceive.h"
 
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
 #include <net-snmp/library/snmp_api.h>
+#include <net-snmp/library/snmpv3.h>
 #include <net-snmp/library/callback.h>
 #include <net-snmp/library/snmp_alarm.h>
 #include <net-snmp/library/snmp_impl.h>
@@ -101,6 +103,8 @@ private slots:
     void v1TrapArrivesWithItsHeaderFields();
     void v2cTrapArrivesWithItsNotificationIdentity();
     void informIsAnsweredOnTheReceivedSession();
+    void v3TrapArrivesWithItsSecurityFields();
+    void v3InformIsAnsweredOnTheReceivedSession();
     void cleanupTestCase();
 
 private:
@@ -110,7 +114,49 @@ private:
 void TestNetSnmpTrapReceive::initTestCase()
 {
     NetSnmpRuntime::Init();
+    // The installation's v3 identity: the USM users localize against it
+    // and the simulator's v3 notifications present it (spike S6).
+    static const QByteArray identity(
+        "\xff\x78\x00\x00\x01\x02\x03\x04\x05\x06");
+    NetSnmpRuntime::SetEngineIdentity(identity);
 }
+
+namespace
+{
+// The engine boots/time the simulator's v3 notifications must present:
+// the receiver's timeliness check compares them against its own record
+// (spike S6). In-process both sides read the same engine.
+NotificationSpec V3Spec(unsigned short port, bool inform)
+{
+    NotificationSpec spec;
+    spec.version = NotificationVersion::V3;
+    spec.inform = inform;
+    spec.host = QStringLiteral("127.0.0.1");
+    spec.port = port;
+    spec.securityName = QStringLiteral("trapuser");
+    spec.securityLevel = 3;
+    spec.authProto = AgentSim::AuthProto::Sha1;
+    spec.authPassphrase = QStringLiteral("trapauthpass");
+    spec.privProto = AgentSim::PrivProto::Aes128;
+    spec.privPassphrase = QStringLiteral("trappass");
+    spec.engineId = QByteArrayLiteral("\xff\x78\x00\x00\x01\x02"
+                                      "\x03\x04\x05\x06");
+    spec.boots = snmpv3_local_snmpEngineBoots();
+    spec.seconds = snmpv3_local_snmpEngineTime();
+    return spec;
+}
+
+QVector<EngineUsmUser> TrapUsers()
+{
+    EngineUsmUser user;
+    user.name = QStringLiteral("trapuser");
+    user.authProto = 2;             // SHA-1, the profile store's ints
+    user.authPass = QStringLiteral("trapauthpass");
+    user.privProto = 4;             // AES-128
+    user.privPass = QStringLiteral("trappass");
+    return {user};
+}
+}  // namespace
 
 bool TestNetSnmpTrapReceive::PumpUntil(std::function<bool()> done,
                                        int milliseconds)
@@ -134,7 +180,7 @@ void TestNetSnmpTrapReceive::v1TrapArrivesWithItsHeaderFields()
 
     int notifications = 0;
     EngineNotification delivered;
-    QVERIFY(receiver.Listen({QStringLiteral("udp:0")},
+    QVERIFY(receiver.Listen({QStringLiteral("udp:0")}, {},
                             [&](const EngineNotification &note, void *)
                             {
                                 notifications++;
@@ -182,7 +228,7 @@ void TestNetSnmpTrapReceive::v2cTrapArrivesWithItsNotificationIdentity()
 
     int notifications = 0;
     EngineNotification delivered;
-    QVERIFY(receiver.Listen({QStringLiteral("udp:0")},
+    QVERIFY(receiver.Listen({QStringLiteral("udp:0")}, {},
                             [&](const EngineNotification &note, void *)
                             {
                                 notifications++;
@@ -234,7 +280,7 @@ void TestNetSnmpTrapReceive::informIsAnsweredOnTheReceivedSession()
     EngineNotification delivered;
     bool answered = false;
     QString answerError;
-    QVERIFY(receiver.Listen({QStringLiteral("udp:0")},
+    QVERIFY(receiver.Listen({QStringLiteral("udp:0")}, {},
                             [&](const EngineNotification &note, void *)
                             {
                                 notifications++;
@@ -270,6 +316,94 @@ void TestNetSnmpTrapReceive::informIsAnsweredOnTheReceivedSession()
 
     // The acknowledgement comes back to the sender as a RESPONSE with
     // the inform's request id.
+    QVERIFY2(PumpUntil([&] { return sender.event.type != 0; }, 3000),
+             "the acknowledgement never reached the sender");
+    QCOMPARE(sender.event.op, NETSNMP_CALLBACK_OP_RECEIVED_MESSAGE);
+    QCOMPARE(sender.event.type, SNMP_MSG_RESPONSE);
+    QCOMPARE(sender.event.reqid, delivered.pdu.requestId);
+
+    sender.Close();
+}
+
+void TestNetSnmpTrapReceive::v3TrapArrivesWithItsSecurityFields()
+{
+    NetSnmpTrapReceiver receiver;
+
+    int notifications = 0;
+    EngineNotification delivered;
+    QVERIFY(receiver.Listen({QStringLiteral("udp:0")}, TrapUsers(),
+                            [&](const EngineNotification &note, void *)
+                            {
+                                notifications++;
+                                delivered = note;
+                            },
+                            nullptr, nullptr));
+    const auto ports = receiver.BoundPorts();
+    QCOMPARE(ports.size(), 1);
+
+    // A v3 authPriv linkDown from the simulator's sender model.
+    NotificationSpec spec = V3Spec(ports.first(), false);
+    spec.notifyOid = QStringLiteral("1.3.6.1.6.3.1.1.5.3");
+    spec.uptimeCs = 4321;
+
+    Sender sender;
+    QVERIFY(sender.Open(spec));
+    QVERIFY(sender.Send(spec));
+
+    QVERIFY2(PumpUntil([&] { return notifications > 0; }, 3000),
+             "the v3 trap never arrived");
+    QCOMPARE(notifications, 1);
+    QCOMPARE(delivered.version, EngineVersion::V3);
+    QCOMPARE(delivered.pdu.type, EnginePduType::Trap);
+    QCOMPARE(delivered.securityLevel, 3);
+    // The seam leaves the community empty for v3 (the snmp++ adapter's
+    // shape); the identity rides the security fields.
+    QVERIFY(delivered.community.isEmpty());
+    QCOMPARE(delivered.pdu.notifyId, QStringLiteral("1.3.6.1.6.3.1.1.5.3"));
+    QCOMPARE(delivered.pdu.timestamp, 4321ULL);
+    QCOMPARE(delivered.sourceAddress, QStringLiteral("127.0.0.1"));
+
+    sender.Close();
+}
+
+void TestNetSnmpTrapReceive::v3InformIsAnsweredOnTheReceivedSession()
+{
+    NetSnmpTrapReceiver receiver;
+
+    int notifications = 0;
+    EngineNotification delivered;
+    bool answered = false;
+    QString answerError;
+    QVERIFY(receiver.Listen({QStringLiteral("udp:0")}, TrapUsers(),
+                            [&](const EngineNotification &note, void *)
+                            {
+                                notifications++;
+                                delivered = note;
+                                EnginePdu reply;
+                                reply.requestId = note.pdu.requestId;
+                                answered = receiver.ReplyInform(
+                                    reply, note.sourceAddress,
+                                    note.sourcePort, &answerError);
+                            },
+                            nullptr, nullptr));
+    const auto ports = receiver.BoundPorts();
+    QCOMPARE(ports.size(), 1);
+
+    NotificationSpec spec = V3Spec(ports.first(), true);
+    spec.notifyOid = QStringLiteral("1.3.6.1.6.3.1.1.5.1");
+
+    Sender sender;
+    QVERIFY(sender.Open(spec));
+    QVERIFY(sender.Send(spec));
+
+    QVERIFY2(PumpUntil([&] { return notifications > 0; }, 3000),
+             "the v3 inform never arrived");
+    QCOMPARE(delivered.pdu.type, EnginePduType::Inform);
+    QCOMPARE(delivered.securityLevel, 3);
+    QVERIFY2(answered, qPrintable(answerError));
+
+    // The acknowledgement comes back authenticated: the sender's USM
+    // verifies the echo's security material (spike S6's measured flow).
     QVERIFY2(PumpUntil([&] { return sender.event.type != 0; }, 3000),
              "the acknowledgement never reached the sender");
     QCOMPARE(sender.event.op, NETSNMP_CALLBACK_OP_RECEIVED_MESSAGE);

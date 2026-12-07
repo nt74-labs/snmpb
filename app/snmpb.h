@@ -140,7 +140,10 @@ private:
 private:
     Ui_MainW w;
     AgentProfileManager *apm;
-    USMProfileManager *upm;
+    // Null until the managers are constructed: the Agent's
+    // constructor starts the trap receiver first (stage 3b), and the
+    // receiver's USM users come from this manager.
+    USMProfileManager *upm = nullptr;
     Preferences *prefs;
 
     MibModule *modules;

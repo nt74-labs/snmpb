@@ -37,12 +37,16 @@ public:
     /* Bind one listener per spec ("udp:162", "udp6:162", ...; the same
      * wording the trap panel's status line shows) and route every decoded
      * notification - and every rejected message - through `callback`.
-     * False with *error filled when a spec cannot be bound. */
-    bool Listen(const QStringList &specs, TrapFn callback, void *cbdata,
-                QString *error);
+     * The USM users are seeded into the engine's user table bound to this
+     * installation's identity (engine users bind per engine in net-snmp,
+     * spike S6; a trap from an engine we hold no user for is rejected by
+     * the library and never reaches `callback`). False with *error filled
+     * when a spec cannot be bound; a user that cannot be seeded only
+     * warns. */
+    bool Listen(const QStringList &specs, const QVector<EngineUsmUser> &users,
+                TrapFn callback, void *cbdata, QString *error);
     void Stop();
     bool IsRunning() const;
-    /* The bound listeners, comma-joined ("udp:162, udp6:162"). */
     /* The bound listeners, comma-joined ("udp:162, udp6:162"). */
     QString Describe() const;
     /* The ports actually bound, in spec order (an ephemeral "udp:0"
