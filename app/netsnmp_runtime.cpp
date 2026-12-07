@@ -87,6 +87,18 @@ void SetEngineIdentity(const QByteArray &engineId)
                    snmpv3_local_snmpEngineTime(), TRUE);
 }
 
+QString DottedOid(const unsigned long *values, size_t length)
+{
+    QString out;
+    for (size_t i = 0; i < length; i++)
+    {
+        if (i)
+            out += QLatin1Char('.');
+        out += QString::number(static_cast<quint32>(values[i]));
+    }
+    return out;
+}
+
 void Pump()
 {
     fd_set fds;

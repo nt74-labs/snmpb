@@ -267,6 +267,42 @@ void USMProfileManager::Execute ()
     }
 }
 
+QStringList USMProfileManager::EngineUserNames()
+{
+    QStringList names;
+    USM *usm = s->AgentObj()->GetUSMObj();
+    if (!usm)
+        return names;
+    for (const UsmUserNameTableEntry *u = usm->peek_first_user(); u;
+         u = usm->peek_next_user(u))
+        names.append(QString::fromLatin1(
+            u->usmUserSecurityName.get_printable()));
+    return names;
+}
+
+QVector<USMProfileManager::EngineUsmRow> USMProfileManager::EngineUsmTable()
+{
+    QVector<EngineUsmRow> rows;
+    USM *usm = s->AgentObj()->GetUSMObj();
+    if (!usm)
+        return rows;
+    for (const UsmUserNameTableEntry *u = usm->peek_first_user(); u;
+         u = usm->peek_next_user(u))
+    {
+        EngineUsmRow row;
+        row.name = QString::fromLatin1(
+            u->usmUserSecurityName.get_printable());
+        row.authproto = u->usmUserAuthProtocol;
+        row.privproto = u->usmUserPrivProtocol;
+        row.authpass = QByteArray((const char *) u->authPassword,
+                                  int(u->authPasswordLength));
+        row.privpass = QByteArray((const char *) u->privPassword,
+                                  int(u->privPasswordLength));
+        rows.append(row);
+    }
+    return rows;
+}
+
 QVector<USMProfileState> USMProfileManager::Users() const
 {
     return SnapshotUsers();

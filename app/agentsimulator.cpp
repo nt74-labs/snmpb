@@ -29,19 +29,26 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 #include <QtNetwork/QSslCertificate>
 #include <QtNetwork/QSslConfiguration>
 #include <QtNetwork/QSslKey>
 #include <QtNetwork/QSslSocket>
 
-#include <snmp_pp/snmp_pp.h>
-#include <snmp_pp/snmpmsg.h>
+// The responder's wire half lives in agentsimresponderwire.cpp: the
+// two stacks' headers cannot share a translation unit
+// (variable_list/snmp_pdu/snmp_callback collide), and this TU includes
+// agent.h, which drags snmp++ in. The USM combo's rows come from the
+// snmp++-side manager (EngineUserNames/EngineUsmTable).
 
+#include "agentsimresponder.h"
+#include "agentsimresponderwire.h"
 #include "engineid.h"
 #include "mibmodule.h"
 #include "netsnmp_runtime.h"
+#include "usmprofile.h"
 #include "agent.h"
-#include "engineid.h"
 namespace
 {
 // The defaults behind the dialog's knobs. 10161 needs no privilege and
@@ -372,20 +379,12 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
         // The security level starts at what the selected user can do;
         // the user may lower it (raising it past the user's protocols
         // fails at send time).
-        USM *usm = s_->AgentObj()->GetUSMObj();
-        if (!usm)
-            return;
-        for (const UsmUserNameTableEntry *u = usm->peek_first_user();
-             u; u = usm->peek_next_user(u))
+        for (const auto &row : s_->UPManagerObj()->EngineUsmTable())
         {
-            if (QString::fromLatin1(u->usmUserSecurityName
-                                        .get_printable()) !=
-                send_usm_->currentText())
+            if (row.name != send_usm_->currentText())
                 continue;
-            const bool auth = u->usmUserAuthProtocol !=
-                              SNMP_AUTHPROTOCOL_NONE;
-            const bool priv = u->usmUserPrivProtocol !=
-                              SNMP_PRIVPROTOCOL_NONE;
+            const bool auth = row.authproto != SNMP_AUTHPROTOCOL_NONE;
+            const bool priv = row.privproto != SNMP_PRIVPROTOCOL_NONE;
             send_level_->setCurrentIndex(auth ? (priv ? 2 : 1) : 0);
             break;
         }
@@ -783,103 +782,36 @@ void AgentSimulatorDialog::Handle(const QByteArray &datagram,
 {
     requests_++;
 
-    SnmpMessage message;
-    // SnmpMessage::load only reads the buffer but takes a non-const
-    // pointer; the cast is safe.
-    if (message.load(reinterpret_cast<unsigned char *>(
-                         const_cast<char *>(datagram.data())),
-                     datagram.size()) != SNMP_CLASS_SUCCESS)
-    {
-        Count(tr("Request %1: undecodable datagram, dropped")
-                  .arg(requests_));
+    // The decode, the community check, the answer and its encoding are
+    // the wire half's (agentsimresponderwire.cpp); this half owns the
+    // counters, the log and the send scheduling.
+    QByteArray answer;
+    QString log;
+    bool answered = false;
+    AgentSimResponderWire::HandleRequest(
+        datagram, view_, quint64(uptime_.elapsed() / 10),
+        bulk_cap_->value(), community_->text(), dropEvery_->value(),
+        truncate_->isChecked(), requests_, &answer, &log, &answered);
+    if (!log.isEmpty())
+        Count(log);
+    if (answer.isEmpty())
         return;
-    }
 
-    Pdu request;
-    OctetStr community;
-    snmp_version version = version1;
-    if (message.unload(request, community, version) != SNMP_CLASS_SUCCESS)
-    {
-        Count(tr("Request %1: undecodable PDU, dropped").arg(requests_));
-        return;
-    }
-
-    // A v2c agent drops a wrong community silently (RFC 3411 s4.2.2):
-    // the protocol cannot distinguish it from a dead agent, which is the
-    // client behaviour the error catalogue already documents.
-    // Both v1 and v2c are served (a real agent answers several
-    // versions); version3 is not (see agentsimulator.h). A wrong community is
-    // dropped silently -- RFC 1157 4.1 / RFC 3584 5.2.1: no response PDU,
-    // the client times out.
-    // Same UTF-8 convention the client uses (see Agent::SetupForProfile).
-    const OctetStr wanted(community_->text().toUtf8().constData());
-    if (version == version3 || community != wanted)
-    {
-        Count(tr("Request %1: refused (%2), dropped")
-                  .arg(requests_)
-                  .arg(version == version3 ? tr("v3 is not served")
-                       : tr("wrong community")));
-        return;
-    }
-
-    Pdu response = AgentSim::Respond(
-        request, view_, long(uptime_.elapsed() / 10),
-        bulk_cap_->value(), version);
-    if (response.get_vb_count() == 0 && response.get_type() == 0)
-    {
-        Count(tr("Request %1: unsupported PDU type %2, dropped")
-                  .arg(requests_).arg(request.get_type()));
-        return;
-    }
-
-    SnmpMessage answer;
-    if (answer.load(response, wanted, version) != SNMP_CLASS_SUCCESS)
-    {
-        Count(tr("Request %1: could not encode the answer").arg(requests_));
-        return;
-    }
-
-    // The fault knobs. Drop uses the request counter: a dropped request
-    // is not answered, so answers_ must not tick for it (the counter row
-    // reads dropped = requests - answered). Delay reschedules the send;
-    // drop skips it; a truncated answer is exactly what the client's TCP
-    // partial-read path should survive.
-    if (dropEvery_->value() > 0 &&
-        (requests_ % dropEvery_->value()) == 0)
-    {
-        Count(tr("Request %1: dropped on purpose").arg(requests_));
-        return;
-    }
-
-    answers_++;
-    // The response's varbind count, not the request's: for a GETBULK the
-    // interesting number is how many the agent actually returned.
-    Count(tr("Request %1: %2 answered (%3 varbinds), %4 answer(s) so far")
-              .arg(requests_)
-              .arg(request.get_type() == sNMP_PDU_GET ? "GET" :
-                   request.get_type() == sNMP_PDU_GETNEXT ? "GETNEXT" :
-                   request.get_type() == sNMP_PDU_SET ? "SET" : "GETBULK")
-              .arg(response.get_vb_count())
-              .arg(answers_));
-
-
-    QByteArray wire(reinterpret_cast<const char *>(answer.data()),
-                    static_cast<int>(answer.len()));
-    if (truncate_->isChecked() && wire.size() > 2)
-        wire.truncate(wire.size() / 2);
+    answers_ += answered ? 1 : 0;
 
     int ms = delay_min_->value();
     if (delay_max_->value() > ms)
         ms = QRandomGenerator::global()->bounded(ms, delay_max_->value() + 1);
     if (ms > 0)
     {
-        QTimer::singleShot(ms, this, [send, wire]() { send(wire); });
+        QTimer::singleShot(ms, this, [send, answer]() { send(answer); });
         return;
     }
-    send(wire);
+    send(answer);
 }
 
 // --- The "Sends traps" section (ADR 0010 stage 2) --------------------
+
 
 // The snmp++ USM table as the combo's rows. The table is the same one
 // the trap receiver authenticates from, so a v3 self-test (send from
@@ -887,13 +819,9 @@ void AgentSimulatorDialog::Handle(const QByteArray &datagram,
 void AgentSimulatorDialog::FillUsmUsers()
 {
     send_usm_->clear();
-    USM *usm = s_->AgentObj()->GetUSMObj();
-    if (!usm)
-        return;
-    for (const UsmUserNameTableEntry *u = usm->peek_first_user(); u;
-         u = usm->peek_next_user(u))
-        send_usm_->addItem(QString::fromLatin1(
-            u->usmUserSecurityName.get_printable()));
+    const QStringList names = s_->UPManagerObj()->EngineUserNames();
+    for (const QString &name : names)
+        send_usm_->addItem(name);
 }
 
 // The app's USM table's snmp++ protocol constants as the sender
@@ -976,32 +904,26 @@ bool AgentSimulatorDialog::BuildSendSpec(AgentSim::NotificationSpec *spec,
         spec->securityLevel = send_level_->currentIndex() + 1;
         // The user's material from the app's USM table: the same
         // record the receiver authenticates from.
-        USM *usm = s_->AgentObj()->GetUSMObj();
-        const UsmUserNameTableEntry *user = nullptr;
-        for (const UsmUserNameTableEntry *u = usm ? usm->peek_first_user()
-                                                  : nullptr;
-             u; u = usm->peek_next_user(u))
-        {
-            if (QString::fromLatin1(u->usmUserSecurityName
-                                        .get_printable()) ==
-                spec->securityName)
-            {
-                user = u;
-                break;
-            }
-        }
-        if (!user)
+        // The user's material from the app's USM table (the plain rows
+        // the snmp++-side manager reads): the same record the receiver
+        // authenticates from.
+        const auto rows = s_->UPManagerObj()->EngineUsmTable();
+        const auto row = std::find_if(rows.cbegin(), rows.cend(),
+                                      [&spec](const auto &candidate)
+                                      { return candidate.name ==
+                                               spec->securityName; });
+        if (row == rows.cend())
         {
             *error = tr("The USM user %1 is not in the application's "
                         "user table (USM Profiles).").arg(spec->securityName);
             return false;
         }
-        spec->authProto = ToAuthProto(user->usmUserAuthProtocol);
-        spec->privProto = ToPrivProto(user->usmUserPrivProtocol);
+        spec->authProto = ToAuthProto(row->authproto);
+        spec->privProto = ToPrivProto(row->privproto);
         spec->authPassphrase = QString::fromUtf8(
-            (const char *)user->authPassword, user->authPasswordLength);
+            row->authpass.constData(), row->authpass.size());
         spec->privPassphrase = QString::fromUtf8(
-            (const char *)user->privPassword, user->privPasswordLength);
+            row->privpass.constData(), row->privpass.size());
         // The engine identity is the application's own (RFC 3411: an
         // engine retains it; the boot counter keys to it). The engine
         // seam owns the counter file's format.

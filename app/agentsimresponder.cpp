@@ -6,41 +6,87 @@
 // successor, GETBULK repetition) and RFC 3411 s4.2.2 (a v2c agent drops
 // a wrong community silently -- the transport half enforces that).
 //
-// Values are set through the typed snmp++ value objects (Int32, TimeTicks,
-// Counter64, Oid, OctetStr), never through set_value(const char*): that
-// overload always resets the syntax to OCTETS.
+// Stage 4 (ADR 0010): the semantics run on the seam's neutral varbinds
+// (snmpengine.h). The syntax tags are the RFC 2578 tags both engines'
+// constants share (0x02 int, 0x04 octets, 0x05 null, 0x06 oid,
+// 0x43 timeticks, 0x46 counter64, 0x81 noSuchInstance, 0x83
+// endOfMibView) - the wire half maps them 1:1 onto net-snmp's.
 
 #include "agentsimresponder.h"
 
 #include <algorithm>
 
-// The test table's subtree: an enterprise arc that belongs to nobody, so
-// the tool's table can never collide with a real MIB served elsewhere.
-// Columns: 1 Integer, 2 DisplayString, 3 TimeTicks, 4 Counter64.
-namespace { const char *kTableBase = "1.3.6.1.4.1.4711.1"; }
-namespace { const char *kSysUpTime = "1.3.6.1.2.1.1.3.0"; }
-
 namespace AgentSim
 {
 
-// The view must be sorted for GETNEXT/GETBULK; Oid::operator< is subid-wise
-// (oid.h: nCompare), which is the RFC 3411 lexicographic order.
+QVector<quint32> ParseOid(const QString &dotted)
+{
+    QVector<quint32> key;
+    const QStringList parts = dotted.split(QLatin1Char('.'));
+    key.reserve(parts.size());
+    for (const QString &part : parts)
+    {
+        bool ok = false;
+        const quint32 arc = part.toULong(&ok);
+        if (!ok)
+            return {};
+        key.append(arc);
+    }
+    return key;
+}
+
+namespace
+{
+// The test table's subtree: an enterprise arc that belongs to nobody, so
+// the tool's table can never collide with a real MIB served elsewhere.
+// Columns: 1 Integer, 2 DisplayString, 3 TimeTicks, 4 Counter64.
+const char *const kTableBase = "1.3.6.1.4.1.4711.1";
+const char *const kSysUpTime = "1.3.6.1.2.1.1.3.0";
+
+// The RFC 2578 tags the responder answers with (both engines' constants
+// carry the same values; see the file comment).
+constexpr int kSyntaxInt = 0x02;
+constexpr int kSyntaxOctets = 0x04;
+constexpr int kSyntaxNull = 0x05;
+constexpr int kSyntaxOid = 0x06;
+constexpr int kSyntaxTimeTicks = 0x43;
+constexpr int kSyntaxCounter64 = 0x46;
+constexpr int kSyntaxNoSuchInstance = 0x81;
+constexpr int kSyntaxEndOfMibView = 0x83;
+
+// The RFC error statuses (SNMPv2/v1 PDU fields).
+constexpr int kErrorNoSuchName = 2;
+constexpr int kErrorNotWritable = 6;
+
+// A view entry whose answer names `name` (GET names the requested OID,
+// GETNEXT names the successor's own OID). sysUpTime.0 is substituted
+// live so a watcher sees the agent running.
+SnmpB::EngineVb AnswerVb(const ViewEntry &entry, const QString &name, quint64 now)
+{
+    SnmpB::EngineVb vb = entry.value;
+    vb.oid = name;
+    if (vb.syntax == kSyntaxTimeTicks && name == QLatin1String(kSysUpTime))
+        vb.unsignedValue = now;
+    return vb;
+}
+}  // namespace
+
 void SortView(QVector<ViewEntry> &view)
 {
     std::sort(view.begin(), view.end(),
               [](const ViewEntry &a, const ViewEntry &b)
-              { return a.oid < b.oid; });
+              { return a.key < b.key; });
 }
 
 // First view index whose OID is strictly greater than `key`; view.size()
 // when none. Lower bound over a sorted vector.
-int Successor(const QVector<ViewEntry> &view, const Oid &key)
+int Successor(const QVector<ViewEntry> &view, const QVector<quint32> &key)
 {
     int lo = 0, hi = view.size();
     while (lo < hi)
     {
         const int mid = (lo + hi) / 2;
-        if (view[mid].oid < key || view[mid].oid == key)
+        if (view[mid].key <= key)
             lo = mid + 1;
         else
             hi = mid;
@@ -48,30 +94,17 @@ int Successor(const QVector<ViewEntry> &view, const Oid &key)
     return lo;
 }
 
-int Exact(const QVector<ViewEntry> &view, const Oid &key)
+int Exact(const QVector<ViewEntry> &view, const QVector<quint32> &key)
 {
     const int i = Successor(view, key);
     // Successor returns the first strictly greater index; the exact match,
     // if any, sits directly before it.
-    if (i > 0 && view[i - 1].oid == key)
+    if (i > 0 && view[i - 1].key == key)
         return i - 1;
     return -1;
 }
 
 }  // namespace AgentSim
-
-// The answer varbind for view index `i`, named `name` (GET names the
-// requested OID, GETNEXT names the successor's own OID). sysUpTime.0 is
-// substituted live so a watcher sees the agent running.
-static Vb AnswerVb(const AgentSim::ViewEntry &entry, const Oid &name, long now)
-{
-    Vb vb = entry.value;
-    vb.set_oid(name);
-    if (vb.get_syntax() == sNMP_SYNTAX_TIMETICKS &&
-        name == Oid(kSysUpTime))
-        vb.set_value(TimeTicks(now));
-    return vb;
-}
 
 namespace AgentSim
 {
@@ -87,25 +120,32 @@ QVector<ViewEntry> BuildView(int tableRows)
     auto octet = [&view](const char *oid, const char *s)
     {
         ViewEntry e;
-        e.oid = Oid(oid);
-        e.value.set_oid(e.oid);
-        e.value.set_value(s);
+        e.oid = oid;
+        e.key = ParseOid(e.oid);
+        e.value.oid = e.oid;
+        e.value.syntax = kSyntaxOctets;
+        e.value.bytes = s;
         view.append(e);
     };
     octet("1.3.6.1.2.1.1.1.0", "SnmpB agent simulator (read-only, v2c)");
     {
         // sysObjectID.0 is an OID, not a string.
         ViewEntry e;
-        e.oid = Oid("1.3.6.1.2.1.1.2.0");
-        e.value.set_oid(e.oid);
-        e.value.set_value(Oid("1.3.6.1.4.1.4711"));
+        e.oid = "1.3.6.1.2.1.1.2.0";
+        e.key = ParseOid(e.oid);
+        e.value.oid = e.oid;
+        e.value.syntax = kSyntaxOid;
+        e.value.oidValue = {1, 3, 6, 1, 4, 1, 4711};
+        e.value.printable = QStringLiteral("1.3.6.1.4.1.4711");
         view.append(e);
     }
     {
         ViewEntry e;
-        e.oid = Oid(kSysUpTime);
-        e.value.set_oid(e.oid);
-        e.value.set_value(TimeTicks(0));
+        e.oid = kSysUpTime;
+        e.key = ParseOid(e.oid);
+        e.value.oid = e.oid;
+        e.value.syntax = kSyntaxTimeTicks;
+        e.value.unsignedValue = 0;
         view.append(e);
     }
     octet("1.3.6.1.2.1.1.4.0", "snmpb-test@example.net");
@@ -113,47 +153,50 @@ QVector<ViewEntry> BuildView(int tableRows)
     octet("1.3.6.1.2.1.1.6.0", "the lab");
     {
         ViewEntry e;
-        e.oid = Oid("1.3.6.1.2.1.1.7.0");
-        e.value.set_oid(e.oid);
-        e.value.set_value(SnmpInt32(72));      // layer 2 + 3, like a normal host
+        e.oid = "1.3.6.1.2.1.1.7.0";
+        e.key = ParseOid(e.oid);
+        e.value.oid = e.oid;
+        e.value.syntax = kSyntaxInt;
+        e.value.signedValue = 72;      // layer 2 + 3, like a normal host
         view.append(e);
     }
 
     // The test table: rows numbered 1..tableRows, values derived from the
     // row index so a walk can verify order and completeness.
-    const Oid base(kTableBase);
     for (int i = 1; i <= tableRows; i++)
     {
-        auto cell = [&view, &base, i](int column,
-                                      const Vb &value)
+        auto cell = [&view, i](int column, SnmpB::EngineVb value)
         {
             ViewEntry e;
-            e.oid = base;
-            e.oid += column;
-            e.oid += i;
+            e.oid = QStringLiteral("%1.%2.%3").arg(kTableBase).arg(column)
+                        .arg(i);
+            e.key = ParseOid(e.oid);
+            value.oid = e.oid;
             e.value = value;
-            e.value.set_oid(e.oid);
             view.append(e);
         };
         {
-            Vb v;
-            v.set_value(SnmpInt32(i));
+            SnmpB::EngineVb v;
+            v.syntax = kSyntaxInt;
+            v.signedValue = i;
             cell(1, v);
         }
         {
-            Vb v;
-            v.set_value(QStringLiteral("row %1 of table").arg(i)
-                            .toLatin1().constData());
+            SnmpB::EngineVb v;
+            v.syntax = kSyntaxOctets;
+            v.bytes = QStringLiteral("row %1 of table").arg(i).toLatin1();
             cell(2, v);
         }
         {
-            Vb v;
-            v.set_value(TimeTicks(i * 100));
+            SnmpB::EngineVb v;
+            v.syntax = kSyntaxTimeTicks;
+            v.unsignedValue = quint64(i) * 100;
             cell(3, v);
         }
         {
-            Vb v;
-            v.set_value(Counter64(i * 1000));
+            SnmpB::EngineVb v;
+            v.syntax = kSyntaxCounter64;
+            v.unsignedValue = quint64(i) * 1000;
             cell(4, v);
         }
     }
@@ -162,28 +205,30 @@ QVector<ViewEntry> BuildView(int tableRows)
     return view;
 }
 
+namespace
+{
+
 // The request's varbinds mirrored with null values: the shape a v1
 // error response carries (RFC 1157 4.1.2).
-static Pdu NullEcho(const Pdu &request)
+SnmpB::EnginePdu NullEcho(const SnmpB::EnginePdu &request)
 {
-    Pdu echo;
-    echo.set_type(sNMP_PDU_RESPONSE);
-    echo.set_request_id(request.get_request_id());
-    for (int z = 0; z < request.get_vb_count(); z++)
+    SnmpB::EnginePdu echo;
+    echo.type = SnmpB::EnginePduType::Response;
+    echo.requestId = request.requestId;
+    for (const SnmpB::EngineVb &req_vb : request.vbs)
     {
-        Vb req_vb;
-        request.get_vb(req_vb, z);
-        Oid oid;
-        req_vb.get_oid(oid);
-        Vb null_vb;
-        null_vb.set_oid(oid);
-        null_vb.set_syntax(sNMP_SYNTAX_NULL);
-        echo += null_vb;
+        SnmpB::EngineVb null_vb;
+        null_vb.oid = req_vb.oid;
+        null_vb.syntax = kSyntaxNull;
+        echo.vbs.push_back(null_vb);
     }
     return echo;
 }
 
+}  // namespace
 
+// The framing function survived stage 4 unchanged: pure Qt, no engine
+// types. (One duplicated `*error =` line from the original stays out.)
 Frame NextTcpMessage(QByteArray &buf, QByteArray *message,
                      FrameError *error, int *bad_tag, quint64 *bad_length)
 {
@@ -222,7 +267,6 @@ Frame NextTcpMessage(QByteArray &buf, QByteArray *message,
         if (tag != 0x30 || length > 65535)
         {
             if (error) *error = FrameError::NotSnmp;
-            if (error) *error = FrameError::NotSnmp;
             if (bad_tag) *bad_tag = tag;
             if (bad_length) *bad_length = length;
             return Frame::Fatal;
@@ -238,138 +282,133 @@ Frame NextTcpMessage(QByteArray &buf, QByteArray *message,
     return Frame::NeedMore;
 }
 
-Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
-            int bulk_cap, int version)
+SnmpB::EnginePdu Respond(const SnmpB::EnginePdu &request, const QVector<ViewEntry> &view,
+                  quint64 now, int bulk_cap, SnmpB::EngineVersion version)
 {
-    const bool v1 = (version == version1);
+    const bool v1 = (version == SnmpB::EngineVersion::V1);
 
-    Pdu response;
-    const int type = request.get_type();
+    SnmpB::EnginePdu response;
+    const SnmpB::EnginePduType type = request.type;
 
-    // GETBULK's non-repeaters and max-repetitions ride in the request
-    // PDU's error-status and error-index fields (RFC 3416 s2); snmp++
-    // decodes them there for every PDU type.
-    const int non_repeaters =
-        (type == sNMP_PDU_GETBULK) ? request.get_error_status() : 0;
-    int max_repetitions =
-        (type == sNMP_PDU_GETBULK) ? request.get_error_index() : 0;
-    // The repetition clamp keeps the encoded answer well under the 64 KB
-    // SNMP packet limit even with long OIDs.
-    if (max_repetitions < 0 || max_repetitions > bulk_cap)
-        max_repetitions = bulk_cap;
-
-    if (type == sNMP_PDU_SET)
+    if (type == SnmpB::EnginePduType::Set)
     {
         // A read-only agent answers SET with notWritable (RFC 3416 s3;
         // net-snmp's read_only helper does the same): a drop would leave
         // the client timing out on what is a normal, answerable refusal.
-        response.set_type(sNMP_PDU_RESPONSE);
-        response.set_request_id(request.get_request_id());
-        response.set_error_status(SNMP_ERROR_NOT_WRITEABLE);
-        response.set_error_index(request.get_vb_count() > 0 ? 1 : 0);
+        response.type = SnmpB::EnginePduType::Response;
+        response.requestId = request.requestId;
+        response.errorStatus = kErrorNotWritable;
+        response.errorIndex = request.vbs.empty() ? 0 : 1;
         return response;
     }
 
     // GETBULK is a v2c PDU (RFC 3416); a v1 request carrying it is a
     // protocol error and gets nothing.
-    if (type != sNMP_PDU_GET && type != sNMP_PDU_GETNEXT &&
-        (type != sNMP_PDU_GETBULK || v1))
-        return response;    // caller sends nothing
+    if (type != SnmpB::EnginePduType::Get && type != SnmpB::EnginePduType::GetNext &&
+        (type != SnmpB::EnginePduType::GetBulk || v1))
+        return response;    // caller sends nothing (type stays Get)
 
-    response.set_type(sNMP_PDU_RESPONSE);
-    response.set_request_id(request.get_request_id());
+    response.type = SnmpB::EnginePduType::Response;
+    response.requestId = request.requestId;
 
-    const int vb_count = request.get_vb_count();
+    const int non_repeaters =
+        (type == SnmpB::EnginePduType::GetBulk) ? request.nonrepeaters : 0;
+    int max_repetitions =
+        (type == SnmpB::EnginePduType::GetBulk) ? request.maxrepetitions : 0;
+    // The repetition clamp keeps the encoded answer well under the 64 KB
+    // SNMP packet limit even with long OIDs.
+    if (max_repetitions < 0 || max_repetitions > bulk_cap)
+        max_repetitions = bulk_cap;
+
     // One entry per repeater varbind: where its walk stands (`cursor`),
     // the request OID an endOfMibView answer keeps as its name (`name`),
     // and whether the walk already ended.
     struct Repeater
     {
-        Oid name;
-        Oid cursor;
+        QString name;
+        QVector<quint32> cursor;
         bool exhausted = false;
     };
-    QVector<Repeater> repeaters;
-    repeaters.reserve(vb_count);
-    for (int z = 0; z < vb_count; z++)
+    std::vector<Repeater> repeaters;
+    repeaters.reserve(request.vbs.size());
+    for (size_t z = 0; z < request.vbs.size(); z++)
     {
-        Vb req_vb;
-        request.get_vb(req_vb, z);
-        Oid req_oid;
-        req_vb.get_oid(req_oid);
+        const SnmpB::EngineVb &req_vb = request.vbs[z];
+        const QVector<quint32> req_oid = ParseOid(req_vb.oid);
+        const int position = int(z) + 1;   // the 1-based error index
 
-        if (type == sNMP_PDU_GET)
+        if (type == SnmpB::EnginePduType::Get)
         {
             const int i = Exact(view, req_oid);
             if (i >= 0)
             {
-                response += AnswerVb(view[i], req_oid, now);
+                response.vbs.push_back(AnswerVb(view[i], req_vb.oid, now));
                 continue;
             }
             if (!v1)
             {
                 // RFC 3416 4.2.1: a v2c GET reports a missing object per
                 // varbind and the PDU carries error-status 0.
-                Vb missing;
-                missing.set_oid(req_oid);
-                missing.set_syntax(sNMP_SYNTAX_NOSUCHINSTANCE);
-                response += missing;
+                SnmpB::EngineVb missing;
+                missing.oid = req_vb.oid;
+                missing.syntax = kSyntaxNoSuchInstance;
+                response.vbs.push_back(missing);
                 continue;
             }
             // RFC 1157 4.1.2: a v1 GET answers noSuchName with the
             // 1-based index of the failing varbind and mirrors the
             // request's varbinds with null values.
             response = NullEcho(request);
-            response.set_error_status(SNMP_ERROR_NO_SUCH_NAME);
-            response.set_error_index(z + 1);
+            response.errorStatus = kErrorNoSuchName;
+            response.errorIndex = position;
             return response;
         }
 
-        if (type == sNMP_PDU_GETNEXT)
+        if (type == SnmpB::EnginePduType::GetNext)
         {
             const int i = Successor(view, req_oid);
             if (i < view.size())
             {
-                response += AnswerVb(view[i], view[i].oid, now);
+                response.vbs.push_back(AnswerVb(view[i], view[i].oid, now));
                 continue;
             }
             if (!v1)
             {
                 // RFC 3416 4.2.2: no lexicographic successor is a normal
                 // end of the walk.
-                Vb end;
-                end.set_oid(req_oid);
-                end.set_syntax(sNMP_SYNTAX_ENDOFMIBVIEW);
-                response += end;
+                SnmpB::EngineVb end;
+                end.oid = req_vb.oid;
+                end.syntax = kSyntaxEndOfMibView;
+                response.vbs.push_back(end);
                 continue;
             }
             // RFC 1157: v1 has no endOfMibView; stepping past the view is
             // noSuchName at this varbind.
             response = NullEcho(request);
-            response.set_error_status(SNMP_ERROR_NO_SUCH_NAME);
-            response.set_error_index(z + 1);
+            response.errorStatus = kErrorNoSuchName;
+            response.errorIndex = position;
             return response;
         }
 
         // GETBULK: the first non_repeaters varbinds answer like GETNEXT
         // (one successor each, RFC 3416 s3); the rest are repeaters,
         // answered in interleaved rounds after this loop.
-        if (z < non_repeaters)
+        if (position <= non_repeaters)
         {
             const int i = Successor(view, req_oid);
             if (i < view.size())
-                response += AnswerVb(view[i], view[i].oid, now);
+                response.vbs.push_back(AnswerVb(view[i], view[i].oid, now));
             else
             {
-                Vb end;
-                end.set_oid(req_oid);
-                end.set_syntax(sNMP_SYNTAX_ENDOFMIBVIEW);
-                response += end;
+                SnmpB::EngineVb end;
+                end.oid = req_vb.oid;
+                end.syntax = kSyntaxEndOfMibView;
+                response.vbs.push_back(end);
             }
             continue;
         }
 
-        repeaters.append({req_oid, req_oid, false});
+        repeaters.push_back({req_vb.oid, req_oid, false});
     }
 
     // The repeaters answer interleaved by iteration (RFC 3416 4.2.3):
@@ -392,16 +431,16 @@ Pdu Respond(const Pdu &request, const QVector<ViewEntry> &view, long now,
                 // RFC 3416 4.2.3: the endOfMibView varbind keeps the
                 // request's OID as its name; a repeater whose walk ended
                 // does not consume later rounds with filler.
-                Vb end;
-                end.set_oid(r.name);
-                end.set_syntax(sNMP_SYNTAX_ENDOFMIBVIEW);
-                response += end;
+                SnmpB::EngineVb end;
+                end.oid = r.name;
+                end.syntax = kSyntaxEndOfMibView;
+                response.vbs.push_back(end);
                 r.exhausted = true;
             }
             else
             {
-                response += AnswerVb(view[i], view[i].oid, now);
-                r.cursor = view[i].oid;
+                response.vbs.push_back(AnswerVb(view[i], view[i].oid, now));
+                r.cursor = view[i].key;
             }
             produced++;
         }
