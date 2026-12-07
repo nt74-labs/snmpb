@@ -9,7 +9,7 @@
 // Stage 4 (ADR 0010): the semantics run on the seam's neutral varbinds
 // (snmpengine.h). The syntax tags are the RFC 2578 tags both engines'
 // constants share (0x02 int, 0x04 octets, 0x05 null, 0x06 oid,
-// 0x43 timeticks, 0x46 counter64, 0x81 noSuchInstance, 0x83
+// 0x43 timeticks, 0x46 counter64, 0x81 noSuchInstance, 0x82
 // endOfMibView) - the wire half maps them 1:1 onto net-snmp's.
 
 #include "agentsimresponder.h"
@@ -52,7 +52,7 @@ constexpr int kSyntaxOid = 0x06;
 constexpr int kSyntaxTimeTicks = 0x43;
 constexpr int kSyntaxCounter64 = 0x46;
 constexpr int kSyntaxNoSuchInstance = 0x81;
-constexpr int kSyntaxEndOfMibView = 0x83;
+constexpr int kSyntaxEndOfMibView = 0x82;
 
 // The RFC error statuses (SNMPv2/v1 PDU fields).
 constexpr int kErrorNoSuchName = 2;

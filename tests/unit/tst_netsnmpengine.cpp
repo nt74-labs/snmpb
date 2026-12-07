@@ -1,0 +1,303 @@
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// Adapter #2's golden walk (ADR 0010 stage 5): the net-snmp engine
+// drives the same GET/GETNEXT/GETBULK/SET round trips, the async path
+// and the full walk against an in-process agent (the responder wire on
+// a UDP socket). The expectations are the snmp++ adapter's pinned
+// behavior - the stage-6 flip re-runs this suite through the flipped
+// engine, which is the parity gate proper.
+//
+// The functional round trips ride the async path and one thread: the
+// distro library's own thread-safety does not cover two threads in
+// its wire calls at once (the worker-thread variant segfaulted), and
+// the seam's async surface is what the manager paths drive. The
+// blocking path is covered for the refusal and the timeout, which
+// need no concurrent agent.
+
+#include <QtTest>
+#include <QUdpSocket>
+
+#include "agentsimresponder.h"
+#include "agentsimresponderwire.h"
+#include "netsnmp_runtime.h"
+#include "snmpengine.h"
+#include "snmpengine_netsnmp.h"
+
+#include <net-snmp/net-snmp-config.h>
+#include <net-snmp/types.h>
+#include <net-snmp/library/snmp_api.h>
+#include <net-snmp/library/snmpv3.h>
+
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QThread>
+
+
+using namespace SnmpB;
+
+namespace {
+
+// The in-process agent: the responder wire's semantics behind a UDP
+// socket, driven by the event loop the test pumps.
+class FakeAgent : public QObject
+{
+public:
+    bool Start(int tableRows, QString *error)
+    {
+        view_ = AgentSim::BuildView(tableRows);
+        if (!socket_.bind(QHostAddress::LocalHost, 0))
+        {
+            *error = socket_.errorString();
+            return false;
+        }
+        port_ = socket_.localPort();
+        connect(&socket_, &QUdpSocket::readyRead, [this]
+        {
+            while (socket_.hasPendingDatagrams())
+            {
+                QByteArray datagram;
+                datagram.resize(int(socket_.pendingDatagramSize()));
+                QHostAddress sender;
+                unsigned short senderPort = 0;
+                socket_.readDatagram(datagram.data(), datagram.size(),
+                                     &sender, &senderPort);
+                QByteArray answer;
+                QString log;
+                bool answered = false;
+                AgentSimResponderWire::HandleRequest(
+                    datagram, view_,
+                    quint64(uptime_.elapsed() / 10), 100,
+                    QStringLiteral("public"), 0, false,
+                    ++requests_, &answer, &log, &answered);
+                if (!answer.isEmpty())
+                    socket_.writeDatagram(answer, sender, senderPort);
+            }
+        });
+        return true;
+    }
+
+    unsigned short port() const { return port_; }
+
+private:
+    QUdpSocket socket_;
+    QVector<AgentSim::ViewEntry> view_;
+    QElapsedTimer uptime_;
+    unsigned short port_ = 0;
+    int requests_ = 0;
+};
+
+// One async round trip pumped to completion: the reply (or the
+// timeout) arrives through the engine's callback.
+bool RoundTrip(SnmpEngine *engine, const EnginePdu &request,
+               EnginePdu *response, EngineEvent *event, QString *error)
+{
+    int events = 0;
+    bool done = false;
+    if (!engine->SendAsync(request,
+        [&](EngineEvent arrived, const EnginePdu &pdu,
+            const QString &, void *)
+        {
+            events++;
+            *event = arrived;
+            *response = pdu;
+            done = true;
+        }, nullptr, error))
+        return false;
+    QElapsedTimer timer;
+    timer.start();
+    while (!done && timer.elapsed() < 3000)
+    {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        engine->Pump();   // the sess-opened sessions are engine-scoped
+        QThread::msleep(5);
+    }
+    return done;
+}
+
+}  // namespace
+
+class TestNetSnmpEngine final : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void initTestCase();
+    void parityGetsWalksAndSets();
+
+private:
+    static void Exercise(SnmpEngine *engine, unsigned short port);
+    static void PumpUntil(std::function<bool()> done, int milliseconds);
+};
+
+void TestNetSnmpEngine::initTestCase()
+{
+    NetSnmpRuntime::Init();
+    snmp_set_do_debugging(1);   // TEMP
+    // The snmp++ adapter's engine identity (the same LoadOrCreate path
+    // the app runs; a fixed test value keeps the runs reproducible).
+    static const QByteArray identity(
+        "\xff\x78\x00\x00\x11\x22\x33\x44");
+    NetSnmpRuntime::SetEngineIdentity(identity);
+}
+
+void TestNetSnmpEngine::Exercise(SnmpEngine *engine, unsigned short port)
+{
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(port);
+    target.version = EngineVersion::V2c;
+    target.readCommunity = QStringLiteral("public");
+    target.writeCommunity = QStringLiteral("public");
+    target.timeout = 2;
+
+    QString error;
+    QVERIFY2(engine->Open(target, &error), qPrintable(error));
+
+    // GET: the exact instance answers its stored value.
+    {
+        EnginePdu request;
+        request.type = EnginePduType::Get;
+        EngineVb vb;
+        vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+        request.vbs.push_back(vb);
+        EnginePdu response;
+        EngineEvent event = EngineEvent::Failure;
+        QVERIFY2(RoundTrip(engine, request, &response, &event, &error),
+                 qPrintable(error));
+        QCOMPARE(event, EngineEvent::Response);
+        QCOMPARE(int(response.vbs.size()), 1);
+        QCOMPARE(response.vbs.front().oid,
+                 QStringLiteral("1.3.6.1.2.1.1.5.0"));
+        QCOMPARE(response.vbs.front().syntax, 0x04);
+        QCOMPARE(response.vbs.front().bytes,
+                 QByteArray("snmpb-test-agent"));
+    }
+
+    // GET of a missing instance: the v2c per-varbind exception.
+    {
+        EnginePdu request;
+        request.type = EnginePduType::Get;
+        EngineVb vb;
+        vb.oid = QStringLiteral("1.3.6.1.4.1.4711.1.1.1.99");
+        request.vbs.push_back(vb);
+        EnginePdu response;
+        EngineEvent event = EngineEvent::Failure;
+        QVERIFY2(RoundTrip(engine, request, &response, &event, &error),
+                 qPrintable(error));
+        QCOMPARE(int(response.vbs.size()), 1);
+        QCOMPARE(response.vbs.front().syntax, 0x81);   // noSuchInstance
+    }
+
+    // GETBULK: two repetitions walk two rows of column 1.
+    {
+        EnginePdu request;
+        request.type = EnginePduType::GetBulk;
+        request.nonrepeaters = 0;
+        request.maxrepetitions = 2;
+        EngineVb vb;
+        vb.oid = QStringLiteral("1.3.6.1.4.1.4711.1.1.1");
+        request.vbs.push_back(vb);
+        EnginePdu response;
+        EngineEvent event = EngineEvent::Failure;
+        QVERIFY2(RoundTrip(engine, request, &response, &event, &error),
+                 qPrintable(error));
+        QCOMPARE(int(response.vbs.size()), 2);
+        QCOMPARE(response.vbs.at(0).oid,
+                 QStringLiteral("1.3.6.1.4.1.4711.1.1.2"));
+        QCOMPARE(response.vbs.at(1).oid,
+                 QStringLiteral("1.3.6.1.4.1.4711.1.1.3"));
+    }
+
+    // SET: the read-only agent refuses with notWritable (6).
+    {
+        EnginePdu request;
+        request.type = EnginePduType::Set;
+        EngineVb vb;
+        vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+        vb.syntax = 0x04;
+        vb.bytes = QByteArray("nope");
+        request.vbs.push_back(vb);
+        EnginePdu response;
+        EngineEvent event = EngineEvent::Failure;
+        QVERIFY2(RoundTrip(engine, request, &response, &event, &error),
+                 qPrintable(error));
+        QCOMPARE(response.errorStatus, 6);
+        QCOMPARE(response.errorIndex, 1);
+    }
+
+    // The walk: GetNext steps to the end of the view, the loop the
+    // manager paths run over the seam.
+    {
+        QStringList seen;
+        QString cursor = QStringLiteral("1.3.6.1.2.1.1.1.0");
+        for (int steps = 0; steps < 200; steps++)
+        {
+            EnginePdu request;
+            request.type = EnginePduType::GetNext;
+            EngineVb vb;
+            vb.oid = cursor;
+            request.vbs.push_back(vb);
+            EnginePdu response;
+            EngineEvent event = EngineEvent::Failure;
+            QVERIFY2(RoundTrip(engine, request, &response, &event, &error),
+                     qPrintable(error));
+            if (response.vbs.size() != 1 ||
+                response.vbs.front().syntax == 0x82)   // endOfMibView
+                break;
+            seen.append(response.vbs.front().oid + QLatin1Char('=') +
+                        response.vbs.front().printable);
+            cursor = response.vbs.front().oid;
+        }
+        // The walk starts at sysDescr.0 (never an answer): the other
+        // 6 system scalars + 4 columns x 10 rows.
+        QCOMPARE(seen.size(), 46);
+        QVERIFY(seen.first().startsWith(
+            QStringLiteral("1.3.6.1.2.1.1.2.0=")));
+        QVERIFY(seen.last().startsWith(
+            QStringLiteral("1.3.6.1.4.1.4711.1.4.10=")));
+    }
+
+    // The blocking path's timeout: an unroutable port times out inside
+    // the budget (no agent replies, so no second thread is needed).
+    {
+        EngineTarget blackhole = target;
+        blackhole.addressText = QStringLiteral("127.0.0.1/1");
+        blackhole.timeout = 1;
+        QVERIFY2(engine->Open(blackhole, &error), qPrintable(error));
+        EnginePdu request;
+        request.type = EnginePduType::Get;
+        EngineVb vb;
+        vb.oid = QStringLiteral("1.3.6.1.2.1.1.1.0");
+        request.vbs.push_back(vb);
+        EnginePdu response;
+        QString status;
+        QCOMPARE(engine->SendBlocking(request, &response, &status),
+                 EngineStatus::Timeout);
+    }
+}
+
+void TestNetSnmpEngine::parityGetsWalksAndSets()
+{
+    FakeAgent agent;
+    QString error;
+    QVERIFY2(agent.Start(10, &error), qPrintable(error));
+
+    NetSnmpEngine engine;
+    Exercise(&engine, agent.port());
+}
+
+void TestNetSnmpEngine::PumpUntil(std::function<bool()> done,
+                                  int milliseconds)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (!done() && timer.elapsed() < milliseconds)
+    {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        NetSnmpRuntime::Pump();
+        QThread::msleep(5);
+    }
+}
+
+QTEST_MAIN(TestNetSnmpEngine)
+#include "tst_netsnmpengine.moc"

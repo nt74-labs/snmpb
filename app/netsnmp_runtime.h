@@ -38,6 +38,11 @@ void Init(const QStringList &mibDirs = QStringList());
 // against this identity).
 void SetEngineIdentity(const QByteArray &engineId);
 
+// A dotted-numeric OID as its numeric components; empty when the text
+// is not numeric dotted form. The mirror of DottedOid for the request
+// side.
+QVector<quint32> ParseOid(const QString &dotted);
+
 // An OID as the seam's dotted-numeric string. snprint_objid resolves
 // through the MIB name space and prints "iso.3.6..." when no module
 // names the first arc; every seam OID is numeric dotted (spike S5/S6).
@@ -47,8 +52,10 @@ QString DottedOid(const unsigned long *values, size_t length);
 // sockets are drained, expired timeouts fire, alarms run. The
 // simulator's timer ticks this while a burst runs (informs
 // retransmit through the alarms and are answered through the reads);
-// the round-trip test loops it until a reply arrives.
-void Pump();
+// the round-trip test loops it until a reply arrives. With
+// @p suspendDeadlines the retry timers and alarms hold still (a modal
+// dialog is up, the seam's SuspendDeadline); the reads drain as usual.
+void Pump(bool suspendDeadlines = false);
 
 }  // namespace NetSnmpRuntime
 

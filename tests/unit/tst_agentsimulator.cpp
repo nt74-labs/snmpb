@@ -21,7 +21,7 @@ constexpr int kOctets = 0x04;
 constexpr int kNull = 0x05;
 constexpr int kOid = 0x06;
 constexpr int kNoSuchInstance = 0x81;
-constexpr int kEndOfMibView = 0x83;
+constexpr int kEndOfMibView = 0x82;
 
 // A request PDU with one varbind naming `oid`.
 SnmpB::EnginePdu Request(SnmpB::EnginePduType type, const char *oid)

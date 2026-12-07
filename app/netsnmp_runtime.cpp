@@ -59,6 +59,7 @@ void Init(const QStringList &mibDirs)
     netsnmp_ds_set_boolean(NETSNMP_DS_LIBRARY_ID,
                            NETSNMP_DS_LIB_ALARM_DONT_USE_SIG, 1);
 
+
     init_snmp("snmpb");
 }
 
@@ -87,6 +88,22 @@ void SetEngineIdentity(const QByteArray &engineId)
                    snmpv3_local_snmpEngineTime(), TRUE);
 }
 
+QVector<quint32> ParseOid(const QString &dotted)
+{
+    QVector<quint32> key;
+    const QStringList parts = dotted.split(QLatin1Char('.'));
+    key.reserve(parts.size());
+    for (const QString &part : parts)
+    {
+        bool ok = false;
+        const quint32 arc = part.toULong(&ok);
+        if (!ok)
+            return {};
+        key.append(arc);
+    }
+    return key;
+}
+
 QString DottedOid(const unsigned long *values, size_t length)
 {
     QString out;
@@ -99,7 +116,7 @@ QString DottedOid(const unsigned long *values, size_t length)
     return out;
 }
 
-void Pump()
+void Pump(bool suspendDeadlines)
 {
     fd_set fds;
     struct timeval tv = { 0, 0 };
@@ -113,8 +130,11 @@ void Pump()
     tv.tv_usec = 0;
     if (numfds > 0 && select(numfds, &fds, nullptr, nullptr, &tv) > 0)
         snmp_read(&fds);
-    snmp_timeout();
-    run_alarms();
+    if (!suspendDeadlines)
+    {
+        snmp_timeout();
+        run_alarms();
+    }
 }
 
 }  // namespace NetSnmpRuntime
