@@ -71,6 +71,11 @@ public:
 
     QStringList GetUsersList();
 
+    /* The profiles as the engines read them (stage 3b): the receiver's
+     * USM seeding takes these verbatim - the protocol ints are the
+     * store's own, the passphrases still UTF-8. */
+    QVector<USMProfileState> Users() const;
+
 protected:
     QAction *addAct;
     QAction *deleteAct;

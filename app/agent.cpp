@@ -11,6 +11,8 @@
 #include <QTemporaryFile>
 #include <algorithm>
 #include "agent.h"
+
+#include "usmprofile.h"
 #include "vbview.h"
 #include "snmpengine_snmpplusplus_conv.h"
 #include "valueformatter.h"
@@ -117,7 +119,28 @@ bool Agent::StartTrapReceiver(QString *error)
     if (specs.isEmpty())
         return true;
 
-    return engine->Listen(specs,
+    // The receiver's USM users: the profile store, verbatim (the
+    // protocol ints are the store's own space, the passphrases UTF-8;
+    // the engine localizes the keys, RFC 3414). The manager does not
+    // exist yet during startup - the receiver restarts once it does
+    // (snmpb.cpp), and the users land then.
+    QVector<SnmpB::EngineUsmUser> users;
+    const auto states = s->UPManagerObj() ? s->UPManagerObj()->Users()
+                                          : QVector<USMProfileState>();
+    for (const USMProfileState &state : states)
+    {
+        if (state.name.trimmed().isEmpty())
+            continue;   // the dialog's blank auto-row, RFC 3414 forbids
+        SnmpB::EngineUsmUser user;
+        user.name = state.name;
+        user.authProto = state.authproto;
+        user.authPass = state.authpass;
+        user.privProto = state.privproto;
+        user.privPass = state.privpass;
+        users.append(user);
+    }
+
+    return engine->Listen(specs, users,
         [this](const SnmpB::EngineNotification &note, void *cbdata)
         { static_cast<Agent *>(cbdata)->TrapDelivered(note); },
         this, error);

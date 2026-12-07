@@ -26,6 +26,17 @@ namespace NetSnmpRuntime {
 // carries the standard skeleton the same way a stock MIB tool's does.
 void Init(const QStringList &mibDirs = QStringList());
 
+// The installation's SNMPv3 engine identity (RFC 3411 snmpEngineID),
+// from engineid.h's LoadOrCreate. Sets it verbatim (5.9's
+// set_exact_engineID) and seeds the engine-time LCD with our own
+// record: the INFORM echo and the sender's outgoing messages stamp the
+// authoritative engine's boots/time from that table (spike S6), and an
+// empty entry made every v3 response carry (0,0) - rejected by the
+// peer's time-window check. Idempotent per identity; must run after
+// Init() and before the USM users are seeded (the keys localize
+// against this identity).
+void SetEngineIdentity(const QByteArray &engineId);
+
 // One non-blocking pump pass over net-snmp's socket set: readable
 // sockets are drained, expired timeouts fire, alarms run. The
 // simulator's timer ticks this while a burst runs (informs

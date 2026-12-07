@@ -236,6 +236,11 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     trap = new Trap(this);
     agent->Init();
     upm = new USMProfileManager(this);
+    // The trap receiver started before the USM profiles existed (the
+    // Agent's constructor runs first); restart it so the receiver's
+    // v3 users are in (stage 3b).
+    if (agent && agent->IsTrapReceiverEnabled())
+        agent->RestartTrapReceiver();
     editor = new MibEditor(this);
     discovery = new Discovery(this);
 

@@ -267,6 +267,11 @@ void USMProfileManager::Execute ()
     }
 }
 
+QVector<USMProfileState> USMProfileManager::Users() const
+{
+    return SnapshotUsers();
+}
+
 QVector<USMProfileState> USMProfileManager::SnapshotUsers() const
 {
     QVector<USMProfileState> states;
