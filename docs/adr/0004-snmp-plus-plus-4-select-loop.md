@@ -1,6 +1,8 @@
 # ADR 0004 — snmp++ 4.x with the select() event loop
 
-- Status: accepted
+- Status: superseded (by ADR 0010: net-snmp is the single engine; the
+  snmp++ event-loop coupling its select() define guarded is gone with the
+  library)
 - Date: 2026-11-16
 
 ## Context

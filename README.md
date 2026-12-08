@@ -6,10 +6,11 @@ SnmpB loads standard and private MIB modules, browses the resulting object
 tree, queries and configures agents, and receives notifications. It is a
 manager/browser: it does not implement an agent.
 
-> **Status:** 2.0.0 — the Qt 6 modernization line. The protocol engine moved to
-> snmp++ 4.0.2 with OpenSSL as the only crypto backend, and the build is a
-> standard CMake + presets project. The vendored, unmaintained libsmi copy is
-> gone: net-snmp's MIB API is the compiler (see `docs/adr/0001`).
+> **Status:** 2.0.0 — the Qt 6 modernization line. One SNMP engine: net-snmp
+> carries both the MIB compiler and the whole wire (see `docs/adr/0010`),
+> with OpenSSL as the only crypto backend, and the build is a standard
+> CMake + presets project. The vendored, unmaintained libsmi copy is gone
+> (`docs/adr/0001`), and so is the second wire stack.
 
 ## Features
 
@@ -99,23 +100,11 @@ transitive `IMPORTS` closure of that list is verified by
 cannot be shipped with a dependency missing.
 
 SnmpB bundles no vendored third-party source. It links Qt 6, OpenSSL 3 and
-snmp++ 4.x from the system (or from a prefix you provide).
+net-snmp 5.9+ from the system (or from a prefix you provide).
 
-The TCP and TLS transports need the snmp++ client fixes in `patches/snmp++/`
-(ADR 0007, ADR 0008).
-Build the pinned library with:
-
-```bash
-PREFIX=$HOME/snmpb-deps ./tools/snmppp-build.sh
-cmake -S . -B build -Dsnmp++_DIR=$HOME/snmpb-deps/lib/cmake/snmp++
-```
-
-An unpatched 4.0.2 still compiles (the application detects the missing
-`set_connect_timeout()` and `set_receive_timeout()`), but its TCP client
-reuses the first connection, blocks in `connect()`, has no receive timeout
-for a stalled peer, and can kill the process with `SIGPIPE`; its TLS client
-has the same target-reuse and blocking defects, and TSM responses cannot be
-correlated. Do not ship it.
+The transports (UDP, TCP, TLS/TSM) are net-snmp's own; the stream and
+certificates behaviors the second stack's era pinned are kept by the
+engine's test suite (`tests/unit/tst_netsnmpengine.cpp`).
 
 ## Security
 

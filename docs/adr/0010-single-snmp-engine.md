@@ -1,6 +1,6 @@
 # ADR 0010 — One SNMP engine: the wire moves to net-snmp
 
-- Status: accepted (2026-12-06: the spike gates S1-S4 all measured green on the Windows rig - pump contract, TLS/TSM, trap parity, notification send; see the measured results in the Decision. The six-stage migration proceeds; stage 6 re-checks the gates before snmp++ is excised.)
+- Status: implemented (2026-12-07: stages 1-6b complete - the seam, the trap receiver, the agent simulator, the manager adapter with v3/TCP/TLS, the flip (6a: the app constructs the net-snmp engine through the neutral factory; the walk machines, TLS paths and the USM dialog own no snmp++ types), and the excise (6b: snmp++ sources, patches, build tooling, CI steps and license rows removed; ADR 0004/0006/0007/0008 superseded). The pinned suite - 36 tests including the flipped engine's own golden walk - runs green under gcc and asan, and the app boots under the asan walk. The rig parity pass is the remaining release check.)
 - Date: 2026-12-05
 - Relates to: 0001 (net-snmp MIB backend), 0002 (no agent++), 0004 (select loop), 0006 (transport and TLS), 0007 (TCP patch), 0008 (TLS transport)
 

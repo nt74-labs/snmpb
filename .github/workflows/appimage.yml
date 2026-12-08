@@ -6,8 +6,6 @@
 #
 # What the container gets from the outside:
 #   * net-snmp from Debian 12 apt (5.9.3, meets the >= 5.9 floor);
-#   * snmp++ from the same SHA-pinned tarball the lab and the other CI jobs
-#     build (tools/snmppp-build.sh);
 #   * Qt 6.12.1 from the desktop archive (tools/qt-archive-install.sh): the
 #     RHEL 9 build's glibc requirement is older than Debian 12's, so it runs
 #     and links here, and Debian 12's own Qt 6.4 is too old for the 6.8
@@ -69,12 +67,6 @@ jobs:
             libxcb-render-util0 libxcb-shape0 libxcb-randr0 \
             libxcb-shm0 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 \
             xvfb xauth
-
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        run: |
-          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
-            tools/snmppp-build.sh
-
       - name: Qt 6.12.1 (desktop archive)
         run: |
           tools/qt-archive-install.sh \
@@ -84,7 +76,6 @@ jobs:
       - name: Configure, build
         run: |
           cmake --preset ci-linux \
-            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++" \
             -DCMAKE_PREFIX_PATH="$QT_PREFIX"
           cmake --build --preset ci-linux --parallel "$(nproc)"
 

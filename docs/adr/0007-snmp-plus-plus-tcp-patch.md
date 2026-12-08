@@ -1,6 +1,7 @@
 # ADR 0007 — carry the snmp++ TCP client fix as a patch
 
-- Status: accepted
+- Status: superseded (by ADR 0010: the patched library is gone; TCP rides
+  net-snmp's own transport)
 - Date: 2026-11-20
 
 ## Context

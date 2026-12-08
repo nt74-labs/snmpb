@@ -143,12 +143,6 @@ jobs:
             libxcb-render-util0 libxcb-shape0 libxcb-randr0 \
             libxcb-shm0 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 \
             xvfb xauth
-
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        run: |
-          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
-            tools/snmppp-build.sh
-
       - name: Qt 6.12.1 (desktop archive)
         run: |
           tools/qt-archive-install.sh \
@@ -158,7 +152,6 @@ jobs:
       - name: Configure, build
         run: |
           cmake --preset ci-linux \
-            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++" \
             -DCMAKE_PREFIX_PATH="$QT_PREFIX"
           cmake --build --preset ci-linux --parallel "$(nproc)"
           ctest --preset ci-linux --output-on-failure
@@ -298,13 +291,12 @@ jobs:
       - name: net-snmp 5.9 (win32 DLLs, from source)
         shell: cmd
         run: |
+          rem The single engine needs its crypto: OpenSSL is in the
+          rem vcpkg tree OPENSSL_ROOT_DIR points at. Without --with-ssl
+          rem the build has no USM and no TLS transports.
           set "PATH=%VCPKG_PERL%;%PATH%"
+          set "NETSNMP_WITH_SSL=1"
           tools\netsnmp-build.cmd
-
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        shell: cmd
-        run: tools\snmppp-build.cmd
-
       - name: Configure, build, test
         shell: cmd
         run: |
@@ -393,16 +385,9 @@ jobs:
             6.[89].*|6.1[0-9].*) ;;
             *) echo "Homebrew qt is $v, expected >= 6.8" >&2; exit 1 ;;
           esac
-
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        run: |
-          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(sysctl -n hw.ncpu)" \
-            tools/snmppp-build.sh
-
       - name: Configure, build, test
         run: |
           cmake --preset macos-release \
-            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++"
           cmake --build --preset macos-release --parallel "$(sysctl -n hw.ncpu)"
           ctest --preset macos-release --output-on-failure
 
