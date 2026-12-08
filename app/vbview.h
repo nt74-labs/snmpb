@@ -32,6 +32,7 @@ QString VbPrintableValue(const MibNodeInfo *node, Vb *vb);
 // The MIB node an OID resolves to, or nullptr when no loaded module
 // defines it.
 const MibNodeInfo *VbNodeFromOid(Oid &oid);
+const MibNodeInfo *VbNodeFromOid(const QString &oid);
 
 // The sentence a REPORT PDU turns into: the rejected counter's name is the
 // whole diagnostic value. Translates under the QObject context.
