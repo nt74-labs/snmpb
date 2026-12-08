@@ -230,8 +230,10 @@ void TestNetSnmpEngine::initTestCase()
     snmp_set_do_debugging(1);   // TEMP
     // The snmp++ adapter's engine identity (the same LoadOrCreate path
     // the app runs; a fixed test value keeps the runs reproducible).
-    static const QByteArray identity(
-        "\xff\x78\x00\x00\x11\x22\x33\x44");
+    // The literal ctor keeps the embedded 0x00 bytes; the C-string one
+    // would truncate the id to two bytes (see tst_netsnmptrapreceive).
+    static const QByteArray identity =
+        QByteArrayLiteral("\xff\x78\x00\x00\x11\x22\x33\x44");
     NetSnmpRuntime::SetEngineIdentity(identity);
 }
 
@@ -391,8 +393,8 @@ void TestNetSnmpEngine::v3GetRoundTripWithProfileUser()
     // boots land in the engine LCD so the request stamps a window the
     // agent accepts.
     static const QByteArray agentId("\xa7\x01\x02\x03\x04\x05\x06\x07");
-    static const QByteArray managerId(
-        "\xff\x78\x00\x00\x11\x22\x33\x44");
+    static const QByteArray managerId =
+        QByteArrayLiteral("\xff\x78\x00\x00\x11\x22\x33\x44");
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());

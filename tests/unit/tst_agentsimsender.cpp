@@ -322,16 +322,15 @@ void TestAgentSimSender::sessionFillsV3Fields()
     QCOMPARE(memcmp(session.securityEngineID, "\x80\x00\x1f\x88\x04", 5), 0);
     QCOMPARE(session.engineBoots, 3U);
     QCOMPARE(session.engineTime, 42U);
-    // The passphrase is derived (the spike S4 recipe: the Ku handed
-    // over as the already-localized key), not carried raw.
+    // The passphrase is derived to the user key (Ku), which rides the
+    // session raw: the library localizes it against the engine identity
+    // at user creation, the same derivation a receiving side runs - the
+    // old shortcut of handing the Ku over as "already localized"
+    // (securityAuthLocalKey) produced digests only a bootstrapped twin
+    // row could match.
     QVERIFY(session.securityAuthProtoLen > 0);
-    // The local key is a heap copy of the derived key (the session
-    // close frees it; an interior pointer into the key array is an
-    // invalid free there, spike S6).
-    QVERIFY(session.securityAuthLocalKey != session.securityAuthKey);
-    QCOMPARE(session.securityAuthLocalKeyLen, session.securityAuthKeyLen);
-    QCOMPARE(memcmp(session.securityAuthLocalKey, session.securityAuthKey,
-                    session.securityAuthKeyLen), 0);
+    QVERIFY(session.securityAuthLocalKey == nullptr);
+    QVERIFY(session.securityAuthLocalKeyLen == 0);
     QVERIFY(session.securityAuthKeyLen > 0);
     QVERIFY(session.securityAuthKeyLen <= USM_AUTH_KU_LEN);
     QCOMPARE(memcmp(session.securityAuthKey, "maplesyrup", 10) != 0, true);

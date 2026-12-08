@@ -137,21 +137,28 @@ protected:
     QTreeWidgetItem *v3;
     QTreeWidgetItem *tls;
 
-    bool v1support;
-    bool v2support;
-    bool v3support;
+    // The in-place defaults mirror AgentProfileState's: a profile built
+    // without the dialog (the fresh-install seed, the polls' snapshot
+    // restore) must carry the same values a stored profile would, not
+    // heap garbage. The uninitialised members were latent until a
+    // Windows heap handed the GETBULK pager a negative page budget
+    // ("Bad value for max-repetitions") on a box whose store could not
+    // be decrypted and reseeding ran.
+    bool v1support = true;
+    bool v2support = true;
+    bool v3support = false;
     QString name;
     QString address;
     QString port;
-    Transport transport;
-    int retries;
-    int timeout;
+    Transport transport = Transport::Udp;
+    int retries = 1;
+    int timeout = 3;
     QString readcomm;
     QString writecomm;
-    int maxrepetitions;
-    int nonrepeaters;
+    int maxrepetitions = 10;
+    int nonrepeaters = 0;
     QString secname;
-    int seclevel;
+    int seclevel = 0;
     QString contextname;
     QString contextengineid;
     QString tlscert;
@@ -161,8 +168,8 @@ protected:
     QString tlssecname;
     QString tlsidentity;
     QString tlspin;
-    int tlsminversion;
-    bool tlsverify;
+    int tlsminversion = 12;
+    bool tlsverify = true;
 };
 
 // Every field the profile dialog can change, copied out before the dialog is

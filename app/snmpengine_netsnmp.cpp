@@ -552,8 +552,15 @@ bool NetSnmpEngine::Listen(const QStringList &specs,
                            const QVector<EngineUsmUser> &users,
                            TrapFn callback, void *cbdata, QString *error)
 {
-    if (!receiver_)
-        receiver_ = std::make_unique<NetSnmpTrapReceiver>();
+    // A re-listen replaces the previous sockets: the receiver is
+    // recreated so the old listeners close BEFORE the new ones bind
+    // (the startup restarts the receiver once the USM users land, and
+    // Windows fails a second bind of a port the old sockets still
+    // hold - the failure path then stopped the WORKING first set,
+    // leaving the panel "listening" with no sockets behind it; Linux
+    // tolerated the double bind, which is why only the Windows rig
+    // caught it).
+    receiver_ = std::make_unique<NetSnmpTrapReceiver>();
     return receiver_->Listen(specs, users, std::move(callback), cbdata,
                              error);
 }
