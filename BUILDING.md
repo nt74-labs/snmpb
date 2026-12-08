@@ -20,9 +20,8 @@ Available presets: `linux-debug`, `linux-release`, `macos-debug`,
 | CMake | 3.21 | presets v6 need 3.25 to *use* them; 3.21 to build |
 | C++ | 17 | |
 | Qt | 6.8 | Widgets + Svg; LinguistTools optional (translations) |
-| OpenSSL | 3.0 | SNMPv3 USM crypto |
-| snmp++ | 4.0 | built with OpenSSL, `SNMP_PP_NO_POLL_SYSCALL` |
-| net-snmp | 5.9 | MIB compiler and value renderer (ADR 0001); headers and libs |
+| OpenSSL | 3.0 | SNMPv3 USM crypto, TLS |
+| net-snmp | 5.9 | the single SNMP engine: MIB compiler, wire, traps (ADR 0001, ADR 0010) |
 | libsecret-1 (Linux, optional) | 0.20 | the Secret Service client behind the credential files; without it they fall back to plaintext, owner-only |
 
 SnmpB has no vendored copies of these libraries. If a dependency is not in a
@@ -35,18 +34,7 @@ committed:
 
 | Variable | Meaning |
 |---|---|
-| `SNMPB_DEPS_PREFIX` | prefix containing `snmp++` |
 | `HOMEBREW_PREFIX` | macOS only; defaults to `/opt/homebrew` |
-
-```bash
-export SNMPB_DEPS_PREFIX=$HOME/snmpb-deps
-```
-
-If `snmp++` lives in a different prefix than the rest, pass it explicitly:
-
-```bash
-cmake --preset macos-release -Dsnmp++_DIR=$HOME/snmpb-deps-4/lib/cmake/snmp++
-```
 
 ## Debian / Ubuntu
 
@@ -56,8 +44,8 @@ sudo apt install build-essential cmake ninja-build pkg-config \
                  libssl-dev zlib1g-dev libsnmp-dev git
 ```
 
-`libsnmp-dev` provides the net-snmp MIB compiler; `pkg-config` finds it with no
-extra configuration. `snmp++` comes from source in `$SNMPB_DEPS_PREFIX`.
+`libsnmp-dev` provides net-snmp (the single engine); `pkg-config` finds it
+with no extra configuration.
 
 net-snmp is required, not optional: without a MIB compiler SnmpB cannot resolve
 an OID, so configuration fails rather than producing a degraded build. There is
@@ -81,10 +69,6 @@ export PKG_CONFIG_PATH=$SNMPB_DEPS_PREFIX/lib/pkgconfig:$(brew --prefix net-snmp
 `pkg_check_modules` caches its result: if you configured before installing
 net-snmp, wipe the build directory before reconfiguring.
 
-`snmp++` 4.0.2 is built from the pinned tarball with the patches in
-`patches/snmp++/` (use `tools/snmppp-build.sh`) and installed into
-`$SNMPB_DEPS_PREFIX`.
-
 ## Windows
 
 Two supported toolchains:
@@ -98,16 +82,13 @@ Two supported toolchains:
   vcpkg install                 &rem OpenSSL, from the vcpkg.json manifest
   set OPENSSL_ROOT_DIR=<vcpkg>\installed\x64-windows
   tools\netsnmp-build.cmd       &rem net-snmp from source, under c:\netsnmp
-  tools\snmppp-build.cmd        &rem snmp++ 4.0.2 from the pinned tarball
-  cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp -DCMAKE_PREFIX_PATH=c:/snmpb-deps;C:/Qt/6.12.1/msvc2022_64
+  cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/msvc2022_64
   cmake --build --preset windows-release
   ```
-  Why the two `tools/` steps: net-snmp has shipped no official Windows
-  binaries since 5.7.0 and has no vcpkg port, and snmp++ is built from the
-  same SHA-pinned tarball with the same patches as the Unix builds — so
-  Windows links the same code the lab tests. net-snmp is built without
-  OpenSSL on purpose (snmpb uses it as the MIB compiler; USM crypto belongs
-  to snmp++) and as DLLs, so its CRT matches the process-wide one.
+  Why the `tools/` step: net-snmp has shipped no official Windows binaries
+  since 5.7.0 and has no vcpkg port. Since ADR 0010 it is the whole engine,
+  so it is built WITH OpenSSL (USM crypto and TLS belong to it now) and as
+  DLLs, so its CRT matches the process-wide one.
 - **MSYS2 / MinGW-w64 (untested — the release pipeline and the verified
   toolchain are MSVC; treat this recipe as a starting point, not a
   supported path):**
@@ -179,7 +160,7 @@ makes every icon vanish without an error.
 | `linux` | ubuntu-24.04 | `ci-linux` preset: Qt 6.12, warnings-as-errors, CTest, then `tools/keyboard-audit.py` under Xvfb |
 | `linux-asan` | ubuntu-24.04 | `ci-linux-asan` preset with `tests/lsan.supp` |
 | `macos` | macos-latest | `ci-macos` preset against Homebrew Qt |
-| `windows` | windows-2022 | `windows-release` preset: MSVC, net-snmp + snmp++ built by the `tools/*.cmd` scripts, offscreen CTest |
+| `windows` | windows-2022 | `windows-release` preset: MSVC, net-snmp built by `tools/netsnmp-build.cmd`, offscreen CTest |
 | `audit-ui` | ubuntu-24.04 | `tools/audit-ui.py`, static |
 
 `.github/workflows/appimage.yml` builds `SnmpB-<version>-<arch>.AppImage` and
@@ -189,7 +170,6 @@ and not whatever the build host had. Everything the binary links is built or
 installed in that container:
 
 * net-snmp from Debian 12 apt (5.9.3, meets the floor);
-* snmp++ from the pinned tarball (`tools/snmppp-build.sh`);
 * Qt 6.12 from the desktop archive, installed by `tools/qt-archive-install.sh`
   (Debian 12's own Qt is 6.4; the archive build is a RHEL 9 binary whose glibc
   requirement is older than Debian 12's, so it links and runs there);
@@ -214,8 +194,6 @@ tools/qt-archive-install.sh \
 
 | Symptom | Cause / fix |
 |---|---|
-| `snmp++ ... exports no linkable target` | snmp++ built without CMake package export (use 4.0.1+) |
-| Link errors on `receive_snmp_response` | app and library disagree on `SNMP_PP_NO_POLL_SYSCALL`; rebuild snmp++ with it |
 | Tree icons missing | Qt SVG plugin not deployed (see `tests/unit/tst_smoke.cpp`) |
 | `Could not find Qt6LinguistTools` | translations skipped; install `qt6-tools-dev` / Qt LinguistTools |
 | MIBs not found at runtime | install rules put them in `share/snmpb/mibs` from `mibs/`; check `SNMPB_MIB_DIR`, and run `tree-mib-closure` to prove the tree is intact |

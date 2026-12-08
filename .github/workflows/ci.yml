@@ -29,7 +29,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
       # The archive Qt ships its own ICU (libicu*.so.73) with no rpath; the
       # build tools in Qt's libexec/ and the linked app need it on the
       # loader path for as long as they run against this Qt.
@@ -58,33 +57,6 @@ jobs:
             libxcb-render-util0 libxcb-shape0 libxcb-shm0 \
             libxcb-xfixes0 libxcb-randr0 libxcb-xinerama0 \
             libxcb-xkb1 libxcb-xinput0
-
-      - name: Patch sets match both build scripts
-        shell: bash
-        run: |
-          # Runs before the snmp++ build: a glob mismatch must fail in
-          # seconds, not after the dependency build. The Windows twin globs
-          # 0*.patch; the shell glob is [0-9]*.patch. A patch that matches
-          # one but not the other is applied on one platform and silently
-          # skipped on the other (0007 and 0008 were). Both scripts now use
-          # git apply; the globs stay as the tripwire.
-          count=0
-          for f in patches/snmp++/[0-9]*.patch; do
-            [ -e "$f" ] || continue
-            case "$(basename "$f")" in
-              0*.patch) count=$((count + 1)) ;;
-              *) echo "$f does not match the Windows glob 0*.patch" >&2
-                 exit 1 ;;
-            esac
-          done
-          [ "$count" -gt 0 ] || { echo "no patches found" >&2; exit 1; }
-          echo "$count patch(es), both globs agree"
-
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        run: |
-          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
-            tools/snmppp-build.sh
-
       - name: Qt 6.12.1 (desktop archive)
         run: |
           tools/qt-archive-install.sh \
@@ -94,7 +66,6 @@ jobs:
       - name: Configure, build, test
         run: |
           cmake --preset ci-linux \
-            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++" \
             -DCMAKE_PREFIX_PATH="$PWD/qt-6.12.1"
           cmake --build --preset ci-linux --parallel "$(nproc)"
           ctest --preset ci-linux --output-on-failure
@@ -112,7 +83,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
       LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -126,12 +96,6 @@ jobs:
             libarchive-tools curl python3 \
             libsecret-1-0 libsecret-1-dev \
             libgl-dev libegl1
-
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        run: |
-          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(nproc)" \
-            tools/snmppp-build.sh
-
       - name: Qt 6.12.1 (desktop archive)
         run: |
           tools/qt-archive-install.sh \
@@ -145,7 +109,6 @@ jobs:
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
         run: |
           cmake --preset ci-linux-asan \
-            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++" \
             -DCMAKE_PREFIX_PATH="$PWD/qt-6.12.1"
           cmake --build --preset ci-linux-asan --parallel "$(nproc)"
           ctest --preset ci-linux-asan --output-on-failure
@@ -155,7 +118,6 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     env:
-      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
       # macos-base builds CMAKE_PREFIX_PATH from this; Homebrew's qt is
       # keg-only, so without it find_package(Qt6) fails on a fresh runner.
       HOMEBREW_PREFIX: /opt/homebrew
@@ -176,16 +138,9 @@ jobs:
             6.[89].*|6.1[0-9].*) ;;
             *) echo "Homebrew qt is $v, expected >= 6.8" >&2; exit 1 ;;
           esac
-
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        run: |
-          PREFIX="$SNMPB_DEPS_PREFIX" JOBS="$(sysctl -n hw.ncpu)" \
-            tools/snmppp-build.sh
-
       - name: Configure, build, test
         run: |
           cmake --preset ci-macos \
-            -Dsnmp++_DIR="$SNMPB_DEPS_PREFIX/lib/cmake/snmp++"
           cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
           ctest --preset ci-macos --output-on-failure
 
@@ -267,14 +222,14 @@ jobs:
             Add-Content $env:GITHUB_ENV "VCPKG_PERL=$(Split-Path -Parent $perl.FullName)"
           }
 
-      - name: Cache the dependency prefix (net-snmp, snmp++)
+      - name: Cache the net-snmp prefix
         id: cache-deps
         uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
         with:
           path: |
             c:/netsnmp
             C:/snmpb-deps
-          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'patches/net-snmp/*.patch', 'tools/snmppp-build.cmd', 'patches/snmp++/*.patch', 'vcpkg.json') }}
+          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'patches/net-snmp/*.patch', 'vcpkg.json') }}
 
       - name: net-snmp 5.9 (win32 DLLs, from source)
         if: steps.cache-deps.outputs.cache-hit != 'true'
@@ -282,12 +237,6 @@ jobs:
         run: |
           set "PATH=%VCPKG_PERL%;%PATH%"
           tools\netsnmp-build.cmd
-
-      - name: snmp++ 4.0.2 (pinned tarball, patches)
-        if: steps.cache-deps.outputs.cache-hit != 'true'
-        shell: cmd
-        run: tools\snmppp-build.cmd
-
       - name: Configure, build, test
         shell: cmd
         run: |

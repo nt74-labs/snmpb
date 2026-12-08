@@ -40,14 +40,6 @@ net-snmp
     system library and do not bundle it.
     Homepage: https://www.net-snmp.org
 
-snmp++
-    Licence: the snmp++ notice (see snmp++.txt), which permits use,
-    copying, modification and distribution with the notice preserved.
-    All platforms bundle this library: it is compiled into the
-    application from the pinned snmp++ 4.0.2 upstream tarball with the
-    patches from this project's patches/snmp++ directory.
-    Homepage: https://www.agentpp.com/
-
 Where the binaries are published, the complete corresponding source --
 this project's source tree including every patch applied to the
 third-party libraries above -- is published with the same release.

@@ -1,6 +1,8 @@
 # ADR 0008 — TLS transport per profile (RFC 6353 + TSM)
 
-- Status: accepted
+- Status: superseded (by ADR 0010: TLS rides net-snmp's TLS transport
+  domain with TSM; the synchronous-only limit is gone - the TSM response
+  carries the id the pending map keys on)
 - Date: 2026-11-20
 
 ## Context

@@ -1,6 +1,7 @@
 # ADR 0006 — Transports are a profile property; TLS uses the engine's TLSTM/TSM
 
-- Status: accepted
+- Status: superseded (by ADR 0010: TLS/TSM now rides net-snmp's TLS
+  transport domain directly; nothing of snmp++'s TLSTM remains)
 - Date: 2026-11-20
 
 ## Context
