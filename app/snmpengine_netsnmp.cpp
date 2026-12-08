@@ -13,6 +13,10 @@
 #include <net-snmp/library/snmp_alarm.h>
 #include <net-snmp/library/large_fd_set.h>
 #include <net-snmp/library/lcd_time.h>
+#include <QFileInfo>
+
+#include <net-snmp/library/container.h>
+#include <net-snmp/library/snmp_transport.h>
 #include <net-snmp/library/large_fd_set.h>
 #include <net-snmp/library/tools.h>
 #include <net-snmp/library/snmpv3.h>
@@ -107,21 +111,94 @@ QString PeerName(const EngineTarget &target)
 
 bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
 {
-    if (target.transport != EngineTarget::Transport::Udp)
-    {
-        // Slice 5c: the stream transports ride the same session ladder;
-        // the datagram path lands first.
-        *error = QObject::tr("The %1 transport is not available on this "
-                             "engine yet")
-                     .arg(target.transport == EngineTarget::Transport::Tcp
-                              ? QStringLiteral("TCP")
-                              : QStringLiteral("TLS"));
-        return false;
-    }
-
     netsnmp_session config;
     snmp_sess_init(&config);
-    config.peername = strdup(PeerName(target).toLatin1().constData());
+    // PeerName prefixes the scheme ("udp:", "tcp:", "tlstcp:"), and
+    // the library's tdomain dispatch picks the transport from it.
+    QString peer = PeerName(target);
+    if (target.transport == EngineTarget::Transport::Tls)
+    {
+        // RFC 5591/6353: TLS speaks SNMPv3 with TSM - the certificate
+        // is the identity, the security name rides as the
+        // tmSecurityName, and the session's transport configuration
+        // carries the certificate material (the container the library
+        // reads at open; the same tokens the python binding pins).
+        if (target.version != EngineVersion::V3)
+        {
+            *error = QObject::tr("The TLS transport requires SNMPv3");
+            return false;
+        }
+        // The deep PEM/key validation stays with the snmp++ adapter's
+        // driver (tlssupport.cpp owns the OpenSSL helpers); here the
+        // gate is the material's existence, which is what a wrong
+        // profile trips first.
+        if (!QFileInfo::exists(target.tls.certFile) ||
+            !QFileInfo::exists(target.tls.caFile))
+        {
+            *error = QObject::tr("The TLS certificate material does not "
+                                 "exist (cert: %1, trust: %2)")
+                         .arg(target.tls.certFile, target.tls.caFile);
+            return false;
+        }
+        const QString tmName = target.tls.securityName.isEmpty()
+            ? target.securityName
+            : target.tls.securityName;
+        if (tmName.isEmpty())
+        {
+            *error = QObject::tr("The TLS transport needs a security "
+                                 "name");
+            return false;
+        }
+        netsnmp_container_init_list();
+        config.transport_configuration =
+            netsnmp_container_find("transport_configuration:fifo");
+        if (!config.transport_configuration)
+        {
+            *error = QObject::tr("The TLS transport configuration could "
+                                 "not be prepared");
+            return false;
+        }
+        config.transport_configuration->compare =
+            (netsnmp_container_compare *)
+            netsnmp_transport_config_compare;
+        const QByteArray cert = target.tls.certFile.toLocal8Bit();
+        CONTAINER_INSERT(config.transport_configuration,
+                         netsnmp_transport_create_config(
+                             "localCert", cert.constData()));
+        if (!target.tls.caFile.isEmpty())
+        {
+            const QByteArray ca = target.tls.caFile.toLocal8Bit();
+            CONTAINER_INSERT(config.transport_configuration,
+                             netsnmp_transport_create_config(
+                                 "trust_cert", ca.constData()));
+        }
+        if (!target.tls.pin.isEmpty())
+        {
+            const QByteArray pin = target.tls.pin.toLocal8Bit();
+            CONTAINER_INSERT(config.transport_configuration,
+                             netsnmp_transport_create_config(
+                                 "peerCert", pin.constData()));
+        }
+        const QString hostname = target.tls.identity.isEmpty()
+            ? target.addressText.section('/', 0, 0)
+            : target.tls.identity;
+        {
+            const QByteArray host = hostname.toLocal8Bit();
+            CONTAINER_INSERT(config.transport_configuration,
+                             netsnmp_transport_create_config(
+                                 "their_hostname", host.constData()));
+        }
+        config.securityModel = SNMP_SEC_MODEL_TSM;
+        const QByteArray tm = tmName.toUtf8();
+        config.securityName = reinterpret_cast<char *>(
+            netsnmp_memdup_nt(tm.constData(), size_t(tm.size()), nullptr));
+        config.securityNameLen = int(tm.size());
+        config.securityLevel =
+            target.securityLevel >= 3 ? SNMP_SEC_LEVEL_AUTHPRIV
+            : target.securityLevel == 2 ? SNMP_SEC_LEVEL_AUTHNOPRIV
+                                        : SNMP_SEC_LEVEL_NOAUTH;
+    }
+    config.peername = strdup(peer.toLatin1().constData());
     switch (target.version)
     {
     case EngineVersion::V1:  config.version = SNMP_VERSION_1;  break;
@@ -131,7 +208,12 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
     config.timeout = qMax(1, target.timeout) * 1000000L;
     config.retries = target.retries;
 
-    if (target.version == EngineVersion::V3)
+    if (target.transport == EngineTarget::Transport::Tls)
+    {
+        // The TSM fields above are all the session needs; the USM
+        // branch below is for the USM-speaking versions only.
+    }
+    else if (target.version == EngineVersion::V3)
     {
         // v3 speaks USM; the profile's protocol OIDs and Ku's ride the
         // session and the library's post-probe hook creates the user
