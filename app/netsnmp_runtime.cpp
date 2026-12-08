@@ -92,6 +92,17 @@ QString LibraryVersion()
 
 void SetLogging(bool enabled)
 {
+    // The log-file knob: the library's own trace (with the Log tab's
+    // Debug box on) lands in this file instead of stderr - init_snmp's
+    // own handler wiring disables the stderr stream mid-flight ("Log
+    // handling defined - disabling stderr"), which makes the GUI app's
+    // stderr redirect empty exactly when a diagnosis is wanted.
+    const QByteArray debug_log = qgetenv("SNMPB_DEBUG_LOG");
+    if (!debug_log.isEmpty())
+    {
+        snmp_enable_filelog(debug_log.constData(), 1);
+        return;
+    }
     if (enabled)
         snmp_enable_stderrlog();
     else

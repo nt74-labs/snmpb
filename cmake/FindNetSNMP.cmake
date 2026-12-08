@@ -123,6 +123,18 @@ if(NETSNMP_INCLUDE_DIR AND NETSNMP_LIBRARY)
         set_target_properties(SnmpB::netsnmp PROPERTIES
             IMPORTED_LOCATION "${NETSNMP_LIBRARY}"
             INTERFACE_INCLUDE_DIRECTORIES "${NETSNMP_INCLUDE_DIR}")
+        # A net-snmp built with TLS embeds /defaultlib directives for
+        # libssl/libcrypto in its import library (the DLL's own link
+        # line), and MSVC then searches the plain LIBPATH for them. The
+        # OpenSSL find ran first in SnmpBDependencies, so its located
+        # library names the directory to hand the linker.
+        if(NOT "${OPENSSL_CRYPTO_LIBRARY}" STREQUAL "" AND
+           EXISTS "${OPENSSL_CRYPTO_LIBRARY}")
+            get_filename_component(_snmpb_netsnmp_crypto_dir
+                "${OPENSSL_CRYPTO_LIBRARY}" DIRECTORY)
+            set_target_properties(SnmpB::netsnmp PROPERTIES
+                INTERFACE_LINK_DIRECTORIES "${_snmpb_netsnmp_crypto_dir}")
+        endif()
     endif()
     set(NETSNMP_FOUND TRUE)
     set(NetSNMP_VERSION "${NETSNMP_VERSION}")

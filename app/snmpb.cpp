@@ -43,7 +43,9 @@
 // runtime's own helper (the library's headers stay out of the app TUs);
 // OpenSSL's own version string for the same box.
 #include <openssl/opensslv.h>
-#include <unistd.h>
+#ifndef _WIN32
+#include <unistd.h>   // setuid/getuid (the root drop in the ctor)
+#endif
 
 #include "netsnmp_runtime.h"
 

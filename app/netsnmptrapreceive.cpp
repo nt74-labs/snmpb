@@ -19,9 +19,11 @@
 #include <net-snmp/library/tools.h>
 #include <net-snmp/library/default_store.h>
 
+#ifndef _WIN32
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
+#endif
 
 #include "netsnmp_runtime.h"
 

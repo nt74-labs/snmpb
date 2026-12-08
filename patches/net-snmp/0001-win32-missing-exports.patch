@@ -33,3 +33,14 @@ index 48b7207..8a845af 100644
      int             get_mib_parse_error_count(void);
      NETSNMP_IMPORT
      int             snmp_get_token(FILE * fp, char *token, int maxtlen);
+diff --git a/include/net-snmp/session_api.h b/include/net-snmp/session_api.h
+--- a/include/net-snmp/session_api.h
++++ b/include/net-snmp/session_api.h
+@@ -172,6 +172,7 @@
+     NETSNMP_IMPORT
+     int             snmp_sess_select_info_flags(void *, int *, fd_set *,
+                                                 struct timeval *, int *, int);
++    NETSNMP_IMPORT
+     int             snmp_sess_select_info2_flags(void *, int *,
+                                                  netsnmp_large_fd_set *,
+                                                  struct timeval *, int *, int);
