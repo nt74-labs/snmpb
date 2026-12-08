@@ -176,10 +176,18 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
             priv = usmDESPrivProtocol;  privLen = 10; break;
         case PrivProto::Aes128:
             priv = usmAESPrivProtocol;  privLen = 10; break;
+        // The draft AES-192/256 OIDs exist only in builds that declare
+        // them (distribution builds; see snmpengine_netsnmp_conv.cpp).
+        // Where they are absent, an Aes192/256 notification spec lands
+        // as no privacy - the same degradation the engine's user seed
+        // applies, and the sender's spec comes from the same profile
+        // store.
+#ifdef NETSNMP_DRAFT_BLUMENTHAL_AES_04
         case PrivProto::Aes192:
             priv = usmAES192PrivProtocol; privLen = 9; break;
         case PrivProto::Aes256:
             priv = usmAES256PrivProtocol; privLen = 9; break;
+#endif
         case PrivProto::None:
             break;
         }
@@ -191,24 +199,22 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
             session->securityAuthProtoLen = authLen;
             const QByteArray pass = spec.authPassphrase.toUtf8();
             session->securityAuthKeyLen = USM_AUTH_KU_LEN;
-            if (generate_Ku(session->securityAuthProto,
-                            session->securityAuthProtoLen,
-                            reinterpret_cast<const u_char *>(pass.constData()),
-                            pass.size(),
-                            session->securityAuthKey,
-                            &session->securityAuthKeyLen) == SNMPERR_SUCCESS)
-            {
-                // The derived key handed over as the already-localized
-                // key, so the user seed skips its own derivation (the
-                // spike S4 recipe). Heap-owned: the session close frees
-                // the local-key pointer, and an interior pointer into
-                // the key array is an invalid free there (spike S6).
-                session->securityAuthLocalKey = reinterpret_cast<u_char *>(
-                    netsnmp_memdup_nt(session->securityAuthKey,
-                                      session->securityAuthKeyLen, nullptr));
-                session->securityAuthLocalKeyLen =
-                    session->securityAuthKeyLen;
-            }
+            // The derived Ku rides the session as the USER key, and
+            // the library localizes it against the session's engine
+            // identity (usm_extend_user_kul) - the same derivation any
+            // receiving side performs, so sender and receiver keys agree
+            // by construction. Handing the raw Ku over as
+            // securityAuthLocalKey ("already localized", the spike-S4
+            // shortcut) only worked while both sides accidentally read
+            // the same bootstrapped row; the upstream library's
+            // strictness exposed it (the Windows round trip failed its
+            // digest check).
+            generate_Ku(session->securityAuthProto,
+                        session->securityAuthProtoLen,
+                        reinterpret_cast<const u_char *>(pass.constData()),
+                        pass.size(),
+                        session->securityAuthKey,
+                        &session->securityAuthKeyLen);
         }
         if (priv)
         {
@@ -221,20 +227,15 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
             // The privacy key's Ku is derived with the AUTH protocol's
             // hash, not the privacy protocol's (RFC 3414 A.2; spike S6
             // measured the wrong-key encryption end to end).
-            if (generate_Ku(session->securityAuthProto,
-                            session->securityAuthProtoLen,
-                            reinterpret_cast<const u_char *>(pass.constData()),
-                            pass.size(),
-                            session->securityPrivKey,
-                            &session->securityPrivKeyLen) == SNMPERR_SUCCESS)
-            {
-                // Heap-owned like the auth local key (spike S6).
-                session->securityPrivLocalKey = reinterpret_cast<u_char *>(
-                    netsnmp_memdup_nt(session->securityPrivKey,
-                                      session->securityPrivKeyLen, nullptr));
-                session->securityPrivLocalKeyLen =
-                    session->securityPrivKeyLen;
-            }
+            // The privacy Ku rides the session the same way; the
+            // library localizes it against the engine identity at user
+            // creation (see the auth block above).
+            generate_Ku(session->securityAuthProto,
+                        session->securityAuthProtoLen,
+                        reinterpret_cast<const u_char *>(pass.constData()),
+                        pass.size(),
+                        session->securityPrivKey,
+                        &session->securityPrivKeyLen);
         }
     }
     else

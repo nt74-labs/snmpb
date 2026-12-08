@@ -112,6 +112,15 @@ void HandleRequest(const QByteArray &datagram,
     *log = QString();
     *answered = false;
 
+    // The users land in the library's table before ANY parse when the v3
+    // surface is on: an authenticated request's USM check runs inside
+    // snmp_parse, and a seeded-per-identity user is what it needs - the
+    // two later calls stay (report and probe shapes) but this one is the
+    // first-contact path. Idempotent: usm_create_user_from_session keeps
+    // an existing record.
+    if (!v3.engineId.isEmpty())
+        SeedV3Users(v3);
+
     // net-snmp decode. The parse is session-independent for v1/v2c (the
     // library never dereferences the session list on this path), and a
     // default-version session accepts both. The community rides the

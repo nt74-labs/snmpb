@@ -115,9 +115,15 @@ void TestNetSnmpTrapReceive::initTestCase()
 {
     NetSnmpRuntime::Init();
     // The installation's v3 identity: the USM users localize against it
-    // and the simulator's v3 notifications present it (spike S6).
-    static const QByteArray identity(
-        "\xff\x78\x00\x00\x01\x02\x03\x04\x05\x06");
+    // and the simulator's v3 notifications present it (spike S6). The
+    // literal ctor keeps the embedded 0x00 bytes; the C-string one stops
+    // at the first of them, which left every seeded user bound to a
+    // two-byte "identity" - the upstream library refuses the engine
+    // match, Ubuntu's patched one tolerates it (why this only really
+    // failed on the Windows build).
+    static const QByteArray identity =
+        QByteArrayLiteral("\xff\x78\x00\x00\x01\x02"
+                          "\x03\x04\x05\x06");
     NetSnmpRuntime::SetEngineIdentity(identity);
 }
 
