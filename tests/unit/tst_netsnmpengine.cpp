@@ -17,6 +17,8 @@
 
 #include <QtTest>
 #include <QUdpSocket>
+#include <QTcpServer>
+#include <QTcpSocket>
 
 #include "agentsimresponder.h"
 #include "agentsimresponderwire.h"
@@ -93,6 +95,89 @@ private:
     int requests_ = 0;
 };
 
+// One definite-length BER message off the stream's head, or empty
+// until the bytes are all there (RFC 3417's SNMP-over-TCP is
+// self-delimiting; net-snmp frames both directions with the same
+// ASN.1 lengths).
+QByteArray TakeBerMessage(QByteArray *buffer)
+{
+    if (buffer->size() < 2)
+        return {};
+    const char second = buffer->at(1);
+    int header = 2;
+    quint64 length = 0;
+    if (second & 0x80)
+    {
+        const int count = second & 0x7f;
+        if (count == 0 || count > 4 || buffer->size() < 2 + count)
+            return {};
+        for (int i = 0; i < count; i++)
+            length = (length << 8) |
+                     u_char(buffer->at(2 + i));
+        header = 2 + count;
+    }
+    else
+        length = u_char(second);
+    if (buffer->size() < header + int(length))
+        return {};
+    QByteArray message = buffer->mid(0, header + int(length));
+    buffer->remove(0, header + int(length));
+    return message;
+}
+
+// The TCP variant: one persistent connection, one framed request at a
+// time (the same wire, the same semantics).
+class TcpFakeAgent : public QObject
+{
+public:
+    bool Start(int tableRows, QString *error)
+    {
+        view_ = AgentSim::BuildView(tableRows);
+        if (!server_.listen(QHostAddress::LocalHost))
+        {
+            *error = server_.errorString();
+            return false;
+        }
+        connect(&server_, &QTcpServer::newConnection, [this]
+        {
+            socket_ = server_.nextPendingConnection();
+            connect(socket_, &QTcpSocket::readyRead, [this]
+            {
+                buffer_ += socket_->readAll();
+                for (QByteArray message = TakeBerMessage(&buffer_);
+                     !message.isEmpty();
+                     message = TakeBerMessage(&buffer_))
+                {
+                    QByteArray answer;
+                    QString log;
+                    bool answered = false;
+                    AgentSimResponderWire::HandleRequest(
+                        message, view_,
+                        quint64(uptime_.elapsed() / 10), 100,
+                        QStringLiteral("public"), 0, false,
+                        ++requests_, &answer, &log, &answered);
+                    if (!answer.isEmpty())
+                        socket_->write(answer);
+                }
+            });
+        });
+        return true;
+    }
+
+    unsigned short port() const
+    {
+        return server_.serverPort();
+    }
+
+private:
+    QTcpServer server_;
+    QTcpSocket *socket_ = nullptr;
+    QByteArray buffer_;
+    QVector<AgentSim::ViewEntry> view_;
+    QElapsedTimer uptime_;
+    int requests_ = 0;
+};
+
 // One async round trip pumped to completion: the reply (or the
 // timeout) arrives through the engine's callback.
 bool RoundTrip(SnmpEngine *engine, const EnginePdu &request,
@@ -131,6 +216,8 @@ private slots:
     void initTestCase();
     void parityGetsWalksAndSets();
     void v3GetRoundTripWithProfileUser();
+    void tcpWalkRidesOneConnection();
+    void tlsOpenValidatesItsMaterial();
 
 private:
     static void Exercise(SnmpEngine *engine, unsigned short port);
@@ -372,6 +459,74 @@ void TestNetSnmpEngine::v3GetRoundTripWithProfileUser()
     // The context echo: the response's scoped PDU carries the
     // request's context engine identity.
     QCOMPARE(response.contextEngineId, agentId);
+    engine.Close();
+}
+
+void TestNetSnmpEngine::tcpWalkRidesOneConnection()
+{
+    // The stage-5c slice: the stream transport rides the same session
+    // ladder - the walk's requests share one TCP connection, and the
+    // answers come back framed on it.
+    TcpFakeAgent agent;
+    QString error;
+    QVERIFY2(agent.Start(4, &error), qPrintable(error));
+
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
+    target.version = EngineVersion::V2c;
+    target.transport = EngineTarget::Transport::Tcp;
+    target.readCommunity = QStringLiteral("public");
+    target.writeCommunity = QStringLiteral("public");
+    target.timeout = 2;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    // The walk: the same loop the parity walk drives, on TCP.
+    QStringList seen;
+    QString cursor = QStringLiteral("1.3.6.1.2.1.1.1.0");
+    for (int steps = 0; steps < 30; steps++)
+    {
+        EnginePdu request;
+        request.type = EnginePduType::GetNext;
+        EngineVb vb;
+        vb.oid = cursor;
+        request.vbs.push_back(vb);
+        EnginePdu response;
+        EngineEvent event = EngineEvent::Failure;
+        QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+                 qPrintable(error));
+        if (response.vbs.size() != 1 ||
+            response.vbs.front().syntax == 0x82)   // endOfMibView
+            break;
+        seen.append(response.vbs.front().oid);
+        cursor = response.vbs.front().oid;
+    }
+    // The other 6 system scalars + 4 columns x 4 rows - the walk
+    // starts at sysDescr.0 (never an answer).
+    QCOMPARE(int(seen.size()), 22);
+    engine.Close();
+}
+
+void TestNetSnmpEngine::tlsOpenValidatesItsMaterial()
+{
+    // The TLS session's material is checked before the open: the
+    // shared TlsSettings contract (absolute readable paths, PEM) is
+    // the adapter's first gate, so a bad profile fails with the
+    // validation wording and never reaches the library.
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/10161");
+    target.version = EngineVersion::V3;
+    target.securityName = QStringLiteral("tlsuser");
+    target.securityLevel = 3;
+    target.transport = EngineTarget::Transport::Tls;
+    target.tls.certFile = QStringLiteral("/nonexistent/cert.pem");
+    target.tls.caFile = QStringLiteral("/nonexistent/ca.pem");
+    target.tls.securityName = QStringLiteral("tlsuser");
+    QString error;
+    QVERIFY2(!engine.Open(target, &error),
+             "the open should refuse the missing certificate");
+    QVERIFY(!error.isEmpty());
     engine.Close();
 }
 
