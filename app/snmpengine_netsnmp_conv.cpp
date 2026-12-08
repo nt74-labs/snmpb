@@ -364,10 +364,17 @@ bool FillUsmSessionFields(const EngineUsmUser &user,
     // seed skips such a profile with a warning, like IDEA.
     case 4:  priv = usmAESPrivProtocol;
              priv_len = OID_LENGTH(usmAESPrivProtocol); break;
+    // AES-192/256 ride the Blumenthal draft OIDs: distribution builds
+    // declare them (net-snmp-config adds the define), the upstream
+    // default build does not. Guarded with the library's own macro, the
+    // profiles degrade to "cannot be honored" exactly where the library
+    // beneath could not honor them either.
+#ifdef NETSNMP_DRAFT_BLUMENTHAL_AES_04
     case 5:  priv = usmAES192PrivProtocol;
              priv_len = OID_LENGTH(usmAES192PrivProtocol); break;
     case 6:  priv = usmAES256PrivProtocol;
              priv_len = OID_LENGTH(usmAES256PrivProtocol); break;
+#endif
     default: break;
     }
 

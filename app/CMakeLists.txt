@@ -235,6 +235,11 @@ add_library(snmpb_netsnmpruntime STATIC
 target_link_libraries(snmpb_netsnmpruntime
     PUBLIC Qt6::Core SnmpB::netsnmp SnmpB::warnings
            OpenSSL::Crypto)
+# The runtime's Pump drives select() over the receiver's sockets; on
+# Windows the call lives in ws2_32 and every consumer needs it too.
+if(WIN32)
+    target_link_libraries(snmpb_netsnmpruntime PUBLIC ws2_32)
+endif()
 target_include_directories(snmpb_netsnmpruntime
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

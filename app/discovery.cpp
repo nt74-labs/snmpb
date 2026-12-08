@@ -16,13 +16,17 @@
 #include <QDeadlineTimer>
 #include <QHostAddress>
 
+#ifndef _WIN32
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/select.h>
 #include <sys/time.h>
 #include <unistd.h>
-#include <cerrno>
+#else
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#endif
 
 #define DISC_SNMP_V1  "V1"
 #define DISC_SNMP_V2C "V2c"
@@ -30,31 +34,73 @@
 
 namespace {
 
+// The two socket worlds behind one vocabulary for the scan below. The
+// net-snmp runtime's Init performs the Winsock startup (SOCK_STARTUP);
+// Winsock returns UINT_PTR handles, POSIX small integers.
+#ifdef _WIN32
+typedef SOCKET NativeSocket;
+#define SNMPB_BAD_SOCKET INVALID_SOCKET
+static NativeSocket OpenDatagramSocket(int family)
+{
+    return socket(family, SOCK_DGRAM, IPPROTO_UDP);
+}
+static void CloseNativeSocket(NativeSocket s) { closesocket(s); }
+static int SendDatagram(NativeSocket s, const char *data, int length,
+                        const sockaddr *to, socklen_t toLen)
+{
+    return int(sendto(s, data, length, 0, to, int(toLen)));
+}
+static int ReceiveDatagram(NativeSocket s, char *buffer, int length,
+                           sockaddr *from, socklen_t *fromLen)
+{
+    return int(recvfrom(s, buffer, length, 0, from, fromLen));
+}
+#else
+typedef int NativeSocket;
+#define SNMPB_BAD_SOCKET (-1)
+static NativeSocket OpenDatagramSocket(int family)
+{
+    return socket(family, SOCK_DGRAM, 0);
+}
+static void CloseNativeSocket(NativeSocket s) { close(s); }
+static int SendDatagram(NativeSocket s, const char *data, int length,
+                        const sockaddr *to, socklen_t toLen)
+{
+    return int(sendto(s, data, size_t(length), 0, to, toLen));
+}
+static int ReceiveDatagram(NativeSocket s, char *buffer, int length,
+                           sockaddr *from, socklen_t *fromLen)
+{
+    return int(recvfrom(s, buffer, size_t(length), 0, from, fromLen));
+}
+#endif
+
 /* Both scan sockets: one per enabled family, existing only while a scan
  * is in flight. Plain POSIX datagram sockets - the wire stays in the
  * discovery wire unit; this file owns addresses, sending and the
  * select loop. */
 struct ScanSockets
 {
-    int v4 = -1;
-    int v6 = -1;
+    NativeSocket v4 = SNMPB_BAD_SOCKET;
+    NativeSocket v6 = SNMPB_BAD_SOCKET;
 
     bool open(bool ipv4, bool ipv6)
     {
         if (ipv4)
         {
-            v4 = socket(AF_INET, SOCK_DGRAM, 0);
-            if (v4 < 0)
+            v4 = OpenDatagramSocket(AF_INET);
+            if (v4 == SNMPB_BAD_SOCKET)
                 return false;
             // The 255.255.255.255 range scan needs the socket to allow
             // broadcast destinations.
             const int one = 1;
-            setsockopt(v4, SOL_SOCKET, SO_BROADCAST, &one, sizeof(one));
+            setsockopt(v4, SOL_SOCKET, SO_BROADCAST,
+                       reinterpret_cast<const char *>(&one), sizeof(one));
         }
         if (ipv6)
         {
-            v6 = socket(AF_INET6, SOCK_DGRAM, 0);
-            if (v6 < 0)
+            v6 = OpenDatagramSocket(AF_INET6);
+            if (v6 == SNMPB_BAD_SOCKET)
                 return false;
         }
         return true;
@@ -62,11 +108,11 @@ struct ScanSockets
 
     void close()
     {
-        if (v4 >= 0)
-            ::close(v4);
-        if (v6 >= 0)
-            ::close(v6);
-        v4 = v6 = -1;
+        if (v4 != SNMPB_BAD_SOCKET)
+            CloseNativeSocket(v4);
+        if (v6 != SNMPB_BAD_SOCKET)
+            CloseNativeSocket(v6);
+        v4 = v6 = SNMPB_BAD_SOCKET;
     }
 };
 
@@ -396,7 +442,7 @@ void DiscoveryThread::run()
         const QHostAddress start_address(address_str.section('/', 0, 0));
         const bool is_v4 =
             start_address.protocol() == QAbstractSocket::IPv4Protocol;
-        const int sock = is_v4 ? sockets.v4 : sockets.v6;
+        const NativeSocket sock = is_v4 ? sockets.v4 : sockets.v6;
 
         for (int i = 0; i < 3; i++) // For all SNMP protocols
         {
@@ -457,8 +503,10 @@ void DiscoveryThread::run()
                 sockaddr_storage sa;
                 socklen_t sa_len = 0;
                 if (FillSockaddr(target, port, &sa, &sa_len) &&
-                    sendto(sock, message.constData(), size_t(message.size()),
-                           0, reinterpret_cast<sockaddr *>(&sa), sa_len) < 0)
+                    SendDatagram(sock, message.constData(),
+                                 int(message.size()),
+                                 reinterpret_cast<sockaddr *>(&sa),
+                                 sa_len) < 0)
                 {
                     if (errno != EADDRNOTAVAIL && errno != ENETUNREACH &&
                         errno != EINVAL)
@@ -499,8 +547,15 @@ void DiscoveryThread::run()
                 {
                     const qint64 remaining = slice.remainingTime();
                     fd_timeout.tv_sec = time_t(remaining / 1000);
+                    // suseconds_t is POSIX; Winsock declares tv_usec as
+                    // a plain long, and every supported Windows long is
+                    // 32-bit.
+#ifdef _WIN32
+                    fd_timeout.tv_usec = long((remaining % 1000) * 1000);
+#else
                     fd_timeout.tv_usec =
                         suseconds_t((remaining % 1000) * 1000);
+#endif
                 }
                 else
                 {
@@ -508,16 +563,21 @@ void DiscoveryThread::run()
                     fd_timeout.tv_usec = 0;
                 }
 
-                const int nfound = select(sock + 1, &readfds, nullptr,
+#ifdef _WIN32
+                const int nfound = select(0, &readfds, nullptr,
                                           nullptr, &fd_timeout);
+#else
+                const int nfound = select(int(sock) + 1, &readfds, nullptr,
+                                          nullptr, &fd_timeout);
+#endif
 
                 if ((nfound > 0) && (FD_ISSET(sock, &readfds)))
                 {
                     char buffer[65536];
                     sockaddr_storage from;
                     socklen_t from_len = sizeof(from);
-                    const ssize_t got = recvfrom(
-                        sock, buffer, sizeof(buffer), 0,
+                    const int got = ReceiveDatagram(
+                        sock, buffer, int(sizeof(buffer)),
                         reinterpret_cast<sockaddr *>(&from), &from_len);
                     if (got > 0)
                     {
