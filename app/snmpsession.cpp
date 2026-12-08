@@ -80,13 +80,6 @@ bool SnmpSession::Create(bool &v4, bool &v6, QString *err)
         return false;
     }
 
-    // Notification reception runs on sockets we own -- see the comment at the
-    // top of app/trapreceiver.h for why Snmp::notify_register() cannot be used
-    // with snmp++ 4.0.x. A failure here is not fatal: the browser works
-    // without traps, and the reason is kept for the trap panel (by the
-    // caller, which starts the receiver).
-    traps = new TrapReceiver(snmp, this);
-
     connect(&deadline_timer, &QTimer::timeout, this, &SnmpSession::Pump);
 
     return true;
@@ -104,7 +97,6 @@ SnmpSession::~SnmpSession()
     // the query view -- already freed, because the main window is gone by
     // the time ~Snmpb runs. Responses have no reader left; drop them.
     shutting_down = true;
-    delete traps;
     delete snmp;
     delete v3mp;
 }

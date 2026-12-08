@@ -193,6 +193,14 @@ using ResponseFn = std::function<void(EngineEvent event,
                                       const EnginePdu &pdu,
                                       const QString &detail,
                                       void *cbdata)>;
+class SnmpEngine;
+
+/* The construction point (stage 6a): the app's TU cannot name either
+ * adapter's header (the two stacks' headers collide), so each adapter
+ * defines this factory in its own translation unit and the app holds
+ * the seam type. The flipped engine is net-snmp (ADR 0010 stage 6). */
+SnmpEngine *CreateNetSnmpEngine(QObject *parent);
+
 class SnmpEngine
 {
 public:
@@ -248,6 +256,13 @@ public:
     virtual void Unlisten() = 0;
     virtual bool IsListening() const = 0;
     virtual QString ListenerDescribe() const = 0;
+
+    /* The TLS material's pre-open handling. The net-snmp adapter reads
+     * the settings at Open (stage 5c) - its mappings call is a no-op -
+     * the snmp++ adapter installs its transport mappings here. */
+    virtual bool EnsureTlsMappings(const TlsSettings &settings,
+                                   int timeout, QString *error) = 0;
+    virtual void ResetTlsMappings() = 0;
 
     /* Answer a confirmed notification (INFORM) on the socket it arrived
      * on. The reply carries the inform's varbinds and request id; the
