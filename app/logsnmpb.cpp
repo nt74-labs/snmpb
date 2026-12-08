@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "logsnmpb.h"
+
+#include "netsnmp_runtime.h"
 #include <type_traits>
 
 namespace {
@@ -54,8 +56,10 @@ LogSnmpb::LogSnmpb(Snmpb *snmpb)
     ConnectStateCheck(s->MainUI()->LogInfo, &LogSnmpb::SetInfoLevelState);
     ConnectStateCheck(s->MainUI()->LogDebug, &LogSnmpb::SetDebugLevelState);
 
-    // Initialize SNMP++ logging system
-    DefaultLog::init(new SnmpbAgentLog(s->MainUI()->LogOutput));
+    // The Log tab stays fed by the application's own messages (loader
+    // timings, startup, trap errors); the wire library's log follows
+    // the checkboxes through the runtime knobs.
+    NetSnmpRuntime::SetLogging(true);
 
     // The document keeps the newest 10 000 blocks and drops the oldest: the
     // log must cost the same in hour one and hour fifty. At the debug level
@@ -105,8 +109,8 @@ void LogSnmpb::SetLoggingState ( int state )
         s->MainUI()->LogOutput->setEnabled(false);
         s->MainUI()->LogLevels->setEnabled(false);
 
-        for (int i = 1; i <= LOG_TYPES; i++)
-            DefaultLog::log()->set_filter(i<<4, 0); 
+        NetSnmpRuntime::SetLogging(false);
+        NetSnmpRuntime::SetDebugLogging(false);
     }
 
     settings->setValue("logenable", (state == Qt::Checked) ? true: false);
@@ -114,76 +118,43 @@ void LogSnmpb::SetLoggingState ( int state )
 
 void LogSnmpb::SetErrorLevelState ( int state )
 {
-    if (state == Qt::Checked)
-    {
-        DefaultLog::log()->set_filter(ERROR_LOG, 15); 
-    }
-    else 
-    if (state == Qt::Unchecked)
-    {
-        DefaultLog::log()->set_filter(ERROR_LOG, 0); 
-    }
+    // net-snmp's own log is terse and always carries its errors; the
+    // level keeps recording the preference for the day the tab shows
+    // the library log again.
 
     settings->setValue("logerror", (state == Qt::Checked) ? true: false);
 }
 
 void LogSnmpb::SetWarningLevelState ( int state )
 {
-    if (state == Qt::Checked)
-    {
-        DefaultLog::log()->set_filter(WARNING_LOG, 15); 
-    }
-    else 
-    if (state == Qt::Unchecked)
-    {
-        DefaultLog::log()->set_filter(WARNING_LOG, 0); 
-    }
+    // net-snmp's own log is terse and always carries its errors; the
+    // level keeps recording the preference for the day the tab shows
+    // the library log again.
 
     settings->setValue("logwarning", (state == Qt::Checked) ? true: false);
 }
 
 void LogSnmpb::SetEventLevelState ( int state )
 {
-    if (state == Qt::Checked)
-    {
-        DefaultLog::log()->set_filter(EVENT_LOG, 15); 
-    }
-    else 
-    if (state == Qt::Unchecked)
-    {
-        DefaultLog::log()->set_filter(EVENT_LOG, 0); 
-    }
+    // net-snmp's own log is terse and always carries its errors; the
+    // level keeps recording the preference for the day the tab shows
+    // the library log again.
 
     settings->setValue("logevent", (state == Qt::Checked) ? true: false);
 }
 
 void LogSnmpb::SetInfoLevelState ( int state )
 {
-    if (state == Qt::Checked)
-    {
-        DefaultLog::log()->set_filter(INFO_LOG, 15); 
-    }
-    else 
-    if (state == Qt::Unchecked)
-    {
-        DefaultLog::log()->set_filter(INFO_LOG, 0); 
-    }
-
+    // Same recording rule as the error and warning levels: the tab's
+    // own messages carry the runtime information today.
     settings->setValue("loginfo", (state == Qt::Checked) ? true: false);
 }
 
 void LogSnmpb::SetDebugLevelState ( int state )
 {
-    if (state == Qt::Checked)
-    {
-        DefaultLog::log()->set_filter(DEBUG_LOG, 15); 
-    }
-    else 
-    if (state == Qt::Unchecked)
-    {
-        DefaultLog::log()->set_filter(DEBUG_LOG, 0); 
-    }
-
+    // The verbose knob is real: the library's per-token debug output is
+    // what a bleeding-edge bug report needs.
+    NetSnmpRuntime::SetDebugLogging(state == Qt::Checked);
     settings->setValue("logdebug", (state == Qt::Checked) ? true: false);
 }
 

@@ -27,6 +27,20 @@ namespace NetSnmpRuntime {
 // carries the standard skeleton the same way a stock MIB tool's does.
 void Init(const QStringList &mibDirs = QStringList());
 
+/* The library's own version string, for the about box. */
+QString LibraryVersion();
+
+/* The log-level knobs the Log tab drives: enabled gates the library's
+ * stderr log, verbose turns on its per-token debug output (what the
+ * snmp++ DefaultLog levels used to feed the tab). */
+void SetLogging(bool enabled);
+void SetDebugLogging(bool verbose);
+
+/* Unloads what Init loaded (the OpenSSL 3 legacy provider, for the DES
+ * privacy protocol) - from the app's teardown path, after the last
+ * cipher use, so a leak check sees the provider released. */
+void Shutdown();
+
 // The installation's SNMPv3 engine identity (RFC 3411 snmpEngineID),
 // from engineid.h's LoadOrCreate. Sets it verbatim (5.9's
 // set_exact_engineID) and seeds the engine-time LCD with our own

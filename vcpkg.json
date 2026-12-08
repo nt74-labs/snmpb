@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "snmpb",
   "version": "2.0.0",
-  "description": "SNMP MIB browser, editor and trap receiver. Windows dependencies that vcpkg serves; net-snmp (the MIB compiler) and snmp++ (the SNMP engine) have no vcpkg ports and are built from their pinned sources by tools/netsnmp-build.cmd and tools/snmppp-build.cmd.",
+  "description": "SNMP MIB browser, editor and trap receiver. Windows dependencies that vcpkg serves; net-snmp (the MIB compiler and wire engine) has no vcpkg port and is built from its pinned source by tools/netsnmp-build.cmd.",
   "builtin-baseline": "ba33ef1a2fb3c6519e819cd767bb8fd1677f1323",
   "dependencies": [
     "openssl"

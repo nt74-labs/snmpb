@@ -109,10 +109,6 @@ protected slots:
     void ContextMenu ( const QPoint & );
 
     // Convertion utilities
-    int UiAuthToLibAuth(int prot);
-    int LibAuthToUiAuth(int prot);
-    int UiPrivToLibPriv(int prot);
-    int LibPrivToUiPriv(int prot);
 
 private:
     // USM profiles are edited in place by the dialog's setters, exactly like

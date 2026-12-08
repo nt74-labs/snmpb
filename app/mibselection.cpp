@@ -4,9 +4,10 @@
 #include <QDate>
 #include <QDialog>
 #include <QValidator>
+#include <QHostAddress>
 
 #include "mibselection.h"
-#include "snmpcompat.h"
+#include "syntaxnames.h"
 #include "agent.h"
 #include "valueparser.h"
 
@@ -45,17 +46,17 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title,
 
     syntax_cb = new QComboBox(dprompt);
     gl->addWidget(syntax_cb, 5, 0, 1, 1);
-    syntax_cb->addItem("Integer32", QVariant(sNMP_SYNTAX_INT32));
-    syntax_cb->addItem("UInteger32", QVariant(sNMP_SYNTAX_UINT32));
-    syntax_cb->addItem("Counter32", QVariant(sNMP_SYNTAX_CNTR32));
-    syntax_cb->addItem("Gauge32", QVariant(sNMP_SYNTAX_GAUGE32));
-    syntax_cb->addItem("Octet String", QVariant(sNMP_SYNTAX_OCTETS));
-    syntax_cb->addItem("Bits", QVariant(sNMP_SYNTAX_BITS));
-    syntax_cb->addItem("Object Identifier", QVariant(sNMP_SYNTAX_OID));
-    syntax_cb->addItem("Counter64", QVariant(sNMP_SYNTAX_CNTR64));
-    syntax_cb->addItem("Timeticks", QVariant(sNMP_SYNTAX_TIMETICKS));
-    syntax_cb->addItem("IP address", QVariant(sNMP_SYNTAX_IPADDR));
-    syntax_cb->addItem("Opaque", QVariant(sNMP_SYNTAX_OPAQUE));
+    syntax_cb->addItem("Integer32", QVariant(SyntaxTags::Int32));
+    syntax_cb->addItem("UInteger32", QVariant(SyntaxTags::Gauge32));
+    syntax_cb->addItem("Counter32", QVariant(SyntaxTags::Counter32));
+    syntax_cb->addItem("Gauge32", QVariant(SyntaxTags::Gauge32));
+    syntax_cb->addItem("Octet String", QVariant(SyntaxTags::Octets));
+    syntax_cb->addItem("Bits", QVariant(SyntaxTags::Bits));
+    syntax_cb->addItem("Object Identifier", QVariant(SyntaxTags::Oid));
+    syntax_cb->addItem("Counter64", QVariant(SyntaxTags::Counter64));
+    syntax_cb->addItem("Timeticks", QVariant(SyntaxTags::TimeTicks));
+    syntax_cb->addItem("IP address", QVariant(SyntaxTags::IpAddress));
+    syntax_cb->addItem("Opaque", QVariant(SyntaxTags::Opaque));
 
     connect(syntax_cb, &QComboBox::currentIndexChanged, this, &MibSelection::GetSyntaxCb);
 
@@ -140,9 +141,9 @@ MibSelection::~MibSelection()
         delete dprompt;
 }
 
-Vb *MibSelection::GetVarbind()
+const SnmpB::EngineVb *MibSelection::GetVarbind()
 {
-    return &vb;
+    return &evb;
 }
 
 QString MibSelection::GetSyntaxLabel()
@@ -235,16 +236,16 @@ void MibSelection::OKButtonPressed()
     SnmpBValueParser::Wire wire = SnmpBValueParser::Wire::Integer32;
     switch (result_syntax)
     {
-    case sNMP_SYNTAX_INT32:    wire = SnmpBValueParser::Wire::Integer32; break;
-    case sNMP_SYNTAX_CNTR32:   wire = SnmpBValueParser::Wire::Counter32; break;
-    case sNMP_SYNTAX_GAUGE32:  wire = SnmpBValueParser::Wire::Gauge32; break;
-    case sNMP_SYNTAX_OCTETS:   wire = SnmpBValueParser::Wire::Octets; break;
-    case sNMP_SYNTAX_BITS:     wire = SnmpBValueParser::Wire::Bits; break;
-    case sNMP_SYNTAX_OPAQUE:   wire = SnmpBValueParser::Wire::Opaque; break;
-    case sNMP_SYNTAX_OID:      wire = SnmpBValueParser::Wire::Oid; break;
-    case sNMP_SYNTAX_CNTR64:   wire = SnmpBValueParser::Wire::Counter64; break;
-    case sNMP_SYNTAX_TIMETICKS: wire = SnmpBValueParser::Wire::TimeTicks; break;
-    case sNMP_SYNTAX_IPADDR:   wire = SnmpBValueParser::Wire::IpAddress; break;
+    case SyntaxTags::Int32:    wire = SnmpBValueParser::Wire::Integer32; break;
+    case SyntaxTags::Counter32:   wire = SnmpBValueParser::Wire::Counter32; break;
+    case SyntaxTags::Gauge32:  wire = SnmpBValueParser::Wire::Gauge32; break;
+    case SyntaxTags::Octets:   wire = SnmpBValueParser::Wire::Octets; break;
+    case SyntaxTags::Bits:     wire = SnmpBValueParser::Wire::Bits; break;
+    case SyntaxTags::Opaque:   wire = SnmpBValueParser::Wire::Opaque; break;
+    case SyntaxTags::Oid:      wire = SnmpBValueParser::Wire::Oid; break;
+    case SyntaxTags::Counter64:   wire = SnmpBValueParser::Wire::Counter64; break;
+    case SyntaxTags::TimeTicks: wire = SnmpBValueParser::Wire::TimeTicks; break;
+    case SyntaxTags::IpAddress:   wire = SnmpBValueParser::Wire::IpAddress; break;
     default:
         dprompt->accept();
         return;
@@ -262,125 +263,102 @@ void MibSelection::OKButtonPressed()
 
     switch (result_syntax)
     {
-        case sNMP_SYNTAX_INT32:
+        case SyntaxTags::Int32:
+            evb.syntax = result_syntax;
+            evb.signedValue =
+                parsed.form == SnmpBValueParser::Result::Form::Empty
+                    ? 0 : parsed.integer;
+            syntax = "INTEGER32";
+            break;
+        case SyntaxTags::Counter32:
+            evb.syntax = result_syntax;
+            evb.unsignedValue =
+                parsed.form == SnmpBValueParser::Result::Form::Empty
+                    ? 0 : parsed.unsigned_;
+            syntax = "COUNTER32";
+            break;
+        /* UINT32 needs no case here: it is what snmp++ spelled as an
+           alias of Gauge32 (same enum value, same wire encoding) -- a
+           duplicate case label would not even compile. */
+        case SyntaxTags::Gauge32:
+            evb.syntax = result_syntax;
+            evb.unsignedValue =
+                parsed.form == SnmpBValueParser::Result::Form::Empty
+                    ? 0 : parsed.unsigned_;
+            syntax = "GAUGE32";
+            break;
+        case SyntaxTags::Octets:
+        case SyntaxTags::Bits: /* Obsoleted ? */
             {
-                SnmpInt32 v(parsed.form == SnmpBValueParser::Result::Form::Empty
-                                ? 0 : parsed.integer);
-                vb.set_value(v);
-                syntax = "INTEGER32";
-                break;
-            }
-        case sNMP_SYNTAX_CNTR32:
-            {
-                Counter32 v(parsed.form == SnmpBValueParser::Result::Form::Empty
-                                ? 0
-                                : static_cast<unsigned long>(parsed.unsigned_));
-                vb.set_value(v);
-                syntax = "COUNTER32";
-                break;
-            }
-        /* sNMP_SYNTAX_UINT32 needs no case here: in snmp++ it is an alias
-           of sNMP_SYNTAX_GAUGE32 (same enum value, same wire encoding) --
-           a duplicate case label would not even compile. */
-        case sNMP_SYNTAX_GAUGE32:
-            {
-                Gauge32 v(parsed.form == SnmpBValueParser::Result::Form::Empty
-                              ? 0
-                              : static_cast<unsigned long>(parsed.unsigned_));
-                vb.set_value(v);
-                syntax = "GAUGE32";
-                break;
-            }
-        case sNMP_SYNTAX_OCTETS:
-        case sNMP_SYNTAX_BITS: /* Obsoleted ? */
-            {
-                if (result_syntax == sNMP_SYNTAX_OCTETS)
+                if (result_syntax == SyntaxTags::Octets)
                     syntax = "OCTET STRING";
                 else
                     syntax = "BITS";
 
-                const QByteArray bytes = parsed.bytes;
-                OctetStr octetstr(
-                    reinterpret_cast<const unsigned char*>(
-                        bytes.constData()),
-                    static_cast<unsigned int>(bytes.size()));
-                vb.set_value(octetstr);
+                evb.syntax = result_syntax;
+                evb.bytes = parsed.bytes;
                 break;
             }
-        case sNMP_SYNTAX_OPAQUE:
+        case SyntaxTags::Opaque:
             {
                 syntax = "OPAQUE";
-                const QByteArray bytes = parsed.bytes;
-                OpaqueStr opaquestr(
-                    reinterpret_cast<const unsigned char*>(
-                        bytes.constData()),
-                    static_cast<unsigned int>(bytes.size()));
-                vb.set_value(opaquestr);
+                evb.syntax = result_syntax;
+                evb.bytes = parsed.bytes;
                 break;
             }
-        case sNMP_SYNTAX_OID:
+        case SyntaxTags::Oid:
             {
                 syntax = "OBJECT IDENTIFIER";
-                Oid oid(parsed.text.toLatin1().data());
-                // The parser already rejected text that is not dotted and
-                // numeric, so an invalid Oid here means an arc overflows
-                // the subidentifier: say so instead of silently sending 0.
-                if (!oid.valid())
-                {
-                    QMessageBox::critical(
-                        nullptr, tr("MIB Operation"),
-                        tr("%1 does not fit an OBJECT IDENTIFIER"
-                           " subidentifier.").arg(parsed.text),
-                        QMessageBox::Ok);
-                    return;
-                }
-                vb.set_value(oid);
+                evb.syntax = result_syntax;
+                evb.printable = parsed.text;
+                for (const QString &arc : parsed.text.split(
+                         QLatin1Char('.'), Qt::SkipEmptyParts))
+                    evb.oidValue.append(arc.toUInt());
                 break;
             }
-        case sNMP_SYNTAX_CNTR64:
+        case SyntaxTags::Counter64:
             syntax = "COUNTER64";
-            vb.set_value(snmpb::ULLToCounter64<Counter64>(
+            evb.syntax = result_syntax;
+            evb.unsignedValue =
                 parsed.form == SnmpBValueParser::Result::Form::Empty
-                    ? 0
-                    : parsed.unsigned_));
+                    ? 0 : parsed.unsigned_;
             break;
-        case sNMP_SYNTAX_TIMETICKS:
+        case SyntaxTags::TimeTicks:
             {
                 syntax = "TIMETICKS";
-                TimeTicks timeticks(
+                evb.syntax = result_syntax;
+                evb.unsignedValue =
                     parsed.form == SnmpBValueParser::Result::Form::Empty
-                        ? 0
-                        : static_cast<unsigned long>(parsed.unsigned_));
-                vb.set_value(timeticks);
+                        ? 0 : parsed.unsigned_;
                 break;
             }
-        case sNMP_SYNTAX_IPADDR:
+        case SyntaxTags::IpAddress:
             {
                 syntax = "IP ADDRESS";
+                evb.syntax = result_syntax;
                 if (parsed.form == SnmpBValueParser::Result::Form::Text)
                 {
-                    IpAddress ipaddress(parsed.text.toLatin1().data());
-                    vb.set_value(ipaddress);
+                    const QHostAddress quad(parsed.text);
+                    if (quad.protocol() == QAbstractSocket::IPv4Protocol)
+                    {
+                        const quint32 raw = quad.toIPv4Address();
+                        evb.bytes.append(char((raw >> 24) & 0xFF))
+                                  .append(char((raw >> 16) & 0xFF))
+                                  .append(char((raw >> 8) & 0xFF))
+                                  .append(char(raw & 0xFF));
+                    }
                 }
                 else if (parsed.form == SnmpBValueParser::Result::Form::Empty)
                 {
                     // Nothing typed: the type's zero value, per the parser
-                    // contract. An empty byte array has no quad to rebuild.
-                    vb.set_value(IpAddress("0.0.0.0"));
+                    // contract.
+                    evb.bytes = QByteArray(4, char(0));
                 }
                 else
                 {
-                    // A four-byte hex form: rebuild the dotted quad the
-                    // library constructs from. The parser rejects any other
-                    // length, so this cast is always in range.
-                    const QByteArray bytes = parsed.bytes;
-                    const QString quad = QStringLiteral("%1.%2.%3.%4")
-                                             .arg(quint8(bytes.at(0)))
-                                             .arg(quint8(bytes.at(1)))
-                                             .arg(quint8(bytes.at(2)))
-                                             .arg(quint8(bytes.at(3)));
-                    IpAddress ipaddress(quad.toLatin1().constData());
-                    vb.set_value(ipaddress);
+                    // A four-byte hex form straight from the parser; it
+                    // rejects any other length.
+                    evb.bytes = parsed.bytes;
                 }
                 break;
             }
@@ -393,8 +371,6 @@ void MibSelection::OKButtonPressed()
 
 void MibSelection::SetOidInfoType(const QString& oid)
 {
-    Oid poid(oid.toLatin1().data());
-
     QString outoid = oid;
     QString outinfo = "";
     const MibNodeInfo *thenode;
@@ -402,17 +378,18 @@ void MibSelection::SetOidInfoType(const QString& oid)
     type = nullptr;
     node = nullptr;
 
-    if (poid.valid() == true)
+    // The OID's arc count (the dotted text is already numeric here; the
+    // tree view hands it in and the type-in box validates).
+    const int arcs = oid.count(QLatin1Char('.')) + 1;
+    thenode = Agent::GetNodeFromOid(oid);
+    if (thenode)
     {
-        thenode = Agent::GetNodeFromOid(poid);
-        if (thenode && ((thenode->Subids().size() >= static_cast<int>(poid.len())) || 
-                        (thenode->Kind() == MibKind::Column)))
         {
             thetype = thenode->Type();
 
             // If a column object, ask the user to select the instance ...
             if ((thenode->Kind() == MibKind::Column) && 
-                (thenode->Subids().size() >= static_cast<int>(poid.len())))
+                (thenode->Subids().size() >= arcs))
             {
                 QString inst;
                 // Pop-up the selection dialog
@@ -476,15 +453,15 @@ void MibSelection::SetValueWidget()
 
     switch (result_syntax)
     {
-        case sNMP_SYNTAX_OCTETS:
-        case sNMP_SYNTAX_BITS:
-        case sNMP_SYNTAX_OPAQUE:
-        case sNMP_SYNTAX_OID:
-        case sNMP_SYNTAX_IPADDR:
+        case SyntaxTags::Octets:
+        case SyntaxTags::Bits:
+        case SyntaxTags::Opaque:
+        case SyntaxTags::Oid:
+        case SyntaxTags::IpAddress:
             val_le->setMaxLength(65535);
             val_le->setValidator(nullptr);
             break;
-        case sNMP_SYNTAX_INT32:
+        case SyntaxTags::Int32:
             // Detach before deleting: QLineEdit keeps its own pointer to the
             // validator, and deleting a QObject that the widget also parents
             // leaves that pointer dangling until the setValidator two lines
@@ -494,7 +471,7 @@ void MibSelection::SetValueWidget()
             validator = new IntValidator(false, val_le);
             val_le->setValidator(validator);
             break;
-        case sNMP_SYNTAX_CNTR64:
+        case SyntaxTags::Counter64:
             val_le->setValidator(nullptr);
             delete validator64;
             validator64 = new UInt64Validator(val_le);
@@ -517,17 +494,17 @@ void MibSelection::SetSyntax(int st)
     {
         switch (st)
         {
-            case sNMP_SYNTAX_INT32: syntax_cb->setCurrentIndex(0); break;
-                                    /*case sNMP_SYNTAX_UINT32:*/
-            case sNMP_SYNTAX_CNTR32: syntax_cb->setCurrentIndex(2); break;
-            case sNMP_SYNTAX_GAUGE32: syntax_cb->setCurrentIndex(3); break;
-            case sNMP_SYNTAX_OCTETS: syntax_cb->setCurrentIndex(4); break;
-            case sNMP_SYNTAX_BITS: syntax_cb->setCurrentIndex(5); break;
-            case sNMP_SYNTAX_OID: syntax_cb->setCurrentIndex(6); break;
-            case sNMP_SYNTAX_CNTR64: syntax_cb->setCurrentIndex(7); break;
-            case sNMP_SYNTAX_TIMETICKS: syntax_cb->setCurrentIndex(8); break;
-            case sNMP_SYNTAX_IPADDR: syntax_cb->setCurrentIndex(9); break;
-            case sNMP_SYNTAX_OPAQUE: syntax_cb->setCurrentIndex(10); break;
+            case SyntaxTags::Int32: syntax_cb->setCurrentIndex(0); break;
+                                    /*case SyntaxTags::Gauge32:*/
+            case SyntaxTags::Counter32: syntax_cb->setCurrentIndex(2); break;
+            case SyntaxTags::Gauge32: syntax_cb->setCurrentIndex(3); break;
+            case SyntaxTags::Octets: syntax_cb->setCurrentIndex(4); break;
+            case SyntaxTags::Bits: syntax_cb->setCurrentIndex(5); break;
+            case SyntaxTags::Oid: syntax_cb->setCurrentIndex(6); break;
+            case SyntaxTags::Counter64: syntax_cb->setCurrentIndex(7); break;
+            case SyntaxTags::TimeTicks: syntax_cb->setCurrentIndex(8); break;
+            case SyntaxTags::IpAddress: syntax_cb->setCurrentIndex(9); break;
+            case SyntaxTags::Opaque: syntax_cb->setCurrentIndex(10); break;
             default: break;
         }
     }
@@ -635,7 +612,8 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
         else
             tmpoid = result_oid;
 
-        vb.set_oid(Oid(tmpoid.toLatin1().data()));
+        evb = SnmpB::EngineVb();
+        evb.oid = tmpoid;
 
         status = true;
     }
@@ -662,6 +640,7 @@ void MibSelection::bgrun(const QString& oid)
     else
         tmpoid = result_oid;
 
-    vb.set_oid(Oid(tmpoid.toLatin1().data()));
+    evb = SnmpB::EngineVb();
+    evb.oid = tmpoid;
 }
 

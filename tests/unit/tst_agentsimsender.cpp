@@ -27,7 +27,6 @@
 #include "agentsimsender.h"
 #include "agentsimsendwire.h"
 #include "netsnmp_runtime.h"
-#include "roundtrip_receiver.h"
 using namespace AgentSim;
 
 namespace
@@ -79,7 +78,6 @@ private slots:
     // The wiring's proof: the net-snmp sender fires at the app's
     // snmp++ TrapReceiver (the manager side until stage 3) and the
     // notification comes out the other end with the right OID.
-    void roundTripReachesSnmpPlusPlusReceiver();
 
 private:
     static bool PumpUntil(std::function<bool()> done,
@@ -387,57 +385,6 @@ bool TestAgentSimSender::PumpUntil(std::function<bool()> done,
     return done();
 }
 
-// The wiring's proof (ADR 0010 stage 2's gate): a v2c coldStart built
-// by the sender model and sent through a net-snmp session arrives at
-// the application's snmp++ TrapReceiver with the right trap OID.
-void TestAgentSimSender::roundTripReachesSnmpPlusPlusReceiver()
-{
-    RoundTripReceiver receiver;
-    QString lastOid;
-    receiver.OnNotify([&lastOid](const QString &notifyOid)
-                      { lastOid = notifyOid; });
-
-    QString error;
-    QVERIFY2(receiver.Start(&error), qPrintable(error));
-    const int port = receiver.Port();
-    QVERIFY2(port > 0, "the receiver did not bind an ephemeral port");
-
-    NotificationSpec spec;
-    spec.version = NotificationVersion::V2c;
-    spec.host = QStringLiteral("127.0.0.1");
-    spec.port = static_cast<unsigned short>(port);
-    spec.community = QStringLiteral("public");
-    spec.notifyOid = QStringLiteral("1.3.6.1.6.3.1.1.5.1");   // coldStart
-    spec.uptimeCs = 4242;
-
-    netsnmp_session session;
-    FillSession(spec, &session);
-    netsnmp_session *opened = snmp_open(&session);
-    QVERIFY2(opened != nullptr, "the sender session did not open");
-    // The fill's scratch allocations are ours; snmp_open copied what
-    // it needs (the wire unit frees them the same way).
-    free(session.peername);
-    free(session.community);
-
-    QString pdu_error;
-    snmp_pdu *pdu = BuildPdu(spec, &pdu_error);
-    QVERIFY2(pdu, qPrintable(pdu_error));
-    QVERIFY(snmp_send(opened, pdu) != 0);
-
-    QVERIFY2(PumpUntil([&receiver] { return receiver.Notifications() > 0; }),
-             qPrintable(QStringLiteral(
-                            "the notification never arrived (rejections "
-                            "%1, last reject status %2)")
-                            .arg(receiver.Rejections())
-                            .arg(receiver.LastRejectStatus())));
-
-    QCOMPARE(receiver.Notifications(), 1);
-    QCOMPARE(receiver.Rejections(), 0);
-    QCOMPARE(lastOid, QStringLiteral("1.3.6.1.6.3.1.1.5.1"));
-
-    AgentSimWire::CloseSendSession(opened);
-    receiver.Stop();
-}
 
 QTEST_MAIN(TestAgentSimSender)
 #include "tst_agentsimsender.moc"

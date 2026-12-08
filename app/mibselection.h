@@ -10,7 +10,7 @@
 
 #include "snmpb.h"
 #include "mibbackend.h"
-#include "snmp_pp/snmp_pp.h"
+#include "snmpengine.h"
 
 // Which controls the caller needs for its operation: the SET button
 // (operations that send to an agent), the value editor, and/or the type
@@ -130,7 +130,7 @@ public:
              int init_syntax = -1, const QString& init_val = "");
     void bgrun(const QString& oid);
 
-    Vb *GetVarbind();
+    const SnmpB::EngineVb *GetVarbind();
     QString GetSyntaxLabel();
     int GetSyntaxCode();
     QString GetOid();
@@ -154,7 +154,7 @@ protected:
 private:
     Snmpb *s;
 
-    Vb vb;
+    SnmpB::EngineVb evb;
     const MibTypeInfo *type;  
     QString syntax;
     const MibNodeInfo *node;

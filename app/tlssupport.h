@@ -18,6 +18,7 @@
 #ifndef TLSSUPPORT_H
 #define TLSSUPPORT_H
 
+
 #include <QByteArray>
 #include <QString>
 
@@ -26,49 +27,24 @@
 
 #include "tlssettings.h"
 
-#include <snmp_pp/tls_tm_security_callback.h>
-#include <snmp_pp/tls_transport_mapping.h>
-#include <snmp_pp/uxsnmp.h>
+#include <openssl/ossl_typ.h>
 
-// RFC 6353 §3.1.2 mapping: prefer a subjectAltName (dNSName, rfc822Name,
-// iPAddress), then the subject CN, then the certificate's SHA-256 fingerprint.
-// An empty map is a protocol error and TLSTM tears the session down. When a
-// fingerprint is pinned, the peer's leaf certificate must match it, which
-// turns "trusted by this CA" into "trusted and it is exactly this certificate".
-class TlsSecurityCallback : public TlsTmSecurityCallback
+// RFC 6353 s3.1.2 fingerprint pinning shared by the settings validation:
+// a pinned fingerprint turns "trusted by this CA" into "trusted and it is
+// exactly this certificate". The certificate-to-security-name mapping was
+// the snmp++ TLSTM callback's job (ADR 0006); net-snmp's TLS transport
+// domain checks identities itself from the session's transport
+// configuration (their_hostname / peerCert), and the security name rides
+// the session.
+namespace TlsPin
 {
-public:
-    void SetPin(const QByteArray &pin) { pin_ = NormalizeFingerprint(pin); }
+// Normalizes "aa:bb:cc" / hex forms to bare uppercase hex, or an empty
+// QByteArray when the text is not a SHA-256 fingerprint's shape.
+QByteArray NormalizeFingerprint(const QByteArray &text);
 
-    OctetStr get_security_name(STACK_OF(X509) *peer_chain) override;
-    bool is_client_certificate_accepted(X509 *) override { return true; }
-    bool is_server_certificate_accepted(STACK_OF(X509) *peer_chain) override;
-    bool is_accepted_issuer(X509 *) override { return true; }
-    std::string get_local_certificate_alias(const Address &) override
-        { return std::string(); }
-
-    static QByteArray NormalizeFingerprint(const QByteArray &text);
-    static QByteArray Sha256Fingerprint(X509 *certificate);
-
-private:
-    QByteArray pin_;
-};
-
-// Snmp, plus the one operation the public API does not expose: dropping the
-// TLS transport mappings when a different profile (or different certificate
-// material) is selected. Mappings are replaced between requests only; the
-// event list is told to forget the old socket first.
-class SnmpbSession : public Snmp
-{
-public:
-    using Snmp::Snmp;
-
-    void ReplaceTlsMappings(const std::vector<TransportMapping *> &mappings);
-    // Drops every TLS mapping (closes nothing the OS has not already closed
-    // when the peer went away, but takes the dead socket out of the session's
-    // event list). Called after a transport failure so the next request
-    // re-establishes the connection.
-    void RemoveTlsMappings();
-};
+// The certificate's SHA-256 digest, or an empty QByteArray when the
+// digest cannot be computed.
+QByteArray Sha256Fingerprint(X509 *certificate);
+}
 
 #endif // TLSSUPPORT_H

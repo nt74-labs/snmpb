@@ -8,7 +8,7 @@
 
 #include "snmpb.h"
 
-#include "snmp_pp/snmp_pp.h"
+#include "snmpengine.h"
 #include "snmpengine.h"
 
 

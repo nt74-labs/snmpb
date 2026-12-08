@@ -1,95 +1,191 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <QMessageBox>
 #include <QContextMenuEvent>
 #include <memory>
 
 #include "discovery.h"
+#include "discoverywire.h"
 #include "detailstyle.h"
 #include "preferences.h"
 #include "agent.h"
 #include "uimetrics.h"
-#include "snmp_pp/snmp_pp.h"
-#include "snmp_pp/snmpmsg.h"
+#include "usmprofile.h"
+
+#include <QDeadlineTimer>
+#include <QHostAddress>
+
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <sys/select.h>
+#include <sys/time.h>
+#include <unistd.h>
+#include <cerrno>
 
 #define DISC_SNMP_V1  "V1"
 #define DISC_SNMP_V2C "V2c"
 #define DISC_SNMP_V3  "V3"
 
-/* Conversion routines to/from bytes array to integer value for IP addresses */
-#define IPV4_FROM_UCHAR(array, integer)                         \
-    do {                                                        \
-        for (int _a = 4; _a > 0; _a--)                          \
-            integer |= (unsigned int)array[_a-1] << ((4-_a)*8); \
-    } while(0)
+namespace {
 
-#define IPV6_FROM_UCHAR(array, hillint, lollint)                      \
-    do {                                                              \
-        for (int _a = 8; _a > 0; _a--)                                \
-        {                                                             \
-            hillint |= (unsigned long long)array[_a-1] << ((8-_a)*8); \
-            lollint |= (unsigned long long)array[_a+7] << ((8-_a)*8); \
-        }                                                             \
-    } while(0)
-
-#define IPV4_TO_UCHAR(array, integer)                     \
-    do {                                                  \
-        for (int _a = 4; _a > 0; _a--)                    \
-            array[_a-1] = (integer >> ((4-_a)*8)) & 0xFF; \
-    } while(0)
-
-#define IPV6_TO_UCHAR(array, hillint, lollint)            \
-    do {                                                  \
-        for (int _a = 8; _a > 0; _a--)                    \
-        {                                                 \
-            array[_a-1] = (hillint >> ((8-_a)*8)) & 0xFF; \
-            array[_a+7] = (lollint >> ((8-_a)*8)) & 0xFF; \
-        }                                                 \
-    } while(0)
-
-/* Internal SNMP++ routine (signature changed in snmp++ 4.x: Address& plus
-   version/community out-parameters) */
-extern int receive_snmp_response(SnmpSocket sock, Snmp &snmp_session,
-                                 Pdu &pdu, Address &fromaddress,
-                                 OctetStr &engine_id, snmp_version &version,
-                                 OctetStr &community_name,
-                                 bool process_msg = true);
-
-static unsigned char snmpv3_broadcast_message[] =
+/* Both scan sockets: one per enabled family, existing only while a scan
+ * is in flight. Plain POSIX datagram sockets - the wire stays in the
+ * discovery wire unit; this file owns addresses, sending and the
+ * select loop. */
+struct ScanSockets
 {
-    0x30, 0x3a,
-    0x02, 0x01, 0x03,             // Version: 3
-    0x30, 0x0f,                   // global header length 15
-    0x02, 0x03, 0x01, 0x00, 0x00, // message id
-    0x02, 0x02, 0x10, 0x00,       // message max size
-    0x04, 0x01, 0x04,             // flags (reportable set)
-    0x02, 0x01, 0x03,             // security model USM
-    0x04, 0x10,                   // security params
-    0x30, 0x0e,
-    0x04, 0x00,                   // no engine id
-    0x02, 0x01, 0x00,             // boots 0
-    0x02, 0x01, 0x00,             // time 0
-    0x04, 0x00,                   // no user name
-    0x04, 0x00,                   // no auth par
-    0x04, 0x00,                   // no priv par
-    0x30, 0x12,
-    0x04, 0x00,                   // no context engine id
-    0x04, 0x00,                   // no context name
-    0xa0, 0x0c,                   // GET PDU
-    0x02, 0x02, 0x34, 0x26,       // request id
-    0x02, 0x01, 0x00,             // error status no error
-    0x02, 0x01, 0x00,             // error index 0
-    0x30, 0x00                    // no data
+    int v4 = -1;
+    int v6 = -1;
+
+    bool open(bool ipv4, bool ipv6)
+    {
+        if (ipv4)
+        {
+            v4 = socket(AF_INET, SOCK_DGRAM, 0);
+            if (v4 < 0)
+                return false;
+            // The 255.255.255.255 range scan needs the socket to allow
+            // broadcast destinations.
+            const int one = 1;
+            setsockopt(v4, SOL_SOCKET, SO_BROADCAST, &one, sizeof(one));
+        }
+        if (ipv6)
+        {
+            v6 = socket(AF_INET6, SOCK_DGRAM, 0);
+            if (v6 < 0)
+                return false;
+        }
+        return true;
+    }
+
+    void close()
+    {
+        if (v4 >= 0)
+            ::close(v4);
+        if (v6 >= 0)
+            ::close(v6);
+        v4 = v6 = -1;
+    }
 };
 
-static const char *info_oids[] =
+/* The uptime row text (TimeTicks are hundredths of a second). The old
+ * panel rendered snmp++'s TimeTicks::get_printable(); the shape is kept
+ * with the app's own words. */
+QString UptimeText(quint64 ticks)
 {
-    "1.3.6.1.2.1.1.1.0", // Description
-    "1.3.6.1.2.1.1.3.0", // Uptime
-    "1.3.6.1.2.1.1.4.0", // Contact
-    "1.3.6.1.2.1.1.5.0", // Name
-    "1.3.6.1.2.1.1.6.0"  // Location
+    const quint64 centis = ticks;
+    const quint64 days = centis / 8640000;
+    const quint64 rem = centis % 8640000;
+    const quint64 hours = rem / 360000;
+    const quint64 minutes = (rem % 360000) / 6000;
+    const quint64 seconds = (rem % 6000) / 100;
+    return QStringLiteral("%1 days, %2:%3:%4")
+               .arg(days)
+               .arg(hours, 2, 10, QLatin1Char('0'))
+               .arg(minutes, 2, 10, QLatin1Char('0'))
+               .arg(seconds, 2, 10, QLatin1Char('0'));
+}
+
+/* The varbind text the rows show: the pretty form the engine decoded,
+ * the raw octets when there is none. */
+QString InfoText(const SnmpB::EngineVb &vb)
+{
+    if (!vb.printable.isEmpty())
+        return vb.printable;
+    return QString::fromUtf8(vb.bytes);
+}
+
+/* One family's target as a sockaddr, from the scan address and port.
+ * False when the family does not match the address. */
+bool FillSockaddr(QHostAddress address, quint16 port,
+                  sockaddr_storage *out, socklen_t *outLen)
+{
+    if (address.protocol() == QAbstractSocket::IPv4Protocol)
+    {
+        auto *out4 = reinterpret_cast<sockaddr_in *>(out);
+        memset(out4, 0, sizeof(*out4));
+        out4->sin_family = AF_INET;
+        out4->sin_port = htons(port);
+        out4->sin_addr.s_addr = htonl(address.toIPv4Address());
+        *outLen = sizeof(*out4);
+        return true;
+    }
+    if (address.protocol() == QAbstractSocket::IPv6Protocol)
+    {
+        auto *out6 = reinterpret_cast<sockaddr_in6 *>(out);
+        memset(out6, 0, sizeof(*out6));
+        out6->sin6_family = AF_INET6;
+        out6->sin6_port = htons(port);
+        // in6_addr and Q_IPV6ADDR are both plain 16-byte arrays, but
+        // neither converts to the other: copy the bytes.
+        memcpy(&out6->sin6_addr, address.toIPv6Address().c, 16);
+        *outLen = sizeof(*out6);
+        return true;
+    }
+    return false;
+}
+
+/* The address count increments along one family. v4 is one 32-bit
+ * counter; v6 walks two 64-bit halves exactly the way the old scanner
+ * did. */
+struct AddressCursor
+{
+    QHostAddress start;
+    quint32 v4 = 0;
+    quint64 hi = 0, lo = 0;
+
+    void begin(const QHostAddress &from)
+    {
+        start = from;
+        if (from.protocol() == QAbstractSocket::IPv4Protocol)
+        {
+            v4 = from.toIPv4Address();
+        }
+        else
+        {
+            const Q_IPV6ADDR a = from.toIPv6Address();
+            hi = 0;
+            lo = 0;
+            for (int i = 0; i < 8; i++)
+            {
+                hi = (hi << 8) | a[i];
+                lo = (lo << 8) | a[i + 8];
+            }
+        }
+    }
+
+    QHostAddress current() const
+    {
+        if (start.protocol() == QAbstractSocket::IPv4Protocol)
+            return QHostAddress(v4);
+        Q_IPV6ADDR a;
+        for (int i = 0; i < 8; i++)
+        {
+            a[i] = quint8((hi >> ((7 - i) * 8)) & 0xFF);
+            a[i + 8] = quint8((lo >> ((7 - i) * 8)) & 0xFF);
+        }
+        return QHostAddress(a);
+    }
+
+    void advance()
+    {
+        if (start.protocol() == QAbstractSocket::IPv4Protocol)
+        {
+            v4++;
+        }
+        else
+        {
+            if (lo == 0xFFFFFFFFFFFFFFFFULL)   // lo overflow
+                hi++;
+            lo++;
+        }
+    }
 };
+
+}  // namespace
+
 
 Discovery::Discovery(Snmpb *snmpb)
 {
@@ -179,64 +275,45 @@ DiscoveryThread::DiscoveryThread(QObject *parent):QThread(parent)
 {
 }
 
-void DiscoveryThread::SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v)
+void DiscoveryThread::SendAgentInfo(const DiscoveryWire::Reply &reply,
+                                    const QString &address, int passVersion)
 {
     QStringList agent_info;
     QString name;
-    QString address;
-    QString protocol;
     QString uptime;
     QString contact;
     QString location;
     QString description;
 
-    Vb vb;
-
-    // A v3 discovery probe is answered with a REPORT when there is no valid
-    // user yet; that is the expected path here, but its single varbind is a
-    // usmStats counter, not sysDescr. Parsing it as agent identity produced
-    // nonsense, and reading past the varbind list handed the switch below a Vb
-    // left over from the previous iteration.
-    const int vbs = (pdu.get_type() == sNMP_PDU_REPORT) ? 0 : pdu.get_vb_count();
-
+    // Five identity varbinds answer the probe: sysDescr, sysUpTime,
+    // sysContact, sysName, sysLocation - in the order the probe asked.
+    // A probe's REPORT (or any answer with fewer) leaves the text empty
+    // and the row still lands: the agent was found.
+    const int vbs = reply.vbs.size();
     for (int k = 0; k < 5 && k < vbs; k++)
     {
-        pdu.get_vb(vb, k);
+        const SnmpB::EngineVb &vb = reply.vbs[k];
         if (k == 1)
-        {
-            unsigned long time = 0;
-            vb.get_value(time);
-            TimeTicks ut(time);
-            uptime = ut.get_printable(); 
-        }
+            uptime = UptimeText(vb.unsignedValue);
         else
         {
-            static unsigned char buf[5000];
-            unsigned long len = 0;
-            // get_value() leaves len untouched on failure, so len is zeroed
-            // before buf[len] is written.
-            if (vb.get_value(buf, len, 5000) != 0)
-                len = 0;
-            if (len >= sizeof(buf))
-                len = sizeof(buf) - 1;
-            buf[len] = '\0';
-            switch(k)
+            const QString text = InfoText(vb);
+            switch (k)
             {
-                case 0: description = (const char*)buf; break;
-                case 2: contact = (const char*)buf; break;
-                case 3: name = (const char*)buf; break;
-                case 4: location = (const char*)buf; break;
-                default: break;
+            case 0: description = text; break;
+            case 2: contact = text;      break;
+            case 3: name = text;         break;
+            case 4: location = text;     break;
+            default: break;
             }
         }
     }
 
-    address = a.get_printable();
-    protocol = (v == version3)?DISC_SNMP_V3: 
-               ((v == version2c)?DISC_SNMP_V2C:DISC_SNMP_V1);
+    const QString protocol =
+        passVersion == 3 ? DISC_SNMP_V3
+        : passVersion == 2 ? DISC_SNMP_V2C : DISC_SNMP_V1;
 
-    agent_info.clear();
-    agent_info << name << address << protocol << uptime 
+    agent_info << name << address << protocol << uptime
                << contact << location << description;
 
     emit SendAgent(agent_info);
@@ -256,214 +333,10 @@ void DiscoveryThread::Abort()
     aborting = true;
 }
 
-DiscoverySnmp::DiscoverySnmp(int &status, const UdpAddress &addr)
-    :Snmp(status, addr)
-{
-}
-
-DiscoverySnmp::DiscoverySnmp(int &status, const UdpAddress& addr_v4, 
-    const UdpAddress& addr_v6):Snmp(status, addr_v4, addr_v6)
-{
-}
-
-void DiscoverySnmp::discover(const UdpAddress &start_addr, unsigned long long num_addr,
-                             const int timeout_sec, const snmp_version version,
-                             QString readcomm, QString secname, int seclevel, 
-                             QString ctxname, QString ctxengineid, 
-                             bool use_snmpv3_probe,
-                             const std::atomic<bool> &aborting,
-                             DiscoveryThread* thread)
-{
-    unsigned char *message = nullptr;
-    int message_length = 0;
-    unsigned int sock;
-    SnmpMessage *snmpmsg = nullptr;
-    Pdu pdu;
-    OctetStr get_community;
-    unsigned long long hicuraddr = 0, locuraddr = 0;
-    unsigned int curaddr = 0;
-
-    // Prepare pdu
-    if ((version != version3) || (use_snmpv3_probe == false))
-    {
-        Vb vb;
-
-        for (int k = 0; k < 5; k++)
-        { 
-            vb.set_oid(Oid(info_oids[k]));
-            pdu += vb;
-        }
-
-        pdu.set_error_index(0);            // set error index to none
-        pdu.set_type(sNMP_PDU_GET);        // set pdu type
-
-        if (version != version3)
-        {
-            get_community = readcomm.toUtf8().constData();
-        }
-        else
-        {
-            // set the security level to use
-            if (seclevel == 0/*"noAuthNoPriv"*/)
-                pdu.set_security_level(SNMP_SECURITY_LEVEL_NOAUTH_NOPRIV);
-            else if (seclevel == 1/*"authNoPriv"*/)
-                pdu.set_security_level(SNMP_SECURITY_LEVEL_AUTH_NOPRIV);
-            else
-                pdu.set_security_level(SNMP_SECURITY_LEVEL_AUTH_PRIV);
-
-            pdu.set_context_name(ctxname.toUtf8().constData());
-            pdu.set_context_engine_id(ctxengineid.toUtf8().constData());
-        }
-    }
-
-    // Send probe packets
-    UdpAddress cur_address = start_addr;
-
-    // First, convert the address to incrementable integer(s)
-    if (cur_address.get_ip_version() == Address::version_ipv4)
-    {
-        sock = iv_snmp_session;
-        IPV4_FROM_UCHAR(cur_address, curaddr);
-    }
-    else
-    {
-        sock = iv_snmp_session_ipv6;
-        IPV6_FROM_UCHAR(cur_address, hicuraddr, locuraddr);
-    }
-
-    for(unsigned long long j = 0; j < num_addr; j++)
-    {
-        if (version != version3)
-        {
-            pdu.set_request_id(MyMakeReqId()); // determine request id to use
-
-            snmpmsg = new SnmpMessage();
-            if (snmpmsg->load(pdu, get_community, version) != SNMP_CLASS_SUCCESS)
-                goto next_addr;
-
-            message        = snmpmsg->data();
-            message_length = snmpmsg->len();
-        }
-        else
-        {
-            if (use_snmpv3_probe == true)
-            {
-                unsigned short v3reqid = MyMakeReqId();
-                message = (unsigned char *)snmpv3_broadcast_message;
-                message_length = sizeof(snmpv3_broadcast_message);
-                message[50] = v3reqid >> 8;
-                message[51] = v3reqid & 0xFF;
-            }
-            else
-            {
-                OctetStr engine_id;
-                pdu.set_request_id(MyMakeReqId()); // determine request id to use
-                v3MP::I->get_from_engine_id_table(engine_id, 
-                                                  cur_address.get_printable());
-
-                snmpmsg = new SnmpMessage();
-                if (snmpmsg->loadv3( v3MP::I, pdu, engine_id,
-                                     OctetStr(secname.toUtf8().constData()),
-                                     SNMP_SECURITY_MODEL_USM,
-                                     version) != SNMP_CLASS_SUCCESS)
-                    goto next_addr;
-
-                message        = snmpmsg->data();
-                message_length = snmpmsg->len();
-            }
-        }
-
-        if (send_raw_data(message, message_length, cur_address) < 0)
-        {
-            if (snmpmsg) delete snmpmsg;
-            return;
-        }
-
-next_addr:
-        if (snmpmsg)
-        {
-            delete snmpmsg;
-            snmpmsg = nullptr;
-        }
-
-        // Increment the address according to transport protocol version
-        if (cur_address.get_ip_version() == Address::version_ipv4)
-        {
-            curaddr++;
-            IPV4_TO_UCHAR(cur_address, curaddr);
-        }
-        else
-        {
-            if (locuraddr == 0xFFFFFFFFFFFFFFFFULL) // locuraddr overflow
-                hicuraddr++;
-            locuraddr++;
-            IPV6_TO_UCHAR(cur_address, hicuraddr, locuraddr);
-        }
-
-        if (aborting == true)
-            return;
-    }
-
-    // Now wait for the responses
-    Pdu in_pdu;
-    fd_set readfds;
-    int nfound = 0;
-    struct timeval fd_timeout;
-    msec end_time;
-
-    end_time += 1000;
-    int num_sec = 1;
-
-    lock();
-    do
-    {
-new_loop:
-        FD_ZERO(&readfds);
-        FD_SET(sock, &readfds);
-
-        end_time.GetDeltaFromNow(fd_timeout);
-
-        nfound = select(static_cast<int>(sock) + 1, &readfds, nullptr,
-                        nullptr, &fd_timeout);
-
-        if ((nfound > 0) && (FD_ISSET(sock, &readfds)))
-        {
-            // Received a message
-            UdpAddress from;
-            OctetStr engine_id;
-            OctetStr community;
-            snmp_version recv_version = version;
-            int res = receive_snmp_response(sock, *this, in_pdu, from,
-                                            engine_id, recv_version, community,
-                                            true);
-
-            if((res == SNMPv3_MP_UNKNOWN_PDU_HANDLERS) || // SNMPv3
-               (res == SNMP_CLASS_SUCCESS)) // SNMPv1 or SNMPv2c
-                thread->SendAgentInfo(in_pdu, from, version);
-        }
-
-        if (aborting == true)
-        {
-            unlock();
-            return;
-        }
-
-        // A second as elapsed, show progress
-        if ((fd_timeout.tv_sec == 0) && (fd_timeout.tv_usec == 0))
-        {
-            thread->Progress();
-            if (num_sec < timeout_sec)
-            {
-                end_time += 1000;
-                num_sec++;
-                goto new_loop;
-            }
-        }
-
-    } while ((fd_timeout.tv_sec > 0) || (fd_timeout.tv_usec > 0));
-    unlock();
-}
-
+// The scan itself. The sockets are opened on the thread that uses them
+// and closed before it returns - they exist only while a scan is in
+// flight, never for the whole application lifetime, and the wire stays
+// in the discovery wire unit.
 void DiscoveryThread::run()
 {
     // Only the snapshot is touched here: the widgets and the profile
@@ -471,30 +344,29 @@ void DiscoveryThread::run()
     // is undefined behaviour under Qt's threading rules.
     const DiscoveryScan &sp = params;
 
-    // The session is built on the thread that will use it and dies with
-    // the scope. snmp++ is internally thread-safe, but an object created
-    // on one thread and used on another has a lifetime spanning both, so
-    // it does not get one.
-    int status = SNMP_CLASS_SUCCESS;
-    std::unique_ptr<DiscoverySnmp> snmp;
-
-    if (sp.ipv4_enabled && sp.ipv6_enabled)
-        snmp = std::make_unique<DiscoverySnmp>(status, UdpAddress("0.0.0.0"),
-                                               UdpAddress("::"));
-    else if (sp.ipv4_enabled)
-        snmp = std::make_unique<DiscoverySnmp>(status, UdpAddress("0.0.0.0"));
-    else if (sp.ipv6_enabled)
-        snmp = std::make_unique<DiscoverySnmp>(status, UdpAddress("::"));
-
-    // Without a usable session there is nothing to report and no
-    // StartStop is emitted: the GUI stays in its idle state, so the user
-    // can fix the transport preferences and try again.
-    if (!snmp || (status != SNMP_CLASS_SUCCESS))
+    ScanSockets sockets;
+    if (!sockets.open(sp.ipv4_enabled, sp.ipv6_enabled))
+    {
+        sockets.close();
         return;
+    }
+
+    // The engine identities answers have named, keyed by address (the
+    // same table shape the old scanner's engine kept per address). Only
+    // this thread reads and writes it.
+    QHash<QString, QByteArray> engineIds;
 
     emit SignalStartStop(1);
 
     current_progress = 0;
+
+    quint16 port = 0;
+    {
+        bool port_ok = false;
+        const quint16 parsed = sp.port.toUShort(&port_ok);
+        if (port_ok)
+            port = parsed;
+    }
 
     for (int t = 0; t < 2; t++) // for all transports
     {
@@ -506,7 +378,7 @@ void DiscoveryThread::run()
                 address_str = "255.255.255.255/";
             else if ((t == 1) && (sp.ipv6_enabled == true))
                 address_str = "ff02::1/";
-            else 
+            else
                 continue;
             address_str += sp.port;
         }
@@ -514,50 +386,179 @@ void DiscoveryThread::run()
         {
             address_str = sp.from_address + "/" + sp.port;
 
-            Address::version_type v = 
-                UdpAddress(address_str.toLatin1().data()).get_ip_version(); 
-            if (!(((t == 0) && (v == Address::version_ipv4) && (sp.ipv4_enabled == true)) ||
-                  ((t == 1) && (v == Address::version_ipv6) && (sp.ipv6_enabled == true))))
+            const QHostAddress parsed(address_str.section('/', 0, 0));
+            const bool ipv4 = parsed.protocol() == QAbstractSocket::IPv4Protocol;
+            if (!(((t == 0) && ipv4 && (sp.ipv4_enabled == true)) ||
+                  ((t == 1) && !ipv4 && (sp.ipv6_enabled == true))))
                 continue;
         }
 
-        UdpAddress start_address(address_str.toLatin1().data());
+        const QHostAddress start_address(address_str.section('/', 0, 0));
+        const bool is_v4 =
+            start_address.protocol() == QAbstractSocket::IPv4Protocol;
+        const int sock = is_v4 ? sockets.v4 : sockets.v6;
 
         for (int i = 0; i < 3; i++) // For all SNMP protocols
         {
-            snmp_version cur_version = version1;
+            int cur_version;
 
             switch(i)
             {
                 case 0:
                     if (sp.use_v1 == false)
                         continue;
-                    cur_version  = version1;
+                    cur_version = 1;
                     break;
                 case 1:
                     if (sp.use_v2c == false)
                         continue;
-                    cur_version  = version2c;
+                    cur_version = 2;
                     break;
                 case 2:
                     if (sp.use_v3 == false)
                         continue;
-                    cur_version  = version3;
+                    cur_version = 3;
                     break;
                 default:
-                    break;
+                    continue;
             }
 
-            snmp->discover(start_address, sp.num_addresses, 
-                    sp.wait_time, cur_version, sp.read_comm, 
-                    sp.sec_name, sp.sec_level, 
-                    sp.context_name, sp.context_engine_id, 
-                    sp.use_v3_probe, aborting, this);
-            if (aborting == true) goto discover_end;
+            // Address stepping: every pass restarts from the range head.
+            AddressCursor cursor;
+            cursor.begin(start_address);
+
+            // One probe datagram per address: the v3 real form carries
+            // the engine identity remembered for exactly that address,
+            // and the other forms are cheap to rebuild.
+            for (unsigned long long j = 0; j < sp.num_addresses; j++)
+            {
+                const QHostAddress target = cursor.current();
+
+                DiscoveryWire::Probe probe;
+                probe.version = cur_version;
+                probe.community = sp.read_comm;
+                probe.secName = sp.sec_name;
+                probe.secLevel = sp.sec_level;
+                probe.contextName = sp.context_name;
+                probe.contextEngineIdText = sp.context_engine_id;
+                probe.probeOnly = sp.use_v3_probe;
+                probe.engineId = engineIds.value(target.toString());
+                probe.users = sp.users;
+
+                QByteArray message;
+                if (!DiscoveryWire::BuildMessage(probe, ++reqid_, &message))
+                {
+                    // A address that cannot be probed is skipped, not a
+                    // scan failure (the old scanner's next_addr rule).
+                    cursor.advance();
+                    continue;
+                }
+
+                sockaddr_storage sa;
+                socklen_t sa_len = 0;
+                if (FillSockaddr(target, port, &sa, &sa_len) &&
+                    sendto(sock, message.constData(), size_t(message.size()),
+                           0, reinterpret_cast<sockaddr *>(&sa), sa_len) < 0)
+                {
+                    if (errno != EADDRNOTAVAIL && errno != ENETUNREACH &&
+                        errno != EINVAL)
+                    {
+                        // A real failure on the socket itself: nothing
+                        // further can be sent on it.
+                        sockets.close();
+                        DiscoveryWire::ForgetSeededUsers();
+                        emit SignalStartStop(0);
+                        return;
+                    }
+                    // One unreachable address in a range is not a scan
+                    // failure; the neighbours may answer.
+                }
+
+                cursor.advance();
+
+                if (aborting == true)
+                {
+                    sockets.close();
+                    DiscoveryWire::ForgetSeededUsers();
+                    emit SignalStartStop(0);
+                    return;
+                }
+            }
+
+            // Now wait for the responses, one-second slices with a
+            // progress tick each (the old scanner's msec ladder).
+            for (int num_sec = 1;;)
+            {
+                fd_set readfds;
+                FD_ZERO(&readfds);
+                FD_SET(sock, &readfds);
+
+                QDeadlineTimer slice(1000);
+                struct timeval fd_timeout;
+                if (!slice.hasExpired())
+                {
+                    const qint64 remaining = slice.remainingTime();
+                    fd_timeout.tv_sec = time_t(remaining / 1000);
+                    fd_timeout.tv_usec =
+                        suseconds_t((remaining % 1000) * 1000);
+                }
+                else
+                {
+                    fd_timeout.tv_sec = 0;
+                    fd_timeout.tv_usec = 0;
+                }
+
+                const int nfound = select(sock + 1, &readfds, nullptr,
+                                          nullptr, &fd_timeout);
+
+                if ((nfound > 0) && (FD_ISSET(sock, &readfds)))
+                {
+                    char buffer[65536];
+                    sockaddr_storage from;
+                    socklen_t from_len = sizeof(from);
+                    const ssize_t got = recvfrom(
+                        sock, buffer, sizeof(buffer), 0,
+                        reinterpret_cast<sockaddr *>(&from), &from_len);
+                    if (got > 0)
+                    {
+                        const QHostAddress fromAddress(
+                            reinterpret_cast<sockaddr *>(&from));
+                        DiscoveryWire::Reply reply;
+                        if (DiscoveryWire::ParseReply(
+                                QByteArray(buffer, int(got)), &reply))
+                        {
+                            // Any answer that names an engine identity
+                            // teaches the v3 real form for next time.
+                            if (!reply.engineId.isEmpty())
+                                engineIds.insert(fromAddress.toString(),
+                                                 reply.engineId);
+                            SendAgentInfo(reply, fromAddress.toString(),
+                                          cur_version);
+                        }
+                    }
+                }
+
+                if (aborting == true)
+                {
+                    sockets.close();
+                    DiscoveryWire::ForgetSeededUsers();
+                    emit SignalStartStop(0);
+                    return;
+                }
+
+                if (slice.hasExpired())
+                {
+                    Progress();
+                    if (num_sec >= sp.wait_time)
+                        break;
+                    num_sec++;
+                }
+            }
         }
     }
 
-discover_end:
+    sockets.close();
+    DiscoveryWire::ForgetSeededUsers();
     emit SignalStartStop(0);
 }
 
@@ -707,6 +708,21 @@ void Discovery::Discover()
     scan.context_name = ap->GetContextName();
     scan.context_engine_id = ap->GetContextEngineID();
 
+    // The v3 real probes localize the profile store's users against the
+    // answering agents' identities: the rows are copied here, on the
+    // thread that owns the store, exactly like every other scan
+    // parameter.
+    for (const USMProfileState &state : s->UPManagerObj()->Users())
+    {
+        SnmpB::EngineUsmUser user;
+        user.name = state.name;
+        user.authProto = state.authproto;
+        user.authPass = state.authpass;
+        user.privProto = state.privproto;
+        user.privPass = state.privpass;
+        scan.users.append(user);
+    }
+
     s->MainUI()->DiscoveryProgress->reset();
     s->MainUI()->DiscoveryOutput->clear();
 
@@ -718,11 +734,13 @@ void Discovery::Discover()
     }
     else
     {
-        IpAddress addr_from(scan.from_address.toLatin1().data());
-        IpAddress addr_to(s->MainUI()->DiscoveryTo->text().toLatin1().data());
+        const QHostAddress addr_from(scan.from_address);
+        const QHostAddress addr_to(s->MainUI()->DiscoveryTo->text());
 
-        // From must be a valid IP address
-        if (!addr_from.valid() || (addr_from[0] == 0))
+        // From must be a valid, non-wildcard IP address
+        if (addr_from.isNull() ||
+            addr_from == QHostAddress::AnyIPv4 ||
+            addr_from == QHostAddress::AnyIPv6)
         {
             QMessageBox::critical(nullptr,
                                   tr("\"From\" address"),
@@ -732,8 +750,10 @@ void Discovery::Discover()
             return;
         }
 
-        // To must be a valid IP address
-        if (!addr_to.valid() || (addr_to[0] == 0))
+        // To must be a valid, non-wildcard IP address
+        if (addr_to.isNull() ||
+            addr_to == QHostAddress::AnyIPv4 ||
+            addr_to == QHostAddress::AnyIPv6)
         {
             QMessageBox::critical(nullptr,
                                   tr("\"To\" address"),
@@ -743,26 +763,25 @@ void Discovery::Discover()
             return;
         }
 
-        Address::version_type vfrom = addr_from.get_ip_version();
-        Address::version_type vto = addr_to.get_ip_version();
+        const bool v4_from =
+            addr_from.protocol() == QAbstractSocket::IPv4Protocol;
 
         // IP versions must match
-        if (vfrom != vto) 
+        if (v4_from !=
+            (addr_to.protocol() == QAbstractSocket::IPv4Protocol))
         {
             QMessageBox::critical(nullptr,
                                   tr("IP version mismatch"),
                                   tr("IP address version mismatch: %1 -> %2")
-                                    .arg(vfrom==Address::version_ipv4?"IPv4":"IPv6")
-                                    .arg(vto==Address::version_ipv4?"IPv4":"IPv6"),
+                                    .arg(v4_from?"IPv4":"IPv6")
+                                    .arg(v4_from?"IPv6":"IPv4"),
                                   QMessageBox::Ok);
             return;
         }
 
         // Do checks based on IP version and compute the number of addresses
-        if (vfrom == Address::version_ipv4)
+        if (v4_from)
         {
-            unsigned int from = 0, to = 0;
-
             if (scan.ipv4_enabled == false)
             {
                 QMessageBox::critical(nullptr,
@@ -773,8 +792,8 @@ void Discovery::Discover()
                 return;
             }
 
-            IPV4_FROM_UCHAR(addr_from, from);
-            IPV4_FROM_UCHAR(addr_to, to);
+            const quint64 from = addr_from.toIPv4Address();
+            const quint64 to = addr_to.toIPv4Address();
 
             if (from <= to)
                 scan.num_addresses = to - from + 1;
@@ -788,10 +807,7 @@ void Discovery::Discover()
             }
         }
         else
-        if (vfrom == Address::version_ipv6)
         {
-            unsigned long long lofrom = 0, hifrom = 0, loto = 0, hito = 0;
-
             if (scan.ipv6_enabled == false)
             {
                 QMessageBox::critical(nullptr,
@@ -802,8 +818,18 @@ void Discovery::Discover()
                 return;
             }
 
-            IPV6_FROM_UCHAR(addr_from, hifrom, lofrom);
-            IPV6_FROM_UCHAR(addr_to, hito, loto);
+            auto halves = [](const QHostAddress &a) {
+                const Q_IPV6ADDR bytes = a.toIPv6Address();
+                quint64 hi = 0, lo = 0;
+                for (int i = 0; i < 8; i++)
+                {
+                    hi = (hi << 8) | bytes[i];
+                    lo = (lo << 8) | bytes[i + 8];
+                }
+                return QPair<quint64, quint64>{hi, lo};
+            };
+            const auto [hifrom, lofrom] = halves(addr_from);
+            const auto [hito, loto] = halves(addr_to);
 
             if (((hito - hifrom) == 0) && (lofrom <= loto))
                 scan.num_addresses = loto - lofrom + 1;
@@ -818,14 +844,6 @@ void Discovery::Discover()
                                       QMessageBox::Ok);
                 return;
             }
-        }
-        else
-        {
-            QMessageBox::critical(nullptr,
-                                  tr("Transport"),
-                                  tr("Unsupported transport type"),
-                                  QMessageBox::Ok);
-            return;
         }
 
         num_transport = 1;

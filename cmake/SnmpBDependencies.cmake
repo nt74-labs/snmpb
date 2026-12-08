@@ -29,51 +29,17 @@ list(REMOVE_DUPLICATES CMAKE_PREFIX_PATH)
 include(FindPkgConfig)
 
 # ---------------------------------------------------------------------------
-# OpenSSL -- SNMPv3 USM authentication and privacy, through snmp++.
-# snmp++ 4.x dropped libtomcrypt/libdes; OpenSSL is the only crypto backend.
+# OpenSSL -- USM authentication and privacy (and TLS), net-snmp's only
+# crypto backend.
 # ---------------------------------------------------------------------------
 find_package(OpenSSL 3.0 REQUIRED)
 message(STATUS "OpenSSL .................... ${OPENSSL_VERSION}")
 
 # ---------------------------------------------------------------------------
-# snmp++ -- SNMP protocol engine, message processing and USM.
-# Prefer the static library: fewer runtime objects to deploy per OS.
+# snmp++, the former SNMP protocol engine, was removed in ADR 0010 (stage
+# 6b): net-snmp is the single engine, both for the MIB compiler and the
+# wire. Its build tooling, patches and license rows went with it.
 # ---------------------------------------------------------------------------
-find_package(snmp++ 4.0 CONFIG REQUIRED)
-
-add_library(SnmpB::snmp++ INTERFACE IMPORTED)
-if(TARGET snmp++::snmp++_static)
-    set_target_properties(SnmpB::snmp++ PROPERTIES
-        INTERFACE_LINK_LIBRARIES snmp++::snmp++_static)
-    set(_snmpb_snmpxx_kind "static")
-elseif(TARGET snmp++::snmp++shared)
-    set_target_properties(SnmpB::snmp++ PROPERTIES
-        INTERFACE_LINK_LIBRARIES snmp++::snmp++shared)
-    set(_snmpb_snmpxx_kind "shared")
-elseif(TARGET snmp++::snmp++)
-    set_target_properties(SnmpB::snmp++ PROPERTIES
-        INTERFACE_LINK_LIBRARIES snmp++::snmp++)
-    set(_snmpb_snmpxx_kind "shared")
-else()
-    message(FATAL_ERROR
-        "snmp++ ${snmp++_VERSION} found, but it exports no linkable target. "
-        "Expected snmp++::snmp++_static or snmp++::snmp++.")
-endif()
-
-# snmp++ 4.x defaults to a poll() event loop.  SnmpB only pumps async request
-# responses through SNMPProcessPendingEvents() (notifications have their own
-# sockets, see app/trapreceiver.cpp); either loop works, but the library and
-# everything that links it must be built the same way, because the define
-# changes the CEvents/EventListHolder interface.  Keeping it on the interface
-# target is what guarantees they cannot drift apart.
-option(SNMPB_SNMPPP_SELECT_LOOP
-    "Build against the snmp++ select() event loop (SNMP_PP_NO_POLL_SYSCALL)" ON)
-if(SNMPB_SNMPPP_SELECT_LOOP)
-    set_property(TARGET SnmpB::snmp++ APPEND PROPERTY
-        INTERFACE_COMPILE_DEFINITIONS SNMP_PP_NO_POLL_SYSCALL)
-endif()
-
-message(STATUS "snmp++ ..................... ${snmp++_VERSION} (${_snmpb_snmpxx_kind}, OpenSSL backend)")
 
 # ---------------------------------------------------------------------------
 # net-snmp -- the MIB compiler.
@@ -103,4 +69,4 @@ message(STATUS "net-snmp ................... ${NETSNMP_VERSION} (${_snmpb_netsnm
 # ---------------------------------------------------------------------------
 add_library(SnmpB::deps INTERFACE IMPORTED)
 set_target_properties(SnmpB::deps PROPERTIES INTERFACE_LINK_LIBRARIES
-    "SnmpB::snmp++;SnmpB::netsnmp;OpenSSL::SSL;OpenSSL::Crypto")
+    "SnmpB::netsnmp;OpenSSL::SSL;OpenSSL::Crypto")

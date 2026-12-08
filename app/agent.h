@@ -15,14 +15,9 @@
 #include "valueformatter.h"
 #include "querymodels.h"
 #include "trap.h"
-#include "mibselection.h"
 #include "agentprofile.h"
 #include "varbindsdialog.h"
-#include "snmp_pp/snmp_pp.h"
-#include "trapreceiver.h"
 #include "tlssupport.h"
-#include "snmpsession.h"
-#include "snmpengine_snmpplusplus.h"
 
 class QSocketNotifier;
 // One in-flight operation's own state (roadmap 12.4 step 3). The async
@@ -80,7 +75,8 @@ struct TableWalkContext : OperationContext
     QString instance;          // the row under assembly's instance suffix
 
     QStringList column_oids;
-    int version = version2c;   // v1 fails a whole row PDU on one bad column
+    int version = 2;           // the proto ints (1/2/3); v1 fails a
+                              // whole row PDU on one bad column
     QStringList row_oids;      // the row GET's per-column request OIDs
     QStringList cells;         // the row under assembly
     QStringList raws;
@@ -173,17 +169,20 @@ public:
     bool IsTrapReceiverEnabled() const;
     // "udp:162, udp6:162", or the reason reception is off.
     QString GetTrapReceiverStatus() const;
+
+    // True when the current profile is a TLS/TSM one: the failure paths
+    // say "the TLS connection" instead of a generic transport error.
+    bool TlsProfileSelected() const;
     
     // The full rendering: pretty text plus the exact scalar, units and
     // a detail block for the inspector.
-    static ValueFormatting::View GetValueView(const MibNodeInfo *node,
-                                              Vb *vb);
-    static QString GetPrintableValue(const MibNodeInfo *node, Vb *vb);
+    static QString GetPrintableValue(const MibNodeInfo *node,
+                                     const SnmpB::EngineVb *vb);
 
     // One synchronous GET for a single value (the watch list): the current
     // agent profile and protocol, the same Setup() every operation uses. On
     // success `view` carries the same rendering the result table would show
-    // and the answer is Answered; on failure the answer names the class of
+    // and the answer fields are filled; on failure `error` names the class
     // failure and `error` is a cause-first sentence for the row's status
     // cell. The classes matter to the caller: a dead agent fails every
     // remaining request the same way, while an agent refusal is per-object.
@@ -200,54 +199,11 @@ public:
                                           const QString &oid,
                                           ValueFormatting::View *view,
                                           QString *error);
-    void ConfigTargetFromSettings(snmp_version v,
-                                  SnmpTarget *t, AgentProfile *ap);
-    Oid ConfigPduFromSettings(snmp_version v, const QString& oid,
-                              Pdu *p, AgentProfile *ap,
-                              const QVector<Vb> *vbs = nullptr);
-    
-    inline USM *GetUSMObj() { return session->GetUSMObj(); }
-
     int SelectTableInstance(const QString& oid, QString& outinstance);
 
-    static const MibNodeInfo *GetNodeFromOid(Oid &oid);
     static const MibNodeInfo *GetNodeFromOid(const QString &oid);
 
 protected:
-    // One request's owning handle. snmp++ types are not QObjects, so the
-    // holder is std::unique_ptr -- no deleteLater, no parent -- and every
-    // return between Setup() and the end of the caller frees both objects
-    // by construction instead of a manual delete at each exit.
-    struct Request
-    {
-        std::unique_ptr<SnmpTarget> target;
-        std::unique_ptr<Pdu>        pdu;
-
-        // The OID the request addresses (dotted numeric text, the seam's
-        // form): the walk's subtree root, the GET's instance, the
-        // teaching rows' reference point.
-        QString oid;
-
-        // The budget the profile gave this request, recorded where the
-        // profile is at hand; GateResponse reads the Agent mirrors.
-        int timeout = 1;
-        int retries = 0;
-    };
-
-    int Setup(const QString& oid, Request *req,
-              const QVector<Vb> *vbs = nullptr);
-
-    // The UI-free core of Setup(): one explicit profile, one protocol
-    // version, one OID; every failure lands in `error` as a cause-first
-    // sentence with no dialogs. Setup() wraps it with the current UI
-    // selection and a modal report; the polls call it directly.
-    // The varbind list arrives as a parameter (12.4 step 2): the setup
-    // reads no Agent state beyond the profile it is told to use. On
-    // failure `req` is left untouched, both pointers null.
-    bool SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
-                         const QVector<Vb> *vbs, Request *req,
-                         QString *error);
-
     // The single-GET path's setup, split like Setup/SetupForProfile: the
     // Ui form derives the current profile and protocol and keeps the
     // modal report the interactive paths expect; the core validates,
@@ -285,35 +241,17 @@ protected:
     // response renderer differ per op; everything else in the send path is
     // one shared shape (SendRequest).
     enum class SnmpOp { Get, GetNext, GetBulk, Set };
-    void SendRequest(const QString &oid, const QVector<Vb> *vbs, SnmpOp op);
+    void SendRequest(const QString &oid,
+                      const QVector<SnmpB::EngineVb> *vbs, SnmpOp op);
     // The neutral request PDU for one query operation: the command, the
     // varbinds (the GET family sends valueless ones named by the OID
     // text; the explicit-varbind forms keep theirs) and the GetBulk
     // page budget. Shared by the async send and the TLS blocking
     // render, so both branches send the same wire request.
     SnmpB::EnginePdu MakeRequestPdu(SnmpOp op, const QString &oid,
-                                    const QVector<Vb> *vbs);
-    // TLS/TSM requests render synchronously through the engine's
-    // blocking calls (ADR 0008 section 6: the asynchronous v3 path
-    // correlates the response by a msgID that net-snmp's TSM responses
-    // do not carry; see tests/tools/tls-probe). The reply goes through
-    // the same neutral render bodies as the pump-delivered path.
-    bool TlsProfileSelected() const;
-
+                                    const QVector<SnmpB::EngineVb> *vbs);
     // The noun ReportSendFailure names in the status line ("GET", "GETBULK").
     const char *RequestNoun(SnmpOp op) const;
-    // Snmp::error_msg() plus the TLS transport's own reason when there
-    // is one (the picker's wording; the seam paths get the same shape
-    // from the engine's own status text).
-    QString ErrorText(int status) const;
-    // RFC 5343 discovery for the picker's TLS walk (the seam's Open
-    // does the same for its own requests, with its own cache).
-    bool DiscoverTlsEngineId(AgentProfile *ap,
-                             QByteArray *engineId, QString *error);
-
-    // The last reason TLSTM recorded (handshake, certificate, socket).
-    // The instance picker's synchronous walk builds its requests
-    // outside the seam, so its TLS error wording stays app-side.
 
     // True when @p oid names one object with nothing below it: an instance of
     // a scalar, or one cell of a table (a column with an index). GETNEXT
@@ -321,16 +259,9 @@ protected:
     // The walk paths answer with a GET instead and say why.
     bool WalkIsSingleObject(const QString &oid);
 
-    // TSM has no engine-ID discovery of its own. When the profile does not
-    // carry a context engine ID, ask the agent for snmpEngineID.0 once and
-    // put the answer on the PDU. Cached per address:port.
-    bool EnsureTlsContext(AgentProfile *ap, Pdu *pdu,
-                         QString *error);
 
 private:
 
-    // Renders one response varbind into a row of the results table.
-    QueryResultEntry MakeResultEntry(Vb &vb, const QString &errorText);
     // The neutral form, for replies delivered through the engine seam;
     // the snmp++ form converts and delegates.
     QueryResultEntry MakeResultEntry(const SnmpB::EngineVb &vb,
@@ -340,7 +271,6 @@ private:
     // window fails, snmp++ returns SNMP_CLASS_SUCCESS with the agent's
     // usmStats* counter as the only varbind. Returns true (after setting the
     // rejection status) if @p pdu is one, so both query paths behave alike.
-    bool RejectReportPdu(Pdu &pdu, QueryResultModel *results);
 
     // The prologue AsyncCallback and AsyncCallbackSet share: both must first
     // classify the callback reason, reject a REPORT PDU (an agent's error
@@ -365,18 +295,7 @@ private:
                                     QueryResultModel *results,
                                     const OperationContext &ctx);
 
-    // The sentence RejectReportPdu puts in the status line, for the paths that
-    // have no QueryResultModel (the table view has its own model).
-    QString ReportReason(Pdu &pdu) const;
 
-    // True when a blocking-call status plus its PDU is a real agent answer.
-    // A REPORT PDU is v3 engine/USM signalling, not an answer (snmp++
-    // returns SNMP_CLASS_SUCCESS for an unhandled REPORT, see uxsnmp.cpp
-    // "maxloops == 0"), and a status above the PDU error-status range is
-    // an snmp++ MP/USM code (1400+) from a request that never got a
-    // response PDU. Everything else -- 0, or 1..18 as the PDU's
-    // error-status -- is an answer.
-    static bool Answered(int status, const Pdu &pdu);
 
     // Opens the notification sockets from the current preferences. Returns
     // false and fills error if one of them cannot be bound.
@@ -390,10 +309,10 @@ public slots:
     void GetBulk(const QString& oid);
     // Multi-varbind operations: the list comes from the varbinds dialog
     // (12.4 step 4); the request carries it, the Agent holds no copy.
-    void Get(const QVector<Vb> &vbs);
-    void GetNext(const QVector<Vb> &vbs);
-    void GetBulk(const QVector<Vb> &vbs);
-    void Set(const QVector<Vb> &vbs);
+    void Get(const QVector<SnmpB::EngineVb> &vbs);
+    void GetNext(const QVector<SnmpB::EngineVb> &vbs);
+    void GetBulk(const QVector<SnmpB::EngineVb> &vbs);
+    void Set(const QVector<SnmpB::EngineVb> &vbs);
     void GetFrom(const QString& oid, int op);
     void GetFromPromptInstance(const QString& oid, int op);
     void GetFromSelectInstance(const QString& oid, int op);
@@ -431,23 +350,15 @@ signals:
 
 private:
     Snmpb *s;
-    bool start_result;
-    QString start_err;
  
-    SnmpSession *session;
-    // The engine behind the session (ADR 0010 stage 1): the pump and
-    // lifecycle route through the interface, the wire pieces through
-    // the transitional accessors until slices 1b-1d move them.
+    // The engine (ADR 0010): the app's only wire layer, net-snmp behind
+    // the seam, built by its adapter's factory.
     SnmpB::SnmpEngine *engine = nullptr;
 
-    // The snmp++ session behind the owning SnmpSession: the request
-    // paths configure and call through it in place.
-    inline SnmpbSession *Sess() const { return session->Sess(); }
 
     // The TLS mapping state lives on the engine (stage 1b-ii-1); the
     // RFC 5343 discovery cache stays here for the legacy request paths
     // until 1b-ii-2 moves them behind the interface.
-    QHash<QString, QByteArray> tls_engine_ids;
 
     // Object descriptions already built for the current MIB set, keyed by the
     // object OID. A table walk asks for the same column once per row; the
@@ -456,16 +367,15 @@ private:
     // changes (ModulesChanged), because a reload can change every answer.
     QHash<QString, MibObjectDetails> object_details;
 
-    // Trap panel state (the receiver itself lives in SnmpSession).
+    // Trap panel state (the receiver lives on the engine).
     QString trap_error;
     unsigned int trapcount;
     // The in-flight operations. Each entry is owned here and freed by its
     // own callback (see OperationContext); a new operation appends, it
     // never resets what an older one still owns.
     std::vector<std::unique_ptr<OperationContext>> ops;
-    OperationContext *NewOperation(const Request &req, int iswalk = 0);
+    OperationContext *NewOperation(int iswalk = 0);
     void EndOperation(OperationContext *ctx);
-    TableWalkContext *NewTableOperation(const Request &req);
 
     QLineEdit *le;
     QString tinstresult;
