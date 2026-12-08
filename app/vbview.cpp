@@ -145,6 +145,23 @@ QString VbPrintableValue(const MibNodeInfo *node, Vb *vb)
     return VbValueView(node, vb).pretty;
 }
 
+const MibNodeInfo *VbNodeFromOid(const QString &oid)
+{
+    // The numeric form only (the seam's OIDs are dotted everywhere);
+    // empty or malformed answers null.
+    QVector<quint32> subids;
+    for (const QString &arc : oid.split(QLatin1Char('.'),
+                                        Qt::SkipEmptyParts))
+    {
+        bool ok = false;
+        const quint32 value = arc.toUInt(&ok);
+        if (!ok)
+            return nullptr;
+        subids.append(value);
+    }
+    return Mib()->NodeByOid(subids);
+}
+
 const MibNodeInfo *VbNodeFromOid(Oid &oid)
 {
     const int oidlen = oid.len();

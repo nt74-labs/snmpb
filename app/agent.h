@@ -41,7 +41,7 @@ struct OperationContext
     Agent *agent;   // the operation's owner; valid while the list holds this
 
     int iswalk = 0;  // 1: walk continuation -- scope check, seeding, summary
-    Oid root;        // what the operation asked for (the walk's subtree root)
+    QString root;    // what the operation asked for (the walk's subtree root)
     int timeout = 1; // the budget, for the timeout wording
     int retries = 0;
     int nonrepeaters = 0;      // walk start and continuation
@@ -58,7 +58,7 @@ struct OperationContext
     // keeps the context, reads the counters after each page and frees it
     // itself.
     bool own = true;
-    Oid walk_last_oid;      // continuation seed bookkeeping
+    QString walk_last_oid;  // continuation seed bookkeeping
     bool walk_last_valid = false;
 
     explicit OperationContext(Agent *a) : agent(a) {}
@@ -74,9 +74,9 @@ struct TableWalkContext : OperationContext
     enum class State { Locator, Row, Cells, Cell };
     State state = State::Locator;
 
-    Oid row_entry;             // the row-entry OID the locator seeds on
-    Oid scope;                 // row_entry plus the column the locator found
-    Oid row_seed;              // strict-advance guard for the locator rounds
+    QString row_entry;         // the row-entry OID the locator seeds on
+    QString scope;             // row_entry plus the column the locator found
+    QString row_seed;          // strict-advance guard for the locator rounds
     QString instance;          // the row under assembly's instance suffix
 
     QStringList column_oids;
@@ -211,6 +211,7 @@ public:
     int SelectTableInstance(const QString& oid, QString& outinstance);
 
     static const MibNodeInfo *GetNodeFromOid(Oid &oid);
+    static const MibNodeInfo *GetNodeFromOid(const QString &oid);
 
 protected:
     // One request's owning handle. snmp++ types are not QObjects, so the
@@ -222,11 +223,10 @@ protected:
         std::unique_ptr<SnmpTarget> target;
         std::unique_ptr<Pdu>        pdu;
 
-        // The OID the request addresses: the walk's subtree root, the GET's
-        // instance, the teaching rows' reference point. Owned by the request
-        // (roadmap 12.4 step 2) and copied into the operation's context
-        // when the operation starts (step 3).
-        Oid oid;
+        // The OID the request addresses (dotted numeric text, the seam's
+        // form): the walk's subtree root, the GET's instance, the
+        // teaching rows' reference point.
+        QString oid;
 
         // The budget the profile gave this request, recorded where the
         // profile is at hand; GateResponse reads the Agent mirrors.
@@ -267,13 +267,11 @@ protected:
                            ValueFormatting::View *view, QString *error);
     // Chooses the stream mapping's connect bound for this target, if the
     // profile uses TCP or TLS. A no-op for UDP and for an unpatched snmp++.
-    void ConfigureTransport(AgentProfile *ap, const Address &target);
 
     // Installs TLSTM mappings for the profile's certificate material, once
     // per settings change. False means @p error says what to fix. The
     // implementation lives on the engine (stage 1b-ii-1); this wrapper
     // keeps the legacy request paths' call shape.
-    bool ConfigureTls(AgentProfile *ap, QString *error);
 
 
     // The form for refusals that arrive as wording (the engine's send
@@ -310,14 +308,12 @@ protected:
     QString ErrorText(int status) const;
     // RFC 5343 discovery for the picker's TLS walk (the seam's Open
     // does the same for its own requests, with its own cache).
-    bool DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
+    bool DiscoverTlsEngineId(AgentProfile *ap,
                              QByteArray *engineId, QString *error);
 
     // The last reason TLSTM recorded (handshake, certificate, socket).
     // The instance picker's synchronous walk builds its requests
     // outside the seam, so its TLS error wording stays app-side.
-    QString TlsLastError() const;
-    void WalkTls(const QString &oid);
 
     // True when @p oid names one object with nothing below it: an instance of
     // a scalar, or one cell of a table (a column with an index). GETNEXT
@@ -328,8 +324,8 @@ protected:
     // TSM has no engine-ID discovery of its own. When the profile does not
     // carry a context engine ID, ask the agent for snmpEngineID.0 once and
     // put the answer on the PDU. Cached per address:port.
-    bool EnsureTlsContext(AgentProfile *ap, const Address &target, Pdu *pdu,
-                          QString *error);
+    bool EnsureTlsContext(AgentProfile *ap, Pdu *pdu,
+                         QString *error);
 
 private:
 

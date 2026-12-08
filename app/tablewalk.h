@@ -23,19 +23,25 @@
 #ifndef TABLEWALK_H
 #define TABLEWALK_H
 
-#include <snmp_pp/oid.h>
+#include <QString>
 
 namespace SnmpBTableWalk
 {
 
-inline bool LocatorColumn(const Oid &rowEntry, const Oid &locator,
-                          unsigned long *column)
+/* Which column does a table-view locator walk iterate? See the header
+ * comment above: the answer never indexes unless the locator is a
+ * strict descendant sharing every arc of the row entry. */
+inline bool LocatorColumn(const QString &rowEntry, const QString &locator,
+                          QString *column)
 {
-    if (locator.len() <= rowEntry.len())
+    if (!locator.startsWith(rowEntry + QLatin1Char('.')))
         return false;
-    if (locator.nCompare(rowEntry.len(), rowEntry) != 0)
-        return false;
-    *column = locator[rowEntry.len()];
+    const QString rest = locator.mid(rowEntry.length() + 1);
+    const int dot = rest.indexOf(QLatin1Char('.'));
+    // A bare arc is still a column instance on its own (the first
+    // answer names the column with no instance tail); anything past
+    // the first dot belongs to the instance, not the column.
+    *column = dot < 0 ? rest : rest.left(dot);
     return true;
 }
 

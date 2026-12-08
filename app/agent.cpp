@@ -570,6 +570,23 @@ void Agent::EndOperation(OperationContext *ctx)
         }
 }
 
+// Lexicographic dotted-OID compare, the snmp++ Oid::operator< the walk
+// guards used (numeric per arc, not text: "10" > "9").
+bool OidLessThan(const QString &a, const QString &b)
+{
+    const QStringList as = a.split(QLatin1Char('.'), Qt::SkipEmptyParts);
+    const QStringList bs = b.split(QLatin1Char('.'), Qt::SkipEmptyParts);
+    const int count = qMin(as.size(), bs.size());
+    for (int i = 0; i < count; i++)
+    {
+        const quint64 av = as.at(i).toULongLong();
+        const quint64 bv = bs.at(i).toULongLong();
+        if (av != bv)
+            return av < bv;
+    }
+    return as.size() < bs.size();
+}
+
 int Agent::Setup(const QString& oid, Request *req, const QVector<Vb> *vbs)
 {
     if (!Sess())
@@ -679,15 +696,14 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
     if (ap->UsesTls())
     {
         QString tls_error;
-        if (!ConfigureTls(ap, &tls_error))
+        if (!engine->EnsureTlsMappings(TlsSettings::FromProfile(ap),
+                                       ap->GetTimeout(), &tls_error))
         {
             *error = tr("The TLS settings of profile \"%1\" cannot be "
                         "used: %2").arg(ap->GetName(), tls_error);
             return false;
         }
     }
-
-    ConfigureTransport(ap, *address);
 
     Pdu *raw_pdu = new Pdu();
     std::unique_ptr<Pdu> pdu(raw_pdu);
@@ -725,7 +741,7 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
     if (ap->UsesTls())
     {
         QString tls_error;
-        if (!EnsureTlsContext(ap, *address, raw_pdu, &tls_error))
+        if (!EnsureTlsContext(ap, raw_pdu, &tls_error))
         {
             *error = tr("Could not establish the TLS context of profile "
                         "\"%1\": %2").arg(ap->GetName(), tls_error);
@@ -742,7 +758,7 @@ bool Agent::SetupForProfile(AgentProfile *ap, int proto, const QString &oid,
     // and writes no Agent member: the controller mirrors the budget into
     // old request_timeout/request_retries until step 3 hands each
     // operation its own context.
-    req->oid = Oid(oid.toLatin1().constData());
+    req->oid = oid;
     req->timeout = qMax(1, ap->GetTimeout());
     req->retries = qMax(0, ap->GetRetries());
     req->target = std::move(target);
@@ -775,7 +791,7 @@ void Agent::NoteTransportFailureEvent(SnmpB::EngineEvent event)
     default:
         return;
     }
-    if (!Sess() || !TlsProfileSelected())
+    if (!TlsProfileSelected())
         return;
     engine->ResetTlsMappings();
     tls_engine_ids.clear();
@@ -800,317 +816,66 @@ bool Agent::WalkIsSingleObject(const QString &oid)
     // "Unknown to the MIB" is not the same thing: the agent may still have the
     // object, so that case is left to the walk, which explains itself when the
     // first response leaves the subtree.
-    Oid id(oid.toLatin1().constData());
-    const MibNodeInfo *node = GetNodeFromOid(id);
+    const MibNodeInfo *node = GetNodeFromOid(oid);
     if (!node)
         return false;
     if ((node->Kind() != MibKind::Scalar) && (node->Kind() != MibKind::Column))
         return false;
 
-    return !MibInstanceSuffix(node, QString::fromLatin1(id.get_printable()))
-                .isEmpty();
-}
-
-void Agent::WalkTls(const QString &oid)
-{
-    Request req;
-    if (Setup(oid, &req) < 0)
-        return;
-
-    // The wire side: bind the engine to the same target the request
-    // carries (stage 1b-ii-3; the adapter owns the construction from
-    // here).
-    SnmpB::EngineTarget target;
-    QString bind_error;
-    if (!SetupSingleUi(oid, &target, &bind_error))
-        return;
-
-    QueryResultModel *results = s->MainUI()->Query->results();
-    results->beginRun(tr("Query started"));
-
-    if (WalkIsSingleObject(oid))
-    {
-        OperationContext *ctx = NewOperation(req);
-
-        // One blocking GET through the seam; the reply renders through
-        // the neutral body.
-        SnmpB::EnginePdu request;
-        request.type = SnmpB::EnginePduType::Get;
-        SnmpB::EngineVb request_vb;
-        request_vb.oid = oid;
-        request.vbs.push_back(std::move(request_vb));
-
-        SnmpB::EnginePdu response;
-        QString status_text;
-        const SnmpB::EngineStatus status =
-            engine->SendBlocking(request, &response, &status_text);
-        // The blocking-call convention (see SendRequest): an answer comes
-        // back as EngineStatus::Answered - the engine has already folded
-        // the REPORT and out-of-range MP/USM cases into the other states.
-        if (status == SnmpB::EngineStatus::Answered)
-        {
-            AsyncCallbackEngine(SnmpB::EngineEvent::Response, response,
-                                QString(), ctx);
-            // The callback may have found a real failure (a REPORT, an empty
-            // response, a PDU error-status); do not paper over it with the
-            // explanation.
-            if (!results->statusIsError())
-                results->setStatus(tr("Finished: 1 request(s), 1 object(s) — a "
-                                      "single object with nothing below it, so "
-                                      "GET was used."));
-        }
-        else if (response.type == SnmpB::EnginePduType::Report)
-        {
-            results->setStatus(VbReportReason(response), true);
-            EndOperation(ctx);
-        }
-        else
-        {
-            ReportSendFailure(results, "GET", status_text);
-            EndOperation(ctx);
-        }
-    }
-
-
-    // The synchronous page loop owns its context: each page is rendered
-    // through the callback, which must not free it (see own), and the
-    // counters accumulate here across pages for the final summary.
-    OperationContext *ctx = NewOperation(req);
-    ctx->own = false;
-    AgentProfile *ap = s->APManagerObj()->GetAgentProfile(
-        s->MainUI()->AgentProfile->currentText());
-    ctx->nonrepeaters = ap ? ap->GetNonRepeaters() : 0;
-    ctx->maxrepetitions = ap ? ap->GetMaxRepetitions() : 10;
-    MibModule::AutomaticLoadingPolicy policy = s->MibModuleObj()->LoadingPolicy();
-    s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::None);
-
-    stop = false;
-    emit StartWalk(true);
-
-    // The walk's root is what this operation asked for (12.4 step 3): the
-    // old `theoid` member was last written by whatever ran before.
-    const Oid root = req.oid;
-    int total_requests = 0;
-    int total_objects = 0;
-
-    // Every page must advance past the OID it was seeded with: the
-    // re-seed at the loop's end otherwise repeats one identical request
-    // forever, and this walk runs on the GUI thread, so Stop cannot
-    // reach it.
-    Oid walk_seed(root);
-    while (!stop)
-    while (!stop)
-    {
-        // One blocking page through the seam: the seed, the page
-        // budget.
-        SnmpB::EnginePdu request;
-        request.type = SnmpB::EnginePduType::GetBulk;
-        request.nonrepeaters = ctx->nonrepeaters;
-        request.maxrepetitions = ctx->maxrepetitions;
-        SnmpB::EngineVb seed_vb;
-        seed_vb.oid = QString::fromLatin1(walk_seed.get_printable());
-        request.vbs.push_back(std::move(seed_vb));
-
-        SnmpB::EnginePdu response;
-        QString status_text;
-        const SnmpB::EngineStatus status =
-            engine->SendBlocking(request, &response, &status_text);
-        // Blocking sends answer with EngineStatus::Answered when the
-        // agent's reply came back (0..18, the engine has folded the
-        // REPORT and USM-positive cases into the other states already).
-        if (status != SnmpB::EngineStatus::Answered)
-        {
-            ReportSendFailure(results, "next GETBULK", status_text);
-            break;
-        }
-
-        if (response.errorStatus)
-        {
-            results->setStatus(Snmp::error_msg(response.errorStatus), true);
-            break;
-        }
-        const int count = static_cast<int>(response.vbs.size());
-        if (count == 0)
-        {
-            results->setStatus(tr("The response contained no variable bindings"),
-                               true);
-            break;
-        }
-        QString last_oid;
-        int inScope = 0;
-        for (int i = 0; i < count; i++)
-        {
-            const SnmpB::EngineVb &vb = response.vbs[i];
-            if (vb.syntax == sNMP_SYNTAX_ENDOFMIBVIEW)
-                break;
-            Oid current(vb.oid.toLatin1().constData());
-            // GETBULK is lexicographic: once an OID leaves the subtree, so
-            // has the walk -- and every vb after that one does too.
-            if (current.nCompare(root.len(), root))
-                break;
-            last_oid = vb.oid;
-            inScope++;
-        }
-
-        // The page that ends the walk usually carries in-scope rows ahead
-        // of the vb that left the subtree or ended the view; rendering only
-        // whole pages dropped them. Trim the tail and render the prefix
-        // through the same neutral body the async path uses. The page's
-        // counters are read back after the callback returns (the caller
-        // owns this context, see own) and accumulate into the loop's
-        // totals for the final summary.
-        if (inScope > 0)
-        {
-            SnmpB::EnginePdu page;
-            page.type = SnmpB::EnginePduType::Response;
-            page.vbs.assign(response.vbs.begin(),
-                            response.vbs.begin() + inScope);
-            ctx->requests = 0;
-            ctx->objects = 0;
-            AsyncCallbackEngine(SnmpB::EngineEvent::Response, page,
-                                QString(), ctx);
-            total_requests += ctx->requests;
-            total_objects += ctx->objects;
-        }
-
-        if (inScope < count)
-            break;
-
-        Oid next_seed(last_oid.toLatin1().constData());
-        if (!(walk_seed < next_seed))
-        {
-            results->setStatus(
-                tr("OID not increasing: the walk stopped at %1")
-                    .arg(next_seed.get_printable()), true);
-            break;
-        }
-        walk_seed = next_seed;
-    }
-
-    const QString summary = stop
-        ? tr("Stopped after %1 request(s), %2 object(s)")
-              .arg(total_requests).arg(total_objects)
-        : tr("Finished: %1 request(s), %2 object(s)")
-              .arg(total_requests).arg(total_objects);
-    // The error paths above have already said what went wrong (a send
-    // failure, a PDU error); the summary must not paper over those.
-    if (!results->statusIsError())
-        results->setStatus(summary, false);
-
-    s->MibModuleObj()->SetLoadingPolicy(policy);
-    EndOperation(ctx);
-    emit StartWalk(false);
-}
-
-void Agent::ConfigureTransport(AgentProfile *ap, const Address &target)
-{
-    if (!Sess() || (!ap->UsesTcp() && !ap->UsesTls()))
-        return;
-
-    // The session owns one stream mapping per bound address family. Give the
-    // one this target uses a connect bound no longer than the profile's
-    // timeout: without it a filtered port holds the GUI thread for the
-    // kernel's SYN timeout, with it the
-    // request fails with a transport error inside the user's own timeout.
-    const unsigned int milliseconds =
-        static_cast<unsigned int>(qMax(1, ap->GetTimeout())) * 1000u;
-    const Address::addr_type type =
-        ap->UsesTls() ? Address::type_tls : Address::type_tcp;
-
-    const std::vector<TransportMapping *> &mappings =
-        Sess()->get_transport_mappings();
-    for (TransportMapping *mapping : mappings)
-    {
-        if (mapping && (mapping->get_addr_type() == type) &&
-            (mapping->get_address().get_ip_version() ==
-             target.get_ip_version()))
-        {
-            if (TcpTransportMapping *tcp =
-                    dynamic_cast<TcpTransportMapping *>(mapping))
-            {
-                snmpb::SetConnectTimeout(tcp, milliseconds);
-                // Same stall protection for the data direction: a peer
-                // that accepts and then sends nothing must not hold the
-                // GUI thread past the profile's budget (patch 0011).
-                snmpb::SetReceiveTimeout(tcp, milliseconds);
-            }
-            else if (TLSTM *tls = dynamic_cast<TLSTM *>(mapping))
-                tls->set_connect_timeout(milliseconds);
-        }
-    }
-}
-
-bool Agent::ConfigureTls(AgentProfile *ap, QString *error)
-{
-    // The implementation lives on the engine (stage 1b-ii-1): the
-    // mappings it installs are the ones its Open() drives.
-    return engine->EnsureTlsMappings(TlsSettings::FromProfile(ap),
-                                     ap->GetTimeout(), error);
-}
-
-QString Agent::TlsLastError() const
-{
-    if (!Sess())
-        return QString();
-    for (TransportMapping *mapping : Sess()->get_transport_mappings())
-    {
-        if (!mapping || mapping->get_addr_type() != Address::type_tls)
-            continue;
-        if (TLSTM *tls = dynamic_cast<TLSTM *>(mapping))
-        {
-            const std::string &reason = tls->get_last_error();
-            if (!reason.empty())
-                return QString::fromStdString(reason);
-        }
-    }
-    return QString();
+    return !MibInstanceSuffix(node, oid).isEmpty();
 }
 
 QString Agent::ErrorText(int status) const
 {
-    QString text = Snmp::error_msg(status);
-    if ((status == SNMP_CLASS_TL_FAILED) ||
-        (status == SNMP_CLASS_TL_UNSUPPORTED) ||
-        status == SNMP_CLASS_TIMEOUT)
-    {
-        const QString detail = TlsLastError();
-        if (!detail.isEmpty() && !text.contains(detail))
-            text += QStringLiteral(" — ") + detail;
-    }
-    return text;
+    return Snmp::error_msg(status);
 }
 
-bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
-                                QByteArray *engineId, QString *error)
+bool Agent::DiscoverTlsEngineId(AgentProfile *ap, QByteArray *engineId,
+                              QString *error)
 {
     // RFC 5591 has no authoritative engine ID and no discovery of its own.
     // RFC 5343 is the interoperable way to learn it: send a GET of
-    // snmpEngineID.0 with the well-known localEngineID as contextEngineID.
-    // snmp++ fills that value when the PDU's contextEngineID is empty.
-    Pdu discovery;
-    Vb vb;
-    vb.set_oid("1.3.6.1.6.3.10.2.1.1.0");
-    discovery += vb;
-    discovery.set_security_level(SNMP_SECURITY_LEVEL_AUTH_PRIV);
-
-    UTarget probe(target);
-    probe.set_version(version3);
-    probe.set_retry(0);
-    // Discovery is one small round trip; never hold the window for the full
-    // profile timeout when the agent does not answer it.
-    probe.set_timeout(qMin(qMax(1, ap->GetTimeout()), 2) * 100);
-    probe.set_security_model(SNMP_SECURITY_MODEL_TSM);
-    probe.set_security_name(ap->GetTlsSecName().toUtf8().constData());
-
-    const int status = Sess()->get(discovery, probe);
-    if (status != SNMP_CLASS_SUCCESS)
+    // snmpEngineID.0 with the well-known localEngineID as contextEngineID
+    // (an empty context engine ID on the net-snmp session picks the
+    // library's RFC 5343 well-known value; the agent's report/response
+    // carries the ID). The round trip rides the engine (stage 6a-3),
+    // one blocking GET with the discovery budget.
+    SnmpB::EngineTarget probe_target;
+    probe_target.addressText =
+        QStringLiteral("%1/%2").arg(ap->GetAddress(), ap->GetPort());
+    probe_target.transport = SnmpB::EngineTarget::Transport::Tls;
+    probe_target.version = SnmpB::EngineVersion::V3;
+    probe_target.securityName = ap->GetSecName();
+    probe_target.tls = TlsSettings::FromProfile(ap);
+    probe_target.timeout = qMin(qMax(1, ap->GetTimeout()), 2);
+    probe_target.retries = 0;
+    QString bind_error;
+    if (!engine->Open(probe_target, &bind_error))
     {
-        // A generic timeout is ambiguous: the connection may never have come
-        // up (wrong port, firewall, TLS alert swallowed) or it may have come up
-        // and the agent simply does not answer snmpEngineID.0. Both need an
-        // answer, and the manual override fixes the second one, so the message
-        // names both possibilities instead of guessing.
-        if (status == SNMP_CLASS_TIMEOUT)
+        *error = tr("The TLS connection to %1:%2 could not be set up:\n%3")
+                     .arg(ap->GetAddress(), ap->GetPort(), bind_error);
+        return false;
+    }
+
+    SnmpB::EnginePdu discovery;
+    discovery.type = SnmpB::EnginePduType::Get;
+    SnmpB::EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.6.3.10.2.1.1.0");
+    discovery.vbs.push_back(std::move(vb));
+
+    SnmpB::EnginePdu answer;
+    QString status_text;
+    const SnmpB::EngineStatus status =
+        engine->SendBlocking(discovery, &answer, &status_text);
+    engine->Close();
+    if (status != SnmpB::EngineStatus::Answered)
+    {
+        // A timeout is ambiguous: the connection may never have come up
+        // (wrong port, firewall, TLS alert swallowed) or it may have come
+        // up and the agent simply does not answer snmpEngineID.0. Both
+        // need an answer, and the manual override fixes the second one,
+        // so the message names both possibilities.
+        if (status == SnmpB::EngineStatus::Timeout)
         {
             *error = tr("The agent at %1:%2 did not answer the RFC 5343 "
                         "engine-ID request:\n%3\n\n"
@@ -1121,7 +886,7 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
                         "engine ID in the profile's SNMPv3 context field.")
                          .arg(ap->GetAddress())
                          .arg(ap->GetPort())
-                         .arg(ErrorText(status));
+                         .arg(status_text);
             return false;
         }
 
@@ -1131,10 +896,10 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
                     "port, and that it trusts this client certificate.")
                      .arg(ap->GetAddress())
                      .arg(ap->GetPort())
-                     .arg(ErrorText(status));
+                     .arg(status_text);
         return false;
     }
-    if (discovery.get_vb_count() < 1)
+    if (answer.vbs.size() < 1)
     {
         *error = tr("The agent's engine ID reply contained no varbind.\n\n"
                     "Enter the agent's engine ID in the profile's SNMPv3 "
@@ -1142,35 +907,28 @@ bool Agent::DiscoverTlsEngineId(AgentProfile *ap, const Address &target,
         return false;
     }
 
-    Vb reply;
-    discovery.get_vb(reply, 0);
-    Oid oid;
-    reply.get_oid(oid);
-    if (oid != Oid("1.3.6.1.6.3.10.2.1.1.0"))
+    const SnmpB::EngineVb &reply = answer.vbs.front();
+    if (reply.oid != QLatin1String("1.3.6.1.6.3.10.2.1.1.0"))
     {
         *error = tr("The agent answered the engine ID request with %1.\n\n"
                     "Enter the agent's engine ID in the profile's SNMPv3 "
                     "context field.")
-                     .arg(QString::fromLatin1(oid.get_printable()));
+                     .arg(reply.oid);
         return false;
     }
 
-    OctetStr value;
-    reply.get_value(value);
-    if (value.len() == 0)
+    if (reply.bytes.isEmpty())
     {
         *error = tr("The agent returned an empty engine ID.\n\n"
                     "Enter the agent's engine ID in the profile's SNMPv3 "
                     "context field.");
         return false;
     }
-    *engineId = QByteArray(reinterpret_cast<const char *>(value.data()),
-                           static_cast<int>(value.len()));
+    *engineId = reply.bytes;
     return true;
 }
 
-bool Agent::EnsureTlsContext(AgentProfile *ap, const Address &target, Pdu *pdu,
-                             QString *error)
+bool Agent::EnsureTlsContext(AgentProfile *ap, Pdu *pdu, QString *error)
 {
     // An explicit context engine ID is an advanced override (the profile's
     // SNMPv3 context field); trust it and skip discovery.
@@ -1182,7 +940,7 @@ bool Agent::EnsureTlsContext(AgentProfile *ap, const Address &target, Pdu *pdu,
     QByteArray engineId = tls_engine_ids.value(key);
     if (engineId.isEmpty())
     {
-        if (!DiscoverTlsEngineId(ap, target, &engineId, error))
+        if (!DiscoverTlsEngineId(ap, &engineId, error))
             return false;
         tls_engine_ids.insert(key, engineId);
     }
@@ -1520,26 +1278,30 @@ Agent::SingleResult Agent::SingleGet(const SnmpB::EngineTarget &target,
     const SnmpB::EngineVb &vb = response.vbs[0];
     switch (vb.syntax)
     {
-    case sNMP_SYNTAX_NOSUCHOBJECT:
+    case 0x80:   // noSuchObject
         *error = tr("No Such Object");
         return SingleResult::AgentRefused;
-    case sNMP_SYNTAX_NOSUCHINSTANCE:
+    case 0x81:   // noSuchInstance
         *error = tr("No Such Instance");
         return SingleResult::AgentRefused;
-    case sNMP_SYNTAX_ENDOFMIBVIEW:
+    case 0x82:   // endOfMibView
         *error = tr("End of MIB View");
         return SingleResult::AgentRefused;
     default:
         break;
     }
 
-    Oid wire_oid(vb.oid.toLatin1().constData());
-    *view = VbValueView(VbNodeFromOid(wire_oid), vb);
+    *view = VbValueView(VbNodeFromOid(vb.oid), vb);
     return SingleResult::Answered;
 }
 // Longest-prefix MIB lookup: an instance OID resolves to the object that
 // defines it.
 const MibNodeInfo *Agent::GetNodeFromOid(Oid &oid)
+{
+    return VbNodeFromOid(oid);
+}
+
+const MibNodeInfo *Agent::GetNodeFromOid(const QString &oid)
 {
     return VbNodeFromOid(oid);
 }
@@ -1593,8 +1355,7 @@ void Agent::TrapDelivered(const SnmpB::EngineNotification &note)
     time = QTime::currentTime().toString(Qt::ISODate);
     timestamp = TimeTicks(note.pdu.timestamp).get_printable();
 
-    Oid id(note.pdu.notifyId.toLatin1().constData());
-    const MibNodeInfo *node = GetNodeFromOid(id);
+    const MibNodeInfo *node = GetNodeFromOid(note.pdu.notifyId);
     if (node)
         nottype = MibNameWithInstance(node, note.pdu.notifyId);
     else
@@ -1800,7 +1561,7 @@ QueryResultEntry Agent::MakeResultEntry(Vb &vb, const QString &errorText)
     // backend that reports success without learning anything.
     for (int attempt = 0; attempt < 8; attempt++)
     {
-        node = GetNodeFromOid(oid);
+        node = GetNodeFromOid(oidString);
 
         if (!node)
         {
@@ -1918,8 +1679,6 @@ QueryResultEntry Agent::MakeResultEntry(const SnmpB::EngineVb &evb,
 {
     QueryResultEntry entry;
 
-    Oid oid(evb.oid.toLatin1().constData());
-
     const QString oidString = evb.oid;
     entry.oid = QueryResultModel::normalizeOid(oidString);
 
@@ -1956,7 +1715,7 @@ QueryResultEntry Agent::MakeResultEntry(const SnmpB::EngineVb &evb,
     // backend that reports success without learning anything.
     for (int attempt = 0; attempt < 8; attempt++)
     {
-        node = GetNodeFromOid(oid);
+        node = GetNodeFromOid(oidString);
 
         if (!node)
         {
@@ -2201,20 +1960,20 @@ void Agent::AsyncCallbackSetEngine(SnmpB::EngineEvent event,
 
         vb_error = vb.syntax;
 
-        if (vb_error == sNMP_SYNTAX_ENDOFMIBVIEW)
+        if (vb_error == 0x82)   // endOfMibView
             break;
 
-        if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) &&
-            (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
+        if ((vb_error != 0x80) &&   // noSuchObject
+            (vb_error != 0x81))      // noSuchInstance
             vb_error = 0;
 
         ctx->objects++;
 
         if (pdu_error && (z+1 == pdu_index))
             last_error = Snmp::error_msg(pdu_error);
-        else if (vb_error == sNMP_SYNTAX_NOSUCHOBJECT)
+        else if (vb_error == 0x80)   // noSuchObject
             last_error = tr("No Such Object");
-        else if (vb_error == sNMP_SYNTAX_NOSUCHINSTANCE)
+        else if (vb_error == 0x81)   // noSuchInstance
             last_error = tr("No Such Instance");
 
         results->appendEntry(MakeResultEntry(vb, last_error));
@@ -2271,13 +2030,11 @@ bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
 
         // The walk reached the end of what the agent serves. That is a normal
         // end, not an error.
-        if (vb_error == sNMP_SYNTAX_ENDOFMIBVIEW)
+        if (vb_error == 0x82)   // endOfMibView
             goto end;
 
-        Oid tmp(vb.oid.toLatin1().constData());
-
-        if ((vb_error != sNMP_SYNTAX_NOSUCHOBJECT) &&
-            (vb_error != sNMP_SYNTAX_NOSUCHINSTANCE))
+        if ((vb_error != 0x80) &&   // noSuchObject
+            (vb_error != 0x81))     // noSuchInstance
             vb_error = 0;
 
         // Stop there if we're out of scope. If this is the first response and
@@ -2285,13 +2042,14 @@ bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
         // is empty: remember its next object so the summary can say so instead
         // of a bare "0 object(s)" — that is the difference between "nothing
         // there" and "the walk did not work".
-        if (ctx->iswalk && tmp.nCompare(ctx->root.len(), ctx->root))
+        if (ctx->iswalk &&
+            !(vb.oid == ctx->root ||
+              vb.oid.startsWith(ctx->root + QLatin1Char('.'))))
         {
             if ((ctx->objects == 0) && walk_empty_note.isEmpty())
                 walk_empty_note = tr("nothing at or below %1; the agent's next "
                                      "object is %2")
-                                      .arg(ctx->root.get_printable(),
-                                           tmp.get_printable());
+                                      .arg(ctx->root, vb.oid);
             goto end;
         }
 
@@ -2300,9 +2058,9 @@ bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
         QString errorText;
         if (pdu_error && (z+1 == pdu_index))
             errorText = Snmp::error_msg(pdu_error);
-        else if (vb_error == sNMP_SYNTAX_NOSUCHOBJECT)
+        else if (vb_error == 0x80)   // noSuchObject
             errorText = tr("No Such Object");
-        else if (vb_error == sNMP_SYNTAX_NOSUCHINSTANCE)
+        else if (vb_error == 0x81)   // noSuchInstance
             errorText = tr("No Such Instance");
 
         // The agent's refusal reads differently when the OID names a node
@@ -2316,18 +2074,17 @@ bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
         {
             const MibNodeInfo *requested = GetNodeFromOid(ctx->root);
             if (requested &&
-                MibInstanceSuffix(requested,
-                    QString::fromLatin1(ctx->root.get_printable())).isEmpty())
+                MibInstanceSuffix(requested, ctx->root).isEmpty())
             {
                 if (requested->Kind() == MibKind::Scalar)
                     errorText += tr(" — %1 is the node of a scalar; its "
                                     "instance is %1.0")
-                                     .arg(ctx->root.get_printable());
+                                     .arg(ctx->root);
                 else
                     errorText += tr(" — %1 is a %2 node, not an instance; "
                                     "use Get Next, Bulk or Walk to reach "
                                     "the instances below it")
-                                     .arg(ctx->root.get_printable(),
+                                     .arg(ctx->root,
                                           requested->Kind() == MibKind::Table
                                               ? tr("table") :
                                           requested->Kind() == MibKind::Column
@@ -2353,12 +2110,12 @@ bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
     // stops with the same words.
     if (ctx->iswalk && (stop == false))
     {
-        Oid next_seed(pdu.vbs.back().oid.toLatin1().constData());
-        if (ctx->walk_last_valid && !(ctx->walk_last_oid < next_seed))
+        const QString next_seed = pdu.vbs.back().oid;
+        if (ctx->walk_last_valid && !OidLessThan(ctx->walk_last_oid, next_seed))
         {
             results->setStatus(
                 tr("OID not increasing: the walk stopped at %1")
-                    .arg(next_seed.get_printable()), true);
+                    .arg(next_seed), true);
             goto end;
         }
         ctx->walk_last_oid = next_seed;
@@ -2377,7 +2134,7 @@ end:
             // already left the subtree; without it the agent ended the view.
             summary = walk_empty_note.isEmpty()
                 ? tr("Finished: 0 object(s): the agent returned nothing at or "
-                     "below %1.").arg(ctx->root.get_printable())
+                     "below %1.").arg(ctx->root)
                 : tr("Finished: 0 object(s): %1.").arg(walk_empty_note);
         }
         else
@@ -2459,7 +2216,7 @@ void Agent::ContinueWalk(OperationContext *ctx)
     request.nonrepeaters = ctx->nonrepeaters;
     request.maxrepetitions = ctx->maxrepetitions;
     SnmpB::EngineVb seed;
-    seed.oid = QString::fromLatin1(ctx->walk_last_oid.get_printable());
+    seed.oid = ctx->walk_last_oid;
     request.vbs.push_back(std::move(seed));
 
     QString send_error;
@@ -2482,28 +2239,10 @@ void Agent::ContinueWalk(OperationContext *ctx)
 
 void Agent::WalkFrom(const QString& oid)
 {
-    if (TlsProfileSelected())
-    {
-        WalkTls(oid);
-        return;
-    }
-    if (TlsProfileSelected())
-    {
-        WalkTls(oid);
-        return;
-    }
-
-    // Initialize agent & pdu objects
-    Request req;
-    if (Setup(oid, &req) < 0)
-    Request req;
-    if (Setup(oid, &req) < 0)
-        return;
-
-    // The wire side: bind the engine to the same target the request
-    // carries (stage 1b-ii-3; the adapter owns the construction from
-    // here). SetupSingleUi re-validates what Setup just checked and
-    // opens the engine's session; both pass or neither reports.
+    // The wire side (stage 6a-2): the engine opens the same target the
+    // old Setup built; the operation's context gets its budget from
+    // the target. TLS rides the same async pages - the snmp++ TSM
+    // detour is gone.
     SnmpB::EngineTarget target;
     QString bind_error;
     if (!SetupSingleUi(oid, &target, &bind_error))
@@ -2516,7 +2255,11 @@ void Agent::WalkFrom(const QString& oid)
     // say why. See WalkIsSingleObject().
     if (WalkIsSingleObject(oid))
     {
-        OperationContext *ctx = NewOperation(req);
+        ops.push_back(std::make_unique<OperationContext>(this));
+        OperationContext *ctx = ops.back().get();
+        ctx->root = oid;
+        ctx->timeout = qMax(1, target.timeout);
+        ctx->retries = qMax(0, target.retries);
 
         // One blocking GET through the seam; the reply renders through
         // the neutral body.
@@ -2558,7 +2301,12 @@ void Agent::WalkFrom(const QString& oid)
     // The walk's context captures everything the pages will need (12.4
     // step 3): the loading policy to restore, the page budget, the seed.
     // Nothing is re-read while the walk runs.
-    OperationContext *ctx = NewOperation(req, 1);
+    ops.push_back(std::make_unique<OperationContext>(this));
+    OperationContext *ctx = ops.back().get();
+    ctx->iswalk = 1;
+    ctx->root = oid;
+    ctx->timeout = qMax(1, target.timeout);
+    ctx->retries = qMax(0, target.retries);
     ctx->policy = s->MibModuleObj()->LoadingPolicy();
     s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::None);
 
@@ -2577,7 +2325,7 @@ void Agent::WalkFrom(const QString& oid)
     emit StartWalk(true);
     // The walk's seed bookkeeping starts at the requested OID: the first
     // page must strictly advance past it (see AsyncCallback).
-    ctx->walk_last_oid = req.oid;
+    ctx->walk_last_oid = oid;
     ctx->walk_last_valid = true;
     s->MainUI()->actionStop->setEnabled(true);
 
@@ -2693,88 +2441,33 @@ void Agent::SendRequest(const QString &oid, const QVector<Vb> *vbs,
     QString request_oid = oid;
     if (op == SnmpOp::Get)
     {
-        Oid probe(oid.toLatin1().constData());
-        const MibNodeInfo *node = GetNodeFromOid(probe);
+        const MibNodeInfo *node = GetNodeFromOid(oid);
         if (node && node->Kind() == MibKind::Scalar &&
             MibInstanceSuffix(node, oid).isEmpty())
             request_oid = oid + QStringLiteral(".0");
     }
 
-    // TLS/TSM renders synchronously (ADR 0008 section 6): the async
-    // path correlates replies through a msgID the TSM response does
-    // not carry. The blocking round trip rides the same seam and
-    // renders through the same neutral bodies as the pump-delivered
-    // path - only the delivery is synchronous.
-    if (TlsProfileSelected())
-    {
-        Request req;
-        if (Setup(request_oid, &req, vbs) < 0)
-            return;
-
-        OperationContext *ctx = NewOperation(req);
-        s->MainUI()->Query->results()->beginRun(tr("Query started"));
-        stop = false;
-
-        SnmpB::EngineTarget target;
-        QString bind_error;
-        if (!SetupSingleUi(request_oid, &target, &bind_error))
-        {
-            EndOperation(ctx);
-            return;
-        }
-
-        SnmpB::EnginePdu request = MakeRequestPdu(op, request_oid, vbs);
-        SnmpB::EnginePdu response;
-        QString status_text;
-        const SnmpB::EngineStatus status =
-            engine->SendBlocking(request, &response, &status_text);
-        if (status != SnmpB::EngineStatus::Answered)
-        {
-            ReportSendFailure(s->MainUI()->Query->results(),
-                              RequestNoun(op), status_text);
-            EndOperation(ctx);
-            return;
-        }
-
-        // The neutral render bodies classify the reply (a REPORT, an
-        // error status, an empty response) exactly as they do for the
-        // pump-delivered path, and clean the operation up on the way
-        // out (the walk's single-GET render does the same).
-        if (op == SnmpOp::Set)
-            AsyncCallbackSetEngine(SnmpB::EngineEvent::Response, response,
-                                   QString(), ctx);
-        else
-            AsyncCallbackEngine(SnmpB::EngineEvent::Response, response,
-                                QString(), ctx);
-        return;
-    }
-    // The engine path (stage 1b-ii-2): the setup still validates and
-    // fills the operation's context; the wire send and the reply
-    // delivery go through the seam.
-    Request req;
-    if (Setup(request_oid, &req, vbs) < 0)
+    // The wire side (stage 6a-3): the setup validates and fills the
+    // operation's context; the wire send and the reply delivery go
+    // through the seam. Every transport rides the same async path -
+    // the snmp++ TLS detour (a msgID the TSM response did not carry)
+    // is gone; net-snmp's TSM answers with the id the pending map keys
+    // on.
+    SnmpB::EngineTarget target;
+    QString bind_error;
+    if (!SetupSingleUi(request_oid, &target, &bind_error))
         return;
 
-    // The operation's own context (12.4 step 3): the request OID and the
-    // budget travel with the request; the callback reads them there.
-    OperationContext *ctx = NewOperation(req);
+    ops.push_back(std::make_unique<OperationContext>(this));
+    OperationContext *ctx = ops.back().get();
+    ctx->root = request_oid;
+    ctx->timeout = qMax(1, target.timeout);
+    ctx->retries = qMax(0, target.retries);
 
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
 
     stop = false;
-
-    // The wire side: bind the engine to the target the request carries
-    // (the walks do the same via their setup; the adapter owns the
-    // construction from here). SetupSingleUi re-validates what Setup
-    // just checked and reports its cause in its own dialog.
-    SnmpB::EngineTarget target;
-    QString bind_error;
-    if (!SetupSingleUi(request_oid, &target, &bind_error))
-    {
-        EndOperation(ctx);
-        return;
-    }
 
     SnmpB::EnginePdu request = MakeRequestPdu(op, request_oid, vbs);
 
@@ -2889,16 +2582,17 @@ void Agent::Stop()
 // the locator round.
 void Agent::TableViewFrom(const QString& oid)
 {
-    Request req;
-
-    if (Setup(oid, &req) < 0)
+    /* The wire side first (stage 6a-2): the same target the request
+     * carried, on the engine. */
+    SnmpB::EngineTarget target;
+    QString bind_error;
+    if (!SetupSingleUi(oid, &target, &bind_error))
         return;
 
     QueryTableModel *table = s->MainUI()->Query->table();
 
     /* The walk starts at the selected node: its OID and its backend node. */
-    Oid poid(oid.toLatin1().data());
-    const MibNodeInfo *pnode = GetNodeFromOid(poid);
+    const MibNodeInfo *pnode = GetNodeFromOid(oid);
     const MibBackend *mib = Mib();
 
     /* The walk only makes sense from a table or a row entry. */
@@ -2911,6 +2605,7 @@ void Agent::TableViewFrom(const QString& oid)
     }
 
     /* If the oid is the table element, get the row entry element */
+    QString row_entry_oid;
     if (pnode->Kind() == MibKind::Table)
     {
         pnode = mib->Child(pnode);
@@ -2920,7 +2615,11 @@ void Agent::TableViewFrom(const QString& oid)
             return;
         }
 
-        poid = Oid (pnode->OidString().toLatin1().data());
+        row_entry_oid = pnode->OidString();
+    }
+    else
+    {
+        row_entry_oid = oid;
     }
 
     /* Build the table header. Column names and OIDs are copied as strings:
@@ -2939,12 +2638,21 @@ void Agent::TableViewFrom(const QString& oid)
     table->beginTable(tr("Instance"), columns);
     table->setStatus(tr("Collecting table objects…"));
 
-    TableWalkContext *ctx = NewTableOperation(req);
-    ctx->row_entry = poid;
-    ctx->row_seed = poid;       // the locator answer must advance past it
+    ops.push_back(std::make_unique<TableWalkContext>(this));
+    TableWalkContext *ctx =
+        static_cast<TableWalkContext *>(ops.back().get());
+    ctx->iswalk = 1;
+    ctx->root = oid;
+    ctx->timeout = qMax(1, target.timeout);
+    ctx->retries = qMax(0, target.retries);
+    ctx->row_entry = row_entry_oid;
+    ctx->row_seed = row_entry_oid;   // the locator answer must advance past it
 
     ctx->column_oids = column_oids;
-    ctx->version = req.target->get_version();
+    ctx->version = target.version == SnmpB::EngineVersion::V3
+        ? version3
+        : target.version == SnmpB::EngineVersion::V2c ? version2c
+                                                      : version1;
     // No mid-walk MIB loading, same as a walk: a modal question must not
     // appear between the rounds of a running table.
     ctx->policy = s->MibModuleObj()->LoadingPolicy();
@@ -2954,26 +2662,12 @@ void Agent::TableViewFrom(const QString& oid)
     emit StartWalk(true);
     s->MainUI()->actionStop->setEnabled(true);
 
-    // The wire side: bind the engine to the same target the request
-    // carries (stage 1b-ii-3b; the adapter owns the construction from
-    // here).
-    SnmpB::EngineTarget target;
-    QString bind_error;
-    if (!SetupSingleUi(oid, &target, &bind_error))
-    {
-        // The setup reported its cause in its own dialog; the walk ends
-        // here and the loading policy goes back.
-        s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
-        EndOperation(ctx);
-        return;
-    }
-
     // Locator round: one get_next on the row entry names the column the
     // walk will iterate on, through the seam.
     SnmpB::EnginePdu request;
     request.type = SnmpB::EnginePduType::GetNext;
     SnmpB::EngineVb locator;
-    locator.oid = QString::fromLatin1(poid.get_printable());
+    locator.oid = row_entry_oid;
     request.vbs.push_back(std::move(locator));
 
     QString send_error;
@@ -3110,18 +2804,16 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
         if (pdu.vbs.empty())
             goto finish;
         const SnmpB::EngineVb &vb = pdu.vbs[0];
-        Oid toid(vb.oid.toLatin1().constData());
 
         // Not an instance under this row entry (or endOfMibView): an empty
         // table, a normal end, never a read past the OID (see tablewalk.h).
-        unsigned long column = 0;
-        if (vb.syntax == sNMP_SYNTAX_ENDOFMIBVIEW ||
-            !SnmpBTableWalk::LocatorColumn(ctx->row_entry, toid, &column))
+        QString column;
+        if (vb.syntax == 0x82 ||   // endOfMibView
+            !SnmpBTableWalk::LocatorColumn(ctx->row_entry, vb.oid, &column))
             goto finish;
 
-        ctx->scope = ctx->row_entry;
-        ctx->scope += column;
-        ctx->row_seed = toid;
+        ctx->scope = ctx->row_entry + QLatin1Char('.') + column;
+        ctx->row_seed = vb.oid;
         ctx->state = TableWalkContext::State::Row;
 
         {
@@ -3154,32 +2846,28 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
         if (pdu.vbs.empty())
             goto finish;    // an empty reply: the column is exhausted
         const SnmpB::EngineVb &vb = pdu.vbs[0];
-        Oid toid(vb.oid.toLatin1().constData());
 
-        if (vb.syntax == sNMP_SYNTAX_ENDOFMIBVIEW)
+        if (vb.syntax == 0x82)   // endOfMibView
             goto finish;    // the column is exhausted: normal end
 
         // Out of the walked column's scope: the table is done.
-        if (toid.nCompare(ctx->scope.len(), ctx->scope))
+        if (!vb.oid.startsWith(ctx->scope + QLatin1Char('.')))
             goto finish;
 
         // The row locator must strictly advance: an agent returning the OID
         // it was asked for repeats the request forever. snmpwalk stops with
         // the same words.
-        if (!(ctx->row_seed < toid))
+        if (!OidLessThan(ctx->row_seed, vb.oid))
         {
             ctx->stop_reason = tr("OID not increasing: the agent returned %1 "
-                                  "again").arg(toid.get_printable());
+                                  "again").arg(vb.oid);
             goto finish;
         }
-        ctx->row_seed = toid;
+        ctx->row_seed = vb.oid;
 
         // The instance part, past the scope prefix and its '.'.
-        const QString rowOid =
-            QString::fromLatin1(ctx->scope.get_printable());
-        const QString vbOid = QString::fromLatin1(toid.get_printable());
-        if (vbOid.startsWith(rowOid) && (vbOid.size() > rowOid.size() + 1))
-            ctx->instance = vbOid.mid(rowOid.size() + 1);
+        if (vb.oid.size() > ctx->scope.size() + 1)
+            ctx->instance = vb.oid.mid(ctx->scope.size() + 1);
         else
             ctx->instance.clear();
 
@@ -3262,17 +2950,17 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
              i++)
         {
             const SnmpB::EngineVb &svb = pdu.vbs[i];
-            if ((svb.syntax == sNMP_SYNTAX_NOSUCHOBJECT) ||
-                (svb.syntax == sNMP_SYNTAX_NOSUCHINSTANCE) ||
-                (svb.syntax == sNMP_SYNTAX_ENDOFMIBVIEW))
+            if ((svb.syntax == 0x80) ||   // noSuchObject
+                (svb.syntax == 0x81) ||   // noSuchInstance
+                (svb.syntax == 0x82))     // endOfMibView
             {
                 ctx->cells << tr("not available");
                 ctx->raws << QString();
             }
             else
             {
-                Oid coid(ctx->column_oids[i].toLatin1().constData());
-                const MibNodeInfo *node = GetNodeFromOid(coid);
+                const MibNodeInfo *node =
+                    GetNodeFromOid(ctx->column_oids[i]);
                 const ValueFormatting::View view = VbValueView(node, svb);
                 ctx->cells << view.pretty;
                 ctx->raws << view.raw;
@@ -3290,8 +2978,8 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
             (pdu.type == SnmpB::EnginePduType::Report) ||
             pdu.vbs.empty() ||
             (pdu.errorStatus == SNMP_ERROR_NO_SUCH_NAME) ||
-            (pdu.vbs[0].syntax == sNMP_SYNTAX_NOSUCHOBJECT) ||
-            (pdu.vbs[0].syntax == sNMP_SYNTAX_NOSUCHINSTANCE);
+            (pdu.vbs[0].syntax == 0x80) ||   // noSuchObject
+            (pdu.vbs[0].syntax == 0x81);      // noSuchInstance
         if (unavailable)
         {
             ctx->cells << tr("not available");
@@ -3299,8 +2987,8 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
         }
         else
         {
-            Oid coid(ctx->column_oids[ctx->cell_i].toLatin1().constData());
-            const MibNodeInfo *node = GetNodeFromOid(coid);
+            const MibNodeInfo *node =
+                GetNodeFromOid(ctx->column_oids[ctx->cell_i]);
             const ValueFormatting::View view = VbValueView(node, pdu.vbs[0]);
             ctx->cells << view.pretty;
             ctx->raws << view.raw;
@@ -3334,7 +3022,7 @@ row_done:
         SnmpB::EnginePdu request;
         request.type = SnmpB::EnginePduType::GetNext;
         SnmpB::EngineVb seed;
-        seed.oid = QString::fromLatin1(ctx->row_seed.get_printable());
+        seed.oid = ctx->row_seed;
         request.vbs.push_back(std::move(seed));
         if (ContinueTable(ctx, request, "the next row request"))
             return;
@@ -3374,18 +3062,22 @@ void Agent::VarbindsFrom(const QString& oid)
 }
 int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
 {
-    // Initialize agent & pdu objects
-    Request req;
-    Vb tvb;
-    Oid toid;
     int res = 0;
+    QString toid;
 
-    if (Setup(oid, &req) < 0)
+    /* The instance picker's round trips ride the engine (stage 6a-2):
+     * the walk's loop is synchronous, but the dialog only needs the
+     * rows in order before it opens, so a blocking GetNext per row is
+     * the simple shape - the engine's timeout is the same budget the
+     * interactive walk used. */
+    SnmpB::EngineTarget target;
+    QString bind_error;
+    if (!SetupSingleUi(oid, &target, &bind_error))
         return res;
 
     /* The walk starts at the selected column: its OID and its backend node. */
-    Oid roid(oid.toLatin1().data());
-    const MibNodeInfo *pnode = GetNodeFromOid(roid);
+    const QString roid_text = oid;
+    const MibNodeInfo *pnode = GetNodeFromOid(oid);
 
     /* No compiled node covers this OID (GetNodeFromOid answers null);
        every other call site guards, this one must too. */
@@ -3396,12 +3088,8 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     if (pnode->Kind() != MibKind::Column)
         return res;
 
-    /* Get next on the parent to find the first entry. */
-    tvb.set_oid(roid);
-    req.pdu->set_vblist(&tvb, 1);
-
     // The OID the locator was last seeded with; checked in the loop.
-    Oid col_seed(roid);
+    QString col_seed = roid_text;
 
     // The instance selection dialog: shown while the walk runs, one row
     // per instance found.
@@ -3425,20 +3113,34 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
     dlist.raise();
     dlist.activateWindow();
 
-    // Walk the column with sync get_next calls while the dialog collects
-    // one row per instance.
-    while (Sess()->get_next(*req.pdu, *req.target) == SNMP_CLASS_SUCCESS)
+    // Walk the column with blocking get_next rounds while the dialog
+    // collects one row per instance.
+    bool walking = true;
+    while (walking)
     {
-        req.pdu->get_vb(tvb, 0);
-        toid = tvb.get_oid();
+        SnmpB::EnginePdu request;
+        request.type = SnmpB::EnginePduType::GetNext;
+        SnmpB::EngineVb locator;
+        locator.oid = col_seed;
+        request.vbs.push_back(std::move(locator));
 
+        SnmpB::EnginePdu response;
+        QString status_text;
+        if (engine->SendBlocking(request, &response, &status_text) !=
+                SnmpB::EngineStatus::Answered ||
+            response.vbs.size() != 1)
+            break;
+
+        const SnmpB::EngineVb &answer = response.vbs.front();
         // A varbind exception (endOfMibView) applies to v2 only
-        if ( tvb.get_syntax() == sNMP_SYNTAX_ENDOFMIBVIEW )
+        if (answer.syntax == 0x82)
             break;
 
         /* Stop once the OID leaves the walked column's scope: the walk is done. */
-        if (toid.nCompare(roid.len(), roid))
+        if (!answer.oid.startsWith(roid_text + QLatin1Char('.')))
             break;
+
+        toid = answer.oid;
 
         /* The locator must strictly advance: an agent answering get_next
            with the OID it was given repeats the same request forever on
@@ -3447,23 +3149,20 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
         if (!(col_seed < toid))
             break;
         col_seed = toid;
+        walking = false;   // replaced at the loop's tail
 
-        /* Get & print the instance part. Walking the
-         * arcs numerically cannot leave the buffer, and an OID equal
-         * to the walked root no longer reaches here: the seed check
-         * above ends the walk, so the root is never listed as an
+        /* Get & print the instance part. The primer keeps the numeric
+         * arcs only (no textual names mid-OID), and an OID equal to
+         * the walked root no longer reaches here: the seed check above
+         * ends the walk, so the root is never listed as an
          * instance. */
-        QString suffix;
-        for (unsigned long i = roid.len(); i < toid.len(); i++)
-        {
-            if (!suffix.isEmpty())
-                suffix += QLatin1Char('.');
-            suffix += QString::number(toid[i]);
-        }
+        QString suffix = toid.mid(roid_text.length());
+        if (suffix.startsWith(QLatin1Char('.')))
+            suffix.remove(0, 1);
         if (!suffix.isEmpty())
             ilist.addItem(suffix);
         // Set up the next get_next round trip
-        req.pdu->set_vblist(&tvb, 1);
+        walking = true;
     }
 
     // Wait for the result

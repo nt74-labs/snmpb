@@ -7,8 +7,80 @@
 
 #include <QMessageBox>
 #include <QTemporaryDir>
+#include <QFile>
+#include <QTextStream>
 
 namespace {
+
+/* The stored user file's format is the snmp++ USM name table's (the
+ * stage-1 adapter wrote it; the engine's SeedUsers parses the same
+ * records): one user per six lines - the user name, the security
+ * name, the auth passphrase, the priv passphrase (each hex-encoded,
+ * UTF-8 underneath), then the auth and priv protocol id strings
+ * ("HMAC-SHA", "AES128", ... or "none"). */
+const QStringList kStoreAuthIds{
+    QStringLiteral("none"),
+    QStringLiteral("HMAC-MD5"),          QStringLiteral("HMAC-SHA"),
+    QStringLiteral("HMAC-128-SHA-224"),  QStringLiteral("HMAC-192-SHA-256"),
+    QStringLiteral("HMAC-256-SHA-384"),  QStringLiteral("HMAC-384-SHA-512"),
+};
+const QStringList kStorePrivIds{
+    QStringLiteral("none"),   QStringLiteral("DES"),
+    QStringLiteral("IDEA"),   QStringLiteral("3DESEDE"),
+    QStringLiteral("AES128"), QStringLiteral("AES192"),
+    QStringLiteral("AES256"),
+};
+
+QByteArray HexDecode(const QString &hex)
+{
+    return QByteArray::fromHex(hex.toLatin1());
+}
+
+QVector<USMProfileState> ReadStoreUsers(const QString &path)
+{
+    QVector<USMProfileState> states;
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return states;
+
+    QStringList lines;
+    QTextStream stream(&file);
+    while (!stream.atEnd())
+        lines.append(stream.readLine());
+
+    for (int i = 0; i + 5 < lines.size(); i += 6)
+    {
+        USMProfileState state;
+        state.name = QString::fromUtf8(HexDecode(lines.at(i)));
+        state.authproto = kStoreAuthIds.indexOf(lines.at(i + 4).trimmed());
+        state.authpass = QString::fromUtf8(HexDecode(lines.at(i + 2)));
+        state.privproto = kStorePrivIds.indexOf(lines.at(i + 5).trimmed());
+        state.privpass = QString::fromUtf8(HexDecode(lines.at(i + 3)));
+        if (state.authproto < 0 || state.privproto < 0)
+            continue;   // a record the parse cannot honor is skipped
+        states.append(state);
+    }
+    return states;
+}
+
+bool WriteStoreUsers(const QString &path,
+                    const QVector<USMProfileState> &states)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    QTextStream stream(&file);
+    for (const USMProfileState &state : states)
+    {
+        stream << state.name.toUtf8().toHex() << "\n"
+               << state.name.toUtf8().toHex() << "\n"
+               << state.authpass.toUtf8().toHex() << "\n"
+               << state.privpass.toUtf8().toHex() << "\n"
+               << kStoreAuthIds.value(state.authproto) << "\n"
+               << kStorePrivIds.value(state.privproto) << "\n";
+    }
+    return true;
+}
 
 // The plaintext fallback changes the at-rest protection of a stored
 // credential file, and it must not be something a user only learns from
@@ -83,34 +155,25 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
     connect(up.PrivPass, &QLineEdit::editingFinished,
             this, &USMProfileManager::SetPrivPass);
 
-    // Loop & load all stored USM profiles
+    // Loop & load all stored USM profiles. The store's records are the
+    // source of truth (stage 6a-4): the dialog reads the same
+    // snmp++-format user file the startup and the engine's SeedUsers
+    // parse - six hex/text lines per user. The engine's own USM table
+    // is gone with the snmp++ session.
     currentprofile = nullptr;
 
-    USM* usm = s->AgentObj()->GetUSMObj();
     int numusers = 0;
-    const UsmUserNameTableEntry * v3user = usm->peek_first_user();
-    while (v3user)
+    for (const USMProfileState &state : ReadStoreUsers(
+             s->GetUsmUsersConfigFile()))
     {
-        QString _name(v3user->usmUserSecurityName.get_printable());
-        USMProfile *newuser = new USMProfile(&up, &_name);
-
-        // The store writes passphrases as UTF-8 (see Execute()); decode
-        // them the same way. The old fromLatin1 read every byte as one
-        // character, and pressing OK re-encoded the mojibake to UTF-8 --
-        // doubling every non-ASCII byte sequence and silently breaking
-        // USM authentication (the localized key is derived from the
-        // passphrase).
-        QString ap = QString::fromUtf8((const char*)v3user->authPassword,
-                                       v3user->authPasswordLength);
-        QString pp = QString::fromUtf8((const char*)v3user->privPassword,
-                                       v3user->privPasswordLength);
-        newuser->SetSecurity(LibAuthToUiAuth(v3user->usmUserAuthProtocol), ap,
-                             LibPrivToUiPriv(v3user->usmUserPrivProtocol), pp);
-
+        QString name = state.name;
+        USMProfile *newuser = new USMProfile(&up, &name);
+        // The store writes passphrases as UTF-8 (see Execute()); the
+        // decode here is the write's mirror.
+        newuser->SetSecurity(state.authproto, state.authpass,
+                             state.privproto, state.privpass);
         users.append(newuser);
         numusers++;
-
-        v3user = usm->peek_next_user(v3user);
     }
 
     if (numusers != 0)
@@ -160,7 +223,6 @@ void USMProfileManager::Execute ()
 
     if(upw.exec() == QDialog::Accepted)
     {
-        USM* usm = s->AgentObj()->GetUSMObj();
         // An auto-drafted row the user never named (empty store, OK
         // without typing) must not reach the engine table or the
         // store: RFC 3414 security names are non-empty. Drop
@@ -174,56 +236,26 @@ void USMProfileManager::Execute ()
             }
         }
 
-
-        // First, loop & delete the entire user table
-        const UsmUserNameTableEntry * v3user = usm->peek_first_user();
-        while (v3user)
-        {
-            const UsmUserNameTableEntry *v3temp = v3user;
-
-            v3user = usm->peek_next_user(v3temp);
-
-            usm->delete_usm_user(v3temp->usmUserSecurityName);
-        }
-
-        // ... then rebuild it, using the stored profiles
-        for (int i = 0; i < users.size(); i++)
-        {
-            // RFC 3414: passphrases are localized to a key from their
-            // UTF-8 encoding; the security name is an SnmpAdminString,
-            // also UTF-8 (RFC 3411). Must match the target-side
-            // conversion in agent.cpp.
-            usm->add_usm_user(OctetStr(users[i]->GetName().toUtf8().constData()),
-                              UiAuthToLibAuth(users[i]->GetAuthProto()),
-                              UiPrivToLibPriv(users[i]->GetPrivProto()),
-                              OctetStr((const unsigned char *)users[i]->GetAuthPass().toUtf8().constData(), 
-                                       users[i]->GetAuthPass().toUtf8().length()), 
-                              OctetStr((const unsigned char *)users[i]->GetPrivPass().toUtf8().constData(), 
-                                       users[i]->GetPrivPass().toUtf8().length()));
-        }
-
-        // ... then save it to file. save_users writes "<file>.tmp" and
-        // moves it into place with unlink + rename (usm_v3.cpp), which
-        // cannot run against a path that is itself an open QTemporaryFile:
-        // the unlink fails on our open handle, the rename fails on the
-        // leftover target, and the (empty) QTemporaryFile then got
-        // published as the encrypted store -- the user vanished after a
-        // restart while %TEMP% kept the plaintext. So: a private directory
-        // (owner-only where the OS supports it) holding a plain file name,
-        // the return value checked, and the protected store updated only
-        // after a verified save.
+        // The store's records are the users on accept (stage 6a-4):
+        // the same six-line file the startup loads and the engine's
+        // SeedUsers parses. The engine's table grows from the same
+        // list, so the wire and the store cannot drift apart.
+        //
+        // The publish path keeps its hard-won shape (see the previous
+        // comment): a private directory holding a plain file name, the
+        // save checked, the protected store updated only after a
+        // verified save.
         QTemporaryDir workdir;
         if (workdir.isValid())
         {
             const QString plainPath = workdir.path()
                                           + QLatin1String("/usm_users.txt");
-            const int saved = usm->save_users(
-                plainPath.toLocal8Bit().constData());
-            if (saved != SNMPv3_USM_OK)
+            const bool saved =
+                WriteStoreUsers(plainPath, Users());
+            if (!saved)
             {
-                qWarning("SnmpB: could not store the USM users (snmp++ "
-                         "error %d); the change exists in this session "
-                         "only", saved);
+                qWarning("SnmpB: could not store the USM users; the "
+                         "change exists in this session only");
             }
             else
             switch (ProtectedStore::Publish(plainPath,
@@ -270,34 +302,24 @@ void USMProfileManager::Execute ()
 QStringList USMProfileManager::EngineUserNames()
 {
     QStringList names;
-    USM *usm = s->AgentObj()->GetUSMObj();
-    if (!usm)
-        return names;
-    for (const UsmUserNameTableEntry *u = usm->peek_first_user(); u;
-         u = usm->peek_next_user(u))
-        names.append(QString::fromLatin1(
-            u->usmUserSecurityName.get_printable()));
+    for (const USMProfileState &state :
+         ReadStoreUsers(s->GetUsmUsersConfigFile()))
+        names.append(state.name);
     return names;
 }
 
 QVector<USMProfileManager::EngineUsmRow> USMProfileManager::EngineUsmTable()
 {
     QVector<EngineUsmRow> rows;
-    USM *usm = s->AgentObj()->GetUSMObj();
-    if (!usm)
-        return rows;
-    for (const UsmUserNameTableEntry *u = usm->peek_first_user(); u;
-         u = usm->peek_next_user(u))
+    for (const USMProfileState &state :
+         ReadStoreUsers(s->GetUsmUsersConfigFile()))
     {
         EngineUsmRow row;
-        row.name = QString::fromLatin1(
-            u->usmUserSecurityName.get_printable());
-        row.authproto = u->usmUserAuthProtocol;
-        row.privproto = u->usmUserPrivProtocol;
-        row.authpass = QByteArray((const char *) u->authPassword,
-                                  int(u->authPasswordLength));
-        row.privpass = QByteArray((const char *) u->privPassword,
-                                  int(u->privPasswordLength));
+        row.name = state.name;
+        row.authproto = state.authproto;
+        row.privproto = state.privproto;
+        row.authpass = state.authpass.toUtf8();
+        row.privpass = state.privpass.toUtf8();
         rows.append(row);
     }
     return rows;
