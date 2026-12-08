@@ -44,11 +44,13 @@ Agent::Agent(Snmpb *snmpb)
     start_err = "";
     start_result = true;
 
-    // The engine owns the snmp++ wire layer (ADR 0010 stage 1); the
-    // request paths still reach the concrete pieces through it until
-    // slices 1b-1d move them behind the interface.
-    engine = new SnmpB::SnmpPlusPlusEngine(this);
-    session = engine->Session();
+    // The flipped engine (ADR 0010 stage 6a): net-snmp behind the seam,
+    // built by the adapter's factory (the app's TU cannot name either
+    // adapter's headers). The snmp++ session survives beside it only
+    // for the two paths still moving: the column walk's instance
+    // picker and the TLS discovery probe.
+    engine = SnmpB::CreateNetSnmpEngine(this);
+    session = new SnmpSession(this);
 
     // Create the SNMP session object. The transport ladder (try both
     // stacks, fall back per stack) lives in SnmpSession; a stack it had
@@ -161,12 +163,9 @@ void Agent::RestartTrapReceiver()
 
 void Agent::SetTrapReceiverEnabled(bool enabled)
 {
-    if (!session->Traps())
-        return;
-
     if (!enabled)
     {
-        session->Traps()->Stop();
+        engine->Unlisten();
         trap_error.clear();
         emit TrapReceiverChanged();
         return;
@@ -183,17 +182,17 @@ void Agent::SetTrapReceiverEnabled(bool enabled)
 
 bool Agent::IsTrapReceiverEnabled() const
 {
-    return session->Traps() && session->Traps()->IsRunning();
+    return engine->IsListening();
 }
 
 QString Agent::GetTrapReceiverStatus() const
 {
-    if (!session->Traps() || !session->Traps()->IsRunning())
+    if (!engine->IsListening())
     {
         return trap_error.isEmpty() ? tr("not listening")
                                     : tr("reception disabled: %1").arg(trap_error);
     }
-    return tr("listening on %1").arg(session->Traps()->Describe());
+    return tr("listening on %1").arg(engine->ListenerDescribe());
 }
 
 
@@ -270,17 +269,6 @@ void Agent::Init()
     connect(s->MainUI()->MIBTree, &MibView::SetFromOid,
             this, &Agent::SetFrom);
     connect(s->MainUI()->MIBTree, &MibView::Stop, this, &Agent::Stop);
-    // A listener socket that died mid-reception must not leave the trap
-    // panel claiming reception is live: the receiver drops it and says
-    // so; log the reason and refresh the status label.
-    connect(session->Traps(), &TrapReceiver::ListenerDied, this,
-            [this](const QString &where)
-    {
-        s->MainUI()->LogOutput->appendPlainText(
-            tr("Trap reception on %1 stopped: the socket failed "
-               "permanently.").arg(where));
-        emit TrapReceiverChanged();
-    });
     connect(s->MainUI()->MIBTree, &MibView::TableViewFromOid,
             this, &Agent::TableViewFrom);
     connect(s->MainUI()->MIBTree, &MibView::VarbindsFromOid,
@@ -395,7 +383,13 @@ void Agent::Init()
         case ProtectedStore::Read::PlainPath:
             if (QFile::exists(plainPath))
             {
-                if (!engine->SeedUsers(plainPath, &engine_error))
+                // The snmp++ USM (the profile dialog's read side until
+                // stage 6a-4) loads the same store file directly.
+                session->GetUSMObj()->load_users(
+                    plainPath.toLocal8Bit().constData());
+                session->GetUSMObj()->load_users(
+                plainPath.toLocal8Bit().constData());
+            if (!engine->SeedUsers(plainPath, &engine_error))
                     s->MainUI()->LogOutput->appendPlainText(
                         tr("The USM user file %1 could not be loaded "
                            "(%2). SNMPv3 requests will fail with Unknown "

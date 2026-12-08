@@ -4,6 +4,7 @@
 #define SNMPENGINE_SNMPPLUSPLUS_H
 
 #include "snmpengine.h"
+#include "trapreceiver.h"
 #include "snmpsession.h"
 #include "tlssupport.h"
 
@@ -38,7 +39,6 @@ public:
      * request, trap, TLS and USM surfaces moved behind the interface
      * in slices 1b-1d. */
     SnmpSession *Session() { return &session_; }
-    TrapReceiver *Traps() { return session_.Traps(); }
     SnmpbSession *Sess() { return session_.Sess(); }
     USM *GetUSMObj() { return session_.GetUSMObj(); }
     bool Create(bool &v4, bool &v6, QString *err)
@@ -88,8 +88,8 @@ public:
      * the instance picker's synchronous walk, whose requests are built
      * outside the seam. */
     bool EnsureTlsMappings(const TlsSettings &settings, int timeout,
-                           QString *error);
-    void ResetTlsMappings();
+                           QString *error) override;
+    void ResetTlsMappings() override;
 
 private:
     static QString BootCounterProblem(int status);

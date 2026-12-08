@@ -29,6 +29,12 @@ namespace SnmpB {
 NetSnmpEngine::NetSnmpEngine(QObject *parent)
     : QObject(parent)
 {
+    // The engine's own wake-up (the timer comment lives in the header):
+    // the app drives nothing per-engine, so the timer pumps this
+    // session's socket and runs the request deadlines.
+    pump_.setInterval(20);
+    connect(&pump_, &QTimer::timeout, this, &NetSnmpEngine::Pump);
+    pump_.start();
 }
 
 NetSnmpEngine::~NetSnmpEngine()
@@ -78,8 +84,28 @@ void NetSnmpEngine::Pump()
 
 void NetSnmpEngine::RearmPump()
 {
-    // The Qt timer above the seam owns the wake-ups; the synchronous
+    // The timer in the constructor owns the wake-ups; the synchronous
     // detours it guards against do not touch net-snmp's timers.
+}
+
+bool NetSnmpEngine::EnsureTlsMappings(const TlsSettings &settings,
+                                      int timeout, QString *error)
+{
+    // The settings ride the Open (stage 5c); nothing to install here.
+    Q_UNUSED(settings)
+    Q_UNUSED(timeout)
+    Q_UNUSED(error)
+    return true;
+}
+
+void NetSnmpEngine::ResetTlsMappings()
+{
+    // A failed TLS session is closed; the next Open rebuilds it.
+}
+
+SnmpEngine *CreateNetSnmpEngine(QObject *parent)
+{
+    return new NetSnmpEngine(parent);
 }
 
 void NetSnmpEngine::SuspendDeadline()

@@ -442,7 +442,7 @@ private:
     // The engine behind the session (ADR 0010 stage 1): the pump and
     // lifecycle route through the interface, the wire pieces through
     // the transitional accessors until slices 1b-1d move them.
-    SnmpB::SnmpPlusPlusEngine *engine = nullptr;
+    SnmpB::SnmpEngine *engine = nullptr;
 
     // The snmp++ session behind the owning SnmpSession: the request
     // paths configure and call through it in place.

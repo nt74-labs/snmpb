@@ -11,7 +11,6 @@
 #include <snmp_pp/snmp_pp.h>
 
 #include "tlssupport.h"
-#include "trapreceiver.h"
 
 class QSocketNotifier;
 
@@ -36,10 +35,6 @@ public:
     // configures it in place.
     SnmpbSession *Sess() { return snmp; }
 
-    // The notification receiver. Created with the session; its callbacks
-    // stay with the trap panel's owner (Agent), which knows where the
-    // decoded traps go.
-    TrapReceiver *Traps() { return traps; }
 
     // The v3 processor is created outside (the engine identity and boot
     // counter live in the settings store), then adopted as session state.
@@ -82,7 +77,6 @@ private:
 
     SnmpbSession *snmp = nullptr;
     v3MP *v3mp = nullptr;
-    TrapReceiver *traps = nullptr;
     bool shutting_down = false;
 
     QHash<int, QSocketNotifier *> read_notifiers;

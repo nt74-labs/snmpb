@@ -32,6 +32,16 @@ public:
 
     void Pump() override;
     void RearmPump() override;
+    bool EnsureTlsMappings(const TlsSettings &settings, int timeout,
+                           QString *error) override;
+    void ResetTlsMappings() override;
+
+    /* The engine's own wake-up: the app drives nothing per-engine, so
+     * the timer inside pumps this session's socket (the sess-opened
+     * sessions are not in the library's global select set) and runs
+     * the request deadlines. The receiver's listeners pump themselves
+     * through the library's global set. */
+    QTimer pump_;
     void SuspendDeadline() override;
     bool ShuttingDown() const override;
 
