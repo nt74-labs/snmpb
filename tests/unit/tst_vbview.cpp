@@ -12,8 +12,8 @@
 
 #include "mibbackend.h"
 #include "vbview.h"
-
-#include <snmp_pp/snmp_pp.h>
+#include "syntaxnames.h"
+#include "snmpengine.h"
 
 #include <QDir>
 #include <QStringList>
@@ -81,8 +81,7 @@ void TestVbView::initTestCase()
 
 void TestVbView::nodeFromOidResolvesLoadedModules()
 {
-    Oid id("1.3.6.1.2.1.1.5.0");
-    const MibNodeInfo *node = VbNodeFromOid(id);
+    const MibNodeInfo *node = VbNodeFromOid(QStringLiteral("1.3.6.1.2.1.1.5.0"));
     QVERIFY2(node != nullptr, "sysName.0 must resolve once SNMPv2-MIB is loaded");
     QCOMPARE(node->Name(), QStringLiteral("sysName"));
 }
@@ -93,8 +92,8 @@ void TestVbView::nodeFromOidResolvesToAncestor()
     // closest node that IS defined (the "object that defines it" rule in
     // mibbackend.h). The ancestor contract is visible in the instance
     // suffix: the returned node does not claim the whole OID.
-    Oid id("1.3.6.1.4.1.99999.1.1");
-    const MibNodeInfo *node = VbNodeFromOid(id);
+    const MibNodeInfo *node =
+        VbNodeFromOid(QStringLiteral("1.3.6.1.4.1.99999.1.1"));
     QVERIFY2(node != nullptr,
              "an OID under enterprises resolves to the enterprises node");
     QCOMPARE(node->Name(), QStringLiteral("enterprises"));
@@ -104,15 +103,16 @@ void TestVbView::nodeFromOidResolvesToAncestor()
 
 void TestVbView::octetStringRendersThroughTheMibType()
 {
-    Oid id("1.3.6.1.2.1.1.5.0");
-    const MibNodeInfo *node = VbNodeFromOid(id);
+    const MibNodeInfo *node =
+        VbNodeFromOid(QStringLiteral("1.3.6.1.2.1.1.5.0"));
     QVERIFY(node);
 
-    Vb vb(id);
-    vb.set_value("DESKTOP-4COR2U9");
-    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_OCTETS);
+    SnmpB::EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    vb.syntax = SyntaxTags::Octets;
+    vb.bytes = "DESKTOP-4COR2U9";
 
-    const ValueFormatting::View view = VbValueView(node, &vb);
+    const ValueFormatting::View view = VbValueView(node, vb);
     QCOMPARE(view.pretty, QStringLiteral("DESKTOP-4COR2U9"));
 }
 
@@ -121,15 +121,15 @@ void TestVbView::timeTicksRendersAsADuration()
     // sysUpTime.0 carries TimeTicks on the wire even though some MIBs
     // declare it Unsigned32: the wire tag decides the rendering, and the
     // value is a duration in hundredths of a second.
-    Oid id("1.3.6.1.2.1.1.3.0");
-    const MibNodeInfo *node = VbNodeFromOid(id);
+    const MibNodeInfo *node =
+        VbNodeFromOid(QStringLiteral("1.3.6.1.2.1.1.3.0"));
     QVERIFY(node);
 
-    TimeTicks tt(123456789);     // hundredths of a second
-    Vb vb(id);
-    vb.set_value(tt);
-    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_TIMETICKS);
-    const ValueFormatting::View view = VbValueView(node, &vb);
+    SnmpB::EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.3.0");
+    vb.syntax = SyntaxTags::TimeTicks;
+    vb.unsignedValue = 123456789;   // hundredths of a second
+    const ValueFormatting::View view = VbValueView(node, vb);
     QCOMPARE(view.pretty, QStringLiteral("14d 06:56:07.89"));
 }
 
@@ -139,25 +139,25 @@ void TestVbView::largeOctetStringStopsAtTheCeiling()
     // buffer: a larger value arrives truncated, not unbounded. This pin
     // documents the ceiling; raising it is a deliberate change, not an
     // accident.
-    Oid id("1.3.6.1.2.1.1.5.0");
-    const MibNodeInfo *node = VbNodeFromOid(id);
+    const MibNodeInfo *node =
+        VbNodeFromOid(QStringLiteral("1.3.6.1.2.1.1.5.0"));
     QVERIFY(node);
 
-    const QByteArray big(6000, 'x');
-    Vb vb(id);
-    vb.set_value(reinterpret_cast<const unsigned char *>(big.constData()),
-                 static_cast<unsigned int>(big.size()));
+    SnmpB::EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    vb.syntax = SyntaxTags::Octets;
+    vb.bytes = QByteArray(6000, 'x');
 
-    const ValueFormatting::View view = VbValueView(node, &vb);
-    // The engine's own copy stops at the 5000-byte buffer (snmp++ caps the
-    // copy and zeroes the last byte), and the rendering is bounded well
-    // below the wire value: an agent cannot make the engine render
-    // unbounded text. The exact number belongs to the compiler's hinted
+    const ValueFormatting::View view = VbValueView(node, vb);
+    // The render clamps large octet strings (the 5000-byte ceil -- see
+    // vbview.cpp): an agent cannot make the engine render unbounded
+    // text. The exact number belongs to the compiler's hinted
     // rendering; the pin is the bound.
-    QVERIFY2(view.full.size() < big.size(),
+    QVERIFY2(view.full.size() < vb.bytes.size(),
              qPrintable(QStringLiteral("rendering is %1 chars for a %2-byte "
                                       "value")
-                            .arg(view.full.size()).arg(big.size())));
+                            .arg(view.full.size())
+                            .arg(vb.bytes.size())));
     QVERIFY(!view.full.isEmpty());
 }
 
@@ -166,21 +166,24 @@ void TestVbView::unknownNodeFallsBackToWireText()
     // The fallback path itself: VbValueView with no node at all -- an OID
     // the caller could not resolve -- renders the wire's own printable
     // text, marked as text so no view treats it as a number.
-    Vb vb(Oid("1.3.6.1.4.1.99999.1.1"));
-    vb.set_value(42L);
-    QCOMPARE(vb.get_syntax(), sNMP_SYNTAX_INT32);
+    SnmpB::EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.4.1.99999.1.1");
+    vb.syntax = SyntaxTags::Int32;
+    vb.signedValue = 42;
 
-    const ValueFormatting::View view = VbValueView(nullptr, &vb);
+    const ValueFormatting::View view = VbValueView(nullptr, vb);
     QCOMPARE(view.kind, ValueFormatting::Kind::Text);
     QCOMPARE(view.pretty, QStringLiteral("42"));
 }
 
 void TestVbView::reportReasonNamesTheCounter()
 {
-    Pdu pdu;
-    Vb counter(Oid("1.3.6.1.6.3.15.1.1.5.0"));   // usmStatsWrongDigests
-    counter.set_value(1UL);
-    pdu.set_vblist(&counter, 1);
+    SnmpB::EnginePdu pdu;
+    SnmpB::EngineVb counter;
+    counter.oid = QStringLiteral("1.3.6.1.6.3.15.1.1.5.0");   // usmStatsWrongDigests
+    counter.syntax = SyntaxTags::Counter32;
+    counter.unsignedValue = 1;
+    pdu.vbs.push_back(counter);
 
     const QString reason = VbReportReason(pdu);
     QVERIFY2(reason.startsWith(QStringLiteral("The agent rejected the request:")),
@@ -190,7 +193,7 @@ void TestVbView::reportReasonNamesTheCounter()
 
 void TestVbView::reportReasonHandlesAnEmptyReport()
 {
-    Pdu pdu;
+    SnmpB::EnginePdu pdu;
     QCOMPARE(VbReportReason(pdu),
              QStringLiteral("The agent rejected the request"));
 }

@@ -5,6 +5,12 @@
 
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
+#include <net-snmp/version.h>
+#include <openssl/opensslv.h>
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+#include <openssl/provider.h>
+#endif
+
 #include <net-snmp/library/snmp_alarm.h>
 #include <net-snmp/library/default_store.h>
 #include <net-snmp/library/snmp_api.h>
@@ -17,6 +23,11 @@
 #include <QtGlobal>
 
 namespace NetSnmpRuntime {
+
+// The legacy provider handle Shutdown unloads (see Init).
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+static OSSL_PROVIDER *legacy_provider_ = nullptr;
+#endif
 
 namespace {
 bool initialized = false;
@@ -60,7 +71,47 @@ void Init(const QStringList &mibDirs)
                            NETSNMP_DS_LIB_ALARM_DONT_USE_SIG, 1);
 
 
+    // Single-DES privacy lives in OpenSSL 3's legacy provider. Load it
+    // only when the app actually shipped one (main.cpp points
+    // OPENSSL_MODULES at the bundled module before this runs): a
+    // failed explicit load can leave OpenSSL 3.0.x's lookup machinery
+    // degraded for the session, and a machine with no module keeps the
+    // system OpenSSL's own placement instead - AES needs no provider.
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+    if (qEnvironmentVariableIsSet("OPENSSL_MODULES"))
+        legacy_provider_ = OSSL_PROVIDER_load(nullptr, "legacy");
+#endif
+
     init_snmp("snmpb");
+}
+
+QString LibraryVersion()
+{
+    return QString::fromLatin1(netsnmp_get_version());
+}
+
+void SetLogging(bool enabled)
+{
+    if (enabled)
+        snmp_enable_stderrlog();
+    else
+        snmp_disable_log();
+}
+
+void SetDebugLogging(bool verbose)
+{
+    snmp_set_do_debugging(verbose ? 1 : 0);
+}
+
+void Shutdown()
+{
+#if OPENSSL_VERSION_NUMBER >= 0x30000000L
+    if (legacy_provider_)
+    {
+        OSSL_PROVIDER_unload(legacy_provider_);
+        legacy_provider_ = nullptr;
+    }
+#endif
 }
 
 void SetEngineIdentity(const QByteArray &engineId)

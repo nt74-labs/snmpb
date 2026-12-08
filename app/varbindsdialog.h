@@ -11,8 +11,10 @@
 #define SNMPB_VARBINDSDIALOG_H
 
 #include <QObject>
+#include <QVector>
 
-#include "snmp_pp/snmp_pp.h"
+#include "snmpengine.h"
+
 #include "ui_varbinds.h"
 
 class QDialog;
@@ -36,7 +38,7 @@ public:
 
     // The dialog's varbinds, in list order; empty when it holds none.
     // Every operation takes this as a parameter.
-    QVector<Vb> Varbinds() const;
+    QVector<SnmpB::EngineVb> Varbinds() const;
 
 private slots:
     void New();
@@ -55,7 +57,8 @@ private slots:
 private:
     // The printable value for the list column, with the ENUM and
     // Counter64 special cases the raw printable form would garble.
-    QString ValueString(MibSelection &ms, Vb *vb);
+    QString ValueString(MibSelection &ms,
+                          const SnmpB::EngineVb *vb);
 
     Snmpb *s;
     QDialog *vbd;

@@ -17,7 +17,6 @@
 #include <unistd.h>
 #endif
 #include <QWidget>
-#include <snmp_pp/auth_priv.h>
 #include "snmpb.h"
 #include "appstyle.h"
 #include "mibeditor.h"
@@ -244,14 +243,8 @@ int main( int argc, char ** argv )
         exit_code = app.exec();
     }
 
-    // snmp++ loads the OpenSSL 3 "legacy" provider from the first AuthPriv so
-    // that DES keeps working, and documents the release as the application's
-    // job. Do it here: the session objects are already destroyed, so nothing
-    // can use a DES cipher afterwards, and the provider's memory is not still
-    // allocated when the process ends.
-#if defined(_USE_OPENSSL) && OPENSSL_VERSION_NUMBER >= 0x30000000
-    AuthPriv::unload_openssl_legacy_provider();
-#endif
+    // The OpenSSL legacy provider (single-DES privacy) is loaded by the
+    // snmp runtime's Init and unloaded by ~Snmpb's Shutdown call --
 
     return exit_code;
 }

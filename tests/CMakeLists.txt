@@ -137,7 +137,6 @@ add_executable(tst_tablewalk unit/tst_tablewalk.cpp)
 target_include_directories(tst_tablewalk PRIVATE ../app)
 target_link_libraries(tst_tablewalk PRIVATE
     Qt6::Test
-    SnmpB::snmp++
     SnmpB::warnings)
 add_test(NAME unit-tablewalk COMMAND tst_tablewalk)
 
@@ -166,14 +165,10 @@ add_test(NAME unit-netsnmpengine COMMAND tst_netsnmpengine)
 # stage 2): the preset mapping, the drop rule and the net-snmp shapes
 # the dialog sends. The library link brings the net-snmp headers and
 # the runtime the model's build pins call for.
-add_executable(tst_agentsimsender
-    unit/tst_agentsimsender.cpp
-    unit/roundtrip_receiver.cpp
-    unit/roundtrip_receiver.h)
+add_executable(tst_agentsimsender unit/tst_agentsimsender.cpp)
 target_link_libraries(tst_agentsimsender PRIVATE
     Qt6::Test
     snmpb_agentsimsender
-    snmpb_trapreceiver
     SnmpB::warnings)
 add_test(NAME unit-agentsimsender COMMAND tst_agentsimsender)
 add_test(NAME unit-agentsimulator COMMAND tst_agentsimulator)
@@ -192,26 +187,6 @@ add_test(NAME unit-netsnmptrapreceive COMMAND tst_netsnmptrapreceive)
 # The varbind decoder must refuse integers a long cannot hold (patch 0009):
 # hand-built BER blobs straight into snmp_parse_vb, the same call the
 # message decoder makes.
-add_executable(tst_vbparse unit/tst_vbparse.cpp)
-target_link_libraries(tst_vbparse PRIVATE
-    Qt6::Test
-    SnmpB::snmp++
-    SnmpB::warnings)
-add_test(NAME unit-vbparse COMMAND tst_vbparse)
-
-# The engine seam's neutral varbind (ADR 0010, stage 1b): the snmp++
-# adapter's conversion pinned before the rendering path consumes it.
-add_executable(tst_snmpengine
-    unit/tst_snmpengine.cpp
-    ../app/snmpengine_snmpplusplus_conv.cpp)
-target_include_directories(tst_snmpengine PRIVATE ../app)
-target_link_libraries(tst_snmpengine PRIVATE
-    Qt6::Test
-    SnmpB::snmp++
-    SnmpB::warnings)
-add_test(NAME unit-snmpengine COMMAND tst_snmpengine)
-
-
 # The per-installation SNMPv3 engine identity: stable once generated,
 # unique per installation, and respectful of a pre-seeded value. Header
 # only; Qt Core suffices.
@@ -338,18 +313,6 @@ target_link_libraries(tst_vbview PRIVATE
 target_compile_definitions(tst_vbview PRIVATE
     SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
 add_test(NAME unit-vbview COMMAND tst_vbview)
-
-# Notification reception. The receiver is the one piece whose failure mode was
-# a frozen process, so it is exercised with real datagrams on a loopback socket:
-# one v2c trap must arrive, one garbage datagram must be reported, and a caller
-# that did not ask for notifications must not be crashed by one.
-add_executable(tst_trapreceiver unit/tst_trapreceiver.cpp)
-target_link_libraries(tst_trapreceiver PRIVATE
-    Qt6::Test
-    Qt6::Network          # QUdpSocket, for the sender side only
-    snmpb_trapreceiver
-    SnmpB::warnings)
-add_test(NAME unit-trapreceiver COMMAND tst_trapreceiver)
 
 # The table column rule (content-sized sections, one elastic column, a floor)
 # is arithmetic over QFontMetrics, so it can be asserted without a real screen.

@@ -15,15 +15,32 @@
 // The spellings differ on purpose; they serve different readers. Everything
 // else in the two tables is the SMI type name both agree on.
 //
-// The only snmp++ dependency is the sNMP_SYNTAX_* macros from its smi.h, and
-// these are inline functions: nothing links against snmp++ to use them.
-
 #ifndef SYNTAXNAMES_H
 #define SYNTAXNAMES_H
 
 #include <QString>
 
-#include <snmp_pp/smi.h>
+// The RFC 2578 wire tags, the numeric values snmp++'s sNMP_SYNTAX_*
+// carried (they were always the plain BER tags). They live here since
+// the snmp++ excision (ADR 0010 stage 6b): every caller holds these
+// ints, from the value parser to the trap log.
+namespace SyntaxTags
+{
+constexpr int Null          = 0x05;
+constexpr int Int32         = 0x02;
+constexpr int Bits          = 0x03;
+constexpr int Octets        = 0x04;
+constexpr int Oid           = 0x06;
+constexpr int IpAddress     = 0x40;
+constexpr int Counter32     = 0x41;
+constexpr int Gauge32       = 0x42;
+constexpr int TimeTicks     = 0x43;
+constexpr int Opaque        = 0x44;
+constexpr int Counter64     = 0x46;
+constexpr int NoSuchObject  = 0x80;
+constexpr int NoSuchInstance = 0x81;
+constexpr int EndOfMibView  = 0x82;
+}
 
 namespace SyntaxNames
 {
@@ -35,19 +52,19 @@ inline QString Label(int syntax)
 {
     switch (syntax)
     {
-    case sNMP_SYNTAX_INT:            return QStringLiteral("INTEGER");
-    case sNMP_SYNTAX_BITS:           return QStringLiteral("BITS");
-    case sNMP_SYNTAX_OCTETS:         return QStringLiteral("OCTET STRING");
-    case sNMP_SYNTAX_OID:            return QStringLiteral("OID");
-    case sNMP_SYNTAX_IPADDR:         return QStringLiteral("IpAddress");
-    case sNMP_SYNTAX_CNTR32:         return QStringLiteral("Counter32");
-    case sNMP_SYNTAX_GAUGE32:        return QStringLiteral("Gauge32");
-    case sNMP_SYNTAX_TIMETICKS:      return QStringLiteral("TimeTicks");
-    case sNMP_SYNTAX_OPAQUE:         return QStringLiteral("Opaque");
-    case sNMP_SYNTAX_CNTR64:         return QStringLiteral("Counter64");
-    case sNMP_SYNTAX_NOSUCHOBJECT:   return QStringLiteral("No Such Object");
-    case sNMP_SYNTAX_NOSUCHINSTANCE: return QStringLiteral("No Such Instance");
-    case sNMP_SYNTAX_ENDOFMIBVIEW:   return QStringLiteral("End of MIB View");
+    case SyntaxTags::Int32:            return QStringLiteral("INTEGER");
+    case SyntaxTags::Bits:           return QStringLiteral("BITS");
+    case SyntaxTags::Octets:         return QStringLiteral("OCTET STRING");
+    case SyntaxTags::Oid:            return QStringLiteral("OID");
+    case SyntaxTags::IpAddress:         return QStringLiteral("IpAddress");
+    case SyntaxTags::Counter32:         return QStringLiteral("Counter32");
+    case SyntaxTags::Gauge32:        return QStringLiteral("Gauge32");
+    case SyntaxTags::TimeTicks:      return QStringLiteral("TimeTicks");
+    case SyntaxTags::Opaque:         return QStringLiteral("Opaque");
+    case SyntaxTags::Counter64:         return QStringLiteral("Counter64");
+    case SyntaxTags::NoSuchObject:   return QStringLiteral("No Such Object");
+    case SyntaxTags::NoSuchInstance: return QStringLiteral("No Such Instance");
+    case SyntaxTags::EndOfMibView:   return QStringLiteral("End of MIB View");
     default:                         return QString();
     }
 }
@@ -58,19 +75,19 @@ inline QString CsvField(int syntax)
 {
     switch (syntax)
     {
-    case sNMP_SYNTAX_INT32:          return QStringLiteral("INTEGER");
-    case sNMP_SYNTAX_OCTETS:         return QStringLiteral("OCTET STRING");
-    case sNMP_SYNTAX_OID:            return QStringLiteral("OBJECT IDENTIFIER");
-    case sNMP_SYNTAX_NULL:           return QStringLiteral("nullptr");
-    case sNMP_SYNTAX_IPADDR:         return QStringLiteral("IpAddress");
-    case sNMP_SYNTAX_CNTR32:         return QStringLiteral("Counter32");
-    case sNMP_SYNTAX_GAUGE32:        return QStringLiteral("Gauge32");
-    case sNMP_SYNTAX_TIMETICKS:      return QStringLiteral("TimeTicks");
-    case sNMP_SYNTAX_OPAQUE:         return QStringLiteral("Opaque");
-    case sNMP_SYNTAX_CNTR64:         return QStringLiteral("Counter64");
-    case sNMP_SYNTAX_NOSUCHOBJECT:   return QStringLiteral("noSuchObject");
-    case sNMP_SYNTAX_NOSUCHINSTANCE: return QStringLiteral("noSuchInstance");
-    case sNMP_SYNTAX_ENDOFMIBVIEW:   return QStringLiteral("endOfMibView");
+    case SyntaxTags::Int32:          return QStringLiteral("INTEGER");
+    case SyntaxTags::Octets:         return QStringLiteral("OCTET STRING");
+    case SyntaxTags::Oid:            return QStringLiteral("OBJECT IDENTIFIER");
+    case SyntaxTags::Null:           return QStringLiteral("nullptr");
+    case SyntaxTags::IpAddress:         return QStringLiteral("IpAddress");
+    case SyntaxTags::Counter32:         return QStringLiteral("Counter32");
+    case SyntaxTags::Gauge32:        return QStringLiteral("Gauge32");
+    case SyntaxTags::TimeTicks:      return QStringLiteral("TimeTicks");
+    case SyntaxTags::Opaque:         return QStringLiteral("Opaque");
+    case SyntaxTags::Counter64:         return QStringLiteral("Counter64");
+    case SyntaxTags::NoSuchObject:   return QStringLiteral("noSuchObject");
+    case SyntaxTags::NoSuchInstance: return QStringLiteral("noSuchInstance");
+    case SyntaxTags::EndOfMibView:   return QStringLiteral("endOfMibView");
     default:                         return QStringLiteral("Unknown");
     }
 }

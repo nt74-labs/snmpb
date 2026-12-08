@@ -383,8 +383,8 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
         {
             if (row.name != send_usm_->currentText())
                 continue;
-            const bool auth = row.authproto != SNMP_AUTHPROTOCOL_NONE;
-            const bool priv = row.privproto != SNMP_PRIVPROTOCOL_NONE;
+            const bool auth = row.authproto != 0;
+            const bool priv = row.privproto != 0;
             send_level_->setCurrentIndex(auth ? (priv ? 2 : 1) : 0);
             break;
         }
@@ -829,27 +829,31 @@ void AgentSimulatorDialog::FillUsmUsers()
 // (net-snmp's here, snmp++'s in the stage-1 adapter).
 AgentSim::AuthProto AgentSimulatorDialog::ToAuthProto(int libProto)
 {
+    // The store's protocol ints (see USMProfileState): 0 none, then
+    // MD5, SHA-1 and the SHA-2 family in strength order.
     switch (libProto)
     {
-    case SNMP_AUTHPROTOCOL_HMACMD5:       return AgentSim::AuthProto::Md5;
-    case SNMP_AUTHPROTOCOL_HMACSHA:       return AgentSim::AuthProto::Sha1;
-    case SNMP_AUTHPROTOCOL_HMAC128SHA224: return AgentSim::AuthProto::Sha224;
-    case SNMP_AUTHPROTOCOL_HMAC192SHA256: return AgentSim::AuthProto::Sha256;
-    case SNMP_AUTHPROTOCOL_HMAC256SHA384: return AgentSim::AuthProto::Sha384;
-    case SNMP_AUTHPROTOCOL_HMAC384SHA512: return AgentSim::AuthProto::Sha512;
-    default:                              return AgentSim::AuthProto::None;
+    case 1:  return AgentSim::AuthProto::Md5;
+    case 2:  return AgentSim::AuthProto::Sha1;
+    case 3:  return AgentSim::AuthProto::Sha224;
+    case 4:  return AgentSim::AuthProto::Sha256;
+    case 5:  return AgentSim::AuthProto::Sha384;
+    case 6:  return AgentSim::AuthProto::Sha512;
+    default: return AgentSim::AuthProto::None;
     }
 }
 
 AgentSim::PrivProto AgentSimulatorDialog::ToPrivProto(int libProto)
 {
+    // The store's ints again: 0 none, 1 DES, then 3DES/IDEA (which the
+    // sender model has no form for), then the AES keysizes.
     switch (libProto)
     {
-    case SNMP_PRIVPROTOCOL_DES:    return AgentSim::PrivProto::Des;
-    case SNMP_PRIVPROTOCOL_AES128: return AgentSim::PrivProto::Aes128;
-    case SNMP_PRIVPROTOCOL_AES192: return AgentSim::PrivProto::Aes192;
-    case SNMP_PRIVPROTOCOL_AES256: return AgentSim::PrivProto::Aes256;
-    default:                       return AgentSim::PrivProto::None;
+    case 1:  return AgentSim::PrivProto::Des;
+    case 4:  return AgentSim::PrivProto::Aes128;
+    case 5:  return AgentSim::PrivProto::Aes192;
+    case 6:  return AgentSim::PrivProto::Aes256;
+    default: return AgentSim::PrivProto::None;
     }
 }
 

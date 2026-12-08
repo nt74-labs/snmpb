@@ -7,9 +7,9 @@
 // the Agent as a parameter instead of filling Agent::vblist.
 
 #include "varbindsdialog.h"
+#include "syntaxnames.h"
 
 #include "agent.h"
-#include "snmpcompat.h"
 #include "mibbackend.h"
 #include "mibselection.h"
 #include "snmpb.h"
@@ -26,7 +26,7 @@
 // edit round-trips what was entered, not a re-rendering of it).
 typedef struct
 {
-    Vb vb;
+    SnmpB::EngineVb vb;
     int syntax;
     QString val;
 } vb_data;
@@ -75,7 +75,7 @@ void VarbindsDialog::RunFrom(const QString& oid)
 
     ms.bgrun(oid);
 
-    Vb *vb = ms.GetVarbind();
+    const SnmpB::EngineVb *vb = ms.GetVarbind();
     if (vb)
     {
         QStringList sl;
@@ -101,9 +101,9 @@ void VarbindsDialog::RunFrom(const QString& oid)
     vbd->exec();
 }
 
-QVector<Vb> VarbindsDialog::Varbinds() const
+QVector<SnmpB::EngineVb> VarbindsDialog::Varbinds() const
 {
-    QVector<Vb> list;
+    QVector<SnmpB::EngineVb> list;
 
     for(int i = 0; i < vbui->VarbindsList->topLevelItemCount(); i++)
         list += vbui->VarbindsList->topLevelItem(i)
@@ -119,7 +119,7 @@ void VarbindsDialog::New()
 
     if (ms.run())
     {
-        Vb *vb = ms.GetVarbind();
+        const SnmpB::EngineVb *vb = ms.GetVarbind();
         if (vb)
         {
             QStringList sl;
@@ -161,7 +161,7 @@ void VarbindsDialog::Edit()
 
     if (ms.run(items[0]->text(1), data.syntax, data.val))
     {
-        Vb *vb = ms.GetVarbind();
+        const SnmpB::EngineVb *vb = ms.GetVarbind();
         if (vb)
         {
             items[0]->setText(0, ms.GetName());
@@ -323,7 +323,8 @@ void VarbindsDialog::DoSet()
     s->AgentObj()->Set(Varbinds());
 }
 
-QString VarbindsDialog::ValueString(MibSelection &ms, Vb* vb)
+QString VarbindsDialog::ValueString(MibSelection &ms,
+                                     const SnmpB::EngineVb *vb)
 {
     // Get the printable value, with an exception for the ENUMs and C64
     if (!ms.GetValue().isEmpty())
@@ -331,24 +332,20 @@ QString VarbindsDialog::ValueString(MibSelection &ms, Vb* vb)
         const MibTypeInfo *type = ms.GetNode() ? ms.GetNode()->Type() : nullptr;
 
         if (type && (type->BaseType() == MibBaseType::Enum) &&
-            (ms.GetSyntaxCode() == sNMP_SYNTAX_INT32))
+            (ms.GetSyntaxCode() == SyntaxTags::Int32))
         {
             return Agent::GetPrintableValue(ms.GetNode(), vb);
         }
         else
-            if (ms.GetSyntaxCode() == sNMP_SYNTAX_CNTR64)
+            if (ms.GetSyntaxCode() == SyntaxTags::Counter64)
             {
-                Counter64 cntr64;
-                if (vb->get_value(cntr64) == SNMP_CLASS_SUCCESS)
-                {
-                    MibValue value;
-                    value.type = MibBaseType::Unsigned64;
-                    value.unsignedValue = snmpb::Counter64ToULL(cntr64);
-                    return Mib()->RenderValue(value, nullptr).pretty;
-                }
+                MibValue value;
+                value.type = MibBaseType::Unsigned64;
+                value.unsignedValue = vb->unsignedValue;
+                return Mib()->RenderValue(value, nullptr).pretty;
             }
             else
-                return vb->get_printable_value();
+                return Agent::GetPrintableValue(ms.GetNode(), vb);
     }
 
     return "";

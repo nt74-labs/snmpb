@@ -4,25 +4,15 @@
 #define DISCOVERY_H
 
 #include <QThread>
+#include <QHash>
 #include <atomic>
+#include "discoverywire.h"
 
 #include "snmpb.h"
 
-#include "snmp_pp/snmp_pp.h"
+#include "snmpengine.h"
 
 class DiscoveryThread;
-
-class DiscoverySnmp: public Snmp
-{
-public:
-    DiscoverySnmp(int &status, const UdpAddress &addr);
-    DiscoverySnmp(int &status,  const UdpAddress& addr_v4, const UdpAddress& addr_v6);
-    void discover(const UdpAddress &start_addr, unsigned long long num_addr,
-                  const int timeout_sec, const snmp_version version,
-                  QString readcomm, QString secname, int seclevel, 
-                  QString cxtname, QString ctxengineid, bool use_snmpv3_probe,
-                  const std::atomic<bool> &aborting, DiscoveryThread* thread);
-};
 
 /* Everything a scan needs, copied out of the GUI on the thread that owns
    the widgets and the profile manager. Discovery::Discover fills this in
@@ -48,6 +38,9 @@ struct DiscoveryScan
     bool ipv6_enabled = false;
     int wait_time = 1;
     unsigned long long num_addresses = 1;
+    QVector<SnmpB::EngineUsmUser> users;   // the profile store's v3 rows,
+                                          // copied on the GUI thread for
+                                           // the v3 real probes
 };
 
 class DiscoveryThread: public QThread
@@ -71,9 +64,11 @@ public:
     // definition in discovery.cpp for why this is the only shared state.
     void Abort();
 
-    // Both are called from discover() on the worker thread; they emit
-    // queued signals to the GUI.
-    void SendAgentInfo(Pdu pdu, UdpAddress a, snmp_version v);
+    // Both run on the worker thread; they emit queued signals to the
+    // GUI. SendAgentInfo is a plain method, not a slot on purpose: the
+    // worker calls it directly.
+    void SendAgentInfo(const DiscoveryWire::Reply &reply,
+                       const QString &address, int passVersion);
     void Progress();
 
 signals:
@@ -88,6 +83,7 @@ private:
     DiscoveryScan params;    // written before start(), read only in run()
     std::atomic<bool> aborting{false};
     int current_progress = 0;
+    int reqid_ = 0;          // the probes' request ids (worker thread)
 };
 
 class Discovery: public QObject

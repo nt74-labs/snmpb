@@ -49,8 +49,6 @@
     _Pragma("GCC diagnostic pop")
 #endif
 
-#include <snmp_pp/eventlistholder.h>
-#include <snmp_pp/msgqueue.h>
 
 namespace {
 
@@ -153,40 +151,11 @@ EVP_PKEY *ReadPrivateKey(const QString &path, const QByteArray &passphrase,
     return key;
 }
 
-QString Asn1Text(ASN1_STRING *value)
-{
-    unsigned char *utf8 = nullptr;
-    const int length = ASN1_STRING_to_UTF8(&utf8, value);
-    if (length <= 0)
-        return QString();
-    const QString text = QString::fromUtf8(
-        reinterpret_cast<const char *>(utf8), length);
-    OPENSSL_free(utf8);
-    return text;
-}
 
-QString IpAddressText(ASN1_OCTET_STRING *value)
-{
-    char buffer[INET6_ADDRSTRLEN] = { 0 };
-    SNMPB_OSSL_DEPRECATED_BEGIN
-    const int length = ASN1_STRING_length(value);
-    SNMPB_OSSL_DEPRECATED_END
-    if (length == 4)
-    {
-        inet_ntop(AF_INET, ASN1_STRING_get0_data(value), buffer,
-                  sizeof(buffer));
-    }
-    else if (length == 16)
-    {
-        inet_ntop(AF_INET6, ASN1_STRING_get0_data(value), buffer,
-                  sizeof(buffer));
-    }
-    return QString::fromLatin1(buffer);
-}
 
 } // namespace
 
-QByteArray TlsSecurityCallback::NormalizeFingerprint(const QByteArray &text)
+QByteArray TlsPin::NormalizeFingerprint(const QByteArray &text)
 {
     QByteArray normalized = text.trimmed().toUpper();
     normalized.replace(":", "");
@@ -196,7 +165,7 @@ QByteArray TlsSecurityCallback::NormalizeFingerprint(const QByteArray &text)
     return normalized;
 }
 
-QByteArray TlsSecurityCallback::Sha256Fingerprint(X509 *certificate)
+QByteArray TlsPin::Sha256Fingerprint(X509 *certificate)
 {
     if (!certificate)
         return QByteArray();
@@ -359,7 +328,7 @@ bool TlsSettings::Validate(QString *error) const
     if (!pin.trimmed().isEmpty())
     {
         const QByteArray normalized =
-            TlsSecurityCallback::NormalizeFingerprint(pin.toLatin1());
+            TlsPin::NormalizeFingerprint(pin.toLatin1());
         if (normalized.size() != 64 ||
             QString::fromLatin1(normalized).contains(
                 QRegularExpression(QStringLiteral("[^0-9A-F]"))))
@@ -372,110 +341,4 @@ bool TlsSettings::Validate(QString *error) const
 
     error->clear();
     return true;
-}
-
-OctetStr TlsSecurityCallback::get_security_name(STACK_OF(X509) *peer_chain)
-{
-    X509 *leaf = peer_chain && sk_X509_num(peer_chain) > 0
-                     ? sk_X509_value(peer_chain, 0)
-                     : nullptr;
-    if (!leaf)
-        return OctetStr();
-
-    QString name;
-    GENERAL_NAMES *names = static_cast<GENERAL_NAMES *>(
-        X509_get_ext_d2i(leaf, NID_subject_alt_name, nullptr, nullptr));
-    QString ipName;
-    if (names)
-    {
-        for (int i = 0; i < sk_GENERAL_NAME_num(names); ++i)
-        {
-            const GENERAL_NAME *entry = sk_GENERAL_NAME_value(names, i);
-            if (entry->type == GEN_DNS && name.isEmpty())
-                name = Asn1Text(entry->d.dNSName);
-            else if (entry->type == GEN_EMAIL && name.isEmpty())
-                name = Asn1Text(entry->d.rfc822Name);
-            else if (entry->type == GEN_IPADD && ipName.isEmpty())
-                ipName = IpAddressText(entry->d.iPAddress);
-        }
-        GENERAL_NAMES_free(names);
-    }
-    if (name.isEmpty())
-        name = ipName;
-
-    if (name.isEmpty())
-    {
-        // X509_NAME_get_text_by_NID() is deprecated for OpenSSL 4; the
-        // supported form is the index/entry/data walk. An absent or empty
-        // commonName leaves name empty, exactly as before.
-        const X509_NAME *subject = X509_get_subject_name(leaf);
-        if (subject)
-        {
-            const int cn = X509_NAME_get_index_by_NID(subject, NID_commonName,
-                                                      -1);
-            if (cn >= 0)
-            {
-                const ASN1_STRING *data =
-                    X509_NAME_ENTRY_get_data(X509_NAME_get_entry(subject, cn));
-                SNMPB_OSSL_DEPRECATED_BEGIN
-                const int cn_length = ASN1_STRING_length(data);
-                SNMPB_OSSL_DEPRECATED_END
-                name = QString::fromUtf8(
-                    reinterpret_cast<const char *>(ASN1_STRING_get0_data(data)),
-                    cn_length);
-            }
-        }
-    }
-
-    if (name.isEmpty())
-        name = QString::fromLatin1(Sha256Fingerprint(leaf));
-
-    const QByteArray latin = name.toLatin1();
-    return OctetStr(latin.constData());
-}
-
-bool TlsSecurityCallback::is_server_certificate_accepted(
-    STACK_OF(X509) *peer_chain)
-{
-    if (pin_.isEmpty())
-        return true;
-    X509 *leaf = peer_chain && sk_X509_num(peer_chain) > 0
-                     ? sk_X509_value(peer_chain, 0)
-                     : nullptr;
-    if (!leaf)
-        return false;
-    return Sha256Fingerprint(leaf) == pin_;
-}
-
-void SnmpbSession::RemoveTlsMappings()
-{
-    for (std::vector<TransportMapping *>::iterator it =
-             transport_mappings.begin();
-         it != transport_mappings.end(); )
-    {
-        if (*it && (*it)->get_addr_type() == Address::type_tls)
-        {
-            const SnmpSocket socket = (*it)->get_socket();
-            if (socket != INVALID_SOCKET && get_eventListHolder() &&
-                get_eventListHolder()->snmpEventList())
-            {
-                get_eventListHolder()->snmpEventList()
-                    ->DeleteSocketEntry(socket);
-            }
-            delete *it;
-            it = transport_mappings.erase(it);
-        }
-        else
-        {
-            ++it;
-        }
-    }
-}
-
-void SnmpbSession::ReplaceTlsMappings(
-    const std::vector<TransportMapping *> &mappings)
-{
-    RemoveTlsMappings();
-    for (TransportMapping *mapping : mappings)
-        add_transport_mapping(mapping);
 }

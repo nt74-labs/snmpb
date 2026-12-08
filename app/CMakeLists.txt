@@ -9,10 +9,6 @@
 set(GUI_SOURCES
     agent.cpp
     snmpengine.h
-    snmpengine_snmpplusplus.h
-    snmpengine_snmpplusplus.cpp
-    snmpengine_snmpplusplus_conv.h
-    snmpengine_snmpplusplus_conv.cpp
     agent.h
     agentprofile.cpp
     agentprofile.h
@@ -109,8 +105,6 @@ set(GUI_SOURCES
     usmprofile.ui
     varbindsdialog.cpp
     varbindsdialog.h
-    snmpsession.cpp
-    snmpsession.h
     agentsimulator.cpp
     agentsimulator.h
     varbinds.ui
@@ -180,9 +174,7 @@ target_include_directories(snmpb_mib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 add_library(snmpb_vbview STATIC
     vbview.cpp
     vbview.h
-    snmpengine.h
-    snmpengine_snmpplusplus_conv.cpp
-    snmpengine_snmpplusplus_conv.h)
+    snmpengine.h)
 
 # The agent simulator's responder (agentsimulator.h): widget-free so the unit test
 # links the semantics without QDialog, the same way snmpb_vbview works.
@@ -211,7 +203,9 @@ target_include_directories(snmpb_netsnmpconv
 # receiver.
 add_library(snmpb_netsnmpengine STATIC
     snmpengine_netsnmp.cpp
-    snmpengine_netsnmp.h)
+    snmpengine_netsnmp.h
+    discoverywire.cpp
+    discoverywire.h)
 target_link_libraries(snmpb_netsnmpengine
     PUBLIC Qt6::Core snmpb_netsnmpconv snmpb_netsnmptrapreceive
            snmpb_netsnmpruntime SnmpB::netsnmp SnmpB::warnings)
@@ -239,7 +233,8 @@ add_library(snmpb_netsnmpruntime STATIC
     netsnmp_runtime.cpp
     netsnmp_runtime.h)
 target_link_libraries(snmpb_netsnmpruntime
-    PUBLIC Qt6::Core SnmpB::netsnmp SnmpB::warnings)
+    PUBLIC Qt6::Core SnmpB::netsnmp SnmpB::warnings
+           OpenSSL::Crypto)
 target_include_directories(snmpb_netsnmpruntime
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -272,7 +267,7 @@ target_link_libraries(snmpb_netsnmptrapreceive
 target_include_directories(snmpb_netsnmptrapreceive
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(snmpb_vbview
-    PUBLIC Qt6::Core SnmpB::snmp++ snmpb_mib snmpb_value
+    PUBLIC Qt6::Core SnmpB::netsnmp snmpb_mib snmpb_value
     PRIVATE SnmpB::warnings)
 target_include_directories(snmpb_vbview PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -293,19 +288,6 @@ target_include_directories(snmpb_value PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 add_library(snmpb_export STATIC export.cpp export.h)
 target_link_libraries(snmpb_export PUBLIC Qt6::Core SnmpB::warnings)
 target_include_directories(snmpb_export PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-
-# Notification reception: sockets and a drain loop, no widgets. It is a
-# separate library because the only honest test of a receiver is to send it a
-# datagram, and that must not require a GUI.
-add_library(snmpb_trapreceiver STATIC trapreceiver.cpp trapreceiver.h)
-target_link_libraries(snmpb_trapreceiver PUBLIC Qt6::Core SnmpB::snmp++)
-target_link_libraries(snmpb_trapreceiver PRIVATE SnmpB::warnings)
-# The receiver opens sockets itself; on Windows those calls live in ws2_32
-# and the consumers of this library need it on their link line too.
-if(WIN32)
-    target_link_libraries(snmpb_trapreceiver PUBLIC ws2_32)
-endif()
-target_include_directories(snmpb_trapreceiver PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Query result models. Same reasoning: they hold finished strings, depend on
 # Qt::Core only, and are unit-tested without an agent, a MIB tree or a GUI.
@@ -375,7 +357,6 @@ target_link_libraries(snmpb PRIVATE
     snmpb_value
     snmpb_export
     snmpb_query
-    snmpb_trapreceiver
     snmpb_watchbookmarks
     snmpb_polls
     SnmpB::deps

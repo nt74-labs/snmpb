@@ -39,13 +39,13 @@
 #include "preferences.h"
 #include "agentsimulator.h"
 
-// The snmp++ log singleton owns our AgentLog subclass and has an SDK-mandated
-// release call, run from the destructor.
-#include "snmp_pp/snmp_pp.h"
-
-// These are needed to get the libraries version strings for the about box
+// The wire library's version string for the about box comes through the
+// runtime's own helper (the library's headers stay out of the app TUs);
+// OpenSSL's own version string for the same box.
 #include <openssl/opensslv.h>
-#include "snmp_pp/config_snmp_pp.h"
+#include <unistd.h>
+
+#include "netsnmp_runtime.h"
 
 // Extensions describe the contents, not the old Unix-daemon habit: the two
 // files QSettings parses are INI, the two snmp++ writes itself are opaque
@@ -60,19 +60,14 @@
 Snmpb::~Snmpb()
 {
     // Tear down in dependency order rather than Qt's child order, which is
-    // unspecified between these: the discovery thread holds its own snmp++
-    // session and must be stopped (and waited for) first; the Agent owns the
-    // main session and the notification sockets, and snmp++'s ~Snmp closes
-    // the sessions' transport sockets itself. Finally the log singleton,
-    // which owns the AgentLog subclass created in LogSnmpb -- snmp++
-    // documents that DefaultLog::cleanup() must run before the application
-    // exits.
+    // unspecified between these: the discovery thread must be stopped (and
+    // waited for) first; the Agent owns the engine and the notification
+    // listeners. Then the runtime unloads what its Init loaded (the
+    // OpenSSL legacy provider -- after the last cipher use, so a leak
+    // check sees it released).
     delete discovery;
     delete agent;
-    // ~Agent already ran DefaultLog::cleanup() (it must precede the session
-    // teardown there); this call is the SDK-documented obligation itself and
-    // a no-op by now.
-    DefaultLog::cleanup();
+    NetSnmpRuntime::Shutdown();
 }
 
 Snmpb::Snmpb()
@@ -1058,7 +1053,7 @@ void Snmpb::AboutBox(bool)
         "github.com/nt74/snmpb</p>")
 
         .arg(SNMPB_VERSION_STRING)
-        .arg(SNMP_PP_VERSION_STRING)
+        .arg(NetSnmpRuntime::LibraryVersion())
         .arg(QString::fromLatin1(OPENSSL_VERSION_TEXT).section(QChar(32), 1, 1))
         .arg(Mib()->Name())
         .arg(Mib()->Version())

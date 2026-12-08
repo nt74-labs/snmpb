@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "mibbackend.h"
-#include "snmpcompat.h"
 #include "trap.h"
 #include "vbview.h"
 #include "agent.h"
@@ -161,9 +160,8 @@ void TrapItem::PrintContent(QTreeWidget* TrapContent)
     {
         const SnmpB::EngineVb &vb = content[i];
         QString bd_val;
-        Oid id(vb.oid.toLatin1().constData());
 
-        const MibNodeInfo *node = Agent::GetNodeFromOid(id);
+        const MibNodeInfo *node = Agent::GetNodeFromOid(vb.oid);
         if (node)
         {
             // Print the OID part
@@ -322,20 +320,20 @@ QString rawValue(const SnmpB::EngineVb &vb)
 {
     switch (vb.syntax)
     {
-    case sNMP_SYNTAX_INT32:
+    case SyntaxTags::Int32:
         return QString::number(vb.signedValue);
-    case sNMP_SYNTAX_CNTR32:
-    case sNMP_SYNTAX_UINT32: /* the GAUGE32 alias: same value, same wire */
-    case sNMP_SYNTAX_TIMETICKS:
-    case sNMP_SYNTAX_CNTR64:
+    case SyntaxTags::Counter32:
+    case SyntaxTags::Gauge32: /* the GAUGE32 alias: same value, same wire */
+    case SyntaxTags::TimeTicks:
+    case SyntaxTags::Counter64:
         return QString::number(vb.unsignedValue);
-    case sNMP_SYNTAX_OCTETS:
+    case SyntaxTags::Octets:
         return SnmpBExport::needsHex(vb.bytes) ? SnmpBExport::hexBytes(vb.bytes)
                                                : QString();
-    case sNMP_SYNTAX_IPADDR:
-    case sNMP_SYNTAX_OPAQUE:
+    case SyntaxTags::IpAddress:
+    case SyntaxTags::Opaque:
         return SnmpBExport::hexBytes(vb.bytes);
-    case sNMP_SYNTAX_OID:
+    case SyntaxTags::Oid:
     {
         // The value's OID, joined from the neutral components.
         QString joined;
@@ -353,14 +351,14 @@ QString rawValue(const SnmpB::EngineVb &vb)
 }
 
 // MIB name plus the instance suffix, the same shape the MIB tree shows.
-QString bindingName(const MibNodeInfo *node, Oid &id)
+QString bindingName(const MibNodeInfo *node, const QString &oid)
 {
     // An unresolved binding keeps the column empty: its numeric OID is
     // already in binding_oid, and duplicating it would look like a name.
     if (!node)
         return QString();
 
-    return MibNameWithInstance(node, QString::fromLatin1(id.get_printable()));
+    return MibNameWithInstance(node, oid);
 }
 
 // index, oid, name, type, value, raw -- one entry per binding.
@@ -371,15 +369,14 @@ QList<QStringList> extractBindings(const QList<SnmpB::EngineVb> &content)
     for (int i = 0; i < content.count(); i++)
     {
         const SnmpB::EngineVb &vb = content.at(i);
-        Oid id(vb.oid.toLatin1().constData());
 
-        const MibNodeInfo *node = Agent::GetNodeFromOid(id);
+        const MibNodeInfo *node = Agent::GetNodeFromOid(vb.oid);
         const QString rendered = VbValueView(node, vb).pretty;
 
         QStringList binding;
         binding << QString::number(i)
                 << vb.oid
-                << bindingName(node, id)
+                << bindingName(node, vb.oid)
                 << SyntaxNames::CsvField(vb.syntax)
                 << rendered
                 << rawValue(vb);

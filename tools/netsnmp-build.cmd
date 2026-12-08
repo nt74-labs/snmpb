@@ -8,12 +8,10 @@ REM     tools\netsnmp-build.cmd
 REM
 REM Why this exists: net-snmp has shipped no official Windows binaries since
 REM 5.7.0 and there is no vcpkg port, so the >= 5.9 the project requires has
-REM to be built from source. snmpb uses net-snmp as the MIB compiler and the
-REM value renderer today; the SNMP wire is snmp++'s. ADR 0010 moves the wire
-REM to net-snmp as well, and the TLS transports need OpenSSL in the library.
-REM Until that lands, the default build stays OpenSSL-free; set
-REM NETSNMP_WITH_SSL=1 (with OPENSSL_ROOT_DIR, as tools/snmppp-build.cmd
-REM requires) to add --with-ssl.
+REM to be built from source. Since ADR 0010 stage 6b net-snmp is the whole
+REM engine: MIB compiler, requests, traps, USM crypto and the TLS transports.
+REM The build therefore needs OpenSSL: set NETSNMP_WITH_SSL=1 and
+REM OPENSSL_ROOT_DIR (the vcpkg installed tree) -- the CI job does.
 REM
 REM The link type is DYNAMIC on purpose: the win32 static build links the
 REM static CRT (/MT) while the rest of the application uses /MD, and the

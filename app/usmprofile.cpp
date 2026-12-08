@@ -498,77 +498,9 @@ void USMProfileManager::USMSecNameChange(QTreeWidgetItem * item, int column)
     }
 }
 
-int USMProfileManager::UiAuthToLibAuth(int prot)
-{
-    switch(prot)
-    {
-        case 0: return SNMP_AUTHPROTOCOL_NONE;
-        case 1: return SNMP_AUTHPROTOCOL_HMACMD5;
-        case 2: return SNMP_AUTHPROTOCOL_HMACSHA;
-        case 3: return SNMP_AUTHPROTOCOL_HMAC128SHA224;
-        case 4: return SNMP_AUTHPROTOCOL_HMAC192SHA256;
-        case 5: return SNMP_AUTHPROTOCOL_HMAC256SHA384;
-        case 6: return SNMP_AUTHPROTOCOL_HMAC384SHA512;
-        default:
-            break;
-    }
 
-    return SNMP_AUTHPROTOCOL_NONE;
-}
 
-int USMProfileManager::LibAuthToUiAuth(int prot)
-{
-    switch(prot)
-    {
-        case SNMP_AUTHPROTOCOL_NONE: return 0;
-        case SNMP_AUTHPROTOCOL_HMACMD5: return 1;
-        case SNMP_AUTHPROTOCOL_HMACSHA: return 2;
-        case SNMP_AUTHPROTOCOL_HMAC128SHA224: return 3;
-        case SNMP_AUTHPROTOCOL_HMAC192SHA256: return 4;
-        case SNMP_AUTHPROTOCOL_HMAC256SHA384: return 5;
-        case SNMP_AUTHPROTOCOL_HMAC384SHA512: return 6;
-        default:
-            break;
-    }
 
-    return 0;
-}
-
-int USMProfileManager::UiPrivToLibPriv(int prot)
-{
-    switch(prot)
-    {
-        case 0: return SNMP_PRIVPROTOCOL_NONE;
-        case 1: return SNMP_PRIVPROTOCOL_DES;
-        case 2: return SNMP_PRIVPROTOCOL_3DESEDE;
-        case 3: return SNMP_PRIVPROTOCOL_IDEA;
-        case 4: return SNMP_PRIVPROTOCOL_AES128;
-        case 5: return SNMP_PRIVPROTOCOL_AES192;
-        case 6: return SNMP_PRIVPROTOCOL_AES256;
-        default:
-            break;
-    }
-
-    return SNMP_PRIVPROTOCOL_NONE;
-}
-
-int USMProfileManager::LibPrivToUiPriv(int prot)
-{
-    switch(prot)
-    {
-        case SNMP_PRIVPROTOCOL_NONE: return 0;
-        case SNMP_PRIVPROTOCOL_DES: return 1;
-        case SNMP_PRIVPROTOCOL_3DESEDE: return 2;
-        case SNMP_PRIVPROTOCOL_IDEA: return 3;
-        case SNMP_PRIVPROTOCOL_AES128: return 4;
-        case SNMP_PRIVPROTOCOL_AES192: return 5;
-        case SNMP_PRIVPROTOCOL_AES256: return 6;
-        default:
-            break;
-    }
-
-    return 0;
-}
 
 QStringList USMProfileManager::GetUsersList()
 {
