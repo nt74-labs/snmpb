@@ -79,7 +79,7 @@ if exist "%WORK%\net-snmp-%VERSION%" rmdir /s /q "%WORK%\net-snmp-%VERSION%"
 "C:\Program Files\7-Zip\7z.exe" x -y -o"%WORK%" "%WORK%\net-snmp-%VERSION%.tar" -bso0 -bsp0 || exit /b 1
 
 REM Apply from inside the extracted root: the patch paths are relative to it.
-REM All patches in name order -- the same convention as tools/snmppp-build.cmd.
+REM All patches in name order.
 pushd "%WORK%\net-snmp-%VERSION%"
 for %%P in ("%~dp0..\patches\net-snmp\0*.patch") do (
   echo applying %%~nxP
@@ -95,8 +95,7 @@ REM until the wire lands on net-snmp (ADR 0010).
 set SSLARGS=
 if not defined NETSNMP_WITH_SSL goto sslargs-done
 if not defined OPENSSL_ROOT_DIR (
-  echo NETSNMP_WITH_SSL=1 needs OPENSSL_ROOT_DIR -- the vcpkg installed tree
-  echo tools\snmppp-build.cmd also requires.
+  echo NETSNMP_WITH_SSL=1 needs OPENSSL_ROOT_DIR -- the vcpkg installed tree.
   exit /b 1
 )
 if not exist "%OPENSSL_ROOT_DIR%\include\openssl\ssl.h" (

@@ -13,8 +13,9 @@
 namespace
 {
 // Legacy name -> current name. The first two are INI files parsed by
-// QSettings, the last two are opaque text written by snmp++ itself; the old
-// ".conf" suffix described neither.
+// QSettings, the last two are opaque text in the old engine's line
+// formats (ADR 0010's migration contract); the old ".conf" suffix
+// described neither.
 struct DataFileRename
 {
     const char *legacy;

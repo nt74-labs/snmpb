@@ -5,8 +5,8 @@
 // v1 and v2c traps (and a v2c inform) at the trap receiver's net-snmp
 // implementation, and the notifications come out the other end with the
 // right identity - plus the inform's acknowledgement back at the sender.
-// Both sides are net-snmp here; the snmp++ side of the trap path is
-// stage 1c's and keeps its own tests.
+// Both sides run on net-snmp (the excise removed the old snmp++ side
+// and its suites).
 
 #include <QtTest>
 
@@ -362,7 +362,7 @@ void TestNetSnmpTrapReceive::v3TrapArrivesWithItsSecurityFields()
     QCOMPARE(delivered.version, EngineVersion::V3);
     QCOMPARE(delivered.pdu.type, EnginePduType::Trap);
     QCOMPARE(delivered.securityLevel, 3);
-    // The seam leaves the community empty for v3 (the snmp++ adapter's
+    // The seam leaves the community empty for v3 (the historical
     // shape); the identity rides the security fields.
     QVERIFY(delivered.community.isEmpty());
     QCOMPARE(delivered.pdu.notifyId, QStringLiteral("1.3.6.1.6.3.1.1.5.3"));

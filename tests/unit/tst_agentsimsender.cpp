@@ -75,9 +75,9 @@ private slots:
     void sessionFillsV1Fields();
     void sessionFillsV3Fields();
     void privacyKeyLocalizesWithTheAuthHash();
-    // The wiring's proof: the net-snmp sender fires at the app's
-    // snmp++ TrapReceiver (the manager side until stage 3) and the
-    // notification comes out the other end with the right OID.
+    // The wiring's proof: the net-snmp sender fires at the app's trap
+    // receiver and the notification comes out the other end with the
+    // right OID.
 
 private:
     static bool PumpUntil(std::function<bool()> done,
@@ -375,8 +375,8 @@ bool TestAgentSimSender::PumpUntil(std::function<bool()> done,
     timer.start();
     while (!done() && timer.elapsed() < milliseconds)
     {
-        // Two pumps: Qt's event loop drives the snmp++ receiver's
-        // notifier, net-snmp's pump drives the sender session.
+        // Two pumps: the receiver's read step and the engine's
+        // session pump both get their turn.
         QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
         NetSnmpRuntime::Pump();
         QThread::msleep(5);

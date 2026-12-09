@@ -63,7 +63,7 @@ LogSnmpb::LogSnmpb(Snmpb *snmpb)
 
     // The document keeps the newest 10 000 blocks and drops the oldest: the
     // log must cost the same in hour one and hour fifty. At the debug level
-    // snmp++ writes several lines per request, so a polling session outgrows
+    // the engine writes several lines per request, so a polling session outgrows
     // any unbounded widget; the tail is the part a reader needs.
     s->MainUI()->LogOutput->setMaximumBlockCount(10000);
 

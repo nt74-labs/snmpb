@@ -40,8 +40,8 @@
 // The responder's wire half lives in agentsimresponderwire.cpp: the
 // two stacks' headers cannot share a translation unit
 // (variable_list/snmp_pdu/snmp_callback collide), and this TU includes
-// agent.h, which drags snmp++ in. The USM combo's rows come from the
-// snmp++-side manager (EngineUserNames/EngineUsmTable).
+// agent.h, which drags the app's engine types in. The USM combo's rows
+// come from the USM manager (EngineUserNames/EngineUsmTable).
 
 #include "agentsimresponder.h"
 #include "agentsimresponderwire.h"
@@ -859,7 +859,7 @@ void AgentSimulatorDialog::Handle(const QByteArray &datagram,
 // --- The "Sends traps" section (ADR 0010 stage 2) --------------------
 
 
-// The snmp++ USM table as the combo's rows. The table is the same one
+// The app's USM table as the combo's rows. The table is the same one
 // the trap receiver authenticates from, so a v3 self-test (send from
 // this dialog, receive in the Trap Log) exercises one user record.
 void AgentSimulatorDialog::FillUsmUsers()
@@ -870,9 +870,9 @@ void AgentSimulatorDialog::FillUsmUsers()
         send_usm_->addItem(name);
 }
 
-// The app's USM table's snmp++ protocol constants as the sender
-// model's neutral enums; the engine maps the enums onto its own arrays
-// (net-snmp's here, snmp++'s in the stage-1 adapter).
+// The app's USM table's protocol ints (the historical value space the
+// dialogs keep) map onto the sender model's neutral enums; the wire
+// layer turns those into net-snmp's OIDs.
 AgentSim::AuthProto AgentSimulatorDialog::ToAuthProto(int libProto)
 {
     // The store's protocol ints (see USMProfileState): 0 none, then
@@ -955,7 +955,7 @@ bool AgentSimulatorDialog::BuildSendSpec(AgentSim::NotificationSpec *spec,
         // The user's material from the app's USM table: the same
         // record the receiver authenticates from.
         // The user's material from the app's USM table (the plain rows
-        // the snmp++-side manager reads): the same record the receiver
+        // the USM manager reads): the same record the receiver
         // authenticates from.
         const auto rows = s_->UPManagerObj()->EngineUsmTable();
         const auto row = std::find_if(rows.cbegin(), rows.cend(),

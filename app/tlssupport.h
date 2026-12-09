@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// TLS transport support for the snmp++ engine (RFC 6353 + TSM, RFC 5591).
+// TLS transport support for the SNMP engine (RFC 6353 + TSM, RFC 5591).
 //
-// The transport itself is snmp++'s TLSTM; this file owns the pieces the
-// library deliberately leaves to the application (ADR 0006):
+// The transport itself is net-snmp's TSM/TLS (ADR 0010); this file owns
+// the validation the application still owes the operator before the
+// library ever sees the files:
 //
 //   - the TlsTmSecurityCallback, which maps a peer certificate to a security
 //     name and enforces an optional pinned fingerprint,
@@ -13,7 +14,7 @@
 //
 // The profile's certificate/trust settings live engine-neutrally in
 // tlssettings.h (ADR 0010: both adapters read them); this header is the
-// snmp++-side machinery around them and must stay out of the net-snmp
+// app-side machinery around them and must stay out of the net-snmp
 // translation units.
 #ifndef TLSSUPPORT_H
 #define TLSSUPPORT_H

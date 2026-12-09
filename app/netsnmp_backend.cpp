@@ -34,8 +34,8 @@
 //    separate field and is reported correctly.
 //
 // Handles are interned per `struct tree` pointer and owned by the backend.
-// They stay valid until Restart()/Shutdown(), which is when net-snmp frees the
-// tree -- the same contract the libsmi backend has.
+// They stay valid until Restart()/Shutdown(), which is when net-snmp
+// frees the tree -- the contracts below do not depend on a backend.
 //
 // Integration notes, from net-snmp's own documentation
 // (docs/README.thread, docs/README.mibs and the "Header files" wiki page):
@@ -132,8 +132,8 @@ MibStatus ToStatus(int s)
 }
 
 // The ASN.1 type a value on the wire has, from net-snmp's own node type.
-// COUNTER/GAUGE/TIMETICKS are all Unsigned32 at the SMI level, exactly as
-// libsmi reports them; only rendering distinguishes them.
+// COUNTER/GAUGE/TIMETICKS are all Unsigned32 at the SMI level; only
+// rendering distinguishes them.
 MibBaseType ToBaseType(int type, bool hasEnums)
 {
     switch (type)

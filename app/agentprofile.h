@@ -46,7 +46,7 @@ public:
     void SetTarget(QString a, QString p);
 
     // Transport is a per-profile property (ADR 0006): the address type selects
-    // the snmp++ mapping, so nothing above this layer changes. The value is
+    // the engine's transport, so nothing above this layer changes. The value is
     // persisted as its name ("udp"/"tcp"/"tls"), so the numeric values only
     // order the profile-dialog combo.
     enum class Transport { Udp = 0, Tcp = 1, Tls = 2 };

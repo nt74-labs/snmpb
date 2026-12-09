@@ -35,8 +35,8 @@ OpenSSL
 net-snmp
     Licence: BSD-style (see net-snmp.txt). The Windows installer bundles
     the netsnmp.dll the application was built against, compiled from
-    the net-snmp 5.9.5.2 source with the win32 patch from this project's
-    patches/net-snmp directory. The AppImage and macOS builds link the
+    the net-snmp 5.9.5.2 source with the win32 patches from this
+    project's patches/net-snmp directory. The AppImage and macOS builds link the
     system library and do not bundle it.
     Homepage: https://www.net-snmp.org
 

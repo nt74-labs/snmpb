@@ -12,22 +12,19 @@
 #include <vector>
 
 /*
- * The engine-neutral wire contract (ADR 0010, stage 1). Adapter #1
- * wraps the snmp++ wire layer; adapter #2 (stage 5) implements the same
- * contract on net-snmp, and Agent calls the interface instead of either
- * library. The surface grows one extraction slice at a time and every
- * slice keeps behaviour and the tests identical.
- *
- * This slice routes the event pump and the lifecycle flag - the two
- * things every request path already consults. The request, trap, TLS
- * and USM surfaces follow in slices 1b-1d as they are moved behind
- * this interface.
+ * The engine-neutral wire contract (ADR 0010). One implementation
+ * exists: the net-snmp adapter (stage 5 built it beside the old snmp++
+ * adapter; stage 6b deleted that one, and Agent calls this interface
+ * instead of the library). The seam predates the excise and stays: it
+ * keeps the library's C headers out of the app's translation units and
+ * pins the behaviour the tests hold in place.
  */
 
 namespace SnmpB {
 
-/* The SNMP version, neutral. The values match both stacks' numbering
- * (snmp_version and net-snmp's SNMP_VERSION_*). */
+/* The SNMP version, neutral. The values are the wire's own numbering
+ * (net-snmp's SNMP_VERSION_*; the old snmp++ enum used the same
+ * numbers, which is why the migration brought no renumbering). */
 enum class EngineVersion
 {
     V1 = 0,
@@ -36,11 +33,11 @@ enum class EngineVersion
 };
 
 /* Everything a profile carries that the wire needs (ADR 0010, stage
- * 1b). The struct is engine-agnostic config data: each adapter maps it
- * to its own library's objects (snmp++: CTarget/UTarget plus the
- * address and TLS mappings; net-snmp: a netsnmp_session).
+ * 1b). The struct is engine-agnostic config data: the engine maps it
+ * to its netsnmp_session (the deleted snmp++ adapter mapped it to
+ * CTarget/UTarget - the struct's shape is the migration contract).
  * securityLevel is the profile's 0/1/2 index (noAuthNoPriv /
- * authNoPriv / authPriv); each adapter maps it to its library's
+ * authNoPriv / authPriv); the engine maps it to the library's
  * constants, exactly where ConfigPduFromSettings did. */
 struct EngineTarget
 {
@@ -195,10 +192,11 @@ using ResponseFn = std::function<void(EngineEvent event,
                                       void *cbdata)>;
 class SnmpEngine;
 
-/* The construction point (stage 6a): the app's TU cannot name either
- * adapter's header (the two stacks' headers collide), so each adapter
- * defines this factory in its own translation unit and the app holds
- * the seam type. The flipped engine is net-snmp (ADR 0010 stage 6). */
+/* The construction point (stage 6a): the app's TU cannot name the
+ * engine adapter's header (the library's C headers stay behind the
+ * seam), so the adapter defines this factory in its own translation
+ * unit and the app holds the seam type. The engine is net-snmp
+ * (ADR 0010 stage 6). */
 SnmpEngine *CreateNetSnmpEngine(QObject *parent);
 
 class SnmpEngine
@@ -221,9 +219,9 @@ public:
     virtual bool ShuttingDown() const = 0;
 
     /* Bind the engine to one target (ADR 0010's session-per-target
-     * model; the snmp++ adapter maps it onto its session's address
-     * selection, the TLS mapping install and the RFC 5343 engine-ID
-     * discovery). Re-Open with changed material rebinds. */
+     * model): the address selection, the TLS transport configuration
+     * and the RFC 5343 engine-ID discovery all bind here. Re-Open
+     * with changed material rebinds. */
     virtual bool Open(const EngineTarget &target, QString *error) = 0;
     virtual void Close() = 0;
 
@@ -257,9 +255,11 @@ public:
     virtual bool IsListening() const = 0;
     virtual QString ListenerDescribe() const = 0;
 
-    /* The TLS material's pre-open handling. The net-snmp adapter reads
-     * the settings at Open (stage 5c) - its mappings call is a no-op -
-     * the snmp++ adapter installs its transport mappings here. */
+    /* The TLS material's pre-open handling. The net-snmp engine reads
+     * the settings at Open (stage 5c); these two are the seam's
+     * no-op shape, kept for the trap-restart path they used to serve
+     * (the deleted snmp++ adapter installed its transport mappings
+     * here). */
     virtual bool EnsureTlsMappings(const TlsSettings &settings,
                                    int timeout, QString *error) = 0;
     virtual void ResetTlsMappings() = 0;

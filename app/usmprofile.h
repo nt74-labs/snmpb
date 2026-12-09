@@ -49,8 +49,8 @@ protected:
 };
 
 // The USM user fields the dialog can change, copied before it opens. A
-// rejected dialog restores them; an accepted one rebuilds the snmp++ table and
-// the file.
+// rejected dialog restores them; an accepted one rewrites the user store
+// (the running engine re-seeds from it on its next listen or send).
 struct USMProfileState
 {
     QString name;
@@ -77,10 +77,10 @@ public:
     QVector<USMProfileState> Users() const;
 
     /* The running USM table's user names (the simulator's combo) and
-     * its rows with the passphrases and the snmp++ protocol constants
-     * as plain ints. The reads touch snmp++'s USM and therefore live in
-     * this snmp++-side translation unit: the two stacks' headers cannot
-     * share one. */
+     * its rows with the passphrases and the USM protocol constants as
+     * plain ints. The reads walk the user store directly (the
+     * snmp++-format file both engines read -- ADR 0010's migration
+     * contract), so no wire-layer header needs to share this TU. */
     QStringList EngineUserNames();
     struct EngineUsmRow
     {

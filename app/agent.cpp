@@ -30,7 +30,8 @@
 #include <climits>
 
 
-// C Callback functions for snmp++
+// The Agent: the request engine's owner (net-snmp behind the seam, ADR
+// 0010), plus the delivery callbacks the engine invokes.
 
 Agent::Agent(Snmpb *snmpb)
 {
@@ -1050,7 +1051,7 @@ bool Agent::AnswerInform(const SnmpB::EngineNotification &note,
 
 
 // The neutral form: the same row assembly, reading the converted
-// varbind. The snmp++ form converts and delegates; this one is what
+// varbind. Synchronous; this one is what
 // the engine-delivered replies run through.
 QueryResultEntry Agent::MakeResultEntry(const SnmpB::EngineVb &evb,
                                         const QString &errorText)
@@ -1371,8 +1372,8 @@ cleanup:
 // The neutral body every response callback runs through (stage
 // 1b-ii-2): the reply is already converted into the engine-neutral
 // shape and the failure wording the engine chose is in `detail`.
-// Returns true when a walk must issue its next page - the snmp++
-// caller reissues, the engine path never continues.
+// Returns true when a walk must issue its next page; the engine path
+// never continues on its own.
 bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
                                 const SnmpB::EnginePdu &pdu,
                                 const QString &detail,
@@ -1619,7 +1620,7 @@ void Agent::WalkFrom(const QString& oid)
 {
     // The wire side (stage 6a-2): the engine opens the same target the
     // old Setup built; the operation's context gets its budget from
-    // the target. TLS rides the same async pages - the snmp++ TSM
+    // the target. TLS rides the same async pages - the TSM
     // detour is gone.
     SnmpB::EngineTarget target;
     QString bind_error;

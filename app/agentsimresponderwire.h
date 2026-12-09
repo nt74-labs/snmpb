@@ -3,10 +3,10 @@
 //
 // The agent simulator's responder wire half (ADR 0010 stage 4): one
 // datagram in, one answer out, on net-snmp's PDU API. Own translation
-// unit because the two stacks' headers cannot share one (their
-// variable_list/snmp_pdu/snmp_callback collide); the dialog's TU
-// includes agent.h, which drags snmp++ in. The semantics behind the
-// wire run on the seam's neutral types (agentsimresponder.h).
+// unit because the library's C headers stay out of the dialog's TU
+// (their variable_list/snmp_pdu/snmp_callback definitions collide with
+// the app's own layers); the semantics behind the wire run on the
+// seam's neutral types (agentsimresponder.h).
 
 #ifndef AGENTSIMRESPONDERWIRE_H
 #define AGENTSIMRESPONDERWIRE_H

@@ -11,13 +11,12 @@
 
 namespace SnmpB {
 
-/* Adapter #2's mapping file (ADR 0010 stage 5), the mirror of
- * snmpengine_snmpplusplus_conv: the net-snmp varbind and PDU API
+/* The net-snmp mapping file (ADR 0010 stage 5; it replaced the old
+ * snmp++ conv on the same contract): the net-snmp varbind and PDU API
  * against the seam's neutral shapes. The syntax tags are the RFC 2578
- * values both stacks share, so they pass through unchanged; the
- * payloads convert field by field with the same forms (the 5000-byte
- * octet ceiling, the printable fallback) the snmp++ conversion and the
- * rendering paths pin. */
+ * wire values, so they pass through unchanged; the payloads convert
+ * field by field with the same forms (the 5000-byte octet ceiling, the
+ * printable fallback) the rendering paths pin. */
 
 /* One net-snmp varbind as the neutral shape. The extraction mirrors
  * the rendering path's reads (vbview.cpp): the 5000-byte octet ceiling

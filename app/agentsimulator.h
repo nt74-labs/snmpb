@@ -12,7 +12,7 @@
 // their inputs (agentsimresponder.h, agentsimsender.h), so their
 // semantics are unit-tested without sockets; the dialog adds the
 // transport. The sender rides net-snmp (ADR 0010 stage 2), the
-// receiver-side engine stays snmp++ until stage 3.
+// receiver-side engine is net-snmp's (stage 3 flipped it).
 
 #ifndef AGENTSIMULATOR_H
 #define AGENTSIMULATOR_H
@@ -110,9 +110,9 @@ private:
     void CloseSendSession();
     void FillUsmUsers();
     void FinishSending(const QString &summary);
-    // The snmp++ USM table entries as net-snmp protocol OIDs; empty
+    // The app's USM table entries as net-snmp protocol OIDs; empty
     // vectors mean "none" (noAuth / noPriv).
-    // The app's USM table's snmp++ protocol constants as the sender
+    // The app's USM table's protocol constants (the historical value
     // model's neutral enums (the engine maps them onto its own arrays).
     static AgentSim::AuthProto ToAuthProto(int libProto);
     static AgentSim::PrivProto ToPrivProto(int libProto);

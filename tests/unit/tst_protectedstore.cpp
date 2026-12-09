@@ -369,9 +369,9 @@ void TestProtectedStore::settingsWriteThroughAReleasedHandle()
              "the sync must have written through to the working file");
 }
 
-// The USM save goes through snmp++'s save_users, which writes
-// "<file>.tmp", then replaces the target with unlink + rename
-// (usm_v3.cpp). That sequence cannot run against a path that is itself an
+// The USM save writes "<file>.tmp", then replaces the target with
+// unlink + rename (the historical save_users sequence). That sequence
+// cannot run against a path that is itself an
 // open QTemporaryFile: on Windows the unlink fails on the open handle and
 // the rename fails on the still-existing target (reproduced on the test
 // box with a real Qt 6 probe, audit B1), the return value was ignored,

@@ -8,7 +8,7 @@
 // the user backs up, syncs or copies therefore carry no readable secret and
 // no key next to it.
 //
-// Readers and writers here are awkward: QSettings and snmp++'s
+// Readers and writers here are awkward: QSettings and the user-store
 // load_users/save_users can only read and write a plaintext *path*. The
 // bridge is a plaintext working file that lives only for the duration of a
 // read or a save, created by the caller, owner-restricted and removed

@@ -312,8 +312,8 @@ void Discovery::AgentProfileListChange()
     }
 }
 
-// The snmp++ session is deliberately NOT built here. run() creates it on
-// the thread that uses it and destroys it before returning, so no snmp++
+// The engine session is deliberately NOT built here. run() creates it on
+// the thread that uses it and destroys it before returning, so no
 // object ever crosses a thread boundary in either direction -- and the two
 // UDP sockets exist only while a scan is in flight, not for the whole
 // application lifetime.
