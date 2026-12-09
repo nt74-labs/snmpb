@@ -5,17 +5,17 @@
     <message>
         <location filename="../agent.cpp" line="166" />
         <source>not listening</source>
-        <translation>Non in ascolto</translation>
+        <translation>non in ascolto</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="167" />
         <source>reception disabled: %1</source>
-        <translation>Ricezione disabilitata: %1</translation>
+        <translation>ricezione disabilitata: %1</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="169" />
         <source>listening on %1</source>
-        <translation>In ascolto su %1</translation>
+        <translation>in ascolto su %1</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="194" />
@@ -36,7 +36,7 @@
     <message>
         <location filename="../agent.cpp" line="253" />
         <source>Trap reception on %1 stopped: the socket failed permanently.</source>
-        <translation>Ricezione trap su %1 interrotta: errore permanente del socket.</translation>
+        <translation>Ricezione trap su %1 interrotta: il socket è guasto in modo permanente.</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="316" />
@@ -44,10 +44,10 @@
 %2.
 
 SNMPv3 requests still work; the counter starts from zero, so an agent that remembers this client may answer NotInTimeWindow until it is relearned.</source>
-        <translation>Impossibile leggere il contatore di avvio dell'engine SNMPv3 da %1:
+        <translation>Impossibile leggere il contatore di boot dell'engine SNMPv3 da %1:
 %2.
 
-Le richieste SNMPv3 funzionano ancora; il contatore parte da zero, quindi un agente che ricorda questo client può rispondere NotInTimeWindow finché il client non viene appreso di nuovo.</translation>
+Le richieste SNMPv3 funzionano comunque; il contatore parte da zero, quindi un agente che ricorda questo client può rispondere NotInTimeWindow finché non lo apprende di nuovo.</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="325" />
@@ -64,10 +64,10 @@ Le richieste SNMPv3 funzionano ancora; il contatore parte da zero, quindi un age
 %2.
 
 Fix the permissions of that directory. Without the counter, an agent may reject this client's requests as replays after a restart.</source>
-        <translation>Impossibile scrivere il contatore di avvio dell'engine SNMPv3 in %1:
+        <translation>Impossibile scrivere il contatore di boot dell'engine SNMPv3 in %1:
 %2.
 
-Correggi i permessi di quella directory. Senza il contatore, un agente può rifiutare le richieste di questo client come replay dopo un riavvio.</translation>
+Correggi i permessi di quella directory. Senza il contatore, dopo un riavvio un agente può rifiutare le richieste di questo client come replay.</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="348" />
@@ -76,7 +76,7 @@ Correggi i permessi di quella directory. Senza il contatore, un agente può rifi
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
         <translation>Impossibile creare il modello di elaborazione dei messaggi SNMPv3: %1.
 
-SNMPv1 e v2c non sono interessate; le richieste SNMPv3 falliranno finché il problema non viene risolto.</translation>
+SNMPv1 e v2c non sono interessati; le richieste SNMPv3 falliranno finché il problema non viene risolto.</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="373" />
@@ -110,7 +110,7 @@ SNMPv1 e v2c non sono interessate; le richieste SNMPv3 falliranno finché il pro
         <location filename="../agent.cpp" line="663" />
         <location filename="../agent.cpp" line="1440" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
-        <translation>Impossibile usare le impostazioni TLS del profilo "%1": %2</translation>
+        <translation>Le impostazioni TLS del profilo "%1" non possono essere usate: %2</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="709" />
@@ -134,13 +134,13 @@ SNMPv1 e v2c non sono interessate; le richieste SNMPv3 falliranno finché il pro
         <location filename="../agent.cpp" line="837" />
         <location filename="../agent.cpp" line="2521" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
-        <translation>Completato: 1 richiesta, 1 oggetto — un singolo oggetto senza nulla sotto, quindi è stato usato GET.</translation>
+        <translation>Completato: 1 richiesta/e, 1 oggetto/i — un singolo oggetto senza elementi sotto, quindi è stato usato GET.</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="914" />
         <location filename="../agent.cpp" line="2140" />
         <source>The response contained no variable bindings</source>
-        <translation>La risposta non conteneva alcun variable binding</translation>
+        <translation>La risposta non conteneva variable binding</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="962" />
@@ -166,10 +166,10 @@ SNMPv1 e v2c non sono interessate; le richieste SNMPv3 falliranno finché il pro
 %3
 
 Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>L'agente su %1:%2 non ha risposto alla richiesta dell'engine ID RFC 5343:
+        <translation>L'agente su %1:%2 non ha risposto alla richiesta engine ID RFC 5343:
 %3
 
-O la connessione TLS non è mai stata stabilita, oppure è stata stabilita e l'agente non risponde a snmpEngineID.0. Verifica che l'agente offra TLS su quella porta e che consideri attendibile questo certificato client; se entrambe le condizioni sono vere, inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
+O la connessione TLS non è mai stata stabilita, oppure è stata stabilita e l'agente non risponde a snmpEngineID.0. Verifica che l'agente eroghi TLS su quella porta e che consideri attendibile questo certificato client; se entrambe le condizioni sono vere, inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1108" />
@@ -187,7 +187,7 @@ Verifica che l'agente accetti TLS su quella porta e che consideri attendibile qu
         <source>The agent's engine ID reply contained no varbind.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>La risposta dell'agente alla richiesta dell'engine ID non conteneva alcun varbind.
+        <translation>La risposta dell'agente con l'engine ID non conteneva alcun varbind.
 
 Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
     </message>
@@ -232,7 +232,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="1509" />
         <source>End of MIB View</source>
-        <translation>Fine della MIB View</translation>
+        <translation>Fine della vista MIB</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1655" />
@@ -242,7 +242,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="3041" />
         <source>Could not read the table: could not send %1</source>
-        <translation>Impossibile leggere la tabella: invio di %1 non riuscito</translation>
+        <translation>Impossibile leggere la tabella: impossibile inviare %1</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="3330" />
@@ -268,7 +268,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="2270" />
         <source>nothing at or below %1; the agent's next object is %2</source>
-        <translation>nulla in %1 o al di sotto; il prossimo oggetto dell'agente è %2</translation>
+        <translation>nulla in corrispondenza o al di sotto di %1; il prossimo oggetto dell'agente è %2</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2302" />
@@ -278,7 +278,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="2306" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
-        <translation> — %1 è un nodo di tipo %2, non un'istanza; usa Get Next, Bulk o Walk per raggiungere le istanze sotto di esso</translation>
+        <translation> — %1 è un nodo %2, non un'istanza; usa Get Next, Bulk o Walk per raggiungere le istanze sottostanti</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2311" />
@@ -288,7 +288,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="2313" />
         <source>table column</source>
-        <translation>colonna di tabella</translation>
+        <translation>colonna della tabella</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2314" />
@@ -298,7 +298,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="2358" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
-        <translation>Completato: 0 oggetti: l'agente non ha restituito nulla in %1 o al di sotto.</translation>
+        <translation>Completato: 0 oggetti: l'agente non ha restituito nulla in corrispondenza o al di sotto di %1.</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2360" />
@@ -308,7 +308,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="2374" />
         <source>, %1 duplicate OID(s) collapsed</source>
-        <translation>, %1 OID duplicati accorpati</translation>
+        <translation>, %1 OID duplicati eliminati</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2206" />
@@ -323,7 +323,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="2888" />
         <source>Aborting: the selection is not a table or a row</source>
-        <translation>Interruzione: la selezione non è una tabella né una riga</translation>
+        <translation>Interruzione: la selezione non è una tabella o una riga</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2898" />
@@ -371,7 +371,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agent.cpp" line="3324" />
         <source>Finished: %1 row(s)</source>
-        <translation>Completato: %1 riga(e)</translation>
+        <translation>Completato: %1 righe</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="3391" />
@@ -393,14 +393,14 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
         <location filename="../agent.cpp" line="2195" />
         <location filename="../agent.cpp" line="2283" />
         <source>No Such Object</source>
-        <translation>Oggetto inesistente</translation>
+        <translation>No Such Object</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1506" />
         <location filename="../agent.cpp" line="2197" />
         <location filename="../agent.cpp" line="2285" />
         <source>No Such Instance</source>
-        <translation>Istanza inesistente</translation>
+        <translation>No Such Instance</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="3398" />
@@ -494,12 +494,12 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agentprofile.ui" line="196" />
         <source>UDP is the SNMP default. TCP is RFC 3430, for agents that do not accept datagrams (or that a firewall only passes as a stream).</source>
-        <translation>UDP è il protocollo predefinito di SNMP. TCP è definito nella RFC 3430, per agenti che non accettano datagrammi (o che un firewall lascia passare solo come flusso).</translation>
+        <translation>UDP è il predefinito di SNMP. TCP è RFC 3430, per agenti che non accettano datagrammi (o che un firewall fa passare solo come flusso).</translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="206" />
         <source>UDP (RFC 3417), TCP (RFC 3430) or TLS over TCP (RFC 6353). TLS requires SNMPv3 with the Transport Security Model (TSM); the USM user fields do not apply.</source>
-        <translation>UDP (RFC 3417), TCP (RFC 3430) o TLS su TCP (RFC 6353). TLS richiede SNMPv3 con il Transport Security Model (TSM); i campi utente USM non si applicano.</translation>
+        <translation>UDP (RFC 3417), TCP (RFC 3430) o TLS su TCP (RFC 6353). TLS richiede SNMPv3 con Transport Security Model (TSM); i campi utente USM non si applicano.</translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="210" />
@@ -545,13 +545,13 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
         <location filename="../agentprofile.ui" line="596" />
         <source>Non repeaters</source>
         <extracomment>this parameter is currently unused</extracomment>
-        <translation>Non ripetitori</translation>
+        <translation>Non repeaters</translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="603" />
         <source>Max repetitions</source>
         <extracomment>this parameter is currently unused</extracomment>
-        <translation>Ripetizioni max</translation>
+        <translation>Ripetizioni massime</translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="645" />
@@ -614,7 +614,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agentprofile.ui" line="821" />
         <source>TLS is SNMPv3 with the Transport Security Model (RFC 5591): the certificate proves the identity, so no USM user is used. The security name below must match what the agent derives from this client certificate (net-snmp: certSecName; SNMP4J: the certificate mapping). Paths must be absolute.</source>
-        <translation>TLS è SNMPv3 con il Transport Security Model (RFC 5591): il certificato attesta l'identità, quindi non viene usato alcun utente USM. Il nome di sicurezza sotto deve corrispondere a quello che l'agente deriva da questo certificato client (net-snmp: certSecName; SNMP4J: la mappatura dei certificati). I percorsi devono essere assoluti.</translation>
+        <translation>TLS è SNMPv3 con il Transport Security Model (RFC 5591): il certificato attesta l'identità, quindi non viene usato alcun utente USM. Il nome di sicurezza seguente deve corrispondere a quello che l'agente ricava da questo certificato client (net-snmp: certSecName; SNMP4J: la mappatura del certificato). I percorsi devono essere assoluti.</translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="831" />
@@ -656,7 +656,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agentprofile.ui" line="949" />
         <source>Server verification</source>
-        <translation>Verifica del server</translation>
+        <translation>Verifica server</translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="970" />
@@ -686,17 +686,17 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agentprofile.ui" line="1014" />
         <source>Verify the server certificate identity</source>
-        <translation>Verifica l'identità del certificato del server</translation>
+        <translation>Verifica l'identità del certificato server</translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="1024" />
         <source>Pinned SHA-256 fingerprint</source>
-        <translation>Impronta SHA-256 bloccata</translation>
+        <translation>Impronta SHA-256 fissata</translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="1034" />
         <source>optional; AA:BB:… or 64 hex digits</source>
-        <translation>opzionale; AA:BB:… o 64 cifre esadecimali</translation>
+        <translation>facoltativo; AA:BB:… o 64 cifre esadecimali</translation>
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="1066" />
@@ -711,7 +711,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
         <location filename="../agentprofile.cpp" line="1125" />
         <source>At least one protocol must be selected
 </source>
-        <translation>È necessario selezionare almeno un protocollo
+        <translation>Selezionare almeno un protocollo
 </translation>
     </message>
     <message>
@@ -722,7 +722,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agentprofile.cpp" line="1426" />
         <source>The community is longer than 255 bytes on the wire (RFC 3584's bound; non-ASCII characters count more than one byte each).</source>
-        <translation>La community supera i 255 byte sulla rete (limite RFC 3584; i caratteri non ASCII occupano più di un byte ciascuno).</translation>
+        <translation>La community è più lunga di 255 byte sulla rete (limite di RFC 3584; i caratteri non ASCII contano più di un byte ciascuno).</translation>
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="1431" />
@@ -733,12 +733,12 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agentprofile.cpp" line="1541" />
         <source>The context engine ID must be an even number of hexadecimal digits (for example 80001f8880e9c1f96b132c0600000000).</source>
-        <translation>Il context engine ID deve essere un numero pari di cifre esadecimali (ad esempio 80001f8880e9c1f96b132c0600000000).</translation>
+        <translation>Il context engine ID deve avere un numero pari di cifre esadecimali (ad esempio 80001f8880e9c1f96b132c0600000000).</translation>
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="1546" />
         <source>The context engine ID decodes to %1 octets but RFC 3411 bounds snmpEngineID at 5..32.</source>
-        <translation>Il context engine ID viene decodificato in %1 ottetti, ma RFC 3411 limita snmpEngineID a 5..32.</translation>
+        <translation>Il context engine ID si decodifica in %1 ottetti, ma RFC 3411 limita snmpEngineID a 5..32.</translation>
     </message>
 </context>
 <context>
@@ -784,7 +784,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
         <source>Profile "%1" cannot be used yet:
 
 %2</source>
-        <translation>Il profilo "%1" non può ancora essere usato:
+        <translation>Il profilo "%1" non può ancora essere utilizzato:
 
 %2</translation>
     </message>
@@ -811,7 +811,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../agentprofile.cpp" line="745" />
         <source>Select the TLS trust store (a CA file, or type a directory)</source>
-        <translation>Seleziona il trust store TLS (un file CA, oppure digita una directory)</translation>
+        <translation>Seleziona l'archivio attendibile TLS (un file CA o digita una directory)</translation>
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="746" />
@@ -833,7 +833,7 @@ Inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
         <source>Profile "%1" has an invalid port "%2".
 
 A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for notifications.</source>
-        <translation>Il profilo "%1" ha una porta non valida "%2".
+        <translation>Il profilo "%1" ha una porta "%2" non valida.
 
 Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 per le notifiche.</translation>
     </message>
@@ -871,7 +871,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="114" />
         <source>GETBULK response cap (varbinds)</source>
-        <translation>Limite risposta GETBULK (varbind)</translation>
+        <translation>Limite di risposta GETBULK (varbind)</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="121" />
@@ -918,7 +918,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="151" />
         <source>PEM certificate file</source>
-        <translation>File del certificato PEM</translation>
+        <translation>File di certificato PEM</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="156" />
@@ -933,17 +933,17 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="164" />
         <source>PEM private key file</source>
-        <translation>File della chiave privata PEM</translation>
+        <translation>File di chiave privata PEM</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="169" />
         <source>Server private key (PEM)</source>
-        <translation>Chiave privata del server (PEM)</translation>
+        <translation>Chiave privata server (PEM)</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="173" />
         <source>Server key</source>
-        <translation>Chiave del server</translation>
+        <translation>Chiave server</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="174" />
@@ -1090,7 +1090,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="284" />
         <source>Numeric dotted OID, or a name from the loaded MIBs.</source>
-        <translation>OID numerico puntato, oppure un nome dai MIB caricati.</translation>
+        <translation>OID numerico puntato, o un nome dalle MIB caricate.</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="286" />
@@ -1100,12 +1100,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="289" />
         <source>Specific code (v1 custom)</source>
-        <translation>Codice specifico (v1 personalizzato)</translation>
+        <translation>Codice specifico (personalizzato v1)</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="291" />
         <source>empty: the library's default enterprise</source>
-        <translation>vuoto: enterprise predefinito della libreria</translation>
+        <translation>vuoto: enterprise predefinita della libreria</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="293" />
@@ -1115,12 +1115,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="294" />
         <source>Request acknowledgement (inform)</source>
-        <translation>Richiedi conferma (inform)</translation>
+        <translation>Conferma della richiesta (inform)</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="301" />
         <source>One varbind per line, OID=type:value. Types: i integer, u unsigned, s string, x hex, d decimal hex, o object id, t timeticks, a address, b bits, U counter64. The OID is numeric or a name from the loaded MIBs.</source>
-        <translation>Un varbind per riga, OID=tipo:valore. Tipi: i intero, u senza segno, s stringa, x esadecimale, d decimale esadecimale, o id oggetto, t timeticks, a indirizzo, b bits, U counter64. L'OID è numerico o un nome dai MIB caricati.</translation>
+        <translation>Un varbind per riga, OID=tipo:valore. Tipi: i intero, u unsigned, s stringa, x hex, d decimale hex, o object id, t timeticks, a indirizzo, b bit, U counter64. L'OID è numerico o un nome dai MIB caricati.</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="306" />
@@ -1135,12 +1135,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="317" />
         <source>Minimum delay between notifications</source>
-        <translation>Ritardo minimo tra le notifiche</translation>
+        <translation>Ritardo minimo tra notifiche</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="323" />
         <source>Maximum delay between notifications</source>
-        <translation>Ritardo massimo tra le notifiche</translation>
+        <translation>Ritardo massimo tra notifiche</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="329" />
@@ -1167,42 +1167,42 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="459" />
         <source>Not listening: the community is %1 bytes on the wire, over RFC 3584's 255 (non-ASCII characters count more than one byte each).</source>
-        <translation>Non in ascolto: la community occupa %1 byte sulla rete, oltre i 255 di RFC 3584 (i caratteri non ASCII contano più di un byte ciascuno).</translation>
+        <translation>Non in ascolto: la community è di %1 byte sulla rete, oltre i 255 di RFC 3584 (i caratteri non ASCII contano più di un byte ciascuno).</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="497" />
         <source>udp port %1</source>
-        <translation>porta udp %1</translation>
+        <translation>porta UDP %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="498" />
         <source>udp port %1: %2</source>
-        <translation>porta udp %1: %2</translation>
+        <translation>porta UDP %1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="502" />
         <source>tcp port %1</source>
-        <translation>porta tcp %1</translation>
+        <translation>porta TCP %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="503" />
         <source>tcp port %1: %2</source>
-        <translation>porta tcp %1: %2</translation>
+        <translation>porta TCP %1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="508" />
         <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
-        <translation>porta tls %1: TCP e TLS sono entrambi basati su TCP e non possono condividere questa porta; assegnane un'altra a uno dei due</translation>
+        <translation>porta TLS %1: TCP e TLS sono entrambi basati su TCP e non possono condividere questa porta; assegna un'altra porta a uno dei due</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="513" />
         <source>tls port %1</source>
-        <translation>porta tls %1</translation>
+        <translation>porta TLS %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="514" />
         <source>tls port %1: %2</source>
-        <translation>porta tls %1: %2</translation>
+        <translation>porta TLS %1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="522" />
@@ -1222,22 +1222,22 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="539" />
         <source>Cannot listen on udp:%1: %2</source>
-        <translation>Impossibile ascoltare su udp:%1: %2</translation>
+        <translation>Impossibile ascoltare su UDP:%1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="542" />
         <source>Cannot listen on tcp:%1: %2</source>
-        <translation>Impossibile ascoltare su tcp:%1: %2</translation>
+        <translation>Impossibile ascoltare su TCP:%1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="545" />
         <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
-        <translation>Impossibile ascoltare su tls:%1: la porta è in uso dal listener TCP</translation>
+        <translation>Impossibile ascoltare su TLS:%1: la porta è in uso dal listener TCP</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="571" />
         <source>Not listening: the dialog is closed; the ports are released.</source>
-        <translation>Non in ascolto: la finestra di dialogo è chiusa; le porte sono rilasciate.</translation>
+        <translation>Non in ascolto: la finestra di dialogo è chiusa; le porte vengono rilasciate.</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="590" />
@@ -1262,17 +1262,17 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="619" />
         <source>client CA file not readable</source>
-        <translation>file CA del client non leggibile</translation>
+        <translation>file CA client non leggibile</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="622" />
         <source>client CA file holds no PEM certificates</source>
-        <translation>il file CA del client non contiene certificati PEM</translation>
+        <translation>il file CA client non contiene certificati PEM</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="632" />
         <source>a client CA bundle is needed to verify client certificates</source>
-        <translation>serve un bundle CA del client per verificare i certificati client</translation>
+        <translation>serve un bundle CA client per verificare i certificati client</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="640" />
@@ -1292,22 +1292,22 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="699" />
         <source>Requests: %1, answered: %2, dropped: %3</source>
-        <translation>Richieste: %1, evase: %2, scartate: %3</translation>
+        <translation>Richieste: %1, risposte: %2, scartate: %3</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="758" />
         <source>tcp: malformed BER header, connection closed</source>
-        <translation>tcp: intestazione BER malformata, connessione chiusa</translation>
+        <translation>TCP: intestazione BER malformata, connessione chiusa</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="760" />
         <source>tcp: not an SNMP message (tag %1, length %2), connection closed</source>
-        <translation>tcp: non è un messaggio SNMP (tag %1, lunghezza %2), connessione chiusa</translation>
+        <translation>TCP: non è un messaggio SNMP (tag %1, lunghezza %2), connessione chiusa</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="793" />
         <source>Request %1: undecodable datagram, dropped</source>
-        <translation>Richiesta %1: datagramma non decodificabile, scartato</translation>
+        <translation>Richiesta %1: datagramma non decodificabile, scartata</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="803" />
@@ -1322,7 +1322,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="820" />
         <source>v3 is not served</source>
-        <translation>v3 non supportato</translation>
+        <translation>v3 non è gestito</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="821" />
@@ -1347,12 +1347,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="956" />
         <source>The trap OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
-        <translation>L'OID del trap %1 non è né in forma numerica puntata né un nome nelle MIB caricate.</translation>
+        <translation>L'OID del trap %1 non è né in forma numerica puntata né un nome nei MIB caricati.</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="966" />
         <source>The enterprise OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
-        <translation>L'OID enterprise %1 non è né in forma numerica puntata né un nome nelle MIB caricate.</translation>
+        <translation>L'OID enterprise %1 non è né in forma numerica puntata né un nome nei MIB caricati.</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="995" />
@@ -1362,12 +1362,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="1031" />
         <source>The payload line %1 is not OID=type:value.</source>
-        <translation>La riga payload %1 non è OID=type:value.</translation>
+        <translation>La riga del payload %1 non è OID=tipo:valore.</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="1041" />
         <source>The payload OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
-        <translation>L'OID payload %1 non è né in forma numerica puntata né un nome nelle MIB caricate.</translation>
+        <translation>L'OID del payload %1 non è né in forma numerica puntata né un nome nei MIB caricati.</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="1096" />
@@ -1377,7 +1377,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="1099" />
         <source>Inform request %1 timed out</source>
-        <translation>Timeout della richiesta Inform %1</translation>
+        <translation>Richiesta Inform %1: timeout</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="1102" />
@@ -1397,7 +1397,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="1143" />
         <source>Burst finished: %1 sent, %2 dropped of %3</source>
-        <translation>Burst completato: %1 inviati, %2 scartati su %3</translation>
+        <translation>Burst terminato: %1 inviate, %2 scartate su %3</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="1154" />
@@ -1407,12 +1407,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="1167" />
         <source>Notification %1: could not be built: %2</source>
-        <translation>Notifica %1: impossibile costruirla: %2</translation>
+        <translation>Notifica %1: impossibile crearla: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="1169" />
         <source>Burst aborted after %1 sent, %2 dropped</source>
-        <translation>Burst interrotto dopo %1 inviati, %2 scartati</translation>
+        <translation>Burst interrotto dopo %1 inviate, %2 scartate</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="1176" />
@@ -1473,7 +1473,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../discovery.cpp" line="697" />
         <source>Select a valid agent profile before starting a discovery</source>
-        <translation>Seleziona un profilo agente valido prima di avviare una scoperta</translation>
+        <translation>Selezionare un profilo agente valido prima di avviare una scoperta</translation>
     </message>
     <message>
         <location filename="../discovery.cpp" line="728" />
@@ -1499,7 +1499,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../discovery.cpp" line="754" />
         <source>IP address version mismatch: %1 -&gt; %2</source>
-        <translation>Versione dell'indirizzo IP non corrispondente: %1 -&gt; %2</translation>
+        <translation>Versione degli indirizzi IP non corrispondente: %1 -&gt; %2</translation>
     </message>
     <message>
         <location filename="../discovery.cpp" line="769" />
@@ -1510,7 +1510,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../discovery.cpp" line="770" />
         <source>IPv4 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
-        <translation>Indirizzo IPv4 specificato ma il trasporto non è disponibile (vedi menu Opzioni-&gt;Preferenze-&gt;Trasporto)</translation>
+        <translation>Indirizzo IPv4 specificato ma il trasporto non è disponibile (vedere menu Opzioni-&gt;Preferenze-&gt;Trasporto)</translation>
     </message>
     <message>
         <location filename="../discovery.cpp" line="784" />
@@ -1521,7 +1521,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../discovery.cpp" line="785" />
         <source>'To address' must be greater than 'From address'</source>
-        <translation>L'indirizzo 'A' deve essere maggiore dell'indirizzo 'Da'</translation>
+        <translation>'Indirizzo A' deve essere maggiore di 'Indirizzo Da'</translation>
     </message>
     <message>
         <location filename="../discovery.cpp" line="799" />
@@ -1640,7 +1640,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
         <location filename="../manualhelp.cpp" line="51" />
         <location filename="../manualhelp.cpp" line="52" />
         <source>Reference</source>
-        <translation>Riferimento</translation>
+        <translation>Riferimenti</translation>
     </message>
     <message>
         <location filename="../manualhelp.cpp" line="53" />
@@ -1697,7 +1697,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
         <location filename="../mainw.ui" line="471" />
         <source>Discovery</source>
         <extracomment>Scan, probing, IP range search</extracomment>
-        <translation>Rilevamento</translation>
+        <translation>Individuazione</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="492" />
@@ -1713,12 +1713,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="544" />
         <source>Use probe packet for SNMPv3</source>
-        <translation>Usa pacchetto probe per SNMPv3</translation>
+        <translation>Usa pacchetto di sondaggio per SNMPv3</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="563" />
         <source>Use settings from SNMP Agent profile</source>
-        <translation>Usa le impostazioni del profilo Agente SNMP</translation>
+        <translation>Usa impostazioni dal profilo Agente SNMP</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="661" />
@@ -1738,7 +1738,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="783" />
         <source>Local subnet(s)</source>
-        <translation>Sottoreti locali</translation>
+        <translation>Subnet locale/i</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="800" />
@@ -1768,7 +1768,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="848" />
         <source>System Location</source>
-        <translation>Ubicazione sistema</translation>
+        <translation>Posizione sistema</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="853" />
@@ -1783,7 +1783,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="887" />
         <source>Scan</source>
-        <translation>Scansiona</translation>
+        <translation>Scansione</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="35" />
@@ -1825,7 +1825,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="533" />
         <source>Timeout per protocol version</source>
-        <translation>Timeout per versione del protocollo</translation>
+        <translation>Timeout per versione protocollo</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="628" />
@@ -1836,7 +1836,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="838" />
         <source>Uptime</source>
-        <translation>Tempo di attività</translation>
+        <translation>Uptime</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="912" />
@@ -1871,12 +1871,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="996" />
         <source>Notification Type</source>
-        <translation>Tipo notifica</translation>
+        <translation>Tipo di notifica</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1001" />
         <source>Message Type</source>
-        <translation>Tipo messaggio</translation>
+        <translation>Tipo di messaggio</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1006" />
@@ -1911,7 +1911,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1377" />
         <source>Po&amp;lls</source>
-        <translation>S&amp;ondaggi</translation>
+        <translation>So&amp;ndaggi</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1408" />
@@ -1986,12 +1986,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1554" />
         <source>&amp;Check Syntax</source>
-        <translation>&amp;Controlla la sintassi</translation>
+        <translation>&amp;Controlla sintassi</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1557" />
         <source>Run the structural checks and list every finding</source>
-        <translation>Esegui i controlli strutturali ed elenca ogni anomalia</translation>
+        <translation>Esegui i controlli strutturali ed elenca tutti i risultati</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1562" />
@@ -2001,12 +2001,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1565" />
         <source>Re-indent the module the way the RFCs lay it out</source>
-        <translation>Reindenta il modulo come indicato dagli RFC</translation>
+        <translation>Reindenta il modulo secondo lo stile degli RFC</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1574" />
         <source>&amp;Verify MIB Syntax</source>
-        <translation>&amp;Verifica la sintassi MIB</translation>
+        <translation>&amp;Verifica sintassi MIB</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1577" />
@@ -2016,7 +2016,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1582" />
         <source>&amp;Extract MIB Module from RFC…</source>
-        <translation>&amp;Estrai il modulo MIB da un RFC…</translation>
+        <translation>&amp;Estrai modulo MIB da RFC…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1587" />
@@ -2036,12 +2036,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1602" />
         <source>MIB &amp;Editor</source>
-        <translation>MIB &amp;Editor</translation>
+        <translation>&amp;Editor MIB</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1607" />
         <source>&amp;Discovery</source>
-        <translation>&amp;Rilevamento</translation>
+        <translation>&amp;Scoperta</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1612" />
@@ -2056,12 +2056,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1637" />
         <source>&amp;Polls</source>
-        <translation>&amp;Poll</translation>
+        <translation>&amp;Sondaggi</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1652" />
         <source>E&amp;xpand All</source>
-        <translation>E&amp;spandi tutto</translation>
+        <translation>&amp;Espandi tutto</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1657" />
@@ -2152,12 +2152,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1167" />
         <source>Enable SNMP stack logging</source>
-        <translation>Abilita il logging dello stack SNMP</translation>
+        <translation>Abilita il log dello stack SNMP</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1180" />
         <source>Logging levels</source>
-        <translation>Livelli di logging</translation>
+        <translation>Livelli di log</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1201" />
@@ -2322,7 +2322,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1712" />
         <source>Find in Res&amp;ults…</source>
-        <translation>Trova nei ris&amp;ultati…</translation>
+        <translation>Cerca nei ris&amp;ultati…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1742" />
@@ -2360,7 +2360,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../manualhelp.cpp" line="213" />
         <source>SnmpB Manual</source>
-        <translation>Manuale di SnmpB</translation>
+        <translation>Manuale SnmpB</translation>
     </message>
     <message>
         <location filename="../manualhelp.cpp" line="230" />
@@ -2597,7 +2597,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mibeditor.cpp" line="799" />
         <source>Info </source>
-        <translation>Informazioni </translation>
+        <translation>Info </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="813" />
@@ -2688,7 +2688,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mibeditor.cpp" line="253" />
         <source>Unin&amp;dent</source>
-        <translation>Riduci &amp;rientro</translation>
+        <translation>Rimuovi &amp;rientro</translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="267" />
@@ -2703,12 +2703,12 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mibeditor.cpp" line="275" />
         <source>Zoom &amp;In</source>
-        <translation>&amp;Zoom avanti</translation>
+        <translation>Zoom &amp;avanti</translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="276" />
         <source>Zoom &amp;Out</source>
-        <translation>&amp;Zoom indietro</translation>
+        <translation>Zoom &amp;indietro</translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="277" />
@@ -2746,7 +2746,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
         <source>%1 has unsaved changes.
 
 Save them before closing?</source>
-        <translation>%1 ha modifiche non salvate.
+        <translation>%1 contiene modifiche non salvate.
 
 Salvarle prima di chiudere?</translation>
     </message>
@@ -2758,16 +2758,16 @@ Salvarle prima di chiudere?</translation>
     <message>
         <location filename="../mibeditor.cpp" line="591" />
         <source>Replace All cannot run backward when the replacement contains the search text: it would keep finding the text it just inserted. Search forward instead, or use a replacement that does not contain the search text.</source>
-        <translation>Sostituisci tutto non può procedere all'indietro quando la sostituzione contiene il testo cercato: continuerebbe a trovare il testo appena inserito. Cerca in avanti oppure usa una sostituzione che non contenga il testo cercato.</translation>
+        <translation>Sostituisci tutto non può procedere all'indietro quando il testo di sostituzione contiene il testo cercato: continuerebbe a trovare il testo appena inserito. Cerca in avanti oppure usa un testo di sostituzione che non contenga il testo cercato.</translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="735" />
         <source>%1 is read-only.
 
 Save a copy into your MIB collection instead.</source>
-        <translation>%1 è in sola lettura.
+        <translation>%1 è di sola lettura.
 
-Salvane invece una copia nella raccolta MIB.</translation>
+Salva invece una copia nella raccolta MIB.</translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="745" />
@@ -2793,12 +2793,12 @@ Salvane invece una copia nella raccolta MIB.</translation>
     <message>
         <location filename="../mibeditor.cpp" line="837" />
         <source>Starting MIB verification…</source>
-        <translation>Avvio verifica MIB…</translation>
+        <translation>Avvio della verifica MIB…</translation>
     </message>
     <message>
         <location filename="../mibverify.cpp" line="44" />
         <source>The MIB verifier could not complete its check.</source>
-        <translation>Il verificatore MIB non è riuscito a completare il controllo.</translation>
+        <translation>Il verificatore MIB non ha potuto completare il controllo.</translation>
     </message>
     <message>
         <location filename="../mibverify.cpp" line="53" />
@@ -2844,7 +2844,7 @@ Salvane invece una copia nella raccolta MIB.</translation>
     <message>
         <location filename="../mibeditor.cpp" line="1002" />
         <source>Structural checks: braces, strings, IMPORTS, OID parents, keyword values. "Verify MIB" runs the real compiler on the saved file.</source>
-        <translation>Controlli strutturali: parentesi graffe, stringhe, IMPORTS, OID padre, valori delle parole chiave. "Verifica MIB" esegue il compilatore reale sul file salvato.</translation>
+        <translation>Controlli strutturali: parentesi graffe, stringhe, IMPORTS, OID genitori, valori delle parole chiave. "Verifica MIB" esegue il compilatore reale sul file salvato.</translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="1008" />
@@ -2915,7 +2915,7 @@ Salvane invece una copia nella raccolta MIB.</translation>
         <location filename="../mibeditor.cpp" line="1232" />
         <location filename="../mibeditor.cpp" line="1359" />
         <source>SnmpB: Extract MIB from RFC</source>
-        <translation>SnmpB: Estrazione MIB da RFC</translation>
+        <translation>SnmpB: Estrai MIB da RFC</translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1131" />
@@ -2933,21 +2933,21 @@ Salvane invece una copia nella raccolta MIB.</translation>
         <location filename="../mibeditor.cpp" line="1147" />
         <source>No directory selected. Aborting.
 </source>
-        <translation>Nessuna directory selezionata. Annullamento in corso.
+        <translation>Nessuna directory selezionata. Interruzione.
 </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1155" />
         <source>Directory not writable by this user. Aborting.
 </source>
-        <translation>Directory non scrivibile da questo utente. Annullamento in corso.
+        <translation>Directory non scrivibile da questo utente. Interruzione.
 </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1189" />
         <source>Cannot create file %1: %2. Abort.
 </source>
-        <translation>Impossibile creare il file %1: %2. Annullamento in corso.
+        <translation>Impossibile creare il file %1: %2. Interruzione.
 </translation>
     </message>
     <message>
@@ -2971,14 +2971,14 @@ Salvane invece una copia nella raccolta MIB.</translation>
         <location filename="../mibeditor.cpp" line="1233" />
         <source>Cannot create file %1: %2. Skipping.
 </source>
-        <translation>Impossibile creare il file %1: %2. Verrà ignorato.
+        <translation>Impossibile creare il file %1: %2. Salto.
 </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="1361" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation><numerusform>Sono stati estratti %n moduli MIB. Sono stati creati i seguenti moduli MIB: %1</numerusform><numerusform>Sono stati estratti %n moduli MIB. Sono stati creati i seguenti moduli MIB: %1</numerusform></translation>
+        <translation><numerusform>Sono stati estratti %n moduli MIB. Sono stati creati i seguenti moduli MIB: %1</numerusform><numerusform>%n moduli MIB sono stati estratti. Sono stati creati i seguenti moduli MIB: %1</numerusform></translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1379" />
@@ -3001,7 +3001,7 @@ Salvane invece una copia nella raccolta MIB.</translation>
     <message>
         <location filename="../mibimport.cpp" line="63" />
         <source>Select the MIB files a vendor shipped. Each file is read for its declared module name, copied into your MIB collection (or used where it is), indexed and compiled. Missing imports are reported before anything is loaded.</source>
-        <translation>Seleziona i file MIB forniti da un produttore. Ogni file viene letto per il nome di modulo dichiarato, copiato nella raccolta MIB (o usato nella posizione in cui si trova), indicizzato e compilato. Le importazioni mancanti vengono segnalate prima che qualsiasi elemento venga caricato.</translation>
+        <translation>Seleziona i file MIB forniti da un fornitore. Ogni file viene letto per ricavarne il nome del modulo dichiarato, copiato nella raccolta MIB (o usato dove si trova), indicizzato e compilato. Le importazioni mancanti vengono segnalate prima di caricare qualsiasi cosa.</translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="75" />
@@ -3031,7 +3031,7 @@ Salvane invece una copia nella raccolta MIB.</translation>
     <message>
         <location filename="../mibimport.cpp" line="98" />
         <source>&amp;Use the files where they are (adds their folder to the MIB search path)</source>
-        <translation>&amp;Usa i file dove si trovano (aggiunge la loro cartella al percorso di ricerca MIB)</translation>
+        <translation>&amp;Usa i file dove si trovano (aggiunge la loro cartella al percorso di ricerca dei MIB)</translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="111" />
@@ -3071,7 +3071,7 @@ Salvane invece una copia nella raccolta MIB.</translation>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="219" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation><numerusform>%n file verrà saltato (non è un MIB)</numerusform><numerusform>%n file verranno saltati (non è un MIB)</numerusform></translation>
+        <translation><numerusform>%n file verrà ignorato (non è un MIB)</numerusform><numerusform>%n file verranno ignorati (non è un MIB)</numerusform></translation>
     </message>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="221" />
@@ -3086,7 +3086,7 @@ Salvane invece una copia nella raccolta MIB.</translation>
     <message>
         <location filename="../mibimport.cpp" line="235" />
         <source>skipped — %1</source>
-        <translation>saltato — %1</translation>
+        <translation>ignorato — %1</translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="250" />
@@ -3135,7 +3135,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../mibimport.cpp" line="380" />
         <source>Shadowed by a copy earlier on the MIB search path:</source>
-        <translation>Oscurati da una copia precedente nel percorso di ricerca MIB:</translation>
+        <translation>Oscurato da una copia precedente nel percorso di ricerca dei MIB:</translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="399" />
@@ -3160,7 +3160,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../mibimport.cpp" line="455" />
         <source>These modules are imported but not in the MIB library:</source>
-        <translation>Questi moduli sono importati ma non sono presenti nella libreria MIB:</translation>
+        <translation>Questi moduli sono importati ma non sono nella libreria MIB:</translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="457" />
@@ -3170,7 +3170,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../mibimport.cpp" line="461" />
         <source>Locate…</source>
-        <translation>Individua…</translation>
+        <translation>Trova…</translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="462" />
@@ -3180,7 +3180,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../mibimport.cpp" line="470" />
         <source>Locate Missing MIB Modules</source>
-        <translation>Individua i moduli MIB mancanti</translation>
+        <translation>Trova i moduli MIB mancanti</translation>
     </message>
 </context>
 <context>
@@ -3268,7 +3268,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../miblibrary.cpp" line="119" />
         <source>Show the file in the system file manager</source>
-        <translation>Mostra il file nel file manager di sistema</translation>
+        <translation>Mostra il file nel gestore di file di sistema</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="120" />
@@ -3288,7 +3288,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../miblibrary.cpp" line="196" />
         <source>Shadowed</source>
-        <translation>Oscurato</translation>
+        <translation>Mascherato</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="201" />
@@ -3323,7 +3323,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../miblibrary.cpp" line="254" />
         <source>Not in use: the module is already defined by %1, which comes earlier on the MIB search path.</source>
-        <translation>Non in uso: il modulo è già definito da %1, che compare prima nel percorso di ricerca dei MIB.</translation>
+        <translation>Non in uso: il modulo è già definito da %1, che precede nel percorso di ricerca dei MIB.</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="288" />
@@ -3333,7 +3333,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../miblibrary.cpp" line="293" />
         <source> · %1 shadowed</source>
-        <translation> · %1 oscurati</translation>
+        <translation> · %1 mascherati</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="295" />
@@ -3373,7 +3373,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../miblibrary.cpp" line="391" />
         <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(not in use)&lt;/span&gt;</source>
-        <translation>&lt;b&gt;Oscurato da:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(non in uso)&lt;/span&gt;</translation>
+        <translation>&lt;b&gt;Nascosto da:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(non in uso)&lt;/span&gt;</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="394" />
@@ -3393,7 +3393,7 @@ Sostituirlo?</translation>
     <message>
         <location filename="../miblibrary.cpp" line="437" />
         <source>Load the module to read its DESCRIPTION.</source>
-        <translation>Carica il modulo per leggere la sua DESCRIPTION.</translation>
+        <translation>Carica il modulo per leggerne la DESCRIPTION.</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="476" />
@@ -3445,11 +3445,11 @@ Scarica prima i moduli che lo importano.</translation>
 %1
 
 Use Unload to stop compiling a module, or Import a copy -- a file in your collection shadows the bundled one with the same module name.</source>
-        <translation>Questi moduli non sono nella tua raccolta MIB, quindi i loro file vengono lasciati invariati:
+        <translation>Questi moduli non sono nella tua raccolta MIB, quindi i loro file vengono lasciati intatti:
 
 %1
 
-Usa Scarica per interrompere la compilazione di un modulo, oppure Importa una copia -- un file nella tua raccolta oscura quello incluso con lo stesso nome di modulo.</translation>
+Usa Scarica per interrompere la compilazione di un modulo, oppure Importa una copia -- un file nella tua raccolta nasconde quello incluso con lo stesso nome del modulo.</translation>
     </message>
     <message numerus="yes">
         <location filename="../miblibrary.cpp" line="617" />
@@ -3512,13 +3512,13 @@ Usa Scarica per interrompere la compilazione di un modulo, oppure Importa una co
         <location filename="../mibmodule.cpp" line="703" />
         <source>Unknown OID %1
 Attempt to load MIB module %2 where this OID is defined?</source>
-        <translation>OID %1 sconosciuto
+        <translation>OID sconosciuto %1
 Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation>
     </message>
     <message>
         <location filename="../mibmodule.cpp" line="702" />
         <source>SnmpB automatic MIB loading</source>
-        <translation>Caricamento automatico dei MIB di SnmpB</translation>
+        <translation>Caricamento automatico MIB di SnmpB</translation>
     </message>
 </context>
 <context>
@@ -3548,12 +3548,12 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../mibselection.cpp" line="226" />
         <source>Select an object in the MIB tree or a result row first</source>
-        <translation>Seleziona prima un oggetto nell'albero MIB o una riga dei risultati</translation>
+        <translation>Seleziona prima un oggetto nell'albero MIB o una riga di risultato</translation>
     </message>
     <message>
         <location filename="../mibselection.cpp" line="332" />
         <source>%1 does not fit an OBJECT IDENTIFIER subidentifier.</source>
-        <translation>%1 non rientra in un sottoidentificatore OBJECT IDENTIFIER.</translation>
+        <translation>%1 non è valido come sottoidentificatore di OBJECT IDENTIFIER.</translation>
     </message>
     <message>
         <location filename="../mibselection.cpp" line="433" />
@@ -3604,7 +3604,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
         <location filename="../mibview.cpp" line="454" />
         <location filename="../mibview.cpp" line="463" />
         <source>Prompt for Instance…</source>
-        <translation>Richiedi l'istanza…</translation>
+        <translation>Richiedi istanza…</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="461" />
@@ -3615,7 +3615,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../mibview.cpp" line="470" />
         <source>Set…</source>
-        <translation>Imposta…</translation>
+        <translation>Set…</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="477" />
@@ -3625,12 +3625,12 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../mibview.cpp" line="479" />
         <source>Add to Watches</source>
-        <translation>Aggiungi all'elenco di osservazione</translation>
+        <translation>Aggiungi ai monitoraggi</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="484" />
         <source>Pin this object's instance in the watch list (a scalar is read in one GET)</source>
-        <translation>Fissa l'istanza di questo oggetto nell'elenco di osservazione (uno scalare viene letto con una singola GET)</translation>
+        <translation>Fissa l'istanza di questo oggetto nell'elenco dei monitoraggi (uno scalare viene letto con un GET)</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="752" />
@@ -3689,7 +3689,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../netaddress.cpp" line="231" />
         <source>"%1" is a valid DNS name but this machine cannot resolve it. Check the spelling, or enter the numeric address (for example 192.0.2.10).</source>
-        <translation>"%1" è un nome DNS valido ma questa macchina non riesce a risolverlo. Controlla l'ortografia oppure inserisci l'indirizzo numerico (ad esempio 192.0.2.10).</translation>
+        <translation>"%1" è un nome DNS valido, ma questa macchina non riesce a risolverlo. Controlla l'ortografia oppure inserisci l'indirizzo numerico (ad esempio 192.0.2.10).</translation>
     </message>
     <message>
         <location filename="../netaddress.cpp" line="242" />
@@ -3699,7 +3699,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../netaddress.cpp" line="248" />
         <source>The agent address contains "/". The port has its own field; remove the "/" and the number after it.</source>
-        <translation>L'indirizzo dell'agente contiene "/". La porta ha un campo dedicato; rimuovi "/" e il numero che lo segue.</translation>
+        <translation>L'indirizzo dell'agente contiene "/". La porta ha un campo separato; rimuovi "/" e il numero che lo segue.</translation>
     </message>
     <message>
         <location filename="../netaddress.cpp" line="259" />
@@ -3709,7 +3709,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../netaddress.cpp" line="264" />
         <source>"%1" is neither an IP address nor a DNS name. A DNS name is made of letters, digits, hyphens and underscores, separated by dots (for example switch-01.example.net).</source>
-        <translation>"%1" non è né un indirizzo IP né un nome DNS. Un nome DNS è composto da lettere, cifre, trattini e trattini bassi, separati da punti (ad esempio switch-01.example.net).</translation>
+        <translation>"%1" non è né un indirizzo IP né un nome DNS. Un nome DNS è composto da lettere, cifre, trattini e underscore, separati da punti (ad esempio switch-01.example.net).</translation>
     </message>
 </context>
 <context>
@@ -3723,7 +3723,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../objectdetails.cpp" line="42" />
         <source>Copy the numeric object identifier to the clipboard</source>
-        <translation>Copia negli appunti l'identificatore numerico dell'oggetto</translation>
+        <translation>Copia l'identificatore numerico dell'oggetto negli appunti</translation>
     </message>
     <message>
         <location filename="../objectdetails.cpp" line="52" />
@@ -3816,7 +3816,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="16" />
         <source>1.3.6.1.2.1.1.5.0 — select a tree node or a result row, or type an OID</source>
-        <translation>1.3.6.1.2.1.1.5.0 — selezionare un nodo dell'albero o una riga di risultato, oppure digitare un OID</translation>
+        <translation>1.3.6.1.2.1.1.5.0 — seleziona un nodo dell'albero o una riga dei risultati, oppure digita un OID</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="25" />
@@ -3831,7 +3831,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="28" />
         <source>GET the instance in the OID field (Enter)</source>
-        <translation>Esegue GET sull'istanza nel campo OID (Invio)</translation>
+        <translation>Esegue GET dell'istanza nel campo OID (Invio)</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="30" />
@@ -3861,7 +3861,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="37" />
         <source>Walk every instance at or below the OID</source>
-        <translation>Esegue il walk di ogni istanza uguale o inferiore all'OID</translation>
+        <translation>Esegue Walk su ogni istanza pari o inferiore all'OID</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="39" />
@@ -3871,7 +3871,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="40" />
         <source>Open the type-aware value editor and send a SET</source>
-        <translation>Apre l'editor dei valori sensibile al tipo e invia un SET</translation>
+        <translation>Apre l'editor di valori con riconoscimento del tipo e invia un SET</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="42" />
@@ -3909,7 +3909,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="300" />
         <source>Create a new poll</source>
-        <translation>Crea un nuovo poll</translation>
+        <translation>Crea un nuovo polling</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="301" />
@@ -3919,7 +3919,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="302" />
         <source>Edit the selected poll</source>
-        <translation>Modifica il poll selezionato</translation>
+        <translation>Modifica il polling selezionato</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="303" />
@@ -3931,7 +3931,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="304" />
         <source>Run or pause the selected poll</source>
-        <translation>Avvia o sospende il poll selezionato</translation>
+        <translation>Avvia o sospende il polling selezionato</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="305" />
@@ -3941,7 +3941,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="306" />
         <source>Delete the selected poll (Delete)</source>
-        <translation>Elimina il poll selezionato (Canc)</translation>
+        <translation>Elimina il polling selezionato (Canc)</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="307" />
@@ -3951,7 +3951,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="308" />
         <source>Write the selected poll's samples to a CSV file</source>
-        <translation>Scrive i campioni del poll selezionato in un file CSV</translation>
+        <translation>Scrive i campioni del polling selezionato in un file CSV</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="313" />
@@ -3977,7 +3977,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="320" />
         <source>Polls</source>
-        <translation>Poll</translation>
+        <translation>Polling</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="331" />
@@ -4002,22 +4002,22 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="345" />
         <source>Poll statistics</source>
-        <translation>Statistiche del poll</translation>
+        <translation>Statistiche polling</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="422" />
         <source>No polls defined. Create one with New.</source>
-        <translation>Nessun poll definito. Crearne uno con Nuovo.</translation>
+        <translation>Nessun polling definito. Creane uno con Nuovo.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="444" />
         <source>%1 polls restored from the previous session.</source>
-        <translation>%1 poll ripristinati dalla sessione precedente.</translation>
+        <translation>%1 polling ripristinati dalla sessione precedente.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="487" />
         <source>Sto&amp;p</source>
-        <translation>Interro&amp;mpi</translation>
+        <translation>Interrom&amp;pi</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="505" />
@@ -4037,42 +4037,42 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="530" />
         <source>There is no agent profile yet. Create one under Tools → Agent Profiles, then create the poll.</source>
-        <translation>Non esiste ancora alcun profilo agente. Creane uno in Strumenti → Profili agente, poi crea il polling.</translation>
+        <translation>Non esiste ancora un profilo agente. Creane uno in Strumenti → Profili agente, poi crea il sondaggio.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="563" />
         <source>Created poll %1 with %2 series.</source>
-        <translation>Creato il polling %1 con %2 serie.</translation>
+        <translation>Creato il sondaggio %1 con %2 serie.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="573" />
         <source>No poll selected. Select a poll, then edit it.</source>
-        <translation>Nessun polling selezionato. Seleziona un polling, poi modificalo.</translation>
+        <translation>Nessun sondaggio selezionato. Seleziona un sondaggio, poi modificalo.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="608" />
         <source>Saved poll %1.</source>
-        <translation>Salvato il polling %1.</translation>
+        <translation>Sondaggio %1 salvato.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="624" />
         <source>Poll %1 is running; the chart fills every %2 s.</source>
-        <translation>Il polling %1 è in esecuzione; il grafico si aggiorna ogni %2 s.</translation>
+        <translation>Il sondaggio %1 è in esecuzione; il grafico si popola ogni %2 s.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="630" />
         <source>Poll %1 is stopped. Its samples stay until the application closes.</source>
-        <translation>Il polling %1 è arrestato. I suoi campioni restano fino alla chiusura dell'applicazione.</translation>
+        <translation>Il sondaggio %1 è arrestato. I suoi campioni restano finché l'applicazione non viene chiusa.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="644" />
         <source>No poll selected. Select a poll, then remove it.</source>
-        <translation>Nessun polling selezionato. Seleziona un polling, poi rimuovilo.</translation>
+        <translation>Nessun sondaggio selezionato. Seleziona un sondaggio, poi rimuovilo.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="655" />
         <source>Removed poll %1.</source>
-        <translation>Rimosso il polling %1.</translation>
+        <translation>Sondaggio %1 rimosso.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="699" />
@@ -4082,7 +4082,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="728" />
         <source>The agent answered with a value that is not a number (%1). Only counters, gauges, integers and time ticks can be charted.</source>
-        <translation>L'agente ha risposto con un valore che non è un numero (%1). Solo contatori, gauge, interi e tick temporali possono essere rappresentati in un grafico.</translation>
+        <translation>L'agente ha risposto con un valore non numerico (%1). Solo contatori, gauge, interi e time tick possono essere rappresentati in un grafico.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="830" />
@@ -4102,7 +4102,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="870" />
         <source>Poll</source>
-        <translation>Polling</translation>
+        <translation>Sondaggio</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="870" />
@@ -4122,12 +4122,12 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../pollpanel.cpp" line="891" />
         <source>%1 has no samples yet. Start the poll and export after it has run.</source>
-        <translation>%1 non ha ancora campioni. Avvia il polling ed esporta dopo la sua esecuzione.</translation>
+        <translation>%1 non ha ancora campioni. Avvia il polling ed esporta dopo che è stato eseguito.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="902" />
         <source>Export poll samples</source>
-        <translation>Esporta i campioni del polling</translation>
+        <translation>Esporta campioni del polling</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="903" />
@@ -4170,12 +4170,12 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../preferences.ui" line="113" />
         <source>Enable Internet Protocol v4 (IPv4)</source>
-        <translation>Abilita Internet Protocol v4 (IPv4)</translation>
+        <translation>Abilita protocollo Internet v4 (IPv4)</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="120" />
         <source>Enable Internet Protocol v6 (IPv6)</source>
-        <translation>Abilita Internet Protocol v6 (IPv6)</translation>
+        <translation>Abilita protocollo Internet v6 (IPv6)</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="165" />
@@ -4205,7 +4205,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../preferences.ui" line="275" />
         <source>Reset to defaults</source>
-        <translation>Ripristina valori predefiniti</translation>
+        <translation>Ripristina impostazioni predefinite</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="286" />
@@ -4235,32 +4235,32 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../preferences.ui" line="353" />
         <source>Trap listening ports</source>
-        <translation>Porte di ascolto trap</translation>
+        <translation>Porte di ascolto delle trap</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="387" />
         <source>IPv4 port number</source>
-        <translation>Numero di porta IPv4</translation>
+        <translation>Numero porta IPv4</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="411" />
         <source>IPv6 port number</source>
-        <translation>Numero di porta IPv6</translation>
+        <translation>Numero porta IPv6</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="425" />
         <source>Display</source>
-        <translation>Visualizzazione</translation>
+        <translation>Visualizza</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="446" />
         <source>Show agent hostname (DNS resolve)</source>
-        <translation>Mostra il nome host dell'agente (risoluzione DNS)</translation>
+        <translation>Mostra nome host dell'agente (risoluzione DNS)</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="453" />
         <source>Always expand trap content bindings</source>
-        <translation>Espandi sempre i binding del contenuto delle trap</translation>
+        <translation>Espandi sempre le associazioni del contenuto delle trap</translation>
     </message>
     <message>
         <location filename="../preferences.cpp" line="88" />
@@ -4292,7 +4292,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
         <source>SnmpB transport protocol has changed.
 Please restart SnmpB for the changes to take effect.</source>
         <translation>Il protocollo di trasporto di SnmpB è cambiato.
-Riavviare SnmpB per rendere effettive le modifiche.</translation>
+Riavviare SnmpB per applicare le modifiche.</translation>
     </message>
     <message>
         <location filename="../preferences.cpp" line="258" />
@@ -4310,7 +4310,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 
 %1
 
-Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo (ad esempio /usr/share/snmp/mibs).</translation>
+Usa Aggiungi per scegliere una directory, oppure scrivi il percorso completo (ad esempio /usr/share/snmp/mibs).</translation>
     </message>
     <message>
         <location filename="../preferences.cpp" line="376" />
@@ -4325,24 +4325,24 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../preferences.cpp" line="443" />
         <source>Your MIB collection. Imports and editor saves go here, and it always comes first.</source>
-        <translation>La tua raccolta MIB. Le importazioni e i salvataggi dall'editor finiscono qui, ed è sempre la prima.</translation>
+        <translation>La tua raccolta MIB. Le importazioni e i salvataggi dell'editor vanno qui, e ha sempre la precedenza.</translation>
     </message>
     <message>
         <location filename="../preferences.cpp" line="408" />
         <source>SnmpB warning</source>
-        <translation>Avviso di SnmpB</translation>
+        <translation>Avviso SnmpB</translation>
     </message>
     <message>
         <location filename="../preferences.cpp" line="518" />
         <location filename="../preferences.cpp" line="532" />
         <source>SnmpB error</source>
-        <translation>Errore di SnmpB</translation>
+        <translation>Errore SnmpB</translation>
     </message>
     <message>
         <location filename="../preferences.cpp" line="519" />
         <location filename="../preferences.cpp" line="533" />
         <source>Must enable at least one transport protocol.</source>
-        <translation>È necessario abilitare almeno un protocollo di trasporto.</translation>
+        <translation>Deve essere abilitato almeno un protocollo di trasporto.</translation>
     </message>
 </context>
 <context>
@@ -4350,12 +4350,12 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../main.cpp" line="130" />
         <source>SNMP MIB browser, editor and trap receiver</source>
-        <translation>Browser, editor e ricevitore di trap per MIB SNMP</translation>
+        <translation>Browser MIB SNMP, editor e ricevitore di trap</translation>
     </message>
     <message>
         <location filename="../main.cpp" line="134" />
         <source>MIB module file to open in the editor</source>
-        <translation>File di modulo MIB da aprire nell'editor</translation>
+        <translation>File modulo MIB da aprire nell'editor</translation>
     </message>
     <message>
         <location filename="../mibindex.cpp" line="109" />
@@ -4365,17 +4365,17 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../mibindex.cpp" line="124" />
         <source>not a MIB: file is too short</source>
-        <translation>non è un MIB: il file è troppo corto</translation>
+        <translation>non è una MIB: il file è troppo corto</translation>
     </message>
     <message>
         <location filename="../mibindex.cpp" line="125" />
         <source>not a MIB: no "DEFINITIONS ::= BEGIN"</source>
-        <translation>non è un MIB: manca "DEFINITIONS ::= BEGIN"</translation>
+        <translation>non è una MIB: manca "DEFINITIONS ::= BEGIN"</translation>
     </message>
     <message>
         <location filename="../miblint.cpp" line="344" />
         <source>"%1 DEFINITIONS ::= BEGIN" is missing: this is not a MIB module.</source>
-        <translation>Manca "%1 DEFINITIONS ::= BEGIN": questo non è un modulo MIB.</translation>
+        <translation>"%1 DEFINITIONS ::= BEGIN" manca: questo non è un modulo MIB.</translation>
     </message>
     <message>
         <location filename="../miblint.cpp" line="346" />
@@ -4405,7 +4405,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../miblint.cpp" line="414" />
         <source>This "{" is never closed. The usual cause is a missing OID assignment or a stray brace in a DESCRIPTION.</source>
-        <translation>Questa "{" non viene mai chiusa. La causa più comune è un'assegnazione OID mancante o una graffa di troppo in una DESCRIPTION.</translation>
+        <translation>Questa "{" non viene mai chiusa. La causa abituale è un'assegnazione OID mancante o una graffa di troppo in una DESCRIPTION.</translation>
     </message>
     <message>
         <location filename="../miblint.cpp" line="422" />
@@ -4420,7 +4420,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../miblint.cpp" line="442" />
         <source>Imports from "%1", which is not in the MIB library. Import it, or the module cannot compile.</source>
-        <translation>Importa da "%1", che non è nella libreria MIB. Importalo, altrimenti il modulo non potrà essere compilato.</translation>
+        <translation>Importazioni da "%1", che non è nella libreria MIB. Importalo, oppure il modulo non può essere compilato.</translation>
     </message>
     <message>
         <location filename="../miblint.cpp" line="474" />
@@ -4431,7 +4431,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../miblint.cpp" line="490" />
         <source>Object names start with a lowercase letter by convention.</source>
-        <translation>Per convenzione i nomi degli oggetti iniziano con una lettera minuscola.</translation>
+        <translation>Per convenzione, i nomi degli oggetti iniziano con una lettera minuscola.</translation>
     </message>
     <message>
         <location filename="../miblint.cpp" line="530" />
@@ -4481,7 +4481,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../miblint.cpp" line="701" />
         <source>Text after "END". Everything here is ignored by the compiler.</source>
-        <translation>Testo dopo "END". Tutto il testo che segue viene ignorato dal compilatore.</translation>
+        <translation>Testo dopo "END". Tutto ciò che segue è ignorato dal compilatore.</translation>
     </message>
     <message>
         <location filename="../trapreceiver.cpp" line="72" />
@@ -4492,7 +4492,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../trapreceiver.cpp" line="73" />
         <source>the port needs a privilege this user does not have</source>
-        <translation>la porta richiede un privilegio che questo utente non possiede</translation>
+        <translation>la porta richiede un privilegio che questo utente non ha</translation>
     </message>
     <message>
         <location filename="../trapreceiver.cpp" line="74" />
@@ -4503,7 +4503,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../trapreceiver.cpp" line="80" />
         <source>the port needs a privilege this user does not have (ports below 1024)</source>
-        <translation>la porta richiede un privilegio che questo utente non possiede (porte inferiori a 1024)</translation>
+        <translation>la porta richiede un privilegio che questo utente non ha (porte inferiori a 1024)</translation>
     </message>
     <message>
         <location filename="../trapreceiver.cpp" line="88" />
@@ -4525,7 +4525,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../bookmarks.cpp" line="63" />
         <source>Object identifier</source>
-        <translation>Identificatore oggetto</translation>
+        <translation>Identificatore di oggetto</translation>
     </message>
     <message>
         <location filename="../bookmarks.cpp" line="71" />
@@ -4597,7 +4597,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../bookmarks.cpp" line="305" />
         <source>No bookmarks yet</source>
-        <translation>Ancora nessun segnalibro</translation>
+        <translation>Nessun segnalibro</translation>
     </message>
     <message>
         <location filename="../bookmarks.cpp" line="317" />
@@ -4607,12 +4607,12 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../bookmarks.cpp" line="320" />
         <source>current</source>
-        <translation>attuale</translation>
+        <translation>corrente</translation>
     </message>
     <message>
         <location filename="../bookmarks.cpp" line="336" />
         <source>The OID field is empty. Select an object in the MIB tree or a result row, or type an OID, then bookmark it again.</source>
-        <translation>Il campo OID è vuoto. Seleziona un oggetto nell'albero MIB o una riga di risultato, oppure digita un OID, quindi aggiungilo di nuovo ai segnalibri.</translation>
+        <translation>Il campo OID è vuoto. Seleziona un oggetto nell'albero MIB o una riga dei risultati, oppure digita un OID, quindi aggiungilo di nuovo ai segnalibri.</translation>
     </message>
     <message>
         <location filename="../bookmarkstore.cpp" line="12" />
@@ -4662,7 +4662,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../pollpanel.cpp" line="134" />
         <source>Object identifier to add</source>
-        <translation>Identificatore oggetto da aggiungere</translation>
+        <translation>Identificatore di oggetto da aggiungere</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="142" />
@@ -4677,7 +4677,7 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../pollpanel.cpp" line="144" />
         <source>Add the OID the address bar currently shows</source>
-        <translation>Aggiungi l'OID mostrato nella barra degli indirizzi</translation>
+        <translation>Aggiungi l'OID attualmente mostrato nella barra degli indirizzi</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="150" />
@@ -4717,12 +4717,12 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../pollstore.cpp" line="54" />
         <source>The poll name is empty. Give the poll a name that says what it watches.</source>
-        <translation>Il nome dell'interrogazione è vuoto. Assegna all'interrogazione un nome che indichi cosa monitora.</translation>
+        <translation>Il nome del sondaggio è vuoto. Assegna al sondaggio un nome che indichi cosa monitora.</translation>
     </message>
     <message>
         <location filename="../pollstore.cpp" line="61" />
         <source>A poll named "%1" already exists. Choose a different name.</source>
-        <translation>Un'interrogazione denominata "%1" esiste già. Scegli un nome diverso.</translation>
+        <translation>Esiste già un sondaggio denominato "%1". Scegli un nome diverso.</translation>
     </message>
     <message>
         <location filename="../pollstore.cpp" line="68" />
@@ -4732,23 +4732,23 @@ Usare Aggiungi per scegliere una directory, oppure scrivere il percorso completo
     <message>
         <location filename="../pollstore.cpp" line="83" />
         <source>The poll has no agent. Add at least one agent profile to poll.</source>
-        <translation>L'interrogazione non ha agenti. Aggiungi almeno un profilo agente all'interrogazione.</translation>
+        <translation>Il sondaggio non ha agenti. Aggiungi almeno un profilo agente da interrogare.</translation>
     </message>
     <message>
         <location filename="../pollstore.cpp" line="86" />
         <source>The poll has no variable. Add at least one OID to poll.</source>
-        <translation>L'interrogazione non ha variabili. Aggiungi almeno un OID all'interrogazione.</translation>
+        <translation>Il sondaggio non ha variabili. Aggiungi almeno un OID da interrogare.</translation>
     </message>
     <message>
         <location filename="../pollstore.cpp" line="97" />
         <source>%1 on %2 appears twice in the variable list. Remove the duplicate.</source>
-        <translation>%1 su %2 è presente due volte nell'elenco delle variabili. Rimuovi il duplicato.</translation>
+        <translation>%1 su %2 compare due volte nell'elenco delle variabili. Rimuovi il duplicato.</translation>
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="40" />
         <location filename="../usmprofile.cpp" line="28" />
         <source>No operating-system credential store is available here, so the %1 stay on disk as plain text, readable only by your user account. A machine with a keyring or keychain stores them encrypted.</source>
-        <translation>Non è disponibile alcun archivio credenziali del sistema operativo, quindi %1 restano su disco come testo in chiaro, leggibili solo dal tuo account utente. Un computer con keyring o portachiavi li memorizza in forma cifrata.</translation>
+        <translation>Non è disponibile alcun archivio delle credenziali del sistema operativo, quindi le %1 restano sul disco in chiaro e sono accessibili solo al tuo account utente. Un computer con keyring o portachiavi le archivia cifrate.</translation>
     </message>
     <message>
         <location filename="../snmpsession.cpp" line="34" />
@@ -4811,12 +4811,12 @@ Interruzione.</translation>
     <message>
         <location filename="../agentsimsender.cpp" line="251" />
         <source>SNMPv1 has no confirmed notifications; an inform needs v2c or v3.</source>
-        <translation>SNMPv1 non ha notifiche confermate; un inform richiede v2c o v3.</translation>
+        <translation>SNMPv1 non dispone di notifiche confermate; un inform richiede v2c o v3.</translation>
     </message>
     <message>
         <location filename="../agentsimsender.cpp" line="276" />
         <source>The enterprise OID %1 is not numeric dotted form.</source>
-        <translation>L'OID enterprise %1 non è in forma numerica puntata.</translation>
+        <translation>L'OID enterprise %1 non è in notazione numerica puntata.</translation>
     </message>
     <message>
         <location filename="../agentsimsender.cpp" line="300" />
@@ -4852,12 +4852,12 @@ Interruzione.</translation>
         <location filename="../snmpengine_snmpplusplus.cpp" line="215" />
         <location filename="../snmpengine_snmpplusplus.cpp" line="521" />
         <source>The engine is not bound to a target</source>
-        <translation>L'engine non è associato a una destinazione</translation>
+        <translation>L'engine non è associato a una destinazione.</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="242" />
         <source>The request is not a command the engine can send</source>
-        <translation>La richiesta non è un comando che l'engine può inviare</translation>
+        <translation>La richiesta non è un comando che l'engine può inviare.</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="386" />
@@ -4865,10 +4865,10 @@ Interruzione.</translation>
 %3
 
 Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>L'agente su %1:%2 non ha risposto alla richiesta engine ID RFC 5343:
+        <translation>L'agente su %1:%2 non ha risposto alla richiesta engine-ID RFC 5343:
 %3
 
-O la connessione TLS non è mai stata stabilita, oppure è stata stabilita e l'agente non risponde a snmpEngineID.0. Verifica che l'agente esponga TLS su quella porta e che consideri attendibile questo certificato client; se entrambe le condizioni sono vere, inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
+O la connessione TLS non è mai stata stabilita, oppure è stata stabilita ma l'agente non risponde a snmpEngineID.0. Verifica che l'agente fornisca TLS su quella porta e che consideri attendibile questo certificato client; se entrambe le condizioni sono vere, inserisci l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="404" />
@@ -4888,16 +4888,16 @@ Verificare che l'agente accetti TLS su quella porta e che consideri attendibile 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
         <translation>La risposta dell'agente con l'engine ID non conteneva alcun varbind.
 
-Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
+Inserire l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="428" />
         <source>The agent answered the engine ID request with %1.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>L'agente ha risposto alla richiesta dell'engine ID con %1.
+        <translation>L'agente ha risposto alla richiesta di engine ID con %1.
 
-Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
+Inserire l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="439" />
@@ -4906,12 +4906,12 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
         <translation>L'agente ha restituito un engine ID vuoto.
 
-Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
+Inserire l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="549" />
         <source>This operation is not routed through the engine yet</source>
-        <translation>Questa operazione non è ancora instradata attraverso l'engine</translation>
+        <translation>Questa operazione non è ancora instradata tramite l'engine</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="611" />
@@ -4936,7 +4936,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="846" />
         <source>the file could not be opened</source>
-        <translation>impossibile aprire il file</translation>
+        <translation>non è stato possibile aprire il file</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="848" />
@@ -4951,12 +4951,12 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="852" />
         <source>the file could not be created (is the directory writable?)</source>
-        <translation>impossibile creare il file (la directory è scrivibile?)</translation>
+        <translation>non è stato possibile creare il file (la directory è scrivibile?)</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="855" />
         <source>the new file could not be moved into place</source>
-        <translation>impossibile spostare il nuovo file nella posizione corretta</translation>
+        <translation>non è stato possibile spostare il nuovo file nella posizione corretta</translation>
     </message>
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="857" />
@@ -4966,7 +4966,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../snmpengine_snmpplusplus.cpp" line="866" />
         <source>The engine has no SNMPv3 user model</source>
-        <translation>L'engine non dispone di alcun modello utente SNMPv3</translation>
+        <translation>L'engine non dispone di un modello utente SNMPv3</translation>
     </message>
 </context>
 <context>
@@ -5071,17 +5071,17 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../querydetail.cpp" line="180" />
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>
-        <translation>Mostra i byte inviati dall'agente come dump esadecimale anziché come testo interpretato</translation>
+        <translation>Mostra i byte inviati dall'agente come dump esadecimale invece del testo interpretato</translation>
     </message>
     <message>
         <location filename="../querydetail.cpp" line="205" />
         <source>The value this agent returned, in the form its syntax defines</source>
-        <translation>Il valore restituito da questo agente, nella forma definita dalla sua sintassi</translation>
+        <translation>Il valore restituito dall'agente, nella forma definita dalla sua sintassi</translation>
     </message>
     <message>
         <location filename="../querydetail.cpp" line="224" />
         <source>Wire type</source>
-        <translation>Tipo trasmesso</translation>
+        <translation>Tipo di codifica</translation>
     </message>
     <message>
         <location filename="../querydetail.cpp" line="228" />
@@ -5101,7 +5101,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../querydetail.cpp" line="249" />
         <source>&amp;Walk Subtree</source>
-        <translation>&amp;Percorri sottoalbero</translation>
+        <translation>&amp;Walk del sottoalbero</translation>
     </message>
     <message>
         <location filename="../querydetail.cpp" line="250" />
@@ -5116,7 +5116,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../querydetail.cpp" line="253" />
         <source>Read this exact instance again (GET)</source>
-        <translation>Rileggi questa istanza esatta (GET)</translation>
+        <translation>Leggi di nuovo questa istanza esatta (GET)</translation>
     </message>
     <message>
         <location filename="../querydetail.cpp" line="254" />
@@ -5126,7 +5126,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../querydetail.cpp" line="255" />
         <source>Walk every instance at or below this object</source>
-        <translation>Percorri tutte le istanze a partire da questo oggetto verso il basso</translation>
+        <translation>Esegui il walk di ogni istanza da questo oggetto in giù</translation>
     </message>
     <message>
         <location filename="../querydetail.cpp" line="256" />
@@ -5176,7 +5176,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../querydetail.cpp" line="490" />
         <source>%1 character(s)</source>
-        <translation>%1 carattere(i)</translation>
+        <translation>%1 caratteri</translation>
     </message>
     <message>
         <location filename="../querydetail.cpp" line="533" />
@@ -5196,7 +5196,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../querydetail.cpp" line="581" />
         <source>%1 byte(s) selected from 0x%2</source>
-        <translation>%1 byte selezionati a partire da 0x%2</translation>
+        <translation>%1 byte selezionati da 0x%2</translation>
     </message>
 </context>
 <context>
@@ -5237,7 +5237,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../querymodels.cpp" line="285" />
         <source>Index instance %1</source>
-        <translation>Istanza indice %1</translation>
+        <translation>Istanza di indice %1</translation>
     </message>
 </context>
 <context>
@@ -5245,7 +5245,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../queryview.cpp" line="125" />
         <source>Filter results by OID, name or value</source>
-        <translation>Filtra risultati per OID, nome o valore</translation>
+        <translation>Filtra i risultati per OID, nome o valore</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="127" />
@@ -5260,7 +5260,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../queryview.cpp" line="130" />
         <source>Hide rows whose status reports an exception (No Such Object, No Such Instance)</source>
-        <translation>Nascondi le righe il cui stato segnala un'eccezione (No Such Object, No Such Instance)</translation>
+        <translation>Nascondi le righe il cui stato riporta un'eccezione (No Such Object, No Such Instance)</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="133" />
@@ -5295,12 +5295,12 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../queryview.cpp" line="250" />
         <source>Query results</source>
-        <translation>Risultati query</translation>
+        <translation>Risultati della query</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="251" />
         <source>Table view result</source>
-        <translation>Risultato vista tabella</translation>
+        <translation>Risultato della vista tabella</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="253" />
@@ -5351,17 +5351,17 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../queryview.cpp" line="710" />
         <source>Walk Subtree</source>
-        <translation>Percorri sottoalbero</translation>
+        <translation>Esplora sottoalbero</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="711" />
         <source>Table View</source>
-        <translation>Visualizzazione tabella</translation>
+        <translation>Vista tabella</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="713" />
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Imposta…</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="714" />
@@ -5394,7 +5394,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../replace.ui" line="39" />
         <source>R&amp;eplace:</source>
-        <translation>S&amp;ostituisci:</translation>
+        <translation>Sost&amp;ituisci:</translation>
     </message>
     <message>
         <location filename="../replace.ui" line="52" />
@@ -5409,17 +5409,17 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../replace.ui" line="120" />
         <source>&amp;Whole words only</source>
-        <translation>&amp;Solo parole intere</translation>
+        <translation>Solo &amp;parole intere</translation>
     </message>
     <message>
         <location filename="../replace.ui" line="127" />
         <source>Case &amp;sensitive</source>
-        <translation>Distingui &amp;maiuscole/minuscole</translation>
+        <translation>&amp;Distingui maiuscole/minuscole</translation>
     </message>
     <message>
         <location filename="../replace.ui" line="134" />
         <source>Search &amp;backward</source>
-        <translation>Cerca &amp;all'indietro</translation>
+        <translation>Cerca &amp;indietro</translation>
     </message>
     <message>
         <location filename="../replace.ui" line="175" />
@@ -5447,7 +5447,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../valueparser.cpp" line="99" />
         <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>
-        <translation>%1 è fuori dall'intervallo consentito da questo tipo (%2). Digitare un valore compreso tra gli estremi oppure un valore con nome.%3</translation>
+        <translation>%1 è fuori dall'intervallo consentito da questo tipo (%2). Digita un valore compreso tra essi oppure un valore con nome.%3</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="104" />
@@ -5457,12 +5457,12 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../valueparser.cpp" line="130" />
         <source>%1 is longer than TimeTicks can carry. The counter holds hundredths of a second, 0 to 4294967295 -- about 497 days -- so a longer duration cannot be set.</source>
-        <translation>%1 è più lungo di quanto possa contenere TimeTicks. Il contatore contiene centesimi di secondo, da 0 a 4294967295 -- circa 497 giorni -- quindi non è possibile impostare una durata maggiore.</translation>
+        <translation>%1 è più lungo di quanto TimeTicks possa contenere. Il contatore contiene centesimi di secondo, da 0 a 4294967295 -- circa 497 giorni -- quindi non è possibile impostare una durata più lunga.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="139" />
         <source>Hex must be even-length digits after 0x, for example 0x00a1ff. Plain text is also accepted and is sent as its UTF-8 bytes.</source>
-        <translation>Dopo 0x, la rappresentazione esadecimale deve avere un numero pari di cifre, ad esempio 0x00a1ff. È accettato anche il testo semplice, che viene inviato come byte UTF-8.</translation>
+        <translation>Esadecimale deve avere un numero pari di cifre dopo 0x, ad esempio 0x00a1ff. È accettato anche testo semplice, inviato come i suoi byte UTF-8.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="243" />
@@ -5472,7 +5472,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../valueparser.cpp" line="250" />
         <source>%1 and %2 name different values. Type the label alone, the number alone, or fix the number in brackets.</source>
-        <translation>%1 e %2 indicano valori diversi. Digitare solo l'etichetta, solo il numero oppure correggere il numero tra parentesi.</translation>
+        <translation>%1 e %2 indicano valori diversi. Digita solo l'etichetta, solo il numero oppure correggi il numero tra parentesi.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="284" />
@@ -5482,12 +5482,12 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../valueparser.cpp" line="298" />
         <source>%1 is not a non-negative number. Counters count up: type a value from 0 to 4294967295.</source>
-        <translation>%1 non è un numero non negativo. I contatori aumentano: digitare un valore da 0 a 4294967295.</translation>
+        <translation>%1 non è un numero non negativo. I contatori incrementano: digita un valore da 0 a 4294967295.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="312" />
         <source>%1 is not a whole number. Type a number, or a named value in the form "label (number)".</source>
-        <translation>%1 non è un numero intero. Digitare un numero oppure un valore con nome nel formato "etichetta (numero)".</translation>
+        <translation>%1 non è un numero intero. Digita un numero oppure un valore con nome nel formato "etichetta (numero)".</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="375" />
@@ -5507,37 +5507,37 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../valueparser.cpp" line="389" />
         <source>%1 is not a 64-bit counter value. Type a number from 0 to 18446744073709551615.</source>
-        <translation>%1 non è un valore di contatore a 64 bit. Digitare un numero da 0 a 18446744073709551615.</translation>
+        <translation>%1 non è un valore di contatore a 64 bit. Digita un numero da 0 a 18446744073709551615.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="430" />
         <source>%1 is not a duration. Type the form this application shows (for example "14d 06:56:07.89" or "7.89") or the raw hundredths of a second.</source>
-        <translation>%1 non è una durata. Digita il formato mostrato da questa applicazione (ad esempio "14d 06:56:07.89" o "7.89") oppure il valore grezzo in centesimi di secondo.</translation>
+        <translation>%1 non è una durata. Digita il formato che questa applicazione mostra (ad esempio "14d 06:56:07.89" o "7.89") oppure il numero grezzo di centesimi di secondo.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="537" />
         <source>%1 is too high. This form accepts bit numbers up to 1023, and no MIB names bits beyond a few dozen; a longer value goes in as hex (for example 0x00a1ff).</source>
-        <translation>%1 è troppo alto. Questo campo accetta numeri di bit fino a 1023 e nessuna MIB definisce nomi di bit oltre qualche decina; un valore più lungo va inserito in esadecimale (ad esempio 0x00a1ff).</translation>
+        <translation>%1 è troppo alto. Questo campo accetta numeri di bit fino a 1023 e nessun MIB assegna un nome a bit oltre poche decine; un valore più lungo va inserito in esadecimale (ad esempio 0x00a1ff).</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="550" />
         <source>%1 is not a bit name of this type. The named bits are: %2. Bit numbers and 0x hex are also accepted.</source>
-        <translation>%1 non è un nome di bit di questo tipo. I bit con nome sono: %2. Sono accettati anche numeri di bit ed esadecimale 0x.</translation>
+        <translation>%1 non è un nome di bit di questo tipo. I bit con nome sono: %2. Sono accettati anche numeri di bit e valori esadecimali 0x.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="589" />
         <source>%1 is not an OBJECT IDENTIFIER value. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0); the raw column of a result row is exactly this form.</source>
-        <translation>%1 non è un valore OBJECT IDENTIFIER. Digitalo in forma puntata e numerica (ad esempio 1.3.6.1.2.1.1.5.0); la colonna raw di una riga di risultato è esattamente di questo formato.</translation>
+        <translation>%1 non è un valore OBJECT IDENTIFIER. Digitalo in notazione puntata e numerica (ad esempio 1.3.6.1.2.1.1.5.0); la colonna grezza di una riga di risultato è esattamente in questo formato.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="626" />
         <source>%1 does not have four bytes. An IPv4 address is four bytes: type it dotted (192.0.2.10), or give exactly four hex bytes (0x0a171713).</source>
-        <translation>%1 non ha quattro byte. Un indirizzo IPv4 è di quattro byte: digitalo in forma puntata (192.0.2.10) oppure fornisci esattamente quattro byte esadecimali (0x0a171713).</translation>
+        <translation>%1 non ha quattro byte. Un indirizzo IPv4 è composto da quattro byte: digitalo in notazione puntata (192.0.2.10) oppure fornisci esattamente quattro byte esadecimali (0x0a171713).</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="639" />
         <source>%1 is not an IPv4 address. Type it dotted (for example 192.0.2.10).</source>
-        <translation>%1 non è un indirizzo IPv4. Digitalo in forma puntata (ad esempio 192.0.2.10).</translation>
+        <translation>%1 non è un indirizzo IPv4. Digitalo in notazione puntata (ad esempio 192.0.2.10).</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="646" />
@@ -5547,17 +5547,17 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../valueparser.cpp" line="658" />
         <source>The OID is empty. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0).</source>
-        <translation>L'OID è vuoto. Digitalo in forma puntata e numerica (ad esempio 1.3.6.1.2.1.1.5.0).</translation>
+        <translation>L'OID è vuoto. Digitalo in notazione puntata e numerica (ad esempio 1.3.6.1.2.1.1.5.0).</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="663" />
         <source>%1 is not an OBJECT IDENTIFIER value. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0), with at most 128 arcs.</source>
-        <translation>%1 non è un valore OBJECT IDENTIFIER. Digitalo in forma puntata e numerica (ad esempio 1.3.6.1.2.1.1.5.0), con al massimo 128 archi.</translation>
+        <translation>%1 non è un valore OBJECT IDENTIFIER. Digitalo in notazione puntata e numerica (ad esempio 1.3.6.1.2.1.1.5.0), con al massimo 128 archi.</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="673" />
         <source>%1 is not an OBJECT IDENTIFIER value: arc %2 is not a number. Type it dotted and numeric (for example 1.3.6.1.2.1.1.5.0).</source>
-        <translation>%1 non è un valore OBJECT IDENTIFIER: l'arco %2 non è un numero. Digitalo in forma puntata e numerica (ad esempio 1.3.6.1.2.1.1.5.0).</translation>
+        <translation>%1 non è un valore OBJECT IDENTIFIER: l'arco %2 non è un numero. Digitalo in notazione puntata e numerica (ad esempio 1.3.6.1.2.1.1.5.0).</translation>
     </message>
     <message>
         <location filename="../valueparser.cpp" line="682" />
@@ -5594,7 +5594,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../snmpb.cpp" line="440" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
-        <translation>Caricamento MIB all'avvio completato in %1 ms. La scheda Log riporta come è stato suddiviso il tempo di ogni caricamento (compilazione vs costruzione dell'albero).</translation>
+        <translation>Caricamento MIB all'avvio terminato in %1 ms. La scheda Registro indica dove ciascun caricamento ha impiegato il suo tempo (compilazione vs costruzione dell'albero).</translation>
     </message>
     <message>
         <location filename="../snmpb.cpp" line="474" />
@@ -5614,7 +5614,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../snmpb.cpp" line="523" />
         <source>Polls</source>
-        <translation>Polling</translation>
+        <translation>Sondaggi</translation>
     </message>
     <message>
         <location filename="../snmpb.cpp" line="524" />
@@ -5624,7 +5624,7 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
     <message>
         <location filename="../snmpb.cpp" line="525" />
         <source>Log</source>
-        <translation>Log</translation>
+        <translation>Registro</translation>
     </message>
     <message>
         <location filename="../snmpb.cpp" line="526" />
@@ -5643,27 +5643,27 @@ Immettere l'engine ID dell'agente nel campo contesto SNMPv3 del profilo.</transl
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
         <translation>Impossibile salvare le impostazioni: %1 non è scrivibile.
 
-I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita di SnmpB. Correggi i permessi di quella directory oppure punta XDG_CONFIG_HOME a una directory di tua proprietà.</translation>
+I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusura di SnmpB. Correggi i permessi di quella directory o imposta XDG_CONFIG_HOME su una directory di tua proprietà.</translation>
     </message>
     <message>
         <location filename="../snmpb.cpp" line="703" />
         <source>Switch the interface language to %1? The application will restart.</source>
-        <translation>Cambiare la lingua dell'interfaccia in %1? L'applicazione verrà riavviata.</translation>
+        <translation>Passare la lingua dell'interfaccia a %1? L'applicazione verrà riavviata.</translation>
     </message>
     <message>
         <location filename="../snmpb.cpp" line="757" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
-        <translation>L'agente "%1" del segnalibro non esiste più; l'agente attualmente selezionato rimane in uso. Aggiungi di nuovo il profilo o modifica il segnalibro.</translation>
+        <translation>L'agente "%1" del segnalibro non esiste più; resta in uso l'agente attualmente selezionato. Aggiungi di nuovo il profilo o modifica il segnalibro.</translation>
     </message>
     <message>
         <location filename="../snmpb.cpp" line="773" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
-        <translation>L'OID %1 del segnalibro non corrisponde a un oggetto nei moduli MIB caricati. Carica il suo modulo o controlla il segnalibro.</translation>
+        <translation>L'OID %1 del segnalibro non si risolve in un oggetto nei moduli MIB caricati. Carica il relativo modulo o controlla il segnalibro.</translation>
     </message>
     <message>
         <location filename="../snmpb.cpp" line="1004" />
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Browser MIB SNMP, editor MIB e ricevitore trap.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (autore originale)&lt;br&gt;Home del progetto: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Progetto originale: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standard implementati&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Privacy USM — AES, RFC 3826&lt;br&gt;Autenticazione USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) è un modello di controllo degli accessi lato agente e non è implementato da un'applicazione di gestione.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Realizzato con&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — compilatore MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licenza&lt;/b&gt;&lt;br&gt;Questo programma è software libero: puoi ridistribuirlo e/o modificarlo secondo i termini della GNU General Public License come pubblicata dalla Free Software Foundation, versione 2 della Licenza o (a tua scelta) qualsiasi versione successiva.&lt;br&gt;Questo programma è distribuito nella speranza che sia utile, ma SENZA ALCUNA GARANZIA; senza neppure la garanzia implicita di COMMERCIABILITÀ o IDONEITÀ PER UN PARTICOLARE SCOPO. Consulta la GNU General Public License per maggiori dettagli: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Sorgente&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Browser MIB SNMP, editor MIB e ricevitore trap.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (autore originale)&lt;br&gt;Sito del progetto: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Progetto originale: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standard implementati&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Privacy USM — AES, RFC 3826&lt;br&gt;Autenticazione USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) è un modello di controllo degli accessi lato agente e non è implementato da un'applicazione di gestione.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Realizzato con&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — compilatore MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licenza&lt;/b&gt;&lt;br&gt;Questo programma è software libero: puoi ridistribuirlo e/o modificarlo secondo i termini della GNU General Public License come pubblicata dalla Free Software Foundation, versione 2 della Licenza o (a tua scelta) qualsiasi versione successiva.&lt;br&gt;Questo programma è distribuito nella speranza che sia utile, ma SENZA ALCUNA GARANZIA; senza nemmeno la garanzia implicita di COMMERCIABILITÀ o IDONEITÀ PER UNO SCOPO PARTICOLARE. Consulta la GNU General Public License per maggiori dettagli: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Sorgente&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../snmpb.cpp" line="1062" />
@@ -5676,12 +5676,12 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../timeserieschart.cpp" line="38" />
         <source>Poll graph</source>
-        <translation>Grafico di polling</translation>
+        <translation>Grafico sondaggi</translation>
     </message>
     <message>
         <location filename="../timeserieschart.cpp" line="39" />
         <source>No samples yet. The chart fills as the poll runs.</source>
-        <translation>Ancora nessun campione. Il grafico si popola mentre il polling è in esecuzione.</translation>
+        <translation>Nessun campione ancora. Il grafico si popola durante il sondaggio.</translation>
     </message>
 </context>
 <context>
@@ -5734,7 +5734,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../tlssupport.cpp" line="269" />
         <source>The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.</source>
-        <translation>Il nome di sicurezza TLS è vuoto. L'agente lo ricava dal certificato client e il controllo degli accessi viene verificato in base a esso.</translation>
+        <translation>Il nome di sicurezza TLS è vuoto. L'agente lo ricava dal certificato client e il controllo degli accessi viene verificato su di esso.</translation>
     </message>
     <message>
         <location filename="../tlssupport.cpp" line="276" />
@@ -5769,7 +5769,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../tlssupport.cpp" line="367" />
         <source>The pinned fingerprint must be a SHA-256 digest (64 hexadecimal digits).</source>
-        <translation>L'impronta digitale fissata deve essere un digest SHA-256 (64 cifre esadecimali).</translation>
+        <translation>L'impronta digitale bloccata deve essere un digest SHA-256 (64 cifre esadecimali).</translation>
     </message>
 </context>
 <context>
@@ -5792,7 +5792,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../trap.cpp" line="536" />
         <source>Clear Log</source>
-        <translation>Svuota registro</translation>
+        <translation>Cancella registro</translation>
     </message>
     <message>
         <location filename="../trap.cpp" line="562" />
@@ -5805,7 +5805,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../trap.cpp" line="563" />
         <source>There is no trap to export.</source>
-        <translation>Non ci sono trap da esportare.</translation>
+        <translation>Non c'è alcuna trap da esportare.</translation>
     </message>
     <message>
         <location filename="../trap.cpp" line="567" />
@@ -5829,13 +5829,13 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../trap.cpp" line="93" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Nome:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
         <location filename="../trap.cpp" line="97" />
         <location filename="../trap.cpp" line="127" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location filename="../trap.cpp" line="102" />
@@ -5889,7 +5889,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../trapreceiver.cpp" line="377" />
         <source>Cannot listen on %1: %2</source>
-        <translation>Impossibile mettersi in ascolto su %1: %2</translation>
+        <translation>Impossibile ascoltare su %1: %2</translation>
     </message>
 </context>
 <context>
@@ -5913,7 +5913,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../usmprofile.ui" line="185" />
         <source>Privacy Protocol</source>
-        <translation>Protocollo di privacy</translation>
+        <translation>Protocollo privacy</translation>
     </message>
     <message>
         <location filename="../usmprofile.ui" line="196" />
@@ -5928,7 +5928,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../usmprofile.ui" line="218" />
         <source>Privacy Password</source>
-        <translation>Password di privacy</translation>
+        <translation>Password privacy</translation>
     </message>
     <message>
         <location filename="../usmprofile.ui" line="232" />
@@ -5943,7 +5943,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../usmprofile.cpp" line="611" />
         <source>The passphrase is shorter than 8 octets (RFC 3414's minimum; it is localized from its UTF-8 bytes, and non-ASCII characters count more than one byte each).</source>
-        <translation>La passphrase è più corta di 8 ottetti (il minimo previsto da RFC 3414; viene localizzata a partire dai suoi byte UTF-8 e i caratteri non ASCII contano come più di un byte ciascuno).</translation>
+        <translation>La passphrase è più corta di 8 ottetti (il minimo di RFC 3414; viene localizzata a partire dai suoi byte UTF-8 e i caratteri non ASCII occupano più di un byte ciascuno).</translation>
     </message>
     <message>
         <location filename="../usmprofile.cpp" line="617" />
@@ -6019,7 +6019,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../varbinds.ui" line="67" />
         <source>Delete A&amp;ll</source>
-        <translation>Elimina &amp;tutti</translation>
+        <translation>Elimina &amp;tutto</translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="81" />
@@ -6089,7 +6089,7 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../varbindsdialog.cpp" line="153" />
         <source>Select a single variable binding</source>
-        <translation>Seleziona una singola associazione di variabile</translation>
+        <translation>Seleziona un singolo binding di variabile</translation>
     </message>
 </context>
 <context>
@@ -6165,47 +6165,47 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../watchpanel.cpp" line="38" />
         <source>Query every watch against the currently selected agent</source>
-        <translation>Interroga ogni controllo sull'agente attualmente selezionato</translation>
+        <translation>Interroga ogni monitoraggio sull'agente attualmente selezionato</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="39" />
         <source>Refresh watches</source>
-        <translation>Aggiorna i controlli</translation>
+        <translation>Aggiorna monitoraggi</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="62" />
         <source>Watches</source>
-        <translation>Controlli</translation>
+        <translation>Monitoraggi</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="154" />
         <source>No watches pinned yet. Add one from the address bar.</source>
-        <translation>Nessun controllo aggiunto. Aggiungine uno dalla barra degli indirizzi.</translation>
+        <translation>Nessun monitoraggio aggiunto. Aggiungine uno dalla barra degli indirizzi.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="176" />
         <source>%1 watches restored from the previous session.</source>
-        <translation>%1 controlli ripristinati dalla sessione precedente.</translation>
+        <translation>%1 monitoraggi ripristinati dalla sessione precedente.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="185" />
         <source>The OID field is empty. Select an object in the MIB tree or a result row, or type an OID, then add the watch again.</source>
-        <translation>Il campo OID è vuoto. Seleziona un oggetto nell'albero MIB o una riga dei risultati, oppure digita un OID, quindi aggiungi di nuovo il controllo.</translation>
+        <translation>Il campo OID è vuoto. Seleziona un oggetto nell'albero MIB o una riga di risultato, oppure digita un OID, quindi aggiungi di nuovo il monitoraggio.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="198" />
         <source>%1 is already pinned. A watch answers a question once, not twice.</source>
-        <translation>%1 è già aggiunto. Un controllo risponde a una domanda una volta, non due.</translation>
+        <translation>%1 è già aggiunto. Un monitoraggio risponde a una domanda una volta, non due.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="204" />
         <source>Pinned %1. Press Refresh to query it.</source>
-        <translation>Aggiunto %1 ai controlli. Premi Aggiorna per interrogarlo.</translation>
+        <translation>%1 aggiunto. Premi Aggiorna per interrogarlo.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="214" />
         <source>Nothing to refresh. Add a watch first.</source>
-        <translation>Niente da aggiornare. Aggiungi prima un controllo.</translation>
+        <translation>Niente da aggiornare. Aggiungi prima un monitoraggio.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="221" />
@@ -6230,12 +6230,12 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../watchpanel.cpp" line="279" />
         <source>%1 not queried: the request failed and the remaining watches go to the same agent.</source>
-        <translation>%1 non interrogato: la richiesta non è riuscita e i controlli rimanenti vanno allo stesso agente.</translation>
+        <translation>%1 non interrogato: la richiesta non è riuscita e i monitoraggi rimanenti riguardano lo stesso agente.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="281" />
         <source>Refreshed %1 watches: %2.</source>
-        <translation>Aggiornati %1 controlli: %2.</translation>
+        <translation>Aggiornati %1 monitoraggi: %2.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="282" />
@@ -6245,12 +6245,12 @@ I profili, i percorsi MIB e il layout della finestra andranno persi all'uscita d
     <message>
         <location filename="../watchpanel.cpp" line="301" />
         <source>No watch selected. Click or arrow onto a row, then remove it.</source>
-        <translation>Nessun controllo selezionato. Fai clic o spostati con le frecce su una riga, poi rimuovilo.</translation>
+        <translation>Nessun monitoraggio selezionato. Fai clic o spostati con le frecce su una riga, quindi rimuovila.</translation>
     </message>
     <message>
         <location filename="../watchpanel.cpp" line="310" />
         <source>Removed the watch for %1.</source>
-        <translation>Rimosso il controllo per %1.</translation>
+        <translation>Rimosso il monitoraggio per %1.</translation>
     </message>
 </context>
 </TS>
