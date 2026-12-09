@@ -1,7 +1,14 @@
 # Roadmap — 2.1 "Transport, trust and traps"
 
-- Status: proposed
+- Status: superseded by `docs/adr/0010-single-snmp-engine.md` (implemented)
 - Date: 2026-11-20
+
+> This was the 2.1 plan of record for the snmp++-era architecture
+> ("use the transport the engine ships"). ADR 0010 replaced the two stacks
+> with a single net-snmp engine and is the design of record; sections that
+> record already-shipped behaviour and the 2026-11-27 audit remain valid
+> history. Neither the engine chapters nor the snmp++ pin describe the
+> shipping code.
 - Scope: SNMP over TCP (RFC 3430), SNMP over TLS (RFC 6353 with TSM,
   RFC 5591), a working trap receiver, and the USM verification that precedes
   them. Phases 6-8 — full-application correctness audit, resource audit, and

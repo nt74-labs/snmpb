@@ -38,13 +38,13 @@ de estado</em> significa que foi enviado e isto foi o que veio de volta.</p>
     errado ou porta, UDP filtrado — ou uma comunidade v1/v2c errada, que é
     indistinguível de um agente inativo por conceção do protocolo. Verifique a
     comunidade, ou mude para SNMPv3, em que o agente indica a falha.</td></tr>
-    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>as mesmas falhas, numa leitura de tabela; o cabeçalho vem
-    da MIB, as linhas não estão presentes</td></tr>
-    <tr><td><code>Transport error: SNMP++: Transport operation failed —
-    connect failed: Connection refused</code></td><td>o perfil está em
-    TCP ou TLS, mas o agente só serve UDP nesse destino, ou a porta está
-    errada</td></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
+    column header</td><td>as mesmas falhas, numa leitura de tabela; o cabeçalho é do MIB, as linhas não estão lá. Uma leitura de tabela que falha por um motivo de protocolo, o agente nomeado diz <code>Could not read the table:
+    <em>what failed</em></code></td></tr>
+    <tr><td><code>Transport error: <em>the engine's transport sentence,
+    e.g. a refused connect</em></code></td><td>o perfil está em
+    TCP ou TLS, mas o agente só atende UDP ali, a porta está     errada, ou a conexão foi recusada</td></tr>
 </table>
 <p>Os diálogos de perfil recusam um endereço ou uma porta utilizáveis quando prime o botão OK,
 com uma mensagem que indica o campo; o pedido acima é o que acontece quando

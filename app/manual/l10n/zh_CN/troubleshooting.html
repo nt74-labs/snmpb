@@ -38,13 +38,13 @@
     UDP 被过滤——或者 v1/v2c 团体名错误；按协议设计，这与代理已停止
     无法区分。请检查团体名，
     或切换到 SNMPv3，此时代理会指出故障。</td></tr>
-    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>读取表时出现相同的失败；表头
-    来自 MIB，但行不存在</td></tr>
-    <tr><td><code>Transport error: SNMP++: Transport operation failed —
-    connect failed: Connection refused</code></td><td>配置文件使用
-    TCP 或 TLS，但代理在那里仅提供 UDP，或者端口
-    错误</td></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
+    column header</td><td>同样的故障，发生在读取表格时; 表头来自MIB，行不存在。代理所指的因协议原因而失败的表读取 <code>Could not read the table:
+    <em>what failed</em></code></td></tr>
+    <tr><td><code>Transport error: <em>the engine's transport sentence,
+    e.g. a refused connect</em></code></td><td>配置使用了
+    TCP 或 TLS，但代理在该处仅支持 UDP，端口错误，或连接被拒绝</td></tr>
 </table>
 <p>配置文件对话框在按“确定”时会拒绝不可用的地址或端口，
 并通过指明字段的消息提示；上面的请求就是查询时
