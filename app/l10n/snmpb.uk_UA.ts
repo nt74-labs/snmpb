@@ -3,43 +3,42 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="166" />
+        <location filename="../agent.cpp" line="160" />
         <source>not listening</source>
         <translation>не прослуховується</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="167" />
+        <location filename="../agent.cpp" line="161" />
         <source>reception disabled: %1</source>
         <translation>приймання вимкнено: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="169" />
+        <location filename="../agent.cpp" line="163" />
         <source>listening on %1</source>
         <translation>прослуховування на %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="194" />
-        <location filename="../agent.cpp" line="195" />
+        <location filename="../agent.cpp" line="188" />
+        <location filename="../agent.cpp" line="189" />
         <source>Rejected</source>
         <translation>Відхилено</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="196" />
+        <location filename="../agent.cpp" line="190" />
         <source>Unknown</source>
         <translation>Невідомо</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="207" />
+        <location filename="../agent.cpp" line="201" />
         <source>Notification rejected: %1</source>
         <translation>Сповіщення відхилено: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="253" />
         <source>Trap reception on %1 stopped: the socket failed permanently.</source>
-        <translation>Приймання трапів на %1 зупинено: сокет остаточно вийшов з ладу.</translation>
+        <translation type="vanished">Приймання трапів на %1 зупинено: сокет остаточно вийшов з ладу.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="316" />
+        <location filename="../agent.cpp" line="299" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -50,16 +49,15 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
 Запити SNMPv3 усе ще працюють; лічильник починається з нуля, тому агент, який пам’ятає цей клієнт, може відповідати NotInTimeWindow, доки агент не оновить дані про цей клієнт.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="325" />
-        <location filename="../agent.cpp" line="343" />
-        <location filename="../agent.cpp" line="354" />
-        <location filename="../agent.cpp" line="576" />
-        <location filename="../agent.cpp" line="1381" />
+        <location filename="../agent.cpp" line="308" />
+        <location filename="../agent.cpp" line="326" />
+        <location filename="../agent.cpp" line="337" />
+        <location filename="../agent.cpp" line="694" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="335" />
+        <location filename="../agent.cpp" line="318" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -70,7 +68,7 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
 Виправте дозволи цього каталогу. Без лічильника агент може відхиляти запити цього клієнта як повторні після перезапуску.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="348" />
+        <location filename="../agent.cpp" line="331" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
@@ -79,331 +77,310 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 На SNMPv1 і v2c це не впливає; запити SNMPv3 не працюватимуть, доки це не буде виправлено.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="373" />
-        <location filename="../agent.cpp" line="387" />
+        <location filename="../agent.cpp" line="356" />
+        <location filename="../agent.cpp" line="370" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation>Не вдалося завантажити файл користувачів USM %1 (%2). Запити SNMPv3 завершуватимуться помилкою Unknown SecurityName, доки користувачів не буде введено повторно.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="591" />
         <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
-        <translation>Сеанс SNMP не готовий. Перевірте повідомлення запуску на вкладці «Журнал».</translation>
+        <translation type="vanished">Сеанс SNMP не готовий. Перевірте повідомлення запуску на вкладці «Журнал».</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="606" />
-        <location filename="../agent.cpp" line="1397" />
+        <location filename="../agent.cpp" line="710" />
         <source>The OID of this request is not valid: %1</source>
         <translation>OID цього запиту недійсний: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="631" />
-        <location filename="../agent.cpp" line="1406" />
+        <location filename="../agent.cpp" line="719" />
         <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation>Профіль TLS "%1" потребує SNMPv3 (TSM). Виберіть SNMPv3 для цього агента.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="654" />
         <source>Invalid address or DNS name: %1</source>
-        <translation>Недійсна адреса або ім’я DNS: %1</translation>
+        <translation type="vanished">Недійсна адреса або ім’я DNS: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="663" />
-        <location filename="../agent.cpp" line="1440" />
+        <location filename="../agent.cpp" line="753" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
         <translation>Параметри TLS профілю "%1" неможливо використати: %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="709" />
         <source>Could not establish the TLS context of profile "%1": %2</source>
-        <translation>Не вдалося створити контекст TLS для профілю "%1": %2</translation>
+        <translation type="vanished">Не вдалося створити контекст TLS для профілю "%1": %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="767" />
+        <location filename="../agent.cpp" line="869" />
         <source>Could not send the %1 request: %2</source>
         <translation>Не вдалося надіслати запит %1: %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="808" />
-        <location filename="../agent.cpp" line="2491" />
-        <location filename="../agent.cpp" line="2694" />
-        <location filename="../agent.cpp" line="2742" />
+        <location filename="../agent.cpp" line="1629" />
+        <location filename="../agent.cpp" line="1843" />
         <source>Query started</source>
         <translation>Запит розпочато</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="837" />
-        <location filename="../agent.cpp" line="2521" />
+        <location filename="../agent.cpp" line="1663" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation>Завершено: 1 запит, 1 об’єкт — єдиний об’єкт без вкладених, тому використано GET.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="914" />
-        <location filename="../agent.cpp" line="2140" />
+        <location filename="../agent.cpp" line="1298" />
         <source>The response contained no variable bindings</source>
         <translation>Відповідь не містила прив’язок змінних</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="962" />
-        <location filename="../agent.cpp" line="2339" />
+        <location filename="../agent.cpp" line="1495" />
         <source>OID not increasing: the walk stopped at %1</source>
         <translation>OID не зростає: обхід зупинено на %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="970" />
-        <location filename="../agent.cpp" line="2365" />
+        <location filename="../agent.cpp" line="1521" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation>Зупинено після %1 запит(ів), %2 об’єкт(ів)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="972" />
-        <location filename="../agent.cpp" line="2367" />
+        <location filename="../agent.cpp" line="1523" />
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation>Завершено: %1 запит(ів), %2 об’єкт(ів)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1094" />
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
 Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Агент на %1:%2 не відповів на запит engine ID за RFC 5343:
+        <translation type="vanished">Агент на %1:%2 не відповів на запит engine ID за RFC 5343:
 %3
 
 Або TLS-з’єднання так і не встановилося, або воно встановилося, але агент не відповідає на snmpEngineID.0. Перевірте, чи агент обслуговує TLS на цьому порту й чи довіряє сертифікату цього клієнта; якщо обидві умови виконуються, введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1108" />
         <source>The TLS connection to %1:%2 failed before the engine ID exchange:
 %3
 
 Check that the agent accepts TLS on that port, and that it trusts this client certificate.</source>
-        <translation>TLS-з’єднання з %1:%2 завершилося помилкою до обміну engine ID:
+        <translation type="vanished">TLS-з’єднання з %1:%2 завершилося помилкою до обміну engine ID:
 %3
 
 Перевірте, чи агент приймає TLS на цьому порту й чи довіряє сертифікату цього клієнта.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1118" />
         <source>The agent's engine ID reply contained no varbind.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Відповідь агента з engine ID не містила прив’язок змінних.
+        <translation type="vanished">Відповідь агента з engine ID не містила прив’язок змінних.
 
 Введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1130" />
         <source>The agent answered the engine ID request with %1.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Агент відповів на запит engine ID значенням %1.
+        <translation type="vanished">Агент відповів на запит engine ID значенням %1.
 
 Введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1141" />
         <source>The agent returned an empty engine ID.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Агент повернув порожній engine ID.
+        <translation type="vanished">Агент повернув порожній engine ID.
 
 Введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1303" />
+        <location filename="../agent.cpp" line="621" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation>Запит не було сформовано: поточний профіль агента не вдається використати (див. щойно показане повідомлення).</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1325" />
+        <location filename="../agent.cpp" line="643" />
         <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
         <translation>Профіль агента "%1" більше не існує. Додайте його знову або вилучіть цю серію з опитування.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1472" />
+        <location filename="../agent.cpp" line="782" />
         <source>The agent did not answer: %1</source>
         <translation>Агент не відповів: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1486" />
+        <location filename="../agent.cpp" line="796" />
         <source>The agent refused the request: %1</source>
         <translation>Агент відхилив запит: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1509" />
+        <location filename="../agent.cpp" line="819" />
         <source>End of MIB View</source>
         <translation>End of MIB View</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1655" />
+        <location filename="../agent.cpp" line="1004" />
         <source>INFORM not answered: %1</source>
         <translation>INFORM не отримав відповіді: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3041" />
+        <location filename="../agent.cpp" line="2122" />
         <source>Could not read the table: could not send %1</source>
         <translation>Не вдалося прочитати таблицю: не вдалося надіслати %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3330" />
+        <location filename="../agent.cpp" line="2404" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation>Зупинено після %1 запит(ів), %2 рядк(ів)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1791" />
-        <location filename="../agent.cpp" line="1803" />
-        <location filename="../agent.cpp" line="1820" />
-        <location filename="../agent.cpp" line="1947" />
-        <location filename="../agent.cpp" line="1959" />
-        <location filename="../agent.cpp" line="1982" />
+        <location filename="../agent.cpp" line="1105" />
+        <location filename="../agent.cpp" line="1117" />
+        <location filename="../agent.cpp" line="1140" />
         <source>Loading %1…</source>
         <translation>Завантаження %1…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2095" />
-        <location filename="../agent.cpp" line="3001" />
+        <location filename="../agent.cpp" line="1253" />
+        <location filename="../agent.cpp" line="2091" />
         <source>Transport error: %1</source>
         <translation>Помилка транспорту: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2270" />
+        <location filename="../agent.cpp" line="1428" />
         <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>немає нічого на рівні %1 або нижче; наступний об'єкт агента — %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2302" />
+        <location filename="../agent.cpp" line="1458" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation> — %1 — це вузол скаляра; його екземпляр — %1.0</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2306" />
+        <location filename="../agent.cpp" line="1462" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation> — %1 — це вузол типу %2, а не екземпляр; використовуйте Get Next, Bulk або Walk, щоб дістатися до екземплярів під ним</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2311" />
+        <location filename="../agent.cpp" line="1467" />
         <source>table</source>
         <translation>таблиця</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2313" />
+        <location filename="../agent.cpp" line="1469" />
         <source>table column</source>
         <translation>стовпець таблиці</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2314" />
+        <location filename="../agent.cpp" line="1470" />
         <source>group</source>
         <translation>група</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2358" />
+        <location filename="../agent.cpp" line="1514" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>Завершено: 0 об'єктів: агент не повернув нічого на рівні %1 або нижче.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2360" />
+        <location filename="../agent.cpp" line="1516" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>Завершено: 0 об'єктів: %1.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2374" />
+        <location filename="../agent.cpp" line="1530" />
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation>, %1 дубльованих OID згорнуто</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2206" />
+        <location filename="../agent.cpp" line="1364" />
         <source>Set finished: %1 object(s)</source>
         <translation>Завершено Set: %1 об'єктів</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2208" />
+        <location filename="../agent.cpp" line="1366" />
         <source>Set failed: %1</source>
         <translation>Помилка Set: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2888" />
+        <location filename="../agent.cpp" line="1978" />
         <source>Aborting: the selection is not a table or a row</source>
         <translation>Скасування: вибране не є таблицею або рядком</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2898" />
+        <location filename="../agent.cpp" line="1989" />
         <source>Aborting: the table has no row</source>
         <translation>Скасування: у таблиці немає жодного рядка</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2918" />
+        <location filename="../agent.cpp" line="2013" />
         <source>Instance</source>
         <translation>Екземпляр</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2919" />
+        <location filename="../agent.cpp" line="2014" />
         <source>Collecting table objects…</source>
         <translation>Збирання об'єктів таблиці…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3150" />
+        <location filename="../agent.cpp" line="2228" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>OID не зростає: агент знову повернув %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3248" />
-        <location filename="../agent.cpp" line="3276" />
+        <location filename="../agent.cpp" line="2322" />
+        <location filename="../agent.cpp" line="2350" />
         <source>not available</source>
         <translation>недоступно</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3233" />
+        <location filename="../agent.cpp" line="2307" />
         <source>Could not read the table: %1</source>
         <translation>Не вдалося прочитати таблицю: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2080" />
-        <location filename="../agent.cpp" line="2992" />
+        <location filename="../agent.cpp" line="1238" />
+        <location filename="../agent.cpp" line="2082" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation>Тайм-аут: немає відповіді від %1 після %2 с x %3 повторів</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2099" />
-        <location filename="../agent.cpp" line="3003" />
+        <location filename="../agent.cpp" line="1257" />
+        <location filename="../agent.cpp" line="2093" />
         <source>No response received: %1</source>
         <translation>Відповіді не отримано: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3324" />
+        <location filename="../agent.cpp" line="2398" />
         <source>Finished: %1 row(s)</source>
         <translation>Завершено: %1 рядків</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3391" />
+        <location filename="../agent.cpp" line="2465" />
         <source>Select the table instance to query</source>
         <translation>Виберіть екземпляр таблиці для запиту</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3503" />
+        <location filename="../agent.cpp" line="2588" />
         <source>Type the table instance to query</source>
         <translation>Введіть екземпляр таблиці для запиту</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3510" />
+        <location filename="../agent.cpp" line="2595" />
         <source>Type an Instance</source>
         <translation>Введіть екземпляр</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1503" />
-        <location filename="../agent.cpp" line="2195" />
-        <location filename="../agent.cpp" line="2283" />
+        <location filename="../agent.cpp" line="813" />
+        <location filename="../agent.cpp" line="1353" />
+        <location filename="../agent.cpp" line="1440" />
         <source>No Such Object</source>
         <translation>Немає такого об'єкта</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1506" />
-        <location filename="../agent.cpp" line="2197" />
-        <location filename="../agent.cpp" line="2285" />
+        <location filename="../agent.cpp" line="816" />
+        <location filename="../agent.cpp" line="1355" />
+        <location filename="../agent.cpp" line="1442" />
         <source>No Such Instance</source>
         <translation>Немає такого екземпляра</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3398" />
+        <location filename="../agent.cpp" line="2472" />
         <source>Select Instance</source>
         <translation>Виберіть екземпляр</translation>
     </message>
@@ -841,593 +818,637 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>AgentSimulatorDialog</name>
     <message>
-        <location filename="../agentsimulator.cpp" line="91" />
+        <location filename="../agentsimulator.cpp" line="99" />
         <source>SnmpB Agent Simulator</source>
         <translation>Симулятор агента SnmpB</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="98" />
+        <location filename="../agentsimulator.cpp" line="106" />
         <source>Table rows</source>
         <translation>Рядки таблиці</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="104" />
-        <location filename="../agentsimulator.cpp" line="109" />
-        <location filename="../agentsimulator.cpp" line="316" />
-        <location filename="../agentsimulator.cpp" line="322" />
+        <location filename="../agentsimulator.cpp" line="113" />
+        <location filename="../agentsimulator.cpp" line="117" />
+        <location filename="../agentsimulator.cpp" line="357" />
+        <location filename="../agentsimulator.cpp" line="361" />
         <source> ms</source>
         <translation> мс</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="105" />
         <source>Minimum delay before each answer</source>
-        <translation>Мінімальна затримка перед кожною відповіддю</translation>
+        <translation type="vanished">Мінімальна затримка перед кожною відповіддю</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="110" />
         <source>Maximum delay before each answer</source>
-        <translation>Максимальна затримка перед кожною відповіддю</translation>
+        <translation type="vanished">Максимальна затримка перед кожною відповіддю</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="114" />
+        <location filename="../agentsimulator.cpp" line="128" />
         <source>GETBULK response cap (varbinds)</source>
         <translation>Обмеження відповіді GETBULK (varbinds)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="121" />
         <source>UDP port</source>
-        <translation>Порт UDP</translation>
+        <translation type="vanished">Порт UDP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="125" />
         <source>TCP port</source>
-        <translation>Порт TCP</translation>
+        <translation type="vanished">Порт TCP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="126" />
+        <location filename="../agentsimulator.cpp" line="152" />
         <source>Listen on UDP</source>
         <translation>Слухати UDP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="128" />
+        <location filename="../agentsimulator.cpp" line="154" />
         <source>Listen on TCP</source>
         <translation>Слухати TCP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="130" />
+        <location filename="../agentsimulator.cpp" line="156" />
         <source>Listen on TLS (SNMP over TLS)</source>
         <translation>Слухати TLS (SNMP через TLS)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="131" />
+        <location filename="../agentsimulator.cpp" line="163" />
         <source>Transports</source>
         <translation>Транспорти</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="140" />
+        <location filename="../agentsimulator.cpp" line="170" />
         <source>TLS port</source>
         <translation>Порт TLS</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="150" />
-        <location filename="../agentsimulator.cpp" line="163" />
-        <location filename="../agentsimulator.cpp" line="177" />
+        <location filename="../agentsimulator.cpp" line="180" />
+        <location filename="../agentsimulator.cpp" line="194" />
+        <location filename="../agentsimulator.cpp" line="209" />
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="151" />
+        <location filename="../agentsimulator.cpp" line="181" />
         <source>PEM certificate file</source>
         <translation>Файл сертифіката PEM</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="156" />
+        <location filename="../agentsimulator.cpp" line="186" />
         <source>Server certificate (PEM)</source>
         <translation>Сертифікат сервера (PEM)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="160" />
+        <location filename="../agentsimulator.cpp" line="191" />
         <source>Server certificate</source>
         <translation>Сертифікат сервера</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="164" />
+        <location filename="../agentsimulator.cpp" line="195" />
         <source>PEM private key file</source>
         <translation>Файл закритого ключа PEM</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="169" />
+        <location filename="../agentsimulator.cpp" line="200" />
         <source>Server private key (PEM)</source>
         <translation>Закритий ключ сервера (PEM)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="173" />
+        <location filename="../agentsimulator.cpp" line="205" />
         <source>Server key</source>
         <translation>Ключ сервера</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="174" />
+        <location filename="../agentsimulator.cpp" line="206" />
         <source>Key passphrase</source>
         <translation>Парольна фраза ключа</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="178" />
+        <location filename="../agentsimulator.cpp" line="210" />
         <source>PEM CA bundle used to verify client certificates</source>
         <translation>Набір CA PEM для перевірки сертифікатів клієнтів</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="184" />
+        <location filename="../agentsimulator.cpp" line="216" />
         <source>Client CA bundle (PEM)</source>
         <translation>Набір CA клієнтів (PEM)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="188" />
+        <location filename="../agentsimulator.cpp" line="221" />
         <source>Client CA bundle</source>
         <translation>Набір CA клієнтів</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="190" />
+        <location filename="../agentsimulator.cpp" line="223" />
         <source>Require a client certificate</source>
         <translation>Вимагати сертифікат клієнта</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="194" />
-        <location filename="../agentsimulator.cpp" line="266" />
+        <location filename="../agentsimulator.cpp" line="227" />
+        <location filename="../agentsimulator.cpp" line="307" />
         <source>Community</source>
         <translation>Спільнота</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="221" />
-        <location filename="../agentsimulator.cpp" line="328" />
+        <location filename="../agentsimulator.cpp" line="254" />
+        <location filename="../agentsimulator.cpp" line="372" />
         <source>never</source>
         <translation>ніколи</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="222" />
+        <location filename="../agentsimulator.cpp" line="255" />
         <source>Drop every Nth request</source>
         <translation>Відкидати кожен N-й запит</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="223" />
+        <location filename="../agentsimulator.cpp" line="256" />
         <source>Send only half of each answer</source>
         <translation>Надсилати лише половину кожної відповіді</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="224" />
+        <location filename="../agentsimulator.cpp" line="257" />
         <source>Faults</source>
         <translation>Збої</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="235" />
+        <location filename="../agentsimulator.cpp" line="271" />
         <source>Close</source>
         <translation>Закрити</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="242" />
+        <location filename="../agentsimulator.cpp" line="278" />
         <source>Closing this window stops the agent and releases the ports.</source>
         <translation>Закриття цього вікна зупиняє агент і звільняє порти.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="253" />
         <source>Destination host</source>
-        <translation>Хост призначення</translation>
+        <translation type="vanished">Хост призначення</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="257" />
         <source>Destination port</source>
-        <translation>Порт призначення</translation>
+        <translation type="vanished">Порт призначення</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="263" />
+        <location filename="../agentsimulator.cpp" line="304" />
         <source>Version</source>
         <translation>Версія</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="268" />
+        <location filename="../agentsimulator.cpp" line="309" />
         <source>USM user</source>
         <translation>Користувач USM</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="270" />
+        <location filename="../agentsimulator.cpp" line="311" />
         <source>noAuthNoPriv</source>
         <translation>noAuthNoPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="271" />
+        <location filename="../agentsimulator.cpp" line="312" />
         <source>authNoPriv</source>
         <translation>authNoPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="272" />
+        <location filename="../agentsimulator.cpp" line="313" />
         <source>authPriv</source>
         <translation>authPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="273" />
+        <location filename="../agentsimulator.cpp" line="314" />
         <source>Security level</source>
         <translation>Рівень безпеки</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="275" />
+        <location filename="../agentsimulator.cpp" line="316" />
         <source>coldStart</source>
         <translation>coldStart</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="276" />
+        <location filename="../agentsimulator.cpp" line="317" />
         <source>warmStart</source>
         <translation>warmStart</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="277" />
+        <location filename="../agentsimulator.cpp" line="318" />
         <source>linkDown</source>
         <translation>linkDown</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="278" />
+        <location filename="../agentsimulator.cpp" line="319" />
         <source>linkUp</source>
         <translation>linkUp</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="279" />
+        <location filename="../agentsimulator.cpp" line="320" />
         <source>authenticationFailure</source>
         <translation>authenticationFailure</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="280" />
+        <location filename="../agentsimulator.cpp" line="321" />
         <source>egpNeighborLoss</source>
         <translation>egpNeighborLoss</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="281" />
+        <location filename="../agentsimulator.cpp" line="322" />
         <source>Custom</source>
         <translation>Власний</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="282" />
+        <location filename="../agentsimulator.cpp" line="323" />
         <source>Notification</source>
         <translation>Сповіщення</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="284" />
+        <location filename="../agentsimulator.cpp" line="325" />
         <source>Numeric dotted OID, or a name from the loaded MIBs.</source>
         <translation>Числовий точковий OID або назва із завантажених MIB.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="286" />
+        <location filename="../agentsimulator.cpp" line="327" />
         <source>Trap OID</source>
         <translation>OID пастки</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="289" />
+        <location filename="../agentsimulator.cpp" line="330" />
         <source>Specific code (v1 custom)</source>
         <translation>Специфічний код (власний для v1)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="291" />
+        <location filename="../agentsimulator.cpp" line="332" />
         <source>empty: the library's default enterprise</source>
         <translation>порожньо: стандартний enterprise бібліотеки</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="293" />
+        <location filename="../agentsimulator.cpp" line="334" />
         <source>Enterprise OID (v1)</source>
         <translation>Enterprise OID (v1)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="294" />
+        <location filename="../agentsimulator.cpp" line="335" />
         <source>Request acknowledgement (inform)</source>
         <translation>Підтвердження запиту (inform)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="301" />
+        <location filename="../agentsimulator.cpp" line="342" />
         <source>One varbind per line, OID=type:value. Types: i integer, u unsigned, s string, x hex, d decimal hex, o object id, t timeticks, a address, b bits, U counter64. The OID is numeric or a name from the loaded MIBs.</source>
         <translation>Один varbind на рядок, OID=type:value. Типи: i integer, u unsigned, s string, x hex, d decimal hex, o object id, t timeticks, a address, b bits, U counter64. OID — числовий або назва із завантажених MIB.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="306" />
+        <location filename="../agentsimulator.cpp" line="347" />
         <source>Payload varbinds</source>
         <translation>Varbinds корисного навантаження</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="310" />
+        <location filename="../agentsimulator.cpp" line="351" />
         <source>Count</source>
         <translation>Кількість</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="317" />
         <source>Minimum delay between notifications</source>
-        <translation>Мінімальна затримка між сповіщеннями</translation>
+        <translation type="vanished">Мінімальна затримка між сповіщеннями</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="323" />
         <source>Maximum delay between notifications</source>
-        <translation>Максимальна затримка між сповіщеннями</translation>
+        <translation type="vanished">Максимальна затримка між сповіщеннями</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="329" />
+        <location filename="../agentsimulator.cpp" line="122" />
+        <location filename="../agentsimulator.cpp" line="366" />
+        <source>to</source>
+        <translation>до</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="124" />
+        <source>Answer delay range</source>
+        <translation>Діапазон затримки відповіді</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="145" />
+        <source>UDP</source>
+        <translation>UDP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="148" />
+        <source>TCP</source>
+        <translation>TCP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="150" />
+        <source>Ports</source>
+        <translation>Порти</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="187" />
+        <source>Certificates (*.pem *.crt *.cer);;All files (*)</source>
+        <translation>Сертифікати (*.pem *.crt *.cer);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="201" />
+        <source>Private keys (*.pem *.key);;All files (*)</source>
+        <translation>Закриті ключі (*.pem *.key);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="217" />
+        <source>Certificate bundles (*.pem *.crt *.cer);;All files (*)</source>
+        <translation>Пакети сертифікатів (*.pem *.crt *.cer);;Усі файли (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="293" />
+        <source>:</source>
+        <translation>:</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="298" />
+        <source>Destination</source>
+        <translation>Призначення</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="368" />
+        <source>Notification delay range</source>
+        <translation>Діапазон затримки сповіщень</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="373" />
         <source>Drop every Nth notification</source>
         <translation>Відкидати кожне N-те сповіщення</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="330" />
-        <location filename="../agentsimulator.cpp" line="1116" />
-        <location filename="../agentsimulator.cpp" line="1202" />
+        <location filename="../agentsimulator.cpp" line="374" />
+        <location filename="../agentsimulator.cpp" line="1088" />
+        <location filename="../agentsimulator.cpp" line="1174" />
         <source>Send</source>
         <translation>Надіслати</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="335" />
+        <location filename="../agentsimulator.cpp" line="379" />
         <source>Sends traps</source>
         <translation>Надсилає пастки</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="452" />
+        <location filename="../agentsimulator.cpp" line="437" />
+        <source>Answers queries</source>
+        <translation>Відповідає на запити</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="497" />
         <source>Not listening: the community must not be empty (RFC 3584 bounds it at 1..255).</source>
         <translation>Не прослуховує: назва спільноти не може бути порожньою (RFC 3584 обмежує її довжину до 1..255).</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="459" />
+        <location filename="../agentsimulator.cpp" line="504" />
         <source>Not listening: the community is %1 bytes on the wire, over RFC 3584's 255 (non-ASCII characters count more than one byte each).</source>
         <translation>Не прослуховує: назва спільноти в мережі займає %1 байтів, що перевищує межу 255 за RFC 3584 (символи не-ASCII займають більше одного байта кожен).</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="497" />
+        <location filename="../agentsimulator.cpp" line="542" />
         <source>udp port %1</source>
         <translation>udp-порт %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="498" />
+        <location filename="../agentsimulator.cpp" line="543" />
         <source>udp port %1: %2</source>
         <translation>udp-порт %1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="502" />
+        <location filename="../agentsimulator.cpp" line="547" />
         <source>tcp port %1</source>
         <translation>tcp-порт %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="503" />
+        <location filename="../agentsimulator.cpp" line="548" />
         <source>tcp port %1: %2</source>
         <translation>tcp-порт %1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="508" />
+        <location filename="../agentsimulator.cpp" line="553" />
         <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
         <translation>tls-порт %1: TCP і TLS обидва базуються на TCP і не можуть спільно використовувати цей порт; призначте одному з них інший порт</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="513" />
+        <location filename="../agentsimulator.cpp" line="558" />
         <source>tls port %1</source>
         <translation>tls-порт %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="514" />
+        <location filename="../agentsimulator.cpp" line="559" />
         <source>tls port %1: %2</source>
         <translation>tls-порт %1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="522" />
+        <location filename="../agentsimulator.cpp" line="567" />
         <source>Not listening: no transport is enabled.</source>
         <translation>Не прослуховує: не ввімкнено жодного транспорту.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="532" />
+        <location filename="../agentsimulator.cpp" line="577" />
         <source>Listening on %1, community "%2"</source>
         <translation>Прослуховує %1, спільнота "%2"</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="537" />
+        <location filename="../agentsimulator.cpp" line="582" />
         <source>Listening on %1</source>
         <translation>Прослуховує %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="539" />
+        <location filename="../agentsimulator.cpp" line="584" />
         <source>Cannot listen on udp:%1: %2</source>
         <translation>Не вдається прослуховувати udp:%1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="542" />
+        <location filename="../agentsimulator.cpp" line="587" />
         <source>Cannot listen on tcp:%1: %2</source>
         <translation>Не вдається прослуховувати tcp:%1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="545" />
+        <location filename="../agentsimulator.cpp" line="590" />
         <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
         <translation>Не вдається прослуховувати tls:%1: порт зайнятий прослуховувачем TCP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="571" />
+        <location filename="../agentsimulator.cpp" line="616" />
         <source>Not listening: the dialog is closed; the ports are released.</source>
         <translation>Не прослуховує: діалог закрито; порти звільнено.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="590" />
+        <location filename="../agentsimulator.cpp" line="635" />
         <source>certificate file not readable</source>
         <translation>файл сертифіката не читається</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="593" />
+        <location filename="../agentsimulator.cpp" line="638" />
         <source>certificate is not a valid PEM certificate</source>
         <translation>сертифікат не є дійсним PEM-сертифікатом</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="597" />
+        <location filename="../agentsimulator.cpp" line="642" />
         <source>key file not readable</source>
         <translation>файл ключа не читається</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="609" />
+        <location filename="../agentsimulator.cpp" line="654" />
         <source>key is not a readable PEM key (wrong passphrase?)</source>
         <translation>ключ не є читабельним PEM-ключем (неправильна парольна фраза?)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="619" />
+        <location filename="../agentsimulator.cpp" line="664" />
         <source>client CA file not readable</source>
         <translation>файл клієнтського CA не читається</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="622" />
+        <location filename="../agentsimulator.cpp" line="667" />
         <source>client CA file holds no PEM certificates</source>
         <translation>файл клієнтського CA не містить PEM-сертифікатів</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="632" />
+        <location filename="../agentsimulator.cpp" line="677" />
         <source>a client CA bundle is needed to verify client certificates</source>
         <translation>для перевірки клієнтських сертифікатів потрібен набір сертифікатів CA клієнта</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="640" />
+        <location filename="../agentsimulator.cpp" line="685" />
         <source>TLS listening on port %1</source>
         <translation>TLS прослуховує порт %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="656" />
+        <location filename="../agentsimulator.cpp" line="701" />
         <source>TLS connection from %1:%2</source>
         <translation>TLS-з'єднання з %1:%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="666" />
+        <location filename="../agentsimulator.cpp" line="711" />
         <source>TLS %1:%2: %3</source>
         <translation>TLS %1:%2: %3</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="699" />
+        <location filename="../agentsimulator.cpp" line="744" />
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>Запитів: %1, з відповіддю: %2, відкинуто: %3</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="758" />
+        <location filename="../agentsimulator.cpp" line="803" />
         <source>tcp: malformed BER header, connection closed</source>
         <translation>tcp: некоректний заголовок BER, з'єднання закрито</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="760" />
+        <location filename="../agentsimulator.cpp" line="805" />
         <source>tcp: not an SNMP message (tag %1, length %2), connection closed</source>
         <translation>tcp: не повідомлення SNMP (тег %1, довжина %2), з'єднання закрито</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="793" />
         <source>Request %1: undecodable datagram, dropped</source>
-        <translation>Запит %1: дейтаграму не вдалося декодувати, відкинуто</translation>
+        <translation type="vanished">Запит %1: дейтаграму не вдалося декодувати, відкинуто</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="803" />
         <source>Request %1: undecodable PDU, dropped</source>
-        <translation>Запит %1: PDU не вдалося декодувати, відкинуто</translation>
+        <translation type="vanished">Запит %1: PDU не вдалося декодувати, відкинуто</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="818" />
         <source>Request %1: refused (%2), dropped</source>
-        <translation>Запит %1: відхилено (%2), відкинуто</translation>
+        <translation type="vanished">Запит %1: відхилено (%2), відкинуто</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="820" />
         <source>v3 is not served</source>
-        <translation>SNMPv3 не обслуговується</translation>
+        <translation type="vanished">SNMPv3 не обслуговується</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="821" />
         <source>wrong community</source>
-        <translation>неправильна спільнота</translation>
+        <translation type="vanished">неправильна спільнота</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="830" />
         <source>Request %1: unsupported PDU type %2, dropped</source>
-        <translation>Запит %1: непідтримуваний тип PDU %2, відкинуто</translation>
+        <translation type="vanished">Запит %1: непідтримуваний тип PDU %2, відкинуто</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="838" />
         <source>Request %1: could not encode the answer</source>
-        <translation>Запит %1: не вдалося закодувати відповідь</translation>
+        <translation type="vanished">Запит %1: не вдалося закодувати відповідь</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="857" />
         <source>Request %1: %2 answered (%3 varbinds), %4 answer(s) so far</source>
-        <translation>Запит %1: %2 відповів (%3 прив'язок змінних), %4 відповідей наразі</translation>
+        <translation type="vanished">Запит %1: %2 відповів (%3 прив'язок змінних), %4 відповідей наразі</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="956" />
+        <location filename="../agentsimulator.cpp" line="934" />
         <source>The trap OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>OID пастки %1 не є ні числовою крапковою формою, ні назвою в завантажених MIB.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="966" />
+        <location filename="../agentsimulator.cpp" line="944" />
         <source>The enterprise OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>OID підприємства %1 не є ні числовою крапковою формою, ні назвою в завантажених MIB.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="995" />
+        <location filename="../agentsimulator.cpp" line="967" />
         <source>The USM user %1 is not in the application's user table (USM Profiles).</source>
         <translation>Користувач USM %1 відсутній у таблиці користувачів програми (Профілі USM).</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1031" />
+        <location filename="../agentsimulator.cpp" line="1003" />
         <source>The payload line %1 is not OID=type:value.</source>
         <translation>Рядок payload %1 не має вигляду OID=type:value.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1041" />
+        <location filename="../agentsimulator.cpp" line="1013" />
         <source>The payload OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>OID у payload %1 не є ні числовою крапковою формою, ні назвою в завантажених MIB.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1096" />
+        <location filename="../agentsimulator.cpp" line="1068" />
         <source>Inform request %1 acknowledged</source>
         <translation>Inform-запит %1 підтверджено</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1099" />
+        <location filename="../agentsimulator.cpp" line="1071" />
         <source>Inform request %1 timed out</source>
         <translation>Inform-запит %1: час очікування вичерпано</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1102" />
+        <location filename="../agentsimulator.cpp" line="1074" />
         <source>Inform request %1 could not be sent</source>
         <translation>Inform-запит %1 не вдалося надіслати</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1125" />
+        <location filename="../agentsimulator.cpp" line="1097" />
         <source>Cannot send: %1</source>
         <translation>Не вдається надіслати: %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1133" />
+        <location filename="../agentsimulator.cpp" line="1105" />
         <source>Stop</source>
         <translation>Зупинити</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1143" />
+        <location filename="../agentsimulator.cpp" line="1115" />
         <source>Burst finished: %1 sent, %2 dropped of %3</source>
         <translation>Серію завершено: надіслано %1, відкинуто %2 із %3</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1154" />
+        <location filename="../agentsimulator.cpp" line="1126" />
         <source>Notification %1: dropped on purpose</source>
         <translation>Сповіщення %1: відкинуто навмисно</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1167" />
+        <location filename="../agentsimulator.cpp" line="1139" />
         <source>Notification %1: could not be built: %2</source>
         <translation>Сповіщення %1: не вдалося сформувати: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1169" />
+        <location filename="../agentsimulator.cpp" line="1141" />
         <source>Burst aborted after %1 sent, %2 dropped</source>
         <translation>Серію перервано після надсилання %1, відкинуто %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1176" />
+        <location filename="../agentsimulator.cpp" line="1148" />
         <source>Notification %1: send failed: %2</source>
         <translation>Сповіщення %1: помилка надсилання: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1182" />
+        <location filename="../agentsimulator.cpp" line="1154" />
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation>Сповіщення %1 з %2: %3 надіслано на %4:%5</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="850" />
         <source>Request %1: dropped on purpose</source>
-        <translation>Запит %1: відкинуто навмисно</translation>
+        <translation type="vanished">Запит %1: відкинуто навмисно</translation>
     </message>
 </context>
 <context>
@@ -1456,92 +1477,90 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../discovery.cpp" line="137" />
+        <location filename="../discovery.cpp" line="279" />
         <source>&amp;Add agent(s) to profile list</source>
         <translation>&amp;Додати агент(и) до списку профілів</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="617" />
+        <location filename="../discovery.cpp" line="678" />
         <source>Actions</source>
         <translation>Дії</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="696" />
+        <location filename="../discovery.cpp" line="757" />
         <source>Agent profile</source>
         <translation>Профіль агента</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="697" />
+        <location filename="../discovery.cpp" line="758" />
         <source>Select a valid agent profile before starting a discovery</source>
         <translation>Виберіть дійсний профіль агента перед початком виявлення</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="728" />
+        <location filename="../discovery.cpp" line="806" />
         <source>"From" address</source>
         <translation>Адреса «Від»</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="729" />
-        <location filename="../discovery.cpp" line="740" />
+        <location filename="../discovery.cpp" line="807" />
+        <location filename="../discovery.cpp" line="820" />
         <source>Invalid Address: %1</source>
         <translation>Недійсна адреса: %1</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="739" />
+        <location filename="../discovery.cpp" line="819" />
         <source>"To" address</source>
         <translation>Адреса «До»</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="753" />
+        <location filename="../discovery.cpp" line="834" />
         <source>IP version mismatch</source>
         <translation>Невідповідність версії IP</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="754" />
+        <location filename="../discovery.cpp" line="835" />
         <source>IP address version mismatch: %1 -&gt; %2</source>
         <translation>Невідповідність версії IP-адреси: %1 -&gt; %2</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="769" />
-        <location filename="../discovery.cpp" line="798" />
+        <location filename="../discovery.cpp" line="848" />
+        <location filename="../discovery.cpp" line="874" />
         <source>IP transport</source>
         <translation>IP-транспорт</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="770" />
+        <location filename="../discovery.cpp" line="849" />
         <source>IPv4 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>Вказано IPv4-адресу, але транспорт недоступний (див. меню Параметри-&gt;Налаштування-&gt;Транспорт)</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="784" />
-        <location filename="../discovery.cpp" line="815" />
+        <location filename="../discovery.cpp" line="863" />
+        <location filename="../discovery.cpp" line="901" />
         <source>Invalid address range</source>
         <translation>Недійсний діапазон адрес</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="785" />
+        <location filename="../discovery.cpp" line="864" />
         <source>'To address' must be greater than 'From address'</source>
         <translation>«Адреса До» повинна бути більшою за «Адресу Від»</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="799" />
+        <location filename="../discovery.cpp" line="875" />
         <source>IPv6 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>Вказано адресу IPv6, але транспорт недоступний (див. меню Параметри-&gt;Налаштування-&gt;Транспорт)</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="816" />
+        <location filename="../discovery.cpp" line="902" />
         <source>'To address' must be greater than 'From address' with a range no larger than 2^64 addresses</source>
         <translation>«Кінцева адреса» має бути більшою за «Початкову адресу», а діапазон не повинен перевищувати 2^64 адрес</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="825" />
         <source>Transport</source>
-        <translation>Транспорт</translation>
+        <translation type="vanished">Транспорт</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="826" />
         <source>Unsupported transport type</source>
-        <translation>Непідтримуваний тип транспорту</translation>
+        <translation type="vanished">Непідтримуваний тип транспорту</translation>
     </message>
 </context>
 <context>
@@ -2819,17 +2838,29 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="848" />
         <source>%n errors</source>
-        <translation><numerusform>%n помилка</numerusform><numerusform>%n помилки</numerusform><numerusform>%n помилок</numerusform></translation>
+        <translation>
+            <numerusform>%n помилка</numerusform>
+            <numerusform>%n помилки</numerusform>
+            <numerusform>%n помилок</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="849" />
         <source>%n warnings</source>
-        <translation><numerusform>%n попередження</numerusform><numerusform>%n попередження</numerusform><numerusform>%n попереджень</numerusform></translation>
+        <translation>
+            <numerusform>%n попередження</numerusform>
+            <numerusform>%n попередження</numerusform>
+            <numerusform>%n попереджень</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="850" />
         <source>%n infos</source>
-        <translation><numerusform>%n інформаційне повідомлення</numerusform><numerusform>%n інформаційні повідомлення</numerusform><numerusform>%n інформаційних повідомлень</numerusform></translation>
+        <translation>
+            <numerusform>%n інформаційне повідомлення</numerusform>
+            <numerusform>%n інформаційні повідомлення</numerusform>
+            <numerusform>%n інформаційних повідомлень</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="959" />
@@ -2849,12 +2880,20 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="1008" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation><numerusform>%n примітка -- натисніть F7, щоб переглянути список.</numerusform><numerusform>%n примітки -- натисніть F7, щоб переглянути список.</numerusform><numerusform>%n приміток -- натисніть F7, щоб переглянути список.</numerusform></translation>
+        <translation>
+            <numerusform>%n примітка -- натисніть F7, щоб переглянути список.</numerusform>
+            <numerusform>%n примітки -- натисніть F7, щоб переглянути список.</numerusform>
+            <numerusform>%n приміток -- натисніть F7, щоб переглянути список.</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="1013" />
         <source>Lint: %n problem(s)</source>
-        <translation><numerusform>Перевірка: %n проблема</numerusform><numerusform>Перевірка: %n проблеми</numerusform><numerusform>Перевірка: %n проблем</numerusform></translation>
+        <translation>
+            <numerusform>Перевірка: %n проблема</numerusform>
+            <numerusform>Перевірка: %n проблеми</numerusform>
+            <numerusform>Перевірка: %n проблем</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1023" />
@@ -2978,7 +3017,11 @@ Save a copy into your MIB collection instead.</source>
         <location filename="../mibeditor.cpp" line="1361" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation><numerusform>Видобуто %n модуль MIB. Створено такі модулі MIB: %1</numerusform><numerusform>Видобуто %n модулі MIB. Створено такі модулі MIB: %1</numerusform><numerusform>Видобуто %n модулів MIB. Створено такі модулі MIB: %1</numerusform></translation>
+        <translation>
+            <numerusform>Видобуто %n модуль MIB. Створено такі модулі MIB: %1</numerusform>
+            <numerusform>Видобуто %n модулі MIB. Створено такі модулі MIB: %1</numerusform>
+            <numerusform>Видобуто %n модулів MIB. Створено такі модулі MIB: %1</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1379" />
@@ -3066,17 +3109,29 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="214" />
         <source>%n file(s) selected</source>
-        <translation><numerusform>Вибрано %n файл</numerusform><numerusform>Вибрано %n файли</numerusform><numerusform>Вибрано %n файлів</numerusform></translation>
+        <translation>
+            <numerusform>Вибрано %n файл</numerusform>
+            <numerusform>Вибрано %n файли</numerusform>
+            <numerusform>Вибрано %n файлів</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="219" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation><numerusform>Буде пропущено %n файл (не MIB)</numerusform><numerusform>Буде пропущено %n файли (не MIB)</numerusform><numerusform>Буде пропущено %n файлів (не MIB)</numerusform></translation>
+        <translation>
+            <numerusform>Буде пропущено %n файл (не MIB)</numerusform>
+            <numerusform>Буде пропущено %n файли (не MIB)</numerusform>
+            <numerusform>Буде пропущено %n файлів (не MIB)</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="221" />
         <source>%n module(s) to import</source>
-        <translation><numerusform>%n модуль до імпорту</numerusform><numerusform>%n модулі до імпорту</numerusform><numerusform>%n модулів до імпорту</numerusform></translation>
+        <translation>
+            <numerusform>%n модуль до імпорту</numerusform>
+            <numerusform>%n модулі до імпорту</numerusform>
+            <numerusform>%n модулів до імпорту</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="234" />
@@ -3410,7 +3465,11 @@ Replace it?</source>
     <message numerus="yes">
         <location filename="../miblibrary.cpp" line="510" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation><numerusform>Уже завантажено %n модуль під час кожного запуску.</numerusform><numerusform>Уже завантажено %n модулі під час кожного запуску.</numerusform><numerusform>Уже завантажено %n модулів під час кожного запуску.</numerusform></translation>
+        <translation>
+            <numerusform>Уже завантажено %n модуль під час кожного запуску.</numerusform>
+            <numerusform>Уже завантажено %n модулі під час кожного запуску.</numerusform>
+            <numerusform>Уже завантажено %n модулів під час кожного запуску.</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="542" />
@@ -3454,7 +3513,11 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location filename="../miblibrary.cpp" line="617" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation><numerusform>Перемістити %n файл модуля у кошик?</numerusform><numerusform>Перемістити %n файли модуля у кошик?</numerusform><numerusform>Перемістити %n файлів модуля у кошик?</numerusform></translation>
+        <translation>
+            <numerusform>Перемістити %n файл модуля у кошик?</numerusform>
+            <numerusform>Перемістити %n файли модуля у кошик?</numerusform>
+            <numerusform>Перемістити %n файлів модуля у кошик?</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="623" />
@@ -3486,7 +3549,11 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location filename="../mibmodule.cpp" line="478" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation><numerusform>Повторюю %n модуль перед рештою: компілятор читає його лише на новому дереві.</numerusform><numerusform>Повторюю %n модулі перед рештою: компілятор читає їх лише на новому дереві.</numerusform><numerusform>Повторюю %n модулів перед рештою: компілятор читає їх лише на новому дереві.</numerusform></translation>
+        <translation>
+            <numerusform>Повторюю %n модуль перед рештою: компілятор читає його лише на новому дереві.</numerusform>
+            <numerusform>Повторюю %n модулі перед рештою: компілятор читає їх лише на новому дереві.</numerusform>
+            <numerusform>Повторюю %n модулів перед рештою: компілятор читає їх лише на новому дереві.</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibmodule.cpp" line="554" />
@@ -3524,49 +3591,47 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibSelection</name>
     <message>
-        <location filename="../mibselection.cpp" line="31" />
+        <location filename="../mibselection.cpp" line="32" />
         <source>&lt;b&gt;OID:&lt;/b&gt;</source>
         <translation>&lt;b&gt;OID:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="43" />
+        <location filename="../mibselection.cpp" line="44" />
         <source>&lt;b&gt;Syntax:&lt;/b&gt;</source>
         <translation>&lt;b&gt;Синтаксис:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="75" />
+        <location filename="../mibselection.cpp" line="76" />
         <source>&lt;b&gt;Value:&lt;/b&gt;</source>
         <translation>&lt;b&gt;Значення:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="225" />
-        <location filename="../mibselection.cpp" line="258" />
-        <location filename="../mibselection.cpp" line="331" />
+        <location filename="../mibselection.cpp" line="226" />
+        <location filename="../mibselection.cpp" line="259" />
         <source>MIB Operation</source>
         <translation>Операція з MIB</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="226" />
+        <location filename="../mibselection.cpp" line="227" />
         <source>Select an object in the MIB tree or a result row first</source>
         <translation>Спочатку виберіть об’єкт у дереві MIB або рядок результату</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="332" />
         <source>%1 does not fit an OBJECT IDENTIFIER subidentifier.</source>
-        <translation>%1 не є допустимим підідентифікатором OBJECT IDENTIFIER.</translation>
+        <translation type="vanished">%1 не є допустимим підідентифікатором OBJECT IDENTIFIER.</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="433" />
+        <location filename="../mibselection.cpp" line="410" />
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
         <translation>&lt;br&gt;&lt;b&gt;Діапазон:&lt;/b&gt; </translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="436" />
+        <location filename="../mibselection.cpp" line="413" />
         <source>%1 .. %2</source>
         <translation>%1 .. %2</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="446" />
+        <location filename="../mibselection.cpp" line="423" />
         <source>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;WARNING: object is not writable!&lt;/font&gt;&lt;/b&gt;</source>
         <translation>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;УВАГА: об’єкт недоступний для запису!&lt;/font&gt;&lt;/b&gt;</translation>
     </message>
@@ -4348,12 +4413,12 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="130" />
+        <location filename="../main.cpp" line="129" />
         <source>SNMP MIB browser, editor and trap receiver</source>
         <translation>Браузер MIB, редактор і приймач пасток SNMP</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="134" />
+        <location filename="../main.cpp" line="133" />
         <source>MIB module file to open in the editor</source>
         <translation>Файл модуля MIB для відкриття в редакторі</translation>
     </message>
@@ -4484,31 +4549,24 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation>Текст після "END". Усе тут ігнорується компілятором.</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="72" />
-        <location filename="../trapreceiver.cpp" line="79" />
         <source>the port is already in use by another process</source>
-        <translation>порт уже використовується іншим процесом</translation>
+        <translation type="vanished">порт уже використовується іншим процесом</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="73" />
         <source>the port needs a privilege this user does not have</source>
-        <translation>для порту потрібні привілеї, яких цей користувач не має</translation>
+        <translation type="vanished">для порту потрібні привілеї, яких цей користувач не має</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="74" />
-        <location filename="../trapreceiver.cpp" line="82" />
         <source>the address is not an address of this host</source>
-        <translation>ця адреса не є адресою цього хоста</translation>
+        <translation type="vanished">ця адреса не є адресою цього хоста</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="80" />
         <source>the port needs a privilege this user does not have (ports below 1024)</source>
-        <translation>для порту потрібні привілеї, яких цей користувач не має (порти нижче 1024)</translation>
+        <translation type="vanished">для порту потрібні привілеї, яких цей користувач не має (порти нижче 1024)</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="88" />
         <source>socket error %1</source>
-        <translation>помилка сокета %1</translation>
+        <translation type="vanished">помилка сокета %1</translation>
     </message>
     <message>
         <location filename="../bookmarks.cpp" line="49" />
@@ -4746,227 +4804,335 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="40" />
-        <location filename="../usmprofile.cpp" line="28" />
+        <location filename="../usmprofile.cpp" line="100" />
         <source>No operating-system credential store is available here, so the %1 stay on disk as plain text, readable only by your user account. A machine with a keyring or keychain stores them encrypted.</source>
         <translation>Тут немає доступного сховища облікових даних операційної системи, тому %1 зберігаються на диску як звичайний текст і доступні лише вашому обліковому запису. На комп’ютері з keyring або keychain вони зберігаються зашифрованими.</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="34" />
         <source>Could not create IPv4 session.
 %1</source>
-        <translation>Не вдалося створити сеанс IPv4.
+        <translation type="vanished">Не вдалося створити сеанс IPv4.
 %1</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="43" />
         <source>Could not create IPv4 and IPv6 sessions.
 %1
 Aborting.</source>
-        <translation>Не вдалося створити сеанси IPv4 та IPv6.
+        <translation type="vanished">Не вдалося створити сеанси IPv4 та IPv6.
 %1
 Переривання.</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="50" />
         <source>Could not create IPv6 session.
 %1</source>
-        <translation>Не вдалося створити сеанс IPv6.
+        <translation type="vanished">Не вдалося створити сеанс IPv6.
 %1</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="62" />
         <source>Could not create IPv4 session.
 %1
 Aborting.</source>
-        <translation>Не вдалося створити сеанс IPv4.
+        <translation type="vanished">Не вдалося створити сеанс IPv4.
 %1
 Переривання.</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="72" />
         <source>Could not create IPv6 session.
 %1
 Aborting.</source>
-        <translation>Не вдалося створити сеанс IPv6.
+        <translation type="vanished">Не вдалося створити сеанс IPv6.
 %1
 Переривання.</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="79" />
         <source>No transport protocol enabled. Aborting.</source>
-        <translation>Не ввімкнено жодного транспортного протоколу. Переривання.</translation>
+        <translation type="vanished">Не ввімкнено жодного транспортного протоколу. Переривання.</translation>
     </message>
     <message>
-        <location filename="../vbview.cpp" line="170" />
-        <location filename="../vbview.cpp" line="181" />
+        <location filename="../vbview.cpp" line="189" />
         <source>The agent rejected the request</source>
         <translation>Агент відхилив запит</translation>
     </message>
     <message>
-        <location filename="../vbview.cpp" line="174" />
-        <location filename="../vbview.cpp" line="184" />
+        <location filename="../vbview.cpp" line="221" />
+        <location filename="../vbview.cpp" line="225" />
         <source>The agent rejected the request: %1</source>
         <translation>Агент відхилив запит: %1</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="251" />
+        <location filename="../agentsimsender.cpp" line="264" />
         <source>SNMPv1 has no confirmed notifications; an inform needs v2c or v3.</source>
         <translation>SNMPv1 не має підтверджених сповіщень; для inform потрібен v2c або v3.</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="276" />
+        <location filename="../agentsimsender.cpp" line="289" />
         <source>The enterprise OID %1 is not numeric dotted form.</source>
         <translation>Корпоративний OID %1 не подано у числовому крапковому вигляді.</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="300" />
+        <location filename="../agentsimsender.cpp" line="313" />
         <source>The notification's mandatory varbinds could not be encoded.</source>
         <translation>Обов’язкові varbind сповіщення не вдалося закодувати.</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="319" />
+        <location filename="../agentsimsender.cpp" line="332" />
         <source>The varbind %1 = %2 cannot be encoded.</source>
         <translation>Varbind %1 = %2 не можна закодувати.</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="73" />
+        <location filename="../agentsimsendwire.cpp" line="76" />
         <source>The USM user %1 could not be seeded into the engine's user table.</source>
         <translation>Не вдалося внести користувача USM %1 до таблиці користувачів рушія.</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="87" />
+        <location filename="../agentsimsendwire.cpp" line="90" />
         <source>The sender session to %1 could not be opened: %2</source>
         <translation>Не вдалося відкрити сеанс відправлення до %1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="111" />
+        <location filename="../agentsimsendwire.cpp" line="114" />
         <source>the library refused the message: %1</source>
         <translation>бібліотека відхилила повідомлення: %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="102" />
         <source>Invalid address or DNS name: %1</source>
-        <translation>Недійсна адреса або ім’я DNS: %1</translation>
+        <translation type="vanished">Недійсна адреса або ім’я DNS: %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="215" />
-        <location filename="../snmpengine_snmpplusplus.cpp" line="521" />
+        <location filename="../snmpengine_netsnmp.cpp" line="154" />
+        <source>The TLS transport requires SNMPv3</source>
+        <translation>Транспорт TLS потребує SNMPv3</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="164" />
+        <source>The TLS certificate material does not exist (cert: %1, trust: %2)</source>
+        <translation>Матеріали сертифіката TLS відсутні (cert: %1, trust: %2)</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="174" />
+        <source>The TLS transport needs a security name</source>
+        <translation>Транспорту TLS потрібне ім'я безпеки</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="183" />
+        <source>The TLS transport configuration could not be prepared</source>
+        <translation>Не вдалося підготувати конфігурацію транспорту TLS</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="261" />
+        <source>No v3 user named %1 is seeded</source>
+        <translation>Не додано початкового користувача v3 з іменем %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="267" />
+        <source>The v3 profile for %1 cannot be honored by this engine</source>
+        <translation>Цей рушій не може застосувати профіль v3 для %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="326" />
+        <source>The session to %1 could not be opened: %2</source>
+        <translation>Не вдалося відкрити сеанс з %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="359" />
+        <location filename="../snmpengine_netsnmp.cpp" line="502" />
         <source>The engine is not bound to a target</source>
         <translation>Рушій не прив’язано до цілі</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="242" />
+        <location filename="../snmpengine_netsnmp.cpp" line="366" />
+        <location filename="../snmpengine_netsnmp.cpp" line="509" />
         <source>The request is not a command the engine can send</source>
         <translation>Запит не є командою, яку рушій може надіслати</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="386" />
+        <location filename="../snmpengine_netsnmp.cpp" line="424" />
+        <source>the agent reported: %1</source>
+        <translation>агент повідомив: %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="433" />
+        <source>Timeout: No Response from %1</source>
+        <translation>Тайм-аут: немає відповіді від %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="644" />
+        <source>the boot counter entry is not a number</source>
+        <translation>запис лічильника завантажень не є числом</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="709" />
+        <source>the user file could not be opened</source>
+        <translation>не вдалося відкрити файл користувачів</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="756" />
+        <source>%1 user record(s) could not be seeded</source>
+        <translation>%1 запис(ів) користувача не вдалося додати</translation>
+    </message>
+    <message>
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
 Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Агент за адресою %1:%2 не відповів на запит engine ID за RFC 5343:
+        <translation type="vanished">Агент за адресою %1:%2 не відповів на запит engine ID за RFC 5343:
 %3
 
 Або TLS-з’єднання так і не встановилося, або воно встановилося, але агент не відповідає на snmpEngineID.0. Перевірте, що агент обслуговує TLS на цьому порту і що він довіряє цьому клієнтському сертифікату; якщо обидві умови виконуються, введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="404" />
         <source>The TLS connection to %1:%2 failed before the engine ID exchange:
 %3
 
 Check that the agent accepts TLS on that port, and that it trusts this client certificate.</source>
-        <translation>TLS-з’єднання з %1:%2 не вдалося до обміну engine ID:
+        <translation type="vanished">TLS-з’єднання з %1:%2 не вдалося до обміну engine ID:
 %3
 
 Перевірте, що агент приймає TLS на цьому порту і що він довіряє цьому клієнтському сертифікату.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="416" />
         <source>The agent's engine ID reply contained no varbind.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Відповідь агента на запит engine ID не містила жодного varbind.
+        <translation type="vanished">Відповідь агента на запит engine ID не містила жодного varbind.
 
 Введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="428" />
         <source>The agent answered the engine ID request with %1.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Агент відповів на запит engine ID значенням %1.
+        <translation type="vanished">Агент відповів на запит engine ID значенням %1.
 
 Введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="439" />
         <source>The agent returned an empty engine ID.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Агент повернув порожній engine ID.
+        <translation type="vanished">Агент повернув порожній engine ID.
 
 Введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="549" />
         <source>This operation is not routed through the engine yet</source>
-        <translation>Ця операція ще не маршрутизується через рушій</translation>
+        <translation type="vanished">Ця операція ще не маршрутизується через рушій</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="611" />
         <source>Invalid trap listener specification: %1</source>
-        <translation>Недійсна специфікація слухача trap: %1</translation>
+        <translation type="vanished">Недійсна специфікація слухача trap: %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="729" />
+        <location filename="../snmpengine_netsnmp.cpp" line="589" />
         <source>The trap receiver is not running</source>
         <translation>Приймач trap не запущено</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="736" />
         <source>No notification arrived from %1</source>
-        <translation>Від %1 не надійшло жодного сповіщення</translation>
+        <translation type="vanished">Від %1 не надійшло жодного сповіщення</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="844" />
         <source>the file has no entry for this installation</source>
-        <translation>у файлі немає запису для цієї інсталяції</translation>
+        <translation type="vanished">у файлі немає запису для цієї інсталяції</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="846" />
+        <location filename="../snmpengine_netsnmp.cpp" line="659" />
         <source>the file could not be opened</source>
         <translation>не вдалося відкрити файл</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="848" />
         <source>the stored engine ID is too long</source>
-        <translation>збережений engine ID задовгий</translation>
+        <translation type="vanished">збережений engine ID задовгий</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="850" />
         <source>the file is damaged</source>
-        <translation>файл пошкоджено</translation>
+        <translation type="vanished">файл пошкоджено</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="852" />
         <source>the file could not be created (is the directory writable?)</source>
-        <translation>не вдалося створити файл (чи доступний каталог для запису?)</translation>
+        <translation type="vanished">не вдалося створити файл (чи доступний каталог для запису?)</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="855" />
         <source>the new file could not be moved into place</source>
-        <translation>не вдалося перемістити новий файл на місце</translation>
+        <translation type="vanished">не вдалося перемістити новий файл на місце</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="857" />
         <source>status %1</source>
-        <translation>стан %1</translation>
+        <translation type="vanished">стан %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="866" />
         <source>The engine has no SNMPv3 user model</source>
-        <translation>Рушій не має моделі користувачів SNMPv3</translation>
+        <translation type="vanished">Рушій не має моделі користувачів SNMPv3</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="166" />
+        <source>The varbind OID %1 is not numeric dotted form.</source>
+        <translation>OID varbind %1 не має числової крапкової форми.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="210" />
+        <source>The IP address varbind %1 does not carry four octets.</source>
+        <translation>varbind IP-адреси %1 не містить чотирьох октетів.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="231" />
+        <source>The varbind %1 cannot be encoded.</source>
+        <translation>varbind %1 неможливо закодувати.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="47" />
+        <source>Request %1: could not encode the v3 answer</source>
+        <translation>Запит %1: не вдалося закодувати відповідь v3</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="155" />
+        <source>Request %1: undecodable datagram, dropped</source>
+        <translation>Запит %1: датаграму не вдалося декодувати, відкинуто</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="170" />
+        <source>Request %1: refused (v3 is not served), dropped</source>
+        <translation>Запит %1: відмовлено (v3 не обслуговується), відкинуто</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="181" />
+        <source>Request %1: refused (wrong community), dropped</source>
+        <translation>Запит %1: відмовлено (невірне ім'я спільноти), відкинуто</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="218" />
+        <source>Request %1: unsupported PDU type %2, dropped</source>
+        <translation>Запит %1: непідтримуваний тип PDU %2, відкинуто</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="339" />
+        <source>Request %1: could not encode the answer</source>
+        <translation>Запит %1: не вдалося закодувати відповідь</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="356" />
+        <source>Request %1: dropped on purpose</source>
+        <translation>Запит %1: відкинуто навмисно</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="365" />
+        <source>Request %1: %2 answered (%3 varbinds)</source>
+        <translation>Запит %1: %2 відповів (%3 varbind-ів)</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="121" />
+        <source>The trap listener %1 could not be bound: %2</source>
+        <translation>Не вдалося прив’язати слухач пасток %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="143" />
+        <source>The trap listener %1 could not be opened: %2</source>
+        <translation>Не вдалося відкрити слухач пасток %1: %2</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="222" />
+        <source>No acknowledged-pending notification from %1 to answer.</source>
+        <translation>Немає сповіщення від %1, що очікує підтвердження, для відповіді.</translation>
     </message>
 </context>
 <context>
@@ -5578,66 +5744,66 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="98" />
-        <location filename="../snmpb.cpp" line="108" />
+        <location filename="../snmpb.cpp" line="95" />
+        <location filename="../snmpb.cpp" line="105" />
         <source>Unable to drop root privileges: %1</source>
         <translation>Не вдалося скинути привілеї root: %1</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="121" />
-        <location filename="../snmpb.cpp" line="141" />
-        <location filename="../snmpb.cpp" line="639" />
-        <location filename="../snmpb.cpp" line="702" />
+        <location filename="../snmpb.cpp" line="118" />
+        <location filename="../snmpb.cpp" line="138" />
+        <location filename="../snmpb.cpp" line="641" />
+        <location filename="../snmpb.cpp" line="704" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="440" />
+        <location filename="../snmpb.cpp" line="442" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>Початкове завантаження MIB завершено за %1 мс. Вкладка «Журнал» повідомляє, на що витрачався час під час кожного завантаження (компіляція чи побудова дерева).</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="474" />
+        <location filename="../snmpb.cpp" line="476" />
         <source>MIB Explorer</source>
         <translation>Провідник MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="521" />
+        <location filename="../snmpb.cpp" line="523" />
         <source>Query Results</source>
         <translation>Результати запитів</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="522" />
+        <location filename="../snmpb.cpp" line="524" />
         <source>Watches</source>
         <translation>Спостереження</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="523" />
+        <location filename="../snmpb.cpp" line="525" />
         <source>Polls</source>
         <translation>Опитування</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="524" />
+        <location filename="../snmpb.cpp" line="526" />
         <source>Trap Receiver</source>
         <translation>Приймач пасток</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="525" />
+        <location filename="../snmpb.cpp" line="527" />
         <source>Log</source>
         <translation>Журнал</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="526" />
+        <location filename="../snmpb.cpp" line="528" />
         <source>Discovery</source>
         <translation>Виявлення</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="527" />
+        <location filename="../snmpb.cpp" line="529" />
         <source>MIB Library</source>
         <translation>Бібліотека MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="633" />
+        <location filename="../snmpb.cpp" line="635" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5646,27 +5812,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 Профілі, шляхи MIB і розкладку вікон буде втрачено після виходу SnmpB. Виправте дозволи цього каталогу або спрямуйте XDG_CONFIG_HOME на каталог, який належить вам.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="703" />
+        <location filename="../snmpb.cpp" line="705" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>Перемкнути мову інтерфейсу на %1? Програма перезапуститься.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="757" />
+        <location filename="../snmpb.cpp" line="759" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>Агент закладки "%1" більше не існує; наразі вибраний агент залишиться активним. Додайте профіль повторно або відредагуйте закладку.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="773" />
+        <location filename="../snmpb.cpp" line="775" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>OID %1 із закладки не вказує на об’єкт у завантажених модулях MIB. Завантажте його модуль або перевірте закладку.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1004" />
+        <location filename="../snmpb.cpp" line="1006" />
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
         <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Браузер MIB SNMP, редактор MIB і приймач пасток.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Авторські права&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (первісний автор)&lt;br&gt;Сторінка проєкту: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Оригінальний проєкт: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Реалізовані стандарти&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Конфіденційність USM — AES, RFC 3826&lt;br&gt;Автентифікація USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) — це модель контролю доступу на боці агента, і вона не реалізується застосунком керування.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Створено за допомогою&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — компілятор MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ліцензія&lt;/b&gt;&lt;br&gt;Ця програма є вільним програмним забезпеченням: ви можете розповсюджувати її та/або змінювати її на умовах GNU General Public License, опублікованої Фондом вільного програмного забезпечення, версії 2 Ліцензії або (за вашим вибором) будь-якої пізнішої версії.&lt;br&gt;Ця програма розповсюджується з надією, що вона буде корисною, але БЕЗ БУДЬ-ЯКИХ ГАРАНТІЙ; навіть без неявної гарантії КОМЕРЦІЙНОЇ ПРИДАТНОСТІ або ПРИДАТНОСТІ ДЛЯ ПЕВНОЇ МЕТИ. Докладніше див. GNU General Public License: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Вихідний код&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1062" />
+        <location filename="../snmpb.cpp" line="1064" />
         <source>About SnmpB</source>
         <translation>Про SnmpB</translation>
     </message>
@@ -5687,87 +5853,87 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>TlsSupport</name>
     <message>
-        <location filename="../tlssupport.cpp" line="64" />
+        <location filename="../tlssupport.cpp" line="62" />
         <source>%1 is not set.</source>
         <translation>%1 не задано.</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="69" />
+        <location filename="../tlssupport.cpp" line="67" />
         <source>%1 must be an absolute path: %2</source>
         <translation>%1 має бути абсолютним шляхом: %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="76" />
+        <location filename="../tlssupport.cpp" line="74" />
         <source>%1 must not contain "..": %2</source>
         <translation>%1 не має містити "..": %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="84" />
+        <location filename="../tlssupport.cpp" line="82" />
         <source>%1 does not exist: %2</source>
         <translation>%1 не існує: %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="89" />
+        <location filename="../tlssupport.cpp" line="87" />
         <source>%1 is not a directory: %2</source>
         <translation>%1 не є каталогом: %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="94" />
+        <location filename="../tlssupport.cpp" line="92" />
         <source>%1 is not a file: %2</source>
         <translation>%1 не є файлом: %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="116" />
+        <location filename="../tlssupport.cpp" line="114" />
         <source>cannot read the certificate: %1</source>
         <translation>не вдалося прочитати сертифікат: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="123" />
+        <location filename="../tlssupport.cpp" line="121" />
         <source>not a PEM certificate: %1</source>
         <translation>не є сертифікатом PEM: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="135" />
+        <location filename="../tlssupport.cpp" line="133" />
         <source>cannot read the private key: %1</source>
         <translation>не вдалося прочитати закритий ключ: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="269" />
+        <location filename="../tlssupport.cpp" line="238" />
         <source>The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.</source>
         <translation>Ім’я безпеки TLS порожнє. Агент виводить його з клієнтського сертифіката, і за ним перевіряється контроль доступу.</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="276" />
+        <location filename="../tlssupport.cpp" line="245" />
         <source>Unsupported minimum TLS version.</source>
         <translation>Непідтримувана мінімальна версія TLS.</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="313" />
+        <location filename="../tlssupport.cpp" line="282" />
         <source>The private key does not belong to the certificate: %1</source>
         <translation>Закритий ключ не належить сертифікату: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="321" />
+        <location filename="../tlssupport.cpp" line="290" />
         <source>The client certificate is not valid yet: %1</source>
         <translation>Клієнтський сертифікат ще не чинний: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="328" />
+        <location filename="../tlssupport.cpp" line="297" />
         <source>The client certificate has expired: %1</source>
         <translation>Термін дії клієнтського сертифіката минув: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="341" />
+        <location filename="../tlssupport.cpp" line="310" />
         <source>Cannot allocate the trust store.</source>
         <translation>Не вдалося виділити сховище довіри.</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="352" />
+        <location filename="../tlssupport.cpp" line="321" />
         <source>The trust store does not contain usable CA certificates (for a directory, run c_rehash): %1</source>
         <translation>Сховище довіри не містить придатних сертифікатів CA (для каталогу виконайте c_rehash): %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="367" />
+        <location filename="../tlssupport.cpp" line="336" />
         <source>The pinned fingerprint must be a SHA-256 digest (64 hexadecimal digits).</source>
         <translation>Закріплений відбиток має бути дайджестом SHA-256 (64 шістнадцяткові цифри).</translation>
     </message>
@@ -5775,51 +5941,51 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>Trap</name>
     <message>
-        <location filename="../trap.cpp" line="264" />
+        <location filename="../trap.cpp" line="262" />
         <source>Trap log (%1)</source>
         <translation>Журнал пасток (%1)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="532" />
+        <location filename="../trap.cpp" line="529" />
         <source>Export All Traps…</source>
         <translation>Експортувати всі пастки…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="533" />
+        <location filename="../trap.cpp" line="530" />
         <source>Export Selected Traps…</source>
         <translation>Експортувати вибрані пастки…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="536" />
+        <location filename="../trap.cpp" line="533" />
         <source>Clear Log</source>
         <translation>Очистити журнал</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="562" />
-        <location filename="../trap.cpp" line="575" />
-        <location filename="../trap.cpp" line="595" />
-        <location filename="../trap.cpp" line="644" />
+        <location filename="../trap.cpp" line="559" />
+        <location filename="../trap.cpp" line="572" />
+        <location filename="../trap.cpp" line="592" />
+        <location filename="../trap.cpp" line="641" />
         <source>Export traps</source>
         <translation>Експорт пасток</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="563" />
+        <location filename="../trap.cpp" line="560" />
         <source>There is no trap to export.</source>
         <translation>Немає пасток для експорту.</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="567" />
+        <location filename="../trap.cpp" line="564" />
         <source>CSV file (*.csv)</source>
         <translation>Файл CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="568" />
+        <location filename="../trap.cpp" line="565" />
         <source>JSON file (*.json)</source>
         <translation>Файл JSON (*.json)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="596" />
-        <location filename="../trap.cpp" line="645" />
+        <location filename="../trap.cpp" line="593" />
+        <location filename="../trap.cpp" line="642" />
         <source>Cannot write %1: %2</source>
         <translation>Не вдалося записати %1: %2</translation>
     </message>
@@ -5827,59 +5993,59 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>TrapItem</name>
     <message>
-        <location filename="../trap.cpp" line="93" />
+        <location filename="../trap.cpp" line="92" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ім’я:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="97" />
-        <location filename="../trap.cpp" line="127" />
+        <location filename="../trap.cpp" line="96" />
+        <location filename="../trap.cpp" line="126" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="102" />
+        <location filename="../trap.cpp" line="101" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Одиниці:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="107" />
+        <location filename="../trap.cpp" line="106" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Module:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Модуль:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="113" />
+        <location filename="../trap.cpp" line="112" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Reference:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Посилання:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="115" />
-        <location filename="../trap.cpp" line="121" />
+        <location filename="../trap.cpp" line="114" />
+        <location filename="../trap.cpp" line="120" />
         <source>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="119" />
+        <location filename="../trap.cpp" line="118" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Description:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Опис:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="135" />
+        <location filename="../trap.cpp" line="134" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Підприємство:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="137" />
+        <location filename="../trap.cpp" line="136" />
         <source>&lt;/table&gt;</source>
         <translation>&lt;/table&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="144" />
+        <location filename="../trap.cpp" line="143" />
         <source>Community: %1</source>
         <translation>Спільнота: %1</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="156" />
+        <location filename="../trap.cpp" line="155" />
         <source>Bindings (%1)</source>
         <translation>Прив'язки (%1)</translation>
     </message>
@@ -5887,9 +6053,8 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>TrapReceiver</name>
     <message>
-        <location filename="../trapreceiver.cpp" line="377" />
         <source>Cannot listen on %1: %2</source>
-        <translation>Не вдалося відкрити прослуховування на %1: %2</translation>
+        <translation type="vanished">Не вдалося відкрити прослуховування на %1: %2</translation>
     </message>
 </context>
 <context>
@@ -5941,12 +6106,12 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation>Ім'я користувача безпеки</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="611" />
+        <location filename="../usmprofile.cpp" line="606" />
         <source>The passphrase is shorter than 8 octets (RFC 3414's minimum; it is localized from its UTF-8 bytes, and non-ASCII characters count more than one byte each).</source>
         <translation>Парольна фраза коротша за 8 октетів (мінімум RFC 3414; вона обчислюється з її байтів UTF-8, а не-ASCII-символи займають більше одного байта кожен).</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="617" />
+        <location filename="../usmprofile.cpp" line="612" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
@@ -5954,27 +6119,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>USMProfileManager</name>
     <message>
-        <location filename="../usmprofile.cpp" line="66" />
+        <location filename="../usmprofile.cpp" line="138" />
         <source>&amp;New USM profile</source>
         <translation>&amp;Новий профіль USM</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="68" />
+        <location filename="../usmprofile.cpp" line="140" />
         <source>&amp;Delete USM profile</source>
         <translation>&amp;Видалити профіль USM</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="236" />
+        <location filename="../usmprofile.cpp" line="268" />
         <source>USM users</source>
         <translation>Користувачі USM</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="245" />
+        <location filename="../usmprofile.cpp" line="277" />
         <source>SnmpB could not save the USM users: the operating system's credential store could not be reached, for example because the keyring is locked. Nothing was written; the users on disk are unchanged.</source>
         <translation>SnmpB не зміг зберегти користувачів USM: не вдалося звернутися до сховища облікових даних операційної системи, наприклад через те, що сховище ключів заблоковане. Нічого не записано; користувачі на диску не змінилися.</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="360" />
+        <location filename="../usmprofile.cpp" line="423" />
         <source>Actions</source>
         <translation>Дії</translation>
     </message>
