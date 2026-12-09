@@ -28,7 +28,9 @@ set -eu
 BIN="${1:-build/linux-debug/app/snmpb}"
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/.." && pwd)
-OUT="$REPO/app/manual/images"
+# SNMPB_SHOTS_OUT: where the PNGs land (app/manual/images by default;
+# the l10n image sets point it at app/manual/l10n/<locale>/images).
+OUT="${SNMPB_SHOTS_OUT:-$REPO/app/manual/images}"
 
 if [ ! -x "$BIN" ]; then
     echo "help-shots: no executable at $BIN" >&2
@@ -114,7 +116,10 @@ XVFB_PID=$!
 trap 'kill "$XVFB_PID" 2>/dev/null; rm -rf "$SCRATCH"' EXIT
 sleep 1
 
-HOME="$SCRATCH" SNMPB_SHOTS="$SCRATCH/shots" DISPLAY=:97 \
+# SNMPB_SHOTS_LANG: run the UI under a translated locale (SNMPB_LANG
+# gate; the .qm ships inside the binary), so the l10n sets show the
+# locale, not English.
+HOME="$SCRATCH" SNMPB_SHOTS="$SCRATCH/shots" SNMPB_LANG="${SNMPB_SHOTS_LANG:-}" DISPLAY=:97 \
     "$BIN"
 
 for png in "$SCRATCH"/shots/*.png; do
