@@ -3,43 +3,42 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="166" />
+        <location filename="../agent.cpp" line="160" />
         <source>not listening</source>
         <translation>未监听</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="167" />
+        <location filename="../agent.cpp" line="161" />
         <source>reception disabled: %1</source>
         <translation>接收已禁用：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="169" />
+        <location filename="../agent.cpp" line="163" />
         <source>listening on %1</source>
         <translation>正在 %1 上监听</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="194" />
-        <location filename="../agent.cpp" line="195" />
+        <location filename="../agent.cpp" line="188" />
+        <location filename="../agent.cpp" line="189" />
         <source>Rejected</source>
         <translation>已拒绝</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="196" />
+        <location filename="../agent.cpp" line="190" />
         <source>Unknown</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="207" />
+        <location filename="../agent.cpp" line="201" />
         <source>Notification rejected: %1</source>
         <translation>通知被拒绝：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="253" />
         <source>Trap reception on %1 stopped: the socket failed permanently.</source>
-        <translation>%1 上的 Trap 接收已停止：套接字永久失效。</translation>
+        <translation type="vanished">%1 上的 Trap 接收已停止：套接字永久失效。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="316" />
+        <location filename="../agent.cpp" line="299" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -50,16 +49,15 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
 SNMPv3 请求仍可正常工作；计数器从零开始，因此，记住此客户端的代理可能会返回 NotInTimeWindow，直到重新学习此客户端为止。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="325" />
-        <location filename="../agent.cpp" line="343" />
-        <location filename="../agent.cpp" line="354" />
-        <location filename="../agent.cpp" line="576" />
-        <location filename="../agent.cpp" line="1381" />
+        <location filename="../agent.cpp" line="308" />
+        <location filename="../agent.cpp" line="326" />
+        <location filename="../agent.cpp" line="337" />
+        <location filename="../agent.cpp" line="694" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="335" />
+        <location filename="../agent.cpp" line="318" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -70,7 +68,7 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
 请修复该目录的权限。没有该计数器，代理在重启后可能会将此客户端的请求当作重放而拒绝。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="348" />
+        <location filename="../agent.cpp" line="331" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
@@ -79,331 +77,310 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 SNMPv1 和 v2c 不受影响；在修复此问题之前，SNMPv3 请求将失败。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="373" />
-        <location filename="../agent.cpp" line="387" />
+        <location filename="../agent.cpp" line="356" />
+        <location filename="../agent.cpp" line="370" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation>无法加载 USM 用户文件 %1（%2）。在重新输入用户之前，SNMPv3 请求将因 Unknown SecurityName 而失败。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="591" />
         <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
-        <translation>SNMP 会话尚未就绪。请查看“日志”选项卡中的启动消息。</translation>
+        <translation type="vanished">SNMP 会话尚未就绪。请查看“日志”选项卡中的启动消息。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="606" />
-        <location filename="../agent.cpp" line="1397" />
+        <location filename="../agent.cpp" line="710" />
         <source>The OID of this request is not valid: %1</source>
         <translation>此请求的 OID 无效：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="631" />
-        <location filename="../agent.cpp" line="1406" />
+        <location filename="../agent.cpp" line="719" />
         <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation>TLS 配置文件“%1”要求使用 SNMPv3 (TSM)。请为此代理选择 SNMPv3。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="654" />
         <source>Invalid address or DNS name: %1</source>
-        <translation>无效的地址或 DNS 名称：%1</translation>
+        <translation type="vanished">无效的地址或 DNS 名称：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="663" />
-        <location filename="../agent.cpp" line="1440" />
+        <location filename="../agent.cpp" line="753" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
         <translation>无法使用配置文件“%1”的 TLS 设置：%2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="709" />
         <source>Could not establish the TLS context of profile "%1": %2</source>
-        <translation>无法建立配置文件“%1”的 TLS 上下文：%2</translation>
+        <translation type="vanished">无法建立配置文件“%1”的 TLS 上下文：%2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="767" />
+        <location filename="../agent.cpp" line="869" />
         <source>Could not send the %1 request: %2</source>
         <translation>无法发送 %1 请求：%2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="808" />
-        <location filename="../agent.cpp" line="2491" />
-        <location filename="../agent.cpp" line="2694" />
-        <location filename="../agent.cpp" line="2742" />
+        <location filename="../agent.cpp" line="1629" />
+        <location filename="../agent.cpp" line="1843" />
         <source>Query started</source>
         <translation>查询已开始</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="837" />
-        <location filename="../agent.cpp" line="2521" />
+        <location filename="../agent.cpp" line="1663" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation>完成：1 个请求，1 个对象 — 只有一个对象且其下无内容，因此使用了 GET。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="914" />
-        <location filename="../agent.cpp" line="2140" />
+        <location filename="../agent.cpp" line="1298" />
         <source>The response contained no variable bindings</source>
         <translation>响应中没有任何变量绑定</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="962" />
-        <location filename="../agent.cpp" line="2339" />
+        <location filename="../agent.cpp" line="1495" />
         <source>OID not increasing: the walk stopped at %1</source>
         <translation>OID 未递增：遍历在 %1 处停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="970" />
-        <location filename="../agent.cpp" line="2365" />
+        <location filename="../agent.cpp" line="1521" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation>在 %1 个请求、%2 个对象后停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="972" />
-        <location filename="../agent.cpp" line="2367" />
+        <location filename="../agent.cpp" line="1523" />
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation>完成：%1 个请求，%2 个对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1094" />
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
 Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>位于 %1:%2 的代理未响应 RFC 5343 engine-ID 请求：
+        <translation type="vanished">位于 %1:%2 的代理未响应 RFC 5343 engine-ID 请求：
 %3
 
 可能是 TLS 连接从未建立，或者连接已建立但代理不响应 snmpEngineID.0。请检查该代理是否在该端口上提供 TLS，以及是否信任此客户端证书；如果两者都成立，请在配置文件的 SNMPv3 上下文字段中输入该代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1108" />
         <source>The TLS connection to %1:%2 failed before the engine ID exchange:
 %3
 
 Check that the agent accepts TLS on that port, and that it trusts this client certificate.</source>
-        <translation>与 %1:%2 的 TLS 连接在交换 engine ID 之前失败：
+        <translation type="vanished">与 %1:%2 的 TLS 连接在交换 engine ID 之前失败：
 %3
 
 请检查该代理是否在该端口上接受 TLS，以及是否信任此客户端证书。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1118" />
         <source>The agent's engine ID reply contained no varbind.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>代理的 engine ID 回复中不包含 varbind。
+        <translation type="vanished">代理的 engine ID 回复中不包含 varbind。
 
 请在配置文件的 SNMPv3 上下文字段中输入该代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1130" />
         <source>The agent answered the engine ID request with %1.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>代理对 engine ID 请求的应答为 %1。
+        <translation type="vanished">代理对 engine ID 请求的应答为 %1。
 
 请在配置文件的 SNMPv3 上下文字段中输入该代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1141" />
         <source>The agent returned an empty engine ID.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>代理返回了空的 engine ID。
+        <translation type="vanished">代理返回了空的 engine ID。
 
 请在配置文件的 SNMPv3 上下文字段中输入该代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1303" />
+        <location filename="../agent.cpp" line="621" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation>未构建请求：无法使用当前代理配置文件（请参见刚才显示的消息）。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1325" />
+        <location filename="../agent.cpp" line="643" />
         <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
         <translation>代理配置文件“%1”已不存在。请重新添加它，或从轮询中移除此序列。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1472" />
+        <location filename="../agent.cpp" line="782" />
         <source>The agent did not answer: %1</source>
         <translation>代理未响应：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1486" />
+        <location filename="../agent.cpp" line="796" />
         <source>The agent refused the request: %1</source>
         <translation>代理拒绝了请求：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1509" />
+        <location filename="../agent.cpp" line="819" />
         <source>End of MIB View</source>
         <translation>MIB 视图结束</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1655" />
+        <location filename="../agent.cpp" line="1004" />
         <source>INFORM not answered: %1</source>
         <translation>INFORM 未得到应答：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3041" />
+        <location filename="../agent.cpp" line="2122" />
         <source>Could not read the table: could not send %1</source>
         <translation>无法读取表：无法发送 %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3330" />
+        <location filename="../agent.cpp" line="2404" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation>在 %1 个请求、%2 行后停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1791" />
-        <location filename="../agent.cpp" line="1803" />
-        <location filename="../agent.cpp" line="1820" />
-        <location filename="../agent.cpp" line="1947" />
-        <location filename="../agent.cpp" line="1959" />
-        <location filename="../agent.cpp" line="1982" />
+        <location filename="../agent.cpp" line="1105" />
+        <location filename="../agent.cpp" line="1117" />
+        <location filename="../agent.cpp" line="1140" />
         <source>Loading %1…</source>
         <translation>正在加载 %1…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2095" />
-        <location filename="../agent.cpp" line="3001" />
+        <location filename="../agent.cpp" line="1253" />
+        <location filename="../agent.cpp" line="2091" />
         <source>Transport error: %1</source>
         <translation>传输错误：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2270" />
+        <location filename="../agent.cpp" line="1428" />
         <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>在 %1 处及其下无任何对象；代理的下一个对象是 %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2302" />
+        <location filename="../agent.cpp" line="1458" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation> — %1 是标量的节点；其实例为 %1.0</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2306" />
+        <location filename="../agent.cpp" line="1462" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation> — %1 是 %2 节点，不是实例；请使用 Get Next、Bulk 或 Walk 到达其下的实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2311" />
+        <location filename="../agent.cpp" line="1467" />
         <source>table</source>
         <translation>表</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2313" />
+        <location filename="../agent.cpp" line="1469" />
         <source>table column</source>
         <translation>表列</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2314" />
+        <location filename="../agent.cpp" line="1470" />
         <source>group</source>
         <translation>组</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2358" />
+        <location filename="../agent.cpp" line="1514" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>完成：0 个对象：代理在 %1 处及其下未返回任何内容。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2360" />
+        <location filename="../agent.cpp" line="1516" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>完成：0 个对象：%1。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2374" />
+        <location filename="../agent.cpp" line="1530" />
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation>，已合并 %1 个重复 OID</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2206" />
+        <location filename="../agent.cpp" line="1364" />
         <source>Set finished: %1 object(s)</source>
         <translation>设置完成：%1 个对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2208" />
+        <location filename="../agent.cpp" line="1366" />
         <source>Set failed: %1</source>
         <translation>设置失败：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2888" />
+        <location filename="../agent.cpp" line="1978" />
         <source>Aborting: the selection is not a table or a row</source>
         <translation>正在中止：所选内容不是表或行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2898" />
+        <location filename="../agent.cpp" line="1989" />
         <source>Aborting: the table has no row</source>
         <translation>正在中止：该表没有行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2918" />
+        <location filename="../agent.cpp" line="2013" />
         <source>Instance</source>
         <translation>实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2919" />
+        <location filename="../agent.cpp" line="2014" />
         <source>Collecting table objects…</source>
         <translation>正在收集表对象…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3150" />
+        <location filename="../agent.cpp" line="2228" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>OID 未递增：代理再次返回了 %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3248" />
-        <location filename="../agent.cpp" line="3276" />
+        <location filename="../agent.cpp" line="2322" />
+        <location filename="../agent.cpp" line="2350" />
         <source>not available</source>
         <translation>不可用</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3233" />
+        <location filename="../agent.cpp" line="2307" />
         <source>Could not read the table: %1</source>
         <translation>无法读取表：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2080" />
-        <location filename="../agent.cpp" line="2992" />
+        <location filename="../agent.cpp" line="1238" />
+        <location filename="../agent.cpp" line="2082" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation>超时：%1 在 %2 秒 × %3 次重试后无响应</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2099" />
-        <location filename="../agent.cpp" line="3003" />
+        <location filename="../agent.cpp" line="1257" />
+        <location filename="../agent.cpp" line="2093" />
         <source>No response received: %1</source>
         <translation>未收到响应：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3324" />
+        <location filename="../agent.cpp" line="2398" />
         <source>Finished: %1 row(s)</source>
         <translation>完成：%1 行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3391" />
+        <location filename="../agent.cpp" line="2465" />
         <source>Select the table instance to query</source>
         <translation>选择要查询的表实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3503" />
+        <location filename="../agent.cpp" line="2588" />
         <source>Type the table instance to query</source>
         <translation>输入要查询的表实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3510" />
+        <location filename="../agent.cpp" line="2595" />
         <source>Type an Instance</source>
         <translation>输入实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1503" />
-        <location filename="../agent.cpp" line="2195" />
-        <location filename="../agent.cpp" line="2283" />
+        <location filename="../agent.cpp" line="813" />
+        <location filename="../agent.cpp" line="1353" />
+        <location filename="../agent.cpp" line="1440" />
         <source>No Such Object</source>
         <translation>无此对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1506" />
-        <location filename="../agent.cpp" line="2197" />
-        <location filename="../agent.cpp" line="2285" />
+        <location filename="../agent.cpp" line="816" />
+        <location filename="../agent.cpp" line="1355" />
+        <location filename="../agent.cpp" line="1442" />
         <source>No Such Instance</source>
         <translation>无此实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3398" />
+        <location filename="../agent.cpp" line="2472" />
         <source>Select Instance</source>
         <translation>选择实例</translation>
     </message>
@@ -841,593 +818,637 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>AgentSimulatorDialog</name>
     <message>
-        <location filename="../agentsimulator.cpp" line="91" />
+        <location filename="../agentsimulator.cpp" line="99" />
         <source>SnmpB Agent Simulator</source>
         <translation>SnmpB 代理模拟器</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="98" />
+        <location filename="../agentsimulator.cpp" line="106" />
         <source>Table rows</source>
         <translation>表格行数</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="104" />
-        <location filename="../agentsimulator.cpp" line="109" />
-        <location filename="../agentsimulator.cpp" line="316" />
-        <location filename="../agentsimulator.cpp" line="322" />
+        <location filename="../agentsimulator.cpp" line="113" />
+        <location filename="../agentsimulator.cpp" line="117" />
+        <location filename="../agentsimulator.cpp" line="357" />
+        <location filename="../agentsimulator.cpp" line="361" />
         <source> ms</source>
         <translation> 毫秒</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="105" />
         <source>Minimum delay before each answer</source>
-        <translation>每次应答前的最小延迟</translation>
+        <translation type="vanished">每次应答前的最小延迟</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="110" />
         <source>Maximum delay before each answer</source>
-        <translation>每次应答前的最大延迟</translation>
+        <translation type="vanished">每次应答前的最大延迟</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="114" />
+        <location filename="../agentsimulator.cpp" line="128" />
         <source>GETBULK response cap (varbinds)</source>
         <translation>GETBULK 响应上限（变量绑定数）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="121" />
         <source>UDP port</source>
-        <translation>UDP 端口</translation>
+        <translation type="vanished">UDP 端口</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="125" />
         <source>TCP port</source>
-        <translation>TCP 端口</translation>
+        <translation type="vanished">TCP 端口</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="126" />
+        <location filename="../agentsimulator.cpp" line="152" />
         <source>Listen on UDP</source>
         <translation>监听 UDP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="128" />
+        <location filename="../agentsimulator.cpp" line="154" />
         <source>Listen on TCP</source>
         <translation>监听 TCP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="130" />
+        <location filename="../agentsimulator.cpp" line="156" />
         <source>Listen on TLS (SNMP over TLS)</source>
         <translation>监听 TLS（SNMP over TLS）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="131" />
+        <location filename="../agentsimulator.cpp" line="163" />
         <source>Transports</source>
         <translation>传输</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="140" />
+        <location filename="../agentsimulator.cpp" line="170" />
         <source>TLS port</source>
         <translation>TLS 端口</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="150" />
-        <location filename="../agentsimulator.cpp" line="163" />
-        <location filename="../agentsimulator.cpp" line="177" />
+        <location filename="../agentsimulator.cpp" line="180" />
+        <location filename="../agentsimulator.cpp" line="194" />
+        <location filename="../agentsimulator.cpp" line="209" />
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="151" />
+        <location filename="../agentsimulator.cpp" line="181" />
         <source>PEM certificate file</source>
         <translation>PEM 证书文件</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="156" />
+        <location filename="../agentsimulator.cpp" line="186" />
         <source>Server certificate (PEM)</source>
         <translation>服务器证书（PEM）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="160" />
+        <location filename="../agentsimulator.cpp" line="191" />
         <source>Server certificate</source>
         <translation>服务器证书</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="164" />
+        <location filename="../agentsimulator.cpp" line="195" />
         <source>PEM private key file</source>
         <translation>PEM 私钥文件</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="169" />
+        <location filename="../agentsimulator.cpp" line="200" />
         <source>Server private key (PEM)</source>
         <translation>服务器私钥（PEM）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="173" />
+        <location filename="../agentsimulator.cpp" line="205" />
         <source>Server key</source>
         <translation>服务器密钥</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="174" />
+        <location filename="../agentsimulator.cpp" line="206" />
         <source>Key passphrase</source>
         <translation>密钥口令</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="178" />
+        <location filename="../agentsimulator.cpp" line="210" />
         <source>PEM CA bundle used to verify client certificates</source>
         <translation>用于验证客户端证书的 PEM CA 证书捆绑包</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="184" />
+        <location filename="../agentsimulator.cpp" line="216" />
         <source>Client CA bundle (PEM)</source>
         <translation>客户端 CA 证书捆绑包（PEM）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="188" />
+        <location filename="../agentsimulator.cpp" line="221" />
         <source>Client CA bundle</source>
         <translation>客户端 CA 证书捆绑包</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="190" />
+        <location filename="../agentsimulator.cpp" line="223" />
         <source>Require a client certificate</source>
         <translation>要求客户端证书</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="194" />
-        <location filename="../agentsimulator.cpp" line="266" />
+        <location filename="../agentsimulator.cpp" line="227" />
+        <location filename="../agentsimulator.cpp" line="307" />
         <source>Community</source>
         <translation>团体名</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="221" />
-        <location filename="../agentsimulator.cpp" line="328" />
+        <location filename="../agentsimulator.cpp" line="254" />
+        <location filename="../agentsimulator.cpp" line="372" />
         <source>never</source>
         <translation>从不</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="222" />
+        <location filename="../agentsimulator.cpp" line="255" />
         <source>Drop every Nth request</source>
         <translation>每隔 N 个请求丢弃一个</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="223" />
+        <location filename="../agentsimulator.cpp" line="256" />
         <source>Send only half of each answer</source>
         <translation>每个应答仅发送一半</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="224" />
+        <location filename="../agentsimulator.cpp" line="257" />
         <source>Faults</source>
         <translation>故障</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="235" />
+        <location filename="../agentsimulator.cpp" line="271" />
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="242" />
+        <location filename="../agentsimulator.cpp" line="278" />
         <source>Closing this window stops the agent and releases the ports.</source>
         <translation>关闭此窗口将停止代理并释放端口。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="253" />
         <source>Destination host</source>
-        <translation>目标主机</translation>
+        <translation type="vanished">目标主机</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="257" />
         <source>Destination port</source>
-        <translation>目标端口</translation>
+        <translation type="vanished">目标端口</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="263" />
+        <location filename="../agentsimulator.cpp" line="304" />
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="268" />
+        <location filename="../agentsimulator.cpp" line="309" />
         <source>USM user</source>
         <translation>USM 用户</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="270" />
+        <location filename="../agentsimulator.cpp" line="311" />
         <source>noAuthNoPriv</source>
         <translation>noAuthNoPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="271" />
+        <location filename="../agentsimulator.cpp" line="312" />
         <source>authNoPriv</source>
         <translation>authNoPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="272" />
+        <location filename="../agentsimulator.cpp" line="313" />
         <source>authPriv</source>
         <translation>authPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="273" />
+        <location filename="../agentsimulator.cpp" line="314" />
         <source>Security level</source>
         <translation>安全级别</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="275" />
+        <location filename="../agentsimulator.cpp" line="316" />
         <source>coldStart</source>
         <translation>coldStart</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="276" />
+        <location filename="../agentsimulator.cpp" line="317" />
         <source>warmStart</source>
         <translation>warmStart</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="277" />
+        <location filename="../agentsimulator.cpp" line="318" />
         <source>linkDown</source>
         <translation>linkDown</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="278" />
+        <location filename="../agentsimulator.cpp" line="319" />
         <source>linkUp</source>
         <translation>linkUp</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="279" />
+        <location filename="../agentsimulator.cpp" line="320" />
         <source>authenticationFailure</source>
         <translation>authenticationFailure</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="280" />
+        <location filename="../agentsimulator.cpp" line="321" />
         <source>egpNeighborLoss</source>
         <translation>egpNeighborLoss</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="281" />
+        <location filename="../agentsimulator.cpp" line="322" />
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="282" />
+        <location filename="../agentsimulator.cpp" line="323" />
         <source>Notification</source>
         <translation>通知</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="284" />
+        <location filename="../agentsimulator.cpp" line="325" />
         <source>Numeric dotted OID, or a name from the loaded MIBs.</source>
         <translation>数字点分 OID，或已加载 MIB 中的名称。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="286" />
+        <location filename="../agentsimulator.cpp" line="327" />
         <source>Trap OID</source>
         <translation>Trap OID</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="289" />
+        <location filename="../agentsimulator.cpp" line="330" />
         <source>Specific code (v1 custom)</source>
         <translation>特定代码（v1 自定义）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="291" />
+        <location filename="../agentsimulator.cpp" line="332" />
         <source>empty: the library's default enterprise</source>
         <translation>留空：使用库的默认企业 OID</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="293" />
+        <location filename="../agentsimulator.cpp" line="334" />
         <source>Enterprise OID (v1)</source>
         <translation>企业 OID（v1）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="294" />
+        <location filename="../agentsimulator.cpp" line="335" />
         <source>Request acknowledgement (inform)</source>
         <translation>请求确认（inform）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="301" />
+        <location filename="../agentsimulator.cpp" line="342" />
         <source>One varbind per line, OID=type:value. Types: i integer, u unsigned, s string, x hex, d decimal hex, o object id, t timeticks, a address, b bits, U counter64. The OID is numeric or a name from the loaded MIBs.</source>
         <translation>每行一个 varbind，OID=类型:值。类型：i 整数，u 无符号整数，s 字符串，x 十六进制，d 十进制十六进制，o 对象 ID，t 时间刻度，a 地址，b 位，U counter64。OID 可以是数字，也可以是已加载 MIB 中的名称。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="306" />
+        <location filename="../agentsimulator.cpp" line="347" />
         <source>Payload varbinds</source>
         <translation>负载变量绑定</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="310" />
+        <location filename="../agentsimulator.cpp" line="351" />
         <source>Count</source>
         <translation>数量</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="317" />
         <source>Minimum delay between notifications</source>
-        <translation>通知之间的最小延迟</translation>
+        <translation type="vanished">通知之间的最小延迟</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="323" />
         <source>Maximum delay between notifications</source>
-        <translation>通知之间的最大延迟</translation>
+        <translation type="vanished">通知之间的最大延迟</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="329" />
+        <location filename="../agentsimulator.cpp" line="122" />
+        <location filename="../agentsimulator.cpp" line="366" />
+        <source>to</source>
+        <translation>至</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="124" />
+        <source>Answer delay range</source>
+        <translation>应答延迟范围</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="145" />
+        <source>UDP</source>
+        <translation>UDP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="148" />
+        <source>TCP</source>
+        <translation>TCP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="150" />
+        <source>Ports</source>
+        <translation>端口</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="187" />
+        <source>Certificates (*.pem *.crt *.cer);;All files (*)</source>
+        <translation>证书 (*.pem *.crt *.cer);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="201" />
+        <source>Private keys (*.pem *.key);;All files (*)</source>
+        <translation>私钥 (*.pem *.key);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="217" />
+        <source>Certificate bundles (*.pem *.crt *.cer);;All files (*)</source>
+        <translation>证书包 (*.pem *.crt *.cer);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="293" />
+        <source>:</source>
+        <translation>:</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="298" />
+        <source>Destination</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="368" />
+        <source>Notification delay range</source>
+        <translation>通知延迟范围</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="373" />
         <source>Drop every Nth notification</source>
         <translation>每 N 个通知丢弃一个</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="330" />
-        <location filename="../agentsimulator.cpp" line="1116" />
-        <location filename="../agentsimulator.cpp" line="1202" />
+        <location filename="../agentsimulator.cpp" line="374" />
+        <location filename="../agentsimulator.cpp" line="1088" />
+        <location filename="../agentsimulator.cpp" line="1174" />
         <source>Send</source>
         <translation>发送</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="335" />
+        <location filename="../agentsimulator.cpp" line="379" />
         <source>Sends traps</source>
         <translation>发送陷阱</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="452" />
+        <location filename="../agentsimulator.cpp" line="437" />
+        <source>Answers queries</source>
+        <translation>应答查询</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="497" />
         <source>Not listening: the community must not be empty (RFC 3584 bounds it at 1..255).</source>
         <translation>未监听：团体名不能为空（RFC 3584 规定其长度为 1..255）。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="459" />
+        <location filename="../agentsimulator.cpp" line="504" />
         <source>Not listening: the community is %1 bytes on the wire, over RFC 3584's 255 (non-ASCII characters count more than one byte each).</source>
         <translation>未监听：团体名在传输中为 %1 字节，超过 RFC 3584 规定的 255（非 ASCII 字符每个计为多个字节）。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="497" />
+        <location filename="../agentsimulator.cpp" line="542" />
         <source>udp port %1</source>
         <translation>UDP 端口 %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="498" />
+        <location filename="../agentsimulator.cpp" line="543" />
         <source>udp port %1: %2</source>
         <translation>UDP 端口 %1：%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="502" />
+        <location filename="../agentsimulator.cpp" line="547" />
         <source>tcp port %1</source>
         <translation>TCP 端口 %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="503" />
+        <location filename="../agentsimulator.cpp" line="548" />
         <source>tcp port %1: %2</source>
         <translation>TCP 端口 %1：%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="508" />
+        <location filename="../agentsimulator.cpp" line="553" />
         <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
         <translation>TLS 端口 %1：TCP 和 TLS 都基于 TCP，不能共用此端口；请为其中一个分配其他端口</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="513" />
+        <location filename="../agentsimulator.cpp" line="558" />
         <source>tls port %1</source>
         <translation>TLS 端口 %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="514" />
+        <location filename="../agentsimulator.cpp" line="559" />
         <source>tls port %1: %2</source>
         <translation>TLS 端口 %1：%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="522" />
+        <location filename="../agentsimulator.cpp" line="567" />
         <source>Not listening: no transport is enabled.</source>
         <translation>未监听：未启用任何传输。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="532" />
+        <location filename="../agentsimulator.cpp" line="577" />
         <source>Listening on %1, community "%2"</source>
         <translation>正在监听 %1，团体名 "%2"</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="537" />
+        <location filename="../agentsimulator.cpp" line="582" />
         <source>Listening on %1</source>
         <translation>正在监听 %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="539" />
+        <location filename="../agentsimulator.cpp" line="584" />
         <source>Cannot listen on udp:%1: %2</source>
         <translation>无法监听 udp:%1：%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="542" />
+        <location filename="../agentsimulator.cpp" line="587" />
         <source>Cannot listen on tcp:%1: %2</source>
         <translation>无法监听 tcp:%1：%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="545" />
+        <location filename="../agentsimulator.cpp" line="590" />
         <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
         <translation>无法监听 tls:%1：该端口已被 TCP 监听器占用</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="571" />
+        <location filename="../agentsimulator.cpp" line="616" />
         <source>Not listening: the dialog is closed; the ports are released.</source>
         <translation>未监听：对话框已关闭；端口已释放。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="590" />
+        <location filename="../agentsimulator.cpp" line="635" />
         <source>certificate file not readable</source>
         <translation>证书文件不可读</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="593" />
+        <location filename="../agentsimulator.cpp" line="638" />
         <source>certificate is not a valid PEM certificate</source>
         <translation>证书不是有效的 PEM 证书</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="597" />
+        <location filename="../agentsimulator.cpp" line="642" />
         <source>key file not readable</source>
         <translation>密钥文件不可读</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="609" />
+        <location filename="../agentsimulator.cpp" line="654" />
         <source>key is not a readable PEM key (wrong passphrase?)</source>
         <translation>密钥不是可读的 PEM 密钥（密码短语错误？）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="619" />
+        <location filename="../agentsimulator.cpp" line="664" />
         <source>client CA file not readable</source>
         <translation>客户端 CA 文件不可读</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="622" />
+        <location filename="../agentsimulator.cpp" line="667" />
         <source>client CA file holds no PEM certificates</source>
         <translation>客户端 CA 文件中没有 PEM 证书</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="632" />
+        <location filename="../agentsimulator.cpp" line="677" />
         <source>a client CA bundle is needed to verify client certificates</source>
         <translation>验证客户端证书需要客户端 CA 证书束</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="640" />
+        <location filename="../agentsimulator.cpp" line="685" />
         <source>TLS listening on port %1</source>
         <translation>TLS 正在监听端口 %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="656" />
+        <location filename="../agentsimulator.cpp" line="701" />
         <source>TLS connection from %1:%2</source>
         <translation>来自 %1:%2 的 TLS 连接</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="666" />
+        <location filename="../agentsimulator.cpp" line="711" />
         <source>TLS %1:%2: %3</source>
         <translation>TLS %1:%2：%3</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="699" />
+        <location filename="../agentsimulator.cpp" line="744" />
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>请求：%1，已应答：%2，已丢弃：%3</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="758" />
+        <location filename="../agentsimulator.cpp" line="803" />
         <source>tcp: malformed BER header, connection closed</source>
         <translation>TCP：BER 头格式错误，连接已关闭</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="760" />
+        <location filename="../agentsimulator.cpp" line="805" />
         <source>tcp: not an SNMP message (tag %1, length %2), connection closed</source>
         <translation>TCP：不是 SNMP 消息（标签 %1，长度 %2），连接已关闭</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="793" />
         <source>Request %1: undecodable datagram, dropped</source>
-        <translation>请求 %1：无法解码的数据报，已丢弃</translation>
+        <translation type="vanished">请求 %1：无法解码的数据报，已丢弃</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="803" />
         <source>Request %1: undecodable PDU, dropped</source>
-        <translation>请求 %1：无法解码的 PDU，已丢弃</translation>
+        <translation type="vanished">请求 %1：无法解码的 PDU，已丢弃</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="818" />
         <source>Request %1: refused (%2), dropped</source>
-        <translation>请求 %1：被拒绝（%2），已丢弃</translation>
+        <translation type="vanished">请求 %1：被拒绝（%2），已丢弃</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="820" />
         <source>v3 is not served</source>
-        <translation>不提供 v3 服务</translation>
+        <translation type="vanished">不提供 v3 服务</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="821" />
         <source>wrong community</source>
-        <translation>团体名错误</translation>
+        <translation type="vanished">团体名错误</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="830" />
         <source>Request %1: unsupported PDU type %2, dropped</source>
-        <translation>请求 %1：不支持的 PDU 类型 %2，已丢弃</translation>
+        <translation type="vanished">请求 %1：不支持的 PDU 类型 %2，已丢弃</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="838" />
         <source>Request %1: could not encode the answer</source>
-        <translation>请求 %1：无法编码应答</translation>
+        <translation type="vanished">请求 %1：无法编码应答</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="857" />
         <source>Request %1: %2 answered (%3 varbinds), %4 answer(s) so far</source>
-        <translation>请求 %1：%2 已应答（%3 个变量绑定），目前共 %4 个应答</translation>
+        <translation type="vanished">请求 %1：%2 已应答（%3 个变量绑定），目前共 %4 个应答</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="956" />
+        <location filename="../agentsimulator.cpp" line="934" />
         <source>The trap OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>Trap OID %1 既不是数字点分形式，也不是已加载 MIB 中的名称。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="966" />
+        <location filename="../agentsimulator.cpp" line="944" />
         <source>The enterprise OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>企业 OID %1 既不是数字点分形式，也不是已加载 MIB 中的名称。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="995" />
+        <location filename="../agentsimulator.cpp" line="967" />
         <source>The USM user %1 is not in the application's user table (USM Profiles).</source>
         <translation>USM 用户 %1 不在应用程序的用户表（USM 配置文件）中。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1031" />
+        <location filename="../agentsimulator.cpp" line="1003" />
         <source>The payload line %1 is not OID=type:value.</source>
         <translation>负载行 %1 不是 OID=type:value。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1041" />
+        <location filename="../agentsimulator.cpp" line="1013" />
         <source>The payload OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>负载 OID %1 既不是数字点分形式，也不是已加载 MIB 中的名称。</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1096" />
+        <location filename="../agentsimulator.cpp" line="1068" />
         <source>Inform request %1 acknowledged</source>
         <translation>Inform 请求 %1 已确认</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1099" />
+        <location filename="../agentsimulator.cpp" line="1071" />
         <source>Inform request %1 timed out</source>
         <translation>Inform 请求 %1 超时</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1102" />
+        <location filename="../agentsimulator.cpp" line="1074" />
         <source>Inform request %1 could not be sent</source>
         <translation>无法发送 Inform 请求 %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1125" />
+        <location filename="../agentsimulator.cpp" line="1097" />
         <source>Cannot send: %1</source>
         <translation>无法发送：%1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1133" />
+        <location filename="../agentsimulator.cpp" line="1105" />
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1143" />
+        <location filename="../agentsimulator.cpp" line="1115" />
         <source>Burst finished: %1 sent, %2 dropped of %3</source>
         <translation>突发完成：已发送 %1，丢弃 %2（共 %3）</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1154" />
+        <location filename="../agentsimulator.cpp" line="1126" />
         <source>Notification %1: dropped on purpose</source>
         <translation>通知 %1：有意丢弃</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1167" />
+        <location filename="../agentsimulator.cpp" line="1139" />
         <source>Notification %1: could not be built: %2</source>
         <translation>通知 %1：无法构建：%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1169" />
+        <location filename="../agentsimulator.cpp" line="1141" />
         <source>Burst aborted after %1 sent, %2 dropped</source>
         <translation>突发在发送 %1、丢弃 %2 后中止</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1176" />
+        <location filename="../agentsimulator.cpp" line="1148" />
         <source>Notification %1: send failed: %2</source>
         <translation>通知 %1：发送失败：%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1182" />
+        <location filename="../agentsimulator.cpp" line="1154" />
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation>通知 %1（共 %2）：%3 已发送到 %4:%5</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="850" />
         <source>Request %1: dropped on purpose</source>
-        <translation>请求 %1：已被有意丢弃</translation>
+        <translation type="vanished">请求 %1：已被有意丢弃</translation>
     </message>
 </context>
 <context>
@@ -1456,92 +1477,90 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../discovery.cpp" line="137" />
+        <location filename="../discovery.cpp" line="279" />
         <source>&amp;Add agent(s) to profile list</source>
         <translation>&amp;将代理添加到配置文件列表</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="617" />
+        <location filename="../discovery.cpp" line="678" />
         <source>Actions</source>
         <translation>动作</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="696" />
+        <location filename="../discovery.cpp" line="757" />
         <source>Agent profile</source>
         <translation>代理配置文件</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="697" />
+        <location filename="../discovery.cpp" line="758" />
         <source>Select a valid agent profile before starting a discovery</source>
         <translation>启动发现前请选择有效的代理配置文件</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="728" />
+        <location filename="../discovery.cpp" line="806" />
         <source>"From" address</source>
         <translation>“From”地址</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="729" />
-        <location filename="../discovery.cpp" line="740" />
+        <location filename="../discovery.cpp" line="807" />
+        <location filename="../discovery.cpp" line="820" />
         <source>Invalid Address: %1</source>
         <translation>无效地址：%1</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="739" />
+        <location filename="../discovery.cpp" line="819" />
         <source>"To" address</source>
         <translation>“To”地址</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="753" />
+        <location filename="../discovery.cpp" line="834" />
         <source>IP version mismatch</source>
         <translation>IP 版本不匹配</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="754" />
+        <location filename="../discovery.cpp" line="835" />
         <source>IP address version mismatch: %1 -&gt; %2</source>
         <translation>IP 地址版本不匹配：%1 -&gt; %2</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="769" />
-        <location filename="../discovery.cpp" line="798" />
+        <location filename="../discovery.cpp" line="848" />
+        <location filename="../discovery.cpp" line="874" />
         <source>IP transport</source>
         <translation>IP 传输</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="770" />
+        <location filename="../discovery.cpp" line="849" />
         <source>IPv4 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>已指定 IPv4 地址，但传输不可用（请参见“选项”菜单-&gt;“首选项”-&gt;“传输”）</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="784" />
-        <location filename="../discovery.cpp" line="815" />
+        <location filename="../discovery.cpp" line="863" />
+        <location filename="../discovery.cpp" line="901" />
         <source>Invalid address range</source>
         <translation>无效地址范围</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="785" />
+        <location filename="../discovery.cpp" line="864" />
         <source>'To address' must be greater than 'From address'</source>
         <translation>“To”地址必须大于“From”地址</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="799" />
+        <location filename="../discovery.cpp" line="875" />
         <source>IPv6 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>已指定 IPv6 地址，但传输不可用（参见“选项”菜单-&gt;“首选项”-&gt;“传输”）</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="816" />
+        <location filename="../discovery.cpp" line="902" />
         <source>'To address' must be greater than 'From address' with a range no larger than 2^64 addresses</source>
         <translation>“结束地址”必须大于“起始地址”，且范围不得超过 2^64 个地址</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="825" />
         <source>Transport</source>
-        <translation>传输</translation>
+        <translation type="vanished">传输</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="826" />
         <source>Unsupported transport type</source>
-        <translation>不支持的传输类型</translation>
+        <translation type="vanished">不支持的传输类型</translation>
     </message>
 </context>
 <context>
@@ -2819,17 +2838,23 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="848" />
         <source>%n errors</source>
-        <translation><numerusform>%n 个错误</numerusform></translation>
+        <translation>
+            <numerusform>%n 个错误</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="849" />
         <source>%n warnings</source>
-        <translation><numerusform>%n 个警告</numerusform></translation>
+        <translation>
+            <numerusform>%n 个警告</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="850" />
         <source>%n infos</source>
-        <translation><numerusform>%n 条信息</numerusform></translation>
+        <translation>
+            <numerusform>%n 条信息</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="959" />
@@ -2849,12 +2874,16 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="1008" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation><numerusform>%n 条备注——按 F7 查看。</numerusform></translation>
+        <translation>
+            <numerusform>%n 条备注——按 F7 查看。</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="1013" />
         <source>Lint: %n problem(s)</source>
-        <translation><numerusform>Lint：%n 个问题</numerusform></translation>
+        <translation>
+            <numerusform>Lint：%n 个问题</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1023" />
@@ -2978,7 +3007,9 @@ Save a copy into your MIB collection instead.</source>
         <location filename="../mibeditor.cpp" line="1361" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation><numerusform>已提取 %n 个 MIB 模块。已创建以下 MIB 模块：%1</numerusform></translation>
+        <translation>
+            <numerusform>已提取 %n 个 MIB 模块。已创建以下 MIB 模块：%1</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1379" />
@@ -3066,17 +3097,23 @@ Save a copy into your MIB collection instead.</source>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="214" />
         <source>%n file(s) selected</source>
-        <translation><numerusform>已选择 %n 个文件</numerusform></translation>
+        <translation>
+            <numerusform>已选择 %n 个文件</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="219" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation><numerusform>将跳过 %n 个文件（不是 MIB）</numerusform></translation>
+        <translation>
+            <numerusform>将跳过 %n 个文件（不是 MIB）</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="221" />
         <source>%n module(s) to import</source>
-        <translation><numerusform>要导入 %n 个模块</numerusform></translation>
+        <translation>
+            <numerusform>要导入 %n 个模块</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="234" />
@@ -3410,7 +3447,9 @@ Replace it?</source>
     <message numerus="yes">
         <location filename="../miblibrary.cpp" line="510" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation><numerusform>已有 %n 个模块设置为在每次启动时加载。</numerusform></translation>
+        <translation>
+            <numerusform>已有 %n 个模块设置为在每次启动时加载。</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="542" />
@@ -3454,7 +3493,9 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location filename="../miblibrary.cpp" line="617" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation><numerusform>要将 %n 个模块文件移至回收站吗？</numerusform></translation>
+        <translation>
+            <numerusform>要将 %n 个模块文件移至回收站吗？</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="623" />
@@ -3486,7 +3527,9 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
     <message numerus="yes">
         <location filename="../mibmodule.cpp" line="478" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation><numerusform>先重试 %n 个模块，再处理其余模块：编译器只会在全新树中读取它们。</numerusform></translation>
+        <translation>
+            <numerusform>先重试 %n 个模块，再处理其余模块：编译器只会在全新树中读取它们。</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibmodule.cpp" line="554" />
@@ -3524,49 +3567,47 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibSelection</name>
     <message>
-        <location filename="../mibselection.cpp" line="31" />
+        <location filename="../mibselection.cpp" line="32" />
         <source>&lt;b&gt;OID:&lt;/b&gt;</source>
         <translation>&lt;b&gt;OID：&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="43" />
+        <location filename="../mibselection.cpp" line="44" />
         <source>&lt;b&gt;Syntax:&lt;/b&gt;</source>
         <translation>&lt;b&gt;语法：&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="75" />
+        <location filename="../mibselection.cpp" line="76" />
         <source>&lt;b&gt;Value:&lt;/b&gt;</source>
         <translation>&lt;b&gt;值：&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="225" />
-        <location filename="../mibselection.cpp" line="258" />
-        <location filename="../mibselection.cpp" line="331" />
+        <location filename="../mibselection.cpp" line="226" />
+        <location filename="../mibselection.cpp" line="259" />
         <source>MIB Operation</source>
         <translation>MIB 操作</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="226" />
+        <location filename="../mibselection.cpp" line="227" />
         <source>Select an object in the MIB tree or a result row first</source>
         <translation>请先在 MIB 树或结果行中选择一个对象</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="332" />
         <source>%1 does not fit an OBJECT IDENTIFIER subidentifier.</source>
-        <translation>%1 不适合作为 OBJECT IDENTIFIER 子标识符。</translation>
+        <translation type="vanished">%1 不适合作为 OBJECT IDENTIFIER 子标识符。</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="433" />
+        <location filename="../mibselection.cpp" line="410" />
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
         <translation>&lt;br&gt;&lt;b&gt;范围：&lt;/b&gt; </translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="436" />
+        <location filename="../mibselection.cpp" line="413" />
         <source>%1 .. %2</source>
         <translation>%1 .. %2</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="446" />
+        <location filename="../mibselection.cpp" line="423" />
         <source>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;WARNING: object is not writable!&lt;/font&gt;&lt;/b&gt;</source>
         <translation>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;警告：对象不可写！&lt;/font&gt;&lt;/b&gt;</translation>
     </message>
@@ -4348,12 +4389,12 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="130" />
+        <location filename="../main.cpp" line="129" />
         <source>SNMP MIB browser, editor and trap receiver</source>
         <translation>SNMP MIB 浏览器、编辑器和 Trap 接收器</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="134" />
+        <location filename="../main.cpp" line="133" />
         <source>MIB module file to open in the editor</source>
         <translation>要在编辑器中打开的 MIB 模块文件</translation>
     </message>
@@ -4484,31 +4525,24 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation>“END”之后有文本。此处内容会被编译器忽略。</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="72" />
-        <location filename="../trapreceiver.cpp" line="79" />
         <source>the port is already in use by another process</source>
-        <translation>该端口已被另一个进程占用</translation>
+        <translation type="vanished">该端口已被另一个进程占用</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="73" />
         <source>the port needs a privilege this user does not have</source>
-        <translation>该端口需要当前用户没有的权限</translation>
+        <translation type="vanished">该端口需要当前用户没有的权限</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="74" />
-        <location filename="../trapreceiver.cpp" line="82" />
         <source>the address is not an address of this host</source>
-        <translation>该地址不是本机地址</translation>
+        <translation type="vanished">该地址不是本机地址</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="80" />
         <source>the port needs a privilege this user does not have (ports below 1024)</source>
-        <translation>该端口需要此用户不具备的权限（1024 以下端口）</translation>
+        <translation type="vanished">该端口需要此用户不具备的权限（1024 以下端口）</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="88" />
         <source>socket error %1</source>
-        <translation>套接字错误 %1</translation>
+        <translation type="vanished">套接字错误 %1</translation>
     </message>
     <message>
         <location filename="../bookmarks.cpp" line="49" />
@@ -4746,227 +4780,335 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="40" />
-        <location filename="../usmprofile.cpp" line="28" />
+        <location filename="../usmprofile.cpp" line="100" />
         <source>No operating-system credential store is available here, so the %1 stay on disk as plain text, readable only by your user account. A machine with a keyring or keychain stores them encrypted.</source>
         <translation>此处没有可用的操作系统凭据存储，因此 %1 会以明文形式留在磁盘上，仅可由你的用户账户读取。带有密钥环或钥匙串的机器会对其进行加密存储。</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="34" />
         <source>Could not create IPv4 session.
 %1</source>
-        <translation>无法创建 IPv4 会话。
+        <translation type="vanished">无法创建 IPv4 会话。
 %1</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="43" />
         <source>Could not create IPv4 and IPv6 sessions.
 %1
 Aborting.</source>
-        <translation>无法创建 IPv4 和 IPv6 会话。
+        <translation type="vanished">无法创建 IPv4 和 IPv6 会话。
 %1
 正在中止。</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="50" />
         <source>Could not create IPv6 session.
 %1</source>
-        <translation>无法创建 IPv6 会话。
+        <translation type="vanished">无法创建 IPv6 会话。
 %1</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="62" />
         <source>Could not create IPv4 session.
 %1
 Aborting.</source>
-        <translation>无法创建 IPv4 会话。
+        <translation type="vanished">无法创建 IPv4 会话。
 %1
 正在中止。</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="72" />
         <source>Could not create IPv6 session.
 %1
 Aborting.</source>
-        <translation>无法创建 IPv6 会话。
+        <translation type="vanished">无法创建 IPv6 会话。
 %1
 正在中止。</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="79" />
         <source>No transport protocol enabled. Aborting.</source>
-        <translation>未启用任何传输协议。正在中止。</translation>
+        <translation type="vanished">未启用任何传输协议。正在中止。</translation>
     </message>
     <message>
-        <location filename="../vbview.cpp" line="170" />
-        <location filename="../vbview.cpp" line="181" />
+        <location filename="../vbview.cpp" line="189" />
         <source>The agent rejected the request</source>
         <translation>代理拒绝了请求</translation>
     </message>
     <message>
-        <location filename="../vbview.cpp" line="174" />
-        <location filename="../vbview.cpp" line="184" />
+        <location filename="../vbview.cpp" line="221" />
+        <location filename="../vbview.cpp" line="225" />
         <source>The agent rejected the request: %1</source>
         <translation>代理拒绝了请求：%1</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="251" />
+        <location filename="../agentsimsender.cpp" line="264" />
         <source>SNMPv1 has no confirmed notifications; an inform needs v2c or v3.</source>
         <translation>SNMPv1 没有确认型通知；Inform 需要 v2c 或 v3。</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="276" />
+        <location filename="../agentsimsender.cpp" line="289" />
         <source>The enterprise OID %1 is not numeric dotted form.</source>
         <translation>企业 OID %1 不是点分数字格式。</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="300" />
+        <location filename="../agentsimsender.cpp" line="313" />
         <source>The notification's mandatory varbinds could not be encoded.</source>
         <translation>通知的必需 varbind 无法编码。</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="319" />
+        <location filename="../agentsimsender.cpp" line="332" />
         <source>The varbind %1 = %2 cannot be encoded.</source>
         <translation>varbind %1 = %2 无法编码。</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="73" />
+        <location filename="../agentsimsendwire.cpp" line="76" />
         <source>The USM user %1 could not be seeded into the engine's user table.</source>
         <translation>无法将 USM 用户 %1 预置到引擎的用户表中。</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="87" />
+        <location filename="../agentsimsendwire.cpp" line="90" />
         <source>The sender session to %1 could not be opened: %2</source>
         <translation>无法打开到 %1 的发送会话：%2</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="111" />
+        <location filename="../agentsimsendwire.cpp" line="114" />
         <source>the library refused the message: %1</source>
         <translation>库拒绝了该消息：%1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="102" />
         <source>Invalid address or DNS name: %1</source>
-        <translation>地址或 DNS 名称无效：%1</translation>
+        <translation type="vanished">地址或 DNS 名称无效：%1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="215" />
-        <location filename="../snmpengine_snmpplusplus.cpp" line="521" />
+        <location filename="../snmpengine_netsnmp.cpp" line="154" />
+        <source>The TLS transport requires SNMPv3</source>
+        <translation>TLS 传输需要 SNMPv3</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="164" />
+        <source>The TLS certificate material does not exist (cert: %1, trust: %2)</source>
+        <translation>TLS 证书材料不存在（证书：%1，信任：%2）</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="174" />
+        <source>The TLS transport needs a security name</source>
+        <translation>TLS 传输需要安全名称</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="183" />
+        <source>The TLS transport configuration could not be prepared</source>
+        <translation>无法准备 TLS 传输配置</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="261" />
+        <source>No v3 user named %1 is seeded</source>
+        <translation>未预置名为 %1 的 v3 用户</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="267" />
+        <source>The v3 profile for %1 cannot be honored by this engine</source>
+        <translation>此引擎无法满足 %1 的 v3 配置文件</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="326" />
+        <source>The session to %1 could not be opened: %2</source>
+        <translation>无法打开到 %1 的会话：%2</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="359" />
+        <location filename="../snmpengine_netsnmp.cpp" line="502" />
         <source>The engine is not bound to a target</source>
         <translation>引擎未绑定到目标</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="242" />
+        <location filename="../snmpengine_netsnmp.cpp" line="366" />
+        <location filename="../snmpengine_netsnmp.cpp" line="509" />
         <source>The request is not a command the engine can send</source>
         <translation>该请求不是引擎可以发送的命令</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="386" />
+        <location filename="../snmpengine_netsnmp.cpp" line="424" />
+        <source>the agent reported: %1</source>
+        <translation>代理报告：%1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="433" />
+        <source>Timeout: No Response from %1</source>
+        <translation>超时：%1 无响应</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="644" />
+        <source>the boot counter entry is not a number</source>
+        <translation>启动计数器条目不是数字</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="709" />
+        <source>the user file could not be opened</source>
+        <translation>无法打开用户文件</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="756" />
+        <source>%1 user record(s) could not be seeded</source>
+        <translation>无法预置 %1 条用户记录</translation>
+    </message>
+    <message>
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
 Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>位于 %1:%2 的代理未响应 RFC 5343 engine ID 请求：
+        <translation type="vanished">位于 %1:%2 的代理未响应 RFC 5343 engine ID 请求：
 %3
 
 TLS 连接可能从未建立，也可能已建立但代理不应答 snmpEngineID.0。请检查代理是否在该端口提供 TLS 服务，以及是否信任此客户端证书；若两者均成立，请在配置文件的 SNMPv3 上下文字段中输入代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="404" />
         <source>The TLS connection to %1:%2 failed before the engine ID exchange:
 %3
 
 Check that the agent accepts TLS on that port, and that it trusts this client certificate.</source>
-        <translation>到 %1:%2 的 TLS 连接在 engine ID 交换前失败：
+        <translation type="vanished">到 %1:%2 的 TLS 连接在 engine ID 交换前失败：
 %3
 
 请检查代理是否在该端口接受 TLS，以及是否信任此客户端证书。</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="416" />
         <source>The agent's engine ID reply contained no varbind.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>代理的 engine ID 回复不包含任何 varbind。
+        <translation type="vanished">代理的 engine ID 回复不包含任何 varbind。
 
 请在配置文件的 SNMPv3 上下文字段中输入代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="428" />
         <source>The agent answered the engine ID request with %1.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>代理对 engine ID 请求的应答为 %1。
+        <translation type="vanished">代理对 engine ID 请求的应答为 %1。
 
 请在配置文件的 SNMPv3 上下文字段中输入代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="439" />
         <source>The agent returned an empty engine ID.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>代理返回了空 engine ID。
+        <translation type="vanished">代理返回了空 engine ID。
 
 请在配置文件的 SNMPv3 上下文字段中输入代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="549" />
         <source>This operation is not routed through the engine yet</source>
-        <translation>该操作尚未经由引擎路由</translation>
+        <translation type="vanished">该操作尚未经由引擎路由</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="611" />
         <source>Invalid trap listener specification: %1</source>
-        <translation>无效的 trap 监听器规范：%1</translation>
+        <translation type="vanished">无效的 trap 监听器规范：%1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="729" />
+        <location filename="../snmpengine_netsnmp.cpp" line="589" />
         <source>The trap receiver is not running</source>
         <translation>trap 接收器未运行</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="736" />
         <source>No notification arrived from %1</source>
-        <translation>未收到来自 %1 的任何通知</translation>
+        <translation type="vanished">未收到来自 %1 的任何通知</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="844" />
         <source>the file has no entry for this installation</source>
-        <translation>该文件没有此安装的条目</translation>
+        <translation type="vanished">该文件没有此安装的条目</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="846" />
+        <location filename="../snmpengine_netsnmp.cpp" line="659" />
         <source>the file could not be opened</source>
         <translation>无法打开该文件</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="848" />
         <source>the stored engine ID is too long</source>
-        <translation>存储的 engine ID 过长</translation>
+        <translation type="vanished">存储的 engine ID 过长</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="850" />
         <source>the file is damaged</source>
-        <translation>该文件已损坏</translation>
+        <translation type="vanished">该文件已损坏</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="852" />
         <source>the file could not be created (is the directory writable?)</source>
-        <translation>无法创建文件（目录是否可写？）</translation>
+        <translation type="vanished">无法创建文件（目录是否可写？）</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="855" />
         <source>the new file could not be moved into place</source>
-        <translation>无法将新文件移动到目标位置</translation>
+        <translation type="vanished">无法将新文件移动到目标位置</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="857" />
         <source>status %1</source>
-        <translation>状态 %1</translation>
+        <translation type="vanished">状态 %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="866" />
         <source>The engine has no SNMPv3 user model</source>
-        <translation>引擎没有 SNMPv3 用户模型</translation>
+        <translation type="vanished">引擎没有 SNMPv3 用户模型</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="166" />
+        <source>The varbind OID %1 is not numeric dotted form.</source>
+        <translation>变量绑定 OID %1 不是点分数字形式。</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="210" />
+        <source>The IP address varbind %1 does not carry four octets.</source>
+        <translation>IP 地址变量绑定 %1 未包含四个八位组。</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="231" />
+        <source>The varbind %1 cannot be encoded.</source>
+        <translation>变量绑定 %1 无法编码。</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="47" />
+        <source>Request %1: could not encode the v3 answer</source>
+        <translation>请求 %1：无法对 v3 应答进行编码</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="155" />
+        <source>Request %1: undecodable datagram, dropped</source>
+        <translation>请求 %1：无法解码的数据报，已丢弃</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="170" />
+        <source>Request %1: refused (v3 is not served), dropped</source>
+        <translation>请求 %1：已拒绝（不提供 v3 服务），已丢弃</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="181" />
+        <source>Request %1: refused (wrong community), dropped</source>
+        <translation>请求 %1：已拒绝（团体名错误），已丢弃</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="218" />
+        <source>Request %1: unsupported PDU type %2, dropped</source>
+        <translation>请求 %1：不支持的 PDU 类型 %2，已丢弃</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="339" />
+        <source>Request %1: could not encode the answer</source>
+        <translation>请求 %1：无法对应答进行编码</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="356" />
+        <source>Request %1: dropped on purpose</source>
+        <translation>请求 %1：有意丢弃</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="365" />
+        <source>Request %1: %2 answered (%3 varbinds)</source>
+        <translation>请求 %1：%2 已应答（%3 个变量绑定）</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="121" />
+        <source>The trap listener %1 could not be bound: %2</source>
+        <translation>无法绑定 Trap 监听器 %1：%2</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="143" />
+        <source>The trap listener %1 could not be opened: %2</source>
+        <translation>无法打开 Trap 监听器 %1：%2</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="222" />
+        <source>No acknowledged-pending notification from %1 to answer.</source>
+        <translation>没有来自 %1 的待确认通知需要应答。</translation>
     </message>
 </context>
 <context>
@@ -5578,66 +5720,66 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="98" />
-        <location filename="../snmpb.cpp" line="108" />
+        <location filename="../snmpb.cpp" line="95" />
+        <location filename="../snmpb.cpp" line="105" />
         <source>Unable to drop root privileges: %1</source>
         <translation>无法放弃 root 权限：%1</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="121" />
-        <location filename="../snmpb.cpp" line="141" />
-        <location filename="../snmpb.cpp" line="639" />
-        <location filename="../snmpb.cpp" line="702" />
+        <location filename="../snmpb.cpp" line="118" />
+        <location filename="../snmpb.cpp" line="138" />
+        <location filename="../snmpb.cpp" line="641" />
+        <location filename="../snmpb.cpp" line="704" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="440" />
+        <location filename="../snmpb.cpp" line="442" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>MIB 启动加载已完成，用时 %1 ms。日志选项卡会报告每次加载的时间花在何处（编译还是树构建）。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="474" />
+        <location filename="../snmpb.cpp" line="476" />
         <source>MIB Explorer</source>
         <translation>MIB 浏览器</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="521" />
+        <location filename="../snmpb.cpp" line="523" />
         <source>Query Results</source>
         <translation>查询结果</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="522" />
+        <location filename="../snmpb.cpp" line="524" />
         <source>Watches</source>
         <translation>监视项</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="523" />
+        <location filename="../snmpb.cpp" line="525" />
         <source>Polls</source>
         <translation>轮询</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="524" />
+        <location filename="../snmpb.cpp" line="526" />
         <source>Trap Receiver</source>
         <translation>Trap 接收器</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="525" />
+        <location filename="../snmpb.cpp" line="527" />
         <source>Log</source>
         <translation>日志</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="526" />
+        <location filename="../snmpb.cpp" line="528" />
         <source>Discovery</source>
         <translation>发现</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="527" />
+        <location filename="../snmpb.cpp" line="529" />
         <source>MIB Library</source>
         <translation>MIB 库</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="633" />
+        <location filename="../snmpb.cpp" line="635" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5646,27 +5788,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复该目录的权限，或将 XDG_CONFIG_HOME 指向你有权使用的目录。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="703" />
+        <location filename="../snmpb.cpp" line="705" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>要将界面语言切换为 %1 吗？应用程序将重新启动。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="757" />
+        <location filename="../snmpb.cpp" line="759" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>书签关联的代理 “%1” 已不存在；当前选定的代理仍会继续使用。请重新添加配置文件或编辑书签。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="773" />
+        <location filename="../snmpb.cpp" line="775" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>书签中的 OID %1 无法解析为已加载 MIB 模块中的对象。请加载其模块，或检查书签。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1004" />
+        <location filename="../snmpb.cpp" line="1006" />
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
         <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB 浏览器、MIB 编辑器和 Trap 接收器。&lt;/p&gt;&lt;p&gt;&lt;b&gt;版权所有&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt;（原作者）&lt;br&gt;项目主页：&lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;。原项目：&lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;，2004–2017。&lt;/p&gt;&lt;p&gt;&lt;b&gt;已实现的标准&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901、RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414、RFC 3416–3418&lt;br&gt;USM 加密 — AES、RFC 3826&lt;br&gt;USM 认证 — HMAC-SHA-2、RFC 7860&lt;br&gt;SMIv1 — RFC 1155、RFC 1212、RFC 1215&lt;br&gt;SMIv2 — RFC 2578、RFC 2579、RFC 2580&lt;br&gt;&lt;small&gt;VACM（RFC 3415）是代理端的访问控制模型，管理端应用程序并不实现该模型。&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;构建所用组件&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — MIB 编译器&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证&lt;/b&gt;&lt;br&gt;本程序是自由软件：你可以根据自由软件基金会发布的 GNU 通用公共许可证的条款重新分发和/或修改它，可选择许可证的第 2 版或（由你选择）任何更新的版本。&lt;br&gt;本程序的发布是希望它会有用，但不提供任何担保；甚至不提供适销性或特定用途适用性的默示担保。请参阅 GNU 通用公共许可证了解更多详情：&lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;。&lt;/p&gt;&lt;p&gt;&lt;b&gt;源码&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1062" />
+        <location filename="../snmpb.cpp" line="1064" />
         <source>About SnmpB</source>
         <translation>关于 SnmpB</translation>
     </message>
@@ -5687,87 +5829,87 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
 <context>
     <name>TlsSupport</name>
     <message>
-        <location filename="../tlssupport.cpp" line="64" />
+        <location filename="../tlssupport.cpp" line="62" />
         <source>%1 is not set.</source>
         <translation>%1 未设置。</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="69" />
+        <location filename="../tlssupport.cpp" line="67" />
         <source>%1 must be an absolute path: %2</source>
         <translation>%1 必须是绝对路径：%2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="76" />
+        <location filename="../tlssupport.cpp" line="74" />
         <source>%1 must not contain "..": %2</source>
         <translation>%1 不得包含 ".."：%2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="84" />
+        <location filename="../tlssupport.cpp" line="82" />
         <source>%1 does not exist: %2</source>
         <translation>%1 不存在：%2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="89" />
+        <location filename="../tlssupport.cpp" line="87" />
         <source>%1 is not a directory: %2</source>
         <translation>%1 不是目录：%2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="94" />
+        <location filename="../tlssupport.cpp" line="92" />
         <source>%1 is not a file: %2</source>
         <translation>%1 不是文件：%2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="116" />
+        <location filename="../tlssupport.cpp" line="114" />
         <source>cannot read the certificate: %1</source>
         <translation>无法读取证书：%1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="123" />
+        <location filename="../tlssupport.cpp" line="121" />
         <source>not a PEM certificate: %1</source>
         <translation>不是 PEM 证书：%1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="135" />
+        <location filename="../tlssupport.cpp" line="133" />
         <source>cannot read the private key: %1</source>
         <translation>无法读取私钥：%1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="269" />
+        <location filename="../tlssupport.cpp" line="238" />
         <source>The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.</source>
         <translation>TLS 安全名为空。代理会根据客户端证书推导该名称，并据此检查访问控制。</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="276" />
+        <location filename="../tlssupport.cpp" line="245" />
         <source>Unsupported minimum TLS version.</source>
         <translation>最低 TLS 版本不受支持。</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="313" />
+        <location filename="../tlssupport.cpp" line="282" />
         <source>The private key does not belong to the certificate: %1</source>
         <translation>私钥不属于该证书：%1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="321" />
+        <location filename="../tlssupport.cpp" line="290" />
         <source>The client certificate is not valid yet: %1</source>
         <translation>客户端证书尚未生效：%1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="328" />
+        <location filename="../tlssupport.cpp" line="297" />
         <source>The client certificate has expired: %1</source>
         <translation>客户端证书已过期：%1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="341" />
+        <location filename="../tlssupport.cpp" line="310" />
         <source>Cannot allocate the trust store.</source>
         <translation>无法分配信任存储。</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="352" />
+        <location filename="../tlssupport.cpp" line="321" />
         <source>The trust store does not contain usable CA certificates (for a directory, run c_rehash): %1</source>
         <translation>信任存储中没有可用的 CA 证书（若为目录，请运行 c_rehash）：%1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="367" />
+        <location filename="../tlssupport.cpp" line="336" />
         <source>The pinned fingerprint must be a SHA-256 digest (64 hexadecimal digits).</source>
         <translation>固定指纹必须是 SHA-256 摘要（64 个十六进制数字）。</translation>
     </message>
@@ -5775,51 +5917,51 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
 <context>
     <name>Trap</name>
     <message>
-        <location filename="../trap.cpp" line="264" />
+        <location filename="../trap.cpp" line="262" />
         <source>Trap log (%1)</source>
         <translation>Trap 日志（%1）</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="532" />
+        <location filename="../trap.cpp" line="529" />
         <source>Export All Traps…</source>
         <translation>导出所有 Trap…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="533" />
+        <location filename="../trap.cpp" line="530" />
         <source>Export Selected Traps…</source>
         <translation>导出选中的 Trap…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="536" />
+        <location filename="../trap.cpp" line="533" />
         <source>Clear Log</source>
         <translation>清除日志</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="562" />
-        <location filename="../trap.cpp" line="575" />
-        <location filename="../trap.cpp" line="595" />
-        <location filename="../trap.cpp" line="644" />
+        <location filename="../trap.cpp" line="559" />
+        <location filename="../trap.cpp" line="572" />
+        <location filename="../trap.cpp" line="592" />
+        <location filename="../trap.cpp" line="641" />
         <source>Export traps</source>
         <translation>导出陷阱</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="563" />
+        <location filename="../trap.cpp" line="560" />
         <source>There is no trap to export.</source>
         <translation>没有可导出的陷阱。</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="567" />
+        <location filename="../trap.cpp" line="564" />
         <source>CSV file (*.csv)</source>
         <translation>CSV 文件 (*.csv)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="568" />
+        <location filename="../trap.cpp" line="565" />
         <source>JSON file (*.json)</source>
         <translation>JSON 文件 (*.json)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="596" />
-        <location filename="../trap.cpp" line="645" />
+        <location filename="../trap.cpp" line="593" />
+        <location filename="../trap.cpp" line="642" />
         <source>Cannot write %1: %2</source>
         <translation>无法写入 %1：%2</translation>
     </message>
@@ -5827,59 +5969,59 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
 <context>
     <name>TrapItem</name>
     <message>
-        <location filename="../trap.cpp" line="93" />
+        <location filename="../trap.cpp" line="92" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;名称：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="97" />
-        <location filename="../trap.cpp" line="127" />
+        <location filename="../trap.cpp" line="96" />
+        <location filename="../trap.cpp" line="126" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="102" />
+        <location filename="../trap.cpp" line="101" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;单位：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="107" />
+        <location filename="../trap.cpp" line="106" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Module:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;模块：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="113" />
+        <location filename="../trap.cpp" line="112" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Reference:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;参考：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="115" />
-        <location filename="../trap.cpp" line="121" />
+        <location filename="../trap.cpp" line="114" />
+        <location filename="../trap.cpp" line="120" />
         <source>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="119" />
+        <location filename="../trap.cpp" line="118" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Description:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;描述：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="135" />
+        <location filename="../trap.cpp" line="134" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;企业：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="137" />
+        <location filename="../trap.cpp" line="136" />
         <source>&lt;/table&gt;</source>
         <translation>&lt;/table&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="144" />
+        <location filename="../trap.cpp" line="143" />
         <source>Community: %1</source>
         <translation>团体名：%1</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="156" />
+        <location filename="../trap.cpp" line="155" />
         <source>Bindings (%1)</source>
         <translation>绑定 (%1)</translation>
     </message>
@@ -5887,9 +6029,8 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
 <context>
     <name>TrapReceiver</name>
     <message>
-        <location filename="../trapreceiver.cpp" line="377" />
         <source>Cannot listen on %1: %2</source>
-        <translation>无法监听 %1：%2</translation>
+        <translation type="vanished">无法监听 %1：%2</translation>
     </message>
 </context>
 <context>
@@ -5941,12 +6082,12 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <translation>安全用户名</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="611" />
+        <location filename="../usmprofile.cpp" line="606" />
         <source>The passphrase is shorter than 8 octets (RFC 3414's minimum; it is localized from its UTF-8 bytes, and non-ASCII characters count more than one byte each).</source>
         <translation>口令短语短于 8 个八位组（RFC 3414 规定的最小值；按其 UTF-8 字节计算，非 ASCII 字符每个会占用不止一个字节）。</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="617" />
+        <location filename="../usmprofile.cpp" line="612" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
@@ -5954,27 +6095,27 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
 <context>
     <name>USMProfileManager</name>
     <message>
-        <location filename="../usmprofile.cpp" line="66" />
+        <location filename="../usmprofile.cpp" line="138" />
         <source>&amp;New USM profile</source>
         <translation>新建 USM 配置文件(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="68" />
+        <location filename="../usmprofile.cpp" line="140" />
         <source>&amp;Delete USM profile</source>
         <translation>删除 USM 配置文件(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="236" />
+        <location filename="../usmprofile.cpp" line="268" />
         <source>USM users</source>
         <translation>USM 用户</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="245" />
+        <location filename="../usmprofile.cpp" line="277" />
         <source>SnmpB could not save the USM users: the operating system's credential store could not be reached, for example because the keyring is locked. Nothing was written; the users on disk are unchanged.</source>
         <translation>SnmpB 无法保存 USM 用户：无法访问操作系统的凭据存储，例如因为密钥环已锁定。未写入任何内容；磁盘上的用户保持不变。</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="360" />
+        <location filename="../usmprofile.cpp" line="423" />
         <source>Actions</source>
         <translation>操作</translation>
     </message>

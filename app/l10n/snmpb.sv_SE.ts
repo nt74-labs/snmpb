@@ -3,43 +3,42 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="166" />
+        <location filename="../agent.cpp" line="160" />
         <source>not listening</source>
         <translation>lyssnar inte</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="167" />
+        <location filename="../agent.cpp" line="161" />
         <source>reception disabled: %1</source>
         <translation>mottagning inaktiverad: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="169" />
+        <location filename="../agent.cpp" line="163" />
         <source>listening on %1</source>
         <translation>lyssnar på %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="194" />
-        <location filename="../agent.cpp" line="195" />
+        <location filename="../agent.cpp" line="188" />
+        <location filename="../agent.cpp" line="189" />
         <source>Rejected</source>
         <translation>Avvisad</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="196" />
+        <location filename="../agent.cpp" line="190" />
         <source>Unknown</source>
         <translation>Okänd</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="207" />
+        <location filename="../agent.cpp" line="201" />
         <source>Notification rejected: %1</source>
         <translation>Avisering avvisad: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="253" />
         <source>Trap reception on %1 stopped: the socket failed permanently.</source>
-        <translation>Trap-mottagning på %1 stoppad: socketen misslyckades permanent.</translation>
+        <translation type="vanished">Trap-mottagning på %1 stoppad: socketen misslyckades permanent.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="316" />
+        <location filename="../agent.cpp" line="299" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -50,16 +49,15 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
 SNMPv3-förfrågningar fungerar fortfarande; räknaren börjar från noll, så en agent som kommer ihåg denna klient kan svara NotInTimeWindow tills den har lärts in på nytt.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="325" />
-        <location filename="../agent.cpp" line="343" />
-        <location filename="../agent.cpp" line="354" />
-        <location filename="../agent.cpp" line="576" />
-        <location filename="../agent.cpp" line="1381" />
+        <location filename="../agent.cpp" line="308" />
+        <location filename="../agent.cpp" line="326" />
+        <location filename="../agent.cpp" line="337" />
+        <location filename="../agent.cpp" line="694" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="335" />
+        <location filename="../agent.cpp" line="318" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -70,7 +68,7 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
 Korrigera behörigheterna för den katalogen. Utan räknaren kan en agent avvisa denna klients förfrågningar som återuppspelningar efter en omstart.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="348" />
+        <location filename="../agent.cpp" line="331" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
@@ -79,331 +77,310 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 SNMPv1 och v2c påverkas inte; SNMPv3-förfrågningar misslyckas tills detta har åtgärdats.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="373" />
-        <location filename="../agent.cpp" line="387" />
+        <location filename="../agent.cpp" line="356" />
+        <location filename="../agent.cpp" line="370" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation>USM-användarfilen %1 kunde inte läsas in (%2). SNMPv3-förfrågningar misslyckas med Unknown SecurityName tills användarna har angetts på nytt.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="591" />
         <source>The SNMP session is not ready. Check the startup message in the Log tab.</source>
-        <translation>SNMP-sessionen är inte klar. Kontrollera startmeddelandet på fliken Logg.</translation>
+        <translation type="vanished">SNMP-sessionen är inte klar. Kontrollera startmeddelandet på fliken Logg.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="606" />
-        <location filename="../agent.cpp" line="1397" />
+        <location filename="../agent.cpp" line="710" />
         <source>The OID of this request is not valid: %1</source>
         <translation>Ogiltig OID för denna förfrågan: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="631" />
-        <location filename="../agent.cpp" line="1406" />
+        <location filename="../agent.cpp" line="719" />
         <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation>TLS-profilen "%1" kräver SNMPv3 (TSM). Välj SNMPv3 för denna agent.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="654" />
         <source>Invalid address or DNS name: %1</source>
-        <translation>Ogiltig adress eller ogiltigt DNS-namn: %1</translation>
+        <translation type="vanished">Ogiltig adress eller ogiltigt DNS-namn: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="663" />
-        <location filename="../agent.cpp" line="1440" />
+        <location filename="../agent.cpp" line="753" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
         <translation>TLS-inställningarna för profilen "%1" kan inte användas: %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="709" />
         <source>Could not establish the TLS context of profile "%1": %2</source>
-        <translation>Det gick inte att upprätta TLS-kontexten för profilen "%1": %2</translation>
+        <translation type="vanished">Det gick inte att upprätta TLS-kontexten för profilen "%1": %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="767" />
+        <location filename="../agent.cpp" line="869" />
         <source>Could not send the %1 request: %2</source>
         <translation>Det gick inte att skicka %1-begäran: %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="808" />
-        <location filename="../agent.cpp" line="2491" />
-        <location filename="../agent.cpp" line="2694" />
-        <location filename="../agent.cpp" line="2742" />
+        <location filename="../agent.cpp" line="1629" />
+        <location filename="../agent.cpp" line="1843" />
         <source>Query started</source>
         <translation>Förfrågan startad</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="837" />
-        <location filename="../agent.cpp" line="2521" />
+        <location filename="../agent.cpp" line="1663" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation>Slutfört: 1 anrop, 1 objekt – ett enda objekt utan något under det, så GET användes.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="914" />
-        <location filename="../agent.cpp" line="2140" />
+        <location filename="../agent.cpp" line="1298" />
         <source>The response contained no variable bindings</source>
         <translation>Svaret innehöll inga variabelbindningar</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="962" />
-        <location filename="../agent.cpp" line="2339" />
+        <location filename="../agent.cpp" line="1495" />
         <source>OID not increasing: the walk stopped at %1</source>
         <translation>OID ökar inte: genomgången stoppades vid %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="970" />
-        <location filename="../agent.cpp" line="2365" />
+        <location filename="../agent.cpp" line="1521" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation>Stoppad efter %1 anrop, %2 objekt</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="972" />
-        <location filename="../agent.cpp" line="2367" />
+        <location filename="../agent.cpp" line="1523" />
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation>Slutfört: %1 anrop, %2 objekt</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1094" />
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
 Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Agenten på %1:%2 svarade inte på RFC 5343-förfrågan om engine ID:
+        <translation type="vanished">Agenten på %1:%2 svarade inte på RFC 5343-förfrågan om engine ID:
 %3
 
 Antingen kom TLS-anslutningen aldrig upp, eller också kom den upp men agenten svarar inte på snmpEngineID.0. Kontrollera att agenten erbjuder TLS på den porten och att den litar på detta klientcertifikat; om båda stämmer, ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1108" />
         <source>The TLS connection to %1:%2 failed before the engine ID exchange:
 %3
 
 Check that the agent accepts TLS on that port, and that it trusts this client certificate.</source>
-        <translation>TLS-anslutningen till %1:%2 misslyckades före utbytet av engine ID:
+        <translation type="vanished">TLS-anslutningen till %1:%2 misslyckades före utbytet av engine ID:
 %3
 
 Kontrollera att agenten accepterar TLS på den porten och att den litar på detta klientcertifikat.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1118" />
         <source>The agent's engine ID reply contained no varbind.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Agentens svar på engine ID innehöll ingen varbind.
+        <translation type="vanished">Agentens svar på engine ID innehöll ingen varbind.
 
 Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1130" />
         <source>The agent answered the engine ID request with %1.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Agenten svarade på engine ID-förfrågan med %1.
+        <translation type="vanished">Agenten svarade på engine ID-förfrågan med %1.
 
 Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1141" />
         <source>The agent returned an empty engine ID.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Agenten returnerade ett tomt engine ID.
+        <translation type="vanished">Agenten returnerade ett tomt engine ID.
 
 Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1303" />
+        <location filename="../agent.cpp" line="621" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation>Förfrågan skapades inte: den aktuella agentprofilen kan inte användas (se meddelandet som just visades).</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1325" />
+        <location filename="../agent.cpp" line="643" />
         <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
         <translation>Agentprofilen "%1" finns inte längre. Lägg till den igen eller ta bort den här serien från pollningen.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1472" />
+        <location filename="../agent.cpp" line="782" />
         <source>The agent did not answer: %1</source>
         <translation>Agenten svarade inte: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1486" />
+        <location filename="../agent.cpp" line="796" />
         <source>The agent refused the request: %1</source>
         <translation>Agenten avvisade förfrågan: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1509" />
+        <location filename="../agent.cpp" line="819" />
         <source>End of MIB View</source>
         <translation>Slut på MIB-vyn</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1655" />
+        <location filename="../agent.cpp" line="1004" />
         <source>INFORM not answered: %1</source>
         <translation>INFORM besvarades inte: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3041" />
+        <location filename="../agent.cpp" line="2122" />
         <source>Could not read the table: could not send %1</source>
         <translation>Det gick inte att läsa tabellen: det gick inte att skicka %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3330" />
+        <location filename="../agent.cpp" line="2404" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation>Stoppad efter %1 anrop, %2 rader</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1791" />
-        <location filename="../agent.cpp" line="1803" />
-        <location filename="../agent.cpp" line="1820" />
-        <location filename="../agent.cpp" line="1947" />
-        <location filename="../agent.cpp" line="1959" />
-        <location filename="../agent.cpp" line="1982" />
+        <location filename="../agent.cpp" line="1105" />
+        <location filename="../agent.cpp" line="1117" />
+        <location filename="../agent.cpp" line="1140" />
         <source>Loading %1…</source>
         <translation>Läser in %1…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2095" />
-        <location filename="../agent.cpp" line="3001" />
+        <location filename="../agent.cpp" line="1253" />
+        <location filename="../agent.cpp" line="2091" />
         <source>Transport error: %1</source>
         <translation>Transportfel: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2270" />
+        <location filename="../agent.cpp" line="1428" />
         <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>inget på eller under %1; agentens nästa objekt är %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2302" />
+        <location filename="../agent.cpp" line="1458" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation> — %1 är noden för en skalär; dess instans är %1.0</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2306" />
+        <location filename="../agent.cpp" line="1462" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation> — %1 är en %2-nod, inte en instans; använd Get Next, Bulk eller Walk för att nå instanserna under den</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2311" />
+        <location filename="../agent.cpp" line="1467" />
         <source>table</source>
         <translation>tabell</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2313" />
+        <location filename="../agent.cpp" line="1469" />
         <source>table column</source>
         <translation>tabellkolumn</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2314" />
+        <location filename="../agent.cpp" line="1470" />
         <source>group</source>
         <translation>grupp</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2358" />
+        <location filename="../agent.cpp" line="1514" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>Klart: 0 objekt: agenten returnerade inget på eller under %1.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2360" />
+        <location filename="../agent.cpp" line="1516" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>Klart: 0 objekt: %1.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2374" />
+        <location filename="../agent.cpp" line="1530" />
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation>, %1 dubbletter av OID har slagits samman</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2206" />
+        <location filename="../agent.cpp" line="1364" />
         <source>Set finished: %1 object(s)</source>
         <translation>Set slutfört: %1 objekt</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2208" />
+        <location filename="../agent.cpp" line="1366" />
         <source>Set failed: %1</source>
         <translation>Set misslyckades: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2888" />
+        <location filename="../agent.cpp" line="1978" />
         <source>Aborting: the selection is not a table or a row</source>
         <translation>Avbryter: markeringen är inte en tabell eller en rad</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2898" />
+        <location filename="../agent.cpp" line="1989" />
         <source>Aborting: the table has no row</source>
         <translation>Avbryter: tabellen har ingen rad</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2918" />
+        <location filename="../agent.cpp" line="2013" />
         <source>Instance</source>
         <translation>Instans</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2919" />
+        <location filename="../agent.cpp" line="2014" />
         <source>Collecting table objects…</source>
         <translation>Samlar in tabellobjekt…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3150" />
+        <location filename="../agent.cpp" line="2228" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>OID ökar inte: agenten returnerade %1 igen</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3248" />
-        <location filename="../agent.cpp" line="3276" />
+        <location filename="../agent.cpp" line="2322" />
+        <location filename="../agent.cpp" line="2350" />
         <source>not available</source>
         <translation>inte tillgänglig</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3233" />
+        <location filename="../agent.cpp" line="2307" />
         <source>Could not read the table: %1</source>
         <translation>Kunde inte läsa tabellen: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2080" />
-        <location filename="../agent.cpp" line="2992" />
+        <location filename="../agent.cpp" line="1238" />
+        <location filename="../agent.cpp" line="2082" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation>Timeout: inget svar från %1 efter %2s x %3 återförsök</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2099" />
-        <location filename="../agent.cpp" line="3003" />
+        <location filename="../agent.cpp" line="1257" />
+        <location filename="../agent.cpp" line="2093" />
         <source>No response received: %1</source>
         <translation>Inget svar mottaget: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3324" />
+        <location filename="../agent.cpp" line="2398" />
         <source>Finished: %1 row(s)</source>
         <translation>Klart: %1 rad(er)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3391" />
+        <location filename="../agent.cpp" line="2465" />
         <source>Select the table instance to query</source>
         <translation>Välj tabellinstansen som ska frågas</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3503" />
+        <location filename="../agent.cpp" line="2588" />
         <source>Type the table instance to query</source>
         <translation>Ange tabellinstansen som ska frågas</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3510" />
+        <location filename="../agent.cpp" line="2595" />
         <source>Type an Instance</source>
         <translation>Ange en instans</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1503" />
-        <location filename="../agent.cpp" line="2195" />
-        <location filename="../agent.cpp" line="2283" />
+        <location filename="../agent.cpp" line="813" />
+        <location filename="../agent.cpp" line="1353" />
+        <location filename="../agent.cpp" line="1440" />
         <source>No Such Object</source>
         <translation>Inget sådant objekt</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1506" />
-        <location filename="../agent.cpp" line="2197" />
-        <location filename="../agent.cpp" line="2285" />
+        <location filename="../agent.cpp" line="816" />
+        <location filename="../agent.cpp" line="1355" />
+        <location filename="../agent.cpp" line="1442" />
         <source>No Such Instance</source>
         <translation>Ingen sådan instans</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="3398" />
+        <location filename="../agent.cpp" line="2472" />
         <source>Select Instance</source>
         <translation>Välj instans</translation>
     </message>
@@ -841,593 +818,637 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
 <context>
     <name>AgentSimulatorDialog</name>
     <message>
-        <location filename="../agentsimulator.cpp" line="91" />
+        <location filename="../agentsimulator.cpp" line="99" />
         <source>SnmpB Agent Simulator</source>
         <translation>SnmpB agentsimulator</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="98" />
+        <location filename="../agentsimulator.cpp" line="106" />
         <source>Table rows</source>
         <translation>Tabellrader</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="104" />
-        <location filename="../agentsimulator.cpp" line="109" />
-        <location filename="../agentsimulator.cpp" line="316" />
-        <location filename="../agentsimulator.cpp" line="322" />
+        <location filename="../agentsimulator.cpp" line="113" />
+        <location filename="../agentsimulator.cpp" line="117" />
+        <location filename="../agentsimulator.cpp" line="357" />
+        <location filename="../agentsimulator.cpp" line="361" />
         <source> ms</source>
         <translation> ms</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="105" />
         <source>Minimum delay before each answer</source>
-        <translation>Minsta fördröjning före varje svar</translation>
+        <translation type="vanished">Minsta fördröjning före varje svar</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="110" />
         <source>Maximum delay before each answer</source>
-        <translation>Maximal fördröjning före varje svar</translation>
+        <translation type="vanished">Maximal fördröjning före varje svar</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="114" />
+        <location filename="../agentsimulator.cpp" line="128" />
         <source>GETBULK response cap (varbinds)</source>
         <translation>Svarsgräns för GETBULK (varbinds)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="121" />
         <source>UDP port</source>
-        <translation>UDP-port</translation>
+        <translation type="vanished">UDP-port</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="125" />
         <source>TCP port</source>
-        <translation>TCP-port</translation>
+        <translation type="vanished">TCP-port</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="126" />
+        <location filename="../agentsimulator.cpp" line="152" />
         <source>Listen on UDP</source>
         <translation>Lyssna på UDP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="128" />
+        <location filename="../agentsimulator.cpp" line="154" />
         <source>Listen on TCP</source>
         <translation>Lyssna på TCP</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="130" />
+        <location filename="../agentsimulator.cpp" line="156" />
         <source>Listen on TLS (SNMP over TLS)</source>
         <translation>Lyssna på TLS (SNMP över TLS)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="131" />
+        <location filename="../agentsimulator.cpp" line="163" />
         <source>Transports</source>
         <translation>Transportprotokoll</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="140" />
+        <location filename="../agentsimulator.cpp" line="170" />
         <source>TLS port</source>
         <translation>TLS-port</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="150" />
-        <location filename="../agentsimulator.cpp" line="163" />
-        <location filename="../agentsimulator.cpp" line="177" />
+        <location filename="../agentsimulator.cpp" line="180" />
+        <location filename="../agentsimulator.cpp" line="194" />
+        <location filename="../agentsimulator.cpp" line="209" />
         <source>...</source>
         <translation>...</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="151" />
+        <location filename="../agentsimulator.cpp" line="181" />
         <source>PEM certificate file</source>
         <translation>PEM-certifikatfil</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="156" />
+        <location filename="../agentsimulator.cpp" line="186" />
         <source>Server certificate (PEM)</source>
         <translation>Servercertifikat (PEM)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="160" />
+        <location filename="../agentsimulator.cpp" line="191" />
         <source>Server certificate</source>
         <translation>Servercertifikat</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="164" />
+        <location filename="../agentsimulator.cpp" line="195" />
         <source>PEM private key file</source>
         <translation>PEM-privatnyckelfil</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="169" />
+        <location filename="../agentsimulator.cpp" line="200" />
         <source>Server private key (PEM)</source>
         <translation>Serverprivatnyckel (PEM)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="173" />
+        <location filename="../agentsimulator.cpp" line="205" />
         <source>Server key</source>
         <translation>Servernyckel</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="174" />
+        <location filename="../agentsimulator.cpp" line="206" />
         <source>Key passphrase</source>
         <translation>Nyckelns lösenfras</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="178" />
+        <location filename="../agentsimulator.cpp" line="210" />
         <source>PEM CA bundle used to verify client certificates</source>
         <translation>PEM-CA-paket som används för att verifiera klientcertifikat</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="184" />
+        <location filename="../agentsimulator.cpp" line="216" />
         <source>Client CA bundle (PEM)</source>
         <translation>Klient-CA-paket (PEM)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="188" />
+        <location filename="../agentsimulator.cpp" line="221" />
         <source>Client CA bundle</source>
         <translation>Klient-CA-paket</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="190" />
+        <location filename="../agentsimulator.cpp" line="223" />
         <source>Require a client certificate</source>
         <translation>Kräv ett klientcertifikat</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="194" />
-        <location filename="../agentsimulator.cpp" line="266" />
+        <location filename="../agentsimulator.cpp" line="227" />
+        <location filename="../agentsimulator.cpp" line="307" />
         <source>Community</source>
         <translation>Community</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="221" />
-        <location filename="../agentsimulator.cpp" line="328" />
+        <location filename="../agentsimulator.cpp" line="254" />
+        <location filename="../agentsimulator.cpp" line="372" />
         <source>never</source>
         <translation>aldrig</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="222" />
+        <location filename="../agentsimulator.cpp" line="255" />
         <source>Drop every Nth request</source>
         <translation>Tappa var N:te begäran</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="223" />
+        <location filename="../agentsimulator.cpp" line="256" />
         <source>Send only half of each answer</source>
         <translation>Skicka endast halva varje svar</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="224" />
+        <location filename="../agentsimulator.cpp" line="257" />
         <source>Faults</source>
         <translation>Fel</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="235" />
+        <location filename="../agentsimulator.cpp" line="271" />
         <source>Close</source>
         <translation>Stäng</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="242" />
+        <location filename="../agentsimulator.cpp" line="278" />
         <source>Closing this window stops the agent and releases the ports.</source>
         <translation>Om du stänger det här fönstret stoppas agenten och portarna frigörs.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="253" />
         <source>Destination host</source>
-        <translation>Destinationsvärd</translation>
+        <translation type="vanished">Destinationsvärd</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="257" />
         <source>Destination port</source>
-        <translation>Destinationsport</translation>
+        <translation type="vanished">Destinationsport</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="263" />
+        <location filename="../agentsimulator.cpp" line="304" />
         <source>Version</source>
         <translation>Version</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="268" />
+        <location filename="../agentsimulator.cpp" line="309" />
         <source>USM user</source>
         <translation>USM-användare</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="270" />
+        <location filename="../agentsimulator.cpp" line="311" />
         <source>noAuthNoPriv</source>
         <translation>noAuthNoPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="271" />
+        <location filename="../agentsimulator.cpp" line="312" />
         <source>authNoPriv</source>
         <translation>authNoPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="272" />
+        <location filename="../agentsimulator.cpp" line="313" />
         <source>authPriv</source>
         <translation>authPriv</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="273" />
+        <location filename="../agentsimulator.cpp" line="314" />
         <source>Security level</source>
         <translation>Säkerhetsnivå</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="275" />
+        <location filename="../agentsimulator.cpp" line="316" />
         <source>coldStart</source>
         <translation>coldStart</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="276" />
+        <location filename="../agentsimulator.cpp" line="317" />
         <source>warmStart</source>
         <translation>warmStart</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="277" />
+        <location filename="../agentsimulator.cpp" line="318" />
         <source>linkDown</source>
         <translation>linkDown</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="278" />
+        <location filename="../agentsimulator.cpp" line="319" />
         <source>linkUp</source>
         <translation>linkUp</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="279" />
+        <location filename="../agentsimulator.cpp" line="320" />
         <source>authenticationFailure</source>
         <translation>authenticationFailure</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="280" />
+        <location filename="../agentsimulator.cpp" line="321" />
         <source>egpNeighborLoss</source>
         <translation>egpNeighborLoss</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="281" />
+        <location filename="../agentsimulator.cpp" line="322" />
         <source>Custom</source>
         <translation>Anpassad</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="282" />
+        <location filename="../agentsimulator.cpp" line="323" />
         <source>Notification</source>
         <translation>Avisering</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="284" />
+        <location filename="../agentsimulator.cpp" line="325" />
         <source>Numeric dotted OID, or a name from the loaded MIBs.</source>
         <translation>Numerisk punktseparerad OID, eller ett namn från de inlästa MIB:erna.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="286" />
+        <location filename="../agentsimulator.cpp" line="327" />
         <source>Trap OID</source>
         <translation>Trap-OID</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="289" />
+        <location filename="../agentsimulator.cpp" line="330" />
         <source>Specific code (v1 custom)</source>
         <translation>Specifik kod (v1 anpassad)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="291" />
+        <location filename="../agentsimulator.cpp" line="332" />
         <source>empty: the library's default enterprise</source>
         <translation>tom: bibliotekets standard-enterprise</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="293" />
+        <location filename="../agentsimulator.cpp" line="334" />
         <source>Enterprise OID (v1)</source>
         <translation>Enterprise-OID (v1)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="294" />
+        <location filename="../agentsimulator.cpp" line="335" />
         <source>Request acknowledgement (inform)</source>
         <translation>Begäran om bekräftelse (inform)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="301" />
+        <location filename="../agentsimulator.cpp" line="342" />
         <source>One varbind per line, OID=type:value. Types: i integer, u unsigned, s string, x hex, d decimal hex, o object id, t timeticks, a address, b bits, U counter64. The OID is numeric or a name from the loaded MIBs.</source>
         <translation>En varbind per rad, OID=typ:värde. Typer: i integer, u unsigned, s string, x hex, d decimal hex, o object id, t timeticks, a address, b bits, U counter64. OID:et är numeriskt eller ett namn från de inlästa MIB:erna.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="306" />
+        <location filename="../agentsimulator.cpp" line="347" />
         <source>Payload varbinds</source>
         <translation>Varbinds i nyttolasten</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="310" />
+        <location filename="../agentsimulator.cpp" line="351" />
         <source>Count</source>
         <translation>Antal</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="317" />
         <source>Minimum delay between notifications</source>
-        <translation>Minsta fördröjning mellan notifikationer</translation>
+        <translation type="vanished">Minsta fördröjning mellan notifikationer</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="323" />
         <source>Maximum delay between notifications</source>
-        <translation>Största fördröjning mellan notifikationer</translation>
+        <translation type="vanished">Största fördröjning mellan notifikationer</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="329" />
+        <location filename="../agentsimulator.cpp" line="122" />
+        <location filename="../agentsimulator.cpp" line="366" />
+        <source>to</source>
+        <translation>till</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="124" />
+        <source>Answer delay range</source>
+        <translation>Svarsfördröjningsintervall</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="145" />
+        <source>UDP</source>
+        <translation>UDP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="148" />
+        <source>TCP</source>
+        <translation>TCP</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="150" />
+        <source>Ports</source>
+        <translation>Portar</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="187" />
+        <source>Certificates (*.pem *.crt *.cer);;All files (*)</source>
+        <translation>Certifikat (*.pem *.crt *.cer);;Alla filer (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="201" />
+        <source>Private keys (*.pem *.key);;All files (*)</source>
+        <translation>Privata nycklar (*.pem *.key);;Alla filer (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="217" />
+        <source>Certificate bundles (*.pem *.crt *.cer);;All files (*)</source>
+        <translation>Certifikatpaket (*.pem *.crt *.cer);;Alla filer (*)</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="293" />
+        <source>:</source>
+        <translation>:</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="298" />
+        <source>Destination</source>
+        <translation>Destination</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="368" />
+        <source>Notification delay range</source>
+        <translation>Aviseringsfördröjningsintervall</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="373" />
         <source>Drop every Nth notification</source>
         <translation>Hoppa över var N:te notifikation</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="330" />
-        <location filename="../agentsimulator.cpp" line="1116" />
-        <location filename="../agentsimulator.cpp" line="1202" />
+        <location filename="../agentsimulator.cpp" line="374" />
+        <location filename="../agentsimulator.cpp" line="1088" />
+        <location filename="../agentsimulator.cpp" line="1174" />
         <source>Send</source>
         <translation>Skicka</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="335" />
+        <location filename="../agentsimulator.cpp" line="379" />
         <source>Sends traps</source>
         <translation>Skickar traps</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="452" />
+        <location filename="../agentsimulator.cpp" line="437" />
+        <source>Answers queries</source>
+        <translation>Svarar på förfrågningar</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="497" />
         <source>Not listening: the community must not be empty (RFC 3584 bounds it at 1..255).</source>
         <translation>Lyssnar inte: community får inte vara tomt (RFC 3584 begränsar det till 1..255).</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="459" />
+        <location filename="../agentsimulator.cpp" line="504" />
         <source>Not listening: the community is %1 bytes on the wire, over RFC 3584's 255 (non-ASCII characters count more than one byte each).</source>
         <translation>Lyssnar inte: community är %1 byte på tråden, över RFC 3584:s 255 (tecken utanför ASCII räknas som mer än en byte vardera).</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="497" />
+        <location filename="../agentsimulator.cpp" line="542" />
         <source>udp port %1</source>
         <translation>udp-port %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="498" />
+        <location filename="../agentsimulator.cpp" line="543" />
         <source>udp port %1: %2</source>
         <translation>udp-port %1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="502" />
+        <location filename="../agentsimulator.cpp" line="547" />
         <source>tcp port %1</source>
         <translation>tcp-port %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="503" />
+        <location filename="../agentsimulator.cpp" line="548" />
         <source>tcp port %1: %2</source>
         <translation>tcp-port %1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="508" />
+        <location filename="../agentsimulator.cpp" line="553" />
         <source>tls port %1: TCP and TLS are both TCP-based and cannot share this port; give one of them another port</source>
         <translation>tls-port %1: TCP och TLS är båda TCP-baserade och kan inte dela den här porten; ge en av dem en annan port</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="513" />
+        <location filename="../agentsimulator.cpp" line="558" />
         <source>tls port %1</source>
         <translation>tls-port %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="514" />
+        <location filename="../agentsimulator.cpp" line="559" />
         <source>tls port %1: %2</source>
         <translation>tls-port %1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="522" />
+        <location filename="../agentsimulator.cpp" line="567" />
         <source>Not listening: no transport is enabled.</source>
         <translation>Lyssnar inte: ingen transport är aktiverad.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="532" />
+        <location filename="../agentsimulator.cpp" line="577" />
         <source>Listening on %1, community "%2"</source>
         <translation>Lyssnar på %1, community "%2"</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="537" />
+        <location filename="../agentsimulator.cpp" line="582" />
         <source>Listening on %1</source>
         <translation>Lyssnar på %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="539" />
+        <location filename="../agentsimulator.cpp" line="584" />
         <source>Cannot listen on udp:%1: %2</source>
         <translation>Kan inte lyssna på udp:%1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="542" />
+        <location filename="../agentsimulator.cpp" line="587" />
         <source>Cannot listen on tcp:%1: %2</source>
         <translation>Kan inte lyssna på tcp:%1: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="545" />
+        <location filename="../agentsimulator.cpp" line="590" />
         <source>Cannot listen on tls:%1: the port is in use by the TCP listener</source>
         <translation>Kan inte lyssna på tls:%1: porten används av TCP-lyssnaren</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="571" />
+        <location filename="../agentsimulator.cpp" line="616" />
         <source>Not listening: the dialog is closed; the ports are released.</source>
         <translation>Lyssnar inte: dialogen är stängd; portarna har frigjorts.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="590" />
+        <location filename="../agentsimulator.cpp" line="635" />
         <source>certificate file not readable</source>
         <translation>certifikatfilen kan inte läsas</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="593" />
+        <location filename="../agentsimulator.cpp" line="638" />
         <source>certificate is not a valid PEM certificate</source>
         <translation>certifikatet är inte ett giltigt PEM-certifikat</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="597" />
+        <location filename="../agentsimulator.cpp" line="642" />
         <source>key file not readable</source>
         <translation>nyckelfilen kan inte läsas</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="609" />
+        <location filename="../agentsimulator.cpp" line="654" />
         <source>key is not a readable PEM key (wrong passphrase?)</source>
         <translation>nyckeln är inte en läsbar PEM-nyckel (fel lösenfras?)</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="619" />
+        <location filename="../agentsimulator.cpp" line="664" />
         <source>client CA file not readable</source>
         <translation>klientens CA-fil kan inte läsas</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="622" />
+        <location filename="../agentsimulator.cpp" line="667" />
         <source>client CA file holds no PEM certificates</source>
         <translation>klientens CA-fil innehåller inga PEM-certifikat</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="632" />
+        <location filename="../agentsimulator.cpp" line="677" />
         <source>a client CA bundle is needed to verify client certificates</source>
         <translation>en CA-bunt för klienter krävs för att verifiera klientcertifikat</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="640" />
+        <location filename="../agentsimulator.cpp" line="685" />
         <source>TLS listening on port %1</source>
         <translation>TLS lyssnar på port %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="656" />
+        <location filename="../agentsimulator.cpp" line="701" />
         <source>TLS connection from %1:%2</source>
         <translation>TLS-anslutning från %1:%2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="666" />
+        <location filename="../agentsimulator.cpp" line="711" />
         <source>TLS %1:%2: %3</source>
         <translation>TLS %1:%2: %3</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="699" />
+        <location filename="../agentsimulator.cpp" line="744" />
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation>Förfrågningar: %1, besvarade: %2, kasserade: %3</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="758" />
+        <location filename="../agentsimulator.cpp" line="803" />
         <source>tcp: malformed BER header, connection closed</source>
         <translation>tcp: felaktig BER-header, anslutningen stängd</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="760" />
+        <location filename="../agentsimulator.cpp" line="805" />
         <source>tcp: not an SNMP message (tag %1, length %2), connection closed</source>
         <translation>tcp: inte ett SNMP-meddelande (tagg %1, längd %2), anslutningen stängd</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="793" />
         <source>Request %1: undecodable datagram, dropped</source>
-        <translation>Förfrågan %1: datagram som inte kan avkodas, kasserat</translation>
+        <translation type="vanished">Förfrågan %1: datagram som inte kan avkodas, kasserat</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="803" />
         <source>Request %1: undecodable PDU, dropped</source>
-        <translation>Förfrågan %1: PDU som inte kan avkodas, kasserad</translation>
+        <translation type="vanished">Förfrågan %1: PDU som inte kan avkodas, kasserad</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="818" />
         <source>Request %1: refused (%2), dropped</source>
-        <translation>Begäran %1: nekad (%2), förkastad</translation>
+        <translation type="vanished">Begäran %1: nekad (%2), förkastad</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="820" />
         <source>v3 is not served</source>
-        <translation>v3 hanteras inte</translation>
+        <translation type="vanished">v3 hanteras inte</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="821" />
         <source>wrong community</source>
-        <translation>fel community</translation>
+        <translation type="vanished">fel community</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="830" />
         <source>Request %1: unsupported PDU type %2, dropped</source>
-        <translation>Begäran %1: PDU-typ %2 stöds inte, förkastad</translation>
+        <translation type="vanished">Begäran %1: PDU-typ %2 stöds inte, förkastad</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="838" />
         <source>Request %1: could not encode the answer</source>
-        <translation>Begäran %1: kunde inte koda svaret</translation>
+        <translation type="vanished">Begäran %1: kunde inte koda svaret</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="857" />
         <source>Request %1: %2 answered (%3 varbinds), %4 answer(s) so far</source>
-        <translation>Begäran %1: %2 svarade (%3 varbinds), %4 svar hittills</translation>
+        <translation type="vanished">Begäran %1: %2 svarade (%3 varbinds), %4 svar hittills</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="956" />
+        <location filename="../agentsimulator.cpp" line="934" />
         <source>The trap OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>Trap-OID %1 är varken numerisk punktnotation eller ett namn i de inlästa MIB:erna.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="966" />
+        <location filename="../agentsimulator.cpp" line="944" />
         <source>The enterprise OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>Enterprise-OID %1 är varken numerisk punktnotation eller ett namn i de inlästa MIB:erna.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="995" />
+        <location filename="../agentsimulator.cpp" line="967" />
         <source>The USM user %1 is not in the application's user table (USM Profiles).</source>
         <translation>USM-användaren %1 finns inte i programmets användartabell (USM-profiler).</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1031" />
+        <location filename="../agentsimulator.cpp" line="1003" />
         <source>The payload line %1 is not OID=type:value.</source>
         <translation>Nyttolast-raden %1 är inte OID=typ:värde.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1041" />
+        <location filename="../agentsimulator.cpp" line="1013" />
         <source>The payload OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation>Nyttolast-OID %1 är varken numerisk punktnotation eller ett namn i de inlästa MIB:erna.</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1096" />
+        <location filename="../agentsimulator.cpp" line="1068" />
         <source>Inform request %1 acknowledged</source>
         <translation>Inform-begäran %1 bekräftad</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1099" />
+        <location filename="../agentsimulator.cpp" line="1071" />
         <source>Inform request %1 timed out</source>
         <translation>Inform-begäran %1 tog timeout</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1102" />
+        <location filename="../agentsimulator.cpp" line="1074" />
         <source>Inform request %1 could not be sent</source>
         <translation>Inform-begäran %1 kunde inte skickas</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1125" />
+        <location filename="../agentsimulator.cpp" line="1097" />
         <source>Cannot send: %1</source>
         <translation>Kan inte skicka: %1</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1133" />
+        <location filename="../agentsimulator.cpp" line="1105" />
         <source>Stop</source>
         <translation>Stopp</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1143" />
+        <location filename="../agentsimulator.cpp" line="1115" />
         <source>Burst finished: %1 sent, %2 dropped of %3</source>
         <translation>Burst avslutad: %1 skickade, %2 förkastade av %3</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1154" />
+        <location filename="../agentsimulator.cpp" line="1126" />
         <source>Notification %1: dropped on purpose</source>
         <translation>Notifikation %1: medvetet förkastad</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1167" />
+        <location filename="../agentsimulator.cpp" line="1139" />
         <source>Notification %1: could not be built: %2</source>
         <translation>Notifikation %1: kunde inte skapas: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1169" />
+        <location filename="../agentsimulator.cpp" line="1141" />
         <source>Burst aborted after %1 sent, %2 dropped</source>
         <translation>Burst avbruten efter %1 skickade, %2 förkastade</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1176" />
+        <location filename="../agentsimulator.cpp" line="1148" />
         <source>Notification %1: send failed: %2</source>
         <translation>Notifikation %1: sändning misslyckades: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1182" />
+        <location filename="../agentsimulator.cpp" line="1154" />
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation>Notifikation %1 av %2: %3 skickad till %4:%5</translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="850" />
         <source>Request %1: dropped on purpose</source>
-        <translation>Begäran %1: medvetet förkastad</translation>
+        <translation type="vanished">Begäran %1: medvetet förkastad</translation>
     </message>
 </context>
 <context>
@@ -1456,92 +1477,90 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../discovery.cpp" line="137" />
+        <location filename="../discovery.cpp" line="279" />
         <source>&amp;Add agent(s) to profile list</source>
         <translation>&amp;Lägg till agent(er) i profillistan</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="617" />
+        <location filename="../discovery.cpp" line="678" />
         <source>Actions</source>
         <translation>Åtgärder</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="696" />
+        <location filename="../discovery.cpp" line="757" />
         <source>Agent profile</source>
         <translation>Agentprofil</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="697" />
+        <location filename="../discovery.cpp" line="758" />
         <source>Select a valid agent profile before starting a discovery</source>
         <translation>Välj en giltig agentprofil innan du startar en upptäcktskörning</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="728" />
+        <location filename="../discovery.cpp" line="806" />
         <source>"From" address</source>
         <translation>"Från"-adress</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="729" />
-        <location filename="../discovery.cpp" line="740" />
+        <location filename="../discovery.cpp" line="807" />
+        <location filename="../discovery.cpp" line="820" />
         <source>Invalid Address: %1</source>
         <translation>Ogiltig adress: %1</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="739" />
+        <location filename="../discovery.cpp" line="819" />
         <source>"To" address</source>
         <translation>"Till"-adress</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="753" />
+        <location filename="../discovery.cpp" line="834" />
         <source>IP version mismatch</source>
         <translation>IP-versionen matchar inte</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="754" />
+        <location filename="../discovery.cpp" line="835" />
         <source>IP address version mismatch: %1 -&gt; %2</source>
         <translation>IP-adressversionen matchar inte: %1 -&gt; %2</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="769" />
-        <location filename="../discovery.cpp" line="798" />
+        <location filename="../discovery.cpp" line="848" />
+        <location filename="../discovery.cpp" line="874" />
         <source>IP transport</source>
         <translation>IP-transport</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="770" />
+        <location filename="../discovery.cpp" line="849" />
         <source>IPv4 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>IPv4-adress angiven men transporten är otillgänglig (se menyn Alternativ-&gt;Inställningar-&gt;Transport)</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="784" />
-        <location filename="../discovery.cpp" line="815" />
+        <location filename="../discovery.cpp" line="863" />
+        <location filename="../discovery.cpp" line="901" />
         <source>Invalid address range</source>
         <translation>Ogiltigt adressintervall</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="785" />
+        <location filename="../discovery.cpp" line="864" />
         <source>'To address' must be greater than 'From address'</source>
         <translation>'Till-adress' måste vara större än 'Från-adress'</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="799" />
+        <location filename="../discovery.cpp" line="875" />
         <source>IPv6 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>IPv6-adress har angetts men transporten är inte tillgänglig (se menyn Alternativ-&gt;Inställningar-&gt;Transport)</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="816" />
+        <location filename="../discovery.cpp" line="902" />
         <source>'To address' must be greater than 'From address' with a range no larger than 2^64 addresses</source>
         <translation>'Till adress' måste vara större än 'Från adress', med ett intervall på högst 2^64 adresser</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="825" />
         <source>Transport</source>
-        <translation>Transport</translation>
+        <translation type="vanished">Transport</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="826" />
         <source>Unsupported transport type</source>
-        <translation>Transporttypen stöds inte</translation>
+        <translation type="vanished">Transporttypen stöds inte</translation>
     </message>
 </context>
 <context>
@@ -2819,17 +2838,26 @@ Spara en kopia i din MIB-samling i stället.</translation>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="848" />
         <source>%n errors</source>
-        <translation><numerusform>%n fel</numerusform><numerusform>%n fel</numerusform></translation>
+        <translation>
+            <numerusform>%n fel</numerusform>
+            <numerusform>%n fel</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="849" />
         <source>%n warnings</source>
-        <translation><numerusform>%n varning</numerusform><numerusform>%n varningar</numerusform></translation>
+        <translation>
+            <numerusform>%n varning</numerusform>
+            <numerusform>%n varningar</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="850" />
         <source>%n infos</source>
-        <translation><numerusform>%n info</numerusform><numerusform>%n info</numerusform></translation>
+        <translation>
+            <numerusform>%n info</numerusform>
+            <numerusform>%n info</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="959" />
@@ -2849,12 +2877,18 @@ Spara en kopia i din MIB-samling i stället.</translation>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="1008" />
         <source>%n note(s) -- press F7 to list them.</source>
-        <translation><numerusform>%n notis – tryck F7 för att visa den.</numerusform><numerusform>%n notiser – tryck F7 för att visa dem.</numerusform></translation>
+        <translation>
+            <numerusform>%n notis – tryck F7 för att visa den.</numerusform>
+            <numerusform>%n notiser – tryck F7 för att visa dem.</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibeditor.cpp" line="1013" />
         <source>Lint: %n problem(s)</source>
-        <translation><numerusform>Lint: %n problem</numerusform><numerusform>Lint: %n problem</numerusform></translation>
+        <translation>
+            <numerusform>Lint: %n problem</numerusform>
+            <numerusform>Lint: %n problem</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1023" />
@@ -2978,7 +3012,10 @@ Spara en kopia i din MIB-samling i stället.</translation>
         <location filename="../mibeditor.cpp" line="1361" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
-        <translation><numerusform>%n MIB-modul(er) har extraherats. Följande MIB-moduler skapades: %1</numerusform><numerusform>%n MIB-modul(er) har extraherats. Följande MIB-moduler skapades: %1</numerusform></translation>
+        <translation>
+            <numerusform>%n MIB-modul(er) har extraherats. Följande MIB-moduler skapades: %1</numerusform>
+            <numerusform>%n MIB-modul(er) har extraherats. Följande MIB-moduler skapades: %1</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="1379" />
@@ -3066,17 +3103,26 @@ Spara en kopia i din MIB-samling i stället.</translation>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="214" />
         <source>%n file(s) selected</source>
-        <translation><numerusform>%n fil vald</numerusform><numerusform>%n filer valda</numerusform></translation>
+        <translation>
+            <numerusform>%n fil vald</numerusform>
+            <numerusform>%n filer valda</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="219" />
         <source>%n file(s) will be skipped (not a MIB)</source>
-        <translation><numerusform>%n fil kommer att hoppas över (inte en MIB)</numerusform><numerusform>%n filer kommer att hoppas över (inte en MIB)</numerusform></translation>
+        <translation>
+            <numerusform>%n fil kommer att hoppas över (inte en MIB)</numerusform>
+            <numerusform>%n filer kommer att hoppas över (inte en MIB)</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <location filename="../mibimport.cpp" line="221" />
         <source>%n module(s) to import</source>
-        <translation><numerusform>%n modul att importera</numerusform><numerusform>%n moduler att importera</numerusform></translation>
+        <translation>
+            <numerusform>%n modul att importera</numerusform>
+            <numerusform>%n moduler att importera</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibimport.cpp" line="234" />
@@ -3410,7 +3456,10 @@ Vill du ersätta den?</translation>
     <message numerus="yes">
         <location filename="../miblibrary.cpp" line="510" />
         <source>%n module(s) are already loaded at every start.</source>
-        <translation><numerusform>%n modul är redan inläst vid varje start.</numerusform><numerusform>%n moduler är redan inlästa vid varje start.</numerusform></translation>
+        <translation>
+            <numerusform>%n modul är redan inläst vid varje start.</numerusform>
+            <numerusform>%n moduler är redan inlästa vid varje start.</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="542" />
@@ -3454,7 +3503,10 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia -- 
     <message numerus="yes">
         <location filename="../miblibrary.cpp" line="617" />
         <source>Move %n module file(s) to the trash?</source>
-        <translation><numerusform>Flytta %n modulfil till papperskorgen?</numerusform><numerusform>Flytta %n modulfiler till papperskorgen?</numerusform></translation>
+        <translation>
+            <numerusform>Flytta %n modulfil till papperskorgen?</numerusform>
+            <numerusform>Flytta %n modulfiler till papperskorgen?</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="623" />
@@ -3486,7 +3538,10 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia -- 
     <message numerus="yes">
         <location filename="../mibmodule.cpp" line="478" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
-        <translation><numerusform>Försöker igen med %n modul före resten: kompilatorn läser den bara på ett nytt träd.</numerusform><numerusform>Försöker igen med %n moduler före resten: kompilatorn läser dem bara på ett nytt träd.</numerusform></translation>
+        <translation>
+            <numerusform>Försöker igen med %n modul före resten: kompilatorn läser den bara på ett nytt träd.</numerusform>
+            <numerusform>Försöker igen med %n moduler före resten: kompilatorn läser dem bara på ett nytt träd.</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../mibmodule.cpp" line="554" />
@@ -3524,49 +3579,47 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
 <context>
     <name>MibSelection</name>
     <message>
-        <location filename="../mibselection.cpp" line="31" />
+        <location filename="../mibselection.cpp" line="32" />
         <source>&lt;b&gt;OID:&lt;/b&gt;</source>
         <translation>&lt;b&gt;OID:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="43" />
+        <location filename="../mibselection.cpp" line="44" />
         <source>&lt;b&gt;Syntax:&lt;/b&gt;</source>
         <translation>&lt;b&gt;Syntax:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="75" />
+        <location filename="../mibselection.cpp" line="76" />
         <source>&lt;b&gt;Value:&lt;/b&gt;</source>
         <translation>&lt;b&gt;Värde:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="225" />
-        <location filename="../mibselection.cpp" line="258" />
-        <location filename="../mibselection.cpp" line="331" />
+        <location filename="../mibselection.cpp" line="226" />
+        <location filename="../mibselection.cpp" line="259" />
         <source>MIB Operation</source>
         <translation>MIB-åtgärd</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="226" />
+        <location filename="../mibselection.cpp" line="227" />
         <source>Select an object in the MIB tree or a result row first</source>
         <translation>Välj först ett objekt i MIB-trädet eller en resultatrad</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="332" />
         <source>%1 does not fit an OBJECT IDENTIFIER subidentifier.</source>
-        <translation>%1 är inte en giltig underidentifierare till OBJECT IDENTIFIER.</translation>
+        <translation type="vanished">%1 är inte en giltig underidentifierare till OBJECT IDENTIFIER.</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="433" />
+        <location filename="../mibselection.cpp" line="410" />
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
         <translation>&lt;br&gt;&lt;b&gt;Intervall:&lt;/b&gt; </translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="436" />
+        <location filename="../mibselection.cpp" line="413" />
         <source>%1 .. %2</source>
         <translation>%1 .. %2</translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="446" />
+        <location filename="../mibselection.cpp" line="423" />
         <source>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;WARNING: object is not writable!&lt;/font&gt;&lt;/b&gt;</source>
         <translation>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;VARNING: objektet är inte skrivbart!&lt;/font&gt;&lt;/b&gt;</translation>
     </message>
@@ -4348,12 +4401,12 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../main.cpp" line="130" />
+        <location filename="../main.cpp" line="129" />
         <source>SNMP MIB browser, editor and trap receiver</source>
         <translation>SNMP MIB-bläddrare, redigerare och trap-mottagare</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="134" />
+        <location filename="../main.cpp" line="133" />
         <source>MIB module file to open in the editor</source>
         <translation>MIB-modulfil att öppna i redigeraren</translation>
     </message>
@@ -4484,31 +4537,24 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
         <translation>Text efter "END". Allt här ignoreras av kompilatorn.</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="72" />
-        <location filename="../trapreceiver.cpp" line="79" />
         <source>the port is already in use by another process</source>
-        <translation>porten används redan av en annan process</translation>
+        <translation type="vanished">porten används redan av en annan process</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="73" />
         <source>the port needs a privilege this user does not have</source>
-        <translation>porten kräver en behörighet som den här användaren inte har</translation>
+        <translation type="vanished">porten kräver en behörighet som den här användaren inte har</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="74" />
-        <location filename="../trapreceiver.cpp" line="82" />
         <source>the address is not an address of this host</source>
-        <translation>adressen är inte en adress till den här värden</translation>
+        <translation type="vanished">adressen är inte en adress till den här värden</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="80" />
         <source>the port needs a privilege this user does not have (ports below 1024)</source>
-        <translation>porten kräver en behörighet som den här användaren inte har (portar under 1024)</translation>
+        <translation type="vanished">porten kräver en behörighet som den här användaren inte har (portar under 1024)</translation>
     </message>
     <message>
-        <location filename="../trapreceiver.cpp" line="88" />
         <source>socket error %1</source>
-        <translation>socketfel %1</translation>
+        <translation type="vanished">socketfel %1</translation>
     </message>
     <message>
         <location filename="../bookmarks.cpp" line="49" />
@@ -4746,227 +4792,335 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="40" />
-        <location filename="../usmprofile.cpp" line="28" />
+        <location filename="../usmprofile.cpp" line="100" />
         <source>No operating-system credential store is available here, so the %1 stay on disk as plain text, readable only by your user account. A machine with a keyring or keychain stores them encrypted.</source>
         <translation>Det finns ingen lagring av inloggningsuppgifter i operativsystemet här, så %1 ligger kvar på disken som klartext och kan bara läsas av ditt användarkonto. En dator med keyring eller keychain lagrar dem krypterat.</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="34" />
         <source>Could not create IPv4 session.
 %1</source>
-        <translation>Det gick inte att skapa IPv4-sessionen.
+        <translation type="vanished">Det gick inte att skapa IPv4-sessionen.
 %1</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="43" />
         <source>Could not create IPv4 and IPv6 sessions.
 %1
 Aborting.</source>
-        <translation>Det gick inte att skapa IPv4- och IPv6-sessionerna.
+        <translation type="vanished">Det gick inte att skapa IPv4- och IPv6-sessionerna.
 %1
 Avbryter.</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="50" />
         <source>Could not create IPv6 session.
 %1</source>
-        <translation>Det gick inte att skapa IPv6-sessionen.
+        <translation type="vanished">Det gick inte att skapa IPv6-sessionen.
 %1</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="62" />
         <source>Could not create IPv4 session.
 %1
 Aborting.</source>
-        <translation>Det gick inte att skapa IPv4-sessionen.
+        <translation type="vanished">Det gick inte att skapa IPv4-sessionen.
 %1
 Avbryter.</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="72" />
         <source>Could not create IPv6 session.
 %1
 Aborting.</source>
-        <translation>Det gick inte att skapa IPv6-sessionen.
+        <translation type="vanished">Det gick inte att skapa IPv6-sessionen.
 %1
 Avbryter.</translation>
     </message>
     <message>
-        <location filename="../snmpsession.cpp" line="79" />
         <source>No transport protocol enabled. Aborting.</source>
-        <translation>Inget transportprotokoll är aktiverat. Avbryter.</translation>
+        <translation type="vanished">Inget transportprotokoll är aktiverat. Avbryter.</translation>
     </message>
     <message>
-        <location filename="../vbview.cpp" line="170" />
-        <location filename="../vbview.cpp" line="181" />
+        <location filename="../vbview.cpp" line="189" />
         <source>The agent rejected the request</source>
         <translation>Agenten avvisade begäran</translation>
     </message>
     <message>
-        <location filename="../vbview.cpp" line="174" />
-        <location filename="../vbview.cpp" line="184" />
+        <location filename="../vbview.cpp" line="221" />
+        <location filename="../vbview.cpp" line="225" />
         <source>The agent rejected the request: %1</source>
         <translation>Agenten avvisade begäran: %1</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="251" />
+        <location filename="../agentsimsender.cpp" line="264" />
         <source>SNMPv1 has no confirmed notifications; an inform needs v2c or v3.</source>
         <translation>SNMPv1 har inga bekräftade notifieringar; en inform kräver v2c eller v3.</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="276" />
+        <location filename="../agentsimsender.cpp" line="289" />
         <source>The enterprise OID %1 is not numeric dotted form.</source>
         <translation>Företags-OID:n %1 är inte i numerisk punktnotation.</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="300" />
+        <location filename="../agentsimsender.cpp" line="313" />
         <source>The notification's mandatory varbinds could not be encoded.</source>
         <translation>Notifieringens obligatoriska varbinds kunde inte kodas.</translation>
     </message>
     <message>
-        <location filename="../agentsimsender.cpp" line="319" />
+        <location filename="../agentsimsender.cpp" line="332" />
         <source>The varbind %1 = %2 cannot be encoded.</source>
         <translation>Varbind %1 = %2 kan inte kodas.</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="73" />
+        <location filename="../agentsimsendwire.cpp" line="76" />
         <source>The USM user %1 could not be seeded into the engine's user table.</source>
         <translation>USM-användaren %1 kunde inte läggas in i motorns användartabell.</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="87" />
+        <location filename="../agentsimsendwire.cpp" line="90" />
         <source>The sender session to %1 could not be opened: %2</source>
         <translation>Sändarsessionen till %1 kunde inte öppnas: %2</translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="111" />
+        <location filename="../agentsimsendwire.cpp" line="114" />
         <source>the library refused the message: %1</source>
         <translation>biblioteket avvisade meddelandet: %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="102" />
         <source>Invalid address or DNS name: %1</source>
-        <translation>Ogiltig adress eller ogiltigt DNS-namn: %1</translation>
+        <translation type="vanished">Ogiltig adress eller ogiltigt DNS-namn: %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="215" />
-        <location filename="../snmpengine_snmpplusplus.cpp" line="521" />
+        <location filename="../snmpengine_netsnmp.cpp" line="154" />
+        <source>The TLS transport requires SNMPv3</source>
+        <translation>TLS-transporten kräver SNMPv3</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="164" />
+        <source>The TLS certificate material does not exist (cert: %1, trust: %2)</source>
+        <translation>TLS-certifikatmaterialet finns inte (cert: %1, trust: %2)</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="174" />
+        <source>The TLS transport needs a security name</source>
+        <translation>TLS-transporten behöver ett säkerhetsnamn</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="183" />
+        <source>The TLS transport configuration could not be prepared</source>
+        <translation>TLS-transportens konfiguration kunde inte förberedas</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="261" />
+        <source>No v3 user named %1 is seeded</source>
+        <translation>Ingen v3-användare med namnet %1 har lagts in</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="267" />
+        <source>The v3 profile for %1 cannot be honored by this engine</source>
+        <translation>v3-profilen för %1 kan inte uppfyllas av denna motor</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="326" />
+        <source>The session to %1 could not be opened: %2</source>
+        <translation>Sessionen till %1 kunde inte öppnas: %2</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="359" />
+        <location filename="../snmpengine_netsnmp.cpp" line="502" />
         <source>The engine is not bound to a target</source>
         <translation>Motorn är inte bunden till ett mål</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="242" />
+        <location filename="../snmpengine_netsnmp.cpp" line="366" />
+        <location filename="../snmpengine_netsnmp.cpp" line="509" />
         <source>The request is not a command the engine can send</source>
         <translation>Begäran är inte ett kommando som motorn kan skicka</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="386" />
+        <location filename="../snmpengine_netsnmp.cpp" line="424" />
+        <source>the agent reported: %1</source>
+        <translation>agenten rapporterade: %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="433" />
+        <source>Timeout: No Response from %1</source>
+        <translation>Timeout: Inget svar från %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="644" />
+        <source>the boot counter entry is not a number</source>
+        <translation>posten för boot-räknaren är inte ett tal</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="709" />
+        <source>the user file could not be opened</source>
+        <translation>användarfilen kunde inte öppnas</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="756" />
+        <source>%1 user record(s) could not be seeded</source>
+        <translation>%1 användarpost(er) kunde inte läggas in</translation>
+    </message>
+    <message>
         <source>The agent at %1:%2 did not answer the RFC 5343 engine-ID request:
 %3
 
 Either the TLS connection never came up, or it did and the agent does not answer snmpEngineID.0. Check that the agent serves TLS on that port, and that it trusts this client certificate; if both hold, enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Agenten på %1:%2 svarade inte på RFC 5343-engine-ID-begäran:
+        <translation type="vanished">Agenten på %1:%2 svarade inte på RFC 5343-engine-ID-begäran:
 %3
 
 Antingen kom TLS-anslutningen aldrig upp, eller så gjorde den det och agenten svarar inte på snmpEngineID.0. Kontrollera att agenten erbjuder TLS på den porten och att den litar på detta klientcertifikat; om båda stämmer, ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="404" />
         <source>The TLS connection to %1:%2 failed before the engine ID exchange:
 %3
 
 Check that the agent accepts TLS on that port, and that it trusts this client certificate.</source>
-        <translation>TLS-anslutningen till %1:%2 misslyckades före utbytet av engine ID:
+        <translation type="vanished">TLS-anslutningen till %1:%2 misslyckades före utbytet av engine ID:
 %3
 
 Kontrollera att agenten accepterar TLS på den porten och att den litar på det här klientcertifikatet.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="416" />
         <source>The agent's engine ID reply contained no varbind.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Agentens svar på engine ID-förfrågan innehöll ingen varbind.
+        <translation type="vanished">Agentens svar på engine ID-förfrågan innehöll ingen varbind.
 
 Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="428" />
         <source>The agent answered the engine ID request with %1.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Agenten besvarade engine ID-förfrågan med %1.
+        <translation type="vanished">Agenten besvarade engine ID-förfrågan med %1.
 
 Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="439" />
         <source>The agent returned an empty engine ID.
 
 Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
-        <translation>Agenten returnerade ett tomt engine ID.
+        <translation type="vanished">Agenten returnerade ett tomt engine ID.
 
 Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="549" />
         <source>This operation is not routed through the engine yet</source>
-        <translation>Den här åtgärden dirigeras ännu inte via motorn</translation>
+        <translation type="vanished">Den här åtgärden dirigeras ännu inte via motorn</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="611" />
         <source>Invalid trap listener specification: %1</source>
-        <translation>Ogiltig specifikation för trap-lyssnare: %1</translation>
+        <translation type="vanished">Ogiltig specifikation för trap-lyssnare: %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="729" />
+        <location filename="../snmpengine_netsnmp.cpp" line="589" />
         <source>The trap receiver is not running</source>
         <translation>Trap-mottagaren körs inte</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="736" />
         <source>No notification arrived from %1</source>
-        <translation>Ingen notifikation kom från %1</translation>
+        <translation type="vanished">Ingen notifikation kom från %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="844" />
         <source>the file has no entry for this installation</source>
-        <translation>filen har ingen post för den här installationen</translation>
+        <translation type="vanished">filen har ingen post för den här installationen</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="846" />
+        <location filename="../snmpengine_netsnmp.cpp" line="659" />
         <source>the file could not be opened</source>
         <translation>filen kunde inte öppnas</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="848" />
         <source>the stored engine ID is too long</source>
-        <translation>det sparade engine ID:t är för långt</translation>
+        <translation type="vanished">det sparade engine ID:t är för långt</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="850" />
         <source>the file is damaged</source>
-        <translation>filen är skadad</translation>
+        <translation type="vanished">filen är skadad</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="852" />
         <source>the file could not be created (is the directory writable?)</source>
-        <translation>filen kunde inte skapas (är katalogen skrivbar?)</translation>
+        <translation type="vanished">filen kunde inte skapas (är katalogen skrivbar?)</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="855" />
         <source>the new file could not be moved into place</source>
-        <translation>den nya filen kunde inte flyttas till rätt plats</translation>
+        <translation type="vanished">den nya filen kunde inte flyttas till rätt plats</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="857" />
         <source>status %1</source>
-        <translation>status %1</translation>
+        <translation type="vanished">status %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_snmpplusplus.cpp" line="866" />
         <source>The engine has no SNMPv3 user model</source>
-        <translation>Motorn har ingen SNMPv3-användarmodell</translation>
+        <translation type="vanished">Motorn har ingen SNMPv3-användarmodell</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="166" />
+        <source>The varbind OID %1 is not numeric dotted form.</source>
+        <translation>Varbind-OID %1 är inte i numerisk punktnotation.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="210" />
+        <source>The IP address varbind %1 does not carry four octets.</source>
+        <translation>IP-adressvarbinden %1 innehåller inte fyra oktetter.</translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="231" />
+        <source>The varbind %1 cannot be encoded.</source>
+        <translation>Varbinden %1 kan inte kodas.</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="47" />
+        <source>Request %1: could not encode the v3 answer</source>
+        <translation>Förfrågan %1: kunde inte koda v3-svaret</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="155" />
+        <source>Request %1: undecodable datagram, dropped</source>
+        <translation>Förfrågan %1: datagram som inte kan avkodas, droppat</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="170" />
+        <source>Request %1: refused (v3 is not served), dropped</source>
+        <translation>Förfrågan %1: nekad (v3 hanteras inte), droppad</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="181" />
+        <source>Request %1: refused (wrong community), dropped</source>
+        <translation>Förfrågan %1: nekad (fel community), droppad</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="218" />
+        <source>Request %1: unsupported PDU type %2, dropped</source>
+        <translation>Förfrågan %1: PDU-typ %2 stöds inte, droppad</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="339" />
+        <source>Request %1: could not encode the answer</source>
+        <translation>Förfrågan %1: kunde inte koda svaret</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="356" />
+        <source>Request %1: dropped on purpose</source>
+        <translation>Förfrågan %1: droppad avsiktligt</translation>
+    </message>
+    <message>
+        <location filename="../agentsimresponderwire.cpp" line="365" />
+        <source>Request %1: %2 answered (%3 varbinds)</source>
+        <translation>Förfrågan %1: %2 svarade (%3 varbindar)</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="121" />
+        <source>The trap listener %1 could not be bound: %2</source>
+        <translation>Trap-lyssnaren %1 kunde inte bindas: %2</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="143" />
+        <source>The trap listener %1 could not be opened: %2</source>
+        <translation>Trap-lyssnaren %1 kunde inte öppnas: %2</translation>
+    </message>
+    <message>
+        <location filename="../netsnmptrapreceive.cpp" line="222" />
+        <source>No acknowledged-pending notification from %1 to answer.</source>
+        <translation>Ingen avisering som väntar på kvittens från %1 att besvara.</translation>
     </message>
 </context>
 <context>
@@ -5578,66 +5732,66 @@ Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="98" />
-        <location filename="../snmpb.cpp" line="108" />
+        <location filename="../snmpb.cpp" line="95" />
+        <location filename="../snmpb.cpp" line="105" />
         <source>Unable to drop root privileges: %1</source>
         <translation>Det gick inte att släppa root-behörigheter: %1</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="121" />
-        <location filename="../snmpb.cpp" line="141" />
-        <location filename="../snmpb.cpp" line="639" />
-        <location filename="../snmpb.cpp" line="702" />
+        <location filename="../snmpb.cpp" line="118" />
+        <location filename="../snmpb.cpp" line="138" />
+        <location filename="../snmpb.cpp" line="641" />
+        <location filename="../snmpb.cpp" line="704" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="440" />
+        <location filename="../snmpb.cpp" line="442" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>MIB-inläsningen vid start slutfördes på %1 ms. Loggfliken visar var varje inläsning lade sin tid (kompilering kontra trädbygge).</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="474" />
+        <location filename="../snmpb.cpp" line="476" />
         <source>MIB Explorer</source>
         <translation>MIB-utforskaren</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="521" />
+        <location filename="../snmpb.cpp" line="523" />
         <source>Query Results</source>
         <translation>Frågeresultat</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="522" />
+        <location filename="../snmpb.cpp" line="524" />
         <source>Watches</source>
         <translation>Bevakningar</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="523" />
+        <location filename="../snmpb.cpp" line="525" />
         <source>Polls</source>
         <translation>Pollningar</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="524" />
+        <location filename="../snmpb.cpp" line="526" />
         <source>Trap Receiver</source>
         <translation>Trap-mottagare</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="525" />
+        <location filename="../snmpb.cpp" line="527" />
         <source>Log</source>
         <translation>Logg</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="526" />
+        <location filename="../snmpb.cpp" line="528" />
         <source>Discovery</source>
         <translation>Upptäckt</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="527" />
+        <location filename="../snmpb.cpp" line="529" />
         <source>MIB Library</source>
         <translation>MIB-bibliotek</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="633" />
+        <location filename="../snmpb.cpp" line="635" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5646,27 +5800,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avslutas. Åtgärda behörigheterna för den katalogen eller peka XDG_CONFIG_HOME mot en katalog som du äger.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="703" />
+        <location filename="../snmpb.cpp" line="705" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>Byta gränssnittsspråk till %1? Programmet startas om.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="757" />
+        <location filename="../snmpb.cpp" line="759" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>Bokmärkets agent "%1" finns inte längre; den för närvarande valda agenten används fortfarande. Lägg till profilen igen eller redigera bokmärket.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="773" />
+        <location filename="../snmpb.cpp" line="775" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>Det bokmärkta OID:t %1 matchar inte något objekt i de inläsda MIB-modulerna. Läs in dess modul eller kontrollera bokmärket.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1004" />
+        <location filename="../snmpb.cpp" line="1006" />
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
         <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB-bläddrare, MIB-redigerare och trap-mottagare.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Upphovsrätt&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (ursprunglig författare)&lt;br&gt;Projektets webbplats: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Ursprungligt projekt: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Implementerade standarder&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;USM-sekretess — AES, RFC 3826&lt;br&gt;USM-autentisering — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) är en åtkomstkontrollmodell på agent-sidan och implementeras inte av ett hanteringsprogram.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Byggt med&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — MIB-kompilator&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licens&lt;/b&gt;&lt;br&gt;Det här programmet är fri programvara: du får distribuera det vidare och/eller ändra det enligt villkoren i GNU General Public License som publiceras av Free Software Foundation, antingen version 2 av licensen eller (enligt ditt val) någon senare version.&lt;br&gt;Det här programmet distribueras i hopp om att det ska vara användbart, men UTAN NÅGON GARANTI; inte ens med den underförstådda garantin om SÄLJBARHET eller LÄMPLIGHET FÖR ETT VISST ÄNDAMÅL. Se GNU General Public License för mer information: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Källa&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1062" />
+        <location filename="../snmpb.cpp" line="1064" />
         <source>About SnmpB</source>
         <translation>Om SnmpB</translation>
     </message>
@@ -5687,87 +5841,87 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
 <context>
     <name>TlsSupport</name>
     <message>
-        <location filename="../tlssupport.cpp" line="64" />
+        <location filename="../tlssupport.cpp" line="62" />
         <source>%1 is not set.</source>
         <translation>%1 är inte satt.</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="69" />
+        <location filename="../tlssupport.cpp" line="67" />
         <source>%1 must be an absolute path: %2</source>
         <translation>%1 måste vara en absolut sökväg: %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="76" />
+        <location filename="../tlssupport.cpp" line="74" />
         <source>%1 must not contain "..": %2</source>
         <translation>%1 får inte innehålla "..": %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="84" />
+        <location filename="../tlssupport.cpp" line="82" />
         <source>%1 does not exist: %2</source>
         <translation>%1 finns inte: %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="89" />
+        <location filename="../tlssupport.cpp" line="87" />
         <source>%1 is not a directory: %2</source>
         <translation>%1 är inte en katalog: %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="94" />
+        <location filename="../tlssupport.cpp" line="92" />
         <source>%1 is not a file: %2</source>
         <translation>%1 är inte en fil: %2</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="116" />
+        <location filename="../tlssupport.cpp" line="114" />
         <source>cannot read the certificate: %1</source>
         <translation>kan inte läsa certifikatet: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="123" />
+        <location filename="../tlssupport.cpp" line="121" />
         <source>not a PEM certificate: %1</source>
         <translation>inte ett PEM-certifikat: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="135" />
+        <location filename="../tlssupport.cpp" line="133" />
         <source>cannot read the private key: %1</source>
         <translation>Kan inte läsa den privata nyckeln: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="269" />
+        <location filename="../tlssupport.cpp" line="238" />
         <source>The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.</source>
         <translation>TLS-säkerhetsnamnet är tomt. Agenten härleder det från klientcertifikatet och åtkomstkontrollen kontrolleras mot det.</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="276" />
+        <location filename="../tlssupport.cpp" line="245" />
         <source>Unsupported minimum TLS version.</source>
         <translation>Lägsta TLS-version stöds inte.</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="313" />
+        <location filename="../tlssupport.cpp" line="282" />
         <source>The private key does not belong to the certificate: %1</source>
         <translation>Den privata nyckeln tillhör inte certifikatet: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="321" />
+        <location filename="../tlssupport.cpp" line="290" />
         <source>The client certificate is not valid yet: %1</source>
         <translation>Klientcertifikatet är ännu inte giltigt: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="328" />
+        <location filename="../tlssupport.cpp" line="297" />
         <source>The client certificate has expired: %1</source>
         <translation>Klientcertifikatet har gått ut: %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="341" />
+        <location filename="../tlssupport.cpp" line="310" />
         <source>Cannot allocate the trust store.</source>
         <translation>Kan inte allokera förtroendelagret.</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="352" />
+        <location filename="../tlssupport.cpp" line="321" />
         <source>The trust store does not contain usable CA certificates (for a directory, run c_rehash): %1</source>
         <translation>Förtroendelagret innehåller inga användbara CA-certifikat (kör c_rehash för en katalog): %1</translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="367" />
+        <location filename="../tlssupport.cpp" line="336" />
         <source>The pinned fingerprint must be a SHA-256 digest (64 hexadecimal digits).</source>
         <translation>Det pinnade fingeravtrycket måste vara en SHA-256-sammanfattning (64 hexadecimala siffror).</translation>
     </message>
@@ -5775,51 +5929,51 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
 <context>
     <name>Trap</name>
     <message>
-        <location filename="../trap.cpp" line="264" />
+        <location filename="../trap.cpp" line="262" />
         <source>Trap log (%1)</source>
         <translation>Trap-logg (%1)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="532" />
+        <location filename="../trap.cpp" line="529" />
         <source>Export All Traps…</source>
         <translation>Exportera alla trap…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="533" />
+        <location filename="../trap.cpp" line="530" />
         <source>Export Selected Traps…</source>
         <translation>Exportera markerade trap…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="536" />
+        <location filename="../trap.cpp" line="533" />
         <source>Clear Log</source>
         <translation>Rensa logg</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="562" />
-        <location filename="../trap.cpp" line="575" />
-        <location filename="../trap.cpp" line="595" />
-        <location filename="../trap.cpp" line="644" />
+        <location filename="../trap.cpp" line="559" />
+        <location filename="../trap.cpp" line="572" />
+        <location filename="../trap.cpp" line="592" />
+        <location filename="../trap.cpp" line="641" />
         <source>Export traps</source>
         <translation>Exportera trap</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="563" />
+        <location filename="../trap.cpp" line="560" />
         <source>There is no trap to export.</source>
         <translation>Det finns ingen trap att exportera.</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="567" />
+        <location filename="../trap.cpp" line="564" />
         <source>CSV file (*.csv)</source>
         <translation>CSV-fil (*.csv)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="568" />
+        <location filename="../trap.cpp" line="565" />
         <source>JSON file (*.json)</source>
         <translation>JSON-fil (*.json)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="596" />
-        <location filename="../trap.cpp" line="645" />
+        <location filename="../trap.cpp" line="593" />
+        <location filename="../trap.cpp" line="642" />
         <source>Cannot write %1: %2</source>
         <translation>Kan inte skriva %1: %2</translation>
     </message>
@@ -5827,59 +5981,59 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
 <context>
     <name>TrapItem</name>
     <message>
-        <location filename="../trap.cpp" line="93" />
+        <location filename="../trap.cpp" line="92" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Namn:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="97" />
-        <location filename="../trap.cpp" line="127" />
+        <location filename="../trap.cpp" line="96" />
+        <location filename="../trap.cpp" line="126" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="102" />
+        <location filename="../trap.cpp" line="101" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enheter:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="107" />
+        <location filename="../trap.cpp" line="106" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Module:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Modul:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="113" />
+        <location filename="../trap.cpp" line="112" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Reference:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Referens:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="115" />
-        <location filename="../trap.cpp" line="121" />
+        <location filename="../trap.cpp" line="114" />
+        <location filename="../trap.cpp" line="120" />
         <source>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="119" />
+        <location filename="../trap.cpp" line="118" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Description:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Beskrivning:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="135" />
+        <location filename="../trap.cpp" line="134" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Företag:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="137" />
+        <location filename="../trap.cpp" line="136" />
         <source>&lt;/table&gt;</source>
         <translation>&lt;/table&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="144" />
+        <location filename="../trap.cpp" line="143" />
         <source>Community: %1</source>
         <translation>Community: %1</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="156" />
+        <location filename="../trap.cpp" line="155" />
         <source>Bindings (%1)</source>
         <translation>Bindningar (%1)</translation>
     </message>
@@ -5887,9 +6041,8 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
 <context>
     <name>TrapReceiver</name>
     <message>
-        <location filename="../trapreceiver.cpp" line="377" />
         <source>Cannot listen on %1: %2</source>
-        <translation>Kan inte lyssna på %1: %2</translation>
+        <translation type="vanished">Kan inte lyssna på %1: %2</translation>
     </message>
 </context>
 <context>
@@ -5941,12 +6094,12 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
         <translation>Säkerhetsanvändarnamn</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="611" />
+        <location filename="../usmprofile.cpp" line="606" />
         <source>The passphrase is shorter than 8 octets (RFC 3414's minimum; it is localized from its UTF-8 bytes, and non-ASCII characters count more than one byte each).</source>
         <translation>Lösenfrasen är kortare än 8 oktetter (RFC 3414:s minimikrav; den lokaliseras från sina UTF-8-byte och icke-ASCII-tecken räknas som mer än en byte vardera).</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="617" />
+        <location filename="../usmprofile.cpp" line="612" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
@@ -5954,27 +6107,27 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
 <context>
     <name>USMProfileManager</name>
     <message>
-        <location filename="../usmprofile.cpp" line="66" />
+        <location filename="../usmprofile.cpp" line="138" />
         <source>&amp;New USM profile</source>
         <translation>&amp;Ny USM-profil</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="68" />
+        <location filename="../usmprofile.cpp" line="140" />
         <source>&amp;Delete USM profile</source>
         <translation>&amp;Ta bort USM-profil</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="236" />
+        <location filename="../usmprofile.cpp" line="268" />
         <source>USM users</source>
         <translation>USM-användare</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="245" />
+        <location filename="../usmprofile.cpp" line="277" />
         <source>SnmpB could not save the USM users: the operating system's credential store could not be reached, for example because the keyring is locked. Nothing was written; the users on disk are unchanged.</source>
         <translation>SnmpB kunde inte spara USM-användarna: operativsystemets autentiseringsarkiv kunde inte nås, till exempel eftersom nyckelringen är låst. Ingenting skrevs; användarna på disken är oförändrade.</translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="360" />
+        <location filename="../usmprofile.cpp" line="423" />
         <source>Actions</source>
         <translation>Åtgärder</translation>
     </message>
