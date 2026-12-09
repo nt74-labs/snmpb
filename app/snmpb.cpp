@@ -869,12 +869,25 @@ void Snmpb::ShowAgentSimulator()
                 qEnvironmentVariable("SNMPB_TEST_AGENT_TCP_PORT").toInt(),
                 qEnvironmentVariable("SNMPB_TEST_AGENT_TLS_PORT").toInt());
         }
+        // Windows placed this wide dialog at the WM cascade spot, partly
+        // off-screen on the rig; center it on the browser window.
+        agentsim->adjustSize();
+        agentsim->move(mainwin->geometry().center()
+                       - agentsim->rect().center());
         agentsim->show();
         return;
     }
     if (!agentsim)
         agentsim = new AgentSimulatorDialog(this, mainwin);
-    agentsim->show();
+    if (agentsim->isMinimized())
+        agentsim->showNormal();
+    else if (!agentsim->isVisible())
+    {
+        agentsim->adjustSize();
+        agentsim->move(mainwin->geometry().center()
+                       - agentsim->rect().center());
+        agentsim->show();
+    }
     agentsim->raise();
     agentsim->activateWindow();
 }
