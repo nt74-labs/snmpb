@@ -7,14 +7,14 @@
 <body>
 <h1>Manual do SnmpB</h1>
 <p class="purpose">O SnmpB é um cliente SNMP gráfico: carrega módulos MIB,
-envia pedidos a agentes SNMP, apresenta as respostas e recebe
+envia pedidos a agentes SNMP, mostra as respostas e recebe
 notificações. Este manual destina-se a quem utiliza a aplicação;
-cada tópico aborda uma tarefa e é autónomo, pelo que premir F1 em qualquer caixa de diálogo
+cada tópico cobre uma tarefa e é autónomo, pelo que premir F1 em qualquer caixa de diálogo
 abre a página que responde à questão.</p>
 
-<p>O SnmpB comunica através de SNMPv1, SNMPv2c e SNMPv3 (USM), sobre transporte UDP, TCP e TLS,
-e pode funcionar como recetor de traps e INFORMs. A forma mais rápida
-de entrar é <a href="first-get.html">o seu primeiro GET</a>.</p>
+<p>O SnmpB suporta SNMPv1, SNMPv2c e SNMPv3 (USM), sobre UDP, TCP e TLS
+como transporte, e pode funcionar como receptor de traps e INFORMs. A forma mais rápida
+de começar é <a href="first-get.html">o seu primeiro GET</a>.</p>
 
 <h2>Primeiros passos</h2>
 <ul>
@@ -24,42 +24,44 @@ de entrar é <a href="first-get.html">o seu primeiro GET</a>.</p>
 
 <h2>Como fazer</h2>
 <ul>
-    <li><a href="mib-explorer.html">Explorar a árvore MIB</a> — navegar
-    pelos módulos, ler os detalhes dos objetos e usar o menu de operações.</li>
-    <li><a href="profiles.html">Perfis de agentes e transportes</a> — guardar
-    o endereço, o protocolo e o transporte (UDP, TCP, TLS) como um perfil
-    reutilizável.</li>
-    <li><a href="usm.html">Utilizadores SNMPv3 e segurança</a> — utilizadores USM,
+    <li><a href="mib-explorer.html">Navegar na árvore MIB</a> — navegue
+    pelos módulos, leia os detalhes dos objetos, utilize o menu de operações.</li>
+    <li><a href="profiles.html">Perfis de agente e transportes</a> — guarde
+    o endereço, o protocolo e o transporte (UDP, TCP, TLS) como um
+    perfil reutilizável.</li>
+    <li><a href="usm.html">Utilizadores e segurança SNMPv3</a> — utilizadores USM,
     autenticação e privacidade, a matriz SHA-2/AES.</li>
-    <li><a href="tables-and-walks.html">Tabelas e percursos</a> — ler tabelas
-    SNMP, percorrer subárvores, inspecionar e exportar linhas.</li>
-    <li><a href="varbinds.html">Múltiplas ligações de variáveis</a> — criar um
-    pedido com mais do que um OID.</li>
+    <li><a href="tables-and-walks.html">Tabelas e walks</a> — leia tabelas
+    SNMP, percorra subárvores, inspecione e exporte linhas.</li>
+    <li><a href="varbinds.html">Múltiplas ligações de variáveis</a> — construa um
+    pedido com mais de um OID.</li>
     <li><a href="mib-library.html">A biblioteca MIB</a> — importar módulos,
     gerir a coleção, carregamento automático.</li>
-    <li><a href="mib-editor.html">O editor de MIB</a> — ler e editar ficheiros
-    de módulos, verificar a sintaxe, localizar e substituir.</li>
+    <li><a href="mib-editor.html">O editor MIB</a> — ler e editar ficheiros
+    de módulo, verificação de sintaxe, localizar e substituir.</li>
     <li><a href="traps.html">Traps e INFORMs</a> — receber notificações
     e lê-las.</li>
     <li><a href="discovery.html">Descoberta</a> — localizar agentes e a respetiva
     versão de protocolo numa rede.</li>
-    <li><a href="test-agent.html">O agente de teste</a> — experimente pedidos e tratamento de falhas com um agente integrado.</li>
-    <li><a href="watches.html">Monitorizações e polling</a> — acompanhar OIDs ao longo do
-    tempo, criar gráficos e exportar as leituras.</li>
+    <li><a href="agent-simulator.html">O simulador de agente</a> — testar
+    pedidos e tratamento de falhas num agente incorporado, e enviar notificações
+    trap e inform.</li>
+    <li><a href="watches.html">Monitorizações e polling</a> — acompanhe OIDs ao longo do
+    tempo, crie gráficos e exporte as leituras.</li>
     <li><a href="bookmarks.html">Marcadores</a> — guarde um OID juntamente com
     o perfil com que o consultar.</li>
-    <li><a href="preferences.html">Preferências</a> — as definições que
-    a aplicação guarda.</li>
+    <li><a href="preferences.html">Preferências</a> — as definições que a
+    aplicação guarda.</li>
 </ul>
 
 <h2>Referência</h2>
 <ul>
-    <li><a href="networking.html">Como circulam os pedidos</a> — transportes,
-    sessões e por que razão um SnmpB inativo não consome CPU.</li>
+    <li><a href="networking.html">Como viajam os pedidos</a> — transportes,
+    sessões e porque razão um SnmpB inativo quase não custa nada.</li>
     <li><a href="files.html">Onde o SnmpB guarda os ficheiros</a> — configuração,
     dados e registos em cada sistema operativo.</li>
-    <li><a href="credentials.html">Como as credenciais são armazenadas</a> — o
-    envelope cifrado em repouso, o armazenamento de credenciais do sistema operativo e a alternativa.</li>
+    <li><a href="credentials.html">Como são armazenadas as credenciais</a> — o
+    envelope encriptado em repouso, o armazenamento de credenciais do SO e o mecanismo alternativo.</li>
     <li><a href="shortcuts.html">Atalhos de teclado</a> — todos os atalhos numa
     única tabela.</li>
 </ul>
@@ -67,19 +69,19 @@ de entrar é <a href="first-get.html">o seu primeiro GET</a>.</p>
 <h2>Resolução de problemas</h2>
 <ul>
     <li><a href="troubleshooting.html">Resolução de problemas</a> — todas as mensagens
-    que a aplicação lhe pode mostrar, o que significam e o que fazer.</li>
+    que a aplicação lhe pode apresentar, o que significam e o que fazer.</li>
 </ul>
 
 <h2>Terminologia</h2>
 <ul>
     <li><a href="glossary.html">Terminologia</a> — um nome por conceito, para
-    os termos usados neste manual.</li>
+    as palavras usadas neste manual.</li>
 </ul>
 
 <h2>Ver também</h2>
 <ul>
     <li>O README do projeto descreve a instalação e o empacotamento.</li>
-    <li>Ajuda → Acerca mostra a versão e as licenças.</li>
+    <li>Ajuda → Acerca de mostra a versão e as licenças.</li>
 </ul>
 </body>
 </html>

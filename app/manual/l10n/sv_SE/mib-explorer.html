@@ -6,18 +6,15 @@
 </head>
 <body>
 <h1>Bläddra i MIB-trädet</h1>
-<p class="purpose">Navigera bland de inlästa MIB-modulerna som ett träd, läs
-definitionen av ett objekt och kör en operation mot en agent från
-objektet du tittar på.</p>
+<p class="purpose">Navigera bland de inlästa MIB-modulerna som ett enda träd, läs definitionen av ett objekt och utför en operation mot en agent från objektet du tittar på.</p>
 
 <h2>Förutsättningar</h2>
-<p>Modulerna är inlästa och visas under sina egna rötter. Om trädet ser
-tomt ut, importera moduler först — se <a href="mib-library.html">MIB-
+<p>Moduler läses in och visas under sina egna rötter. Om trädet ser tomt ut, importera moduler först — se <a href="mib-library.html">MIB-
 biblioteket</a>.</p>
 
 <h2>Procedur</h2>
 <ol>
-    <li>Öppna MIB-utforskaren (den första fliken, eller <em>Visa → MIB-träd</em>). Trädet visar varje inläst
+    <li>Öppna MIB-utforskaren (den vänstra rutan, som öppnas med <em>Visa → MIB-träd</em>). Trädet visar varje laddad
     modul under <code>iso</code> roten; F5 läser om indexet efter att du
     har lagt till eller tagit bort filer.</li>
     <li>Klicka på en nod för att markera den. Informationspanelen bredvid trädet visar
@@ -26,17 +23,19 @@ biblioteket</a>.</p>
     <em>Get Next</em>, <em>Get Bulk</em>, <em>Set</em>, <em>Walk</em>,
     <em>Tabellvy</em>, <em>Lägg till i bevakningar</em>, <em>Varbinds</em>,
     <em>Sök</em>, och <em>Expandera</em>/<em>Fäll ihop</em> för
-    delträdet.</li>
-    <li>Dubbelklicka på en nod för att expandera eller fälla ihop dess gren.</li>
+    underträdet.</li>
+    <li>Dubbelklicka på en nod för att köra den naturliga frågan: <em>Get</em> för
+    en skalär, <em>Walk</em> för en tabell, rad eller kolumn. Andra nodtyper
+    expanderar och fälls ihop vid dubbelklick.</li>
 </ol>
 
 <h2>Resultat</h2>
 <p>Åtgärden körs mot agenten för den valda profilen,
 och resultatet hamnar i frågevyn bredvid trädet. Nodtypen
 (skalär, tabell, kolumn, ...) avgör vilka åtgärder som är aktiverade: en
-skalär kan läsas, get-next:as och walkas, en tabellkolumn kan läsas, SET:as
-och öppnas som tabell, en tabellrad kan öppnas som tabell, och endast en
-skalär kan läggas till i bevakningarna. <em>Stopp</em> visas medan en walk
+skalär kan läsas, get-next:as och walkas, en tabellkolumn kan läsas och
+sättas via sina instanser, en tabell och en tabellrad kan öppnas som en
+tabell, och endast en skalär kan läggas till i bevakningarna. <em>Stopp</em> visas medan en walk
 pågår.</p>
 
 <h2>Nodtyper och ikoner</h2>
@@ -44,22 +43,22 @@ pågår.</p>
     <tr><th>Typ</th><th>Betydelse</th><th>Typisk användning</th></tr>
     <tr><td>Skalär</td><td>ett enskilt värde, vanligtvis en instans
     <code>.0</code></td><td>GET, bevaka</td></tr>
-    <tr><td>Tabell</td><td>en konceptuell tabell (SEQUENCE OF rader)</td>
+    <tr><td>Tabell</td><td>en konceptuell tabell (SEQUENCE OF-rader)</td>
     <td>tabellvy, walk</td></tr>
     <tr><td>Kolumn</td><td>en kolumn i en tabell</td><td>tabellvy,
     SET</td></tr>
     <tr><td>Notifikation</td><td>en trap- eller INFORM-definition</td><td>
     referens vid läsning <a href="traps.html">traps</a></td></tr>
-    <tr><td>Nod</td><td>en strukturell OID, inte själv adresserbar</td>
-    <td>walka grenen under den</td></tr>
-    <tr><td>Grupp / Efterlevnad / Kapabiliteter</td><td>konformitets-
-    uttalanden</td><td>endast referens</td></tr>
+    <tr><td>Nod</td><td>ett strukturellt OID, inte i sig adresserbart</td>
+    <td>gå igenom grenen under den</td></tr>
+    <tr><td>Grupp / Efterlevnad / Kapaciteter</td><td>konformitets-
+    deklarationer</td><td>endast referens</td></tr>
 </table>
 
 <h2>Se även</h2>
 <ul>
     <li><a href="first-get.html">Din första GET</a></li>
-    <li><a href="tables-and-walks.html">Tabeller och walkar</a></li>
+    <li><a href="tables-and-walks.html">Tabeller och walks</a></li>
     <li><a href="mib-library.html">MIB-biblioteket</a></li>
 </ul>
 </body>

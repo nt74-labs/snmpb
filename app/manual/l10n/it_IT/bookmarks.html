@@ -12,27 +12,29 @@ così un controllo ricorrente è un clic invece di una ricerca.</p>
 <h2>Procedura</h2>
 <ol>
     <li>Seleziona l'oggetto (o inserisci il suo OID nella barra degli indirizzi) e scegli
-    <em>Segnalibri → Aggiungi questo OID ai segnalibri</em>.</li>
+    <em>Segnalibri → Crea segnalibro per questo OID</em>.</li>
     <li>Assegna un nome al segnalibro; l'OID e il profilo agente corrente
     sono precompilati e possono essere modificati.</li>
-    <li>Premi <em>Aggiungi segnalibro</em>. Il segnalibro compare nel menu
+    <li>Premi <em>Crea segnalibro</em>. Il segnalibro compare nel menu
     Segnalibri.</li>
-    <li>Scegli il segnalibro dal menu per eseguire un GET del suo OID
-    verso il suo agente — il profilo viene selezionato automaticamente.</li>
-    <li>Ripulisci con <em>Segnalibri → Gestisci segnalibri…</em>: rinomina,
-    riassegna a un altro profilo, riordina o elimina.</li>
+    <li>Scegli il segnalibro dal menu: il profilo indicato viene
+    selezionato, il nodo viene mostrato nell'albero e l'OID riempie la
+    barra degli indirizzi, pronta per <em>Get</em>.</li>
+    <li>Rimuovi con <em>Segnalibri → Gestisci segnalibri…</em>: rinomina,
+    oppure elimina quelli il cui agente o nodo non esiste più (elimina e
+    aggiungi di nuovo per puntare un segnalibro a un profilo diverso).</li>
 </ol>
 
 <h2>Risultato</h2>
-<p>L'interrogazione avviene esattamente come qualsiasi altro GET — vista risultato, barra di stato,
-ispettore. Un segnalibro memorizza l'OID e il profilo per nome; rinominare o
-eliminare il profilo nel gestore profili lascia il segnalibro puntato
-su un nome che non esiste più, e Gestisci segnalibri è il punto in cui
-riassegnarlo.</p>
+<p>Il segnalibro selezionato si comporta esattamente come selezionare il nodo nell'albero:
+la barra OID viene riempita e un <em>Get</em>esegue la query. Un segnalibro
+memorizza l'OID e il profilo per nome; rinominare o eliminare il profilo
+nel gestore dei profili lascia il segnalibro che punta a un nome che non
+esiste più, e Gestisci segnalibri è dove viene sistemato.</p>
 
 <h2>Vedi anche</h2>
 <ul>
-    <li><a href="first-get.html">Il tuo primo GET</a></li>
+    <li><a href="first-get.html">La tua prima GET</a></li>
     <li><a href="profiles.html">Profili agente e trasporti</a></li>
 </ul>
 </body>

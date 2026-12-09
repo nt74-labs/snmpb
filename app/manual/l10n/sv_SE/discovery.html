@@ -6,47 +6,49 @@
 </head>
 <body>
 <h1>Upptäckt</h1>
-<p class="purpose">Hitta SNMP-agenter i ett nätverk – via lokal broadcast eller
-över ett subnät – och se vilka protokollversioner de svarar på, och lägg
-till dem i agentprofillistan.</p>
-<p><img src="images/DiscoveryTab.png" alt="Fliken Upptäckt med en skanning konfigurerad"></p>
+<p class="purpose">Hitta SNMP-agenter på ett nätverk — via lokalt broadcast eller
+över ett subnät — och se vilka protokollversioner de svarar på, sedan lägg
+till dem i listan över agentprofiler.</p>
+<p><img src="images/DiscoveryTab.png" alt="Upptäcktsfliken med en konfigurerad skanning"></p>
 
 <h2>Förutsättningar</h2>
-<p>Nåbarhet för nätverket du vill skanna, och de communities som
-agenterna accepterar (för sondering med v1/v2c). SNMPv3-upptäckt skickar en
-oautentiserad upptäcktsförfrågan som agenterna besvarar med sitt engine-ID.</p>
+<p>Nätverket du vill skanna måste vara nåbart, och de community-strängar som
+agenterna accepterar (för v1/v2c-probning). SNMPv3-upptäckt skickar en
+oautentiserad upptäcktsförfrågan som agenterna svarar på med sin
+engine-identitet.</p>
 
 <h2>Procedur</h2>
 <ol>
     <li>Öppna fliken Upptäckt (<em>Visa → Upptäckt</em>).</li>
-    <li>Välj vad som ska sonderas: SNMPv1, SNMPv2c, SNMPv3 – resultatet
-    registrerar varje version som en agent svarade med.</li>
-    <li>Välj <em>Lokal broadcast</em> för att endast sondera det lokala segmentet
-    (ett datagram, alla agenter på det svarar), eller ställ in väntetid för att skanna ett
-    adressintervall i subnätet. Väntetiden är hur länge varje förfrågan väntar
-    på ett svar; långsamma länkar behöver mer.</li>
-    <li>Starta skanningen. Hittade agenter visas i utdatalistan med
-    adress, besvarade versioner och sysName där agenten angav
-    ett.</li>
+    <li>Välj vad som ska avsökas: SNMPv1, SNMPv2c, SNMPv3 — resultatet
+    registrerar varje version som en agent svarade på.</li>
+    <li>Välj <em>lokala subnät</em> för att avsöka endast det lokala segmentet
+    (ett broadcast- och multicast-datagram, alla agenter på det svarar),
+    eller <em>IP-nätverk</em> för att skanna ett adressintervall. Väntetiden är
+    hur länge varje begäran väntar på svar; långsamma länkar behöver
+    längre tid.</li>
+    <li>Starta skanningen. Hittade agenter visas i resultatlistan med
+    adress, besvarade versioner och sysName där agenten har angett
+    ett sådant.</li>
     <li>Markera poster och välj <em>Lägg till agent(er) i profillistan</em>
-    från åtgärdsmenyn – en profil per agent, med
-    <a href="profiles.html">profildialogen</a> förifylld för granskning
-    innan något sparas.</li>
+    från åtgärdsmenyn — en profil per agent, som skapas och skrivs
+    på en gång (namngiven efter sin adress, klonad från den valda
+    upptäcktsprofilens inställningar).</li>
 </ol>
 
 <h2>Resultat</h2>
-<p>Profiler för agenterna du valde, färdiga i profilrutan i MIB
-Explorer. Upptäckt kontaktar aldrig en agent med mer än
-    sondförfrågningarna; inget skrivs till agenterna.</p>
+<p>Profiler för agenterna du valt, färdiga i profilrutan i MIB-
+Utforskaren. Upptäckten skickar aldrig fler än probe-
+förfrågningarna till en agent; ingenting skrivs till agenterna.</p>
 
 <h2>Felsökning</h2>
 <ul>
     <li>Inga agenter hittades: broadcast-upptäckt täcker bara det lokala
-    segmentet – för andra subnät, skanna intervallet; kontrollera att agenterna
-    svarar på den community som används för sondering, eftersom en felaktig community är
-    omöjlig att skilja från tystnad (se
+    segmentet — för andra subnät, skanna intervallet; kontrollera att agenterna
+    svarar på den community som används för probning, eftersom en felaktig community inte går att skilja
+    från tystnad (se
     <a href="troubleshooting.html">Felsökning</a>).</li>
-    <li>Ofullständiga svar: väntetiden styr hur länge varje sondering väntar;
+    <li>Ofullständiga svar: väntetiden styr hur länge varje probe väntar;
     höj den för långsamma eller avlägsna segment.</li>
 </ul>
 

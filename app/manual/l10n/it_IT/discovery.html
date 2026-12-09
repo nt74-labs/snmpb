@@ -2,58 +2,58 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>Rilevamento</title>
+<title>Scoperta</title>
 </head>
 <body>
-<h1>Rilevamento</h1>
-<p class="purpose">Trova agenti SNMP su una rete — tramite broadcast locale o
-su una subnet — e vedi a quali versioni di protocollo rispondono, poi aggiungili
+<h1>Scoperta</h1>
+<p class="purpose">Trova gli agenti SNMP su una rete — tramite broadcast locale o
+attraverso una sottorete — e verifica a quali versioni di protocollo rispondono, quindi aggiungili
 all'elenco dei profili agente.</p>
-<p><img src="images/DiscoveryTab.png" alt="La scheda Rilevamento con una scansione impostata"></p>
+<p><img src="images/DiscoveryTab.png" alt="La scheda Scoperta con una scansione configurata"></p>
 
 <h2>Prerequisiti</h2>
-<p>Raggiungibilità della rete che vuoi scansionare e community accettate
-dagli agenti (per il sondaggio v1/v2c). Il rilevamento SNMPv3 invia una
-richiesta di rilevamento non autenticata a cui gli agenti rispondono con la propria
-engine ID.</p>
+<p>Raggiungibilità della rete che vuoi scansionare e delle community che gli
+agenti accettano (per il probing v1/v2c). La scoperta SNMPv3 invia una
+richiesta di scoperta non autenticata a cui gli agenti rispondono con la propria
+identità engine.</p>
 
 <h2>Procedura</h2>
 <ol>
-    <li>Apri la scheda Rilevamento (<em>Visualizza → Rilevamento</em>).</li>
+    <li>Apri la scheda Scoperta (<em>Visualizza → Scoperta</em>).</li>
     <li>Scegli cosa sondare: SNMPv1, SNMPv2c, SNMPv3 — il risultato
     registra ogni versione a cui un agente ha risposto.</li>
-    <li>Scegli <em>Broadcast locale</em> per sondare solo il segmento locale
-    (un datagramma, risponde ogni agente presente) oppure imposta il tempo di attesa per scansionare un
-    intervallo di indirizzi della subnet. Il tempo di attesa indica quanto ogni richiesta attende
-    una risposta; i collegamenti lenti ne richiedono di più.</li>
+    <li>Scegli <em>Subnet locale/i</em> per sondare solo il segmento locale
+    (un unico datagramma broadcast e multicast, ogni agente su di esso risponde),
+    oppure <em>Reti IP</em> per scansionare un intervallo di indirizzi. Il tempo di attesa indica
+    quanto tempo ogni richiesta attende una risposta; i collegamenti lenti ne richiedono
+    di più.</li>
     <li>Avvia la scansione. Gli agenti trovati compaiono nell'elenco dei risultati con
-    indirizzo, versioni a cui hanno risposto e sysName, se fornito
-    dall'agente.</li>
+    indirizzo, versioni a cui ha risposto e sysName, se fornito dall'agente.</li>
     <li>Seleziona le voci e scegli <em>Aggiungi agente/i all'elenco dei profili</em>
-    dal menu delle azioni — un profilo per agente, con la
-    <a href="profiles.html">finestra di dialogo del profilo</a> precompilata per la revisione
-    prima che qualsiasi cosa venga salvata.</li>
+    dal menu azioni — un profilo per agente, creato e scritto
+    in un'unica operazione (denominato in base al suo indirizzo, clonato dalle impostazioni
+    del profilo di discovery selezionato).</li>
 </ol>
 
 <h2>Risultato</h2>
 <p>Profili per gli agenti scelti, pronti nella casella dei profili del MIB
-Explorer. Il rilevamento non invia agli agenti nulla oltre alle richieste di
-sondaggio; nulla viene scritto sugli agenti.</p>
+Explorer. Il rilevamento non contatta mai un agente con più richieste di
+sondaggio; nulla viene scritto negli agenti.</p>
 
 <h2>Risoluzione dei problemi</h2>
 <ul>
     <li>Nessun agente trovato: il rilevamento broadcast copre solo il segmento
-    locale — per altre subnet scansiona l'intervallo; verifica che gli agenti
-    rispondano alla community usata per il sondaggio, poiché una community errata è
-    indistinguibile dal silenzio (vedi
-    <a href="troubleshooting.html">Risoluzione dei problemi</a>).</li>
+locale — per altre sottoreti scansionare l'intervallo; verificare che gli agenti
+rispondano alla community usata per il sondaggio, poiché una community errata è
+indistinguibile dal silenzio (vedere
+<a href="troubleshooting.html">Risoluzione dei problemi</a>).</li>
     <li>Risposte parziali: il tempo di attesa determina quanto attende ogni sondaggio;
-    aumentalo per segmenti lenti o distanti.</li>
+aumentarlo per segmenti lenti o distanti.</li>
 </ul>
 
 <h2>Vedi anche</h2>
 <ul>
-    <li><a href="profiles.html">Profili agente e trasporti</a></li>
+    <li><a href="profiles.html">Profili degli agenti e trasporti</a></li>
     <li><a href="first-get.html">La tua prima GET</a></li>
 </ul>
 </body>

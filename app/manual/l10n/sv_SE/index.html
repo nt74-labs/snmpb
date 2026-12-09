@@ -7,47 +7,49 @@
 <body>
 <h1>SnmpB-handbok</h1>
 <p class="purpose">SnmpB är en grafisk SNMP-klient: den läser in MIB-moduler,
-skickar begäranden till SNMP-agenter, visar svaren och tar emot
+skickar förfrågningar till SNMP-agenter, visar svaren och tar emot
 notifieringar. Den här handboken är skriven för den som använder programmet;
-varje avsnitt behandlar en uppgift och står för sig självt, så F1 i valfri dialog
-öppnar sidan som besvarar den.</p>
+varje avsnitt behandlar en uppgift och står för sig självt, så att F1 i vilken dialog
+som helst öppnar sidan som besvarar den.</p>
 
-<p>SnmpB stödjer SNMPv1, SNMPv2c och SNMPv3 (USM), via transportprotokollen UDP, TCP och TLS,
-och kan fungera som mottagare för traps och INFORMs. Det snabbaste sättet
+<p>SnmpB talar SNMPv1, SNMPv2c och SNMPv3 (USM), över UDP-, TCP- och TLS-
+transport, och kan fungera som mottagare för traps och INFORMs. Det snabbaste sättet
 att komma igång är <a href="first-get.html">din första GET</a>.</p>
 
-<h2>Kom igång</h2>
+<h2>Komma igång</h2>
 <ul>
     <li><a href="first-get.html">Din första GET</a> — fråga en agent, gå igenom
     ett delträd och läs resultatet.</li>
 </ul>
 
-<h2>Så gör du</h2>
+<h2>Så här gör du</h2>
 <ul>
     <li><a href="mib-explorer.html">Bläddra i MIB-trädet</a> — navigera
-    bland moduler, läs objektdetaljer, kör åtgärdsmenyn.</li>
-    <li><a href="profiles.html">Agentprofiler och transporter</a> — spara
+    moduler, läs objektinformation, kör menyn Åtgärder.</li>
+    <li><a href="profiles.html">Agentprofiler och transportprotokoll</a> — spara
     adress, protokoll och transport (UDP, TCP, TLS) som en återanvändbar
     profil.</li>
     <li><a href="usm.html">SNMPv3-användare och säkerhet</a> — USM-användare,
     autentisering och sekretess, SHA-2/AES-matrisen.</li>
-    <li><a href="tables-and-walks.html">Tabeller och genomgångar</a> — läs SNMP-
-    tabeller, gå igenom delträd, granska och exportera rader.</li>
+    <li><a href="tables-and-walks.html">Tabeller och walks</a> — läs SNMP-
+    tabeller, genomför en walk genom underträd, granska och exportera rader.</li>
     <li><a href="varbinds.html">Flera variabelbindningar</a> — bygg en
-    begäran med mer än en OID.</li>
+    förfrågan med mer än en OID.</li>
     <li><a href="mib-library.html">MIB-biblioteket</a> — importera moduler,
     hantera samlingen, automatisk inläsning.</li>
     <li><a href="mib-editor.html">MIB-redigeraren</a> — läs och redigera modul-
     filer, syntaxkontroll, sök och ersätt.</li>
-    <li><a href="traps.html">Traps och INFORMs</a> — ta emot notifieringar
+    <li><a href="traps.html">Traps och INFORMs</a> — ta emot notiser
     och läs dem.</li>
     <li><a href="discovery.html">Upptäckt</a> — hitta agenter och deras
     protokollversion i ett nätverk.</li>
-    <li><a href="agent-simulator.html">Agentsimulatorn</a> — testa förfrågningar och felhantering mot en inbyggd agent.</li>
-    <li><a href="watches.html">Bevakningar och pollning</a> — följ OID:er över
-    tid, rita diagram och exportera avläsningarna.</li>
-    <li><a href="bookmarks.html">Bokmärken</a> — spara ett OID tillsammans med
-    profilen som ska användas för att fråga det.</li>
+    <li><a href="agent-simulator.html">Agentsimulatorn</a> — prova
+    förfrågningar och felhantering mot en inbyggd agent, och skicka trap-
+    och inform-notiser.</li>
+    <li><a href="watches.html">Bevakningar och polling</a> — följ OID:er över
+    tid, rita diagram och exportera mätvärdena.</li>
+    <li><a href="bookmarks.html">Bokmärken</a> — spara en OID tillsammans med
+    profilen som den ska frågas med.</li>
     <li><a href="preferences.html">Inställningar</a> — inställningarna som
     programmet lagrar.</li>
 </ul>
@@ -55,24 +57,25 @@ att komma igång är <a href="first-get.html">din första GET</a>.</p>
 <h2>Referens</h2>
 <ul>
     <li><a href="networking.html">Hur förfrågningar färdas</a> — transporter,
-    sessioner och varför en inaktiv SnmpB inte använder någon CPU.</li>
+    sessioner och varför en inaktiv SnmpB nästan inte kostar något.</li>
     <li><a href="files.html">Var SnmpB lagrar filer</a> — konfiguration,
     data och loggar på varje operativsystem.</li>
-    <li><a href="credentials.html">Hur autentiseringsuppgifter lagras</a> — kuvertet som krypteras vid lagring, operativsystemets lagring av autentiseringsuppgifter och reservlösningen.</li>
-    <li><a href="shortcuts.html">Tangentbordsgenvägar</a> — alla genvägar i
-    en tabell.</li>
+    <li><a href="credentials.html">Hur autentiseringsuppgifter lagras</a> — det
+    krypterade höljet för data i vila, operativsystemets autentiseringslagring och reservlösningen.</li>
+    <li><a href="shortcuts.html">Kortkommandon</a> — alla kortkommandon i
+    en enda tabell.</li>
 </ul>
 
 <h2>Felsökning</h2>
 <ul>
-    <li><a href="troubleshooting.html">Felsökning</a> — alla meddelanden
-    programmet kan visa för dig, vad de betyder och vad du ska göra.</li>
+    <li><a href="troubleshooting.html">Felsökning</a> — varje meddelande
+    som programmet kan visa för dig, vad det betyder och vad du ska göra.</li>
 </ul>
 
 <h2>Terminologi</h2>
 <ul>
     <li><a href="glossary.html">Terminologi</a> — ett namn per begrepp, för
-    orden som den här handboken använder.</li>
+    de ord som den här handboken använder.</li>
 </ul>
 
 <h2>Se även</h2>

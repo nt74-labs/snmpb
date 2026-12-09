@@ -7,52 +7,54 @@
 <body>
 <h1>SNMPv3-användare och säkerhet</h1>
 <p class="purpose">Definiera USM-användare (User-based Security Model) med
-autentiserings- och sekretessnycklar, och använd dem i SNMPv3-profiler och trapkällor.
-En autentiserad begäran bevisar vem som skickade den; en sekretesskyddad begäran
-är krypterad under överföringen.</p>
+autentiserings- och sekretessnycklar och använd dem i SNMPv3-profiler och trap-
+källor. En autentiserad begäran visar vem som skickade den; en privat begäran
+krypteras under överföringen.</p>
 <p><img src="images/USMProfile.png" alt="Dialogrutan för SNMPv3 USM-användare"></p>
 
 <h2>Förutsättningar</h2>
 <ul>
-    <li>Användarens lösenord (ett eller flera), som matchar det som agenten
-    konfigurerades med.</li>
+    <li>Användarens lösenord, motsvarande det agenten konfigurerades
+    med.</li>
     <li>För att autentiserings- och sekretessalgoritmerna ska kunna samverka
     måste agenten stödja dem – matrisen nedan verifierades
-    från ände till ände mot net-snmp med SHA-2 (RFC 7860) och
+    end-to-end mot net-snmp med SHA-2 (RFC 7860) och
     Blumenthal-AES-alternativen.</li>
 </ul>
 
-<h2>Gör så här</h2>
+<h2>Procedur</h2>
 <ol>
     <li>Öppna <em>Verktyg → SNMPv3 USM-profiler</em>.</li>
-    <li>Ange den första användarens säkerhetsnamn på den markerade raden. Tryck på <em>Ny</em> för varje ytterligare användare. Säkerhetsnamnet måste stämma överens med namnet som agenten använder.</li>
+    <li>Ange säkerhetsnamnet för den första användaren i den markerade raden. Högerklicka på listan och välj <em>Ny USM-profil</em> för varje ytterligare användare. Säkerhetsnamnet måste matcha namnet som agenten använder.</li>
     <li>Välj ett autentiseringsprotokoll och ange autentiseringslösenfrasen.
-    Alternativ: MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512.
-    SHA-2-algoritmerna är de rekommenderade.</li>
-    <li>Välj vid behov ett sekretessprotokoll och ange sekretesslösenfrasen.
-    Alternativ: ingen (authNoPriv), DES, 3DES, IDEA, AES-128,
-    AES-192, AES-256. AES-128 och AES-256 är de vanligast förekommande.</li>
-    <li>Tryck på OK. Användaren sparas och kan väljas i alla SNMPv3-
-    agentprofiler.</li>
-    <li>I agentprofilen ställer du in säkerhetsnivån så att den matchar: noAuth/
+    Kombinationslistan erbjuder None (noAuth), MD5 (legacy), SHA-1,
+    SHA-2-224, SHA-2-256, SHA-2-384 och SHA-2-512; SHA-2-algoritmerna
+    rekommenderas.</li>
+    <li>Välj eventuellt ett sekretessprotokoll och ange sekretesslösenfrasen.
+    Alternativ: none (authNoPriv), DES, 3DES, IDEA, AES-128,
+    AES-192, AES-256. AES-128 och AES-256 är de mest utbredda
+    alternativen.</li>
+    <li>Tryck på OK. Användaren sparas och kan väljas i valfri SNMPv3-
+    agentprofil.</li>
+    <li>Ställ in säkerhetsnivån i agentprofilen så att den matchar: noAuth/
     noPriv, auth/noPriv eller auth/Priv.</li>
 </ol>
 
 <h2>Resultat</h2>
-<p>Förfrågningar, walks och SET via SNMPv3 autentiseras mot agentens
-USM; motoridentifiering (engine ID, engine boots) sker vid första kontakten
-och synkroniseras om efter en agentomstart.</p>
+<p>Frågor, walks och SET över SNMPv3 autentiseras mot agentens
+USM; engine discovery (engine ID, engine boots) sker vid första kontakt
+och synkroniseras om efter en omstart av agenten.</p>
 
-<h2>SHA-2/AES-matrisen</h2>
+<h2>SHA-2-/AES-matrisen</h2>
 <p>Alla trettiosex kombinationer av SHA-2-autentisering (224, 256, 384,
-512) med sekretessalternativen authNoPriv, AES-128 och AES-256 verifierades mot en
-net-snmp-agent via GET, WALK och SET. Välj algoritmerna fritt
-från den matrisen; praktisk vägledning:</p>
+512) med authNoPriv, AES-128- och AES-256-sekretess verifierades mot en
+net-snmp-agent via GET, WALK och SET. Välj dina algoritmer fritt
+från den matrisen; den praktiska vägledningen:</p>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th>Styrka</th><th>Autentisering</th><th>Sekretess</th></tr>
     <tr><td>Vanlig</td><td>SHA-256</td><td>AES-128</td></tr>
     <tr><td>Hög</td><td>SHA-384 eller SHA-512</td><td>AES-256</td></tr>
-    <tr><td>Interoperabilitet med äldre versioner</td><td>MD5 eller SHA-1</td><td>DES</td></tr>
+    <tr><td>Interoperabilitet med äldre system</td><td>MD5 eller SHA-1</td><td>DES</td></tr>
 </table>
 
 <h2>Felsökning</h2>
@@ -62,10 +64,10 @@ från den matrisen; praktisk vägledning:</p>
     <a href="troubleshooting.html">Felsökning</a>, avsnittet
     "Autentisering".</li>
     <li>SNMPv1/v2c har inget begrepp om en felaktig community: en oautentiserad
-    begäran ignoreras tyst av agenten, så en felaktig community ser
-    exakt ut som en död agent. Använd hellre SNMPv3 där agenten anger
+    förfrågan tystas ner av agenten, så en felaktig community ser
+    exakt ut som en agent som inte svarar. Föredra SNMPv3 där agenten namnger
     felet.</li>
-    <li>Användarfilen lagras krypterad på disk — se
+    <li>Användarfilen lagras krypterad i vila — se
     <a href="credentials.html">Hur autentiseringsuppgifter lagras</a>.</li>
 </ul>
 

@@ -2,20 +2,19 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<title>Como viajam os pedidos</title>
+<title>Como os pedidos viajam</title>
 </head>
 <body>
-<h1>Como viajam os pedidos</h1>
+<h1>Como os pedidos viajam</h1>
 <p class="purpose">O que acontece entre premir <em>Get</em> e o aparecimento da linha
-— os transportes, o modelo de sessões e por que motivo um SnmpB inativo não
-consome tempo de processador. Referência para os curiosos; nada aqui exige
-qualquer ação.</p>
+— os transportes, o modelo de sessão, e porque é que um SnmpB inativo não usa
+tempo de processador. Referência para os curiosos; nada aqui exige ação.</p>
 
 <h2>Transportes</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>Transporte</th><th>Norma</th><th>Notas</th></tr>
-    <tr><td>UDP</td><td>RFC 3417</td><td>a predefinição; um datagrama por
-    pedido e resposta, as tentativas são geridas pela aplicação (timeout ×
+    <tr><th>Transporte</th><th>Padrão</th><th>Notas</th></tr>
+    <tr><td>UDP</td><td>RFC 3417</td><td>predefinido; um datagrama por
+    pedido e resposta, as tentativas são tratadas pela aplicação (timeout ×
     tentativas no perfil)</td></tr>
     <tr><td>TCP</td><td>RFC 3430</td><td>é aberta uma ligação por
     destino; uma ligação perdida é restabelecida de forma transparente no
@@ -27,40 +26,42 @@ qualquer ação.</p>
 </table>
 
 <h2>Sessões</h2>
-<p>Cada perfil de agente corresponde a uma sessão contra o motor. SNMPv3
-A descoberta do motor (engine ID, engine boots e time) ocorre no primeiro
-contacto, é colocada em cache por destino e volta a sincronizar-se após um reinício do
-agente. Uma ligação de saída de cada vez por destino TLS — um segundo
-perfil dirigido ao mesmo ponto final TLS é a sua própria sessão, serializada pelo
-motor.</p>
+<p>Cada perfil de agente corresponde a uma sessão junto do engine. A descoberta do engine SNMPv3
+(engine ID, engine boots e time) ocorre no primeiro
+contacto, é colocada em cache por destino e é ressincronizada após um
+reinício do agente. Uma ligação de saída de cada vez por destino TLS — um segundo
+perfil dirigido ao mesmo endpoint TLS é uma sessão própria, serializada pelo
+engine.</p>
 
-<h2>O ciclo orientado a eventos</h2>
-<p>Os pedidos e as respostas são impulsionados pela notificação de
-prontidão do sistema operativo, não por um temporizador de sondagem: os sockets são vigiados com
-<code>QSocketNotifier</code>, e o motor SNMP avança exatamente quando
-um socket tem algo para ler ou quando um timeout está prestes a ocorrer. Consequências que pode
-observar:</p>
+<h2>A bomba de eventos</h2>
+<p>O ciclo de eventos do Qt é responsável por toda a temporização SNMP. O motor avança num curto
+intervalo de temporizador (20 ms; o passo de leitura do recetor de traps corre no seu próprio intervalo de 50 ms),
+e cada passo pergunta à biblioteca quais sockets podem ser lidos e
+quais os tempos limite vencidos — por isso o trabalho continua a acontecer exatamente quando
+algo está legível, e nada bloqueia entre intervalos. As repetições e
+o orçamento de tempo limite pertencem ao próprio motor: tempo limite × (repetições + 1),
+os números que o perfil contém. Consequências que pode observar:</p>
 <ul>
     <li>Um SnmpB inativo — sem pedidos em curso, com o recetor em execução ou não —
-    não consome tempo de processador mensurável.</li>
-    <li>Adicionar tráfego (uma tempestade de traps, uma travessia completa de tabela) aumenta
+    custa um despertar periódico e nada mais.</li>
+    <li>Acrescentar tráfego (uma tempestade de traps, uma varredura completa da tabela) aumenta
     a atividade apenas enquanto há dados a circular.</li>
-    <li>As respostas não podem ser "perdidas" por um temporizador que acordou tarde; um
-    datagrama que chegue enquanto a thread da interface está ocupada continua a ser
-    lido quando este estiver pronto novamente.</li>
+    <li>Um datagrama que chega a meio de um tick é lido no passo
+    imediatamente seguinte; o tick é suficientemente curto para que nenhuma janela de resposta seja
+    perdida.</li>
 </ul>
 
 <h2>Notificações</h2>
-<p>O recetor de traps é proprietário dos seus sockets de escuta (UDP, as portas definidas em
-Preferências) e esvazia-os da mesma forma orientada a eventos; a descodificação reutiliza
-a camada de mensagens do motor, pelo que a autenticação USM e a verificação da janela temporal
-são o mesmo código dos pedidos. Ver
+<p>O recetor de traps possui os seus sockets de escuta (UDP, as portas definidas em
+Preferências) e drena-os no seu próprio tick; a descodificação reutiliza
+a camada de mensagens do motor, pelo que a autenticação USM e a verificação da janela de tempo
+são o mesmo código que para os pedidos. Ver
 <a href="traps.html">Traps e INFORMs</a>.</p>
 
 <h2>Ver também</h2>
 <ul>
     <li><a href="profiles.html">Perfis de agente e transportes</a></li>
-    <li><a href="networking.html">Como circulam os pedidos</a> (esta página)</li>
+    <li><a href="networking.html">Como viajam os pedidos</a> (esta página)</li>
     <li><a href="traps.html">Traps e INFORMs</a></li>
 </ul>
 </body>

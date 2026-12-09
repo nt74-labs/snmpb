@@ -76,12 +76,11 @@ with the reason logged; the log line names the counter.</p>
 
 <h2>Troubleshooting</h2>
 <ul>
-    <li><em>Cannot listen on …: the port is already in use by another
-    process</em> — another trap receiver (or this application twice) is
-    bound to the port; pick another port in Preferences.</li>
-    <li><em>… the port needs a privilege this user does not have</em> —
-    binding a privileged port needs the OS permission; prefer a port
-    above 1024, or grant the capability.</li>
+    <li><em>The trap listener udp… could not be bound</em>, naming the
+    port — another trap receiver (or this application twice) holds the
+    port, or binding it needs a privilege this user does not have; pick
+    another port in Preferences, or grant the capability on a
+    privileged one.</li>
     <li>Nothing arrives at all: check that the agent is actually
     configured to send here, and that no firewall drops UDP to port
     162.</li>

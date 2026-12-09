@@ -34,25 +34,27 @@ restart. One outbound connection at a time per TLS target — a second
 profile aimed at the same TLS endpoint is its own session, serialised by
 the engine.</p>
 
-<h2>The event-driven pump</h2>
-<p>Requests and replies are driven by the operating system's readiness
-reporting, not by a polling timer: the sockets are watched with
-<code>QSocketNotifier</code>, and the SNMP engine is stepped exactly when
-a socket has something to read or a timeout is due. Consequences you can
-observe:</p>
+<h2>The pump</h2>
+<p>The Qt event loop owns all SNMP timing. The engine steps on a short
+timer tick (20 ms; the trap receiver's read step runs on its own 50 ms
+tick), and each step asks the library which sockets can be read and
+which timeouts are due — so the work still happens exactly when
+something is readable, and nothing blocks between ticks. Retries and
+the timeout budget belong to the engine itself: timeout × (retries + 1),
+the numbers the profile carries. Consequences you can observe:</p>
 <ul>
     <li>An idle SnmpB — no request in flight, receiver running or not —
-    uses no measurable processor time.</li>
+    costs a periodic wake-up and nothing more.</li>
     <li>Adding traffic (a storm of traps, a full-table walk) raises
     activity only while data is on the wire.</li>
-    <li>Responses cannot be "missed" by a timer that woke up late; a
-    datagram that arrives while the interface thread was busy is still
-    read when it is ready again.</li>
+    <li>A datagram that arrives mid-tick is read on the very next
+    step; the tick is short enough that no reply window is
+    missed.</li>
 </ul>
 
 <h2>Notifications</h2>
 <p>The trap receiver owns its listening sockets (UDP, the ports set in
-Preferences) and drains them the same event-driven way; decoding reuses
+Preferences) and drains them on its own tick; decoding reuses
 the engine's message layer, so USM authentication and the time window
 check are the same code as for requests. See
 <a href="traps.html">Traps and INFORMs</a>.</p>

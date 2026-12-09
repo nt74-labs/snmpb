@@ -17,7 +17,7 @@ library</a>.</p>
 
 <h2>Procedure</h2>
 <ol>
-    <li>Open the MIB Explorer (the first tab, or <em>View → MIB Tree</em>). The tree shows every loaded
+    <li>Open the MIB Explorer (the left-hand pane, raised by <em>View → MIB Tree</em>). The tree shows every loaded
     module under the <code>iso</code> root; F5 reloads the index after you
     have added or removed files.</li>
     <li>Click a node to select it. The details panel beside the tree shows
@@ -27,16 +27,18 @@ library</a>.</p>
     <em>Table View</em>, <em>Add to Watches</em>, <em>Varbinds</em>,
     <em>Find</em>, and <em>Expand</em>/<em>Collapse</em> for the
     subtree.</li>
-    <li>Double-click a node to expand or collapse its branch.</li>
+    <li>Double-click a node to run the natural query: <em>Get</em> for
+    a scalar, <em>Walk</em> for a table, row or column. Other node
+    kinds expand and collapse on the double-click.</li>
 </ol>
 
 <h2>Result</h2>
 <p>The operation runs against the agent of the currently selected profile,
 and its result lands in the query view next to the tree. The node kind
 (scalar, table, column, ...) decides which operations are enabled: a
-scalar can be read, get-next and walked, a table column can be read, set
-and opened as a table, a table row can be opened as a table, and only a
-scalar can be added to the watches. <em>Stop</em> appears while a walk is
+scalar can be read, get-next and walked, a table column can be read and
+set through its instances, a table and a table row can be opened as a
+table, and only a scalar can be added to the watches. <em>Stop</em> appears while a walk is
 in progress.</p>
 
 <h2>Node kinds and icons</h2>

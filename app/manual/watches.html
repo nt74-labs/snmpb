@@ -18,9 +18,11 @@ scalar's instance, e.g. <code>sysUpTime.0</code>).</p>
 <ol>
     <li>Select a scalar in the MIB tree and choose <em>Add to Watches</em>
     from its context menu.</li>
-    <li>The watch list shows the object with its agent profile and its
-    current value, refreshed at the watch's interval while the
-    application runs.</li>
+    <li>The watch list pins the OID with its name and the value of its
+    last refresh. Press <em>Refresh</em> to query every watch against
+    the currently selected agent profile; a watcher that stores an
+    object per profile with its own interval is what
+    <em>Polls</em> do.</li>
     <li>Use the poll dialog (<em>Add Current</em> takes the OID currently
     in the address bar) to record the same object as a time series.</li>
 </ol>

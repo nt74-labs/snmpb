@@ -6,82 +6,83 @@
 </head>
 <body>
 <h1>Traps och INFORMs</h1>
-<p class="purpose">Ta emot oombedda notiser (traps och INFORMs)
-från agenter och läs dem när de anländer. Mottagaren binder UDP-port
-162 (eller en annan port) och avkodar v1-, v2c- och v3-notiser med
+<p class="purpose">Ta emot oombedda notifikationer (traps och INFORMs)
+från agenter och läs dem när de anländer. Mottagaren binder UDP-portar
+162 (eller annan port) och avkodar v1-, v2c- och v3-notifikationer med
 samma säkerhetskod som förfrågningsmotorn använder.</p>
-<p><img src="images/TrapsTab.png" alt="Fliken Trap-mottagare som lyssnar på notisportarna"></p>
+<p><img src="images/TrapsTab.png" alt="Fliken för trap-mottagaren som lyssnar på notifikationsportarna"></p>
 
 <h2>Förutsättningar</h2>
 <ul>
-    <li>Agenterna måste konfigureras att skicka notiser till den här
+    <li>Agenterna måste konfigureras att skicka notifikationer till den här
     maskinen (destinationsadress och port 162).</li>
-    <li>För SNMPv3-notiser: en USM-användare som matchar den som agenten
+    <li>För SNMPv3-notifikationer: en USM-användare som matchar den som agenten
     skickar med — se <a href="usm.html">SNMPv3-användare och
     säkerhet</a>.</li>
-    <li>Trap-porten ställs in i <a href="preferences.html">Inställningar</a>
+    <li>Trap-porten anges i <a href="preferences.html">Inställningar</a>
     (separata IPv4- och IPv6-portar). Portar under 1024 kräver behörighet på
     vissa operativsystem.</li>
-    <li>För SNMPv3-INFORMs: den skickande agenten måste känna till det här
-    programmets engine ID. Agenter som stöder RFC 5343-discovery
-    erhåller det automatiskt — mottagaren svarar på en discovery-begäran;
-    andra måste konfigureras med det (se Anmärkningar nedan). Traps kräver ingen
-    konfiguration av engine ID: avsändaren är den auktoritativa motorn och
+    <li>För SNMPv3-INFORMs: den sändande agenten måste känna till den här
+    applikationens engine ID. Mottagaren svarar inte på RFC 5343
+    engine-discovery-prober — konfigurera sändaren med den här
+    applikationens engine ID (se Anteckningar nedan för var den finns).
+    Traps kräver ingen
+    konfiguration av engine ID: sändaren är den auktoritativa engine och
     identifierar sig i varje meddelande.</li>
 </ul>
 
 <h2>Procedur</h2>
 <ol>
-    <li>Starta mottagaren: <em>Verktyg → Trap-mottagare</em> (en markerbar
-    åtgärd). Fliken Traps rubrik visar lyssningsstatus.</li>
-    <li>Låt notiserna anlända. Var och en läggs till i trap-
+    <li>Starta mottagaren: <em>Verktyg → Lyssna efter traps</em> (en markerbar
+    åtgärd). Trap-flikens rubrik visar lyssningsläget.</li>
+    <li>Låt notifikationerna anlända. Varje notifikation läggs till i trap-
     loggen med källa, protokollversion, uptime och namn; när en trap
-    markeras visas dess variabelbindningar under loggen.</li>
+    väljs visas dess variabelbindningar under loggen.</li>
     <li>Exportera det du har med <em>Arkiv → Exportera traps…</em>, eller
-    högerklicka på loggen för att exportera markeringen eller rensa den.</li>
+    högerklicka i loggen för att exportera markeringen eller rensa den.</li>
 </ol>
 
 <h2>Resultat</h2>
 <p>Traps loggas när de anländer. INFORMs bekräftas dessutom
-till avsändaren, enligt protokollet — en retry som anländer däremellan
-besvaras igen. En v3-notis som misslyckas med autentiseringen förkastas
-och orsaken loggas; loggposten anger räknaren.</p>
+till avsändaren, enligt protokollet – ett retry som anländer däremellan
+besvaras igen. En v3-notifikation som misslyckas med autentisering förkastas
+och orsaken loggas; loggraden anger räknaren.</p>
 
-<h2>Anmärkningar</h2>
+<h2>Anteckningar</h2>
 <ul>
-    <li>Notiser anländer av sig själva — mottagaren lyssnar; den
+    <li>Notifikationer anländer av sig själva – mottagaren lyssnar; den
     pollar ingenting.</li>
-    <li>Notisens OID slås upp mot MIB-biblioteket; en
-    modul som definierar notisen gör att loggen visar dess namn och
-    definierade bindningar — se <a href="mib-library.html">MIB-
+    <li>Notifikationens OID slås upp mot MIB-biblioteket; en
+    modul som definierar notifikationen gör att loggen visar dess namn och
+    definierade bindningar – se <a href="mib-library.html">MIB-
     biblioteket</a>.</li>
-    <li>Det här programmet är sin egen SNMPv3-motor. Dess engine ID
-    genereras första gången programmet startas, sparas i
-    programinställningarna och ändras aldrig efter det — två
-    installationer framstår därför aldrig som samma
-    motor. En motor startar en gång per programstart; räknaren finns i
+    <li>Det här programmet är sin egen SNMPv3-motor. Dess engine-ID
+    genereras första gången programmet startar, sparas i
+    programinställningarna och ändras aldrig därefter – två
+    installationer presenterar sig därför aldrig som samma
+    motor. En motor bootar en gång vid varje start; räknaren finns i
     <code>boot_counter.dat</code> (se <a
-    href="files.html">Där konfiguration och data finns</a>) och måste
-    flyttas med varje kopia av datamappen <em>tillsammans med
-    inställningarna</em>, eller agenter som minns detta engines svar
-    <em>Meddelandet ligger inte i TimeWindow</em> tills de lär sig det igen.</li>
-    <li>Mottagaren binder endast UDP; TCP- och TLS-notifikationslyssnare
+    href="files.html">Där konfiguration och data lagras</a>) och måste
+    följa med varje kopia av datamappen <em>tillsammans med
+    inställningarna</em>, eller agenter som minns denna engine svarar
+    <em>Meddelandet finns inte i TimeWindow</em> tills de lär sig den igen.</li>
+    <li>Mottagaren binder endast UDP; TCP- och TLS-lyssnare för notifieringar
     ingår inte i den här versionen.</li>
     <li>Inställningen <em>Visa agentnamn</em> är en medveten
-    avvägning: när den är på slår mottagaren upp källadressen för varje notifikation till ett namn på applikationstråden, så en långsam namnserver
-    saktar ner trap-listan. Den är av som standard.</li>
+    avvägning: när den är aktiverad slår mottagaren upp varje notifieringens
+    källadress till ett namn på programtråden, så en långsam namnserver
+    saktar ner trap-listan. Den är avstängd som standard.</li>
 </ul>
 
 <h2>Felsökning</h2>
 <ul>
-    <li><em>Kan inte lyssna på …: porten används redan av en annan
-    process</em> — en annan trap-mottagare (eller det här programmet två gånger) är
-    bunden till porten; välj en annan port i Inställningar.</li>
-    <li><em>… porten kräver en behörighet som den här användaren inte har</em> —
-    bindning till en privilegierad port kräver OS-behörighet; välj helst en port
-    över 1024, eller bevilja behörigheten.</li>
-    <li>Ingenting kommer fram alls: kontrollera att agenten verkligen
-    är konfigurerad att skicka hit, och att ingen brandvägg blockerar UDP till port
+    <li><em>Trap-lyssnaren udp… kunde inte bindas</em>, som anger
+    porten — en annan trap-mottagare (eller det här programmet två gånger) håller
+    porten, eller så kräver bindningen en behörighet som användaren inte har; välj
+    en annan port i Inställningar, eller ge behörigheten på en
+    privilegierad port.</li>
+    <li>Ingenting kommer fram alls: kontrollera att agenten verkligen är
+    konfigurerad att skicka hit, och att ingen brandvägg droppar UDP till port
     162.</li>
     <li>Alla felmeddelanden: <a href="troubleshooting.html">Felsökning</a>.</li>
 </ul>

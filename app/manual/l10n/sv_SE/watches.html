@@ -6,9 +6,9 @@
 </head>
 <body>
 <h1>Bevakningar och pollning</h1>
-<p class="purpose">Följ värdet för en OID över tid: en bevakning fäster en
-objektsinstans och uppdaterar den mot sin agent; en pollning registrerar en
-serie med ett intervall och ritar upp den i ett diagram.</p>
+<p class="purpose">Följ värdet av en OID över tid: en bevakning fäster en
+objektinstans och uppdaterar den mot dess agent; en pollning registrerar en
+serie med ett intervall och ritar den i ett diagram.</p>
 
 <h2>Förutsättningar</h2>
 <p>En agentprofil och ett skalärt objekt att följa (bevakningar accepterar en
@@ -16,12 +16,14 @@ instans av en skalär, t.ex. <code>sysUpTime.0</code>).</p>
 
 <h2>Bevakningar</h2>
 <ol>
-    <li>Välj ett skalärt objekt i MIB-trädet och välj <em>Lägg till i bevakningar</em>
-    i dess snabbmeny.</li>
-    <li>Bevakningslistan visar objektet med dess agentprofil och
-    aktuella värde, uppdaterat med bevakningens intervall medan
-    programmet körs.</li>
-    <li>Använd pollningsdialogen (<em>Lägg till aktuell OID</em> hämtar den OID som för närvarande finns
+    <li>Välj en skalär i MIB-trädet och välj <em>Lägg till i bevakningar</em>
+    från dess snabbmeny.</li>
+    <li>Bevakningslistan fäster OID:n med dess namn och värdet från dess
+    senaste uppdatering. Tryck på <em>Uppdatera</em> för att fråga alla bevakningar mot
+    den för närvarande valda agentprofilen; en bevakare som lagrar ett
+    objekt per profil med sitt eget intervall är vad
+    <em>Pollningar</em> gör.</li>
+    <li>Använd pollningsdialogrutan (<em>Lägg till aktuell</em> tar OID:n som för närvarande finns
     i adressfältet) för att registrera samma objekt som en tidsserie.</li>
 </ol>
 
@@ -29,25 +31,25 @@ instans av en skalär, t.ex. <code>sysUpTime.0</code>).</p>
 <ol>
     <li>Öppna pollningspanelen (<em>Visa → Pollningar</em> eller <em>Pollningar → Skapa
     pollning…</em>).</li>
-    <li>Ge pollningen ett namn, ett intervall i sekunder, en eller flera
-    agentprofiler och variablerna (OID:er) som ska läsas varje cykel.</li>
-    <li>Markera <em>Starta omedelbart</em>, eller starta den senare från
-    pollningslistan.</li>
+    <li>Ge pollningen ett namn, ett intervall i sekunder, en eller flera agent-
+    profiler och variablerna (OID:er) som ska läsas varje cykel.</li>
+    <li>Kryssa i <em>Starta omedelbart</em>, eller starta den senare från listan
+    över pollningar.</li>
     <li>Läs diagrammet och statistiktabellen; exportera serien för
     vidare analys.</li>
 </ol>
 
 <h2>Resultat</h2>
-<p>Diagrammet visar en serie per pollad variabel över tid;
-    statistiktabellen redovisar aktuellt värde, minimum, maximum och medelvärde per
-    serie. En pollning som inte kan nå sin agent registrerar felet och håller
-    serien utan luckor – de saknade cyklerna saknas helt enkelt i
-    diagrammet.</p>
+<p>Diagrammet visar en serie per pollad variabel över tid; 
+statistiktabellen rapporterar aktuellt värde, minimum, maximum och medelvärde per
+serie. En pollning som inte kan nå sin agent registrerar felet och håller
+serien utan luckor — de saknade cyklerna är helt enkelt frånvarande i
+diagrammet.</p>
 
 <h2>Felsökning</h2>
 <ul>
-    <li>En bevakning som visar ett föråldrat värde: agenten som den pekar på kan vara
-    onåbar – statusen för den senaste uppdateringen visas tillsammans med
+    <li>En bevakning som visar ett inaktuellt värde: agenten som den pekar på kan vara
+    oåtkomlig — statusen för den senaste uppdateringen visas tillsammans med
     bevakningen.</li>
     <li>Se även <a href="troubleshooting.html">Felsökning</a>.</li>
 </ul>
@@ -55,7 +57,7 @@ instans av en skalär, t.ex. <code>sysUpTime.0</code>).</p>
 <h2>Se även</h2>
 <ul>
     <li><a href="first-get.html">Din första GET</a></li>
-    <li><a href="profiles.html">Agentprofiler och transportprotokoll</a></li>
+    <li><a href="profiles.html">Agentprofiler och transporter</a></li>
 </ul>
 </body>
 </html>

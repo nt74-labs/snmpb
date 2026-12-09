@@ -7,47 +7,46 @@
 <body>
 <h1>Descoberta</h1>
 <p class="purpose">Encontre agentes SNMP numa rede — por broadcast local ou
-através de uma sub-rede — e veja a que versões do protocolo respondem; depois adicione-os
-à lista de perfis de agentes.</p>
+através de uma sub-rede — e veja que versões de protocolo respondem, depois
+adicione-os à lista de perfis de agentes.</p>
 <p><img src="images/DiscoveryTab.png" alt="O separador Descoberta com um varrimento configurado"></p>
 
 <h2>Pré-requisitos</h2>
-<p>Acessibilidade da rede que pretende varrer e comunidades que os
+<p>Acessibilidade da rede que pretende varrer e as communities que os
 agentes aceitam (para sondagem v1/v2c). A descoberta SNMPv3 envia um
-pedido de descoberta não autenticado a que os agentes respondem com a identidade
-do respetivo engine.</p>
+pedido de descoberta não autenticado a que os agentes respondem com a sua
+identidade de engine.</p>
 
 <h2>Procedimento</h2>
 <ol>
     <li>Abra o separador Descoberta (<em>Ver → Descoberta</em>).</li>
     <li>Escolha o que sondar: SNMPv1, SNMPv2c, SNMPv3 — o resultado
     regista todas as versões a que um agente respondeu.</li>
-    <li>Escolha <em>Broadcast local</em> para sondar apenas o segmento local
-    (um datagrama, todos os agentes nele respondem), ou um tempo de espera para varrer um
-    intervalo de endereços de sub-rede. O tempo de espera é quanto cada pedido aguarda
-    por uma resposta; ligações lentas precisam de mais.</li>
-    <li>Inicie o varrimento. Os agentes encontrados aparecem na lista de resultados com
-    endereço, versões respondidas e sysName quando o agente o
-    forneceu.</li>
-    <li>Selecione entradas e escolha <em>Adicionar agente(s) à lista de perfis</em>
-    no menu de ações — um perfil por agente, com o
-    <a href="profiles.html">diálogo de perfil</a> pré-preenchido para revisão
-    antes de guardar alguma coisa.</li>
+    <li>Escolha <em>Sub-rede(s) local(ais)</em> para sondar apenas o segmento local
+    (um datagrama de broadcast e multicast, todos os agentes nele respondem),
+    ou <em>Redes IP</em> para analisar um intervalo de endereços. O tempo de espera é
+    quanto cada pedido aguarda por uma resposta; ligações lentas precisam
+    de mais.</li>
+    <li>Inicie a análise. Os agentes encontrados aparecem na lista de saída com
+    endereço, versões que responderam e sysName quando o agente o forneceu.</li>
+    <li>Selecione as entradas e escolha <em>Adicionar agente(s) à lista de perfis</em>
+    no menu de ações — um perfil por agente, criado e gravado
+    de uma só vez (com o nome do respetivo endereço, clonado a partir das definições
+    do perfil de descoberta selecionado).</li>
 </ol>
 
 <h2>Resultado</h2>
 <p>Perfis para os agentes que escolheu, prontos na caixa de perfis do MIB
-Explorer. A descoberta nunca contacta um agente com mais do que os pedidos
-de sondagem; nada é escrito nos agentes.</p>
+Explorer. A deteção nunca contacta um agente com mais do que os pedidos de sonda; nada é escrito nos agentes.</p>
 
 <h2>Resolução de problemas</h2>
 <ul>
-    <li>Nenhum agente encontrado: a descoberta por broadcast abrange apenas o segmento
-    local — para outras sub-redes, varra o intervalo; verifique se os agentes
-    respondem à comunidade usada para a sondagem, pois uma comunidade errada é
+    <li>Nenhum agente encontrado: a deteção por broadcast só abrange o
+    segmento local — para outras sub-redes, analise o intervalo; verifique se os agentes
+    respondem à comunidade usada para sondagem, pois uma comunidade errada é
     indistinguível de silêncio (ver
     <a href="troubleshooting.html">Resolução de problemas</a>).</li>
-    <li>Respostas parciais: o tempo de espera determina quanto cada sondagem aguarda;
+    <li>Respostas parciais: o tempo de espera determina quanto tempo cada sonda espera;
     aumente-o para segmentos lentos ou distantes.</li>
 </ul>
 

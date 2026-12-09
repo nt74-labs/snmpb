@@ -7,88 +7,88 @@
 <body>
 <h1>Trap e INFORM</h1>
 <p class="purpose">Riceve notifiche non richieste (trap e INFORM)
-dagli agenti e le legge man mano che arrivano. Il ricevitore si mette in ascolto sulle porte UDP
+dagli agenti e le legge appena arrivano. Il ricevitore si mette in ascolto sulla porta UDP
 162 (o su un'altra porta) e decodifica le notifiche v1, v2c e v3 con lo
 stesso codice di sicurezza usato dal motore delle richieste.</p>
-<p><img src="images/TrapsTab.png" alt="La scheda del ricevitore di trap in ascolto sulle porte di notifica"></p>
+<p><img src="images/TrapsTab.png" alt="La scheda del ricevitore trap in ascolto sulle porte di notifica"></p>
 
 <h2>Prerequisiti</h2>
 <ul>
     <li>Gli agenti devono essere configurati per inviare notifiche a questa
     macchina (indirizzo di destinazione e porta 162).</li>
-    <li>Per le notifiche SNMPv3: un utente USM corrispondente a quello usato dall'agente per l'invio — vedi <a href="usm.html">Utenti SNMPv3 e
-    sicurezza</a>.</li>
-    <li>La porta trap si imposta in <a href="preferences.html">Preferenze</a>
+    <li>Per le notifiche SNMPv3: un utente USM corrispondente a quello usato dall'agente per l'invio — vedere <a href="usm.html">Utenti e
+    sicurezza SNMPv3</a>.</li>
+    <li>La porta trap è impostata in <a href="preferences.html">Preferenze</a>
     (porte IPv4 e IPv6 separate). Le porte inferiori a 1024 richiedono un privilegio su
     alcuni sistemi operativi.</li>
     <li>Per gli INFORM SNMPv3: l'agente mittente deve conoscere l'engine ID di
-    questa applicazione. Gli agenti che supportano la scoperta RFC 5343
-    lo ottengono automaticamente — il ricevitore risponde a una richiesta di scoperta;
-    gli altri devono essere configurati con esso (vedi Note sotto). I trap non richiedono
-    configurazione dell'engine ID: il mittente è il motore autorevole e
+    questa applicazione. Il ricevitore non risponde alle sonde di
+    engine-discovery RFC 5343 — configurare il mittente con l'engine ID di
+    questa applicazione (vedere le Note sotto per la sua posizione).
+    Le trap non richiedono
+    configurazione dell'engine ID: il mittente è l'engine autoritativo e
     si identifica in ogni messaggio.</li>
 </ul>
 
 <h2>Procedura</h2>
 <ol>
-    <li>Avvia il ricevitore: <em>Strumenti → Ricevitore di trap</em> (un'azione
-    che si può attivare o disattivare). Il titolo della scheda Trap mostra lo stato di ascolto.</li>
-    <li>Lascia arrivare le notifiche. Ognuna viene aggiunta al registro
-dei trap con sorgente, versione del protocollo, uptime e nome; selezionando un trap
-    vengono mostrati i relativi binding delle variabili sotto il registro.</li>
-    <li>Esporta quanto raccolto con <em>File → Esporta trap…</em>, oppure
-    fai clic con il pulsante destro sul registro per esportare la selezione o svuotarlo.</li>
+    <li>Avviare il ricevitore: <em>Strumenti → Ascolta trap</em> (un'azione
+    selezionabile). Il titolo della scheda Trap mostra lo stato di ascolto.</li>
+    <li>Lasciare arrivare le notifiche. Ognuna viene aggiunta al registro
+    delle trap con origine, versione del protocollo, uptime e nome; selezionando una trap
+    ne vengono mostrati i binding delle variabili sotto il registro.</li>
+    <li>Esportare quanto ricevuto con <em>File → Esporta trap…</em>, oppure
+    fai clic con il pulsante destro sul log per esportare la selezione o svuotarlo.</li>
 </ol>
 
 <h2>Risultato</h2>
-<p>I trap vengono registrati man mano che arrivano. Gli INFORM vengono inoltre riconosciuti
+<p>Le trap vengono registrate al loro arrivo. Gli INFORM vengono inoltre confermati
 al mittente, come richiede il protocollo — un nuovo tentativo che arriva nel frattempo
-riceve una nuova risposta. Una notifica v3 che non supera l'autenticazione viene scartata
-con il motivo registrato; la riga del registro riporta il contatore.</p>
+riceve nuovamente risposta. Una notifica v3 che non supera l'autenticazione viene scartata
+con la registrazione del motivo; la riga di log indica il contatore.</p>
 
 <h2>Note</h2>
 <ul>
-    <li>Le notifiche arrivano da sole — il ricevitore è in ascolto; non
-esegue alcun polling.</li>
+    <li>Le notifiche arrivano da sole — il ricevitore resta in ascolto; non
+effettua polling di nulla.</li>
     <li>L'OID della notifica viene risolto rispetto alla libreria MIB; un
-    modulo che definisce la notifica fa sì che il registro ne mostri il nome e
+    modulo che definisce la notifica fa sì che il log ne mostri il nome e
     i binding definiti — vedi <a href="mib-library.html">La libreria
     MIB</a>.</li>
     <li>Questa applicazione è un motore SNMPv3 a sé stante. Il suo engine ID viene
     generato al primo avvio dell'applicazione, conservato nelle
-    impostazioni dell'applicazione e non cambia mai dopo — due
-    installazioni non possono quindi mai presentarsi come lo stesso
+    impostazioni dell'applicazione e non cambia mai in seguito — due
+    installazioni non si presentano quindi mai come lo stesso
     motore. Un motore esegue il boot una volta per avvio; il contatore risiede in
     <code>boot_counter.dat</code> (vedi <a
-    href="files.html">Dove risiedono configurazione e dati</a> e devono
-    spostarsi con qualsiasi copia della cartella dati <em>insieme alle
+    href="files.html">Dove si trovano configurazione e dati</a>) e deve
+    essere spostata con qualsiasi copia della cartella dati <em>insieme alle
     impostazioni</em>, oppure gli agenti che ricordano questo engine rispondono
-    <em>Messaggio fuori dalla finestra temporale</em> finché non lo apprendono nuovamente.</li>
-    <li>Il ricevitore esegue il binding solo su UDP; i listener delle notifiche TCP e TLS
+    <em>Messaggio non in TimeWindow</em> finché non lo reimparano.</li>
+    <li>Il ricevitore esegue il bind solo su UDP; i listener di notifiche TCP e TLS
     non fanno parte di questa versione.</li>
-    <li>La preferenza <em>Mostra nomi agenti</em> è un compromesso
-    voluto: se attiva, il ricevitore risolve l'indirizzo di origine
-    di ogni notifica in un nome sul thread dell'applicazione, quindi un server dei nomi
-    lento rallenta l'elenco delle trap. È disattivata per impostazione predefinita.</li>
+    <li>La preferenza <em>Mostra i nomi degli agenti</em> è un compromesso
+    deliberato: se attiva, il ricevitore risolve l'indirizzo di origine di ogni notifica
+    in un nome sul thread dell'applicazione, quindi un server dei nomi lento
+    rallenta l'elenco dei trap. È disattivata per impostazione predefinita.</li>
 </ul>
 
 <h2>Risoluzione dei problemi</h2>
 <ul>
-    <li><em>Impossibile ascoltare su …: la porta è già in uso da un altro
-    processo</em> — un altro ricevitore di trap (o questa applicazione avviata due volte) è
-    associato alla porta; scegliere un'altra porta in Preferenze.</li>
-    <li><em>… la porta richiede un privilegio che questo utente non ha</em> —
-    il binding a una porta privilegiata richiede il permesso del sistema operativo; preferire una porta
-    superiore a 1024 o concedere la capability.</li>
-    <li>Non arriva nulla: verificare che l'agente sia effettivamente
-    configurato per inviare a questo indirizzo e che nessun firewall blocchi l'UDP sulla porta
+    <li><em>Impossibile associare il trap listener udp…</em>, indicando la
+    porta — un altro ricevitore di trap (o questa applicazione due volte) occupa la
+    porta, oppure per associarla serve un privilegio che questo utente non ha; scegli
+    un'altra porta in Preferenze, o concedi la capacità su una
+    porta privilegiata.</li>
+    <li>Non arriva nulla: controlla che l'agente sia effettivamente
+    configurato per inviare qui e che nessun firewall scarti UDP sulla porta
     162.</li>
     <li>Tutti i messaggi di errore: <a href="troubleshooting.html">Risoluzione dei problemi</a>.</li>
 </ul>
 
 <h2>Vedi anche</h2>
 <ul>
-    <li><a href="usm.html">Utenti e sicurezza SNMPv3</a></li>
+    <li><a href="usm.html">Utenti SNMPv3 e sicurezza</a></li>
     <li><a href="preferences.html">Preferenze</a></li>
     <li><a href="glossary.html">Terminologia</a></li>
 </ul>

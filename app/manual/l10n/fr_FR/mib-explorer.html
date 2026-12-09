@@ -2,56 +2,58 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Parcours de l’arbre MIB</title>
+<title>Parcourir l'arborescence MIB</title>
 </head>
 <body>
-<h1>Parcours de l’arbre MIB</h1>
-<p class="purpose">Parcourez les modules MIB chargés comme un seul arbre, lisez la
-définition d’un objet et exécutez une opération contre un agent depuis
-l’objet que vous consultez.</p>
+<h1>Parcourir l'arborescence MIB</h1>
+<p class="purpose">Parcourez les modules MIB chargés comme une seule arborescence, lisez la
+définition d'un objet et exécutez une opération sur un agent depuis
+l'objet que vous consultez.</p>
 
 <h2>Prérequis</h2>
-<p>Les modules sont chargés et apparaissent sous leurs propres racines. Si l’arbre semble
-vide, importez d’abord les modules — voir <a href="mib-library.html">La bibliothèque
+<p>Les modules sont chargés et apparaissent sous leurs propres racines. Si l'arborescence paraît
+vide, importez d'abord les modules — voir <a href="mib-library.html">La bibliothèque
 MIB</a>.</p>
 
 <h2>Procédure</h2>
 <ol>
-    <li>Ouvrez l’explorateur MIB (le premier onglet, ou <em>Affichage → Arbre MIB</em>). L’arbre affiche chaque
-    module chargé sous la <code>iso</code> racine ; F5 recharge l’index après
-    l’ajout ou la suppression de fichiers.</li>
-    <li>Cliquez sur un nœud pour le sélectionner. Le panneau de détails à côté de l’arbre affiche
+    <li>Ouvrez l'Explorateur MIB (le volet gauche, affiché par <em>Affichage → Arborescence MIB</em>). L’arborescence affiche chaque
+    module chargé sous le <code>iso</code> racine ; F5 recharge l’index après
+    avoir ajouté ou supprimé des fichiers.</li>
+    <li>Cliquez sur un nœud pour le sélectionner. Le panneau de détails à côté de l’arborescence affiche
     le nom, l’OID, le module, le type, l’accès et la description de l’objet.</li>
     <li>Cliquez avec le bouton droit sur le nœud pour ouvrir le menu des opérations — <em>Get</em>,
-    <em>Get Next</em>, <em>Get Bulk</em>, <em>Set</em>, <em>Walk</em>,
+    <em>Get Next</em>, <em>Get Bulk</em>, <em>Définir</em>, <em>Parcourir</em>,
     <em>Vue tableau</em>, <em>Ajouter aux surveillances</em>, <em>Varbinds</em>,
     <em>Rechercher</em>, et <em>Développer</em>/<em>Réduire</em> pour le
     sous-arbre.</li>
-    <li>Double-cliquez sur un nœud pour développer ou réduire sa branche.</li>
+    <li>Double-cliquez sur un nœud pour exécuter la requête naturelle : <em>Get</em> pour
+    un scalaire, <em>Walk</em> pour une table, une ligne ou une colonne. Les autres types de nœuds
+    se déploient et se replient au double-clic.</li>
 </ol>
 
 <h2>Résultat</h2>
-<p>L’opération s’exécute contre l’agent du profil actuellement sélectionné,
-et son résultat apparaît dans la vue de requête à côté de l’arbre. Le type de nœud
+<p>L'opération s'exécute sur l'agent du profil actuellement sélectionné,
+et son résultat apparaît dans la vue de requête à côté de l'arbre. Le type de nœud
 (scalaire, table, colonne, ...) détermine quelles opérations sont activées : un
-scalaire peut être lu, faire l’objet d’un get-next et d’un walk, une colonne de table peut être lue, modifiée par SET
-et ouverte comme table, une ligne de table peut être ouverte comme table, et seul un
-scalaire peut être ajouté aux surveillances. <em>Arrêter</em> apparaît pendant qu’un walk est
+scalaire peut être lu, faire l'objet d'un get-next et d'un walk, une colonne de table peut être lue et
+définie via ses instances, une table et une ligne de table peuvent être ouvertes comme une
+table, et seul un scalaire peut être ajouté aux surveillances. <em>Arrêter</em> apparaît pendant qu'un walk est
 en cours.</p>
 
 <h2>Types de nœuds et icônes</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th>Type</th><th>Signification</th><th>Utilisation typique</th></tr>
     <tr><td>Scalaire</td><td>une valeur unique, généralement une instance
-    <code>.0</code></td><td>GET, surveillance</td></tr>
+    <code>.0</code></td><td>GET, surveiller</td></tr>
     <tr><td>Table</td><td>une table conceptuelle (SEQUENCE OF lignes)</td>
     <td>vue de table, walk</td></tr>
-    <tr><td>Colonne</td><td>une colonne d’une table</td><td>vue de table,
+    <tr><td>Colonne</td><td>une colonne d'une table</td><td>vue de table,
     SET</td></tr>
-    <tr><td>Notification</td><td>une définition de trap ou d’INFORM</td><td>
-    référence lors de la lecture des <a href="traps.html">traps</a></td></tr>
+    <tr><td>Notification</td><td>une définition de trap ou d'INFORM</td><td>
+    référence pendant la lecture <a href="traps.html">traps</a></td></tr>
     <tr><td>Nœud</td><td>un OID structurel, non adressable en lui-même</td>
-    <td>parcourir la branche sous-jacente</td></tr>
+    <td>parcourir la branche sous celui-ci</td></tr>
     <tr><td>Groupe / Conformité / Capacités</td><td>déclarations
     de conformité</td><td>référence uniquement</td></tr>
 </table>

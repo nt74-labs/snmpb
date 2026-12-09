@@ -7,29 +7,31 @@
 <body>
 <h1>Marcadores</h1>
 <p class="purpose">Guarda un OID junto con el perfil de agente con el que consultarlo,
-para que una comprobación recurrente sea un solo clic en vez de una búsqueda.</p>
+así una comprobación periódica es un solo clic en vez de una búsqueda.</p>
 
 <h2>Procedimiento</h2>
 <ol>
-    <li>Selecciona el objeto (o introduce su OID en la barra de direcciones) y elige
+    <li>Seleccione el objeto (o introduzca su OID en la barra de direcciones) y elija
     <em>Marcadores → Marcar este OID</em>.</li>
-    <li>Asigna un nombre al marcador; el OID y el perfil de agente actual
-    vienen rellenados previamente y se pueden cambiar.</li>
-    <li>Pulsa <em>Añadir marcador</em>. El marcador aparece en el menú
-    Marcadores.</li>
-    <li>Elige el marcador del menú para ejecutar un GET de su OID
-    contra su agente; el perfil se selecciona automáticamente.</li>
-    <li>Elimina las entradas que no quieras con <em>Marcadores → Gestionar marcadores…</em>: cambia el nombre,
-    cambia el perfil de destino, reordena o elimina.</li>
+    <li>Asigne un nombre al marcador; el OID y el perfil de agente actual
+    se rellenan previamente y se pueden cambiar.</li>
+    <li>Pulse <em>Marcar</em>. El marcador aparece en el menú Marcadores.</li>
+    <li>Elija el marcador en el menú: se selecciona el perfil que indica,
+    el nodo se muestra en el árbol y el OID rellena la
+    barra de direcciones, lista para <em>Get</em>.</li>
+    <li>Limpie con <em>Marcadores → Gestionar marcadores…</em>: cambie el nombre
+    o elimine aquellos cuyo agente o nodo ya no exista (elimine y
+    vuelva a añadir para apuntar un marcador a otro perfil).</li>
 </ol>
 
 <h2>Resultado</h2>
-<p>La consulta se ejecuta exactamente igual que cualquier otro GET: vista de resultados, línea de estado,
-inspector. Un marcador guarda el OID y el perfil por nombre; si cambias el nombre del perfil o lo
-eliminas en el gestor de perfiles, el marcador queda apuntando
-a un nombre que ya no existe, y desde Gestionar marcadores puedes redirigirlo.</p>
+<p>El marcador seleccionado actúa exactamente igual que seleccionar el nodo en el árbol:
+se rellena la barra de OID y un <em>Get</em> ejecuta la consulta. Un marcador
+almacena el OID y el perfil por nombre; cambiar el nombre del perfil o eliminarlo
+en el administrador de perfiles deja el marcador apuntando a un nombre que ya
+no existe, y es en Gestionar marcadores donde se corrige.</p>
 
-<h2>Véase también</h2>
+<h2>Ver también</h2>
 <ul>
     <li><a href="first-get.html">Tu primer GET</a></li>
     <li><a href="profiles.html">Perfiles de agente y transportes</a></li>
