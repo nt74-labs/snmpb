@@ -38,13 +38,13 @@
     адреса або порт, UDP відфільтровано — або неправильна спільнота v1/v2c, яку
     за протоколом неможливо відрізнити від мертвого агента. Перевірте
     спільноту або перейдіть на SNMPv3, де агент назве причину.</td></tr>
-    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>ті самі помилки під час читання таблиці; заголовок
-    з MIB, а рядків немає</td></tr>
-    <tr><td><code>Transport error: SNMP++: Transport operation failed —
-    connect failed: Connection refused</code></td><td>профіль налаштовано на
-    TCP або TLS, але агент там обслуговує лише UDP, або порт
-    неправильний</td></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
+    column header</td><td>ті самі помилки, під час читання таблиці; заголовок взято з MIB, а рядків там немає. Зчитування таблиці, яке завершується невдачею з причини на рівні протоколу, зазначеної агентом <code>Could not read the table:
+    <em>what failed</em></code></td></tr>
+    <tr><td><code>Transport error: <em>the engine's transport sentence,
+    e.g. a refused connect</em></code></td><td>профіль використовує
+    TCP або TLS, але агент обслуговує лише UDP, порт     вказано неправильно, або з'єднання було відхилено</td></tr>
 </table>
 <p>Діалоги профілю відхиляють непридатну адресу або порт, коли ви натискаєте OK,
 повідомленням із назвою поля; наведений вище запит — це те, що відбувається, коли

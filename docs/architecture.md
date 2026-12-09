@@ -1,3 +1,12 @@
+> **Superseded in part by `adr/0010-single-snmp-engine.md` (implemented,
+status: implemented).** The engine chapters below describe the pre-0010
+two-stack design, in which snmp++ owned queries, sets, walks, discovers and
+notification sending and net-snmp owned only the MIB API. Since ADR 0010 a
+single net-snmp engine owns all of it (`app/snmpengine_netsnmp*.cpp`,
+`app/netsnmptrapreceive.cpp`, `app/discoverywire.cpp`); snmp++ is no longer a
+dependency. ADR 0010 is the design of record for the engine's current shape
+and its compatibility contracts (error wordings, file formats).
+
 # Architecture
 
 SnmpB is a **manager**: it issues requests and receives notifications. It never

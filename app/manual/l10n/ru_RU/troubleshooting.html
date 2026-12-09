@@ -38,13 +38,13 @@
     адрес или порт, UDP фильтруется — либо неверное community v1/v2c, которое
     по устройству протокола неотличимо от неработающего агента. Проверьте
     community или переключитесь на SNMPv3, где агент укажет причину сбоя.</td></tr>
-    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>те же сбои при чтении таблицы; заголовок
-    берётся из MIB, а строк нет</td></tr>
-    <tr><td><code>Transport error: SNMP++: Transport operation failed —
-    connect failed: Connection refused</code></td><td>профиль использует
-    TCP или TLS, но агент на этом порту принимает только UDP, либо порт
-    указан неверно</td></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
+    column header</td><td>те же сбои, при чтении таблицы; Заголовок берётся из MIB, а строки там отсутствуют. Считывание таблицы завершается неудачей по причине протокола, которую указывает агент. <code>Could not read the table:
+    <em>what failed</em></code></td></tr>
+    <tr><td><code>Transport error: <em>the engine's transport sentence,
+    e.g. a refused connect</em></code></td><td>профиль настроен на
+    TCP или TLS, но агент принимает только UDP, указан неверный порт или в соединении было отказано</td></tr>
 </table>
 <p>Диалоги профиля отклоняют недопустимый адрес или порт при нажатии OK,
 с сообщением, указывающим поле; запрос выше — это то, что происходит, когда

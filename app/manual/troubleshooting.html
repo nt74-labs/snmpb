@@ -38,13 +38,16 @@ line</em> means it was sent and this is what came back.</p>
     address or port, UDP filtered — or a wrong v1/v2c community, which is
     indistinguishable from a dead agent by protocol design. Check the
     community, or switch to SNMPv3, where the agent names the fault.</td></tr>
-    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>the same failures, on a table read; the header is
-    from the MIB, the rows are not there</td></tr>
-    <tr><td><code>Transport error: SNMP++: Transport operation failed —
-    connect failed: Connection refused</code></td><td>the profile is on
-    TCP or TLS but the agent only serves UDP there, or the port is
-    wrong</td></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
+    column header</td><td>the same failures, on a table read; the header is
+    from the MIB, the rows are not there. A table read that fails for a
+    protocol reason the agent named says <code>Could not read the table:
+    <em>what failed</em></code></td></tr>
+    <tr><td><code>Transport error: <em>the engine's transport sentence,
+    e.g. a refused connect</em></code></td><td>the profile is on
+    TCP or TLS but the agent only serves UDP there, the port is
+    wrong, or the connection was refused</td></tr>
 </table>
 <p>Profile dialogs refuse an unusable address or port when you press OK,
 with a message naming the field; the request above is what happens when

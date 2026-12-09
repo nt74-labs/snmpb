@@ -37,13 +37,13 @@ data.</p>
     adress eller port, filtrerad UDP — eller en felaktig v1/v2c-community, vilket
     enligt protokollets utformning inte går att skilja från en död agent. Kontrollera
     communityn, eller byt till SNMPv3, där agenten anger felet.</td></tr>
-    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>samma fel vid en tabelläsning; rubriken kommer
-    från MIB, raderna saknas</td></tr>
-    <tr><td><code>Transport error: SNMP++: Transport operation failed —
-    connect failed: Connection refused</code></td><td>profilen använder
-    TCP eller TLS men agenten erbjuder bara UDP där, eller så är porten
-    fel</td></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
+    column header</td><td>samma fel, vid en tabellläsning; rubriken kommer från MIB, raderna finns inte där. En tabellavläsning som misslyckas av protokolskäl säger agenten namnger <code>Could not read the table:
+    <em>what failed</em></code></td></tr>
+    <tr><td><code>Transport error: <em>the engine's transport sentence,
+    e.g. a refused connect</em></code></td><td>profilen är på
+    TCP eller TLS men agenten serverar bara UDP där, porten är     fel, eller så nekades anslutningen</td></tr>
 </table>
 <p>Profildialoger avvisar en oanvändbar adress eller port när du trycker på OK,
 med ett meddelande som anger fältet; begäran ovan är vad som händer när

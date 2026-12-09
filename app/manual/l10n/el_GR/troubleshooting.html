@@ -38,13 +38,13 @@
     διεύθυνση ή θύρα, φιλτραρισμένο UDP — ή λάθος community v1/v2c, το οποίο είναι
     δυσδιάκριτο από νεκρό agent εκ σχεδιασμού του πρωτοκόλλου. Ελέγξτε το
     community ή μεταβείτε σε SNMPv3, όπου ο agent αναφέρει το σφάλμα.</td></tr>
-    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>τα ίδια σφάλματα, σε ανάγνωση πίνακα· η κεφαλίδα είναι
-    από το MIB, οι γραμμές δεν υπάρχουν</td></tr>
-    <tr><td><code>Transport error: SNMP++: Transport operation failed —
-    connect failed: Connection refused</code></td><td>το προφίλ είναι σε
-    TCP ή TLS αλλά ο agent εξυπηρετεί εκεί μόνο UDP, ή η θύρα είναι
-    λάθος</td></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
+    column header</td><td>τα ίδια σφάλματα, σε ανάγνωση πίνακα; η κεφαλίδα προέρχεται από το MIB, οι γραμμές δεν υπάρχουν εκεί. Μια ανάγνωση πίνακα που αποτυγχάνει για λόγο πρωτοκόλλου, λέει ο πράκτορας που ονομάστηκε <code>Could not read the table:
+    <em>what failed</em></code></td></tr>
+    <tr><td><code>Transport error: <em>the engine's transport sentence,
+    e.g. a refused connect</em></code></td><td>το προφίλ είναι σε
+    TCP ή TLS αλλά ο agent εξυπηρετεί μόνο UDP εκεί, η θύρα είναι     λάθος, ή η σύνθεση απορρίφθηκε</td></tr>
 </table>
 <p>Τα παράθυρα διαλόγου προφίλ απορρίπτουν μη έγκυρη διεύθυνση ή θύρα όταν πατάτε OK,
 με μήνυμα που κατονομάζει το πεδίο· το παραπάνω αίτημα δείχνει τι συμβαίνει όταν

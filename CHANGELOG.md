@@ -1364,6 +1364,48 @@ versioning follows [Semantic Versioning](https://semver.org/).
   actually sees action mnemonics (it used to scan only menu bodies and
   could not detect any of them).
 
+### Changed
+- **The engine is net-snmp, and only net-snmp (ADR 0010).** snmp++ is fully
+  excised: queries, sets, walks, table reads, v3 discovery, notification
+  sending and trap/inform reception all run on one net-snmp 5.9 engine over
+  UDP, TCP and TLS, and the MIB API keeps running on the same library. What
+  deliberately did **not** change: every user-visible error sentence the old
+  engine produced is kept verbatim (the operator-facing contract), and the
+  credential stores keep their formats, so profiles, USM users and engine
+  boot counters survive the upgrade untouched. Gone with it: the pinned
+  snmp++ tarball build for three platforms, its patch set and CI steps, and
+  the license rows it forced. Arrived with it: the Windows net-snmp is now
+  built with OpenSSL (`NETSNMP_WITH_SSL=1`), so v3 USM and SNMP-over-TLS
+  work on Windows as first-class citizens. The whole excise was validated
+  live on the Windows rig: a fresh MSVC build of the tree and net-snmp with
+  OpenSSL, the full 33-suite test matrix green, an MSI built and installed,
+  and the installed app driven through its UI against the machine's own
+  SNMP service (Get/Next/Bulk/Walk plus received coldStart traps).
+
+### Fixed
+- **A fresh profile no longer carries heap garbage in its knobs.** The
+  profile's numeric members (max-repetitions, non-repeaters, retries,
+  timeout, security level, transport, the capability flags) had no
+  initializers, so a profile seeded on first start could hold any value -
+  on the rig's MSVC heap a negative max-repetitions, which made every
+  Bulk and Walk fail with "Bad value for max-repetitions" and, after one
+  dialog OK, persisted the garbage into the store. All members now start
+  from their documented defaults.
+- **Restarting the trap receiver no longer kills it.** The startup
+  restart (USM users arrive after the first listen) used to re-bind the
+  trap ports with the old sockets still held; Windows refuses the double
+  bind and the failure path then stopped the working first set - the
+  panel read "listening" with no sockets behind it. Linux tolerated the
+  double bind, which is why only the Windows round trip caught it. The
+  receiver is now recreated on every re-listen so the old sockets close
+  before the new ones bind.
+- **The agent simulator's notification sender signs with the key the
+  library expects.** It handed the raw un-localized Ku over as an
+  already-localized authentication key; a strict user lookup (upstream
+  net-snmp on Windows) refused the digest. The Ku now rides as the user
+  key and the library localizes it per RFC 3414 s2.6, the shape a real
+  manager must have.
+
 See `docs/history/changelog-legacy.txt` for the 0.x-1.2 history.
 
 ## [1.2] - 2017

@@ -38,13 +38,13 @@ d’état</em> signifie qu’elle a été envoyée et voici ce qui est revenu.</
     ou port erroné, UDP filtré — ou une communauté v1/v2c incorrecte, ce qui est
     indiscernable d’un agent hors service par conception du protocole. Vérifiez la
     communauté, ou passez à SNMPv3, où l’agent signale la nature de la panne.</td></tr>
-    <tr><td><code>Could not read the table: SNMP++: SNMP request timed
-    out</code></td><td>les mêmes échecs, lors de la lecture d’une table ; l’en-tête vient
-    de la MIB, les lignes sont absentes</td></tr>
-    <tr><td><code>Transport error: SNMP++: Transport operation failed —
-    connect failed: Connection refused</code></td><td>le profil est en
-    TCP ou TLS mais l’agent ne sert que UDP à cet endroit, ou le port est
-    incorrect</td></tr>
+    <tr><td><code>Timeout: no response from <em>address/port</em> after
+    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
+    column header</td><td>les mêmes défaillances, sur une lecture de table; l'en-tête provient de la MIB, les lignes n'y sont pas. Une lecture de table qui échoue pour une raison de protocole, dit l'agent nommé <code>Could not read the table:
+    <em>what failed</em></code></td></tr>
+    <tr><td><code>Transport error: <em>the engine's transport sentence,
+    e.g. a refused connect</em></code></td><td>le profil est en
+    TCP ou TLS mais l'agent ne sert qu'UDP là-bas, le port est     incorrect, ou la connexion a été refusée</td></tr>
 </table>
 <p>Les boîtes de dialogue de profil refusent une adresse ou un port inutilisable lorsque vous appuyez sur OK,
 avec un message indiquant le champ ; la requête ci-dessus est ce qui se produit lorsque
