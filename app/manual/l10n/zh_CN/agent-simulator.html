@@ -25,14 +25,16 @@ UDP、TCP 和 TLS 应答 SNMPv1 和 SNMPv2c 的 GET、GETNEXT 和 GETBULK 请求
     <a href="troubleshooting.html">故障排查</a>页面从客户端角度进行说明。</li>
     <li>演练 <a href="credentials.html">传输安全</a> 时使用
     证书，然后再将任何内容指向生产环境。</li>
-</ul>
-    <li>演练接收侧：将 <em>发送 Trap</em>
+<li>演练接收侧：将 <em>发送 Trap</em>
     部分指向监控系统或应用程序自带的
     <a href="traps.html">Trap 控制台</a>，并观察通知是否
     到达。</li>
+</ul>
 
 
 <h2>步骤</h2>
+<p>该对话框分为两侧。<em>Answers queries</em> 是模拟的代理程序：它在您指定的端口上监听，并应答携带您所设置的社区名的请求——将浏览器指向 <code>localhost</code> 和该端口即可查询它。<em>Sends traps</em> 是一个通知发起者，方向正好相反：它从不监听，只负责发送——默认发送到 <code>127.0.0.1:162</code>，也就是本应用程序自身的陷阱控制台，因此当您按下 <em>Send</em> 的那一刻，陷阱就会出现在 <em>Trap Receiver</em> 标签页中。</p>
+
 <ol>
     <li>通过“<em>工具 → SnmpB 代理模拟器…</em>”打开。窗口
     会在浏览器旁保持打开；关闭它会停止代理并
@@ -59,37 +61,26 @@ UDP、TCP 和 TLS 应答 SNMPv1 和 SNMPv2c 的 GET、GETNEXT 和 GETBULK 请求
 （类似 TCP 或 TLS 流被拆分的情况）；延迟调节项会将
 应答时间分布在最小值与最大值之间。</p>
 
-<h2>发送 Trap 和 Inform</h2>
-<p>“<em>发送 Trap</em>”部分是对监听器的镜像：
-同一对话框可以发送通知，因此无需真实设备即可
-演练 Trap 接收器。将其指向接收器的主机和
-端口（标准 Trap 端口为 162），选择 SNMP 版本，然后按
+<h2>发送 trap 和 inform</h2>
+<p><em>发送 trap</em> 组是<em>应答查询</em>的镜像:
+同一个对话框可以发送通知,因此无需真实设备即可对 trap 接收器进行演练。将其指向接收器的主机和
+端口(标准 trap 端口为 162),选择 SNMP 版本,然后按
 <em>发送</em>。</p>
 <ul>
-    <li><strong>v1 和 v2c</strong> 使用团体名
-    字段进行认证。 <strong>v3</strong> 以应用程序
-    <a href="usm.html">USM 表</a>中的用户身份发送 — 与 Trap
-    接收器认证所用的记录相同 — 且安全级别遵循
-    用户的认证和隐私协议。</li>
-    <li>该<em>通知</em> 预设项是 RFC
-    2578 的标准 trap（coldStart、warmStart、linkDown……）。 <em>自定义</em> 接受任意
-    OID——可以是点分数字形式，也可以是从已加载的 MIB 解析出的名称。v1
-    自定义 trap 还会携带特定代码和企业 OID，
-    以标识来源。</li>
-    <li><em>请求确认（inform）</em> 等待
-    接收方的应答并在日志中报告；trap 是
-    发后即忘的。始终未得到确认的 inform 会重试，
-    并最终报告为超时。</li>
-    <li><em>负载变量绑定</em> 为每个
-    通知添加额外变量，每行一个，格式为 <code>OID=type:value</code> ——
-    例如 <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
-    <li>故障调节项与监听器的一致：计数、通知之间的延迟范围，
-    以及 <em>每 N 个丢弃一个</em> 测试
-    接收方的超时与去重路径。 <em>发送</em> 变为
-    <em>停止</em> 在突发运行期间；每条通知、应答
-    和拒绝都会出现在事件日志中。</li>
-</ul>
-<h2>备注</h2>
+    <li><strong>v1 和 v2c</strong> 使用团体名字段进行身份验证。<strong>v3</strong> 以应用程序
+    <a href="usm.html">USM 表</a>中的用户身份发送——与 trap
+    接收器用于身份验证的是同一些记录——并且安全级别遵循该用户的认证和隐私协议。</li>
+    <li><em>通知</em>预设是 RFC
+    2578 的标准 trap(coldStart、warmStart、linkDown 等)。<em>自定义</em>可接受任意
+    OID——点分数字形式,或从已加载的 MIB 中解析出的名称。v1
+    自定义 trap 还会携带标识来源的特定代码和企业 OID。</li>
+    <li><em>请求确认(inform)</em>会等待接收器的应答并将其记录在日志中;而 trap 是
+    发送即忘。始终未获确认的 inform 会被重试,最终报告为超时。</li>
+    <li><em>载荷 varbind</em> 为每条通知添加额外的变量,每行一个,格式为 <code>OID=type:value</code>——
+    例如 <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>。</li>
+    <li>故障设置项与监听器的相同:一个计数、通知间的延迟范围,以及<em>每隔 N 个丢弃一个</em>,用于测试接收器的超时和去重路径。突发发送运行时,<em>发送</em>会变为
+    <em>停止</em>;每条通知、应答和拒绝都会显示在事件日志中。</li>
+</ul><h2>备注</h2>
 <ul>
     <li>该代理为只读：SET 请求不会得到应答，与
     真实代理上的只读团体行为完全一致。</li>

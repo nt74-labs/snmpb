@@ -26,14 +26,23 @@ mottagare du väljer.</p>
     från klientsidan.</li>
     <li>Öva <a href="credentials.html">transportsäkerhet</a> med
     certifikat innan du riktar något mot produktion.</li>
-</ul>
-    <li>Öva mottagarsidan: rikta avsnittet <em>Skickar traps</em>
+<li>Öva mottagarsidan: rikta avsnittet <em>Skickar traps</em>
     mot ett övervakningssystem eller mot programmets egen
     <a href="traps.html">trapkonsol</a> och se hur aviseringarna
     kommer in.</li>
+</ul>
 
 
 <h2>Procedur</h2>
+<p>Dialogen har två sidor. <em>Answers queries</em> är den simulerade
+agenten: den lyssnar på de portar du anger och besvarar förfrågningar som
+presentrar den community du ställer in — rikta webbläsaren mot
+<code>localhost</code> och den porten för att fråga den. <em>Sends traps</em>
+är en notifikationsupphovsman, i motsatt riktning: den lyssnar aldrig,
+den skickar bara — som standard till <code>127.0.0.1:162</code>,
+vilket är denna applikations egen trap-konsol, så att en trap landar i
+fliken <em>Trap Receiver</em> i samma ögonblick du trycker på <em>Send</em>.</p>
+
 <ol>
     <li>Öppna den med <em>Verktyg → SnmpB Agentsimulator…</em>. Fönstret
     ligger kvar bredvid webbläsaren; stänger du det stoppas agenten och
@@ -61,36 +70,36 @@ mottagare du väljer.</p>
 svarstiderna mellan ett minimum och ett maximum.</p>
 
 <h2>Skicka traps och informs</h2>
-<p>Avsnittet <em>Skicka traps</em> är spegelbilden av lyssnaren:
-samma dialog kan skicka notifikationer, så en trap-mottagare kan
-testas utan en riktig enhet. Peka den mot mottagarens värd och
-port (standardporten för trap är 162), välj SNMP-version och tryck
-<em>Skicka</em>.</p>
+<p>Gruppen <em>Skickar traps</em> är spegelbilden av
+<em>Besvarar förfrågningar</em>:
+samma dialogruta kan skicka notifikationer, så att en trap-mottagare kan
+testas utan en riktig enhet. Peka på mottagarens värd och
+port (standardtrappporten är 162), välj SNMP-versionen och tryck på
+<em>Send</em>.</p>
 <ul>
-    <li><strong>v1 och v2c</strong> autentiserar med community-
-    fältet. <strong>v3</strong> skickar som en användare från programmets
-    <a href="usm.html">USM-tabell</a> — samma poster som trap-
-    mottagaren autentiserar med — och säkerhetsnivån följer
-    användarens autentiserings- och sekretessprotokoll.</li>
-    <li>The <em>Notificationen</em> förinställningarna är standardtraps enligt RFC
-    2578 (coldStart, warmStart, linkDown, …). <em>Anpassad</em> tar valfritt
-    OID — numerisk punktnotation, eller ett namn som löses upp från de inlästa MIB:erna. En anpassad v1-trap
-    har också den specifika koden och enterprise-OID:et
-    som anger källan.</li>
-    <li><em>Begär bekräftelse (inform)</em> väntar på
-    mottagarens svar och rapporterar det i loggen; en trap är
-    fire-and-forget. En inform som aldrig bekräftas skickas om
-    och rapporteras till slut som timeout.</li>
-    <li><em>Varbinds i nyttolast</em> lägger till extra variabler i varje
+    <li><strong>v1 och v2c</strong> autentiserar med community-fältet.
+    <strong>v3</strong> skickar som en användare från applikationens
+    <a href="usm.html">USM-tabell</a> — samma poster som trap-mottagaren
+    autentiserar med — och säkerhetsnivån följer användarens
+    autentiserings- och krypteringsprotokoll.</li>
+    <li>Förinställningarna under <em>Notifikation</em> är standardtrapperna från RFC
+    2578 (coldStart, warmStart, linkDown, …). <em>Anpassad</em> tar vilken
+    OID som helst — numerisk med punkter, eller ett namn som slås upp från de inlästa MIB:erna. En v1-anpassad
+    trap bär också på den specifika koden och enterprise-OID:n som
+    namnger källan.</li>
+    <li><em>Begär bekräftelse (inform)</em> väntar på mottagarens
+    svar och redovisar det i loggen; en trap är
+    fire-and-forget. En inform som aldrig bekräftas försöks igen
+    och rapporteras till slut som tidsgränsen överskriden.</li>
+    <li><em>Nyttolast-varbinds</em> lägger till extra variabler i varje
     notifikation, en per rad som <code>OID=type:value</code> — till
     exempel <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
-    <li>Felinställningarna speglar lyssnarens: ett antal, ett fördröjningsintervall
-    mellan notifikationer och <em>Droppa var N:te</em> testa en
-    mottagares timeout- och dedupliceringsvägar. <em>Skicka</em> blir
-    <em>Stopp</em> medan en burst körs; varje notifiering, svar
-    och avslag visas i händelseloggen.</li>
-</ul>
-<h2>Anteckningar</h2>
+    <li>Felfinställningarna speglar lyssnarens: ett antal, ett
+    intervall mellan notifikationer och <em>Släpp var N:te</em> testar en
+    mottagares tidsgräns- och dedupliceringsvägar. <em>Send</em> blir
+    <em>Stop</em> medan en utskick pågår; varje notifikation, svar
+    och vägran visas i händelseloggen.</li>
+</ul><h2>Anteckningar</h2>
 <ul>
     <li>Agenten är skrivskyddad: SET-förfrågningar får inget svar, precis som
     en skrivskyddad community på en riktig agent skulle bete sig.</li>
