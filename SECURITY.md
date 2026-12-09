@@ -41,9 +41,9 @@ ports to be able to query it.
 | Component | State |
 |---|---|
 | Qt 6 | distro-maintained |
-| OpenSSL 3 | sole crypto backend (snmp++ 4.0.1 dropped libtomcrypt/libdes) |
-| snmp++ 4.0.2 | maintained by AGENT++; built from upstream source plus this project's audit patches (`patches/snmp++/`, each described in that directory's README) |
-| net-snmp 5.9 | the MIB compiler and value renderer; actively maintained, distro-packaged |
+| OpenSSL 3 | sole crypto backend (USM key derivation, TLS, the credential envelopes) |
+| net-snmp 5.9 | the single SNMP engine since ADR 0010: protocol (v1/v2c/v3, UDP/TCP/TLS), MIB compiler and value renderer; actively maintained, distro-packaged, built from upstream source plus this project's audit patches (`patches/net-snmp/`, each described in that directory's README) |
+| snmp++ 4.0.2 | **removed** in 2.0.0 (ADR 0010). The single net-snmp engine replaces it; the engine swap keeps snmp++'s file formats and user-visible error wordings as compatibility contracts; no code path links it any more |
 | libsmi 0.5.0 | **removed** in 2.0.0 (ADR 0001). Unmaintained since 2013 and affected by CVE-2026-111137 (out-of-bounds write in `smiValueAsString`); no code path links it any more, so the CVE does not apply |
 | Qwt 6.3 | **removed** — only the unfinished graph tab used it |
 

@@ -3,33 +3,33 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="160" />
+        <location filename="../agent.cpp" line="161" />
         <source>not listening</source>
         <translation>未监听</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="161" />
+        <location filename="../agent.cpp" line="162" />
         <source>reception disabled: %1</source>
         <translation>接收已禁用：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="163" />
+        <location filename="../agent.cpp" line="164" />
         <source>listening on %1</source>
         <translation>正在 %1 上监听</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="188" />
         <location filename="../agent.cpp" line="189" />
+        <location filename="../agent.cpp" line="190" />
         <source>Rejected</source>
         <translation>已拒绝</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="190" />
+        <location filename="../agent.cpp" line="191" />
         <source>Unknown</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="201" />
+        <location filename="../agent.cpp" line="202" />
         <source>Notification rejected: %1</source>
         <translation>通知被拒绝：%1</translation>
     </message>
@@ -38,7 +38,7 @@
         <translation type="vanished">%1 上的 Trap 接收已停止：套接字永久失效。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="299" />
+        <location filename="../agent.cpp" line="300" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -49,15 +49,15 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
 SNMPv3 请求仍可正常工作；计数器从零开始，因此，记住此客户端的代理可能会返回 NotInTimeWindow，直到重新学习此客户端为止。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="308" />
-        <location filename="../agent.cpp" line="326" />
-        <location filename="../agent.cpp" line="337" />
-        <location filename="../agent.cpp" line="694" />
+        <location filename="../agent.cpp" line="309" />
+        <location filename="../agent.cpp" line="327" />
+        <location filename="../agent.cpp" line="338" />
+        <location filename="../agent.cpp" line="695" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="318" />
+        <location filename="../agent.cpp" line="319" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -68,7 +68,7 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
 请修复该目录的权限。没有该计数器，代理在重启后可能会将此客户端的请求当作重放而拒绝。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="331" />
+        <location filename="../agent.cpp" line="332" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
@@ -77,8 +77,8 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 SNMPv1 和 v2c 不受影响；在修复此问题之前，SNMPv3 请求将失败。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="356" />
-        <location filename="../agent.cpp" line="370" />
+        <location filename="../agent.cpp" line="357" />
+        <location filename="../agent.cpp" line="371" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation>无法加载 USM 用户文件 %1（%2）。在重新输入用户之前，SNMPv3 请求将因 Unknown SecurityName 而失败。</translation>
     </message>
@@ -87,12 +87,12 @@ SNMPv1 和 v2c 不受影响；在修复此问题之前，SNMPv3 请求将失败�
         <translation type="vanished">SNMP 会话尚未就绪。请查看“日志”选项卡中的启动消息。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="710" />
+        <location filename="../agent.cpp" line="711" />
         <source>The OID of this request is not valid: %1</source>
         <translation>此请求的 OID 无效：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="719" />
+        <location filename="../agent.cpp" line="720" />
         <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation>TLS 配置文件“%1”要求使用 SNMPv3 (TSM)。请为此代理选择 SNMPv3。</translation>
     </message>
@@ -101,7 +101,7 @@ SNMPv1 和 v2c 不受影响；在修复此问题之前，SNMPv3 请求将失败�
         <translation type="vanished">无效的地址或 DNS 名称：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="753" />
+        <location filename="../agent.cpp" line="754" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
         <translation>无法使用配置文件“%1”的 TLS 设置：%2</translation>
     </message>
@@ -110,38 +110,38 @@ SNMPv1 和 v2c 不受影响；在修复此问题之前，SNMPv3 请求将失败�
         <translation type="vanished">无法建立配置文件“%1”的 TLS 上下文：%2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="869" />
+        <location filename="../agent.cpp" line="870" />
         <source>Could not send the %1 request: %2</source>
         <translation>无法发送 %1 请求：%2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1629" />
-        <location filename="../agent.cpp" line="1843" />
+        <location filename="../agent.cpp" line="1630" />
+        <location filename="../agent.cpp" line="1844" />
         <source>Query started</source>
         <translation>查询已开始</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1663" />
+        <location filename="../agent.cpp" line="1664" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation>完成：1 个请求，1 个对象 — 只有一个对象且其下无内容，因此使用了 GET。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1298" />
+        <location filename="../agent.cpp" line="1299" />
         <source>The response contained no variable bindings</source>
         <translation>响应中没有任何变量绑定</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1495" />
+        <location filename="../agent.cpp" line="1496" />
         <source>OID not increasing: the walk stopped at %1</source>
         <translation>OID 未递增：遍历在 %1 处停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1521" />
+        <location filename="../agent.cpp" line="1522" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation>在 %1 个请求、%2 个对象后停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1523" />
+        <location filename="../agent.cpp" line="1524" />
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation>完成：%1 个请求，%2 个对象</translation>
     </message>
@@ -190,197 +190,197 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
 请在配置文件的 SNMPv3 上下文字段中输入该代理的 engine ID。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="621" />
+        <location filename="../agent.cpp" line="622" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation>未构建请求：无法使用当前代理配置文件（请参见刚才显示的消息）。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="643" />
+        <location filename="../agent.cpp" line="644" />
         <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
         <translation>代理配置文件“%1”已不存在。请重新添加它，或从轮询中移除此序列。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="782" />
+        <location filename="../agent.cpp" line="783" />
         <source>The agent did not answer: %1</source>
         <translation>代理未响应：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="796" />
+        <location filename="../agent.cpp" line="797" />
         <source>The agent refused the request: %1</source>
         <translation>代理拒绝了请求：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="819" />
+        <location filename="../agent.cpp" line="820" />
         <source>End of MIB View</source>
         <translation>MIB 视图结束</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1004" />
+        <location filename="../agent.cpp" line="1005" />
         <source>INFORM not answered: %1</source>
         <translation>INFORM 未得到应答：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2122" />
+        <location filename="../agent.cpp" line="2123" />
         <source>Could not read the table: could not send %1</source>
         <translation>无法读取表：无法发送 %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2404" />
+        <location filename="../agent.cpp" line="2405" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation>在 %1 个请求、%2 行后停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1105" />
-        <location filename="../agent.cpp" line="1117" />
-        <location filename="../agent.cpp" line="1140" />
+        <location filename="../agent.cpp" line="1106" />
+        <location filename="../agent.cpp" line="1118" />
+        <location filename="../agent.cpp" line="1141" />
         <source>Loading %1…</source>
         <translation>正在加载 %1…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1253" />
-        <location filename="../agent.cpp" line="2091" />
+        <location filename="../agent.cpp" line="1254" />
+        <location filename="../agent.cpp" line="2092" />
         <source>Transport error: %1</source>
         <translation>传输错误：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1428" />
+        <location filename="../agent.cpp" line="1429" />
         <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>在 %1 处及其下无任何对象；代理的下一个对象是 %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1458" />
+        <location filename="../agent.cpp" line="1459" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation> — %1 是标量的节点；其实例为 %1.0</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1462" />
+        <location filename="../agent.cpp" line="1463" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation> — %1 是 %2 节点，不是实例；请使用 Get Next、Bulk 或 Walk 到达其下的实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1467" />
+        <location filename="../agent.cpp" line="1468" />
         <source>table</source>
         <translation>表</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1469" />
+        <location filename="../agent.cpp" line="1470" />
         <source>table column</source>
         <translation>表列</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1470" />
+        <location filename="../agent.cpp" line="1471" />
         <source>group</source>
         <translation>组</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1514" />
+        <location filename="../agent.cpp" line="1515" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>完成：0 个对象：代理在 %1 处及其下未返回任何内容。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1516" />
+        <location filename="../agent.cpp" line="1517" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>完成：0 个对象：%1。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1530" />
+        <location filename="../agent.cpp" line="1531" />
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation>，已合并 %1 个重复 OID</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1364" />
+        <location filename="../agent.cpp" line="1365" />
         <source>Set finished: %1 object(s)</source>
         <translation>设置完成：%1 个对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1366" />
+        <location filename="../agent.cpp" line="1367" />
         <source>Set failed: %1</source>
         <translation>设置失败：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1978" />
+        <location filename="../agent.cpp" line="1979" />
         <source>Aborting: the selection is not a table or a row</source>
         <translation>正在中止：所选内容不是表或行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1989" />
+        <location filename="../agent.cpp" line="1990" />
         <source>Aborting: the table has no row</source>
         <translation>正在中止：该表没有行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2013" />
+        <location filename="../agent.cpp" line="2014" />
         <source>Instance</source>
         <translation>实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2014" />
+        <location filename="../agent.cpp" line="2015" />
         <source>Collecting table objects…</source>
         <translation>正在收集表对象…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2228" />
+        <location filename="../agent.cpp" line="2229" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>OID 未递增：代理再次返回了 %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2322" />
-        <location filename="../agent.cpp" line="2350" />
+        <location filename="../agent.cpp" line="2323" />
+        <location filename="../agent.cpp" line="2351" />
         <source>not available</source>
         <translation>不可用</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2307" />
+        <location filename="../agent.cpp" line="2308" />
         <source>Could not read the table: %1</source>
         <translation>无法读取表：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1238" />
-        <location filename="../agent.cpp" line="2082" />
+        <location filename="../agent.cpp" line="1239" />
+        <location filename="../agent.cpp" line="2083" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation>超时：%1 在 %2 秒 × %3 次重试后无响应</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1257" />
-        <location filename="../agent.cpp" line="2093" />
+        <location filename="../agent.cpp" line="1258" />
+        <location filename="../agent.cpp" line="2094" />
         <source>No response received: %1</source>
         <translation>未收到响应：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2398" />
+        <location filename="../agent.cpp" line="2399" />
         <source>Finished: %1 row(s)</source>
         <translation>完成：%1 行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2465" />
+        <location filename="../agent.cpp" line="2466" />
         <source>Select the table instance to query</source>
         <translation>选择要查询的表实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2588" />
+        <location filename="../agent.cpp" line="2589" />
         <source>Type the table instance to query</source>
         <translation>输入要查询的表实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2595" />
+        <location filename="../agent.cpp" line="2596" />
         <source>Type an Instance</source>
         <translation>输入实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="813" />
-        <location filename="../agent.cpp" line="1353" />
-        <location filename="../agent.cpp" line="1440" />
+        <location filename="../agent.cpp" line="814" />
+        <location filename="../agent.cpp" line="1354" />
+        <location filename="../agent.cpp" line="1441" />
         <source>No Such Object</source>
         <translation>无此对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="816" />
-        <location filename="../agent.cpp" line="1355" />
-        <location filename="../agent.cpp" line="1442" />
+        <location filename="../agent.cpp" line="817" />
+        <location filename="../agent.cpp" line="1356" />
+        <location filename="../agent.cpp" line="1443" />
         <source>No Such Instance</source>
         <translation>无此实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2472" />
+        <location filename="../agent.cpp" line="2473" />
         <source>Select Instance</source>
         <translation>选择实例</translation>
     </message>
@@ -5720,66 +5720,66 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="95" />
-        <location filename="../snmpb.cpp" line="105" />
+        <location filename="../snmpb.cpp" line="96" />
+        <location filename="../snmpb.cpp" line="106" />
         <source>Unable to drop root privileges: %1</source>
         <translation>无法放弃 root 权限：%1</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="118" />
-        <location filename="../snmpb.cpp" line="138" />
-        <location filename="../snmpb.cpp" line="641" />
-        <location filename="../snmpb.cpp" line="704" />
+        <location filename="../snmpb.cpp" line="119" />
+        <location filename="../snmpb.cpp" line="139" />
+        <location filename="../snmpb.cpp" line="642" />
+        <location filename="../snmpb.cpp" line="705" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="442" />
+        <location filename="../snmpb.cpp" line="443" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>MIB 启动加载已完成，用时 %1 ms。日志选项卡会报告每次加载的时间花在何处（编译还是树构建）。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="476" />
+        <location filename="../snmpb.cpp" line="477" />
         <source>MIB Explorer</source>
         <translation>MIB 浏览器</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="523" />
+        <location filename="../snmpb.cpp" line="524" />
         <source>Query Results</source>
         <translation>查询结果</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="524" />
+        <location filename="../snmpb.cpp" line="525" />
         <source>Watches</source>
         <translation>监视项</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="525" />
+        <location filename="../snmpb.cpp" line="526" />
         <source>Polls</source>
         <translation>轮询</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="526" />
+        <location filename="../snmpb.cpp" line="527" />
         <source>Trap Receiver</source>
         <translation>Trap 接收器</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="527" />
+        <location filename="../snmpb.cpp" line="528" />
         <source>Log</source>
         <translation>日志</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="528" />
+        <location filename="../snmpb.cpp" line="529" />
         <source>Discovery</source>
         <translation>发现</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="529" />
+        <location filename="../snmpb.cpp" line="530" />
         <source>MIB Library</source>
         <translation>MIB 库</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="635" />
+        <location filename="../snmpb.cpp" line="636" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5788,27 +5788,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复该目录的权限，或将 XDG_CONFIG_HOME 指向你有权使用的目录。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="705" />
+        <location filename="../snmpb.cpp" line="706" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>要将界面语言切换为 %1 吗？应用程序将重新启动。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="759" />
+        <location filename="../snmpb.cpp" line="760" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>书签关联的代理 “%1” 已不存在；当前选定的代理仍会继续使用。请重新添加配置文件或编辑书签。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="775" />
+        <location filename="../snmpb.cpp" line="776" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>书签中的 OID %1 无法解析为已加载 MIB 模块中的对象。请加载其模块，或检查书签。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1006" />
-        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB 浏览器、MIB 编辑器和 Trap 接收器。&lt;/p&gt;&lt;p&gt;&lt;b&gt;版权所有&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt;（原作者）&lt;br&gt;项目主页：&lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;。原项目：&lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;，2004–2017。&lt;/p&gt;&lt;p&gt;&lt;b&gt;已实现的标准&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901、RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414、RFC 3416–3418&lt;br&gt;USM 加密 — AES、RFC 3826&lt;br&gt;USM 认证 — HMAC-SHA-2、RFC 7860&lt;br&gt;SMIv1 — RFC 1155、RFC 1212、RFC 1215&lt;br&gt;SMIv2 — RFC 2578、RFC 2579、RFC 2580&lt;br&gt;&lt;small&gt;VACM（RFC 3415）是代理端的访问控制模型，管理端应用程序并不实现该模型。&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;构建所用组件&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — MIB 编译器&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证&lt;/b&gt;&lt;br&gt;本程序是自由软件：你可以根据自由软件基金会发布的 GNU 通用公共许可证的条款重新分发和/或修改它，可选择许可证的第 2 版或（由你选择）任何更新的版本。&lt;br&gt;本程序的发布是希望它会有用，但不提供任何担保；甚至不提供适销性或特定用途适用性的默示担保。请参阅 GNU 通用公共许可证了解更多详情：&lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;。&lt;/p&gt;&lt;p&gt;&lt;b&gt;源码&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+        <location filename="../snmpb.cpp" line="1020" />
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB 浏览器、MIB 编辑器和 Trap 接收器。&lt;/p&gt;&lt;p&gt;&lt;b&gt;版权&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt;（原作者）&lt;br&gt;项目主页：&lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;。原始项目：&lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;，2004–2017。&lt;/p&gt;&lt;p&gt;&lt;b&gt;实现的标准&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901、RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414、RFC 3416–3418&lt;br&gt;USM 加密 — AES、RFC 3826&lt;br&gt;USM 认证 — HMAC-SHA-2、RFC 7860&lt;br&gt;基于 TCP 的 SNMP — RFC 3430&lt;br&gt;基于 TLS 的 SNMP — RFC 6353（TSM、RFC 5591）&lt;br&gt;Engine ID 发现 — RFC 5343&lt;br&gt;SMIv1 — RFC 1155、RFC 1212、RFC 1215&lt;br&gt;SMIv2 — RFC 2578、RFC 2579、RFC 2580&lt;br&gt;&lt;small&gt;VACM（RFC 3415）是代理侧的访问控制模型，管理应用程序不实现该模型。&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;使用以下组件构建&lt;/b&gt;&lt;br&gt;net-snmp %2 — &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — MIB 编译器&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证&lt;/b&gt;&lt;br&gt;本程序是自由软件：您可以依据自由软件基金会发布的 GNU 通用公共许可证条款重新分发和/或修改它，许可证版本为第 2 版或（您可选择）任何更高版本。&lt;br&gt;本程序的发布希望其有用，但不提供任何担保；甚至不提供适销性或特定用途适用性的默示担保。有关更多详细信息，请参阅 GNU 通用公共许可证：&lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;。&lt;/p&gt;&lt;p&gt;&lt;b&gt;源代码&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1064" />
+        <location filename="../snmpb.cpp" line="1081" />
         <source>About SnmpB</source>
         <translation>关于 SnmpB</translation>
     </message>

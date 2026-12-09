@@ -3,33 +3,33 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="160" />
+        <location filename="../agent.cpp" line="161" />
         <source>not listening</source>
         <translation>Pas à l'écoute</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="161" />
+        <location filename="../agent.cpp" line="162" />
         <source>reception disabled: %1</source>
         <translation>Réception désactivée : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="163" />
+        <location filename="../agent.cpp" line="164" />
         <source>listening on %1</source>
         <translation>À l'écoute sur %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="188" />
         <location filename="../agent.cpp" line="189" />
+        <location filename="../agent.cpp" line="190" />
         <source>Rejected</source>
         <translation>Rejeté</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="190" />
+        <location filename="../agent.cpp" line="191" />
         <source>Unknown</source>
         <translation>Inconnu</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="201" />
+        <location filename="../agent.cpp" line="202" />
         <source>Notification rejected: %1</source>
         <translation>Notification rejetée : %1</translation>
     </message>
@@ -38,7 +38,7 @@
         <translation type="vanished">La réception des traps sur %1 s'est arrêtée : la socket a échoué définitivement.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="299" />
+        <location filename="../agent.cpp" line="300" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -49,15 +49,15 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
 Les requêtes SNMPv3 fonctionnent toujours ; le compteur repart de zéro, donc un agent qui se souvient de ce client peut répondre NotInTimeWindow jusqu'à ce qu'il soit réappris.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="308" />
-        <location filename="../agent.cpp" line="326" />
-        <location filename="../agent.cpp" line="337" />
-        <location filename="../agent.cpp" line="694" />
+        <location filename="../agent.cpp" line="309" />
+        <location filename="../agent.cpp" line="327" />
+        <location filename="../agent.cpp" line="338" />
+        <location filename="../agent.cpp" line="695" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="318" />
+        <location filename="../agent.cpp" line="319" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -68,7 +68,7 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
 Corrigez les droits d'accès de ce répertoire. Sans le compteur, un agent peut considérer les requêtes de ce client comme des rejeux et les rejeter après un redémarrage.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="331" />
+        <location filename="../agent.cpp" line="332" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
@@ -77,8 +77,8 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 SNMPv1 et v2c ne sont pas affectés ; les requêtes SNMPv3 échoueront tant que ce n'est pas corrigé.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="356" />
-        <location filename="../agent.cpp" line="370" />
+        <location filename="../agent.cpp" line="357" />
+        <location filename="../agent.cpp" line="371" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation>Le fichier d'utilisateurs USM %1 n'a pas pu être chargé (%2). Les requêtes SNMPv3 échoueront avec Unknown SecurityName jusqu'à ce que les utilisateurs soient ressaisis.</translation>
     </message>
@@ -87,12 +87,12 @@ SNMPv1 et v2c ne sont pas affectés ; les requêtes SNMPv3 échoueront tant que 
         <translation type="vanished">La session SNMP n'est pas prête. Vérifiez le message de démarrage dans l'onglet Journal.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="710" />
+        <location filename="../agent.cpp" line="711" />
         <source>The OID of this request is not valid: %1</source>
         <translation>L'OID de cette requête n'est pas valide : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="719" />
+        <location filename="../agent.cpp" line="720" />
         <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation>Le profil TLS « %1 » nécessite SNMPv3 (TSM). Sélectionnez SNMPv3 pour cet agent.</translation>
     </message>
@@ -101,7 +101,7 @@ SNMPv1 et v2c ne sont pas affectés ; les requêtes SNMPv3 échoueront tant que 
         <translation type="vanished">Adresse ou nom DNS non valide : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="753" />
+        <location filename="../agent.cpp" line="754" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
         <translation>Les paramètres TLS du profil « %1 » ne peuvent pas être utilisés : %2</translation>
     </message>
@@ -110,38 +110,38 @@ SNMPv1 et v2c ne sont pas affectés ; les requêtes SNMPv3 échoueront tant que 
         <translation type="vanished">Impossible d'établir le contexte TLS du profil « %1 » : %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="869" />
+        <location filename="../agent.cpp" line="870" />
         <source>Could not send the %1 request: %2</source>
         <translation>Impossible d'envoyer la requête %1 : %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1629" />
-        <location filename="../agent.cpp" line="1843" />
+        <location filename="../agent.cpp" line="1630" />
+        <location filename="../agent.cpp" line="1844" />
         <source>Query started</source>
         <translation>Interrogation démarrée</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1663" />
+        <location filename="../agent.cpp" line="1664" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation>Terminé : 1 requête(s), 1 objet(s) — un seul objet sans rien en dessous, donc GET a été utilisé.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1298" />
+        <location filename="../agent.cpp" line="1299" />
         <source>The response contained no variable bindings</source>
         <translation>La réponse ne contenait aucune liaison de variables</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1495" />
+        <location filename="../agent.cpp" line="1496" />
         <source>OID not increasing: the walk stopped at %1</source>
         <translation>OID non croissant : le parcours s'est arrêté à %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1521" />
+        <location filename="../agent.cpp" line="1522" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation>Arrêté après %1 requête(s), %2 objet(s)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1523" />
+        <location filename="../agent.cpp" line="1524" />
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation>Terminé : %1 requête(s), %2 objet(s)</translation>
     </message>
@@ -190,197 +190,197 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
 Saisissez l'engine ID de l'agent dans le champ de contexte SNMPv3 du profil.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="621" />
+        <location filename="../agent.cpp" line="622" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation>La requête n'a pas été construite : le profil d'agent actuel ne peut pas être utilisé (voir le message qui vient d'être affiché).</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="643" />
+        <location filename="../agent.cpp" line="644" />
         <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
         <translation>Le profil d'agent « %1 » n'existe plus. Rajoutez-le ou supprimez cette série de l'interrogation.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="782" />
+        <location filename="../agent.cpp" line="783" />
         <source>The agent did not answer: %1</source>
         <translation>L'agent n'a pas répondu : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="796" />
+        <location filename="../agent.cpp" line="797" />
         <source>The agent refused the request: %1</source>
         <translation>L'agent a refusé la requête : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="819" />
+        <location filename="../agent.cpp" line="820" />
         <source>End of MIB View</source>
         <translation>Fin de la vue MIB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1004" />
+        <location filename="../agent.cpp" line="1005" />
         <source>INFORM not answered: %1</source>
         <translation>INFORM sans réponse : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2122" />
+        <location filename="../agent.cpp" line="2123" />
         <source>Could not read the table: could not send %1</source>
         <translation>Impossible de lire la table : impossible d'envoyer %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2404" />
+        <location filename="../agent.cpp" line="2405" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation>Arrêté après %1 requête(s), %2 ligne(s)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1105" />
-        <location filename="../agent.cpp" line="1117" />
-        <location filename="../agent.cpp" line="1140" />
+        <location filename="../agent.cpp" line="1106" />
+        <location filename="../agent.cpp" line="1118" />
+        <location filename="../agent.cpp" line="1141" />
         <source>Loading %1…</source>
         <translation>Chargement de %1…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1253" />
-        <location filename="../agent.cpp" line="2091" />
+        <location filename="../agent.cpp" line="1254" />
+        <location filename="../agent.cpp" line="2092" />
         <source>Transport error: %1</source>
         <translation>Erreur de transport : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1428" />
+        <location filename="../agent.cpp" line="1429" />
         <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>aucun objet à %1 ni en dessous ; le prochain objet de l’agent est %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1458" />
+        <location filename="../agent.cpp" line="1459" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation> — %1 est le nœud d’un scalaire ; son instance est %1.0</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1462" />
+        <location filename="../agent.cpp" line="1463" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation> — %1 est un nœud de type %2, pas une instance ; utilisez Get Next, Bulk ou Walk pour atteindre les instances situées en dessous</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1467" />
+        <location filename="../agent.cpp" line="1468" />
         <source>table</source>
         <translation>table</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1469" />
+        <location filename="../agent.cpp" line="1470" />
         <source>table column</source>
         <translation>colonne de table</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1470" />
+        <location filename="../agent.cpp" line="1471" />
         <source>group</source>
         <translation>groupe</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1514" />
+        <location filename="../agent.cpp" line="1515" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>Terminé : 0 objet(s) : l’agent n’a renvoyé aucun objet à %1 ni en dessous.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1516" />
+        <location filename="../agent.cpp" line="1517" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>Terminé : 0 objet(s) : %1.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1530" />
+        <location filename="../agent.cpp" line="1531" />
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation>, %1 doublon(s) d’OID fusionné(s)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1364" />
+        <location filename="../agent.cpp" line="1365" />
         <source>Set finished: %1 object(s)</source>
         <translation>Set terminé : %1 objet(s)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1366" />
+        <location filename="../agent.cpp" line="1367" />
         <source>Set failed: %1</source>
         <translation>Échec du Set : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1978" />
+        <location filename="../agent.cpp" line="1979" />
         <source>Aborting: the selection is not a table or a row</source>
         <translation>Abandon : la sélection n’est ni une table ni une ligne</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1989" />
+        <location filename="../agent.cpp" line="1990" />
         <source>Aborting: the table has no row</source>
         <translation>Abandon : la table ne contient aucune ligne</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2013" />
+        <location filename="../agent.cpp" line="2014" />
         <source>Instance</source>
         <translation>Instance</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2014" />
+        <location filename="../agent.cpp" line="2015" />
         <source>Collecting table objects…</source>
         <translation>Collecte des objets de la table…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2228" />
+        <location filename="../agent.cpp" line="2229" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>OID non croissant : l’agent a renvoyé %1 à nouveau</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2322" />
-        <location filename="../agent.cpp" line="2350" />
+        <location filename="../agent.cpp" line="2323" />
+        <location filename="../agent.cpp" line="2351" />
         <source>not available</source>
         <translation>non disponible</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2307" />
+        <location filename="../agent.cpp" line="2308" />
         <source>Could not read the table: %1</source>
         <translation>Impossible de lire la table : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1238" />
-        <location filename="../agent.cpp" line="2082" />
+        <location filename="../agent.cpp" line="1239" />
+        <location filename="../agent.cpp" line="2083" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation>Délai d’attente : aucune réponse de %1 après %2s x %3 tentatives</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1257" />
-        <location filename="../agent.cpp" line="2093" />
+        <location filename="../agent.cpp" line="1258" />
+        <location filename="../agent.cpp" line="2094" />
         <source>No response received: %1</source>
         <translation>Aucune réponse reçue : %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2398" />
+        <location filename="../agent.cpp" line="2399" />
         <source>Finished: %1 row(s)</source>
         <translation>Terminé : %1 ligne(s)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2465" />
+        <location filename="../agent.cpp" line="2466" />
         <source>Select the table instance to query</source>
         <translation>Sélectionnez l’instance de table à interroger</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2588" />
+        <location filename="../agent.cpp" line="2589" />
         <source>Type the table instance to query</source>
         <translation>Saisissez l’instance de table à interroger</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2595" />
+        <location filename="../agent.cpp" line="2596" />
         <source>Type an Instance</source>
         <translation>Saisir une instance</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="813" />
-        <location filename="../agent.cpp" line="1353" />
-        <location filename="../agent.cpp" line="1440" />
+        <location filename="../agent.cpp" line="814" />
+        <location filename="../agent.cpp" line="1354" />
+        <location filename="../agent.cpp" line="1441" />
         <source>No Such Object</source>
         <translation>Objet inexistant</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="816" />
-        <location filename="../agent.cpp" line="1355" />
-        <location filename="../agent.cpp" line="1442" />
+        <location filename="../agent.cpp" line="817" />
+        <location filename="../agent.cpp" line="1356" />
+        <location filename="../agent.cpp" line="1443" />
         <source>No Such Instance</source>
         <translation>Instance inexistante</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2472" />
+        <location filename="../agent.cpp" line="2473" />
         <source>Select Instance</source>
         <translation>Sélectionner une instance</translation>
     </message>
@@ -5732,66 +5732,66 @@ Saisissez l'engine ID de l'agent dans le champ de contexte SNMPv3 du profil.</tr
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="95" />
-        <location filename="../snmpb.cpp" line="105" />
+        <location filename="../snmpb.cpp" line="96" />
+        <location filename="../snmpb.cpp" line="106" />
         <source>Unable to drop root privileges: %1</source>
         <translation>Impossible d’abandonner les privilèges root : %1</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="118" />
-        <location filename="../snmpb.cpp" line="138" />
-        <location filename="../snmpb.cpp" line="641" />
-        <location filename="../snmpb.cpp" line="704" />
+        <location filename="../snmpb.cpp" line="119" />
+        <location filename="../snmpb.cpp" line="139" />
+        <location filename="../snmpb.cpp" line="642" />
+        <location filename="../snmpb.cpp" line="705" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="442" />
+        <location filename="../snmpb.cpp" line="443" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>Le chargement des MIB au démarrage s’est terminé en %1 ms. L’onglet Journal indique à quoi chaque chargement a consacré son temps (compilation ou construction de l’arbre).</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="476" />
+        <location filename="../snmpb.cpp" line="477" />
         <source>MIB Explorer</source>
         <translation>Explorateur MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="523" />
+        <location filename="../snmpb.cpp" line="524" />
         <source>Query Results</source>
         <translation>Résultats des requêtes</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="524" />
+        <location filename="../snmpb.cpp" line="525" />
         <source>Watches</source>
         <translation>Surveillances</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="525" />
+        <location filename="../snmpb.cpp" line="526" />
         <source>Polls</source>
         <translation>Interrogations</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="526" />
+        <location filename="../snmpb.cpp" line="527" />
         <source>Trap Receiver</source>
         <translation>Récepteur de traps</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="527" />
+        <location filename="../snmpb.cpp" line="528" />
         <source>Log</source>
         <translation>Journal</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="528" />
+        <location filename="../snmpb.cpp" line="529" />
         <source>Discovery</source>
         <translation>Découverte</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="529" />
+        <location filename="../snmpb.cpp" line="530" />
         <source>MIB Library</source>
         <translation>Bibliothèque MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="635" />
+        <location filename="../snmpb.cpp" line="636" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5800,27 +5800,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fermeture de SnmpB. Corrigez les autorisations de ce répertoire, ou faites pointer XDG_CONFIG_HOME vers un répertoire qui vous appartient.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="705" />
+        <location filename="../snmpb.cpp" line="706" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>Passer la langue de l’interface à %1 ? L’application redémarrera.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="759" />
+        <location filename="../snmpb.cpp" line="760" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>L’agent du signet « %1 » n’existe plus ; l’agent actuellement sélectionné reste utilisé. Ajoutez de nouveau le profil ou modifiez le signet.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="775" />
+        <location filename="../snmpb.cpp" line="776" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>L’OID mis en signet %1 ne correspond à aucun objet dans les modules MIB chargés. Chargez son module ou vérifiez le signet.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1006" />
-        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Navigateur MIB SNMP, éditeur MIB et récepteur de traps.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (auteur original)&lt;br&gt;Page du projet : &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Projet original : &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Normes implémentées&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Confidentialité USM — AES, RFC 3826&lt;br&gt;Authentification USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) est un modèle de contrôle d’accès côté agent et n’est pas implémenté par une application de gestion.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compilé avec&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — compilateur MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les termes de la licence publique générale GNU telle que publiée par la Free Software Foundation, soit la version 2 de la Licence, soit (à votre choix) toute version ultérieure.&lt;br&gt;Ce programme est distribué dans l’espoir qu’il sera utile, mais SANS AUCUNE GARANTIE ; sans même la garantie implicite de COMMERCIALISATION ou D’ADÉQUATION À UN USAGE PARTICULIER. Consultez la licence publique générale GNU pour plus de détails : &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+        <location filename="../snmpb.cpp" line="1020" />
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Navigateur MIB SNMP, éditeur MIB et récepteur de traps.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Droits d'auteur&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (auteur original)&lt;br&gt;Page du projet : &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Projet d'origine : &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Normes implémentées&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Confidentialité USM — AES, RFC 3826&lt;br&gt;Authentification USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP sur TCP — RFC 3430&lt;br&gt;SNMP sur TLS — RFC 6353 (TSM, RFC 5591)&lt;br&gt;Découverte de l'Engine ID — RFC 5343&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) est un modèle de contrôle d'accès côté agent et n'est pas implémenté par une application de gestion.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compilé avec&lt;/b&gt;&lt;br&gt;net-snmp %2 — &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — compilateur MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les termes de la licence publique générale GNU publiée par la Free Software Foundation, version 2 de la licence, ou (à votre choix) toute version ultérieure.&lt;br&gt;Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE GARANTIE, sans même la garantie implicite de COMMERCIALISATION ou D'ADÉQUATION À UN USAGE PARTICULIER. Consultez la licence publique générale GNU pour plus de détails : &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1064" />
+        <location filename="../snmpb.cpp" line="1081" />
         <source>About SnmpB</source>
         <translation>À propos de SnmpB</translation>
     </message>

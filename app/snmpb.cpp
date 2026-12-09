@@ -49,10 +49,11 @@
 
 #include "netsnmp_runtime.h"
 
-// Extensions describe the contents, not the old Unix-daemon habit: the two
-// files QSettings parses are INI, the two snmp++ writes itself are opaque
-// state. The settings proper are not files at all on macOS and Windows -- see
-// apppaths.h.
+// Extensions describe the contents, not the old Unix-daemon habit: the
+// two files QSettings parses are INI; boot_counter.dat and usm_users.dat
+// keep snmp++'s opaque formats (the migration contract: they predate the
+// engine swap and must stay readable across it -- ADR 0010). The settings
+// proper are not files at all on macOS and Windows -- see apppaths.h.
 #define BOOT_COUNTER_CONFIG_FILE "boot_counter.dat"
 #define USM_USERS_CONFIG_FILE    "usm_users.dat"
 #define AGENTS_CONFIG_FILE       "agents.ini"
@@ -1039,18 +1040,20 @@ void Snmpb::AboutBox(bool)
         "SNMPv3 &mdash; RFC 3411&ndash;3414, RFC 3416&ndash;3418<br>"
         "USM privacy &mdash; AES, RFC 3826<br>"
         "USM authentication &mdash; HMAC-SHA-2, RFC 7860<br>"
+        "SNMP over TCP &mdash; RFC 3430<br>"
+        "SNMP over TLS &mdash; RFC 6353 (TSM, RFC 5591)<br>"
+        "Engine ID discovery &mdash; RFC 5343<br>"
         "SMIv1 &mdash; RFC 1155, RFC 1212, RFC 1215<br>"
         "SMIv2 &mdash; RFC 2578, RFC 2579, RFC 2580<br>"
         "<small>VACM (RFC 3415) is an agent-side access-control model and is "
         "not implemented by a management application.</small></p>"
 
         "<p><b>Built with</b><br>"
-        "snmp++ %2 &mdash; "
-        "<a href=\"https://www.agentpp.com\">agentpp.com</a><br>"
+        "net-snmp %2 (SNMP engine and MIB compiler) &mdash; "
+        "<a href=\"https://www.net-snmp.org\">net-snmp.org</a><br>"
         "OpenSSL %3 &mdash; "
         "<a href=\"https://www.openssl.org\">openssl.org</a><br>"
-        "%4 %5 &mdash; MIB compiler<br>"
-        "Qt %6 &mdash; <a href=\"https://www.qt.io\">qt.io</a></p>"
+        "Qt %4 &mdash; <a href=\"https://www.qt.io\">qt.io</a></p>"
 
         "<p><b>Licence</b><br>"
         "This program is free software: you can redistribute it and/or modify "
@@ -1070,8 +1073,6 @@ void Snmpb::AboutBox(bool)
         .arg(SNMPB_VERSION_STRING)
         .arg(NetSnmpRuntime::LibraryVersion())
         .arg(QString::fromLatin1(OPENSSL_VERSION_TEXT).section(QChar(32), 1, 1))
-        .arg(Mib()->Name())
-        .arg(Mib()->Version())
         .arg(QT_VERSION_STR);
 
     QMessageBox::about(MainWindow(), tr("About SnmpB"), body);

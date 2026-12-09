@@ -3,33 +3,33 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="160" />
+        <location filename="../agent.cpp" line="161" />
         <source>not listening</source>
         <translation>не прослуховується</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="161" />
+        <location filename="../agent.cpp" line="162" />
         <source>reception disabled: %1</source>
         <translation>приймання вимкнено: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="163" />
+        <location filename="../agent.cpp" line="164" />
         <source>listening on %1</source>
         <translation>прослуховування на %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="188" />
         <location filename="../agent.cpp" line="189" />
+        <location filename="../agent.cpp" line="190" />
         <source>Rejected</source>
         <translation>Відхилено</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="190" />
+        <location filename="../agent.cpp" line="191" />
         <source>Unknown</source>
         <translation>Невідомо</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="201" />
+        <location filename="../agent.cpp" line="202" />
         <source>Notification rejected: %1</source>
         <translation>Сповіщення відхилено: %1</translation>
     </message>
@@ -38,7 +38,7 @@
         <translation type="vanished">Приймання трапів на %1 зупинено: сокет остаточно вийшов з ладу.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="299" />
+        <location filename="../agent.cpp" line="300" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -49,15 +49,15 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
 Запити SNMPv3 усе ще працюють; лічильник починається з нуля, тому агент, який пам’ятає цей клієнт, може відповідати NotInTimeWindow, доки агент не оновить дані про цей клієнт.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="308" />
-        <location filename="../agent.cpp" line="326" />
-        <location filename="../agent.cpp" line="337" />
-        <location filename="../agent.cpp" line="694" />
+        <location filename="../agent.cpp" line="309" />
+        <location filename="../agent.cpp" line="327" />
+        <location filename="../agent.cpp" line="338" />
+        <location filename="../agent.cpp" line="695" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="318" />
+        <location filename="../agent.cpp" line="319" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -68,7 +68,7 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
 Виправте дозволи цього каталогу. Без лічильника агент може відхиляти запити цього клієнта як повторні після перезапуску.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="331" />
+        <location filename="../agent.cpp" line="332" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
@@ -77,8 +77,8 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 На SNMPv1 і v2c це не впливає; запити SNMPv3 не працюватимуть, доки це не буде виправлено.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="356" />
-        <location filename="../agent.cpp" line="370" />
+        <location filename="../agent.cpp" line="357" />
+        <location filename="../agent.cpp" line="371" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation>Не вдалося завантажити файл користувачів USM %1 (%2). Запити SNMPv3 завершуватимуться помилкою Unknown SecurityName, доки користувачів не буде введено повторно.</translation>
     </message>
@@ -87,12 +87,12 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
         <translation type="vanished">Сеанс SNMP не готовий. Перевірте повідомлення запуску на вкладці «Журнал».</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="710" />
+        <location filename="../agent.cpp" line="711" />
         <source>The OID of this request is not valid: %1</source>
         <translation>OID цього запиту недійсний: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="719" />
+        <location filename="../agent.cpp" line="720" />
         <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation>Профіль TLS "%1" потребує SNMPv3 (TSM). Виберіть SNMPv3 для цього агента.</translation>
     </message>
@@ -101,7 +101,7 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
         <translation type="vanished">Недійсна адреса або ім’я DNS: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="753" />
+        <location filename="../agent.cpp" line="754" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
         <translation>Параметри TLS профілю "%1" неможливо використати: %2</translation>
     </message>
@@ -110,38 +110,38 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
         <translation type="vanished">Не вдалося створити контекст TLS для профілю "%1": %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="869" />
+        <location filename="../agent.cpp" line="870" />
         <source>Could not send the %1 request: %2</source>
         <translation>Не вдалося надіслати запит %1: %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1629" />
-        <location filename="../agent.cpp" line="1843" />
+        <location filename="../agent.cpp" line="1630" />
+        <location filename="../agent.cpp" line="1844" />
         <source>Query started</source>
         <translation>Запит розпочато</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1663" />
+        <location filename="../agent.cpp" line="1664" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation>Завершено: 1 запит, 1 об’єкт — єдиний об’єкт без вкладених, тому використано GET.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1298" />
+        <location filename="../agent.cpp" line="1299" />
         <source>The response contained no variable bindings</source>
         <translation>Відповідь не містила прив’язок змінних</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1495" />
+        <location filename="../agent.cpp" line="1496" />
         <source>OID not increasing: the walk stopped at %1</source>
         <translation>OID не зростає: обхід зупинено на %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1521" />
+        <location filename="../agent.cpp" line="1522" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation>Зупинено після %1 запит(ів), %2 об’єкт(ів)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1523" />
+        <location filename="../agent.cpp" line="1524" />
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation>Завершено: %1 запит(ів), %2 об’єкт(ів)</translation>
     </message>
@@ -190,197 +190,197 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
 Введіть engine ID агента в полі контексту SNMPv3 профілю.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="621" />
+        <location filename="../agent.cpp" line="622" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation>Запит не було сформовано: поточний профіль агента не вдається використати (див. щойно показане повідомлення).</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="643" />
+        <location filename="../agent.cpp" line="644" />
         <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
         <translation>Профіль агента "%1" більше не існує. Додайте його знову або вилучіть цю серію з опитування.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="782" />
+        <location filename="../agent.cpp" line="783" />
         <source>The agent did not answer: %1</source>
         <translation>Агент не відповів: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="796" />
+        <location filename="../agent.cpp" line="797" />
         <source>The agent refused the request: %1</source>
         <translation>Агент відхилив запит: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="819" />
+        <location filename="../agent.cpp" line="820" />
         <source>End of MIB View</source>
         <translation>End of MIB View</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1004" />
+        <location filename="../agent.cpp" line="1005" />
         <source>INFORM not answered: %1</source>
         <translation>INFORM не отримав відповіді: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2122" />
+        <location filename="../agent.cpp" line="2123" />
         <source>Could not read the table: could not send %1</source>
         <translation>Не вдалося прочитати таблицю: не вдалося надіслати %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2404" />
+        <location filename="../agent.cpp" line="2405" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation>Зупинено після %1 запит(ів), %2 рядк(ів)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1105" />
-        <location filename="../agent.cpp" line="1117" />
-        <location filename="../agent.cpp" line="1140" />
+        <location filename="../agent.cpp" line="1106" />
+        <location filename="../agent.cpp" line="1118" />
+        <location filename="../agent.cpp" line="1141" />
         <source>Loading %1…</source>
         <translation>Завантаження %1…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1253" />
-        <location filename="../agent.cpp" line="2091" />
+        <location filename="../agent.cpp" line="1254" />
+        <location filename="../agent.cpp" line="2092" />
         <source>Transport error: %1</source>
         <translation>Помилка транспорту: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1428" />
+        <location filename="../agent.cpp" line="1429" />
         <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>немає нічого на рівні %1 або нижче; наступний об'єкт агента — %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1458" />
+        <location filename="../agent.cpp" line="1459" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation> — %1 — це вузол скаляра; його екземпляр — %1.0</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1462" />
+        <location filename="../agent.cpp" line="1463" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation> — %1 — це вузол типу %2, а не екземпляр; використовуйте Get Next, Bulk або Walk, щоб дістатися до екземплярів під ним</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1467" />
+        <location filename="../agent.cpp" line="1468" />
         <source>table</source>
         <translation>таблиця</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1469" />
+        <location filename="../agent.cpp" line="1470" />
         <source>table column</source>
         <translation>стовпець таблиці</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1470" />
+        <location filename="../agent.cpp" line="1471" />
         <source>group</source>
         <translation>група</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1514" />
+        <location filename="../agent.cpp" line="1515" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>Завершено: 0 об'єктів: агент не повернув нічого на рівні %1 або нижче.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1516" />
+        <location filename="../agent.cpp" line="1517" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>Завершено: 0 об'єктів: %1.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1530" />
+        <location filename="../agent.cpp" line="1531" />
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation>, %1 дубльованих OID згорнуто</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1364" />
+        <location filename="../agent.cpp" line="1365" />
         <source>Set finished: %1 object(s)</source>
         <translation>Завершено Set: %1 об'єктів</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1366" />
+        <location filename="../agent.cpp" line="1367" />
         <source>Set failed: %1</source>
         <translation>Помилка Set: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1978" />
+        <location filename="../agent.cpp" line="1979" />
         <source>Aborting: the selection is not a table or a row</source>
         <translation>Скасування: вибране не є таблицею або рядком</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1989" />
+        <location filename="../agent.cpp" line="1990" />
         <source>Aborting: the table has no row</source>
         <translation>Скасування: у таблиці немає жодного рядка</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2013" />
+        <location filename="../agent.cpp" line="2014" />
         <source>Instance</source>
         <translation>Екземпляр</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2014" />
+        <location filename="../agent.cpp" line="2015" />
         <source>Collecting table objects…</source>
         <translation>Збирання об'єктів таблиці…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2228" />
+        <location filename="../agent.cpp" line="2229" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>OID не зростає: агент знову повернув %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2322" />
-        <location filename="../agent.cpp" line="2350" />
+        <location filename="../agent.cpp" line="2323" />
+        <location filename="../agent.cpp" line="2351" />
         <source>not available</source>
         <translation>недоступно</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2307" />
+        <location filename="../agent.cpp" line="2308" />
         <source>Could not read the table: %1</source>
         <translation>Не вдалося прочитати таблицю: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1238" />
-        <location filename="../agent.cpp" line="2082" />
+        <location filename="../agent.cpp" line="1239" />
+        <location filename="../agent.cpp" line="2083" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation>Тайм-аут: немає відповіді від %1 після %2 с x %3 повторів</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1257" />
-        <location filename="../agent.cpp" line="2093" />
+        <location filename="../agent.cpp" line="1258" />
+        <location filename="../agent.cpp" line="2094" />
         <source>No response received: %1</source>
         <translation>Відповіді не отримано: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2398" />
+        <location filename="../agent.cpp" line="2399" />
         <source>Finished: %1 row(s)</source>
         <translation>Завершено: %1 рядків</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2465" />
+        <location filename="../agent.cpp" line="2466" />
         <source>Select the table instance to query</source>
         <translation>Виберіть екземпляр таблиці для запиту</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2588" />
+        <location filename="../agent.cpp" line="2589" />
         <source>Type the table instance to query</source>
         <translation>Введіть екземпляр таблиці для запиту</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2595" />
+        <location filename="../agent.cpp" line="2596" />
         <source>Type an Instance</source>
         <translation>Введіть екземпляр</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="813" />
-        <location filename="../agent.cpp" line="1353" />
-        <location filename="../agent.cpp" line="1440" />
+        <location filename="../agent.cpp" line="814" />
+        <location filename="../agent.cpp" line="1354" />
+        <location filename="../agent.cpp" line="1441" />
         <source>No Such Object</source>
         <translation>Немає такого об'єкта</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="816" />
-        <location filename="../agent.cpp" line="1355" />
-        <location filename="../agent.cpp" line="1442" />
+        <location filename="../agent.cpp" line="817" />
+        <location filename="../agent.cpp" line="1356" />
+        <location filename="../agent.cpp" line="1443" />
         <source>No Such Instance</source>
         <translation>Немає такого екземпляра</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2472" />
+        <location filename="../agent.cpp" line="2473" />
         <source>Select Instance</source>
         <translation>Виберіть екземпляр</translation>
     </message>
@@ -5744,66 +5744,66 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="95" />
-        <location filename="../snmpb.cpp" line="105" />
+        <location filename="../snmpb.cpp" line="96" />
+        <location filename="../snmpb.cpp" line="106" />
         <source>Unable to drop root privileges: %1</source>
         <translation>Не вдалося скинути привілеї root: %1</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="118" />
-        <location filename="../snmpb.cpp" line="138" />
-        <location filename="../snmpb.cpp" line="641" />
-        <location filename="../snmpb.cpp" line="704" />
+        <location filename="../snmpb.cpp" line="119" />
+        <location filename="../snmpb.cpp" line="139" />
+        <location filename="../snmpb.cpp" line="642" />
+        <location filename="../snmpb.cpp" line="705" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="442" />
+        <location filename="../snmpb.cpp" line="443" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>Початкове завантаження MIB завершено за %1 мс. Вкладка «Журнал» повідомляє, на що витрачався час під час кожного завантаження (компіляція чи побудова дерева).</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="476" />
+        <location filename="../snmpb.cpp" line="477" />
         <source>MIB Explorer</source>
         <translation>Провідник MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="523" />
+        <location filename="../snmpb.cpp" line="524" />
         <source>Query Results</source>
         <translation>Результати запитів</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="524" />
+        <location filename="../snmpb.cpp" line="525" />
         <source>Watches</source>
         <translation>Спостереження</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="525" />
+        <location filename="../snmpb.cpp" line="526" />
         <source>Polls</source>
         <translation>Опитування</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="526" />
+        <location filename="../snmpb.cpp" line="527" />
         <source>Trap Receiver</source>
         <translation>Приймач пасток</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="527" />
+        <location filename="../snmpb.cpp" line="528" />
         <source>Log</source>
         <translation>Журнал</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="528" />
+        <location filename="../snmpb.cpp" line="529" />
         <source>Discovery</source>
         <translation>Виявлення</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="529" />
+        <location filename="../snmpb.cpp" line="530" />
         <source>MIB Library</source>
         <translation>Бібліотека MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="635" />
+        <location filename="../snmpb.cpp" line="636" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5812,27 +5812,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 Профілі, шляхи MIB і розкладку вікон буде втрачено після виходу SnmpB. Виправте дозволи цього каталогу або спрямуйте XDG_CONFIG_HOME на каталог, який належить вам.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="705" />
+        <location filename="../snmpb.cpp" line="706" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>Перемкнути мову інтерфейсу на %1? Програма перезапуститься.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="759" />
+        <location filename="../snmpb.cpp" line="760" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>Агент закладки "%1" більше не існує; наразі вибраний агент залишиться активним. Додайте профіль повторно або відредагуйте закладку.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="775" />
+        <location filename="../snmpb.cpp" line="776" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>OID %1 із закладки не вказує на об’єкт у завантажених модулях MIB. Завантажте його модуль або перевірте закладку.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1006" />
-        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;snmp++ %2 &amp;mdash; &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Браузер MIB SNMP, редактор MIB і приймач пасток.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Авторські права&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (первісний автор)&lt;br&gt;Сторінка проєкту: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Оригінальний проєкт: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Реалізовані стандарти&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Конфіденційність USM — AES, RFC 3826&lt;br&gt;Автентифікація USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) — це модель контролю доступу на боці агента, і вона не реалізується застосунком керування.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Створено за допомогою&lt;/b&gt;&lt;br&gt;snmp++ %2 — &lt;a href="https://www.agentpp.com"&gt;agentpp.com&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — компілятор MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ліцензія&lt;/b&gt;&lt;br&gt;Ця програма є вільним програмним забезпеченням: ви можете розповсюджувати її та/або змінювати її на умовах GNU General Public License, опублікованої Фондом вільного програмного забезпечення, версії 2 Ліцензії або (за вашим вибором) будь-якої пізнішої версії.&lt;br&gt;Ця програма розповсюджується з надією, що вона буде корисною, але БЕЗ БУДЬ-ЯКИХ ГАРАНТІЙ; навіть без неявної гарантії КОМЕРЦІЙНОЇ ПРИДАТНОСТІ або ПРИДАТНОСТІ ДЛЯ ПЕВНОЇ МЕТИ. Докладніше див. GNU General Public License: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Вихідний код&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+        <location filename="../snmpb.cpp" line="1020" />
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Переглядач MIB для SNMP, редактор MIB і приймач трапів.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Авторське право&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href='mailto:nikos.toutou@protonmail.com'&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href='mailto:snmpb1@gmail.com'&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (первісний автор)&lt;br&gt;Домашня сторінка проєкту: &lt;a href='https://github.com/nt74/snmpb'&gt;github.com/nt74/snmpb&lt;/a&gt;. Оригінальний проєкт: &lt;a href='https://sourceforge.net/projects/snmpb/'&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Реалізовані стандарти&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Конфіденційність USM — AES, RFC 3826&lt;br&gt;Автентифікація USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP через TCP — RFC 3430&lt;br&gt;SNMP через TLS — RFC 6353 (TSM, RFC 5591)&lt;br&gt;Виявлення engine ID — RFC 5343&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) — це модель контролю доступу на боці агента, і вона не реалізується застосунком керування.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Створено з використанням&lt;/b&gt;&lt;br&gt;net-snmp %2 — &lt;a href='https://www.net-snmp.org'&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href='https://www.openssl.org'&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — компілятор MIB&lt;br&gt;Qt %6 — &lt;a href='https://www.qt.io'&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ліцензія&lt;/b&gt;&lt;br&gt;Ця програма є вільним програмним забезпеченням: ви можете поширювати її та/або змінювати її на умовах GNU General Public License, опублікованої Free Software Foundation, версії 2 Ліцензії або (за вашим вибором) будь-якої пізнішої версії.&lt;br&gt;Ця програма поширюється в надії, що вона буде корисною, але БЕЗ БУДЬ-ЯКИХ ГАРАНТІЙ; навіть без непрямої гарантії ПРИДАТНОСТІ ДО ПРОДАЖУ або ПРИДАТНОСТІ ДЛЯ ПЕВНОЇ МЕТИ. Докладніше див. у GNU General Public License: &lt;a href='https://www.gnu.org/licenses/old-licenses/gpl-2.0.html'&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Джерельний код&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1064" />
+        <location filename="../snmpb.cpp" line="1081" />
         <source>About SnmpB</source>
         <translation>Про SnmpB</translation>
     </message>
