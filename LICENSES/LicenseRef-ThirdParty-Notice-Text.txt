@@ -2,7 +2,7 @@ Bundled third-party notice texts
 
 The files under packaging/licenses/ are the licence and notice texts of
 the third-party components that SnmpB's artefacts redistribute: Qt,
-ICU, OpenSSL, net-snmp and snmp++.
+ICU, OpenSSL and net-snmp.
 
 Each text is the upstream notice, verbatim; copyright in each belongs
 to the holder named inside it, and the text carries its own terms.
