@@ -9,7 +9,7 @@
 //
 // The wire side is net-snmp on purpose (ADR 0010): this is the same
 // ground apps/snmptrap.c stands on, and the first wire code in the
-// application that is not snmp++. The v1/v2c/v3 shapes, the engine
+// application that is not engine-neutral. The v1/v2c/v3 shapes, the engine
 // identity rules and the inform retransmission behaviour were measured
 // in spike S4 before any of this was written.
 
@@ -29,7 +29,7 @@ enum class NotificationVersion { V1, V2c, V3 };
 
 // The USM protocols, engine-neutral: the dialog maps the app's USM
 // table's constants onto these, and each engine maps them onto its own
-// arrays (snmp++'s in the stage-1 adapter, net-snmp's here).
+// arrays (here: net-snmp's).
 enum class AuthProto { None, Md5, Sha1, Sha224, Sha256, Sha384, Sha512 };
 enum class PrivProto { None, Des, Aes128, Aes192, Aes256 };
 

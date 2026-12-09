@@ -157,9 +157,9 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
 
     // Loop & load all stored USM profiles. The store's records are the
     // source of truth (stage 6a-4): the dialog reads the same
-    // snmp++-format user file the startup and the engine's SeedUsers
-    // parse - six hex/text lines per user. The engine's own USM table
-    // is gone with the snmp++ session.
+    // snmp++-format user file the startup and the engine's user
+    // seeding parse - six hex/text lines per user. The engine keeps no
+    // second copy: it seeds from this file per identity.
     currentprofile = nullptr;
 
     int numusers = 0;
@@ -196,7 +196,7 @@ void USMProfileManager::Execute ()
     }
 
     // Same rule as the agent profiles: the setters write into the live list,
-    // and Cancel must put it back. The snmp++ table and the file are only
+    // and Cancel must put it back. The user table and the file are only
     // touched on accept, so restoring the list is the whole revert.
     const QString selected = currentprofile ? currentprofile->GetName() : QString();
     const QVector<USMProfileState> before = SnapshotUsers();

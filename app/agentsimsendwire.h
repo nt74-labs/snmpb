@@ -4,12 +4,11 @@
 // The notification sender's wire glue: the net-snmp calls behind the
 // "Sends traps" section, in one translation unit of their own.
 //
-// snmp++ and net-snmp cannot share a translation unit: both define the
-// classic snmp_pdu/variable_list structs and a snmp_callback typedef
-// (snmp++ vendors its own copies). The dialog works on the model's
-// forward declarations and this unit carries the only net-snmp
-// includes in the sender's path -- the same rule the stage-5 manager
-// adapter will live by.
+// The library's C headers stay isolated here: net-snmp's
+// snmp_pdu/variable_list structs and its snmp_callback typedef do not
+// belong in the dialog's TU. The dialog works on the model's forward
+// declarations and this unit carries the only net-snmp includes in the
+// sender's path -- the same rule the manager adapter lives by.
 
 #ifndef AGENTSIMSENDWIRE_H
 #define AGENTSIMSENDWIRE_H

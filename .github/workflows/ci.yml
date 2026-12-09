@@ -162,7 +162,7 @@ jobs:
 
       # Quota: the runner image is fresh every run, so the Qt archive
       # (about 1 GB from the Qt mirrors), the vcpkg-built OpenSSL and the
-      # source builds of net-snmp and snmp++ otherwise cost the same
+      # source builds of net-snmp otherwise cost the same
       # minutes on every push. Restore before the steps, save after.
       - name: Cache Qt 6.12.1 (msvc2022_64)
         id: cache-qt

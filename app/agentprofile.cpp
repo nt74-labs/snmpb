@@ -1529,7 +1529,7 @@ void AgentProfile::SetContextEngineID()
     // RFC 3411 section 3.2: snmpEngineID is 5..32 octets. The field holds
     // hex text (the app's own engine ID and the TLS discovery result are
     // shown the same way); the send site decodes it to the octets that go
-    // on the wire. Empty stays legal: snmp++ then fills the context
+    // on the wire. Empty stays legal: the engine then fills the context
     // engine ID from discovery.
     const QString text = ap->ContextEngineID->text().trimmed();
     QString why;

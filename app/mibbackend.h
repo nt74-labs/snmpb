@@ -188,7 +188,7 @@ public:
     virtual QString Name() const = 0;
 
     // Numeric OID as sub-identifiers. SnmpB needs both forms: the components
-    // for snmp++ (which takes unsigned longs, not a string) and the dotted
+    // for callers that want unsigned longs, not a string, and the dotted
     // string for display and for Oid.
     virtual QVector<quint32> Subids() const = 0;
     virtual QString OidString() const = 0;

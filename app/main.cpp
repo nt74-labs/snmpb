@@ -72,7 +72,7 @@ int main( int argc, char ** argv )
     // into libcrypto itself and never needs the directory. Otherwise the
     // placement has to happen here: after QApplication exists
     // (applicationDirPath() needs it) but before Snmpb is constructed,
-    // because that is where snmp++ initialises OpenSSL. Without it,
+    // because that is where the SNMP engine initialises OpenSSL. Without it,
     // SNMPv3 DES -- the only privacy protocol some agents offer --
     // fails at connect time on a machine that has no OpenSSL of its own.
     {
@@ -220,7 +220,7 @@ int main( int argc, char ** argv )
 
         // Automated-run hook (resource measurements, sanitizer leak checks).
         // SNMPB_AUTO_QUIT_MS=<milliseconds> quits through the normal
-        // exit path -- destructors, snmp++/net-snmp finalisation, LeakSanitizer
+        // exit path -- destructors, the engine's finalisation, LeakSanitizer
         // -- after the delay, instead of waiting for a window close that a
         // headless harness cannot always deliver. Inert unless the variable
         // is set; the same pattern as SNMPB_FOCUS_TRACE.

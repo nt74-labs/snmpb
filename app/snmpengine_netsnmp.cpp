@@ -154,8 +154,8 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
             *error = QObject::tr("The TLS transport requires SNMPv3");
             return false;
         }
-        // The deep PEM/key validation stays with the snmp++ adapter's
-        // driver (tlssupport.cpp owns the OpenSSL helpers); here the
+        // The deep PEM/key validation runs in the profile dialog
+        // (tlssettings/tlssupport own the OpenSSL helpers); here the
         // gate is the material's existence, which is what a wrong
         // profile trips first.
         if (!QFileInfo::exists(target.tls.certFile) ||
@@ -378,8 +378,9 @@ EngineStatus NetSnmpEngine::SendBlocking(const EnginePdu &request,
         }
     }
 
-    // A SET carries the write community (the snmp++ adapter's CTarget
-    // keeps both; the open session's community swaps for the call).
+    // A SET carries the write community: the open session's community
+    // swaps for the SET call and is restored afterwards (a bound
+    // session has one community slot).
     const bool is_set = request.type == EnginePduType::Set;
     QByteArray write_community;
     u_char *saved_community = nullptr;

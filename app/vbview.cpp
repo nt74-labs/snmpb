@@ -76,7 +76,7 @@ ValueFormatting::View VbValueView(const MibNodeInfo *node,
             case SyntaxTags::Opaque:
             case SyntaxTags::IpAddress:
             {
-                // Both print as text in snmp++; an IpAddress deserves the
+                // Both print as text; an IpAddress deserves the
                 // address kind so a caller can treat it as one.
                 const QString printable = vb.printable;
 

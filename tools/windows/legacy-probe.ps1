@@ -7,8 +7,8 @@
 # libcrypto loads at run time from the directory OPENSSL_MODULES names, else
 # from its compiled-in build prefix, which is not the one a user has. The
 # application points OPENSSL_MODULES at its own bin directory
-# (app/main.cpp); this script checks the exact call sequence snmp++ uses for
-# DES (src/auth_priv.cpp): OSSL_PROVIDER_load("legacy") followed by
+# (app/main.cpp); this script checks the exact call sequence the SNMP
+# stack's DES path uses: OSSL_PROVIDER_load("legacy") followed by
 # EVP_CIPHER_fetch("DES-CBC").
 #
 # Run it as a child process (CI does; `pwsh -NoProfile -File <this file>`)

@@ -4,9 +4,9 @@
 // Adapter #2's golden walk (ADR 0010 stage 5): the net-snmp engine
 // drives the same GET/GETNEXT/GETBULK/SET round trips, the async path
 // and the full walk against an in-process agent (the responder wire on
-// a UDP socket). The expectations are the snmp++ adapter's pinned
-// behavior - the stage-6 flip re-runs this suite through the flipped
-// engine, which is the parity gate proper.
+// a UDP socket). The expectations pin the historical behaviour the
+// old engine's suite held; the flip re-ran every slice through the
+// net-snmp engine, which is the parity gate proper.
 //
 // The functional round trips ride the async path and one thread: the
 // distro library's own thread-safety does not cover two threads in
@@ -227,9 +227,8 @@ private:
 void TestNetSnmpEngine::initTestCase()
 {
     NetSnmpRuntime::Init();
-    snmp_set_do_debugging(1);   // TEMP
-    // The snmp++ adapter's engine identity (the same LoadOrCreate path
-    // the app runs; a fixed test value keeps the runs reproducible).
+    // The engine identity (the same LoadOrCreate path the app runs; a
+    // fixed test value keeps the runs reproducible).
     // The literal ctor keeps the embedded 0x00 bytes; the C-string one
     // would truncate the id to two bytes (see tst_netsnmptrapreceive).
     static const QByteArray identity =

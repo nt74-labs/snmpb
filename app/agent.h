@@ -26,7 +26,7 @@ class QSocketNotifier;
 // continuation re-read the profile combo box mid-walk; both made a
 // running operation a slave of whatever the UI happened to be doing.
 // A context is filled once, when the operation starts, and travels with
-// the request as the snmp++ callback data. The Agent owns the heap
+// the request as the engine's callback data. The Agent owns the heap
 // objects in one list: an entry lives until its own callback ends the
 // operation. That includes the SESSION_DESTROYED storm inside ~Agent:
 // the list is still alive while ~Agent deletes the session, and the
@@ -106,7 +106,7 @@ public:
     // The engine-delivered events land here: the reply already
     // converted into the neutral shape, the failure wording the engine
     // chose in `detail` (stage 1b-ii-2). Returns true when a walk must
-    // issue its next page; the snmp++ caller reissues, the engine path
+    // issue its next page; never on the engine path, which never continues
     // never continues.
     bool AsyncCallbackEngine(SnmpB::EngineEvent event,
                              const SnmpB::EnginePdu &pdu,
@@ -222,7 +222,7 @@ protected:
                            const QString &oid,
                            ValueFormatting::View *view, QString *error);
     // Chooses the stream mapping's connect bound for this target, if the
-    // profile uses TCP or TLS. A no-op for UDP and for an unpatched snmp++.
+    // profile uses TCP or TLS. A no-op for UDP.
 
     // Installs TLSTM mappings for the profile's certificate material, once
     // per settings change. False means @p error says what to fix. The
@@ -263,12 +263,12 @@ protected:
 private:
 
     // The neutral form, for replies delivered through the engine seam;
-    // the snmp++ form converts and delegates.
+    // synchronously.
     QueryResultEntry MakeResultEntry(const SnmpB::EngineVb &vb,
                                      const QString &errorText);
 
     // A v3 REPORT is not an answer: when authentication, privacy or the time
-    // window fails, snmp++ returns SNMP_CLASS_SUCCESS with the agent's
+    // window fails, the engine completes the request with the agent's
     // usmStats* counter as the only varbind. Returns true (after setting the
     // rejection status) if @p pdu is one, so both query paths behave alike.
 

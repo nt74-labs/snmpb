@@ -24,7 +24,7 @@
 // One varbind of one response, rendered for display.
 struct QueryResultEntry
 {
-    // Numeric OID, without the leading dot snmp++ prints ("1.3.6.1.2.1.1.5.0").
+    // Numeric OID, without a leading dot ("1.3.6.1.2.1.1.5.0").
     QString oid;
     // Symbolic name with instance ("sysName.0"); empty when no MIB module
     // resolves the OID.
@@ -152,8 +152,9 @@ public:
     int duplicateCount() const { return m_duplicates; }
     const QueryResultEntry &entryAt(int row) const { return m_entries.at(row); }
 
-    // snmp++ prints OIDs with a leading dot; the table shows them without,
-    // which is what a MIB file and every other tool use.
+    // Historical engines printed OIDs with a leading dot; the table
+    // shows them without, which is what a MIB file and every other
+    // tool use.
     static QString normalizeOid(const QString &oid);
 
 signals:

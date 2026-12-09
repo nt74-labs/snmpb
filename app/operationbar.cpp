@@ -129,8 +129,8 @@ void OperationBar::oidReturnPressed()
 
 QString OperationBar::targetOid() const
 {
-    // A leading dot is how snmpwalk spells an OID; snmp++ does not need it and
-    // the rest of the application never shows it.
+    // A leading dot is how snmpwalk spells an OID; the engine does not
+    // need it and the rest of the application never shows it.
     QString oid = m_oid->text().trimmed();
     if (oid.startsWith(QLatin1Char('.')))
         oid.remove(0, 1);
