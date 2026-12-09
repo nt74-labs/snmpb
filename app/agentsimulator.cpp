@@ -183,7 +183,8 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     connect(browse, &QPushButton::clicked, this, [this]
     {
         const QString f = QFileDialog::getOpenFileName(
-            this, tr("Server certificate (PEM)"), tls_cert_->text());
+            this, tr("Server certificate (PEM)"), tls_cert_->text(),
+            tr("Certificates (*.pem *.crt *.cer);;All files (*)"));
         if (!f.isEmpty())
             tls_cert_->setText(f);
     });
@@ -196,7 +197,8 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     connect(browse, &QPushButton::clicked, this, [this]
     {
         const QString f = QFileDialog::getOpenFileName(
-            this, tr("Server private key (PEM)"), tls_key_->text());
+            this, tr("Server private key (PEM)"), tls_key_->text(),
+            tr("Private keys (*.pem *.key);;All files (*)"));
         if (!f.isEmpty())
             tls_key_->setText(f);
     });
@@ -211,7 +213,8 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     connect(browse, &QPushButton::clicked, this, [this]
     {
         const QString f = QFileDialog::getOpenFileName(
-            this, tr("Client CA bundle (PEM)"), tls_ca_->text());
+            this, tr("Client CA bundle (PEM)"), tls_ca_->text(),
+            tr("Certificate bundles (*.pem *.crt *.cer);;All files (*)"));
         if (!f.isEmpty())
             tls_ca_->setText(f);
     });
@@ -431,8 +434,10 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     // status/log strip under both. The single-column stack stood
     // ~1000px tall, which does not fit a VM's RDP window; trading
     // height for width is the whole point of this assembly.
+    auto *answer_group = new QGroupBox(tr("Answers queries"), this);
+    answer_group->setLayout(form);
     auto *columns = new QHBoxLayout;
-    columns->addLayout(form, 1);
+    columns->addWidget(answer_group, 1);
     columns->addWidget(send_group, 1);
     auto *layout = new QVBoxLayout(this);
     layout->addLayout(columns);
