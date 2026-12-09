@@ -28,6 +28,7 @@
 #include <QRandomGenerator>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QWidget>
 
 #include <algorithm>
 
@@ -104,17 +105,23 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     rows_->setValue(50);
     form->addRow(tr("Table rows"), rows_);
     // A randomized range, not one fixed value (iReasoning's simulator
-    // uses the same idea): a constant delay is a degenerate test.
+    // uses the same idea): a constant delay is a degenerate test. Two
+    // spins in ONE row keep the dialog's height down.
     delay_min_ = new QSpinBox(this);
     delay_min_->setRange(0, 10000);
     delay_min_->setValue(0);
     delay_min_->setSuffix(tr(" ms"));
-    form->addRow(tr("Minimum delay before each answer"), delay_min_);
     delay_max_ = new QSpinBox(this);
     delay_max_->setRange(0, 10000);
     delay_max_->setValue(0);
     delay_max_->setSuffix(tr(" ms"));
-    form->addRow(tr("Maximum delay before each answer"), delay_max_);
+    auto *delay_row = new QWidget(this);
+    auto *delay_lay = new QHBoxLayout(delay_row);
+    delay_lay->setContentsMargins(0, 0, 0, 0);
+    delay_lay->addWidget(delay_min_);
+    delay_lay->addWidget(new QLabel(tr("to"), this));
+    delay_lay->addWidget(delay_max_);
+    form->addRow(tr("Answer delay range"), delay_row);
     bulk_cap_ = new QSpinBox(this);
     bulk_cap_->setRange(1, 500);
     bulk_cap_->setValue(100);
@@ -125,19 +132,35 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     udp_port_ = new QSpinBox(this);
     udp_port_->setRange(1024, 65535);
     udp_port_->setValue(kPort);
-    form->addRow(tr("UDP port"), udp_port_);
     tcp_port_ = new QSpinBox(this);
     tcp_port_->setRange(1024, 65535);
     tcp_port_->setValue(kPort);
-    form->addRow(tr("TCP port"), tcp_port_);
+    // UDP and TCP in one row (three transport rows doubled the dialog's
+    // height without adding knobs); one port per listener stays true -
+    // the same port number is legal for UDP and TCP (different IP
+    // protocols).
+    auto *ports_row = new QWidget(this);
+    auto *ports_lay = new QHBoxLayout(ports_row);
+    ports_lay->setContentsMargins(0, 0, 0, 0);
+    ports_lay->addWidget(new QLabel(tr("UDP"), this));
+    ports_lay->addWidget(udp_port_);
+    ports_lay->addSpacing(9);
+    ports_lay->addWidget(new QLabel(tr("TCP"), this));
+    ports_lay->addWidget(tcp_port_);
+    form->addRow(tr("Ports"), ports_row);
+    // Same one-row idea for the transport toggles.
     udp_on_ = new QCheckBox(tr("Listen on UDP"), this);
     udp_on_->setChecked(true);
     tcp_on_ = new QCheckBox(tr("Listen on TCP"), this);
     tcp_on_->setChecked(true);
     tls_on_ = new QCheckBox(tr("Listen on TLS (SNMP over TLS)"), this);
-    form->addRow(tr("Transports"), udp_on_);
-    form->addRow(QString(), tcp_on_);
-    form->addRow(QString(), tls_on_);
+    auto *transports_row = new QWidget(this);
+    auto *transports_lay = new QHBoxLayout(transports_row);
+    transports_lay->setContentsMargins(0, 0, 0, 0);
+    transports_lay->addWidget(udp_on_);
+    transports_lay->addWidget(tcp_on_);
+    transports_lay->addWidget(tls_on_);
+    form->addRow(tr("Transports"), transports_row);
     // 10162, not the RFC 6353 port 10161: the TCP listener defaults to
     // the same port number, and two TCP-based listeners cannot share it.
     // Move TLS to 10161 when TCP is off.
@@ -238,6 +261,9 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     events_ = new QPlainTextEdit(this);
     events_->setReadOnly(true);
     events_->setMaximumBlockCount(200);
+    // The expands-by-default plain-text view is what pushed the old
+    // stack past the screen edge; cap it so the strip stays a strip.
+    events_->setMaximumHeight(120);
 
     auto *close = new QPushButton(tr("Close"), this);
     // QDialog makes every child button autoDefault, so pressing Enter
@@ -257,11 +283,16 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     // responder's wording. The session is net-snmp's.
     auto *send_form = new QFormLayout;
     send_host_ = new QLineEdit(QStringLiteral("127.0.0.1"), this);
-    send_form->addRow(tr("Destination host"), send_host_);
+    auto *dest_row = new QWidget(this);
+    auto *dest_lay = new QHBoxLayout(dest_row);
+    dest_lay->setContentsMargins(0, 0, 0, 0);
+    dest_lay->addWidget(send_host_);
+    dest_lay->addWidget(new QLabel(tr(":"), this));
     send_port_ = new QSpinBox(this);
     send_port_->setRange(1, 65535);
     send_port_->setValue(162);
-    send_form->addRow(tr("Destination port"), send_port_);
+    dest_lay->addWidget(send_port_);
+    send_form->addRow(tr("Destination"), dest_row);
     send_version_ = new QComboBox(this);
     send_version_->addItem(QStringLiteral("v1"));
     send_version_->addItem(QStringLiteral("v2c"));
@@ -321,14 +352,17 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     send_delay_min_->setRange(0, 10000);
     send_delay_min_->setValue(0);
     send_delay_min_->setSuffix(tr(" ms"));
-    send_form->addRow(tr("Minimum delay between notifications"),
-                      send_delay_min_);
     send_delay_max_ = new QSpinBox(this);
     send_delay_max_->setRange(0, 10000);
     send_delay_max_->setValue(0);
     send_delay_max_->setSuffix(tr(" ms"));
-    send_form->addRow(tr("Maximum delay between notifications"),
-                      send_delay_max_);
+    auto *send_delay_row = new QWidget(this);
+    auto *send_delay_lay = new QHBoxLayout(send_delay_row);
+    send_delay_lay->setContentsMargins(0, 0, 0, 0);
+    send_delay_lay->addWidget(send_delay_min_);
+    send_delay_lay->addWidget(new QLabel(tr("to"), this));
+    send_delay_lay->addWidget(send_delay_max_);
+    send_form->addRow(tr("Notification delay range"), send_delay_row);
     send_drop_ = new QSpinBox(this);
     send_drop_->setRange(0, 100);
     send_drop_->setValue(0);
@@ -392,9 +426,16 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     send_version_->currentIndexChanged(send_version_->currentIndex());
     send_preset_->currentIndexChanged(send_preset_->currentIndex());
 
+    // Two columns, not one tall stack: the responder's knobs on the
+    // left, the notification sender on the right, and the shared
+    // status/log strip under both. The single-column stack stood
+    // ~1000px tall, which does not fit a VM's RDP window; trading
+    // height for width is the whole point of this assembly.
+    auto *columns = new QHBoxLayout;
+    columns->addLayout(form, 1);
+    columns->addWidget(send_group, 1);
     auto *layout = new QVBoxLayout(this);
-    layout->addWidget(send_group);
-    layout->addLayout(form);
+    layout->addLayout(columns);
     layout->addWidget(status_);
     layout->addWidget(counters_);
     layout->addWidget(events_);
