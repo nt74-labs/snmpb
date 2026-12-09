@@ -26,14 +26,24 @@ ricevitore di tua scelta.</p>
     dal lato client.</li>
     <li>Prova <a href="credentials.html">la sicurezza del trasporto</a> con
     certificati prima di indirizzare qualcosa alla produzione.</li>
-</ul>
-    <li>Prova il lato ricevente: punta la sezione <em>Invio trap</em>
+<li>Prova il lato ricevente: punta la sezione <em>Invio trap</em>
     verso un sistema di monitoraggio o verso la
     <a href="traps.html">console trap</a> dell'applicazione stessa e guarda arrivare le notifiche
     .</li>
+</ul>
 
 
 <h2>Procedura</h2>
+<p>La finestra di dialogo ha due lati. <em>Answers queries</em> è l'agente
+simulato: resta in ascolto sulle porte che gli assegni e risponde alle
+richieste che presentano la community da te impostata — punta il browser a
+<code>localhost</code> e a quella porta per interrogarlo. <em>Sends traps</em>
+è un originatore di notifiche, nella direzione opposta: non resta mai in
+ascolto, si limita a inviare — per impostazione predefinita a
+<code>127.0.0.1:162</code>, che è la console dei trap di questa stessa
+applicazione, così un trap arriva nella scheda <em>Trap Receiver</em> nell'istante
+in cui premi <em>Send</em>.</p>
+
 <ol>
     <li>Aprilo con <em>Strumenti → Simulatore agente SnmpB…</em>. La finestra
     resta aperta accanto al browser; chiuderla arresta l'agente e
@@ -62,36 +72,39 @@ lettura parziale del client:<em>Scarta ogni N-esima richiesta</em> salta una ris
 i tempi di risposta tra un minimo e un massimo.</p>
 
 <h2>Invio di trap e inform</h2>
-<p>La <em>Invia trap</em> è l'immagine speculare del listener:
-la stessa finestra può inviare notifiche, così un ricevitore di trap può essere
-provato senza un dispositivo reale. Indica l'host e
-la porta del ricevitore (la porta trap standard è 162), scegli la versione SNMP e premi
-<em>Invia</em>.</p>
+<p>Il gruppo <em>Invia trap</em> è l'immagine speculare di
+<em>Risponde alle query</em>:
+la stessa finestra di dialogo può inviare notifiche, così un ricevitore
+di trap può essere provato senza un dispositivo reale. Puntalo all'host
+e alla porta del ricevitore (la porta standard per le trap è 162),
+scegli la versione SNMP e premi <em>Invia</em>.</p>
 <ul>
-    <li><strong>v1 e v2c</strong> si autenticano con il campo
-    community. <strong>v3</strong> invia come utente dalla
-    <a href="usm.html">tabella USM dell'applicazione</a> — gli stessi record con cui il ricevitore di trap
-    si autentica — e il livello di sicurezza segue i
-    protocolli di autenticazione e privacy dell'utente.</li>
-    <li>La <em>notifica</em> i preset sono i trap standard della RFC
-    2578 (coldStart, warmStart, linkDown, …). <em>Personalizzato</em> accetta qualsiasi
-    OID — numerico in notazione puntata, oppure un nome risolto dai MIB caricati. Una trap
-    personalizzata di v1 include anche il codice specifico e l'OID enterprise
-    che identificano la sorgente.</li>
-    <li><em>Richiedi conferma (inform)</em> attende la
-    risposta del ricevitore e la riporta nel log; una trap è
-    fire-and-forget. Un inform che non riceve mai conferma viene ritentato
-    e alla fine segnalato come timeout.</li>
+    <li><strong>v1 e v2c</strong> si autenticano con il campo community.
+    <strong>v3</strong> invia come utente della
+    <a href="usm.html">tabella USM</a> dell'applicazione — gli stessi
+    record con cui si autentica il ricevitore di trap — e il livello di
+    sicurezza segue i protocolli di autenticazione e privacy
+    dell'utente.</li>
+    <li>I preset <em>Notifica</em> sono le trap standard della RFC
+    2578 (coldStart, warmStart, linkDown, …). <em>Personalizzata</em>
+    accetta qualsiasi OID — numerico notazionale a punti, oppure un nome
+    risolto dai MIB caricati. Una trap personalizzata v1 riporta anche
+    il codice specifico e l'OID enterprise che identificano la
+    sorgente.</li>
+    <li><em>Richiedi conferma (inform)</em> attende la risposta del
+    ricevitore e la segnala nel log; una trap è fire-and-forget. Un
+    inform mai confermato viene ritrasmesso e infine segnalato come
+    scaduto.</li>
     <li><em>Varbind del payload</em> aggiunge variabili extra a ogni
-    notifica, una per riga come <code>OID=type:value</code> — ad
+    notifica, una per riga nel formato <code>OID=type:value</code> — ad
     esempio <code>1.3.6.1.2.1.1.5.0=s:edge-router</code>.</li>
-    <li>I parametri di fault rispecchiano quelli del listener: un conteggio, un intervallo di ritardo
-    tra le notifiche e <em>Scarta ogni N-esimo</em> mette alla prova i percorsi di timeout e deduplicazione di un
-    ricevitore. <em>Invia</em> diventa
-    <em>Interrompi</em> mentre è in corso un burst; ogni notifica, risposta
-    e rifiuto compare nel registro eventi.</li>
-</ul>
-<h2>Note</h2>
+    <li>I controlli dei guasti rispecchiano quelli del listener: un
+    conteggio, un intervallo di ritardo tra le notifiche e
+    <em>Scarta ogni N-esima</em> mettono alla prova i percorsi di timeout
+    e di deduplica di un ricevitore. <em>Invia</em> diventa
+    <em>Ferma</em> mentre un burst è in esecuzione; ogni notifica,
+    risposta e rifiuto compare nel registro eventi.</li>
+</ul><h2>Note</h2>
 <ul>
     <li>L'agente è in sola lettura: le richieste SET non ricevono risposta, esattamente come
     si comporterebbe una community di sola lettura su un agente reale.</li>

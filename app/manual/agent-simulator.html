@@ -26,14 +26,22 @@ receiver of your choosing.</p>
     from the client side.</li>
     <li>Rehearse <a href="credentials.html">transport security</a> with
     certificates before pointing anything at production.</li>
-</ul>
     <li>Rehearse the receiving side: point the <em>Sends traps</em>
-    section at a monitoring system or at the application's own
+    group at a monitoring system or at the application's own
     <a href="traps.html">trap console</a> and watch the notifications
     arrive.</li>
+</ul>
 
 
 <h2>Procedure</h2>
+<p>The dialog has two sides. <em>Answers queries</em> is the simulated
+agent: it listens on the ports you give it and answers requests that
+present the community you set — point the browser at
+<code>localhost</code> and that port to query it. <em>Sends traps</em>
+is a notification originator, the opposite direction: it never
+listens, it only sends — by default to <code>127.0.0.1:162</code>,
+which is this application's own trap console, so a trap lands in the
+<em>Trap Receiver</em> tab the moment you press <em>Send</em>.</p>
 <ol>
     <li>Open it with <em>Tools → SnmpB Agent Simulator…</em>. The window
     stays open beside the browser; closing it stops the agent and
@@ -62,7 +70,8 @@ partial-read paths: <em>Drop every Nth request</em> skips an answer,
 answer times between a minimum and a maximum.</p>
 
 <h2>Sending traps and informs</h2>
-<p>The <em>Sends traps</em> section is the mirror image of the listener:
+<p>The <em>Sends traps</em> group is the mirror image of
+<em>Answers queries</em>:
 the same dialog can send notifications, so a trap receiver can be
 rehearsed without a real device. Point it at the receiver's host and
 port (the standard trap port is 162), pick the SNMP version, and press
