@@ -9,52 +9,53 @@
 <p class="purpose">Skicka en begäran till en SNMP-agent och läs svaret. Detta
 är den kortaste vägen genom programmet: adressfält, profil, Get-
 knappen, resultat.</p>
-<p><img src="images/MainW.png" alt="SnmpB:s huvudfönster: MIB-träd till vänster, frågeresultat till höger"></p>
+<p><img src="images/MainW.png" alt="Huvudfönstret i SnmpB: MIB-träd till vänster, frågeresultat till höger"></p>
 
 <h2>Förutsättningar</h2>
 <ul>
-    <li>Adressen och porten till en agent som du får fråga. Standardporten
-    för SNMP är <code>161</code>.</li>
+    <li>Adressen och porten till en agent som du får fråga. Standardporten för SNMP
+    är <code>161</code>.</li>
     <li>För SNMPv1/v2c: agentens community-sträng (ofta
     <code>public</code> för skrivskyddad åtkomst).</li>
     <li>För SNMPv3: en USM-användare; se <a href="usm.html">SNMPv3-användare och
     säkerhet</a>.</li>
 </ul>
 
-<h2>Gör så här</h2>
+<h2>Tillvägagångssätt</h2>
 <ol>
-    <li>Ange OID:n i adressfältet högst upp i MIB Explorer —
-    antingen den numeriska formen (<code>1.3.6.1.2.1.1.5.0</code>) eller ett namn från
-    en laddad modul (<code>sysName.0</code>). Du kan också klicka på en nod i
-    MIB-trädet; dess OID fyller fältet.</li>
+    <li>Skriv in OID:n i adressfältet högst upp i MIB Explorer —
+    den accepterar numerisk punktnotation (<code>1.3.6.1.2.1.1.5.0</code>);
+    namn löses upp via MIB-trädet, så klicka på en nod och dess OID
+    fyller fältet.</li>
     <li>Välj agenten i profilrutan. En nyinstallation erbjuder
     <code>localhost</code> och <code>localhostipv6</code> profiler: välj
-    en av dem för en agent som körs på den här datorn. För alla andra
-    agenter väljer du <em>Ny</em> och ange adress, port och version; för
-    SNMPv1/v2c anger du read-communityt. Se <a
-    href="profiles.html">Agentprofiler och transportprotokoll</a>.</li>
+    en av dem för en agent som körs på den här datorn. För en annan
+    agent, högerklicka på profillistan och välj <em>Ny
+    agentprofil</em>, ange sedan adress, port och version; för
+    SNMPv1/v2c anger du read community. Se <a
+    href="profiles.html">Agentprofiler och transporter</a>.</li>
     <li>Tryck på <em>Get</em>.</li>
 </ol>
 
 <h2>Resultat</h2>
 <p>Svaret visas i frågevyn under MIB-trädet: en rad med
-OID:n, dess typ och dess värde. Statusraden under vyn anger hur
-många begäranden som skickades och hur många objekt som kom tillbaka. En röd rad betyder
-att begäran misslyckades; varje rött meddelande listas med sin betydelse i
+OID, dess typ och dess värde. Statusraden under vyn rapporterar hur
+många förfrågningar som skickades och hur många objekt som kom tillbaka. En röd rad betyder
+att förfrågan misslyckades; varje rött meddelande listas med sin betydelse i
 <a href="troubleshooting.html">Felsökning</a>.</p>
 
-<h2>Gå igenom ett delträd</h2>
-<p>Tryck på <em>Get Subtree</em> i stället för <em>Get</em> för att läsa allt vid
+<h2>Gå igenom ett underträd</h2>
+<p>Tryck på <em>Walk</em> i stället för <em>Get</em> för att läsa allt vid
 eller under OID: en gränssnittstabell, en gren, hela MIB-vyn för
 agenten. Ett löv som <code>sysName.0</code> har inget under sig, så
-programmet skickar en GET och anger det i statusraden. Esc avbryter en pågående
-genomgång. Se <a href="tables-and-walks.html">Tabeller och genomgångar</a>.</p>
+programmet skickar en GET och meddelar det i statusraden. Esc stoppar en walk som
+pågår. Se <a href="tables-and-walks.html">Tabeller och walkar</a>.</p>
 
 <h2>Se även</h2>
 <ul>
     <li><a href="mib-explorer.html">Bläddra i MIB-trädet</a></li>
     <li><a href="profiles.html">Agentprofiler och transporter</a></li>
-    <li><a href="tables-and-walks.html">Tabeller och genomgångar</a></li>
+    <li><a href="tables-and-walks.html">Tabeller och walks</a></li>
     <li><a href="troubleshooting.html">Felsökning</a></li>
 </ul>
 </body>

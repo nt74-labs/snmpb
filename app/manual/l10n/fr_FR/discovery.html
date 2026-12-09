@@ -6,48 +6,49 @@
 </head>
 <body>
 <h1>Découverte</h1>
-<p class="purpose">Trouvez des agents SNMP sur un réseau — par diffusion locale ou
-sur un sous-réseau — et voyez à quelles versions du protocole ils répondent, puis ajoutez-les
-à la liste de profils d'agents.</p>
-<p><img src="images/DiscoveryTab.png" alt="L'onglet Découverte avec une analyse configurée"></p>
+<p class="purpose">Recherchez des agents SNMP sur un réseau — par diffusion locale ou
+sur un sous-réseau — et voyez à quelles versions de protocole ils répondent, puis ajoutez-les
+à la liste des profils d’agent.</p>
+<p><img src="images/DiscoveryTab.png" alt="L’onglet Découverte avec une analyse configurée"></p>
 
 <h2>Prérequis</h2>
-<p>Accessibilité du réseau que vous voulez analyser, et communautés que les
+<p>Accessibilité du réseau que vous souhaitez analyser, et communautés que les
 agents acceptent (pour le sondage v1/v2c). La découverte SNMPv3 envoie une
-requête de découverte non authentifiée à laquelle les agents répondent avec l'identité de leur
+requête de découverte non authentifiée à laquelle les agents répondent avec l’identité de leur
 moteur.</p>
 
 <h2>Procédure</h2>
 <ol>
-    <li>Ouvrez l'onglet Découverte (<em>Affichage → Découverte</em>).</li>
-    <li>Choisissez ce qu'il faut sonder : SNMPv1, SNMPv2c, SNMPv3 — le résultat
+    <li>Ouvrez l’onglet Découverte (<em>Affichage → Découverte</em>)</li>
+    <li>Choisissez les versions à interroger : SNMPv1, SNMPv2c, SNMPv3 — le résultat
     enregistre chaque version à laquelle un agent a répondu.</li>
-    <li>Choisissez <em>Diffusion locale</em> pour ne sonder que le segment local
-    (un datagramme, chaque agent y répond), ou le temps d'attente pour analyser une
-    plage d'adresses de sous-réseau. Le temps d'attente correspond à la durée pendant laquelle chaque requête attend
-    une réponse ; les liens lents en ont besoin de plus.</li>
+    <li>Choisissez <em>Sous-réseau(x) local / locaux</em> pour interroger uniquement le segment local
+    (un seul datagramme de diffusion et de multidiffusion, chaque agent du segment répond),
+    ou <em>Réseaux IP</em> pour analyser une plage d'adresses. Le délai d'attente indique
+    combien de temps chaque requête attend une réponse ; les liens lents nécessitent
+    davantage.</li>
     <li>Lancez l'analyse. Les agents trouvés apparaissent dans la liste de sortie avec
-    leur adresse, les versions auxquelles ils ont répondu et sysName lorsque l'agent en a
-    fourni un.</li>
+    leur adresse, les versions ayant répondu et sysName lorsque l'agent l'a
+    fourni.</li>
     <li>Sélectionnez des entrées et choisissez <em>Ajouter le(s) agent(s) à la liste de profils</em>
-    dans le menu Actions — un profil par agent, avec la
-    <a href="profiles.html">boîte de dialogue de profil</a> préremplie pour vérification
-    avant tout enregistrement.</li>
+    depuis le menu Actions — un profil par agent, créé et écrit
+    en une fois (nommé d'après son adresse, cloné à partir des paramètres
+    du profil de découverte sélectionné).</li>
 </ol>
 
 <h2>Résultat</h2>
-<p>Des profils pour les agents choisis, prêts dans la zone des profils de l'explorateur
-MIB. La découverte ne contacte jamais un agent avec plus que les requêtes
-de sondage ; rien n'est écrit sur les agents.</p>
+<p>Profils des agents que vous avez choisis, prêts dans la zone de profils du MIB
+Explorer. La découverte ne contacte jamais un agent avec plus de requêtes
+de sonde ; rien n'est écrit sur les agents.</p>
 
 <h2>Dépannage</h2>
 <ul>
     <li>Aucun agent trouvé : la découverte par diffusion ne couvre que le segment
     local — pour les autres sous-réseaux, analysez la plage ; vérifiez que les agents
-    répondent à la communauté utilisée pour le sondage, car une communauté erronée est
+    répondent à la communauté utilisée pour la sonde, car une mauvaise communauté est
     indiscernable du silence (voir
     <a href="troubleshooting.html">Dépannage</a>).</li>
-    <li>Réponses partielles : le temps d'attente détermine la durée pendant laquelle chaque sondage attend ;
+    <li>Réponses partielles : le temps d'attente détermine la durée d'attente de chaque sonde ;
     augmentez-le pour les segments lents ou distants.</li>
 </ul>
 

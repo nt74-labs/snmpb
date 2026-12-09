@@ -7,12 +7,12 @@
 <body>
 <h1>Manual de SnmpB</h1>
 <p class="purpose">SnmpB es un cliente SNMP gráfico: carga módulos MIB,
-envía peticiones a agentes SNMP, muestra las respuestas y recibe
+envía solicitudes a agentes SNMP, muestra las respuestas y recibe
 notificaciones. Este manual está escrito para la persona que usa la aplicación;
-cada tema cubre una tarea y es independiente, por lo que pulsar F1 en cualquier diálogo
-abre la página que responde a esa pregunta.</p>
+cada tema cubre una tarea y es independiente, así que al pulsar F1 en cualquier diálogo
+se abre la página que responde a esa tarea.</p>
 
-<p>SnmpB admite SNMPv1, SNMPv2c y SNMPv3 (USM), sobre transporte UDP, TCP y TLS,
+<p>SnmpB admite SNMPv1, SNMPv2c y SNMPv3 (USM), mediante transporte UDP, TCP y TLS,
 y puede actuar como receptor de traps e INFORMs. La forma más rápida
 de empezar es <a href="first-get.html">tu primer GET</a>.</p>
 
@@ -22,30 +22,32 @@ de empezar es <a href="first-get.html">tu primer GET</a>.</p>
     un subárbol y lee el resultado.</li>
 </ul>
 
-<h2>Cómo hacerlo</h2>
+<h2>Instrucciones</h2>
 <ul>
-    <li><a href="mib-explorer.html">Explorar el árbol MIB</a> — navega por
-    los módulos, lee los detalles de los objetos y usa el menú de operaciones.</li>
-    <li><a href="profiles.html">Perfiles de agente y transportes</a> — guarda
+    <li><a href="mib-explorer.html">Exploración del árbol MIB</a> — navegue
+    por los módulos, lea los detalles de los objetos, ejecute el menú de operaciones.</li>
+    <li><a href="profiles.html">Perfiles de agente y transportes</a> — guarde
     la dirección, el protocolo y el transporte (UDP, TCP, TLS) como un perfil
     reutilizable.</li>
     <li><a href="usm.html">Usuarios y seguridad de SNMPv3</a> — usuarios USM,
     autenticación y privacidad, la matriz SHA-2/AES.</li>
-    <li><a href="tables-and-walks.html">Tablas y recorridos</a> — lee tablas
-    SNMP, recorre subárboles, inspecciona y exporta filas.</li>
-    <li><a href="varbinds.html">Múltiples enlaces de variables</a> — crea una
+    <li><a href="tables-and-walks.html">Tablas y recorridos</a> — lea tablas SNMP,
+    recorra subárboles, inspeccione y exporte filas.</li>
+    <li><a href="varbinds.html">Múltiples enlaces de variables</a> — cree una
     petición con más de un OID.</li>
-    <li><a href="mib-library.html">La biblioteca MIB</a> — importa módulos,
-    gestiona la colección y la carga automática.</li>
-    <li><a href="mib-editor.html">El editor MIB</a> — lee y edita archivos
-    de módulo, comprueba la sintaxis y busca y reemplaza.</li>
-    <li><a href="traps.html">Traps e INFORMs</a> — recibe notificaciones
-    y léelas.</li>
-    <li><a href="discovery.html">Descubrimiento</a> — encuentra agentes y su
+    <li><a href="mib-library.html">La biblioteca de MIB</a> — importar módulos,
+    gestionar la colección y la carga automática.</li>
+    <li><a href="mib-editor.html">El editor de MIB</a> — leer y editar archivos de módulo,
+    comprobar la sintaxis, buscar y reemplazar.</li>
+    <li><a href="traps.html">Trampas e INFORMs</a> — recibir notificaciones
+    y leerlas.</li>
+    <li><a href="discovery.html">Descubrimiento</a> — encontrar agentes y su
     versión de protocolo en una red.</li>
-    <li><a href="test-agent.html">El agente de prueba</a> — prueba solicitudes y manejo de errores con un agente integrado.</li>
-    <li><a href="watches.html">Vigilancia y sondeo</a> — sigue OIDs a lo
-    largo del tiempo, representa gráficamente y exporta las lecturas.</li>
+    <li><a href="agent-simulator.html">El simulador de agentes</a> — probar
+    solicitudes y gestión de fallos contra un agente integrado, y enviar notificaciones trap
+    e inform.</li>
+    <li><a href="watches.html">Monitorización y sondeo</a> — siga los OID a lo largo del
+    tiempo, represente gráficamente y exporte las lecturas.</li>
     <li><a href="bookmarks.html">Marcadores</a> — guarde un OID junto con
     el perfil con el que consultarlo.</li>
     <li><a href="preferences.html">Preferencias</a> — los ajustes que
@@ -54,20 +56,20 @@ de empezar es <a href="first-get.html">tu primer GET</a>.</p>
 
 <h2>Referencia</h2>
 <ul>
-    <li><a href="networking.html">Cómo viajan las solicitudes</a> — transportes,
-    sesiones y por qué un SnmpB inactivo no consume CPU.</li>
+    <li><a href="networking.html">Cómo viajan las peticiones</a> — transportes,
+    sesiones y por qué un SnmpB inactivo apenas tiene coste.</li>
     <li><a href="files.html">Dónde guarda SnmpB los archivos</a> — configuración,
     datos y registros en cada sistema operativo.</li>
-    <li><a href="credentials.html">Cómo se almacenan las credenciales</a> — el sobre cifrado en reposo,
-    el almacén de credenciales del sistema operativo y el método de reserva.</li>
+    <li><a href="credentials.html">Cómo se almacenan las credenciales</a> — el
+    sobre cifrado en reposo, el almacén de credenciales del SO y la alternativa.</li>
     <li><a href="shortcuts.html">Atajos de teclado</a> — todos los atajos en
-    una tabla.</li>
+    una única tabla.</li>
 </ul>
 
 <h2>Solución de problemas</h2>
 <ul>
-    <li><a href="troubleshooting.html">Solución de problemas</a> — cada mensaje
-    que la aplicación puede mostrarle, qué significa y qué hacer.</li>
+    <li><a href="troubleshooting.html">Solución de problemas</a> — todos los mensajes
+    que la aplicación puede mostrarte, qué significan y qué hacer.</li>
 </ul>
 
 <h2>Terminología</h2>

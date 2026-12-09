@@ -12,55 +12,57 @@ objeto que está viendo.</p>
 
 <h2>Requisitos previos</h2>
 <p>Los módulos están cargados y aparecen bajo sus propias raíces. Si el árbol parece
-vacío, importe primero los módulos; consulte <a href="mib-library.html">La biblioteca
+vacío, importe primero los módulos — consulte <a href="mib-library.html">La biblioteca
 de MIB</a>.</p>
 
 <h2>Procedimiento</h2>
 <ol>
-    <li>Abra el Explorador de MIB (la primera pestaña, o <em>Ver → Árbol MIB</em>). El árbol muestra todos los módulos
-    cargados bajo la <code>iso</code> raíz; F5 recarga el índice después de que
+    <li>Abra el Explorador de MIB (el panel izquierdo, que se abre con <em>Ver → Árbol MIB</em>). El árbol muestra todos los módulos cargados
+    bajo la <code>iso</code> raíz; F5 recarga el índice después de que
     haya añadido o eliminado archivos.</li>
     <li>Haga clic en un nodo para seleccionarlo. El panel de detalles junto al árbol muestra
-    el nombre, el OID, el módulo, el tipo, el acceso y la descripción del objeto.</li>
-    <li>Haga clic con el botón derecho en el nodo para abrir el menú de operaciones — <em>Get</em>,
+    el nombre del objeto, OID, módulo, tipo, acceso y descripción.</li>
+    <li>Haga clic derecho en el nodo para abrir el menú de operaciones — <em>Get</em>,
     <em>Get Next</em>, <em>Get Bulk</em>, <em>Set</em>, <em>Walk</em>,
-    <em>Vista de tabla</em>, <em>Añadir a vigilancia</em>, <em>Varbinds</em>,
-    <em>Buscar</em> y <em>Expandir</em>/<em>Contraer</em> para el
+    <em>Vista de tabla</em>, <em>Añadir al seguimiento</em>, <em>Varbinds</em>,
+    <em>Buscar</em>, y <em>Expandir</em>/<em>Contraer</em> para el
     subárbol.</li>
-    <li>Haga doble clic en un nodo para expandir o contraer su rama.</li>
+    <li>Haga doble clic en un nodo para ejecutar la consulta natural: <em>Get</em> para
+    un escalar, <em>Walk</em> para una tabla, fila o columna. Los demás tipos de nodo
+    se expanden y contraen al hacer doble clic.</li>
 </ol>
 
 <h2>Resultado</h2>
 <p>La operación se ejecuta contra el agente del perfil seleccionado actualmente,
 y su resultado aparece en la vista de consulta junto al árbol. El tipo de nodo
 (escalar, tabla, columna, ...) determina qué operaciones están habilitadas: un
-escalar se puede leer, consultar con get-next y recorrer, una columna de tabla se puede leer, establecer
-y abrir como tabla, una fila de tabla se puede abrir como tabla, y solo un
-escalar se puede añadir a las vigilancias. <em>Detener</em> aparece mientras hay un walk
+escalar se puede leer, get-next y recorrer; una columna de tabla se puede leer y
+establecer a través de sus instancias; una tabla y una fila de tabla se pueden abrir como una
+tabla, y solo se puede añadir un escalar a las vigilancias. <em>Detener</em> aparece mientras hay un recorrido
 en curso.</p>
 
 <h2>Tipos de nodo e iconos</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th>Tipo</th><th>Significado</th><th>Uso típico</th></tr>
     <tr><td>Escalar</td><td>un único valor, normalmente una instancia
-    <code>.0</code></td><td>GET, vigilancia</td></tr>
+    <code>.0</code></td><td>GET, vigilar</td></tr>
     <tr><td>Tabla</td><td>una tabla conceptual (SEQUENCE OF filas)</td>
-    <td>vista de tabla, walk</td></tr>
+    <td>vista de tabla, recorrer</td></tr>
     <tr><td>Columna</td><td>una columna de una tabla</td><td>vista de tabla,
     SET</td></tr>
     <tr><td>Notificación</td><td>una definición de trap o INFORM</td><td>
-    referencia mientras se leen <a href="traps.html">traps</a></td></tr>
+    referencia durante la lectura <a href="traps.html">traps</a></td></tr>
     <tr><td>Nodo</td><td>un OID estructural, no direccionable por sí mismo</td>
-    <td>recorrer la rama que hay debajo</td></tr>
-    <tr><td>Grupo / Conformidad / Capacidades</td><td>declaraciones
-de conformidad</td><td>solo de referencia</td></tr>
+    <td>recorrer la rama que hay bajo él</td></tr>
+    <tr><td>Grupo / Cumplimiento / Capacidades</td><td>declaraciones de
+    conformidad</td><td>solo referencia</td></tr>
 </table>
 
 <h2>Véase también</h2>
 <ul>
     <li><a href="first-get.html">Tu primer GET</a></li>
     <li><a href="tables-and-walks.html">Tablas y recorridos</a></li>
-    <li><a href="mib-library.html">La biblioteca de MIB</a></li>
+    <li><a href="mib-library.html">La biblioteca MIB</a></li>
 </ul>
 </body>
 </html>

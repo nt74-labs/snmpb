@@ -25,10 +25,11 @@ encrypted on the wire.</p>
 <h2>Procedure</h2>
 <ol>
     <li>Open <em>Tools → SNMPv3 USM Profiles</em>.</li>
-    <li>For the first user, enter its security name in the selected row. Use <em>New</em> for each additional user. The security name must match the name the agent uses.</li>
+    <li>For the first user, enter its security name in the selected row. Right-click the list and pick <em>New USM profile</em> for each additional user. The security name must match the name the agent uses.</li>
     <li>Choose an authentication protocol and enter the authentication
-    passphrase. Choices: MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512.
-    SHA-2 algorithms are the recommended ones.</li>
+    passphrase. The combo offers None (noAuth), MD5 (legacy), SHA-1,
+    SHA-2-224, SHA-2-256, SHA-2-384 and SHA-2-512; the SHA-2 algorithms
+    are the recommended ones.</li>
     <li>Optionally choose a privacy protocol and enter the privacy
     passphrase. Choices: none (authNoPriv), DES, 3DES, IDEA, AES-128,
     AES-192, AES-256. AES-128 and AES-256 are the widely deployed

@@ -6,47 +6,48 @@
 </head>
 <body>
 <h1>Tu primer GET</h1>
-<p class="purpose">Envía una petición a un agente SNMP y lee la respuesta. Esta
-es la ruta más corta en la aplicación: barra de direcciones, perfil, botón
-Get y resultado.</p>
-<p><img src="images/MainW.png" alt="La ventana principal de SnmpB: árbol MIB a la izquierda, resultados de consulta a la derecha"></p>
+<p class="purpose">Envía una solicitud a un agente SNMP y lee la respuesta. Esta
+es la ruta más corta por la aplicación: barra de direcciones, perfil, botón Get
+y resultado.</p>
+<p><img src="images/MainW.png" alt="Ventana principal de SnmpB: árbol MIB a la izquierda, resultados de consulta a la derecha"></p>
 
-<h2>Requisitos previos</h2>
+<h2>Requisitos</h2>
 <ul>
     <li>La dirección y el puerto de un agente que puedas consultar. El puerto
     estándar de SNMP es <code>161</code>.</li>
     <li>Para SNMPv1/v2c: la cadena de comunidad del agente (a menudo
     <code>public</code> para acceso de solo lectura).</li>
-    <li>Para SNMPv3: un usuario USM; consulta <a href="usm.html">Usuarios de SNMPv3 y
-    seguridad</a>.</li>
+    <li>Para SNMPv3: un usuario USM; consulta <a href="usm.html">Usuarios y seguridad
+    de SNMPv3</a>.</li>
 </ul>
 
 <h2>Procedimiento</h2>
 <ol>
-    <li>Escribe el OID en la barra de direcciones de la parte superior del Explorador de MIB —
-    ya sea en forma numérica (<code>1.3.6.1.2.1.1.5.0</code>) o un nombre de
-    un módulo cargado (<code>sysName.0</code>). También puedes hacer clic en un nodo del
-    árbol MIB; su OID rellena la barra.</li>
-    <li>Elige el agente en el cuadro de perfil. Una instalación nueva ofrece
-    <code>localhost</code> y <code>localhostipv6</code> perfiles: elige
-    uno de ellos para un agente que se ejecute en esta máquina. Para cualquier otro
-    agente, elige <em>Nuevo</em> e introduce la dirección, el puerto y la versión; para
-    SNMPv1/v2c, introduce la comunidad de lectura. Consulta <a
+    <li>Introduzca el OID en la barra de direcciones de la parte superior del Explorador de MIB —
+    admite la forma numérica con puntos (<code>1.3.6.1.2.1.1.5.0</code>);
+    los nombres se resuelven mediante el árbol MIB; haga clic en un nodo y su OID
+    rellenará la barra.</li>
+    <li>Elija el agente en el cuadro de perfiles. Una instalación nueva ofrece
+    <code>localhost</code> y <code>localhostipv6</code> perfiles: elija
+    uno de ellos para un agente que se ejecute en este equipo. Para cualquier otro
+    agente, haga clic con el botón derecho en la lista de perfiles y elija <em>Nuevo perfil
+    de agente</em>, después introduzca la dirección, el puerto y la versión; para
+    SNMPv1/v2c, introduzca la comunidad de lectura. Consulte <a
     href="profiles.html">Perfiles de agente y transportes</a>.</li>
-    <li>Pulsa <em>Get</em>.</li>
+    <li>Pulse <em>Get</em>.</li>
 </ol>
 
 <h2>Resultado</h2>
-<p>La respuesta aparece en la vista de consulta bajo el árbol MIB: una fila con
+<p>La respuesta aparece en la vista de consulta situada bajo el árbol MIB: una fila con
 el OID, su tipo y su valor. La línea de estado bajo la vista indica cuántas
-peticiones se enviaron y cuántos objetos se devolvieron. Una línea roja significa
-que la petición falló; cada mensaje rojo se lista con su significado en
+solicitudes se enviaron y cuántos objetos se recibieron. Una línea roja significa
+que la solicitud falló; cada mensaje rojo se enumera con su significado en
 <a href="troubleshooting.html">Solución de problemas</a>.</p>
 
-<h2>Recorrer un subárbol</h2>
-<p>Pulse <em>Obtener subárbol</em> en lugar de <em>Obtener</em> para leer todo lo que hay en
-el OID o por debajo de él: una tabla de interfaces, una rama, toda la vista MIB del
-agente. Una hoja como <code>sysName.0</code> no tiene nada debajo, así que la
+<h2>Recorrido de un subárbol</h2>
+<p>Pulse <em>Recorrer</em> en lugar de <em>Obtener</em> para leer todo lo que hay en el OID
+o por debajo de él: una tabla de interfaces, una rama, toda la vista MIB del
+agente. Una hoja como <code>sysName.0</code> no tiene nada por debajo, así que la
 aplicación envía un GET y lo indica en la línea de estado. Esc detiene un recorrido en
 curso. Véase <a href="tables-and-walks.html">Tablas y recorridos</a>.</p>
 

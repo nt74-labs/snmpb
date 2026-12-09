@@ -6,21 +6,20 @@
 </head>
 <body>
 <h1>Vigilancias y sondeos</h1>
-<p class="purpose">Siga el valor de un OID a lo largo del tiempo: una vigilancia fija la instancia de un
-objeto y la actualiza consultando a su agente; un sondeo registra una
-serie en un intervalo y la representa en un gráfico.</p>
+<p class="purpose">Siga el valor de un OID a lo largo del tiempo: una vigilancia fija la instancia de un objeto y la actualiza contra su agente; un sondeo registra una serie en un intervalo y la representa en un gráfico.</p>
 
-<h2>Requisitos previos</h2>
+<h2>Requisitos</h2>
 <p>Un perfil de agente y un objeto escalar que seguir (las vigilancias aceptan la
-instancia de un escalar; p. ej., <code>sysUpTime.0</code>).</p>
+instancia de un escalar, p. ej. <code>sysUpTime.0</code>).</p>
 
 <h2>Vigilancias</h2>
 <ol>
     <li>Seleccione un escalar en el árbol MIB y elija <em>Añadir a vigilancias</em>
     en su menú contextual.</li>
-    <li>La lista de vigilancias muestra el objeto con su perfil de agente y su
-    valor actual, actualizado según el intervalo de la vigilancia mientras
-    se ejecuta la aplicación.</li>
+    <li>La lista de seguimiento fija el OID con su nombre y el valor de su
+    última actualización. Pulse <em>Actualizar</em> para consultar cada seguimiento con
+    el perfil de agente seleccionado actualmente; un vigilante que almacena un
+    objeto por perfil con su propio intervalo es lo que hacen los<em>Sondeos</em>.</li>
     <li>Use el diálogo de sondeo (<em>Añadir actual</em> toma el OID que está actualmente
     en la barra de direcciones) para registrar el mismo objeto como serie temporal.</li>
 </ol>
@@ -29,25 +28,25 @@ instancia de un escalar; p. ej., <code>sysUpTime.0</code>).</p>
 <ol>
     <li>Abra el panel de sondeos (<em>Ver → Sondeos</em> o <em>Sondeos → Crear
     sondeo…</em>).</li>
-    <li>Asigne un nombre al sondeo, un intervalo en segundos, uno o varios perfiles
-    de agente y las variables (OID) que se leerán en cada ciclo.</li>
-    <li>Marque <em>Iniciar inmediatamente</em>, o inícielo más tarde desde la lista
-    de sondeos.</li>
-    <li>Consulte el gráfico y la tabla de estadísticas; exporte la serie para
-    analizarla posteriormente.</li>
+    <li>Asigne un nombre al sondeo, un intervalo en segundos, uno o más perfiles de agente
+    y las variables (OID) que se leerán en cada ciclo.</li>
+    <li>Marque <em>Iniciar inmediatamente</em>, o inícielo más tarde desde la lista de
+    sondeos.</li>
+    <li>Consulte el gráfico y la tabla de estadísticas; exporte las series para su
+    posterior análisis.</li>
 </ol>
 
 <h2>Resultado</h2>
-<p>El gráfico muestra una serie por cada variable sondeada a lo largo del tiempo; la
-tabla de estadísticas indica el valor actual, el mínimo, el máximo y la media por
+<p>El gráfico muestra una serie por variable sondeada a lo largo del tiempo;
+la tabla de estadísticas informa de los valores actual, mínimo, máximo y medio por
 serie. Un sondeo que no puede alcanzar su agente registra el fallo y mantiene
-la serie sin huecos — los ciclos que faltan simplemente no aparecen en el
+la serie sin huecos: los ciclos ausentes simplemente no aparecen en el
 gráfico.</p>
 
 <h2>Solución de problemas</h2>
 <ul>
-    <li>Una vigilancia que muestra un valor obsoleto: puede que el agente al que apunta
-    no sea accesible — el estado de la última actualización se muestra junto a la
+    <li>Una vigilancia que muestra un valor obsoleto: puede que el agente al que apunta no sea
+    accesible; el estado de la última actualización se muestra con la
     vigilancia.</li>
     <li>Véase también <a href="troubleshooting.html">Solución de problemas</a>.</li>
 </ul>

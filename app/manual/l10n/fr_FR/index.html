@@ -2,63 +2,65 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Manuel SnmpB</title>
+<title>Manuel de SnmpB</title>
 </head>
 <body>
-<h1>Manuel SnmpB</h1>
+<h1>Manuel de SnmpB</h1>
 <p class="purpose">SnmpB est un client SNMP graphique : il charge des modules MIB,
 envoie des requêtes aux agents SNMP, affiche les réponses et reçoit
-les notifications. Ce manuel s'adresse à la personne qui utilise l'application ;
-chaque rubrique couvre une tâche et est autonome, donc appuyer sur F1 sur n'importe quelle boîte de dialogue
+les notifications. Ce manuel est destiné à la personne qui utilise l'application ;
+chaque rubrique couvre une tâche et est autonome, si bien qu'appuyer sur F1 dans n'importe quelle boîte de dialogue
 ouvre la page qui y répond.</p>
 
-<p>SnmpB prend en charge SNMPv1, SNMPv2c et SNMPv3 (USM), via les transports UDP, TCP et TLS, et peut servir de récepteur de traps et d'INFORMs. Le moyen le plus rapide
-d'entrer est <a href="first-get.html">votre premier GET</a>.</p>
+<p>SnmpB prend en charge SNMPv1, SNMPv2c et SNMPv3 (USM), sur transport UDP, TCP et TLS,
+et peut servir de récepteur pour les traps et les INFORMs. Le plus rapide pour commencer est <a href="first-get.html">votre premier GET</a>.</p>
 
-<h2>Démarrage</h2>
+<h2>Premiers pas</h2>
 <ul>
-    <li><a href="first-get.html">Votre premier GET</a> — interroger un agent, parcourir
-    une sous-arborescence et lire le résultat.</li>
+    <li><a href="first-get.html">Votre premier GET</a> — interrogez un agent, parcourez
+    un sous-arbre et lisez le résultat.</li>
 </ul>
 
 <h2>Comment faire</h2>
 <ul>
-    <li><a href="mib-explorer.html">Parcourir l'arborescence MIB</a> — naviguer dans
-    les modules, lire les détails des objets, exécuter le menu des opérations.</li>
+    <li><a href="mib-explorer.html">Navigation dans l'arbre MIB</a> — parcourir
+    les modules, consulter les détails des objets, utiliser le menu Opérations.</li>
     <li><a href="profiles.html">Profils d'agent et transports</a> — enregistrer
     l'adresse, le protocole et le transport (UDP, TCP, TLS) dans un profil
     réutilisable.</li>
     <li><a href="usm.html">Utilisateurs et sécurité SNMPv3</a> — utilisateurs USM,
     authentification et confidentialité, matrice SHA-2/AES.</li>
-    <li><a href="tables-and-walks.html">Tables et parcours</a> — lire des tables
-    SNMP, parcourir des sous-arborescences, inspecter et exporter des lignes.</li>
+    <li><a href="tables-and-walks.html">Tables et parcours</a> — lire les tables
+    SNMP, parcourir les sous-arbres, inspecter et exporter les lignes.</li>
     <li><a href="varbinds.html">Liaisons de variables multiples</a> — construire une
     requête avec plusieurs OID.</li>
     <li><a href="mib-library.html">La bibliothèque MIB</a> — importer des modules,
     gérer la collection, chargement automatique.</li>
-    <li><a href="mib-editor.html">L'éditeur de MIB</a> — lire et modifier des fichiers
-    de module, vérifier la syntaxe, rechercher et remplacer.</li>
+    <li><a href="mib-editor.html">L'éditeur MIB</a> — lire et modifier les fichiers
+    de module, contrôle de syntaxe, rechercher et remplacer.</li>
     <li><a href="traps.html">Traps et INFORMs</a> — recevoir des notifications
     et les lire.</li>
-    <li><a href="discovery.html">Découverte</a> — trouver les agents et leur
+    <li><a href="discovery.html">Découverte</a> — trouver des agents et leur
     version de protocole sur un réseau.</li>
-    <li><a href="test-agent.html">L'agent de test</a> — essayez des requêtes et la gestion des erreurs avec un agent intégré.</li>
-    <li><a href="watches.html">Surveillance et interrogation périodique</a> — suivre des OID dans
-    le temps, tracer des courbes et exporter les relevés.</li>
-    <li><a href="bookmarks.html">Signets</a> — enregistrez un OID avec
-    le profil permettant de l'interroger.</li>
+    <li><a href="agent-simulator.html">Le simulateur d'agent</a> — tester
+    des requêtes et la gestion des erreurs avec un agent intégré, et envoyer des notifications trap
+    et inform.</li>
+    <li><a href="watches.html">Surveillances et interrogation</a> — suivez les OID au fil du
+    temps, tracez des graphiques et exportez les relevés.</li>
+    <li><a href="bookmarks.html">Signets</a> — enregistrez un OID avec le
+    profil qui servira à l'interroger.</li>
     <li><a href="preferences.html">Préférences</a> — les paramètres que
-    l'application stocke.</li>
+    l'application enregistre.</li>
 </ul>
 
 <h2>Référence</h2>
 <ul>
-    <li><a href="networking.html">Comment circulent les requêtes</a> — les transports,
-    les sessions, et pourquoi un SnmpB inactif n'utilise aucun CPU.</li>
-    <li><a href="files.html">Où SnmpB stocke ses fichiers</a> — configuration,
-    données et journaux sur chaque système d'exploitation.</li>
-    <li><a href="credentials.html">Comment les identifiants sont stockés</a> — l'enveloppe
-    chiffrée au repos, le magasin d'identifiants du système d'exploitation et la solution de repli.</li>
+    <li><a href="networking.html">Comment circulent les requêtes</a> — transports,
+    sessions, et pourquoi un SnmpB inactif ne coûte presque rien.</li>
+    <li><a href="files.html">Où SnmpB conserve ses fichiers</a> — configuration,
+    données et journaux sur chaque système d’exploitation.</li>
+    <li><a href="credentials.html">Comment les identifiants sont stockés</a> — l’enveloppe
+    chiffrée au repos, le magasin d’identifiants du système d’exploitation et la solution de repli.</li>
     <li><a href="shortcuts.html">Raccourcis clavier</a> — chaque raccourci dans
     un seul tableau.</li>
 </ul>
@@ -66,7 +68,7 @@ d'entrer est <a href="first-get.html">votre premier GET</a>.</p>
 <h2>Dépannage</h2>
 <ul>
     <li><a href="troubleshooting.html">Dépannage</a> — chaque message
-    que l'application peut vous afficher, ce qu'il signifie et la marche à suivre.</li>
+    que l’application peut vous afficher, ce qu’il signifie, ce qu’il faut faire.</li>
 </ul>
 
 <h2>Terminologie</h2>
@@ -77,7 +79,7 @@ d'entrer est <a href="first-get.html">votre premier GET</a>.</p>
 
 <h2>Voir aussi</h2>
 <ul>
-    <li>Le README du projet décrit l'installation et la création de paquets.</li>
+    <li>Le fichier README du projet décrit l'installation et l'empaquetage.</li>
     <li>Aide → À propos affiche la version et les licences.</li>
 </ul>
 </body>

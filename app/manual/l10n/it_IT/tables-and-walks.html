@@ -7,26 +7,26 @@
 <body>
 <h1>Tabelle e walk</h1>
 <p class="purpose">Leggi una tabella SNMP come tabella, esegui un walk su un sottoalbero e usa
-la vista dei risultati: ordinamento, filtro, ispettore di riga ed
+la vista dei risultati: ordinamento, filtraggio, l'ispettore di riga ed
 esportazione CSV.</p>
 
 <h2>Prerequisiti</h2>
-<p>Un profilo indirizzato a un agente e il modulo che definisce gli oggetti —
+<p>Un profilo destinato a un agente e il modulo che definisce gli oggetti —
 vedi <a href="first-get.html">La tua prima GET</a> e
 <a href="mib-library.html">La libreria MIB</a>.</p>
 
 <h2>Procedura</h2>
 <ol>
     <li>Seleziona la tabella o una delle sue colonne nell'albero MIB.</li>
-    <li>Scegli <em>Walk</em> per leggere tutto all'OID o al di sotto, oppure
-    <em>Vista tabella</em> (nodo tabella o riga) per leggerla come tabella con una
+    <li>Scegli <em>Walk</em> per leggere tutto ciò che si trova all'OID o sotto di esso, oppure
+    <em>Vista tabella</em> (nodo tabella o riga) per leggerlo come tabella con una
     riga per istanza dell'agente.</li>
     <li>Lascia terminare il walk oppure premi Esc per interromperlo. La riga di stato
     sotto i risultati indica quante richieste sono state inviate e quanti
     oggetti sono arrivati.</li>
-    <li>Nella vista dei risultati: fai clic sull'intestazione di una colonna per ordinare; digita nel
+    <li>Nella vista risultati: fai clic sull'intestazione di una colonna per ordinare; digita nel
     campo filtro per limitare le righe a quelle corrispondenti; seleziona una riga per
-    aprire l'ispettore di riga.</li>
+    aprire l'ispettore della riga.</li>
     <li>Premi <em>Esporta CSV</em> per scrivere le righe visibili in un file CSV
     (RFC 4180).</li>
 </ol>
@@ -34,36 +34,38 @@ vedi <a href="first-get.html">La tua prima GET</a> e
 <h2>Risultato</h2>
 <p>La vista dei risultati contiene una riga per ogni oggetto restituito: l'indice all'interno
 dell'esecuzione, il nome dell'oggetto con la sua istanza, l'OID numerico, il tipo, il
-valore e una colonna di stato compilata solo quando un oggetto è
-un'eccezione oppure la richiesta è terminata con un errore. Il campo filtro limita le
-righe visibili senza scartare nulla — svuotarlo riporta l'intero risultato.</p>
+valore e una colonna di stato compilata solo quando un oggetto è un'eccezione
+o la richiesta è terminata con un errore. Il campo filtro restringe le
+righe visibili senza scartare nulla: svuotandolo si riporta l'intero
+risultato.</p>
 
-<h2>L'ispettore di riga</h2>
-<p>Fai doppio clic su una riga (o premi il pulsante dell'ispettore) per aprire
-<strong>l'ispettore di riga</strong> -- la finestra intitolata
-"<em>&lt;object&gt; - Variable Binding</em>", il nome usato dal protocollo per
+<h2>L'ispettore della riga</h2>
+<p>Doppio clic su una riga, oppure clic con il pulsante destro e scegliere <em>Mostra
+Dettagli…</em>, per aprire
+<strong>ispettore della riga</strong> -- la finestra intitolata
+"<em>&lt;oggetto&gt; - Variable Binding"</em>, il nome che il protocollo stesso dà a
 un OID abbinato al suo valore: l'OID suddiviso in oggetto e istanza,
-il modulo MIB che definisce l'oggetto (e qualsiasi altro modulo che definisce
-lo stesso OID), la sintassi e il tipo di base, l'accesso, lo stato, il valore predefinito,
+il modulo MIB che definisce l'oggetto (e ogni altro modulo che definisce
+lo stesso OID), la sintassi e il tipo base, l'accesso, lo stato, il valore predefinito,
 le clausole di indice della tabella a cui appartiene, il valore grezzo e i suoi byte.
 <em>Copia OID</em> mette l'OID numerico dell'istanza negli appunti e
-<em>Get</em>/<em>Get Next</em> interroga di nuovo l'agente per esattamente quella
+<em>Get</em>/<em>Get Next</em> interrogano nuovamente l'agente per esattamente quella
 istanza.</p>
 
-<h2>Walk senza nulla da percorrere</h2>
+<h2>Walk che non hanno nulla da percorrere</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>Hai eseguito il walk su</th><th>La riga di stato dice</th><th>Perché</th></tr>
-    <tr><td>una foglia, ad es. <code>sysName.0</code></td><td>un oggetto — è stata usata una
+    <tr><th>Hai eseguito il walk</th><th>La riga di stato indica</th><th>Perché</th></tr>
+    <tr><td>una foglia, ad es. <code>sysName.0</code></td><td>un oggetto — è stato usato un
     GET</td><td>non può esserci nulla sotto un'istanza, quindi il walk
-    risponde con una GET invece di una tabella vuota</td></tr>
-    <tr><td>un OID sotto cui l'agente non ha nulla</td><td>l'oggetto successivo
-    dell'agente è …</td><td>l'agente ha risposto; il suo oggetto successivo è fuori
-    dal sottoalbero — controlla se l'OID contiene un errore di battitura</td></tr>
+    risponde con un GET invece di una tabella vuota</td></tr>
+    <tr><td>un OID sotto cui l'agente non ha nulla</td><td>il prossimo
+    oggetto dell'agente è …</td><td>l'agente ha risposto; il suo prossimo oggetto è fuori
+    dal sottoalbero — controlla se l'OID contiene un refuso</td></tr>
     <tr><td>oltre la fine della vista MIB dell'agente</td><td>l'agente
-    non ha restituito nulla a o sotto …</td><td>la prima risposta è stata
+    non ha restituito nulla a quel livello o al di sotto di …</td><td>la prima risposta è stata
     <code>endOfMibView</code></td></tr>
     <tr><td>un agente che risponde a ogni richiesta con lo stesso OID</td>
-    <td>OID non crescente -- il walk si è fermato a ...</td><td>il walk
+    <td>OID non crescente -- la walk si è fermata a ...</td><td>la walk
     non avanza mai, quindi termina lì invece di attendere che tu prema
     Stop; <code>snmpwalk</code> usa le stesse parole</td></tr>
 </table>
@@ -71,9 +73,9 @@ istanza.</p>
 <h2>Risoluzione dei problemi</h2>
 <ul>
     <li>Una lettura della tabella non riuscita mantiene l'intestazione (proviene dalla MIB) e
-    segnala perché mancano le righe — vedi
+    indica perché le righe mancano — vedi
     <a href="troubleshooting.html">Risoluzione dei problemi</a>.</li>
-    <li>Un walk su un target v1 invia richieste GETNEXT; non può usare GET
+    <li>Una scansione di un target v1 invia richieste GETNEXT; non può usare GET
     BULK.</li>
 </ul>
 
@@ -81,7 +83,7 @@ istanza.</p>
 <ul>
     <li><a href="first-get.html">La tua prima GET</a></li>
     <li><a href="mib-explorer.html">Esplorazione dell'albero MIB</a></li>
-    <li><a href="varbinds.html">Più associazioni di variabili</a></li>
+    <li><a href="varbinds.html">Più binding di variabili</a></li>
     <li><a href="troubleshooting.html">Risoluzione dei problemi</a></li>
 </ul>
 </body>

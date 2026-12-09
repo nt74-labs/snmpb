@@ -2,16 +2,18 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Kortkommandon</title>
+<title>Tangentbordsgenvägar</title>
 </head>
 <body>
-<h1>Kortkommandon</h1>
-<p class="purpose">Kortkommandouppsättningen är medvetet liten: tangenterna som alla
-plattformar redan lär ut (dokument, redigering, hjälp, uppdatering) plus de två
-domäntangenter som förtjänar muskelminnet. Allt annat nås från sin
-meny och minnesbokstaven, och varje dialog kan användas enbart med tangentbordet.
-<code>Ctrl</code> renderas som <code>Cmd</code> på macOS; tabellen anger
-<code>Ctrl/Cmd</code> i stället för att låtsas att det vore annorlunda.</p>
+<h1>Tangentbordsgenvägar</h1>
+<p class="purpose">Genvägsuppsättningen är medvetet liten: de tangenter som varje
+plattform redan lär ut (dokument, redigering, hjälp, uppdatera) plus de två
+domänspecifika tangenterna som är värda att lära sig till muskelminnet. Allt annat nås från sin
+meny och sin minnesbokstav (MIB-redigeringsfönstret lägger till några egna redigeringstangenter,
+listade i dess egna menyer), och alla dialogrutor kan användas
+enbart med tangentbordet.
+<code>Ctrl</code> visas som <code>Cmd</code> på macOS; tabellen anger
+<code>Ctrl/Cmd</code> i stället för att låtsas något annat.</p>
 
 <h2>Fönster och hjälp</h2>
 <table border="1" cellspacing="0" cellpadding="4">
@@ -22,7 +24,7 @@ meny och minnesbokstaven, och varje dialog kan användas enbart med tangentborde
 
 <h2>MIB-filer</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="34%">Tangent</th><th width="66%">Åtgärd</th></tr>
+    <tr><th width="34%">Nyckel</th><th width="66%">Åtgärd</th></tr>
     <tr><td><code>Ctrl/Cmd+N</code></td><td>Ny MIB-modul</td></tr>
     <tr><td><code>Ctrl/Cmd+O</code></td><td>Öppna MIB-modul</td></tr>
     <tr><td><code>Ctrl/Cmd+S</code></td><td>Spara MIB-modul</td></tr>
@@ -42,7 +44,7 @@ meny och minnesbokstaven, och varje dialog kan användas enbart med tangentborde
     <tr><td><code>Ctrl/Cmd+G</code></td><td>Gå till rad</td></tr>
 </table>
 
-<h2>Åtgärder</h2>
+<h2>Operationer</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Tangent</th><th width="66%">Åtgärd</th></tr>
     <tr><td><code>Esc</code></td><td>Stoppa walk</td></tr>
@@ -50,14 +52,15 @@ meny och minnesbokstaven, och varje dialog kan användas enbart med tangentborde
 
 <h2>Anteckningar</h2>
 <ul>
-    <li>Det finns inga numrerade paneltangenter: <em>Visa</em> menyn (och
-    flikarna själva) växlar mellan Träd, Moduler, Redigerare, Upptäckt,
-    Trapmottagare, Logg, Bevakningar och Pollningar.</li>
-    <li>SNMP-åtgärder (Get, Walk, Set, Tabellvy) har avsiktligen inga globala tangenter:
-    de tillhör objektet du klickade på, i åtgärdsmenyn,
-    där de tillgängliga aktiveras för den objekttypen.
-    Det är så jämförbara SNMP-klienter gör.</li>
-    <li>Enter aktiverar en dialogs standardknapp; Escape stänger en
+    <li>Det finns inga numrerade panelnycklar: menyn <em>Visa</em> öppnar
+    träd- och modulpanelerna eller MIB-redigeringsfönstret, och mittflikarna
+    växlar mellan Frågeresultat, Bevakningar, Pollningar, Trap-mottagare,
+    Logg, Upptäckt och MIB-bibliotek.</li>
+    <li>SNMP-åtgärder (Get, Walk, Set, Table View) har avsiktligt inga globala
+    tangenter: de hör till objektet du klickade på, i åtgärdsmenyn,
+    där de tillgängliga aktiveras för objekttypen.
+    Det är vad jämförbara SNMP-klienter gör.</li>
+    <li>Enter aktiverar standardknappen i en dialogruta; Escape stänger en
     dialog.</li>
 </ul>
 

@@ -7,15 +7,15 @@
 <body>
 <h1>O seu primeiro GET</h1>
 <p class="purpose">Envie um pedido a um agente SNMP e leia a resposta. Este
-é o caminho mais curto na aplicação: barra de endereço, perfil, botão
-Get, resultado.</p>
+é o caminho mais curto na aplicação: barra de endereço, perfil, botão Get,
+resultado.</p>
 <p><img src="images/MainW.png" alt="A janela principal do SnmpB: árvore MIB à esquerda, resultados da consulta à direita"></p>
 
 <h2>Pré-requisitos</h2>
 <ul>
     <li>O endereço e a porta de um agente que pode consultar. A porta SNMP
     padrão é <code>161</code>.</li>
-    <li>Para SNMPv1/v2c: o nome de comunidade do agente (normalmente
+    <li>Para SNMPv1/v2c: a string de comunidade do agente (muitas vezes
     <code>public</code> para acesso só de leitura).</li>
     <li>Para SNMPv3: um utilizador USM; ver <a href="usm.html">Utilizadores SNMPv3 e
     segurança</a>.</li>
@@ -24,14 +24,15 @@ Get, resultado.</p>
 <h2>Procedimento</h2>
 <ol>
     <li>Introduza o OID na barra de endereço no topo do Explorador de MIB —
-    quer a forma numérica (<code>1.3.6.1.2.1.1.5.0</code>) quer um nome de
-    um módulo carregado (<code>sysName.0</code>). Também pode clicar num nó da
-    árvore MIB; o respetivo OID preenche a barra.</li>
-    <li>Escolha o agente na caixa de perfil. Uma instalação nova oferece
+    aceita a forma numérica pontuada (<code>1.3.6.1.2.1.1.5.0</code>);
+    os nomes são resolvidos através da árvore MIB, por isso clique num nó e o respetivo OID
+    preenche a barra.</li>
+    <li>Escolha o agente na caixa de perfis. Uma instalação nova oferece
     <code>localhost</code> e <code>localhostipv6</code> perfis: escolha
     um deles para um agente a correr nesta máquina. Para qualquer outro
-    agente, escolha <em>Novo</em> e introduza endereço, porta e versão; para
-    SNMPv1/v2c introduza o nome de comunidade de leitura. Ver <a
+    agente, clique com o botão direito na lista de perfis e escolha <em>Novo perfil de
+    agente</em>, depois introduza o endereço, a porta e a versão; para
+    SNMPv1/v2c introduza a comunidade de leitura. Consulte <a
     href="profiles.html">Perfis de agente e transportes</a>.</li>
     <li>Prima <em>Get</em>.</li>
 </ol>
@@ -40,21 +41,21 @@ Get, resultado.</p>
 <p>A resposta aparece na vista de consulta abaixo da árvore MIB: uma linha com
 o OID, o respetivo tipo e valor. A linha de estado por baixo da vista indica quantos
 pedidos foram enviados e quantos objetos foram devolvidos. Uma linha vermelha significa
-que o pedido falhou; todas as mensagens vermelhas são listadas com o respetivo significado em
+que o pedido falhou; todas as mensagens vermelhas estão listadas com o respetivo significado em
 <a href="troubleshooting.html">Resolução de problemas</a>.</p>
 
 <h2>Percorrer uma subárvore</h2>
-<p>Prima <em>Obter Subárvore</em> em vez de <em>Obter</em> para ler tudo no OID ou
-abaixo dele: uma tabela de interfaces, um ramo, toda a vista MIB do
-agente. Uma folha como <code>sysName.0</code> não tem nada abaixo de si, pelo que a
-aplicação envia um GET e indica-o na linha de estado. Esc interrompe um percurso em
-curso. Ver <a href="tables-and-walks.html">Tabelas e percursos</a>.</p>
+<p>Prima <em>Percorrer</em> em vez de <em>Get</em> para ler tudo no OID ou abaixo dele:
+uma tabela de interfaces, um ramo, toda a vista MIB do
+agente. Um nó folha como <code>sysName.0</code> não tem nada abaixo de si, pelo que a
+aplicação envia um GET e indica-o na linha de estado. Esc interrompe um percurso
+em execução. Ver <a href="tables-and-walks.html">Tabelas e percursos</a>.</p>
 
 <h2>Ver também</h2>
 <ul>
-    <li><a href="mib-explorer.html">Explorar a árvore MIB</a></li>
+    <li><a href="mib-explorer.html">Navegar na árvore MIB</a></li>
     <li><a href="profiles.html">Perfis de agente e transportes</a></li>
-    <li><a href="tables-and-walks.html">Tabelas e percursos</a></li>
+    <li><a href="tables-and-walks.html">Tabelas e walks</a></li>
     <li><a href="troubleshooting.html">Resolução de problemas</a></li>
 </ul>
 </body>

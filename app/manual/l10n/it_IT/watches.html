@@ -7,8 +7,8 @@
 <body>
 <h1>Monitoraggi e polling</h1>
 <p class="purpose">Segui il valore di un OID nel tempo: un monitoraggio fissa l'istanza di un
-oggetto e la aggiorna sul relativo agente; un poll registra una
-serie a intervalli ne traccia il grafico.</p>
+oggetto e la aggiorna tramite il relativo agente; un polling registra una
+serie a intervalli e la rappresenta in un grafico.</p>
 
 <h2>Prerequisiti</h2>
 <p>Un profilo agente e un oggetto scalare da seguire (i monitoraggi accettano
@@ -18,36 +18,38 @@ l'istanza di uno scalare, ad es. <code>sysUpTime.0</code>).</p>
 <ol>
     <li>Seleziona uno scalare nell'albero MIB e scegli <em>Aggiungi ai monitoraggi</em>
     dal relativo menu contestuale.</li>
-    <li>L'elenco dei monitoraggi mostra l'oggetto con il relativo profilo agente e il suo
-    valore corrente, aggiornato all'intervallo del monitoraggio mentre
-    l'applicazione è in esecuzione.</li>
-    <li>Usa la finestra di dialogo poll (<em>Aggiungi l'OID corrente</em> prende l'OID attualmente
+    <li>La lista di monitoraggio fissa l'OID con il suo nome e il valore del suo
+    ultimo aggiornamento. Premere <em>Aggiorna</em> per interrogare ogni voce monitorata rispetto al
+    profilo agente attualmente selezionato; una voce di monitoraggio che memorizza un
+    oggetto per profilo con il proprio intervallo è ciò che i
+    <em>Sondaggi</em> fanno.</li>
+    <li>Usa la finestra di dialogo Sondaggi (<em>Aggiungi corrente</em> prende l'OID attualmente
     nella barra degli indirizzi) per registrare lo stesso oggetto come serie temporale.</li>
 </ol>
 
-<h2>Poll</h2>
+<h2>Sondaggi</h2>
 <ol>
-    <li>Apri il pannello Poll (<em>Visualizza → Poll</em> oppure <em>Poll → Crea
-    poll…</em>).</li>
-    <li>Assegna al poll un nome, un intervallo in secondi, uno o più profili
-    agente e le variabili (OID) da leggere a ogni ciclo.</li>
+    <li>Apri il pannello Sondaggi (<em>Visualizza → Sondaggi</em> o <em>Sondaggi → Crea
+    sondaggio…</em>).</li>
+    <li>Assegna al sondaggio un nome, un intervallo in secondi, uno o più
+    profili agente e le variabili (OID) da leggere a ogni ciclo.</li>
     <li>Seleziona <em>Avvia subito</em>, oppure avvialo più tardi dall'elenco
-    dei poll.</li>
-    <li>Consulta il grafico e la tabella delle statistiche; esporta la serie per
+    dei sondaggi.</li>
+    <li>Leggi il grafico e la tabella delle statistiche; esporta la serie per
     ulteriori analisi.</li>
 </ol>
 
 <h2>Risultato</h2>
-<p>Il grafico mostra una serie per ogni variabile sottoposta a polling nel tempo; la
+<p>Il grafico mostra una serie per ogni variabile interrogata nel tempo; la
 tabella delle statistiche riporta valore corrente, minimo, massimo e media per
-serie. Un poll che non riesce a raggiungere il suo agente registra l'errore e mantiene
+serie. Un'interrogazione che non riesce a raggiungere il proprio agente registra l'errore e mantiene
 la serie senza interruzioni — i cicli mancanti sono semplicemente assenti dal
 grafico.</p>
 
 <h2>Risoluzione dei problemi</h2>
 <ul>
     <li>Un monitoraggio che mostra un valore obsoleto: l'agente a cui punta potrebbe essere
-    irraggiungibile — lo stato dell'ultimo aggiornamento è mostrato insieme al
+    irraggiungibile — lo stato dell'ultimo aggiornamento è mostrato con il
     monitoraggio.</li>
     <li>Vedi anche <a href="troubleshooting.html">Risoluzione dei problemi</a>.</li>
 </ul>

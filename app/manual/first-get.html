@@ -24,13 +24,14 @@ button, result.</p>
 <h2>Procedure</h2>
 <ol>
     <li>Type the OID into the address bar at the top of the MIB Explorer —
-    either the numeric form (<code>1.3.6.1.2.1.1.5.0</code>) or a name from
-    a loaded module (<code>sysName.0</code>). You can also click a node in
-    the MIB tree; its OID fills the bar.</li>
+    it takes the numeric dotted form (<code>1.3.6.1.2.1.1.5.0</code>);
+    names resolve through the MIB tree, so click a node and its OID
+    fills the bar.</li>
     <li>Choose the agent in the profile box. A fresh install offers
     <code>localhost</code> and <code>localhostipv6</code> profiles: pick
     one of them for an agent running on this machine. For any other
-    agent, pick <em>New</em> and enter address, port and version; for
+    agent, right-click the profile list and pick <em>New agent
+    profile</em>, then enter address, port and version; for
     SNMPv1/v2c enter the read community. See <a
     href="profiles.html">Agent profiles and transports</a>.</li>
     <li>Press <em>Get</em>.</li>
@@ -44,7 +45,7 @@ the request failed; every red message is listed with its meaning in
 <a href="troubleshooting.html">Troubleshooting</a>.</p>
 
 <h2>Walking a subtree</h2>
-<p>Press <em>Get Subtree</em> instead of <em>Get</em> to read everything at
+<p>Press <em>Walk</em> instead of <em>Get</em> to read everything at
 or below the OID: an interface table, a branch, the whole MIB view of the
 agent. A leaf such as <code>sysName.0</code> has nothing below it, so the
 application sends a GET and says so in the status line. Esc stops a walk in

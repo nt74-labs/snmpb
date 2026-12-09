@@ -6,54 +6,55 @@
 </head>
 <body>
 <h1>Hur förfrågningar färdas</h1>
-<p class="purpose">Vad som händer mellan att du trycker på <em>Get</em> och att raden
+<p class="purpose">Vad som händer mellan att trycka på <em>Get</em> och att raden
 visas — transporterna, sessionsmodellen och varför en inaktiv SnmpB inte använder
 någon processortid. Referens för den nyfikne; inget här behöver åtgärdas.</p>
 
-<h2>Transportprotokoll</h2>
+<h2>Transporter</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th>Transport</th><th>Standard</th><th>Anteckningar</th></tr>
     <tr><td>UDP</td><td>RFC 3417</td><td>standardvalet; ett datagram per
-    förfrågan och svar, återförsök hanteras av programmet (timeout ×
+    begäran och svar, återförsök hanteras av programmet (timeout ×
     återförsök i profilen)</td></tr>
     <tr><td>TCP</td><td>RFC 3430</td><td>en anslutning öppnas per
     mål; en avbruten anslutning återupprättas transparent vid
-    nästa förfrågan</td></tr>
+    nästa begäran</td></tr>
     <tr><td>TLS över TCP</td><td>RFC 6353</td><td>SNMPv3 med
     Transport Security Model: ditt klientcertifikat är identiteten,
-    agentens certifikat verifieras och USM-fälten tillämpas
-    inte</td></tr>
+    agentens certifikat verifieras och USM-fält gäller inte</td></tr>
 </table>
 
 <h2>Sessioner</h2>
-<p>Varje agentprofil motsvarar en session mot motorn. SNMPv3
-engine discovery (engine ID, engine boots och tid) sker vid första
-kontakt, cachas per mål och synkroniseras om efter en omstart av
+<p>Varje agentprofil mappas till en session mot motorn. SNMPv3
+engine-upptäckt (engine ID, engine boots och tid) sker vid första
+kontakten, cachas per mål och synkroniseras om efter en omstart av
 agenten. En utgående anslutning i taget per TLS-mål — en andra
-profil mot samma TLS-slutpunkt är en egen session, serialiserad av
+profil mot samma TLS-endpoint är en egen session, serialiserad av
 motorn.</p>
 
-<h2>Den händelsestyrda pumpen</h2>
-<p>Förfrågningar och svar styrs av operativsystemets rapportering om
-beredskap, inte av en pollingtimer: socketarna bevakas med
-<code>QSocketNotifier</code>, och SNMP-motorn körs ett steg exakt när
-en socket har något att läsa eller en timeout förfaller. Konsekvenser du kan
-observera:</p>
+<h2>Pumpen</h2>
+<p>Qt-händelseloopen äger all SNMP-tidsstyrning. Motorn gör ett steg på en kort
+timertick (20 ms; trap-mottagarens lässteg körs på sin egen 50 ms-
+tick), och varje steg frågar biblioteket vilka sockets som kan läsas och
+vilka timeouts som förfaller — så arbetet sker fortfarande exakt när
+något är läsbart, och inget blockerar mellan ticks. Omsändningar och
+timeout-budgeten tillhör motorn själv: timeout × (retries + 1),
+talen som profilen anger. Konsekvenser du kan observera:</p>
 <ul>
-    <li>En inaktiv SnmpB — ingen förfrågan pågår, mottagaren igång eller inte —
-    använder ingen mätbar processortid.</li>
-    <li>Ökad trafik (en storm av traps, en fullständig tabellgenomgång) höjer
-    aktiviteten bara medan data finns på tråden.</li>
-    <li>Svar kan inte "missas" av en timer som vaknade sent; ett
-    datagram som anländer medan gränssnittstråden var upptagen läses
-    fortfarande när den är redo igen.</li>
+    <li>En inaktiv SnmpB — ingen pågående begäran, mottagaren igång eller inte —
+    kostar en periodisk väckning och inget mer.</li>
+    <li>Tillkommande trafik (en storm av traps, en genomgång av hela tabellen) ökar
+    aktiviteten bara medan data ligger på länken.</li>
+    <li>Ett datagram som anländer mitt i en tick läses i nästa
+    steg; ticken är tillräckligt kort för att inget svarsfönster ska
+    missas.</li>
 </ul>
 
-<h2>Notifikationer</h2>
-<p>Trapmottagaren äger sina lyssnarsockets (UDP, portarna som angetts i
-Inställningar) och tömmer dem på samma händelsestyrda sätt; avkodningen återanvänder
-motorns meddelandelager, så USM-autentisering och kontrollen av tidsfönstret
-är samma kod som för förfrågningar. Se
+<h2>Notifieringar</h2>
+<p>Trap-mottagaren äger sina lyssnande sockets (UDP, portarna som angetts i
+Inställningar) och tömmer dem på sin egen tick; avkodningen återanvänder
+motorns meddelandelager, så USM-autentisering och tidsfönsterkontrollen
+är samma kod som för begäranden. Se
 <a href="traps.html">Traps och INFORMs</a>.</p>
 
 <h2>Se även</h2>

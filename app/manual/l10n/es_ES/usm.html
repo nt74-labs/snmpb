@@ -6,47 +6,50 @@
 </head>
 <body>
 <h1>Usuarios y seguridad de SNMPv3</h1>
-<p class="purpose">Defina usuarios USM (User-based Security Model) con
-claves de autenticación y privacidad, y úselos en perfiles de SNMPv3 y en
-orígenes de traps. Una petición autenticada demuestra quién la envió; una privada
-viaja cifrada por la red.</p>
-<p><img src="images/USMProfile.png" alt="El diálogo de usuario USM de SNMPv3"></p>
+<p class="purpose">Defina usuarios USM (User-based Security Model) con claves de
+autenticación y privacidad, y utilícelos en perfiles SNMPv3 y fuentes de
+traps. Una solicitud autenticada demuestra quién la envió; una privada se
+cifra en el tránsito.</p>
+<p><img src="images/USMProfile.png" alt="El cuadro de diálogo de usuario USM de SNMPv3"></p>
 
 <h2>Requisitos previos</h2>
 <ul>
-    <li>La contraseña o contraseñas del usuario, que deben coincidir con las que se configuraron en el agente.</li>
+    <li>La contraseña o contraseñas del usuario, que coincidan con las que se configuraron
+    en el agente.</li>
     <li>Para que los algoritmos de autenticación y privacidad interoperen,
-    el agente debe admitirlos; la matriz siguiente se verificó
-    de extremo a extremo con net-snmp y las opciones SHA-2 (RFC 7860) y
+    el agente debe admitirlos — la matriz siguiente se verificó
+    de extremo a extremo contra net-snmp con las opciones SHA-2 (RFC 7860) y
     Blumenthal-AES.</li>
 </ul>
 
 <h2>Procedimiento</h2>
 <ol>
     <li>Abra <em>Herramientas → Perfiles USM de SNMPv3</em>.</li>
-    <li>Para el primer usuario, escriba su nombre de seguridad en la fila seleccionada. Pulse <em>Nuevo</em> para cada usuario adicional. El nombre de seguridad debe coincidir con el que utiliza el agente.</li>
-    <li>Elija un protocolo de autenticación e introduzca la contraseña
-    de autenticación. Opciones: MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512.
-    Se recomiendan los algoritmos SHA-2.</li>
-    <li>Opcionalmente, elija un protocolo de privacidad e introduzca la contraseña
-    de privacidad. Opciones: ninguno (authNoPriv), DES, 3DES, IDEA, AES-128,
-    AES-192, AES-256. Los más extendidos son AES-128 y AES-256.</li>
-    <li>Pulse Aceptar. El usuario se guarda y puede seleccionarse en cualquier
+    <li>Para el primer usuario, introduzca su nombre de seguridad en la fila seleccionada. Haga clic derecho en la lista y elija <em>Nuevo perfil USM</em> para cada usuario adicional. El nombre de seguridad debe coincidir con el nombre que usa el agente.</li>
+    <li>Elija un protocolo de autenticación e introduzca la
+    frase de contraseña de autenticación. El cuadro combinado ofrece Ninguno (noAuth), MD5 (heredado), SHA-1,
+    SHA-2-224, SHA-2-256, SHA-2-384 y SHA-2-512; los algoritmos SHA-2
+    son los recomendados.</li>
+    <li>Opcionalmente, elija un protocolo de privacidad e introduzca la
+    frase de contraseña de privacidad. Opciones: ninguno (authNoPriv), DES, 3DES, IDEA, AES-128,
+    AES-192, AES-256. AES-128 y AES-256 son los más
+    implantados.</li>
+    <li>Pulse Aceptar. El usuario se guarda y se puede seleccionar en cualquier
     perfil de agente SNMPv3.</li>
-    <li>En el perfil de agente, ajuste el nivel de seguridad correspondiente: noAuth/
+    <li>En el perfil de agente, establezca el nivel de seguridad para que coincida: noAuth/
     noPriv, auth/noPriv o auth/Priv.</li>
 </ol>
 
 <h2>Resultado</h2>
-<p>Las consultas, recorridos y SET sobre SNMPv3 se autentican ante el USM del agente;
-el descubrimiento del motor (engine ID, engine boots) tiene lugar en el primer contacto
+<p>Las consultas, los recorridos y los SET sobre SNMPv3 se autentican contra el
+USM del agente; el descubrimiento del motor (ID de motor, arranques del motor) se produce en el primer contacto
 y se resincroniza tras reiniciar el agente.</p>
 
 <h2>La matriz SHA-2 / AES</h2>
 <p>Las treinta y seis combinaciones de autenticación SHA-2 (224, 256, 384,
-512) con privacidad authNoPriv, AES-128 y AES-256 se verificaron contra un
-agente net-snmp mediante GET, WALK y SET. Elija sus algoritmos libremente
-de esa matriz; la orientación práctica:</p>
+512) con authNoPriv y privacidad AES-128 y AES-256 se verificaron contra un
+agente net-snmp mediante GET, WALK y SET. Elija los algoritmos libremente
+a partir de esa matriz; la guía práctica:</p>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th>Seguridad</th><th>Autenticación</th><th>Privacidad</th></tr>
     <tr><td>Común</td><td>SHA-256</td><td>AES-128</td></tr>
@@ -56,12 +59,15 @@ de esa matriz; la orientación práctica:</p>
 
 <h2>Solución de problemas</h2>
 <ul>
-    <li>Una frase de contraseña de autenticación incorrecta se notifica como un
-    fallo de autenticación que indica el contador — consulte
+    <li>Una contraseña de autenticación incorrecta se notifica como un
+    fallo de autenticación que indica el contador — véase
     <a href="troubleshooting.html">Solución de problemas</a>, sección
     "Autenticación".</li>
-    <li>SNMPv1/v2c no tiene concepto de comunidad incorrecta: el agente descarta silenciosamente una petición no autenticada, por lo que una comunidad incorrecta parece exactamente un agente caído. Prefiera SNMPv3, donde el agente indica el fallo.</li>
-    <li>El archivo de usuario se almacena cifrado en reposo — consulte
+    <li>SNMPv1/v2c no tiene noción de una comunidad incorrecta: una petición no autenticada
+    es descartada silenciosamente por el agente, por lo que una comunidad incorrecta parece
+    exactamente un agente caído. Prefiera SNMPv3, donde el agente identifica el
+    fallo.</li>
+    <li>El archivo de usuario se almacena cifrado en reposo — véase
     <a href="credentials.html">Cómo se almacenan las credenciales</a>.</li>
 </ul>
 

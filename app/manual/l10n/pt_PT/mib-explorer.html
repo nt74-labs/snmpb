@@ -11,32 +11,34 @@ definição de um objeto e execute uma operação contra um agente a partir do
 objeto que está a visualizar.</p>
 
 <h2>Pré-requisitos</h2>
-<p>Os módulos são carregados e aparecem sob as suas próprias raízes. Se a árvore parecer
+<p>Os módulos estão carregados e aparecem sob as suas próprias raízes. Se a árvore parecer
 vazia, importe primeiro os módulos — consulte <a href="mib-library.html">A biblioteca
 de MIB</a>.</p>
 
 <h2>Procedimento</h2>
 <ol>
-    <li>Abra o Explorador de MIB (o primeiro separador, ou <em>Ver → Árvore MIB</em>). A árvore mostra todos os módulos
-    carregados sob a <code>iso</code> raiz; F5 recarrega o índice depois de
+    <li>Abra o Explorador de MIB (o painel esquerdo, aberto por <em>Ver → Árvore MIB</em>). A árvore mostra todos os módulos carregados
+    sob a <code>iso</code> raiz; F5 recarrega o índice depois de
     ter adicionado ou removido ficheiros.</li>
     <li>Clique num nó para o selecionar. O painel de detalhes ao lado da árvore mostra
-    o nome do objeto, OID, módulo, tipo, acesso e descrição.</li>
+    o nome, o OID, o módulo, o tipo, o acesso e a descrição do objeto.</li>
     <li>Clique com o botão direito no nó para abrir o menu de operações — <em>Get</em>,
     <em>Get Next</em>, <em>Get Bulk</em>, <em>Set</em>, <em>Walk</em>,
-    <em>Vista de Tabela</em>, <em>Adicionar às Vigilâncias</em>, <em>Varbinds</em>,
+    <em>Vista de tabela</em>, <em>Adicionar às vigilâncias</em>, <em>Varbinds</em>,
     <em>Localizar</em>, e <em>Expandir</em>/<em>Recolher</em> para a
     subárvore.</li>
-    <li>Faça duplo clique num nó para expandir ou recolher o respetivo ramo.</li>
+    <li>Duplo clique num nó para executar a consulta natural: <em>Get</em> para
+    um escalar, <em>Walk</em> para uma tabela, linha ou coluna. Os restantes tipos de nó
+    expandem-se e recolhem-se com o duplo clique.</li>
 </ol>
 
 <h2>Resultado</h2>
-<p>A operação é executada contra o agente do perfil atualmente selecionado,
+<p>A operação é executada no agente do perfil atualmente selecionado,
 e o respetivo resultado aparece na vista de consulta junto à árvore. O tipo de nó
 (escalar, tabela, coluna, ...) determina que operações estão ativadas: um
-escalar pode ser lido, obtido com get-next e percorrido, uma coluna de tabela pode ser lida, alterada com SET
-e aberta como tabela, uma linha de tabela pode ser aberta como tabela, e apenas um
-escalar pode ser adicionado às monitorizações. <em>Parar</em> aparece enquanto um walk está
+escalar pode ser lido, consultado com get-next e percorrido (walk), uma coluna de tabela pode ser lida e
+definida através das respetivas instâncias, uma tabela e uma linha de tabela podem ser abertas como
+tabela, e apenas um escalar pode ser adicionado às monitorizações. <em>Parar</em> aparece enquanto um walk está
 em curso.</p>
 
 <h2>Tipos de nó e ícones</h2>
@@ -49,17 +51,17 @@ em curso.</p>
     <tr><td>Coluna</td><td>uma coluna de uma tabela</td><td>vista de tabela,
     SET</td></tr>
     <tr><td>Notificação</td><td>uma definição de trap ou INFORM</td><td>
-    referência durante a leitura de <a href="traps.html">traps</a></td></tr>
-    <tr><td>Nó</td><td>um OID estrutural, não endereçável por si só</td>
+    referência durante a leitura <a href="traps.html">traps</a></td></tr>
+    <tr><td>Nó</td><td>um OID estrutural, não endereçável por si mesmo</td>
     <td>percorrer o ramo abaixo dele</td></tr>
-    <tr><td>Grupo / Conformidade / Capacidades</td><td>declarações
-    de conformidade</td><td>apenas referência</td></tr>
+    <tr><td>Grupo / Conformidade / Capacidades</td><td>declarações de
+    conformidade</td><td>apenas referência</td></tr>
 </table>
 
 <h2>Ver também</h2>
 <ul>
     <li><a href="first-get.html">O seu primeiro GET</a></li>
-    <li><a href="tables-and-walks.html">Tabelas e percursos</a></li>
+    <li><a href="tables-and-walks.html">Tabelas e walks</a></li>
     <li><a href="mib-library.html">A biblioteca de MIBs</a></li>
 </ul>
 </body>

@@ -22,17 +22,18 @@ identity.</p>
     <li>Open the Discovery tab (<em>View → Discovery</em>).</li>
     <li>Choose what to probe for: SNMPv1, SNMPv2c, SNMPv3 — the result
     records every version an agent answered.</li>
-    <li>Choose <em>Local Broadcast</em> to probe the local segment only
-    (one datagram, every agent on it answers), or wait time to scan a
-    subnet address range. The wait time is how long each request waits
-    for an answer; slow links need more.</li>
+    <li>Choose <em>Local subnet(s)</em> to probe the local segment only
+    (one broadcast and multicast datagram, every agent on it answers),
+    or <em>IP networks</em> to scan an address range. The wait time is
+    how long each request waits for an answer; slow links need
+    more.</li>
     <li>Start the scan. Found agents appear in the output list with
     address, answered versions and sysName where the agent supplied
     one.</li>
     <li>Select entries and choose <em>Add agent(s) to profile list</em>
-    from the actions menu — one profile per agent, with the
-    <a href="profiles.html">profile dialog</a> pre-filled for review
-    before anything is saved.</li>
+    from the actions menu — one profile per agent, created and written
+    at once (named after its address, cloned from the selected discovery
+    profile's settings).</li>
 </ol>
 
 <h2>Result</h2>

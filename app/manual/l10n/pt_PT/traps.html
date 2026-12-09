@@ -7,82 +7,82 @@
 <body>
 <h1>Traps e INFORMs</h1>
 <p class="purpose">Receba notificações não solicitadas (traps e INFORMs)
-dos agentes e leia-as à medida que chegam. O receptor faz bind às portas UDP
+dos agentes e leia-as à medida que chegam. O recetor associa-se às portas UDP
 162 (ou a outra porta) e descodifica notificações v1, v2c e v3 com o
-mesmo código de segurança que o motor de pedidos utiliza.</p>
-<p><img src="images/TrapsTab.png" alt="O separador do receptor de traps à escuta nas portas de notificação"></p>
+mesmo código de segurança utilizado pelo motor de pedidos.</p>
+<p><img src="images/TrapsTab.png" alt="O separador do recetor de traps à escuta nas portas de notificação"></p>
 
 <h2>Pré-requisitos</h2>
 <ul>
     <li>Os agentes têm de estar configurados para enviar notificações para esta
     máquina (endereço de destino e porta 162).</li>
-    <li>Para notificações SNMPv3: um utilizador USM que corresponda ao usado pelo agente
-    — consulte <a href="usm.html">Utilizadores SNMPv3 e
-    segurança</a>.</li>
-    <li>A porta de traps é definida em <a href="preferences.html">Preferências</a>
+    <li>Para notificações SNMPv3: um utilizador USM correspondente ao que o agente
+    utiliza — ver <a href="usm.html">Utilizadores e
+    segurança SNMPv3</a>.</li>
+    <li>A porta de traps define-se em <a href="preferences.html">Preferências</a>
     (portas IPv4 e IPv6 separadas). As portas abaixo de 1024 exigem privilégios em
     alguns sistemas operativos.</li>
-    <li>Para INFORMs SNMPv3: o agente emissor tem de conhecer o
-    engine ID desta aplicação. Os agentes que suportam a descoberta RFC 5343
-    obtêm-no automaticamente — o receptor responde a um pedido de descoberta;
-    os restantes têm de ser configurados com ele (ver Notas abaixo). As traps não
-    requerem configuração do engine ID: o emissor é o motor autoritativo e
+    <li>Para INFORMs SNMPv3: o agente emissor tem de conhecer este
+    engine ID desta aplicação. O recetor não responde a sondas de
+    descoberta de engine da RFC 5343 — configure o emissor com este
+    engine ID desta aplicação (veja as Notas abaixo para saber onde se encontra).
+    Os traps não precisam de
+    configuração de engine ID: o emissor é o engine autoritativo e
     identifica-se em todas as mensagens.</li>
 </ul>
 
 <h2>Procedimento</h2>
 <ol>
-    <li>Inicie o receptor: <em>Ferramentas → Receptor de Traps</em> (uma ação
-    que pode ser marcada ou desmarcada). O título do separador Traps mostra o estado de escuta.</li>
+    <li>Inicie o recetor: <em>Ferramentas → Escutar Traps</em> (uma ação
+    com marca de verificação). O título do separador Trap mostra o estado de escuta.</li>
     <li>Deixe chegar as notificações. Cada uma é acrescentada ao registo de traps
-    com origem, versão do protocolo, tempo de atividade e nome; ao selecionar
-    uma trap, são mostradas as respetivas ligações de variáveis abaixo do registo.</li>
+    com origem, versão do protocolo, tempo de atividade e nome; selecionar um trap
+    mostra as variáveis associadas abaixo do registo.</li>
     <li>Exporte o que tem com <em>Ficheiro → Exportar Traps…</em>, ou
     clique com o botão direito no registo para exportar a seleção ou limpá-la.</li>
 </ol>
 
 <h2>Resultado</h2>
-<p>As traps são registadas à medida que chegam. Os INFORMs são ainda confirmados
-ao emissor, como o protocolo exige — uma retentativa que chegue entretanto
-volta a ser respondida. Uma notificação v3 que falhe a autenticação é descartada
+<p>As traps são registadas à medida que chegam. Os INFORMs são adicionalmente confirmados
+ao remetente, como o protocolo exige — uma nova tentativa que chegue entretanto
+é respondida novamente. Uma notificação v3 que falhe a autenticação é descartada
 com o motivo registado; a linha do registo indica o contador.</p>
 
 <h2>Notas</h2>
 <ul>
-    <li>As notificações chegam por si — o receptor está à escuta;
-    não sonda nada.</li>
-    <li>O OID da notificação é resolvido mediante consulta à biblioteca de MIBs; um
-    módulo que defina a notificação faz com que o registo mostre o seu nome e
-    as ligações definidas — consulte <a href="mib-library.html">A biblioteca
+    <li>As notificações chegam por si próprias — o recetor está à escuta; não
+    faz polling de nada.</li>
+    <li>O OID da notificação é resolvido na biblioteca de MIBs; um
+    módulo que define a notificação faz com que o registo mostre o seu nome e
+    as associações definidas — ver <a href="mib-library.html">A biblioteca
     de MIBs</a>.</li>
     <li>Esta aplicação é o seu próprio motor SNMPv3. O seu engine ID é
     gerado na primeira vez que a aplicação arranca, guardado nas
     definições da aplicação e nunca muda depois disso — duas
     instalações nunca se apresentam, por isso, como o mesmo
-    motor. Um motor é iniciado uma vez por arranque; o contador reside em
+    motor. Um motor é iniciado uma vez por cada arranque; o contador reside em
     <code>boot_counter.dat</code> (ver <a
-    href="files.html">Onde residem a configuração e os dados</a>) e tem de
+    href="files.html">Onde estão a configuração e os dados</a>) e têm de
     acompanhar qualquer cópia da pasta de dados <em>juntamente com as
-    definições</em>, ou os agentes que se recordam deste motor respondem
-    <em>Mensagem fora da janela de tempo</em> até o aprenderem novamente.</li>
-    <li>O recetor associa-se apenas a UDP; os serviços de escuta de notificações TCP e TLS
+    definições</em>, ou os agentes que memorizam este engine respondem
+    <em>Mensagem fora da TimeWindow</em> até voltarem a aprendê-lo.</li>
+    <li>O recetor associa-se apenas a UDP; os listeners de notificações TCP e TLS
     não fazem parte desta versão.</li>
-    <li>A <em>Mostrar nomes dos agentes</em> preferência é um compromisso deliberado:
-    quando está ativa, o recetor resolve o endereço de origem de cada
-    notificação para um nome na thread da aplicação, pelo que um servidor
-    de nomes lento atrasa a lista de traps. Está desativada por omissão.</li>
+    <li>A preferência <em>Mostrar nomes dos agentes</em> é um compromisso deliberado
+    com contrapartidas: quando está ativada, o recetor converte o endereço de origem de cada notificação
+    num nome na thread da aplicação, pelo que um servidor de nomes lento
+    torna a lista de traps lenta. Está desativada por predefinição.</li>
 </ul>
 
 <h2>Resolução de problemas</h2>
 <ul>
-    <li><em>Não é possível escutar em …: a porta já está a ser utilizada por outro
-    processo</em> — outro recetor de traps (ou esta aplicação executada duas vezes) está
-    associado à porta; escolha outra porta em Preferências.</li>
-    <li><em>… a porta requer um privilégio que este utilizador não tem</em> —
-    associar uma porta privilegiada requer permissão do sistema operativo; prefira uma porta
-    acima de 1024 ou conceda a capacidade.</li>
+    <li><em>O receptor de traps udp… não pôde ser associado</em>, indicando a
+    porta — outro receptor de traps (ou esta aplicação duas vezes) detém a
+    porta, ou a associação exige um privilégio que este utilizador não tem; escolha
+    outra porta em Preferências, ou conceda a capacidade numa
+    porta privilegiada.</li>
     <li>Não chega absolutamente nada: verifique se o agente está realmente
-    configurado para enviar para aqui e se nenhuma firewall bloqueia UDP para a porta
+    configurado para enviar para aqui e se nenhuma firewall descarta UDP para a porta
     162.</li>
     <li>Todas as mensagens de falha: <a href="troubleshooting.html">Resolução de problemas</a>.</li>
 </ul>

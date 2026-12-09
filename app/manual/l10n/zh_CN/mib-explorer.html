@@ -6,38 +6,38 @@
 </head>
 <body>
 <h1>浏览 MIB 树</h1>
-<p class="purpose">以一棵树的形式浏览已加载的 MIB 模块，读取对象的
-定义，并使用当前查看的对象
-对代理执行相应操作。</p>
+<p class="purpose">将已加载的 MIB 模块作为一棵树浏览，读取对象的
+定义，并从当前查看的对象向代理执行操作。</p>
 
 <h2>前提条件</h2>
-<p>模块已加载并显示在各自的根下。如果树看起来
-为空，请先导入模块 — 参见 <a href="mib-library.html">MIB
+<p>模块已加载，并显示在各自的根节点下。如果树看起来
+是空的，请先导入模块——参见 <a href="mib-library.html">MIB
 库</a>。</p>
 
-<h2>步骤</h2>
+<h2>操作步骤</h2>
 <ol>
-    <li>打开 MIB 浏览器（第一个标签页，或 <em>视图 → MIB 树</em>）。树会显示每个已加载的
-    模块，位于 <code>iso</code> 根下；在你
-    添加或移除文件后，F5 会重新加载索引。</li>
-    <li>单击节点以将其选中。树旁的详细信息面板会显示
-    对象的名称、OID、模块、类型、访问权限和描述。</li>
-    <li>右键单击节点以打开操作菜单 — <em>获取</em>，
-    <em>获取下一个</em>， <em>批量获取</em>， <em>设置</em>， <em>遍历</em>，
-    <em>表格视图</em>， <em>添加到监视</em>， <em>变量绑定</em>，
-    <em>查找</em>，以及<em>展开</em>/<em>折叠</em>该
-    子树。</li>
-    <li>双击节点可展开或折叠其分支。</li>
+    <li>打开 MIB 浏览器（左侧窗格，可通过 <em>视图 → MIB 树</em>)。树中会显示所有已加载
+    模块，位于 <code>iso</code>根节点下；在你
+    添加或删除文件后，按 F5 重新加载索引。</li>
+    <li>单击节点即可选中它。树旁的详细信息面板会显示
+    对象名称、OID、模块、类型、访问权限和描述。</li>
+    <li>右键单击该节点可打开操作菜单 — <em>Get</em>、
+    <em>Get Next</em>、<em>Get Bulk</em>、<em>设置</em>, <em>遍历</em>,
+    <em>表视图</em>, <em>添加到监视</em>, <em>变量绑定</em>,
+    <em>查找</em>，以及 <em>展开</em>/<em>折叠</em>
+    的子树。</li>
+    <li>双击节点运行自然查询：<em>Get</em> 用于
+    标量，<em>Walk</em> 用于表、行或列。其他节点
+    类型可通过双击展开和折叠。</li>
 </ol>
 
 <h2>结果</h2>
 <p>该操作针对当前所选配置文件的代理运行，
-其结果会显示在树旁的查询视图中。节点类型
-（标量、表、列……）决定启用哪些操作：
-标量可读取、执行 get-next 和遍历；表列可读取、执行 SET
-并作为表打开；表行可作为表打开；并且只有
-标量才能添加到监视项。 <em>停止</em>会在遍历
-进行时出现。</p>
+其结果会显示在树旁边的查询视图中。节点类型
+（标量、表、列等）决定启用哪些操作：
+标量可读取、执行 get-next 和遍历，表列可通过其实例读取和
+设置，表和表行可作为表打开，并且只有标量可以添加到监视列表。 <em>停止</em> 在遍历进行时
+显示。</p>
 
 <h2>节点类型与图标</h2>
 <table border="1" cellspacing="0" cellpadding="4">
@@ -46,19 +46,18 @@
     <code>.0</code></td><td>GET、监视</td></tr>
     <tr><td>表</td><td>概念表（SEQUENCE OF 行）</td>
     <td>表视图、遍历</td></tr>
-    <tr><td>列</td><td>表的一列</td><td>表视图、
+    <tr><td>列</td><td>表的一列</td><td>表视图，
     SET</td></tr>
-    <tr><td>通知</td><td>trap 或 INFORM 定义</td><td>
-    阅读 <a href="traps.html">traps 时的参考</a></td></tr>
+    <tr><td>通知</td><td>Trap 或 INFORM 定义</td><td>    阅读时参考 <a href="traps.html">Trap</a></td></tr>
     <tr><td>节点</td><td>结构性 OID，本身不可寻址</td>
     <td>遍历其下的分支</td></tr>
     <tr><td>组 / 符合性 / 能力</td><td>一致性
-    语句</td><td>仅供参考</td></tr>
+    声明</td><td>仅供参考</td></tr>
 </table>
 
-<h2>另请参见</h2>
+<h2>另请参阅</h2>
 <ul>
-    <li><a href="first-get.html">您的第一个 GET</a></li>
+    <li><a href="first-get.html">你的第一个 GET</a></li>
     <li><a href="tables-and-walks.html">表与遍历</a></li>
     <li><a href="mib-library.html">MIB 库</a></li>
 </ul>
