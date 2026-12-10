@@ -155,6 +155,12 @@
       "environment": { "QT_QPA_PLATFORM": "offscreen" }
     },
     {
+      "name": "windows-release",
+      "configurePreset": "windows-release",
+      "output": { "outputOnFailure": true },
+      "environment": { "QT_QPA_PLATFORM": "offscreen" }
+    },
+    {
       "name": "ci-linux",
       "configurePreset": "ci-linux",
       "output": { "outputOnFailure": true },

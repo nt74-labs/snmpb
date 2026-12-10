@@ -75,6 +75,13 @@ endif()
 # 3. Manual search -- the Windows win32-build layout, and any prefix that
 #    happens to hold the headers and library without pkg-config.
 # ---------------------------------------------------------------------------
+# The win32 build (tools/netsnmp-build.cmd) installs to c:/netsnmp on every
+# Windows machine, so that is the default this module documents and relies on:
+# no standard CMake system prefix contains net-snmp, which is why a fresh
+# checkout on Windows found nothing without an explicit -DNETSNMP_ROOT.
+if(WIN32 AND NOT NETSNMP_ROOT)
+    set(NETSNMP_ROOT "c:/netsnmp")
+endif()
 set(NETSNMP_ROOT "${NETSNMP_ROOT}" CACHE PATH
     "Install prefix of a net-snmp build (headers under include/, library under lib/)")
 
