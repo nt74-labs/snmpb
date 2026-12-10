@@ -41,25 +41,28 @@ variables:
       - qt-6.12.1
   before_script:
     - apt-get update -qq
-    # The xcb platform plugin the keyboard audit drives the application
-    # through. A container image ships no X client libraries at all (xvfb
-    # pulls only the X server's core set), and a plugin that cannot load
-    # exits the app before its window ever maps. This is the full ldd
-    # closure of libqxcb.
+    # This list is the lab's container.sh, which builds this tree in this
+    # same image and is proven green for both presets. It is longer than
+    # the GitHub job's list because a runner image ships desktop libraries
+    # that a bare ubuntu:24.04 does not: the archive Qt links libQt6DBus
+    # against libdbus-1.so.3, and the xcb plugin the keyboard audit drives
+    # needs the full X client closure (a missing one exits the app before
+    # its window ever maps).
     - >
       apt-get install -y -qq --no-install-recommends
       build-essential cmake ninja-build pkg-config
       libsnmp-dev libssl-dev zlib1g-dev
-      libarchive-tools curl python3 ca-certificates file
+      libarchive-tools curl python3 ca-certificates git file appstream
       libsecret-1-0 libsecret-1-dev
-      xvfb xdotool x11-utils
-      libgl-dev libegl1
+      xvfb xdotool x11-utils xauth
+      libgl-dev libegl1 libfontconfig1
       libx11-6 libx11-xcb1 libxcb1 libxcb-render0 libxcb-sync1
-      libxcb-util1 libxkbcommon-x11-0
+      libxcb-util1 libxkbcommon0 libxkbcommon-x11-0
       libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1
       libxcb-render-util0 libxcb-shape0 libxcb-shm0
       libxcb-xfixes0 libxcb-randr0 libxcb-xinerama0
       libxcb-xkb1 libxcb-xinput0
+      libglib2.0-0 libdbus-1-3 libdrm2
     - |
       if [ ! -x "$QT_ROOT/bin/qmake" ]; then
         tools/qt-archive-install.sh \
@@ -88,6 +91,19 @@ linux-asan:
     # directory, so a relative suppressions path is silently not loaded.
     LSAN_OPTIONS: "suppressions=$CI_PROJECT_DIR/tests/lsan.supp"
   script:
+    - apt-get install -y -qq --no-install-recommends g++-13
     - cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT"
     - cmake --build --preset ci-linux-asan --parallel "$(nproc)"
     - ctest --preset ci-linux-asan --output-on-failure
+
+# The static gates need nothing but python3: they read the tree, so they
+# run in seconds and belong on every push.
+audits:
+  stage: gate
+  image: ubuntu:24.04
+  tags: [k8s]
+  timeout: 10 minutes
+  script:
+    - python3 tools/audit-ui.py
+    - python3 tools/manual-parity.py
+    - python3 tools/ts-audit.py
