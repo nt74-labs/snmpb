@@ -11,7 +11,7 @@ cargan, y controle cuánto carga la aplicación por sí sola. El árbol y
 el índice nombre→OID solo conocen lo que contiene la biblioteca.</p>
 <p><img src="images/MibLibrary.png" alt="La página de la biblioteca de MIB con la lista de módulos"></p>
 
-<h2>Requisitos</h2>
+<h2>Requisitos previos</h2>
 <p>Archivos MIB con sintaxis SMIv1 o SMIv2 (`.mib`, `.txt`, `.my`, `.mib.txt`
 y similares), de un proveedor de agentes o de un organismo de normalización.</p>
 
@@ -20,39 +20,43 @@ y similares), de un proveedor de agentes o de un organismo de normalización.</p
     <li>Abra la pestaña Módulos MIB (<em>Ver → Módulos MIB</em>). La lista de módulos muestra todos los
     archivos de la biblioteca con su estado (cargado o no), idioma,
     revisión y ruta.</li>
+    <li>Pulse <em>Nuevo…</em> para crear un módulo nuevo: el editor de MIB
+    se abre con un documento sin título y su diálogo de guardado se inicia en
+    la carpeta de la colección.</li>
     <li>Pulse <em>Importar…</em> (Ctrl/Cmd+I) para añadir archivos. Elija
-    copiarlos en la colección —la carpeta propia de la biblioteca, para que
+    copiarlos a la colección —la carpeta propia de la biblioteca, para que
     sobrevivan a cambios externos— o usarlos en su ubicación. El informe de importación
     indica, por archivo, qué se compiló y qué falló.</li>
     <li>Seleccione un módulo y pulse <em>Cargar</em> para compilarlo en el
-    árbol y hacer que se recargue en cada inicio; <em>Descargar</em> lo quita
+    árbol y hacer que se recargue en cada inicio; <em>Descargar</em> lo elimina
     del conjunto cargado (el archivo permanece en la biblioteca).</li>
     <li>Pulse <em>Editar</em> para abrir el archivo del módulo en el editor de MIB —
-    consulte <a href="mib-editor.html">El editor de MIB</a>.</li>
+    véase <a href="mib-editor.html">El editor de MIB</a>.</li>
     <li>Use el campo de filtro para buscar un módulo por nombre, archivo o ruta, y
-    <em>Solo cargados</em> para restringir la lista.</li>
+    <em>Solo cargados</em> para restringir la lista. Los módulos cargados también
+    se muestran en <em>negrita</em> en la columna de módulo — la convención estándar de lista
+    para un elemento activo.</li>
 </ol>
 
 <h2>Carga automática</h2>
-<p>Tres políticas deciden qué se carga sin que pulse <em>Cargar</em>,
+<p>Tres políticas deciden qué se carga sin que pulses <em>Cargar</em>,
 configuradas en <a href="preferences.html">Preferencias</a>:</p>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th>Política</th><th>Qué se carga al inicio</th></tr>
-    <tr><td>Todos</td><td>todos los módulos de la biblioteca</td></tr>
-    <tr><td>Predeterminado</td><td>los módulos que haya cargado explícitamente; un módulo
-    cuya raíz cubra un OID que una respuesta nombre pero que nada defina también se
-    compila a demanda</td></tr>
-    <tr><td>Ninguno</td><td>nada de forma automática: solo los módulos que cargue
+    <tr><td>Todo</td><td>todos los módulos de la biblioteca</td></tr>
+    <tr><td>Predeterminado</td><td>los módulos que cargó explícitamente; también se compila bajo demanda un módulo
+    cuya raíz cubra un OID que aparezca en una respuesta pero que nada defina</td></tr>
+    <tr><td>Ninguno</td><td>nada automático: solo los módulos que cargue
     manualmente</td></tr>
 </table>
-<p>Con <em>Predeterminado</em>, cuando una respuesta nombre un OID que nada defina,
-la aplicación busca en la biblioteca el módulo cuya raíz cubra ese
-OID y lo compila e integra, para que el árbol pueda nombrar los objetos que el agente
+<p>Con <em>Predeterminado</em>, cuando una respuesta incluye un OID que nada define,
+la aplicación busca en la biblioteca el módulo cuya raíz cubre ese
+OID y lo compila, para que el árbol pueda nombrar los objetos que el agente
 devolvió.</p>
 
-<p>Una aplicación recién instalada facilita ese primer inicio: el
-esqueleto estándar --interfaces, pila IP, bridge, host, entidad y módulos de
-notificación-- se carga antes de que haya tocado nada, así que
+<p>Una aplicación recién instalada facilita ese primer arranque: el
+esqueleto estándar --interfaces, pila IP, bridge, host, entity y
+módulos de notificación-- se carga antes de tocar nada, así que
 un dispositivo nuevo responde con nombres en lugar de números. A partir de ahí, la
 lista de precarga es suya: lo que cargue o descargue se conserva exactamente como lo
 deje.</p>
@@ -65,10 +69,10 @@ aplicación.</p>
 
 <h2>Solución de problemas</h2>
 <ul>
-    <li>Los informes de importación le indican qué archivo falló y por qué — los
-diagnósticos del compilador nombran el módulo y la línea. Un archivo con una dependencia
-faltante solo se importa si la dependencia está en la biblioteca o en la
-misma carpeta.</li>
+    <li>Los informes de importación indican qué archivo falló y por qué: los diagnósticos
+    del compilador identifican el módulo y la línea. Un archivo con una dependencia
+    faltante solo se importa si la dependencia está en la biblioteca o en la
+    misma carpeta.</li>
     <li>Dónde se encuentra la biblioteca en su sistema operativo:
     <a href="files.html">Dónde guarda SnmpB los archivos</a>.</li>
 </ul>

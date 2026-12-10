@@ -1291,14 +1291,6 @@
     <property name="title">
      <string>&amp;File</string>
     </property>
-    <addaction name="fileNewAction"/>
-    <addaction name="fileOpenAction"/>
-    <addaction name="fileSaveAction"/>
-    <addaction name="fileSaveAsAction"/>
-    <addaction name="separator"/>
-    <addaction name="actionImportMibs"/>
-    <addaction name="actionReloadMibs"/>
-    <addaction name="separator"/>
     <addaction name="fileExportResultsAction"/>
     <addaction name="fileExportTrapsAction"/>
     <addaction name="separator"/>
@@ -1323,8 +1315,6 @@
     <addaction name="actionViewTree"/>
     <addaction name="actionViewWatches"/>
     <addaction name="actionViewPolls"/>
-    <addaction name="actionViewModules"/>
-    <addaction name="actionViewEditor"/>
     <addaction name="actionViewDiscovery"/>
     <addaction name="actionViewTraps"/>
     <addaction name="actionViewLog"/>
@@ -1347,10 +1337,6 @@
     <addaction name="actionManageAgentProfiles"/>
     <addaction name="actionManageUSMProfiles"/>
     <addaction name="separator"/>
-    <addaction name="actionCheckMibSyntax"/>
-    <addaction name="actionFormatMib"/>
-    <addaction name="actionVerifyMIB"/>
-    <addaction name="actionExtractMIBfromRFC"/>
     <addaction name="actionMibLibrary"/>
    </widget>
    <widget class="QMenu" name="menuSettings">

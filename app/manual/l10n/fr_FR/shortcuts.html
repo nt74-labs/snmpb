@@ -6,11 +6,11 @@
 </head>
 <body>
 <h1>Raccourcis clavier</h1>
-<p class="purpose">Le jeu de raccourcis est volontairement réduit : les touches que chaque
+<p class="purpose">L'ensemble des raccourcis est volontairement réduit : les touches que chaque
 plateforme enseigne déjà (document, édition, aide, actualisation) plus les deux
 touches métier qui méritent d'être mémorisées. Tout le reste est accessible depuis son
-menu et son mnémonique (la fenêtre d'édition MIB ajoute quelques touches d'édition
-qui lui sont propres, listées dans ses propres menus), et chaque boîte de dialogue est utilisable
+menu et sa lettre mnémonique (la fenêtre d'édition de MIB ajoute quelques touches d'édition qui lui
+sont propres, listées dans ses propres menus), et chaque boîte de dialogue est utilisable
 uniquement au clavier.
 <code>Ctrl</code> s'affiche comme <code>Cmd</code> sur macOS ; le tableau indique
 <code>Ctrl/Cmd</code> plutôt que de prétendre le contraire.</p>
@@ -18,8 +18,8 @@ uniquement au clavier.
 <h2>Fenêtres et aide</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Touche</th><th width="66%">Action</th></tr>
-    <tr><td><code>F1</code></td><td>Manuel : la page correspondant à l'élément
-    qui a le focus</td></tr>
+    <tr><td><code>F1</code></td><td>Manuel : la page correspondant à ce qui a
+    le focus</td></tr>
 </table>
 
 <h2>Fichiers MIB</h2>
@@ -30,7 +30,7 @@ uniquement au clavier.
     <tr><td><code>Ctrl/Cmd+S</code></td><td>Enregistrer le module MIB</td></tr>
     <tr><td><code>Ctrl/Cmd+I</code></td><td>Importer des MIB</td></tr>
     <tr><td><code>Ctrl/Cmd+Shift+V</code></td><td>Vérifier la syntaxe
-    MIB</td></tr>
+    du MIB</td></tr>
     <tr><td><code>F5</code></td><td>Recharger l'index MIB</td></tr>
 </table>
 
@@ -39,7 +39,7 @@ uniquement au clavier.
     <tr><th width="34%">Touche</th><th width="66%">Action</th></tr>
     <tr><td><code>Ctrl/Cmd+F</code></td><td>Rechercher</td></tr>
     <tr><td><code>Ctrl/Cmd+Shift+F</code></td><td>Rechercher dans les résultats</td></tr>
-    <tr><td><code>F3</code></td><td>Rechercher le suivant</td></tr>
+    <tr><td><code>F3</code></td><td>Rechercher suivant</td></tr>
     <tr><td><code>Ctrl/Cmd+R</code></td><td>Remplacer</td></tr>
     <tr><td><code>Ctrl/Cmd+G</code></td><td>Aller à la ligne</td></tr>
 </table>
@@ -47,28 +47,32 @@ uniquement au clavier.
 <h2>Opérations</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Touche</th><th width="66%">Action</th></tr>
-    <tr><td><code>Esc</code></td><td>Arrêter le parcours</td></tr>
+    <tr><td><code>Esc</code></td><td>Arrêter le walk</td></tr>
 </table>
 
 <h2>Notes</h2>
 <ul>
-    <li>Aucune touche de volet numérotée : le menu <em>Affichage</em> permet d'afficher
+    <li>Il n'y a pas de touches numérotées pour les volets : le menu <em>Affichage</em> ouvre
     les volets d'arborescence et de modules ou la fenêtre de l'éditeur MIB, et les onglets
     centraux basculent entre Résultats de requête, Surveillances, Interrogations, Récepteur de traps,
     Journal, Découverte et Bibliothèque MIB.</li>
-    <li>Les opérations SNMP (Get, Walk, Set, Vue de table) n'ont pas de touches globales
-    par conception : elles appartiennent à l'objet sur lequel vous avez cliqué, dans le menu
-    des opérations, où celles disponibles sont activées pour le type de cet objet.
+    <li>Les opérations SNMP (Get, Walk, Set, Vue tableau) n'ont volontairement pas de raccourcis globaux :
+    elles appartiennent à l'objet sur lequel vous avez cliqué, dans le menu des opérations,
+    où celles disponibles sont activées selon le type de cet objet.
     C'est ce que font les clients SNMP comparables.</li>
+    <li>Les raccourcis du document MIB (<em>Ctrl/Cmd+N, O, S, Shift+V, I et
+    F5</em>) figurent aussi dans la barre de menus propre à la fenêtre de l'éditeur MIB ; les
+    menus de la fenêtre principale ne comportent qu'une entrée vers l'univers MIB —
+    <em>Outils → Bibliothèque MIB</em>.</li>
     <li>Entrée active le bouton par défaut d'une boîte de dialogue ; Échap ferme une
     boîte de dialogue.</li>
 </ul>
 
 <h2>Voir aussi</h2>
 <ul>
-    <li><a href="mib-editor.html">L'éditeur MIB</a></li>
+    <li><a href="mib-editor.html">L'éditeur de MIB</a></li>
     <li><a href="mib-explorer.html">Parcourir l'arborescence MIB</a></li>
-    <li><a href="index.html">Contenu</a></li>
+    <li><a href="index.html">Sommaire</a></li>
 </ul>
 </body>
 </html>

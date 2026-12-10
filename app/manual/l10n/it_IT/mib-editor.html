@@ -2,42 +2,45 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<title>L'editor MIB</title>
+<title>The MIB editor</title>
 </head>
 <body>
-<h1>L'editor MIB</h1>
-<p class="purpose">Leggi e modifica i file dei moduli MIB con evidenziazione
-della sintassi, controlla la sintassi di un modulo e segui le
-diagnostiche del compilatore nel Log MIB.</p>
-<p><img src="images/MibEditorWindow.png" alt="La finestra dell'editor MIB"></p>
+<h1>The MIB editor</h1>
+<p class="purpose">Read and edit MIB module files with syntax
+highlighting, check a module's syntax, and follow the compiler's
+diagnostics in the MIB Log.</p>
+<p><img src="images/MibEditorWindow.png" alt="The MIB editor window"></p>
 
-<h2>Prerequisiti</h2>
-<p>Un file di modulo da aprire — dalla libreria (<em>Modifica</em> nella scheda Moduli
-MIB) o in qualsiasi posizione sul disco.</p>
+<h2>Prerequisites</h2>
+<p>A module file to open — from the library (<em>Edit</em> in the
+MIB Library tab), or a new document started with <em>New…</em>.</p>
 
 <h2>Procedura</h2>
 <ol>
-    <li>Apri la finestra Editor MIB (<em>Visualizza → Editor MIB</em>), oppure apri un modulo direttamente
-    dall'elenco dei moduli.</li>
-    <li>Modifica con i tasti consueti: <em>Ctrl/Cmd+N</em> nuovo file,
+    <li>Apri l'Editor MIB dalla libreria: <em>Modifica</em> su un modulo,
+    oppure <em>Nuovo…</em> per un nuovo documento. L'editor è una finestra
+    a sé con la propria barra dei menu; una volta aperto, il suo <em>File</em>
+    menu apre e salva anche i documenti.</li>
+    <li>Modifica con i soliti tasti: <em>Ctrl/Cmd+N</em> nuovo file,
     <em>Ctrl/Cmd+O</em> apri, <em>Ctrl/Cmd+S</em> salva; <em>Ctrl/Cmd+F</em>
     trova, <em>F3</em> trova successivo, <em>Ctrl/Cmd+R</em> sostituisci,
     <em>Ctrl/Cmd+G</em> vai alla riga.</li>
-    <li>Premi <em>Verifica sintassi MIB</em> (Ctrl/Cmd+Shift+V) per chiedere al
+    <li>Premere <em>Verifica sintassi MIB</em> (Ctrl/Cmd+Shift+V) per chiedere al
     compilatore tutto ciò che può dire sul file — errori, avvisi
-    e informazioni. Il Log MIB elenca le segnalazioni indicando il modulo e la
+    e informazioni. Il log MIB elenca le segnalazioni con modulo e
     riga.</li>
 </ol>
 
 <h2>Risultato</h2>
-<p>Un modulo salvato che si compila senza errori può essere caricato nell'albero dall'elenco dei moduli. <em>Verifica</em> segnala tutti i livelli di gravità; il caricamento in sé
-segnala solo gli errori, quindi un modulo con avvisi viene comunque caricato.</p>
+<p>Un modulo salvato che compila senza errori può essere caricato nell'albero
+dall'elenco dei moduli. <em>Verifica</em> segnala tutti i livelli di gravità; il caricamento stesso
+segnala solo errori, quindi un modulo con avvisi viene comunque caricato.</p>
 
 <h2>Note</h2>
 <ul>
-    <li>L'evidenziatore colora la sintassi SMI; il colore è un suggerimento, mai
-    l'unico segnale — il registro MIB e lo stato riportano i fatti.</li>
-    <li>Modificare un file nella raccolta lo cambia sul disco; l'albero
+    <li>L'evidenziatore colora la sintassi SMI; il colore è un indizio, mai
+    l'unico segnale — il log MIB e lo stato riportano i fatti.</li>
+    <li>Modificare un file della raccolta lo cambia su disco; l'albero
     riflette la modifica dopo il caricamento successivo (F5).</li>
 </ul>
 

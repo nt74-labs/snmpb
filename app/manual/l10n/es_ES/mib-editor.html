@@ -2,49 +2,51 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>El editor de MIB</title>
+<title>The MIB editor</title>
 </head>
 <body>
-<h1>El editor de MIB</h1>
-<p class="purpose">Lea y edite archivos de módulo MIB con resaltado
-de sintaxis, compruebe la sintaxis de un módulo y siga los diagnósticos del
-compilador en el Registro de MIB.</p>
-<p><img src="images/MibEditorWindow.png" alt="La ventana del editor de MIB"></p>
+<h1>The MIB editor</h1>
+<p class="purpose">Read and edit MIB module files with syntax
+highlighting, check a module's syntax, and follow the compiler's
+diagnostics in the MIB Log.</p>
+<p><img src="images/MibEditorWindow.png" alt="The MIB editor window"></p>
 
-<h2>Requisitos previos</h2>
-<p>Un archivo de módulo para abrir — desde la biblioteca (<em>Editar</em> en la pestaña
-Módulos MIB) o en cualquier lugar del disco.</p>
+<h2>Prerequisites</h2>
+<p>A module file to open — from the library (<em>Edit</em> in the
+MIB Library tab), or a new document started with <em>New…</em>.</p>
 
 <h2>Procedimiento</h2>
 <ol>
-    <li>Abra la ventana del editor de MIB (<em>Ver → Editor de MIB</em>), o abra un módulo directamente
-    desde la lista de módulos.</li>
-    <li>Edite con las teclas habituales: <em>Ctrl/Cmd+N</em> archivo nuevo,
+    <li>Abra el Editor de MIB desde la biblioteca: <em>Editar</em> en un módulo,
+    o <em>Nuevo…</em> para un documento nuevo. El editor es una ventana
+    independiente con su propia barra de menús; una vez abierto, su menú <em>Archivo</em>
+    también abre y guarda documentos.</li>
+    <li>Editar con las teclas habituales: <em>Ctrl/Cmd+N</em> archivo nuevo,
     <em>Ctrl/Cmd+O</em> abrir, <em>Ctrl/Cmd+S</em> guardar; <em>Ctrl/Cmd+F</em>
     buscar, <em>F3</em> buscar siguiente, <em>Ctrl/Cmd+R</em> reemplazar,
     <em>Ctrl/Cmd+G</em> ir a la línea.</li>
-    <li>Pulse <em>Verificar sintaxis de MIB</em> (Ctrl/Cmd+Shift+V) para pedir al
-    compilador todo lo que pueda decir sobre el archivo: errores, advertencias
-    e información. El Registro de MIB enumera los hallazgos con el módulo y
+    <li>Pulse <em>Verificar sintaxis MIB</em> (Ctrl/Cmd+Shift+V) para pedir al
+    compilador todo lo que pueda decir sobre el archivo — errores, advertencias
+    e información. El registro MIB enumera los hallazgos con el módulo y
     la línea.</li>
 </ol>
 
 <h2>Resultado</h2>
 <p>Un módulo guardado que compile sin errores se puede cargar en el árbol desde
-la lista de módulos. <em>Verificar</em> informa de todas las gravedades; la carga en sí
-solo informa de errores, así que un módulo con advertencias se carga igualmente.</p>
+la lista de módulos. <em>Verificar</em> informa de todas las severidades; la carga en sí
+solo informa de errores, por lo que un módulo con advertencias se carga igualmente.</p>
 
 <h2>Notas</h2>
 <ul>
     <li>El resaltador colorea la sintaxis SMI; el color es una pista, nunca
-    la única señal — el registro MIB y el estado aportan los datos.</li>
-    <li>Editar un archivo de la colección lo cambia en disco; el árbol
-    refleja la edición tras la siguiente carga (F5).</li>
+    la única señal: el registro de MIB y el estado aportan los datos.</li>
+    <li>Editar un archivo de la colección lo modifica en el disco; el árbol
+    refleja el cambio tras la siguiente carga (F5).</li>
 </ul>
 
 <h2>Véase también</h2>
 <ul>
-    <li><a href="mib-library.html">La biblioteca MIB</a></li>
+    <li><a href="mib-library.html">La biblioteca de MIB</a></li>
     <li><a href="shortcuts.html">Atajos de teclado</a></li>
 </ul>
 </body>

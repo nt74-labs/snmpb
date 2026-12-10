@@ -17,6 +17,8 @@
 #include <QSplitter>
 #include <QTextBrowser>
 #include <QTreeWidget>
+
+#include <QFont>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -107,6 +109,8 @@ void MibLibrary::BuildUi()
 
     QHBoxLayout *buttons = new QHBoxLayout();
 
+    newButton = new QPushButton(tr("New…"), this);
+    newButton->setToolTip(tr("Create a new MIB module in the MIB editor"));
     importButton = new QPushButton(tr("Import…"), this);
     importButton->setToolTip(tr("Add MIB files to the library"));
     loadButton = new QPushButton(tr("Load"), this);
@@ -120,6 +124,7 @@ void MibLibrary::BuildUi()
     deleteButton = new QPushButton(tr("Delete"), this);
     deleteButton->setToolTip(tr("Move the file to the trash and unload the module"));
 
+    buttons->addWidget(newButton);
     buttons->addWidget(importButton);
     buttons->addStretch(1);
     buttons->addWidget(loadButton);
@@ -151,6 +156,8 @@ void MibLibrary::BuildUi()
     connect(loadButton, &QPushButton::clicked, this, &MibLibrary::LoadSelected);
     connect(unloadButton, &QPushButton::clicked, this, &MibLibrary::UnloadSelected);
     connect(editButton, &QPushButton::clicked, this, &MibLibrary::EditSelected);
+    connect(newButton, &QPushButton::clicked, this,
+            &MibLibrary::NewRequested);
     connect(revealButton, &QPushButton::clicked, this, &MibLibrary::RevealSelected);
     connect(deleteButton, &QPushButton::clicked, this, &MibLibrary::DeleteSelected);
 
@@ -235,6 +242,15 @@ void MibLibrary::Refresh()
         item->setData(ModuleColumn, Qt::UserRole, entry.path);
         item->setData(ModuleColumn, Qt::UserRole + 1, entry.module);
         item->setData(StateColumn, Qt::UserRole, loaded);
+        if (loaded)
+        {
+            // The standard list convention for an active item: a bold
+            // face marks what is compiled in right now, the state
+            // column still spells it out.
+            QFont loaded_font = item->font(ModuleColumn);
+            loaded_font.setBold(true);
+            item->setFont(ModuleColumn, loaded_font);
+        }
 
         if (!error.isEmpty() || (!problem.isEmpty() && !loaded
                                  && entry.shadowedBy.isEmpty()))

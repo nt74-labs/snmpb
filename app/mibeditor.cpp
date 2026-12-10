@@ -643,10 +643,13 @@ bool MibEditor::Replace(bool doreplace)
 
 void MibEditor::MibFileOpen(QString fileName)
 {
-    ShowWindow();
-
+    // A cancelled dialog (or an empty path from a caller) must not open
+    // the editor window: the editor shows only when there is something
+    // to show.
     if (fileName.isEmpty())
         return;
+
+    ShowWindow();
 
     if (!MaybeSave())
         return;
@@ -673,12 +676,23 @@ void MibEditor::MibFileOpen(QString fileName)
 
 void MibEditor::MibFileOpen()
 {
-    QString fileName = nullptr;
+    // Start where the MIBs are, not in the working directory (on
+    // Windows that is the system directory when the application is
+    // launched by a service): the user's collection first, and the
+    // last folder once one was used.
+    static QString last_dir;
+    const QString dir =
+        last_dir.isEmpty() ? AppPaths::MibCollectionDir() : last_dir;
 
-    fileName = QFileDialog::getOpenFileName(s->MainUI()->MIBFile,
-                                            tr("Open File"), "", 
-                                            MibFileDialogFilter());
-    MibFileOpen(fileName);
+    const QString fileName = QFileDialog::getOpenFileName(
+        s->MainUI()->MIBFile, tr("Open File"), dir,
+        MibFileDialogFilter());
+
+    if (!fileName.isEmpty())
+    {
+        last_dir = QFileInfo(fileName).absolutePath();
+        MibFileOpen(fileName);
+    }
 }
 
 bool MibEditor::WriteFile(const QString &path, QString *error)
