@@ -181,13 +181,20 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
         // Where they are absent, an Aes192/256 notification spec lands
         // as no privacy - the same degradation the engine's user seed
         // applies, and the sender's spec comes from the same profile
-        // store.
-#ifdef NETSNMP_DRAFT_BLUMENTHAL_AES_04
+        // store. The cases stay in the switch either way so no compiler
+        // warns about an unhandled enumerator.
         case PrivProto::Aes192:
-            priv = usmAES192PrivProtocol; privLen = 9; break;
-        case PrivProto::Aes256:
-            priv = usmAES256PrivProtocol; privLen = 9; break;
+            privLen = 9;
+#ifdef NETSNMP_DRAFT_BLUMENTHAL_AES_04
+            priv = usmAES192PrivProtocol;
 #endif
+            break;
+        case PrivProto::Aes256:
+            privLen = 9;
+#ifdef NETSNMP_DRAFT_BLUMENTHAL_AES_04
+            priv = usmAES256PrivProtocol;
+#endif
+            break;
         case PrivProto::None:
             break;
         }
