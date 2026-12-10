@@ -4,51 +4,28 @@
 # The Linux gates, on the internal shared runners.
 #
 # Why here: the GitHub free plan bills runner minutes on a private
-# repository, and the two Linux jobs are the ones that run on every push.
+# repository, and the Linux gates are the work that runs on every push.
 # The shared internal runners are Linux containers (tag: k8s), so they carry
 # exactly these two jobs; Windows (2x) and macOS (10x) stay on GitHub,
 # where only a platform runner can execute them.
 #
-# The steps mirror .github/workflows/ci.yml and the lab's mirror.sh, which
-# remain the reference: same image (ubuntu:24.04), same preset, same ctest
-# invocation. A change to one belongs in all three.
+# The steps are the ones .github/workflows/ci.yml ran for these two jobs,
+# and the lab's mirror.sh runs the same pair. A change to one belongs in
+# all three.
 
 stages:
   - gate
 
 variables:
   DEBIAN_FRONTEND: noninteractive
-  # Qt comes from the same archive the GitHub job uses, unpacked into the
-  # job's own directory and cached between runs (1 GB, so a cold cache is
-  # the slow part).
-  QT_ROOT: "$CI_PROJECT_DIR/.qt"
+  QT_ROOT: "$CI_PROJECT_DIR/qt-6.12.1"
+  # The archive Qt ships its own ICU (libicu*.so.73) with no rpath; the
+  # build tools in Qt's libexec/ and the linked app need it on the loader
+  # path for as long as they run against this Qt.
+  LD_LIBRARY_PATH: "$CI_PROJECT_DIR/qt-6.12.1/lib"
 
-.apt: &apt
-  before_script:
-    - apt-get update -qq
-    - apt-get install -y -qq --no-install-recommends
-        build-essential cmake ninja-build pkg-config
-        libsnmp-dev libssl-dev zlib1g-dev
-        libarchive-tools curl python3 ca-certificates git file
-        libsecret-1-0 libsecret-1-dev
-        libgl-dev libegl1 libfontconfig1
-        libx11-6 libx11-xcb1 libxcb1 libxcb-render0 libxcb-sync1
-        libxcb-util1 libxkbcommon0 libxkbcommon-x11-0
-        libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1
-        libxcb-render-util0 libxcb-shape0 libxcb-shm0
-        libxcb-xfixes0 libxcb-randr0 libxcb-xinerama0
-        libxcb-xkb1 libxcb-xinput0
-        libglib2.0-0 libdbus-1-3 libdrm2
-        xvfb xdotool x11-utils xauth
-
-.qt: &qt |
-  if [ ! -x "$QT_ROOT/bin/qmake" ]; then
-    tools/qt-archive-install.sh \
-      linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-      qtbase qtsvg qtdeclarative qttools qttranslations icu \
-      --prefix "$QT_ROOT"
-  fi
-
+# Container additions over the GitHub runner image, which ships these:
+# ca-certificates (the Qt script fetches over HTTPS) and file/curl.
 .linux-gate:
   stage: gate
   image: ubuntu:24.04
@@ -61,28 +38,56 @@ variables:
       files:
         - tools/qt-archive-install.sh
     paths:
-      - .qt
-  <<: *apt
+      - qt-6.12.1
+  before_script:
+    - apt-get update -qq
+    # The xcb platform plugin the keyboard audit drives the application
+    # through. A container image ships no X client libraries at all (xvfb
+    # pulls only the X server's core set), and a plugin that cannot load
+    # exits the app before its window ever maps. This is the full ldd
+    # closure of libqxcb.
+    - >
+      apt-get install -y -qq --no-install-recommends
+      build-essential cmake ninja-build pkg-config
+      libsnmp-dev libssl-dev zlib1g-dev
+      libarchive-tools curl python3 ca-certificates file
+      libsecret-1-0 libsecret-1-dev
+      xvfb xdotool x11-utils
+      libgl-dev libegl1
+      libx11-6 libx11-xcb1 libxcb1 libxcb-render0 libxcb-sync1
+      libxcb-util1 libxkbcommon-x11-0
+      libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1
+      libxcb-render-util0 libxcb-shape0 libxcb-shm0
+      libxcb-xfixes0 libxcb-randr0 libxcb-xinerama0
+      libxcb-xkb1 libxcb-xinput0
+    - |
+      if [ ! -x "$QT_ROOT/bin/qmake" ]; then
+        tools/qt-archive-install.sh \
+          linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+          qtbase qtsvg qtdeclarative qttools qttranslations icu \
+          --prefix "$QT_ROOT"
+      fi
 
 linux:
   extends: .linux-gate
   script:
-    - *qt
-    - export LD_LIBRARY_PATH="$QT_ROOT/lib"
     - cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT"
     - cmake --build --preset ci-linux --parallel "$(nproc)"
     - ctest --preset ci-linux --output-on-failure
-    - |
-      xvfb-run -a -s "-screen 0 1280x1024x24" \
-        env SNMPB_BIN="$CI_PROJECT_DIR/build/ci-linux/app/snmpb" \
-        tools/keyboard-audit.py
+    # xvfb-run starts the server, waits for it and tears it down; no fixed
+    # display number, no sleep-and-hope.
+    - >
+      xvfb-run -a -s "-screen 0 1280x1024x24"
+      env SNMPB_BIN="$CI_PROJECT_DIR/build/ci-linux/app/snmpb"
+      tools/keyboard-audit.py
 
 linux-asan:
   extends: .linux-gate
+  variables:
+    # The path must be absolute: ctest runs each test from the build
+    # directory, so a relative suppressions path is silently not loaded.
+    LSAN_OPTIONS: "suppressions=$CI_PROJECT_DIR/tests/lsan.supp"
   script:
-    - *qt
-    - export LD_LIBRARY_PATH="$QT_ROOT/lib"
-    - apt-get install -y -qq g++-13
     - cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT"
     - cmake --build --preset ci-linux-asan --parallel "$(nproc)"
     - ctest --preset ci-linux-asan --output-on-failure
