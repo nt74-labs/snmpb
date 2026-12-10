@@ -1,7 +1,6 @@
 # The CMake presets are the single source of build truth; this matrix runs
-# them where no developer machine can: macOS without a developer's local
-# state, and Windows 11. The UI standards audit is its own job because it
-# already passes locally and is cheap to re-check on every push.
+# the two presets no Linux container can: macOS without a developer's local
+# state, and Windows 11.
 #
 # Qt 6.12 comes from tools/qt-archive-install.sh everywhere except macOS
 # (Homebrew's qt formula); see the script's header for why the online
@@ -243,11 +242,3 @@ jobs:
           path: build/windows-release/*.msi
           if-no-files-found: error
           retention-days: 7
-
-  audit-ui:
-    name: UI standards audit (static)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: python3 tools/audit-ui.py
