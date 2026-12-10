@@ -397,6 +397,10 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect(w.actionFindNext, &QAction::triggered, this, &Snmpb::FindNext);
     connect(w.actionReloadMibs, &QAction::triggered, this, &Snmpb::ReloadMibs);
     connect(w.actionImportMibs, &QAction::triggered, library, &MibLibrary::Import);
+    // Reload MIB Index (F5) has no menu entry: the MIB world keeps one
+    // front door, Tools > MIB Library. The action still belongs to this
+    // window, or its shortcut would fire nowhere.
+    mainwin->addAction(w.actionReloadMibs);
     connect(w.actionMibLibrary, &QAction::triggered, this, &Snmpb::ShowModulesTab);
 
     // Editing a module always goes through the library: it is the only place

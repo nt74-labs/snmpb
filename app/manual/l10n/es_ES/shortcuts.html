@@ -6,20 +6,20 @@
 </head>
 <body>
 <h1>Atajos de teclado</h1>
-<p class="purpose">El conjunto de atajos es deliberadamente reducido: las teclas que todas las
-plataformas ya enseñan (documento, edición, ayuda, actualizar) más las dos
-teclas propias del dominio que merecen memorizarse. A todo lo demás se accede desde su
-menú y su mnemónico (la ventana del editor de MIB añade algunas teclas del editor
-propias, incluidas en sus propios menús), y todos los cuadros de diálogo se pueden manejar
+<p class="purpose">El conjunto de atajos es deliberadamente pequeño: las teclas que cada
+plataforma ya enseña (documento, edición, ayuda, actualizar) más las dos
+teclas de dominio que merecen memoria muscular. Todo lo demás es accesible desde su
+menú y su tecla mnemónica (la ventana del editor de MIB añade algunas teclas de editor
+propias, enumeradas en sus propios menús), y todos los diálogos se pueden manejar
 solo con el teclado.
-<code>Ctrl</code> se muestra como <code>Cmd</code> en macOS; la tabla dice
+<code>Ctrl</code> se muestra como <code>Cmd</code> en macOS; la tabla indica
 <code>Ctrl/Cmd</code> en lugar de fingir lo contrario.</p>
 
 <h2>Ventanas y ayuda</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Tecla</th><th width="66%">Acción</th></tr>
-    <tr><td><code>F1</code></td><td>Manual: la página de lo que tiene
-    el foco</td></tr>
+    <tr><td><code>F1</code></td><td>Manual: la página de lo que
+    tiene el foco</td></tr>
 </table>
 
 <h2>Archivos MIB</h2>
@@ -28,9 +28,9 @@ solo con el teclado.
     <tr><td><code>Ctrl/Cmd+N</code></td><td>Nuevo módulo MIB</td></tr>
     <tr><td><code>Ctrl/Cmd+O</code></td><td>Abrir módulo MIB</td></tr>
     <tr><td><code>Ctrl/Cmd+S</code></td><td>Guardar módulo MIB</td></tr>
-    <tr><td><code>Ctrl/Cmd+I</code></td><td>Importar MIB</td></tr>
-    <tr><td><code>Ctrl/Cmd+Shift+V</code></td><td>Verificar sintaxis
-    MIB</td></tr>
+    <tr><td><code>Ctrl/Cmd+I</code></td><td>Importar MIBs</td></tr>
+    <tr><td><code>Ctrl/Cmd+Shift+V</code></td><td>Verificar
+    la sintaxis MIB</td></tr>
     <tr><td><code>F5</code></td><td>Recargar índice MIB</td></tr>
 </table>
 
@@ -47,31 +47,32 @@ solo con el teclado.
 <h2>Operaciones</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Tecla</th><th width="66%">Acción</th></tr>
-    <tr><td><code>Esc</code></td><td>Detener recorrido</td></tr>
+    <tr><td><code>Esc</code></td><td>Detener walk</td></tr>
 </table>
 
 <h2>Notas</h2>
 <ul>
-    <li>No hay atajos numéricos para los paneles: el menú <em>Ver</em> abre
-    los paneles de árbol y de módulos o la ventana del editor de MIB, y las pestañas
-    centrales permiten cambiar entre Resultados de consulta, Vigilancias, Sondeos, Receptor de traps,
-    Registro, Descubrimiento y Biblioteca de MIB.</li>
-    <li>Las operaciones SNMP (Obtener, Recorrer, Establecer, Vista de tabla) no tienen atajos globales
-    por diseño: pertenecen al objeto en el que se ha hecho clic, en el menú de operaciones,
-    donde se habilitan las disponibles según el tipo de ese objeto.
+    <li>No hay teclas numéricas de panel: el menú <em>Ver</em> abre
+    el árbol y los paneles de módulos o la ventana del editor MIB, y las pestañas
+    centrales cambian entre Resultados de consulta, Vigilancias, Sondeos, Receptor de traps,
+    Registro, Descubrimiento y Biblioteca MIB.</li>
+    <li>Las operaciones SNMP (Get, Walk, Set, Vista de tabla) no tienen teclas globales
+    por diseño: pertenecen al objeto en el que has hecho clic, en el menú
+    de operaciones, donde se habilitan las disponibles para ese tipo de objeto.
     Esto es lo que hacen los clientes SNMP comparables.</li>
-    <li>Los atajos del documento MIB (<em>Ctrl/Cmd+N, O, S, Shift+V, I y
-    F5</em>) también aparecen en la barra de menús propia de la ventana del editor de MIB; los
-    menús de la ventana principal solo incluyen una entrada al mundo MIB —
-    <em>Herramientas → Biblioteca de MIB</em>.</li>
-    <li>Intro activa el botón predeterminado de un diálogo; Esc cierra un
+    <li>Las teclas del documento MIB (<em>Ctrl/Cmd+N, O, S, Shift+V, I y
+    F5</em>) también aparecen en la barra de menús de la propia ventana del editor MIB. En la
+    ventana principal, <em>Archivo → Importar MIBs…</em> (Ctrl/Cmd+I) añade archivos a
+    la biblioteca y <em>F5</em> recarga el índice; todo lo demás sobre
+    las MIB está en <em>Herramientas → Biblioteca de MIB</em>.</li>
+    <li>Intro activa el botón predeterminado de un diálogo; Escape cierra un
     diálogo.</li>
 </ul>
 
 <h2>Véase también</h2>
 <ul>
     <li><a href="mib-editor.html">El editor de MIB</a></li>
-    <li><a href="mib-explorer.html">Explorar el árbol de MIB</a></li>
+    <li><a href="mib-explorer.html">Exploración del árbol de MIB</a></li>
     <li><a href="index.html">Contenido</a></li>
 </ul>
 </body>

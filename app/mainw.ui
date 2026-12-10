@@ -1291,6 +1291,8 @@
     <property name="title">
      <string>&amp;File</string>
     </property>
+    <addaction name="actionImportMibs"/>
+    <addaction name="separator"/>
     <addaction name="fileExportResultsAction"/>
     <addaction name="fileExportTrapsAction"/>
     <addaction name="separator"/>

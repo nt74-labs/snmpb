@@ -6,19 +6,19 @@
 </head>
 <body>
 <h1>Scorciatoie da tastiera</h1>
-<p class="purpose">L'insieme di scorciatoie è volutamente ridotto: i tasti che ogni
-piattaforma già insegna (documento, modifica, guida, aggiorna) più i due
-tasti di dominio che vale la pena memorizzare. Tutto il resto è raggiungibile dal suo
-menu e dalla sua mnemonica (la finestra dell'editor MIB aggiunge alcuni tasti di editor
-propri, elencati nei relativi menu), e ogni finestra di dialogo è utilizzabile
+<p class="purpose">Il set di scorciatoie è volutamente ridotto: i tasti che ogni
+piattaforma insegna già (documento, modifica, guida, aggiorna) più i due
+tasti specifici del dominio che vale la pena memorizzare. Tutto il resto è raggiungibile dal
+proprio menu e dalla propria lettera mnemonica (la finestra dell'editor MIB aggiunge alcuni tasti dell'editor
+propri, elencati nei propri menu), e ogni finestra di dialogo è utilizzabile
 solo da tastiera.
-<code>Ctrl</code> viene visualizzato come <code>Cmd</code> su macOS; la tabella indica
+<code>Ctrl</code> viene visualizzato come <code>Cmd</code> su macOS; la tabella riporta
 <code>Ctrl/Cmd</code> anziché fingere il contrario.</p>
 
 <h2>Finestre e guida</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Tasto</th><th width="66%">Azione</th></tr>
-    <tr><td><code>F1</code></td><td>Manuale: la pagina per ciò che è
+    <tr><td><code>F1</code></td><td>Manuale: la pagina per l'elemento
     attivo</td></tr>
 </table>
 
@@ -29,8 +29,8 @@ solo da tastiera.
     <tr><td><code>Ctrl/Cmd+O</code></td><td>Apri modulo MIB</td></tr>
     <tr><td><code>Ctrl/Cmd+S</code></td><td>Salva modulo MIB</td></tr>
     <tr><td><code>Ctrl/Cmd+I</code></td><td>Importa MIB</td></tr>
-    <tr><td><code>Ctrl/Cmd+Shift+V</code></td><td>Verifica MIB
-    sintassi</td></tr>
+    <tr><td><code>Ctrl/Cmd+Shift+V</code></td><td>Verifica sintassi
+    MIB</td></tr>
     <tr><td><code>F5</code></td><td>Ricarica indice MIB</td></tr>
 </table>
 
@@ -52,18 +52,19 @@ solo da tastiera.
 
 <h2>Note</h2>
 <ul>
-    <li>Non ci sono tasti numerati per i riquadri: il menu <em>Visualizza</em> apre
-    i riquadri dell'albero e dei moduli o la finestra dell'editor MIB, e le schede
-    centrali passano tra Risultati query, Monitoraggi, Polling, Ricevitore trap,
-    Log, Scoperta e Libreria MIB.</li>
-    <li>Le operazioni SNMP (Get, Walk, Set, Vista tabella) non hanno tasti globali
-    per scelta progettuale: appartengono all'oggetto su cui si è fatto clic, nel menu
-    delle operazioni, dove quelle disponibili sono abilitate per quel tipo di oggetto.
-    È ciò che fanno client SNMP analoghi.</li>
-    <li>I tasti del documento MIB (<em>Ctrl/Cmd+N, O, S, Shift+V, I e
-    F5</em>) compaiono anche nella barra dei menu della finestra dell'editor MIB; i
-    menu della finestra principale contengono una sola voce verso il mondo MIB —
-    <em>Strumenti → Libreria MIB</em>.</li>
+    <li>Non ci sono tasti numerati per i pannelli: il <em>View</em> menu apre
+    i pannelli ad albero e moduli oppure la finestra dell'editor MIB, e le schede
+    centrali commutano tra Risultati query, Watch, Poll, Ricevitore trap,
+    Log, Discovery e Libreria MIB.</li>
+    <li>Le operazioni SNMP (Get, Walk, Set, Table View) non hanno tasti globali
+    per scelta: appartengono all'oggetto su cui si è fatto clic, nel menu delle
+    operazioni, dove quelle disponibili sono abilitate in base al tipo di oggetto.
+    È quanto fanno i client SNMP analoghi.</li>
+    <li>I tasti per i documenti MIB (<em>Ctrl/Cmd+N, O, S, Shift+V, I e
+    F5</em>) compaiono anche nella barra dei menu della finestra dell'editor MIB. Nella
+    finestra principale, <em>File → Importa MIB…</em> (Ctrl/Cmd+I) aggiunge file alla
+    libreria e <em>F5</em> ricarica l'indice; tutto il resto sui
+    MIB si trova in <em>Strumenti → Libreria MIB</em>.</li>
     <li>Invio attiva il pulsante predefinito di una finestra di dialogo; Esc chiude una
     finestra di dialogo.</li>
 </ul>
