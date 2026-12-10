@@ -100,7 +100,9 @@ linux-asan:
 # run in seconds and belong on every push.
 audits:
   stage: gate
-  image: ubuntu:24.04
+  # A Python image: the three gates import nothing but the standard
+  # library, so this job needs no package install at all.
+  image: python:3.12-slim
   tags: [k8s]
   timeout: 10 minutes
   script:
