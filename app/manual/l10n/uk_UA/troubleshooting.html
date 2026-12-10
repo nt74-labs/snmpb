@@ -6,69 +6,72 @@
 </head>
 <body>
 <h1>Усунення несправностей</h1>
-<p class="purpose">Кожне повідомлення, яке програма може вам показати:
+<p class="purpose">Кожне повідомлення, яке програма може показати вам:
 що воно означає і що з ним робити. Рядки наведено точно так,
 як їх відображає програма; ⟨…⟩ позначає частину, що залежить від ваших
 даних.</p>
 
 <h2>Де з’являється повідомлення</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>Область інтерфейсу</th><th>Призначення</th></tr>
-    <tr><td>Модальне попередження</td><td>стан запуску, перевірка профілю,
+    <tr><th>Місце</th><th>Призначення</th></tr>
+    <tr><td>Модальне попередження</td><td>початковий стан, перевірка профілю,
     запит, який навіть неможливо спробувати</td></tr>
     <tr><td>Рядок стану під результатами</td><td>операція, яку було
-    спробувано, але вона не вдалася</td></tr>
-    <tr><td>Рядок стану під поданням таблиці</td><td>читання таблиці, яке
+    спробовано виконати, але не вдалося</td></tr>
+    <tr><td>Рядок стану під таблицею</td><td>читання таблиці, яке
     не вдалося</td></tr>
-    <tr><td>Назва вкладки Trap</td><td>чи сокет сповіщень
-    очікує на з'єднання</td></tr>
+    <tr><td>Заголовок вкладки Trap</td><td>чи прослуховує сокет
+    сповіщень</td></tr>
     <tr><td>Журнал MIB</td><td>діагностика компілятора та імпорту</td></tr>
     <tr><td>Вкладка журналу</td><td>результати запуску та журнал
     стека SNMP</td></tr>
 </table>
-<p>Практичне правило: <em>модальний</em> означає, що нічого не надіслано; а <em>рядок
-стану</em> означає, що його надіслано, і ось що повернулося.</p>
+<p>Практичне правило: <em>модальний</em> означає, що нічого не надіслано; <em>рядок
+стану</em> означає, що запит надіслано, і ось що повернулося.</p>
 
-<h2>Зв’язок з агентом</h2>
+<h2>Звернення до агента</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Що ви бачите</th><th width="54%">Значення та рішення</th></tr>
+    <tr><th width="46%">Ви бачите</th><th width="54%">Значення й спосіб усунення</th></tr>
     <tr><td><code>Timeout: no response from <em>address/port</em> after
     <em>budget</em>s x <em>retries</em> retries</code></td><td>
     немає відповіді протягом timeout × (retries + 1): агент недоступний, неправильна
-    адреса або порт, UDP відфільтровано — або неправильна спільнота v1/v2c, яку
-    за протоколом неможливо відрізнити від мертвого агента. Перевірте
-    спільноту або перейдіть на SNMPv3, де агент назве причину.</td></tr>
+    адреса або порт, UDP відфільтровано — або неправильна community v1/v2c, яку
+    за задумом протоколу неможливо відрізнити від непрацюючого агента. Перевірте
+    community або перейдіть на SNMPv3, де агент називає причину.</td></tr>
     <tr><td><code>Timeout: no response from <em>address/port</em> after
-    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
-    column header</td><td>ті самі помилки, під час читання таблиці; заголовок взято з MIB, а рядків там немає. Зчитування таблиці, яке завершується невдачею з причини на рівні протоколу, зазначеної агентом <code>Could not read the table:
+    <em>budget</em>s x <em>retries</em> retries</code>, під заголовком
+    стовпця таблиці</td><td>ті самі збої під час читання таблиці; заголовок —
+    з MIB, а рядків немає. Якщо читання таблиці завершилося невдачею з
+    протокольної причини, названої агентом, показується <code>Could not read the table:
     <em>what failed</em></code></td></tr>
     <tr><td><code>Transport error: <em>the engine's transport sentence,
-    e.g. a refused connect</em></code></td><td>профіль використовує
-    TCP або TLS, але агент обслуговує лише UDP, порт     вказано неправильно, або з'єднання було відхилено</td></tr>
+    e.g. a refused connect</em></code></td><td>профіль налаштовано на
+    TCP або TLS, але агент за цією адресою обслуговує лише UDP, порт
+    неправильний або з'єднання відхилено</td></tr>
 </table>
-<p>Діалоги профілю відхиляють непридатну адресу або порт, коли ви натискаєте OK,
-повідомленням із назвою поля; наведений вище запит — це те, що відбувається, коли
-до цілі неможливо дістатися під час запиту.</p>
+<p>Діалоги профілю відхиляють непридатну адресу або порт після натискання OK,
+з повідомленням, що називає поле; запит вище — це те, що відбувається, коли
+ціль недоступна під час запиту.</p>
 
 <h2>Відхилення SNMPv3</h2>
-<p>Рядок стану повідомляє <code>The agent rejected the request: ⟨name of
-what failed⟩</code> — власний REPORT агента, який ніколи не відображається як дані:</p>
+<p>У рядку стану вказано <code>The agent rejected the request: ⟨name of
+what failed⟩</code> — це власний REPORT агента, який ніколи не відображається як дані:</p>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Показано як</th><th width="54%">Значення та спосіб усунення</th></tr>
+    <tr><th width="46%">Показано як</th><th width="54%">Значення й виправлення</th></tr>
     <tr><td><code>SNMPv3: USM: Authentication failure</code></td><td>
-    парольна фраза автентифікації або протокол не збігається з ключем
-    агента</td></tr>
-    <tr><td><code>SNMPv3: USM: Unknown SecurityName</code></td><td>на агенті немає
-    такого користувача; ім'я чутливе до регістру</td></tr>
+    парольна фраза автентифікації або протокол не збігаються з
+    ключем агента</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown SecurityName</code></td><td>немає
+    такого користувача на агенті; ім'я чутливе до регістру</td></tr>
     <tr><td><code>SNMPv3: USM: Message not in TimeWindow</code></td><td>
-    engine boots/time не збігаються — зазвичай після перезапуску агента з
-    втраченим лічильником завантажень; повторіть спробу один раз, потім перевірте на агенті
+    значення engine boots/time не збігаються — зазвичай після перезапуску агента з
+    втраченим лічильником завантажень; повторіть спробу один раз, потім перевірте
     <code>snmpEngineBoots</code></td></tr>
     <tr><td><code>SNMPv3: USM: Unsupported SecurityLevel</code></td><td>
     профіль вимагає authPriv, але користувач на агенті не має протоколу
     конфіденційності (або навпаки)</td></tr>
-    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>застарілий
-    кеш після перезбирання агента</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>stale
+    cache after an agent rebuild</td></tr>
     <tr><td><code>SNMPv3: USM: Decryption error</code></td><td>wrong
     privacy passphrase, or a different privacy protocol — the agent
     cannot say which</td></tr>
@@ -89,85 +92,86 @@ failed:</p>
     engine ID exchange</code> — the connection never came up: agent
     accepts TLS on that port? agent trusts this client certificate?</li>
     <li><code>The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343
-    engine-ID request</code> — the transport came up but the engine-ID
-    discovery did not: the agent may not answer <code>snmpEngineID.0</code>;
-    введіть ідентифікатор рушія (engine ID) вручну в профілі.</li>
-    <li>Проблеми із сертифікатом сервера мають такі назви:
-    <code>self-signed certificate in certificate chain</code> (видавець відсутній
+    engine-ID request</code> — транспортне з'єднання встановлено, але виявлення engine-ID
+    не вдалося: агент може не відповідати <code>snmpEngineID.0</code>;
+    введіть engine ID вручну в профілі.</li>
+    <li>Проблеми із сертифікатом сервера називаються так:
+    <code>self-signed certificate in certificate chain</code> (видавець не
     у вашому сховищі довіри), <code>hostname mismatch</code>, <code>the
     server certificate does not match the pinned fingerprint</code>.</li>
 </ul>
 
 <h2>Файли MIB</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Ви бачите</th><th width="54%">Значення та спосіб усунення</th></tr>
-    <tr><td><code>Error (level 0), line ⟨n⟩: …</code> у журналі
-    MIB</td><td>діагностичне повідомлення компілятора; номер рядка належить
-    компілятору. Функція перевірки компілює збережену копію, а не вміст буфера.</td></tr>
+    <tr><th width="46%">Ви бачите</th><th width="54%">Значення та усунення</th></tr>
+    <tr><td><code>Error (level 0), line ⟨n⟩: …</code> у журналі MIB
+    </td><td>діагностичне повідомлення компілятора; номер рядка належить
+    компілятору. Перевірка компілює збережену копію, а не буфер.</td></tr>
     <tr><td><code>Lint: ⟨n⟩ problem(s)</code></td><td>структурна перевірка
-    (фігурні дужки, рядки, IMPORTS, батьківські OID) перед
-    компіляцією щось виявила; запустіть <em>Перевірити синтаксис</em> для списку</td></tr>
+    (дужки, рядки, IMPORTS, батьківські OID) виявила щось перед
+    компіляцією; відкрийте файл у редакторі MIB і запустіть її
+    <em>Перевірити синтаксис</em> для списку</td></tr>
     <tr><td><code>The MIB compiler read ⟨path⟩ but produced no module for
-    it.</code></td><td>зазвичай MIB виробника, що потребує новішого net-snmp;
-    бібліотека під час наступних запусків спершу повторює такі файли</td></tr>
+    it.</code></td><td>зазвичай це MIB виробника, для якого потрібен новіший net-snmp; під час наступних запусків
+    бібліотека спершу повторює спроби із такими файлами</td></tr>
     <tr><td><code>No file on the MIB search paths declares ⟨module⟩.</code></td>
     <td>імпортуйте файл або вилучіть модуль зі списку попереднього завантаження</td></tr>
     <tr><td><code>Not in use: the module is already defined by ⟨path⟩ …
-    (Shadowed)</code></td><td>нічого не зламано; переможе перша копія на
+    (Shadowed)</code></td><td>нічого не пошкоджено; використовується перша копія в
     шляху пошуку</td></tr>
     <tr><td><code>These modules are imported but not in the MIB
-    library: …</code></td><td>модуль, у якого відсутні імпорти, не може
-    скомпілюватися; імпортуйте також відсутні модулі або скористайтеся кнопкою «Знайти…»</td></tr>
+    library: …</code></td><td>модуль, у якому відсутні імпорти, не може
+    компілюватися; імпортуйте також відсутні або знайдіть їх через Locate…</td></tr>
 </table>
 
 <h2>Локальний стан і запуск</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Ви бачите</th><th width="54%">Значення й спосіб усунення</th></tr>
+    <tr><th width="46%">Ви бачите</th><th width="54%">Значення та виправлення</th></tr>
     <tr><td><code>Settings cannot be saved: ⟨dir⟩ is not
-    writable.</code></td><td>виправте права доступу до каталогу
-    конфігурації (див. <a href="files.html">Де SnmpB зберігає файли</a>)</td></tr>
+    writable.</code></td><td>виправте права доступу до каталогу конфігурації
+    (див. <a href="files.html">Де SnmpB зберігає файли</a>)</td></tr>
     <tr><td><code>The SNMPv3 engine boot counter could not be read/written
     to ⟨path⟩ …</code></td><td>лічильник захищає від повторів; виправте
     права доступу до каталогу, інакше агенти можуть відхиляти запити після
-    перезапуску, доки лічильник не відновить своє значення</td></tr>
+    перезапуску, доки лічильник не відновить значення</td></tr>
     <tr><td><code>No transport protocol enabled. Aborting.</code></td>
-    <td>у поточному профілі не ввімкнено жодної з версій v1/v2c/v3; позначте принаймні
+    <td>у використовуваному профілі не ввімкнено жодної з версій v1/v2c/v3; позначте принаймні
     одну</td></tr>
     <tr><td><code>Could not create IPv4/IPv6 session.</code></td><td>це
-    сімейство вимкнено лише для цього запуску; налаштування не
+    сімейство вимкнено лише для цього запуску; параметр не
     змінено</td></tr>
 </table>
 
 <h2>Сповіщення</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Ви бачите (заголовок вкладки пасток)</th><th width="54%">Значення та спосіб усунення</th></tr>
+    <tr><th width="46%">Ви бачите (заголовок вкладки пастки)</th><th width="54%">Значення та виправлення</th></tr>
     <tr><td><code>… Cannot listen on udp:162: the port is already in use
-    by another process</code></td><td>інший слухач займає порт
-    (snmptrapd, другий примірник SnmpB); зупиніть його або змініть порт у
+    by another process</code></td><td>порт уже займає інший слухач
+    (snmptrapd, другий SnmpB); зупиніть його або змініть порт у
     Параметрах</td></tr>
     <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>використовуйте порт вище 1024 або надайте
-    відповідні права</td></tr>
+    (ports below 1024)</code></td><td>використовуйте порт понад 1024 або надайте
+    привілей</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
     <td>виправте адресу прослуховування в Параметрах</td></tr>
     <tr><td><code>Notification rejected: ⟨reason⟩</code></td><td>надійшло
-    сповіщення, але його не вдалося декодувати; причина того самого класу,
-    що і відмови SNMPv3 вище</td></tr>
+    сповіщення, але його не вдалося декодувати; причина — того самого класу,
+    що й відхилення SNMPv3 вище</td></tr>
 </table>
 
 <h2>Що навмисно неможливо розрізнити</h2>
 <ul>
-    <li>Неправильне ім'я спільноти v1/v2c і агент, що не відповідає: протокол не може
-    цього розрізнити; SNMPv3 може.</li>
-    <li>Неправильна парольна фраза конфіденційності та неправильний протокол конфіденційності дають
+    <li>Неправильна спільнота v1/v2c і агент, що не відповідає: протокол не може
+    цього визначити; SNMPv3 може.</li>
+    <li>Неправильна парольна фраза конфіденційності й неправильний протокол конфіденційності обидва повідомляють
     <code>Decryption error</code>.</li>
 </ul>
 
 <h2>Див. також</h2>
 <ul>
     <li><a href="profiles.html">Профілі агентів і транспорти</a></li>
-    <li><a href="usm.html">Користувачі SNMPv3 і безпека</a></li>
-    <li><a href="traps.html">Traps та INFORMs</a></li>
+    <li><a href="usm.html">Користувачі та безпека SNMPv3</a></li>
+    <li><a href="traps.html">Пастки та INFORMs</a></li>
     <li><a href="files.html">Де SnmpB зберігає файли</a></li>
 </ul>
 </body>

@@ -7,69 +7,69 @@
 <body>
 <h1>MIB-biblioteket</h1>
 <p class="purpose">Importera MIB-filer, hantera vilka moduler som kompileras och
-laddas, och styr hur mycket programmet laddar själv. Trädet och
+laddas, och styra hur mycket programmet laddar automatiskt. Trädet och
 namn→OID-indexet känner bara till det som biblioteket innehåller.</p>
-<p><img src="images/MibLibrary.png" alt="Sidan MIB-bibliotek med modullistan"></p>
+<p><img src="images/MibLibrary.png" alt="MIB-bibliotekets sida med modullistan"></p>
 
 <h2>Förutsättningar</h2>
 <p>MIB-filer i SMIv1- eller SMIv2-syntax (`.mib`, `.txt`, `.my`, `.mib.txt`
 och liknande), från en agentleverantör eller ett standardiseringsorgan.</p>
 
-<h2>Tillvägagångssätt</h2>
+<h2>Procedur</h2>
 <ol>
     <li>Öppna fliken MIB-moduler (<em>Visa → MIB-moduler</em>). Modullistan visar alla
-    filer i biblioteket med status (inläst eller inte), språk,
-    version och sökväg.</li>
-    <li>Tryck på <em>Importera…</em> (Ctrl/Cmd+I) för att lägga till filer. Välj att
-    kopiera dem till samlingen – bibliotekets egen mapp, så att de
-    överlever yttre ändringar – eller att använda dem på plats. Importrapporten
-    listar per fil vad som kompilerades och vad som misslyckades.</li>
-    <li>Markera en modul och tryck på <em>Läs in</em> för att kompilera den till
-    trädet och få den omläst vid varje start; <em>Läs ur</em> tar bort den
+    filer i biblioteket med deras status (laddad eller inte), språk,
+    revision och sökväg.</li>
+    <li>Tryck <em>Ny…</em> för att skapa en ny modul: MIB-redigeraren
+    öppnas med ett namnlöst dokument, och dess spardialog börjar i
+    samlingsmappen.</li>
+    <li>Tryck <em>Importera…</em> (Ctrl/Cmd+I) för att lägga till filer. Välj att
+    kopiera dem till samlingen — bibliotekets egen mapp, så att de
+    överlever externa ändringar — eller att använda dem på plats. Importrapporten
+    listar, per fil, vad som kompilerades och vad som misslyckades.</li>
+    <li>Välj en modul och tryck <em>Läs in</em> för att kompilera in den i
+    trädet och låta den läsas in på nytt vid varje start; <em>Läs ut</em> tar bort den
     från den inlästa uppsättningen (filen finns kvar i biblioteket).</li>
-    <li>Tryck på <em>Redigera</em> för att öppna modulens fil i MIB-redigeraren –
+    <li>Tryck på <em>Redigera</em> för att öppna modulens fil i MIB-redigeraren —
     se <a href="mib-editor.html">MIB-redigeraren</a>.</li>
-    <li>Använd filterfältet för att hitta en modul via namn, fil eller sökväg, och
-    <em>Endast inlästa</em> för att begränsa listan.</li>
+    <li>Använd filterfältet för att hitta en modul efter namn, fil eller sökväg, och
+    <em>Endast inlästa</em> för att begränsa listan. Inlästa moduler visas även
+    i <em>fetstil</em> i modulkolumnen – den vanliga listkonventionen
+    för ett aktivt objekt.</li>
 </ol>
 
 <h2>Automatisk inläsning</h2>
 <p>Tre principer avgör vad som läses in utan att du trycker på <em>Läs in</em>,
-som ställs in i <a href="preferences.html">Inställningar</a>:</p>
+anges i <a href="preferences.html">Inställningar</a>:</p>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>Princip</th><th>Vad som laddas vid start</th></tr>
-    <tr><td>Alla</td><td>varje modul i biblioteket</td></tr>
-    <tr><td>Standard</td><td>de moduler du har laddat uttryckligen; en modul
-    vars rot täcker en OID som ett svar namnger men som inget definierar kompileras också
+    <tr><th>Princip</th><th>Vad som läses in vid start</th></tr>
+    <tr><td>Alla</td><td>alla moduler i biblioteket</td></tr>
+    <tr><td>Standard</td><td>de moduler du uttryckligen har laddat; en modul
+    vars rot täcker ett OID som ett svar namnger men som inget definierar kompileras även
     in vid behov</td></tr>
-    <tr><td>Inga</td><td>inget automatiskt: endast de moduler du laddar för
-    hand</td></tr>
+    <tr><td>Inga</td><td>inget automatiskt: endast de moduler du laddar
+    för hand</td></tr>
 </table>
-<p>Under <em>Standard</em>, när ett svar namnger en OID som inget definierar,
-hittar programmet modulen i biblioteket vars rot täcker den
-OID:n och kompilerar in den, så att trädet kan namnge de objekt som agenten
+<p>Under <em>Standard</em>, när ett svar namnger ett OID som inget definierar,
+hittar programmet modulen i biblioteket vars rot täcker det
+OID:t och kompilerar in den, så att trädet kan namnge objekten som agenten
 returnerade.</p>
 
-<p>Ett nyinstallerat program gör den första starten enklare: det
-standardmässiga skelettet -- gränssnitt, IP-stacken, brygga, värd, entitet och
-notifikationsmoduler -- laddas innan du har rört något, så
-en ny enhet svarar med namn i stället för nummer. Från och med då är
-förladdningslistan din: det du laddar eller laddar ur behålls exakt som du
+<p>Ett nyinstallerat program gör den första starten enklare:
+standardskelettet -- gränssnitt, IP-stack, brygga, värd, entitet och
+notifikationsmoduler -- läses in innan du har rört något, så en ny enhet
+svarar med namn i stället för siffror. Från och med då är
+förinläsningslistan din: det du läser in eller tar bort behålls exakt som du
 lämnar det.</p>
 
 <h2>Resultat</h2>
-<p>Laddade moduler visas i MIB-trädet; deras objekt löses upp med namn
-överallt (adressfält, varbind-väljare, radinspektör). F5 laddar om
-indexet och trädet efter att du har ändrat filer utanför
-programmet.</p>
+<p>Inlästa moduler visas i MIB-trädet; deras objekt löses upp via namn överallt (adressfältet, varbind-väljaren, radgranskaren). F5 läser om indexet och trädet efter att du har ändrat filer utanför programmet.</p>
 
 <h2>Felsökning</h2>
 <ul>
-    <li>Importrapporter anger vilken fil som misslyckades och varför — kompilatorns
-    diagnostik anger modulen och raden. En fil med ett saknat
-    beroende importeras endast om beroendet finns i biblioteket eller i
-    samma mapp.</li>
-    <li>Var biblioteket finns på ditt operativsystem:
+    <li>Importrapporter anger vilken fil som misslyckades och varför –
+    kompilatordiagnostik namnger modulen och raden. En fil med ett saknat beroende importeras endast om beroendet finns i biblioteket eller i samma mapp.</li>
+    <li>Var biblioteket finns på operativsystemet:
     <a href="files.html">Var SnmpB lagrar filer</a>.</li>
 </ul>
 

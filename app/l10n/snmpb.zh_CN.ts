@@ -1913,243 +1913,243 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>代理端口</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1358" />
+        <location filename="../mainw.ui" line="1344" />
         <source>&amp;Settings</source>
         <translation>设置(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1365" />
+        <location filename="../mainw.ui" line="1351" />
         <source>&amp;Language</source>
         <translation>语言(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1370" />
+        <location filename="../mainw.ui" line="1356" />
         <source>&amp;Bookmarks</source>
         <translation>书签(&amp;B)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1377" />
+        <location filename="../mainw.ui" line="1363" />
         <source>Po&amp;lls</source>
         <translation>轮询(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1408" />
+        <location filename="../mainw.ui" line="1394" />
         <source>&amp;New MIB Module…</source>
         <translation>新建 MIB 模块(&amp;N)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1423" />
+        <location filename="../mainw.ui" line="1409" />
         <source>&amp;Open MIB Module…</source>
         <translation>打开 MIB 模块(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1438" />
+        <location filename="../mainw.ui" line="1424" />
         <source>&amp;Save</source>
         <translation>保存(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1453" />
+        <location filename="../mainw.ui" line="1439" />
         <source>Save &amp;As…</source>
         <translation>另存为(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1468" />
+        <location filename="../mainw.ui" line="1454" />
         <source>Export &amp;Traps…</source>
         <translation>导出 Trap(&amp;T)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1513" />
+        <location filename="../mainw.ui" line="1499" />
         <source>&amp;About SnmpB</source>
         <translation>关于 SnmpB(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1524" />
+        <location filename="../mainw.ui" line="1510" />
         <source>&amp;Reload MIB Index</source>
         <translation>重新加载 MIB 索引(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1527" />
+        <location filename="../mainw.ui" line="1513" />
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1530" />
+        <location filename="../mainw.ui" line="1516" />
         <source>Re-read the MIB search paths and rebuild the MIB tree</source>
         <translation>重新读取 MIB 搜索路径并重建 MIB 树</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1535" />
+        <location filename="../mainw.ui" line="1521" />
         <source>&amp;Import MIBs…</source>
         <translation>导入 MIB(&amp;I)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1538" />
+        <location filename="../mainw.ui" line="1524" />
         <source>Ctrl+I</source>
         <translation>Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1541" />
+        <location filename="../mainw.ui" line="1527" />
         <source>Copy vendor MIB files into the library and load them</source>
         <translation>将厂商 MIB 文件复制到库中并加载</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1546" />
+        <location filename="../mainw.ui" line="1532" />
         <source>MIB &amp;Library</source>
         <translation>MIB 库(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1549" />
+        <location filename="../mainw.ui" line="1535" />
         <source>List every indexed MIB module</source>
         <translation>列出每个已索引的 MIB 模块</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1554" />
+        <location filename="../mainw.ui" line="1540" />
         <source>&amp;Check Syntax</source>
         <translation>检查语法(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1557" />
+        <location filename="../mainw.ui" line="1543" />
         <source>Run the structural checks and list every finding</source>
         <translation>运行结构检查并列出所有发现项</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1562" />
+        <location filename="../mainw.ui" line="1548" />
         <source>&amp;Format Document</source>
         <translation>格式化文档(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1565" />
+        <location filename="../mainw.ui" line="1551" />
         <source>Re-indent the module the way the RFCs lay it out</source>
         <translation>按 RFC 的布局重新缩进模块</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1574" />
+        <location filename="../mainw.ui" line="1560" />
         <source>&amp;Verify MIB Syntax</source>
         <translation>验证 MIB 语法(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1577" />
+        <location filename="../mainw.ui" line="1563" />
         <source>Ctrl+Shift+V</source>
         <translation>Ctrl+Shift+V</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1582" />
+        <location filename="../mainw.ui" line="1568" />
         <source>&amp;Extract MIB Module from RFC…</source>
         <translation>从 RFC 提取 MIB 模块(&amp;E)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1587" />
+        <location filename="../mainw.ui" line="1573" />
         <source>&amp;Agent Profiles…</source>
         <translation>代理配置文件(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1592" />
+        <location filename="../mainw.ui" line="1578" />
         <source>&amp;MIB Tree</source>
         <translation>MIB 树(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1597" />
+        <location filename="../mainw.ui" line="1583" />
         <source>MIB M&amp;odules</source>
         <translation>MIB 模块(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1602" />
+        <location filename="../mainw.ui" line="1588" />
         <source>MIB &amp;Editor</source>
         <translation>MIB 编辑器(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1607" />
+        <location filename="../mainw.ui" line="1593" />
         <source>&amp;Discovery</source>
         <translation>发现(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1612" />
+        <location filename="../mainw.ui" line="1598" />
         <source>Trap &amp;Receiver</source>
         <translation>Trap 接收器(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1617" />
+        <location filename="../mainw.ui" line="1603" />
         <source>&amp;Log</source>
         <translation>日志(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1637" />
+        <location filename="../mainw.ui" line="1623" />
         <source>&amp;Polls</source>
         <translation>轮询(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1652" />
+        <location filename="../mainw.ui" line="1638" />
         <source>E&amp;xpand All</source>
         <translation>全部展开(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1657" />
+        <location filename="../mainw.ui" line="1643" />
         <source>&amp;Collapse All</source>
         <translation>全部折叠(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1662" />
+        <location filename="../mainw.ui" line="1648" />
         <source>&amp;Keyboard Shortcuts</source>
         <translation>键盘快捷键(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1672" />
+        <location filename="../mainw.ui" line="1658" />
         <source>About &amp;Qt</source>
         <translation>关于 Qt(&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1677" />
+        <location filename="../mainw.ui" line="1663" />
         <source>SNMPv3 &amp;USM Profiles…</source>
         <extracomment>"USM Profiles" are just accounts, username-password pairs</extracomment>
         <translation>SNMPv3 USM 配置文件(&amp;U)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1695" />
+        <location filename="../mainw.ui" line="1681" />
         <source>&amp;Preferences…</source>
         <translation>首选项(&amp;P)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1700" />
+        <location filename="../mainw.ui" line="1686" />
         <source>&amp;Go to Line…</source>
         <translation>转到行(&amp;G)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1715" />
+        <location filename="../mainw.ui" line="1701" />
         <source>Find in Results</source>
         <translation>在结果中查找</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1718" />
+        <location filename="../mainw.ui" line="1704" />
         <source>Ctrl+Shift+F</source>
         <translation>Ctrl+Shift+F</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1727" />
+        <location filename="../mainw.ui" line="1713" />
         <source>&amp;Find…</source>
         <translation>查找(&amp;F)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1739" />
+        <location filename="../mainw.ui" line="1725" />
         <source>&amp;Replace…</source>
         <translation>替换(&amp;R)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1747" />
+        <location filename="../mainw.ui" line="1733" />
         <source>Find &amp;Next</source>
         <translation>查找下一个(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1750" />
+        <location filename="../mainw.ui" line="1736" />
         <source>Find Next</source>
         <translation>查找下一个</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1761" />
+        <location filename="../mainw.ui" line="1747" />
         <source>&amp;Multiple Variable Bindings…</source>
         <translation>多个变量绑定(&amp;M)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1769" />
+        <location filename="../mainw.ui" line="1755" />
         <source>&amp;Stop Walk</source>
         <translation>停止遍历(&amp;S)</translation>
     </message>
@@ -2204,27 +2204,27 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>调试</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1309" />
+        <location filename="../mainw.ui" line="1301" />
         <source>&amp;Edit</source>
         <translation>&amp;编辑</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1321" />
+        <location filename="../mainw.ui" line="1313" />
         <source>&amp;View</source>
         <translation>&amp;查看</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1337" />
+        <location filename="../mainw.ui" line="1327" />
         <source>&amp;Operations</source>
         <translation>&amp;操作</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1384" />
+        <location filename="../mainw.ui" line="1370" />
         <source>&amp;Help</source>
         <translation>&amp;帮助</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1342" />
+        <location filename="../mainw.ui" line="1332" />
         <source>&amp;Tools</source>
         <translation>&amp;工具</translation>
     </message>
@@ -2234,142 +2234,142 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>&amp;文件</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1411" />
+        <location filename="../mainw.ui" line="1397" />
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1414" />
+        <location filename="../mainw.ui" line="1400" />
         <source>Ctrl+N</source>
         <translation>Ctrl+N</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1426" />
+        <location filename="../mainw.ui" line="1412" />
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1429" />
+        <location filename="../mainw.ui" line="1415" />
         <source>Ctrl+O</source>
         <translation>Ctrl+O</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1441" />
+        <location filename="../mainw.ui" line="1427" />
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1444" />
+        <location filename="../mainw.ui" line="1430" />
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1456" />
+        <location filename="../mainw.ui" line="1442" />
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1471" />
+        <location filename="../mainw.ui" line="1457" />
         <source>Export Traps</source>
         <translation>导出 Trap</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1483" />
+        <location filename="../mainw.ui" line="1469" />
         <source>Export &amp;Query Results…</source>
         <translation>导出查询结果(&amp;Q)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1486" />
+        <location filename="../mainw.ui" line="1472" />
         <source>Export Query Results</source>
         <translation>导出查询结果</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1498" />
+        <location filename="../mainw.ui" line="1484" />
         <source>E&amp;xit</source>
         <translation>退出(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1501" />
+        <location filename="../mainw.ui" line="1487" />
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1516" />
+        <location filename="../mainw.ui" line="1502" />
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1622" />
+        <location filename="../mainw.ui" line="1608" />
         <source>&amp;Watches</source>
         <translation>&amp;监视</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1627" />
+        <location filename="../mainw.ui" line="1613" />
         <source>&amp;Bookmark This OID…</source>
         <translation>&amp;收藏此 OID…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1632" />
+        <location filename="../mainw.ui" line="1618" />
         <source>&amp;Manage Bookmarks…</source>
         <translation>&amp;管理书签…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1642" />
+        <location filename="../mainw.ui" line="1628" />
         <source>&amp;Create Poll…</source>
         <translation>&amp;创建轮询…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1647" />
+        <location filename="../mainw.ui" line="1633" />
         <source>&amp;Manage Polls…</source>
         <translation>&amp;管理轮询…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1667" />
+        <location filename="../mainw.ui" line="1653" />
         <source>&amp;Manual</source>
         <translation>&amp;手册</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1682" />
+        <location filename="../mainw.ui" line="1668" />
         <source>SnmpB Agent &amp;Simulator…</source>
         <translation>SnmpB 代理 &amp;模拟器…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1690" />
+        <location filename="../mainw.ui" line="1676" />
         <source>Listen for &amp;Traps</source>
         <translation>监听 &amp;Trap</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1712" />
+        <location filename="../mainw.ui" line="1698" />
         <source>Find in Res&amp;ults…</source>
         <translation>在结果中查找(&amp;U)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1742" />
+        <location filename="../mainw.ui" line="1728" />
         <source>Ctrl+R</source>
         <translation>Ctrl+R</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1703" />
+        <location filename="../mainw.ui" line="1689" />
         <source>Ctrl+G</source>
         <translation>Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1730" />
+        <location filename="../mainw.ui" line="1716" />
         <source>Ctrl+F</source>
         <translation>Ctrl+F</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1753" />
+        <location filename="../mainw.ui" line="1739" />
         <source>Find next</source>
         <translation>查找下一个</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1756" />
+        <location filename="../mainw.ui" line="1742" />
         <source>F3</source>
         <translation>F3</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1772" />
+        <location filename="../mainw.ui" line="1758" />
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
@@ -2580,46 +2580,46 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>%1</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="664" />
+        <location filename="../mibeditor.cpp" line="667" />
         <source>SnmpB: Open MIB File</source>
         <translation>SnmpB：打开 MIB 文件</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="665" />
+        <location filename="../mibeditor.cpp" line="668" />
         <source>Cannot open file %1: %2.
 </source>
         <translation>无法打开文件 %1：%2。
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="679" />
+        <location filename="../mibeditor.cpp" line="688" />
         <source>Open File</source>
         <translation>打开文件</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="734" />
-        <location filename="../mibeditor.cpp" line="744" />
-        <location filename="../mibeditor.cpp" line="764" />
+        <location filename="../mibeditor.cpp" line="748" />
+        <location filename="../mibeditor.cpp" line="758" />
+        <location filename="../mibeditor.cpp" line="778" />
         <source>SnmpB: Save MIB File</source>
         <translation>SnmpB：保存 MIB 文件</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="785" />
+        <location filename="../mibeditor.cpp" line="799" />
         <source>Error </source>
         <translation>错误 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="791" />
+        <location filename="../mibeditor.cpp" line="805" />
         <source>Warning </source>
         <translation>警告 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="799" />
+        <location filename="../mibeditor.cpp" line="813" />
         <source>Info </source>
         <translation>信息 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="813" />
+        <location filename="../mibeditor.cpp" line="827" />
         <source>(level %1), line %2: [%3] %4</source>
         <translation>（级别 %1），第 %2 行：[%3] %4</translation>
     </message>
@@ -2780,7 +2780,7 @@ Save them before closing?</source>
         <translation>当替换内容包含搜索文本时，“全部替换”无法反向执行：它会不断找到刚插入的文本。请改为向前搜索，或使用不包含搜索文本的替换内容。</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="735" />
+        <location filename="../mibeditor.cpp" line="749" />
         <source>%1 is read-only.
 
 Save a copy into your MIB collection instead.</source>
@@ -2789,28 +2789,28 @@ Save a copy into your MIB collection instead.</source>
 请将副本保存到你的 MIB 集合中。</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="745" />
-        <location filename="../mibeditor.cpp" line="765" />
+        <location filename="../mibeditor.cpp" line="759" />
+        <location filename="../mibeditor.cpp" line="779" />
         <source>Cannot save file %1: %2</source>
         <translation>无法保存文件 %1：%2</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="756" />
+        <location filename="../mibeditor.cpp" line="770" />
         <source>Save As…</source>
         <translation>另存为…</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="809" />
+        <location filename="../mibeditor.cpp" line="823" />
         <source>(level %1), line %2: %3</source>
         <translation>（级别 %1），第 %2 行：%3</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="827" />
+        <location filename="../mibeditor.cpp" line="841" />
         <source>Save the module first: verification reads the file from disk.</source>
         <translation>请先保存模块：验证会从磁盘读取文件。</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="837" />
+        <location filename="../mibeditor.cpp" line="851" />
         <source>Starting MIB verification…</source>
         <translation>正在启动 MIB 验证…</translation>
     </message>
@@ -2830,181 +2830,181 @@ Save a copy into your MIB collection instead.</source>
         <translation>MIB 编译器未能从此文件生成任何模块。</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="847" />
+        <location filename="../mibeditor.cpp" line="861" />
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>验证完成。%1，%2，%3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="848" />
+        <location filename="../mibeditor.cpp" line="862" />
         <source>%n errors</source>
         <translation>
             <numerusform>%n 个错误</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="849" />
+        <location filename="../mibeditor.cpp" line="863" />
         <source>%n warnings</source>
         <translation>
             <numerusform>%n 个警告</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="850" />
+        <location filename="../mibeditor.cpp" line="864" />
         <source>%n infos</source>
         <translation>
             <numerusform>%n 条信息</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="959" />
+        <location filename="../mibeditor.cpp" line="973" />
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1001" />
+        <location filename="../mibeditor.cpp" line="1015" />
         <source>Lint: no problems</source>
         <translation>Lint：无问题</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1002" />
+        <location filename="../mibeditor.cpp" line="1016" />
         <source>Structural checks: braces, strings, IMPORTS, OID parents, keyword values. "Verify MIB" runs the real compiler on the saved file.</source>
         <translation>结构检查：花括号、字符串、IMPORTS、OID 父节点、关键字值。“验证 MIB”会对已保存的文件运行真实编译器。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1008" />
+        <location filename="../mibeditor.cpp" line="1022" />
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n 条备注——按 F7 查看。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1013" />
+        <location filename="../mibeditor.cpp" line="1027" />
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint：%n 个问题</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1023" />
+        <location filename="../mibeditor.cpp" line="1037" />
         <source>First: line %1 — %2</source>
         <translation>第一处：第 %1 行 — %2</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1036" />
+        <location filename="../mibeditor.cpp" line="1050" />
         <source>Syntax check: no problems found.</source>
         <translation>语法检查：未发现问题。</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1038" />
+        <location filename="../mibeditor.cpp" line="1052" />
         <source>Structural checks only. "Verify MIB" compiles the saved file with net-snmp for the authoritative answer.</source>
         <translation>仅进行结构检查。“验证 MIB”会用 net-snmp 编译已保存的文件，以获得权威结果。</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1053" />
+        <location filename="../mibeditor.cpp" line="1067" />
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1058" />
+        <location filename="../mibeditor.cpp" line="1072" />
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1062" />
+        <location filename="../mibeditor.cpp" line="1076" />
         <source>Info</source>
         <translation>信息</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1067" />
+        <location filename="../mibeditor.cpp" line="1081" />
         <source>%1, line %2: %3</source>
         <translation>%1，第 %2 行：%3</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1077" />
+        <location filename="../mibeditor.cpp" line="1091" />
         <source>%1 errors, %2 warnings, %3 infos</source>
         <translation>%1 个错误，%2 个警告，%3 条信息</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1122" />
+        <location filename="../mibeditor.cpp" line="1136" />
         <source>Open RFC file</source>
         <translation>打开 RFC 文件</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1123" />
+        <location filename="../mibeditor.cpp" line="1137" />
         <source>RFC files (*.txt);;All Files (*.*)</source>
         <translation>RFC 文件 (*.txt);;所有文件 (*.*)</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1130" />
-        <location filename="../mibeditor.cpp" line="1146" />
-        <location filename="../mibeditor.cpp" line="1154" />
-        <location filename="../mibeditor.cpp" line="1188" />
-        <location filename="../mibeditor.cpp" line="1204" />
-        <location filename="../mibeditor.cpp" line="1232" />
-        <location filename="../mibeditor.cpp" line="1359" />
+        <location filename="../mibeditor.cpp" line="1144" />
+        <location filename="../mibeditor.cpp" line="1160" />
+        <location filename="../mibeditor.cpp" line="1168" />
+        <location filename="../mibeditor.cpp" line="1202" />
+        <location filename="../mibeditor.cpp" line="1218" />
+        <location filename="../mibeditor.cpp" line="1246" />
+        <location filename="../mibeditor.cpp" line="1373" />
         <source>SnmpB: Extract MIB from RFC</source>
         <translation>SnmpB：从 RFC 提取 MIB</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1131" />
+        <location filename="../mibeditor.cpp" line="1145" />
         <source>Cannot read file %1: %2
 </source>
         <translation>无法读取文件 %1：%2
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1142" />
+        <location filename="../mibeditor.cpp" line="1156" />
         <source>Select a destination folder for MIB modules</source>
         <translation>选择 MIB 模块的目标文件夹</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1147" />
+        <location filename="../mibeditor.cpp" line="1161" />
         <source>No directory selected. Aborting.
 </source>
         <translation>未选择目录。正在中止。
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1155" />
+        <location filename="../mibeditor.cpp" line="1169" />
         <source>Directory not writable by this user. Aborting.
 </source>
         <translation>此用户无法写入该目录。正在中止。
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1189" />
+        <location filename="../mibeditor.cpp" line="1203" />
         <source>Cannot create file %1: %2. Abort.
 </source>
         <translation>无法创建文件 %1：%2。中止。
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1205" />
+        <location filename="../mibeditor.cpp" line="1219" />
         <source>The file %1 already exists.
 </source>
         <translation>文件 %1 已存在。
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1207" />
+        <location filename="../mibeditor.cpp" line="1221" />
         <source>Overwrite</source>
         <translation>覆盖</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1209" />
+        <location filename="../mibeditor.cpp" line="1223" />
         <source>Skip</source>
         <translation>跳过</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1233" />
+        <location filename="../mibeditor.cpp" line="1247" />
         <source>Cannot create file %1: %2. Skipping.
 </source>
         <translation>无法创建文件 %1：%2。正在跳过。
 </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1361" />
+        <location filename="../mibeditor.cpp" line="1375" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
@@ -3012,7 +3012,7 @@ Save a copy into your MIB collection instead.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1379" />
+        <location filename="../mibeditor.cpp" line="1393" />
         <source>Line: %1, Col: %2</source>
         <translation>行：%1，列：%2</translation>
     </message>
@@ -3223,246 +3223,256 @@ Replace it?</source>
 <context>
     <name>MibLibrary</name>
     <message>
-        <location filename="../miblibrary.cpp" line="63" />
+        <location filename="../miblibrary.cpp" line="65" />
         <source>Filter by module, file or path…</source>
         <translation>按模块、文件或路径筛选…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="66" />
+        <location filename="../miblibrary.cpp" line="68" />
         <source>Loaded only</source>
         <translation>仅显示已加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="84" />
+        <location filename="../miblibrary.cpp" line="86" />
         <source>Module</source>
         <translation>模块</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="84" />
+        <location filename="../miblibrary.cpp" line="86" />
         <source>State</source>
         <translation>状态</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="84" />
+        <location filename="../miblibrary.cpp" line="86" />
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="84" />
+        <location filename="../miblibrary.cpp" line="86" />
         <source>Revision</source>
         <translation>修订</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="85" />
+        <location filename="../miblibrary.cpp" line="87" />
         <source>File</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="110" />
+        <location filename="../miblibrary.cpp" line="112" />
+        <source>New…</source>
+        <translation>新建…</translation>
+    </message>
+    <message>
+        <location filename="../miblibrary.cpp" line="113" />
+        <source>Create a new MIB module in the MIB editor</source>
+        <translation>在 MIB 编辑器中新建 MIB 模块</translation>
+    </message>
+    <message>
+        <location filename="../miblibrary.cpp" line="114" />
         <source>Import…</source>
         <translation>导入…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="111" />
+        <location filename="../miblibrary.cpp" line="115" />
         <source>Add MIB files to the library</source>
         <translation>将 MIB 文件添加到库</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="112" />
+        <location filename="../miblibrary.cpp" line="116" />
         <source>Load</source>
         <translation>加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="113" />
+        <location filename="../miblibrary.cpp" line="117" />
         <source>Compile the module and load it again at every start</source>
         <translation>编译模块并在每次启动时重新加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="114" />
+        <location filename="../miblibrary.cpp" line="118" />
         <source>Unload</source>
         <translation>卸载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="115" />
+        <location filename="../miblibrary.cpp" line="119" />
         <source>Remove the module from the loaded set</source>
         <translation>从已加载集合中移除模块</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="116" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Edit</source>
         <translation>编辑</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="117" />
+        <location filename="../miblibrary.cpp" line="121" />
         <source>Open the module's file in the MIB editor</source>
         <translation>在 MIB 编辑器中打开模块文件</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="118" />
+        <location filename="../miblibrary.cpp" line="122" />
         <source>Reveal</source>
         <translation>定位</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="119" />
+        <location filename="../miblibrary.cpp" line="123" />
         <source>Show the file in the system file manager</source>
         <translation>在系统文件管理器中显示文件</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="120" />
+        <location filename="../miblibrary.cpp" line="124" />
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="121" />
+        <location filename="../miblibrary.cpp" line="125" />
         <source>Move the file to the trash and unload the module</source>
         <translation>将文件移到回收站并卸载模块</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="187" />
+        <location filename="../miblibrary.cpp" line="194" />
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="196" />
+        <location filename="../miblibrary.cpp" line="203" />
         <source>Shadowed</source>
         <translation>被遮蔽</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="201" />
+        <location filename="../miblibrary.cpp" line="208" />
         <source>Not loaded</source>
         <translation>未加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="206" />
+        <location filename="../miblibrary.cpp" line="213" />
         <source>Loaded</source>
         <translation>已加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="211" />
+        <location filename="../miblibrary.cpp" line="218" />
         <source>Loaded (dependency)</source>
         <translation>已加载（依赖）</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="216" />
+        <location filename="../miblibrary.cpp" line="223" />
         <source>Pending</source>
         <translation>待处理</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="220" />
+        <location filename="../miblibrary.cpp" line="227" />
         <source>Not a MIB</source>
         <translation>非 MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="224" />
+        <location filename="../miblibrary.cpp" line="231" />
         <source>Available</source>
         <translation>可用</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="254" />
+        <location filename="../miblibrary.cpp" line="270" />
         <source>Not in use: the module is already defined by %1, which comes earlier on the MIB search path.</source>
         <translation>未使用：该模块已由 MIB 搜索路径中更靠前的 %1 定义。</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="288" />
+        <location filename="../miblibrary.cpp" line="304" />
         <source>%1 modules indexed, %2 loaded, %3 with errors</source>
         <translation>已索引 %1 个模块，已加载 %2 个，%3 个有错误</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="293" />
+        <location filename="../miblibrary.cpp" line="309" />
         <source> · %1 shadowed</source>
         <translation> · %1 个被遮蔽</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="295" />
+        <location filename="../miblibrary.cpp" line="311" />
         <source> · %1 MIB paths</source>
         <translation> · %1 个 MIB 路径</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="297" />
+        <location filename="../miblibrary.cpp" line="313" />
         <source> · collection: %1</source>
         <translation> · 集合：%1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="300" />
+        <location filename="../miblibrary.cpp" line="316" />
         <source>MIB collection: %1</source>
         <translation>MIB 集合：%1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="303" />
+        <location filename="../miblibrary.cpp" line="319" />
         <source>%1 MIB search paths:</source>
         <translation>%1 个 MIB 搜索路径：</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="386" />
+        <location filename="../miblibrary.cpp" line="402" />
         <source>&lt;b&gt;Language:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;语言：&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="388" />
+        <location filename="../miblibrary.cpp" line="404" />
         <source>&lt;b&gt;Last revision:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;最后修订：&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="389" />
+        <location filename="../miblibrary.cpp" line="405" />
         <source>&lt;b&gt;Size:&lt;/b&gt; %1 bytes</source>
         <translation>&lt;b&gt;大小：&lt;/b&gt; %1 字节</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="391" />
+        <location filename="../miblibrary.cpp" line="407" />
         <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(not in use)&lt;/span&gt;</source>
         <translation>&lt;b&gt;被以下项遮蔽：&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;（未使用）&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="394" />
+        <location filename="../miblibrary.cpp" line="410" />
         <source>&lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</source>
         <translation>&lt;b style='color:%1;'&gt;错误：&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="396" />
+        <location filename="../miblibrary.cpp" line="412" />
         <source>&lt;b style='color:%1;'&gt;Not loaded:&lt;/b&gt; %2</source>
         <translation>&lt;b style='color:%1;'&gt;未加载：&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="416" />
+        <location filename="../miblibrary.cpp" line="432" />
         <source>Missing imports: %1. The module cannot compile until they are in the library; use Import to add them.</source>
         <translation>缺少导入：%1。在它们加入库之前，模块无法编译；请使用“导入”添加。</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="437" />
+        <location filename="../miblibrary.cpp" line="453" />
         <source>Load the module to read its DESCRIPTION.</source>
         <translation>加载模块以读取其 DESCRIPTION。</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="476" />
+        <location filename="../miblibrary.cpp" line="492" />
         <source>Edit MIB</source>
         <translation>编辑 MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="477" />
+        <location filename="../miblibrary.cpp" line="493" />
         <source>The file does not exist any more:
 %1</source>
         <translation>文件已不存在：
 %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../miblibrary.cpp" line="510" />
+        <location filename="../miblibrary.cpp" line="526" />
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>已有 %n 个模块设置为在每次启动时加载。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="542" />
+        <location filename="../miblibrary.cpp" line="558" />
         <source>%1 (required by %2)</source>
         <translation>%1（%2 需要）</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="548" />
+        <location filename="../miblibrary.cpp" line="564" />
         <source>Unload MIB</source>
         <translation>卸载 MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="549" />
+        <location filename="../miblibrary.cpp" line="565" />
         <source>%1
 
 Unload the modules that import it first.</source>
@@ -3471,14 +3481,14 @@ Unload the modules that import it first.</source>
 请先卸载导入它的模块。</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="598" />
-        <location filename="../miblibrary.cpp" line="627" />
-        <location filename="../miblibrary.cpp" line="649" />
+        <location filename="../miblibrary.cpp" line="614" />
+        <location filename="../miblibrary.cpp" line="643" />
+        <location filename="../miblibrary.cpp" line="665" />
         <source>Delete MIB</source>
         <translation>删除 MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="599" />
+        <location filename="../miblibrary.cpp" line="615" />
         <source>These modules are not in your MIB collection, so their files are left alone:
 
 %1
@@ -3491,21 +3501,21 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 使用“卸载”停止编译某个模块，或导入一个副本——集合中的同名文件会遮蔽随附文件。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../miblibrary.cpp" line="617" />
+        <location filename="../miblibrary.cpp" line="633" />
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>要将 %n 个模块文件移至回收站吗？</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="623" />
+        <location filename="../miblibrary.cpp" line="639" />
         <source>These modules import what you are deleting:
 %1</source>
         <translation>以下模块导入了您正在删除的内容：
 %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="650" />
+        <location filename="../miblibrary.cpp" line="666" />
         <source>These files could not be moved to the trash:
 %1</source>
         <translation>以下文件无法移至回收站：
@@ -4911,38 +4921,38 @@ Aborting.</source>
     </message>
     <message>
         <location filename="../snmpengine_netsnmp.cpp" line="359" />
-        <location filename="../snmpengine_netsnmp.cpp" line="502" />
+        <location filename="../snmpengine_netsnmp.cpp" line="503" />
         <source>The engine is not bound to a target</source>
         <translation>引擎未绑定到目标</translation>
     </message>
     <message>
         <location filename="../snmpengine_netsnmp.cpp" line="366" />
-        <location filename="../snmpengine_netsnmp.cpp" line="509" />
+        <location filename="../snmpengine_netsnmp.cpp" line="510" />
         <source>The request is not a command the engine can send</source>
         <translation>该请求不是引擎可以发送的命令</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="424" />
+        <location filename="../snmpengine_netsnmp.cpp" line="425" />
         <source>the agent reported: %1</source>
         <translation>代理报告：%1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="433" />
+        <location filename="../snmpengine_netsnmp.cpp" line="434" />
         <source>Timeout: No Response from %1</source>
         <translation>超时：%1 无响应</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="644" />
+        <location filename="../snmpengine_netsnmp.cpp" line="645" />
         <source>the boot counter entry is not a number</source>
         <translation>启动计数器条目不是数字</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="709" />
+        <location filename="../snmpengine_netsnmp.cpp" line="710" />
         <source>the user file could not be opened</source>
         <translation>无法打开用户文件</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="756" />
+        <location filename="../snmpengine_netsnmp.cpp" line="757" />
         <source>%1 user record(s) could not be seeded</source>
         <translation>无法预置 %1 条用户记录</translation>
     </message>
@@ -4999,7 +5009,7 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
         <translation type="vanished">无效的 trap 监听器规范：%1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="589" />
+        <location filename="../snmpengine_netsnmp.cpp" line="590" />
         <source>The trap receiver is not running</source>
         <translation>trap 接收器未运行</translation>
     </message>
@@ -5012,7 +5022,7 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
         <translation type="vanished">该文件没有此安装的条目</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="659" />
+        <location filename="../snmpengine_netsnmp.cpp" line="660" />
         <source>the file could not be opened</source>
         <translation>无法打开该文件</translation>
     </message>
@@ -5728,58 +5738,58 @@ Enter the agent's engine ID in the profile's SNMPv3 context field.</source>
     <message>
         <location filename="../snmpb.cpp" line="119" />
         <location filename="../snmpb.cpp" line="139" />
-        <location filename="../snmpb.cpp" line="642" />
-        <location filename="../snmpb.cpp" line="705" />
+        <location filename="../snmpb.cpp" line="646" />
+        <location filename="../snmpb.cpp" line="709" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="443" />
+        <location filename="../snmpb.cpp" line="447" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>MIB 启动加载已完成，用时 %1 ms。日志选项卡会报告每次加载的时间花在何处（编译还是树构建）。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="477" />
+        <location filename="../snmpb.cpp" line="481" />
         <source>MIB Explorer</source>
         <translation>MIB 浏览器</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="524" />
+        <location filename="../snmpb.cpp" line="528" />
         <source>Query Results</source>
         <translation>查询结果</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="525" />
+        <location filename="../snmpb.cpp" line="529" />
         <source>Watches</source>
         <translation>监视项</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="526" />
+        <location filename="../snmpb.cpp" line="530" />
         <source>Polls</source>
         <translation>轮询</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="527" />
+        <location filename="../snmpb.cpp" line="531" />
         <source>Trap Receiver</source>
         <translation>Trap 接收器</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="528" />
+        <location filename="../snmpb.cpp" line="532" />
         <source>Log</source>
         <translation>日志</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="529" />
+        <location filename="../snmpb.cpp" line="533" />
         <source>Discovery</source>
         <translation>发现</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="530" />
+        <location filename="../snmpb.cpp" line="534" />
         <source>MIB Library</source>
         <translation>MIB 库</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="636" />
+        <location filename="../snmpb.cpp" line="640" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5788,27 +5798,31 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复该目录的权限，或将 XDG_CONFIG_HOME 指向你有权使用的目录。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="706" />
+        <location filename="../snmpb.cpp" line="710" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>要将界面语言切换为 %1 吗？应用程序将重新启动。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="760" />
+        <location filename="../snmpb.cpp" line="764" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>书签关联的代理 “%1” 已不存在；当前选定的代理仍会继续使用。请重新添加配置文件或编辑书签。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="776" />
+        <location filename="../snmpb.cpp" line="780" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>书签中的 OID %1 无法解析为已加载 MIB 模块中的对象。请加载其模块，或检查书签。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1020" />
-        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB 浏览器、MIB 编辑器和 Trap 接收器。&lt;/p&gt;&lt;p&gt;&lt;b&gt;版权&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt;（原作者）&lt;br&gt;项目主页：&lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;。原始项目：&lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;，2004–2017。&lt;/p&gt;&lt;p&gt;&lt;b&gt;实现的标准&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901、RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414、RFC 3416–3418&lt;br&gt;USM 加密 — AES、RFC 3826&lt;br&gt;USM 认证 — HMAC-SHA-2、RFC 7860&lt;br&gt;基于 TCP 的 SNMP — RFC 3430&lt;br&gt;基于 TLS 的 SNMP — RFC 6353（TSM、RFC 5591）&lt;br&gt;Engine ID 发现 — RFC 5343&lt;br&gt;SMIv1 — RFC 1155、RFC 1212、RFC 1215&lt;br&gt;SMIv2 — RFC 2578、RFC 2579、RFC 2580&lt;br&gt;&lt;small&gt;VACM（RFC 3415）是代理侧的访问控制模型，管理应用程序不实现该模型。&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;使用以下组件构建&lt;/b&gt;&lt;br&gt;net-snmp %2 — &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — MIB 编译器&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证&lt;/b&gt;&lt;br&gt;本程序是自由软件：您可以依据自由软件基金会发布的 GNU 通用公共许可证条款重新分发和/或修改它，许可证版本为第 2 版或（您可选择）任何更高版本。&lt;br&gt;本程序的发布希望其有用，但不提供任何担保；甚至不提供适销性或特定用途适用性的默示担保。有关更多详细信息，请参阅 GNU 通用公共许可证：&lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;。&lt;/p&gt;&lt;p&gt;&lt;b&gt;源代码&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+        <location filename="../snmpb.cpp" line="1024" />
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 (SNMP engine and MIB compiler) &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;Qt %4 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB 浏览器、MIB 编辑器和 Trap 接收器。&lt;/p&gt;&lt;p&gt;&lt;b&gt;版权&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt;（原作者）&lt;br&gt;项目主页：&lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;。原项目：&lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;，2004–2017。&lt;/p&gt;&lt;p&gt;&lt;b&gt;实现的标准&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901、RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414、RFC 3416–3418&lt;br&gt;USM 隐私 — AES，RFC 3826&lt;br&gt;USM 认证 — HMAC-SHA-2，RFC 7860&lt;br&gt;基于 TCP 的 SNMP — RFC 3430&lt;br&gt;基于 TLS 的 SNMP — RFC 6353（TSM，RFC 5591）&lt;br&gt;Engine ID 发现 — RFC 5343&lt;br&gt;SMIv1 — RFC 1155、RFC 1212、RFC 1215&lt;br&gt;SMIv2 — RFC 2578、RFC 2579、RFC 2580&lt;br&gt;&lt;small&gt;VACM（RFC 3415）是代理端的访问控制模型，管理应用程序不实现该模型。&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;使用以下组件构建&lt;/b&gt;&lt;br&gt;net-snmp %2（SNMP 引擎和 MIB 编译器）— &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;Qt %4 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证&lt;/b&gt;&lt;br&gt;本程序是自由软件：您可以依据自由软件基金会发布的 GNU 通用公共许可证（第 2 版或您选择的任何更高版本）的条款重新分发和/或修改本程序。&lt;br&gt;本程序的发布是希望它有用，但不提供任何担保；甚至不提供适销性或特定用途适用性的默示担保。有关更多详细信息，请参阅 GNU 通用公共许可证：&lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;。&lt;/p&gt;&lt;p&gt;&lt;b&gt;源代码&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1081" />
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <translation type="vanished">&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB 浏览器、MIB 编辑器和 Trap 接收器。&lt;/p&gt;&lt;p&gt;&lt;b&gt;版权&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt;（原作者）&lt;br&gt;项目主页：&lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;。原始项目：&lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;，2004–2017。&lt;/p&gt;&lt;p&gt;&lt;b&gt;实现的标准&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901、RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414、RFC 3416–3418&lt;br&gt;USM 加密 — AES、RFC 3826&lt;br&gt;USM 认证 — HMAC-SHA-2、RFC 7860&lt;br&gt;基于 TCP 的 SNMP — RFC 3430&lt;br&gt;基于 TLS 的 SNMP — RFC 6353（TSM、RFC 5591）&lt;br&gt;Engine ID 发现 — RFC 5343&lt;br&gt;SMIv1 — RFC 1155、RFC 1212、RFC 1215&lt;br&gt;SMIv2 — RFC 2578、RFC 2579、RFC 2580&lt;br&gt;&lt;small&gt;VACM（RFC 3415）是代理侧的访问控制模型，管理应用程序不实现该模型。&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;使用以下组件构建&lt;/b&gt;&lt;br&gt;net-snmp %2 — &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — MIB 编译器&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证&lt;/b&gt;&lt;br&gt;本程序是自由软件：您可以依据自由软件基金会发布的 GNU 通用公共许可证条款重新分发和/或修改它，许可证版本为第 2 版或（您可选择）任何更高版本。&lt;br&gt;本程序的发布希望其有用，但不提供任何担保；甚至不提供适销性或特定用途适用性的默示担保。有关更多详细信息，请参阅 GNU 通用公共许可证：&lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;。&lt;/p&gt;&lt;p&gt;&lt;b&gt;源代码&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location filename="../snmpb.cpp" line="1082" />
         <source>About SnmpB</source>
         <translation>关于 SnmpB</translation>
     </message>

@@ -6,14 +6,14 @@
 </head>
 <body>
 <h1>Solución de problemas</h1>
-<p class="purpose">Todos los mensajes que la aplicación puede mostrarte:
+<p class="purpose">Todos los mensajes que la aplicación puede mostrarle:
 qué significan y qué hacer al respecto. Las cadenas se citan exactamente como
-las muestra la aplicación; ⟨…⟩ marca una parte que depende de tus
+las muestra la aplicación; ⟨…⟩ marca una parte que depende de sus
 datos.</p>
 
 <h2>Dónde aparece un mensaje</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th>Elemento</th><th>Se usa para</th></tr>
+    <tr><th>Superficie</th><th>Se usa para</th></tr>
     <tr><td>Aviso modal</td><td>estado de inicio, validación del perfil, una
     solicitud que ni siquiera puede intentarse</td></tr>
     <tr><td>Línea de estado bajo los resultados</td><td>una operación que se
@@ -23,76 +23,79 @@ datos.</p>
     <tr><td>Título de la pestaña Trap</td><td>si el socket de notificaciones está
     a la escucha</td></tr>
     <tr><td>Registro de MIB</td><td>diagnósticos del compilador y de importación</td></tr>
-    <tr><td>Pestaña Registro</td><td>hallazgos del arranque y el registro de la pila
+    <tr><td>Pestaña Registro</td><td>hallazgos de inicio y el registro de la pila
     SNMP</td></tr>
 </table>
 <p>Regla general: un <em>modal</em> significa que no se envió nada; una <em>línea de
-estado</em> significa que se envió y esto es lo que llegó.</p>
+estado</em> significa que se envió y esto es lo que devolvió.</p>
 
 <h2>Contacto con el agente</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Lo que se ve</th><th width="54%">Significado y solución</th></tr>
+    <tr><th width="46%">Lo que ve</th><th width="54%">Significado y solución</th></tr>
     <tr><td><code>Timeout: no response from <em>address/port</em> after
     <em>budget</em>s x <em>retries</em> retries</code></td><td>
-    nada respondió dentro del tiempo de espera × (reintentos + 1): agente caído, dirección o
-    puerto incorrectos, UDP filtrado — o una comunidad v1/v2c incorrecta, que es
-    indistinguible de un agente muerto por diseño del protocolo. Compruebe la
-    comunidad, o cambie a SNMPv3, donde el agente indica el fallo.</td></tr>
+    no respondió nada dentro de tiempo de espera × (reintentos + 1): agente caído, dirección
+    o puerto incorrectos, UDP filtrado — o una comunidad v1/v2c incorrecta, que por
+    diseño del protocolo es indistinguible de un agente muerto. Compruebe la
+    comunidad o cambie a SNMPv3, donde el agente indica el fallo.</td></tr>
     <tr><td><code>Timeout: no response from <em>address/port</em> after
-    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
-    column header</td><td>los mismos fallos, en una lectura de tabla; la cabecera proviene de la MIB, las filas no están allí. Una lectura de tabla que falla por una razón de protocolo dice el agente nombrado <code>Could not read the table:
+    <em>budget</em>s x <em>retries</em> retries</code>, debajo del encabezado de
+    columna de una tabla</td><td>los mismos fallos, en la lectura de una tabla; el encabezado procede
+    de la MIB, las filas no están. Una lectura de tabla que falla por un
+    motivo de protocolo indicado por el agente dice <code>Could not read the table:
     <em>what failed</em></code></td></tr>
     <tr><td><code>Transport error: <em>the engine's transport sentence,
     e.g. a refused connect</em></code></td><td>el perfil está en
-    TCP o TLS pero el agente solo sirve UDP allí, el puerto es     incorrecto, o se rechazó la conexión</td></tr>
+    TCP o TLS, pero el agente solo atiende UDP ahí, el puerto es
+    incorrecto o se rechazó la conexión</td></tr>
 </table>
-<p>Los diálogos de perfil rechazan una dirección o un puerto no válidos al pulsar Aceptar,
-con un mensaje que indica el campo; la petición anterior es lo que ocurre cuando
-el destino no se puede alcanzar en el momento de la consulta.</p>
+<p>Los cuadros de diálogo de perfil rechazan una dirección o un puerto no válidos al pulsar Aceptar,
+con un mensaje que indica el campo; la solicitud anterior es lo que ocurre cuando
+no se puede alcanzar el destino en el momento de la consulta.</p>
 
 <h2>Rechazos de SNMPv3</h2>
 <p>La línea de estado dice <code>The agent rejected the request: ⟨name of
-what failed⟩</code> — el REPORT del propio agente, que nunca se muestra como datos:</p>
+what failed⟩</code> — el propio REPORT del agente, nunca mostrado como datos:</p>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">Se muestra como</th><th width="54%">Significado y solución</th></tr>
     <tr><td><code>SNMPv3: USM: Authentication failure</code></td><td>
-    la frase de contraseña o el protocolo de autenticación no coinciden con la
+    la frase de contraseña de autenticación o el protocolo no coinciden con la
     clave del agente</td></tr>
     <tr><td><code>SNMPv3: USM: Unknown SecurityName</code></td><td>no
-    existe ese usuario en el agente; el nombre distingue mayúsculas de minúsculas</td></tr>
+    existe ese usuario en el agente; el nombre distingue entre mayúsculas y minúsculas</td></tr>
     <tr><td><code>SNMPv3: USM: Message not in TimeWindow</code></td><td>
-    los valores engineBoots/engineTime no coinciden — normalmente tras reiniciar el agente con un
-    contador de arranques perdido; reintente una vez y luego compruebe la configuración del agente
+    el número de arranques o el tiempo del motor no coinciden — normalmente tras reiniciar el agente con un
+    contador de arranques perdido; reintente una vez y después compruebe en el agente lo relativo a
     <code>snmpEngineBoots</code></td></tr>
     <tr><td><code>SNMPv3: USM: Unsupported SecurityLevel</code></td><td>
     el perfil solicita authPriv, pero el usuario del agente no tiene
     protocolo de privacidad (o al revés)</td></tr>
-    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>caché
-    obsoleta tras reconstruir el agente</td></tr>
-    <tr><td><code>SNMPv3: USM: Decryption error</code></td><td>wrong
-    privacy passphrase, or a different privacy protocol — the agent
-    cannot say which</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>caché obsoleta
+    tras reconstruir el agente</td></tr>
+    <tr><td><code>SNMPv3: USM: Decryption error</code></td><td>frase de contraseña de privacidad incorrecta
+    o un protocolo de privacidad distinto — el agente
+    no puede decir cuál</td></tr>
     <tr><td><code>SNMPv3: Unavailable Context</code> /
-    <code>SNMPv3: Unknown Context</code></td><td>the profile's context
-    name does not exist on the agent</td></tr>
+    <code>SNMPv3: Unknown Context</code></td><td>el nombre de contexto del perfil
+    no existe en el agente</td></tr>
 </table>
 
 <h2>TLS</h2>
-<p>Local material is validated before a connection is attempted; the
-message names the profile and the file (<code>⟨field⟩ does not exist:
+<p>El material local se valida antes de intentar una conexión; el
+mensaje indica el perfil y el archivo (<code>⟨field⟩ does not exist:
 ⟨path⟩</code>, <code>The private key does not belong to the certificate
 ⟨path⟩</code>, <code>The trust store does not contain usable CA
-certificates: ⟨path⟩</code>, …). At run time the message says which stage
-failed:</p>
+certificates: ⟨path⟩</code>, …). En tiempo de ejecución, el mensaje indica qué fase
+ha fallado:</p>
 <ul>
     <li><code>The TLS connection to ⟨host⟩:⟨port⟩ failed before the
-    engine ID exchange</code> — the connection never came up: agent
-    accepts TLS on that port? agent trusts this client certificate?</li>
+    engine ID exchange</code> — la conexión no llegó a establecerse: ¿el agente
+    acepta TLS en ese puerto? ¿el agente confía en este certificado de cliente?</li>
     <li><code>The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343
-    engine-ID request</code> — the transport came up but the engine-ID
-    discovery did not: the agent may not answer <code>snmpEngineID.0</code>;
+    engine-ID request</code> — el transporte se estableció, pero el descubrimiento del engine ID
+    no: puede que el agente no responda <code>snmpEngineID.0</code>;
     introduzca el engine ID manualmente en el perfil.</li>
-    <li>Los problemas del certificado del servidor se denominan:
+    <li>Los problemas de certificado del servidor se denominan:
     <code>self-signed certificate in certificate chain</code> (el emisor no está
     en su almacén de confianza), <code>hostname mismatch</code>, <code>the
     server certificate does not match the pinned fingerprint</code>.</li>
@@ -103,63 +106,64 @@ failed:</p>
     <tr><th width="46%">Lo que ve</th><th width="54%">Significado y solución</th></tr>
     <tr><td><code>Error (level 0), line ⟨n⟩: …</code> en el registro
     MIB</td><td>un diagnóstico del compilador; el número de línea es el
-    del compilador. La opción Verificar compila la copia guardada, no el búfer.</td></tr>
+    del compilador. Verificar compila la copia guardada, no el búfer.</td></tr>
     <tr><td><code>Lint: ⟨n⟩ problem(s)</code></td><td>una comprobación estructural
-    (llaves, cadenas, IMPORTS, padres de los OID) ha detectado algo antes de
-    compilar; ejecute <em>Comprobar sintaxis</em> para ver la lista</td></tr>
+    (llaves, cadenas, IMPORTS, OID padres) encontró algo antes de
+    compilar; abra el archivo en el editor de MIB y ejecute la opción
+    <em>Comprobar sintaxis</em> para ver la lista</td></tr>
     <tr><td><code>The MIB compiler read ⟨path⟩ but produced no module for
-    it.</code></td><td>normalmente un MIB de fabricante que necesita una versión más reciente de net-snmp; la
-    biblioteca reintenta esos archivos primero en los arranques posteriores</td></tr>
+    it.</code></td><td>normalmente un MIB de proveedor que necesita un net-snmp más reciente; la
+    biblioteca reintenta esos archivos primero en arranques posteriores</td></tr>
     <tr><td><code>No file on the MIB search paths declares ⟨module⟩.</code></td>
-    <td>importe el archivo o elimine el módulo de la lista de precarga</td></tr>
+    <td>Importe el archivo o quite el módulo de la lista de precarga</td></tr>
     <tr><td><code>Not in use: the module is already defined by ⟨path⟩ …
-    (Shadowed)</code></td><td>no se ha roto nada; prevalece la primera copia de la
+    (Shadowed)</code></td><td>no hay nada roto; prevalece la primera copia de la
     ruta de búsqueda</td></tr>
     <tr><td><code>These modules are imported but not in the MIB
-    library: …</code></td><td>un módulo al que le faltan las importaciones no puede
-    compilarse; importe también las que faltan o use Localizar… para encontrarlas</td></tr>
+    library: …</code></td><td>un módulo al que le faltan importaciones no puede
+    compilarse; importe también las que faltan o búsquelas con Localizar…</td></tr>
 </table>
 
 <h2>Estado local y arranque</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Lo que se ve</th><th width="54%">Significado y solución</th></tr>
+    <tr><th width="46%">Verá</th><th width="54%">Significado y solución</th></tr>
     <tr><td><code>Settings cannot be saved: ⟨dir⟩ is not
-    writable.</code></td><td>corrija los permisos del directorio de configuración
-    (consulte <a href="files.html">Dónde guarda SnmpB los archivos</a>)</td></tr>
+    writable.</code></td><td>corrija los permisos del directorio
+    de configuración (consulte <a href="files.html">Dónde guarda SnmpB los archivos</a>)</td></tr>
     <tr><td><code>The SNMPv3 engine boot counter could not be read/written
-    to ⟨path⟩ …</code></td><td>el contador protege contra las repeticiones; corrija
-    los permisos del directorio o los agentes podrían rechazar las solicitudes tras
-    un reinicio hasta que el contador vuelva a aprender</td></tr>
+    to ⟨path⟩ …</code></td><td>el contador protege contra repeticiones; corrija
+    los permisos del directorio, o los agentes podrían rechazar solicitudes tras un
+    reinicio hasta que el contador vuelva a aprender</td></tr>
     <tr><td><code>No transport protocol enabled. Aborting.</code></td>
-    <td>el perfil en uso no habilita ninguna de las versiones v1/v2c/v3; marque al menos
+    <td>el perfil en uso no habilita ninguna de v1/v2c/v3; marque al menos
     una</td></tr>
     <tr><td><code>Could not create IPv4/IPv6 session.</code></td><td>esa
     familia está deshabilitada solo para esta ejecución; la preferencia no
-    se modifica</td></tr>
+    cambia</td></tr>
 </table>
 
 <h2>Notificaciones</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Lo que ve (título de la pestaña de trampas)</th><th width="54%">Significado y solución</th></tr>
+    <tr><th width="46%">Lo que ve (título de la pestaña de traps)</th><th width="54%">Significado y solución</th></tr>
     <tr><td><code>… Cannot listen on udp:162: the port is already in use
-    by another process</code></td><td>otro proceso de escucha ocupa el puerto
-    (snmptrapd, una segunda instancia de SnmpB); deténgalo o cambie el puerto en
+    by another process</code></td><td>otro proceso a la escucha ocupa el puerto
+    (snmptrapd, otro SnmpB); detenlo o cambia el puerto en
     Preferencias</td></tr>
     <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>Utilice un puerto superior a 1024 o conceda
+    (ports below 1024)</code></td><td>usa un puerto superior a 1024 o concede
     el privilegio</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
-    <td>corrija la dirección de escucha en Preferencias</td></tr>
-    <tr><td><code>Notification rejected: ⟨reason⟩</code></td><td>Ha llegado una
-    notificación, pero no se ha podido decodificar; el motivo es de la misma clase
-    que los rechazos de SNMPv3 anteriores</td></tr>
+    <td>corrige la dirección de escucha en Preferencias</td></tr>
+    <tr><td><code>Notification rejected: ⟨reason⟩</code></td><td>ha llegado una
+    notificación pero no se ha podido decodificar; el motivo es de la misma clase
+    que los rechazos SNMPv3 anteriores</td></tr>
 </table>
 
 <h2>Qué es deliberadamente indistinguible</h2>
 <ul>
-    <li>Comunidad v1/v2c incorrecta y agente caído: el protocolo no puede decírselo;
-    SNMPv3 sí.</li>
-    <li>Tanto una frase de contraseña de privacidad incorrecta como un protocolo de privacidad incorrecto indican
+    <li>Nombre de comunidad v1/v2c incorrecto y agente caído: el protocolo no puede
+    decírtelo; SNMPv3, sí.</li>
+    <li>Una frase de contraseña de privacidad incorrecta y un protocolo de privacidad incorrecto dicen ambos
     <code>Decryption error</code>.</li>
 </ul>
 
@@ -168,7 +172,7 @@ failed:</p>
     <li><a href="profiles.html">Perfiles de agente y transportes</a></li>
     <li><a href="usm.html">Usuarios y seguridad de SNMPv3</a></li>
     <li><a href="traps.html">Traps e INFORMs</a></li>
-    <li><a href="files.html">Dónde guarda SnmpB los archivos</a></li>
+    <li><a href="files.html">Dónde guarda los archivos SnmpB</a></li>
 </ul>
 </body>
 </html>

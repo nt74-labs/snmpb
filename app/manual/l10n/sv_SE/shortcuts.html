@@ -2,23 +2,18 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Tangentbordsgenvägar</title>
+<title>Kortkommandon</title>
 </head>
 <body>
-<h1>Tangentbordsgenvägar</h1>
-<p class="purpose">Genvägsuppsättningen är medvetet liten: de tangenter som varje
-plattform redan lär ut (dokument, redigering, hjälp, uppdatera) plus de två
-domänspecifika tangenterna som är värda att lära sig till muskelminnet. Allt annat nås från sin
-meny och sin minnesbokstav (MIB-redigeringsfönstret lägger till några egna redigeringstangenter,
-listade i dess egna menyer), och alla dialogrutor kan användas
-enbart med tangentbordet.
-<code>Ctrl</code> visas som <code>Cmd</code> på macOS; tabellen anger
+<h1>Kortkommandon</h1>
+<p class="purpose">Uppsättningen kortkommandon är medvetet liten: de tangenter som alla plattformar redan lär ut (dokument, redigering, hjälp, uppdatering) plus två domänspecifika tangenter som är värda att lära sig utantill. Allt annat nås från menyn och dess minnesnyckel (MIB-redigeringsfönstret lägger till några egna redigerartangenter, som listas i dess egna menyer), och alla dialogrutor kan användas enbart med tangentbordet.
+<code>Ctrl</code> renderas som <code>Cmd</code> på macOS; tabellen anger
 <code>Ctrl/Cmd</code> i stället för att låtsas något annat.</p>
 
 <h2>Fönster och hjälp</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Tangent</th><th width="66%">Åtgärd</th></tr>
-    <tr><td><code>F1</code></td><td>Manual: sidan för det som
+    <tr><td><code>F1</code></td><td>Handbok: sidan för det som
     har fokus</td></tr>
 </table>
 
@@ -29,14 +24,14 @@ enbart med tangentbordet.
     <tr><td><code>Ctrl/Cmd+O</code></td><td>Öppna MIB-modul</td></tr>
     <tr><td><code>Ctrl/Cmd+S</code></td><td>Spara MIB-modul</td></tr>
     <tr><td><code>Ctrl/Cmd+I</code></td><td>Importera MIB:er</td></tr>
-    <tr><td><code>Ctrl/Cmd+Shift+V</code></td><td>Verifiera MIB-
-    syntax</td></tr>
-    <tr><td><code>F5</code></td><td>Ladda om MIB-index</td></tr>
+    <tr><td><code>Ctrl/Cmd+Shift+V</code></td><td>Verifiera
+    MIB-syntax</td></tr>
+    <tr><td><code>F5</code></td><td>Läs in MIB-index igen</td></tr>
 </table>
 
 <h2>Redigering och sökning</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="34%">Tangent</th><th width="66%">Åtgärd</th></tr>
+    <tr><th width="34%">Nyckel</th><th width="66%">Åtgärd</th></tr>
     <tr><td><code>Ctrl/Cmd+F</code></td><td>Sök</td></tr>
     <tr><td><code>Ctrl/Cmd+Shift+F</code></td><td>Sök i resultat</td></tr>
     <tr><td><code>F3</code></td><td>Sök nästa</td></tr>
@@ -46,21 +41,25 @@ enbart med tangentbordet.
 
 <h2>Operationer</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="34%">Tangent</th><th width="66%">Åtgärd</th></tr>
+    <tr><th width="34%">Nyckel</th><th width="66%">Åtgärd</th></tr>
     <tr><td><code>Esc</code></td><td>Stoppa walk</td></tr>
 </table>
 
 <h2>Anteckningar</h2>
 <ul>
-    <li>Det finns inga numrerade panelnycklar: menyn <em>Visa</em> öppnar
-    träd- och modulpanelerna eller MIB-redigeringsfönstret, och mittflikarna
-    växlar mellan Frågeresultat, Bevakningar, Pollningar, Trap-mottagare,
+    <li>Det finns inga numrerade paneltangenter: <em>Visa</em>-menyn visar
+    träd- och modulpanelerna eller MIB-redigeringsfönstret, och flikarna
+    i mitten växlar mellan Frågeresultat, Bevakningar, Pollningar, Trap-mottagare,
     Logg, Upptäckt och MIB-bibliotek.</li>
-    <li>SNMP-åtgärder (Get, Walk, Set, Table View) har avsiktligt inga globala
-    tangenter: de hör till objektet du klickade på, i åtgärdsmenyn,
-    där de tillgängliga aktiveras för objekttypen.
-    Det är vad jämförbara SNMP-klienter gör.</li>
-    <li>Enter aktiverar standardknappen i en dialogruta; Escape stänger en
+    <li>SNMP-åtgärder (Get, Walk, Set, Table View) har avsiktligt inga globala tangenter
+    : de hör till objektet du klickade på, i åtgärdsmenyn,
+    där de som är tillgängliga aktiveras för objekttypen.
+    Detta är vad jämförbara SNMP-klienter gör.</li>
+    <li>Tangenterna för MIB-dokument (<em>Ctrl/Cmd+N, O, S, Shift+V, I och
+    F5</em>) finns också i MIB-redigeringsfönstrets egen menyrad; huvudfönstrets
+    menyer har bara en post till MIB-världen —
+    <em>Verktyg → MIB-bibliotek</em>.</li>
+    <li>Enter aktiverar en dialogs standardknapp; Escape stänger en
     dialog.</li>
 </ul>
 

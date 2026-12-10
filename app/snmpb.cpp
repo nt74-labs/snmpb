@@ -403,6 +403,10 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // that knows which file a module name belongs to.
     connect(library, &MibLibrary::EditRequested,
             editor, qOverload<QString>(&MibEditor::MibFileOpen));
+    // The library's New button is the one creation path into the editor;
+    // the main window's File menu no longer carries document commands.
+    connect(library, &MibLibrary::NewRequested,
+            editor, &MibEditor::MibFileNew);
     connect(w.MIBTree, &MibView::EditMibFile,
             editor, qOverload<QString>(&MibEditor::MibFileOpen));
 

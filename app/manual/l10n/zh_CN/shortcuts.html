@@ -6,20 +6,20 @@
 </head>
 <body>
 <h1>键盘快捷键</h1>
-<p class="purpose">快捷键集合有意保持精简：各平台已经通用的按键（文档、编辑、帮助、刷新）加上两个值得形成肌肉记忆的专用键。其余所有功能均可通过其菜单及助记键访问（MIB 编辑器窗口还添加了少量自身特有的编辑器按键，列在其自身的菜单中），并且每个对话框均可仅用键盘操作。
-<code>Ctrl</code> 显示为 <code>Cmd</code> 在 macOS 上；表中显示
-<code>Ctrl/Cmd</code> 而不是假装并非如此。</p>
+<p class="purpose">快捷键集合刻意保持精简：各平台本就通用的按键（文档、编辑、帮助、刷新），再加上两个值得形成肌肉记忆的专用键。其余功能都能从其菜单和助记符访问（MIB 编辑器窗口还增加了几个自己的编辑器按键，并列在其自己的菜单中），并且每个对话框都可只用键盘操作。
+<code>Ctrl</code> 显示为 <code>Cmd</code> 在 macOS 上；表中写的是
+<code>Ctrl/Cmd</code> 而不是假装成别的样子。</p>
 
 <h2>窗口与帮助</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">按键</th><th width="66%">操作</th></tr>
     <tr><td><code>F1</code></td><td>手册：当前
-    焦点项对应的页面</td></tr>
+    聚焦内容对应的页面</td></tr>
 </table>
 
 <h2>MIB 文件</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="34%">键</th><th width="66%">操作</th></tr>
+    <tr><th width="34%">密钥</th><th width="66%">操作</th></tr>
     <tr><td><code>Ctrl/Cmd+N</code></td><td>新建 MIB 模块</td></tr>
     <tr><td><code>Ctrl/Cmd+O</code></td><td>打开 MIB 模块</td></tr>
     <tr><td><code>Ctrl/Cmd+S</code></td><td>保存 MIB 模块</td></tr>
@@ -47,15 +47,19 @@
 
 <h2>说明</h2>
 <ul>
-    <li>没有带编号的窗格快捷键：“<em>视图</em>”菜单会调出
-    树窗格和模块窗格或 MIB 编辑器窗口，中间的
+    <li>没有带编号的面板快捷键：<em>视图</em>菜单会调出
+    树和模块面板或 MIB 编辑器窗口，中央
     标签页可在查询结果、监视、轮询、Trap 接收器、
     日志、发现和 MIB 库之间切换。</li>
     <li>SNMP 操作（Get、Walk、Set、表视图）按设计没有全局快捷键：
-    它们属于你点击的对象，位于操作菜单中，
-    其中仅适用于该对象类型的操作会被启用。
+    它们属于你点击的对象，位于操作
+    菜单中，其中可用的操作会根据该对象的类型启用。
     同类 SNMP 客户端也是这样做的。</li>
-    <li>Enter 按下对话框的默认按钮；Escape 关闭
+    <li>MIB 文档快捷键（<em>Ctrl/Cmd+N、O、S、Shift+V、I 和
+    F5</em>）也出现在 MIB 编辑器窗口自己的菜单栏中；
+    主窗口的菜单只有一个通往 MIB 世界的入口——
+    <em>工具 → MIB 库</em>.</li>
+    <li>按 Enter 键可按下对话框的默认按钮；按 Esc 键可关闭
     对话框。</li>
 </ul>
 
@@ -63,7 +67,7 @@
 <ul>
     <li><a href="mib-editor.html">MIB 编辑器</a></li>
     <li><a href="mib-explorer.html">浏览 MIB 树</a></li>
-    <li><a href="index.html">内容</a></li>
+    <li><a href="index.html">目录</a></li>
 </ul>
 </body>
 </html>

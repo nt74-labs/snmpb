@@ -1913,243 +1913,243 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
         <translation>Port de l'agent</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1358" />
+        <location filename="../mainw.ui" line="1344" />
         <source>&amp;Settings</source>
         <translation>&amp;Paramètres</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1365" />
+        <location filename="../mainw.ui" line="1351" />
         <source>&amp;Language</source>
         <translation>&amp;Langue</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1370" />
+        <location filename="../mainw.ui" line="1356" />
         <source>&amp;Bookmarks</source>
         <translation>&amp;Signets</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1377" />
+        <location filename="../mainw.ui" line="1363" />
         <source>Po&amp;lls</source>
         <translation>Interroga&amp;tions</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1408" />
+        <location filename="../mainw.ui" line="1394" />
         <source>&amp;New MIB Module…</source>
         <translation>&amp;Nouveau module MIB…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1423" />
+        <location filename="../mainw.ui" line="1409" />
         <source>&amp;Open MIB Module…</source>
         <translation>&amp;Ouvrir un module MIB…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1438" />
+        <location filename="../mainw.ui" line="1424" />
         <source>&amp;Save</source>
         <translation>&amp;Enregistrer</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1453" />
+        <location filename="../mainw.ui" line="1439" />
         <source>Save &amp;As…</source>
         <translation>Enregistrer &amp;sous…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1468" />
+        <location filename="../mainw.ui" line="1454" />
         <source>Export &amp;Traps…</source>
         <translation>Exporter les &amp;traps…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1513" />
+        <location filename="../mainw.ui" line="1499" />
         <source>&amp;About SnmpB</source>
         <translation>À &amp;propos de SnmpB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1524" />
+        <location filename="../mainw.ui" line="1510" />
         <source>&amp;Reload MIB Index</source>
         <translation>&amp;Recharger l'index MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1527" />
+        <location filename="../mainw.ui" line="1513" />
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1530" />
+        <location filename="../mainw.ui" line="1516" />
         <source>Re-read the MIB search paths and rebuild the MIB tree</source>
         <translation>Relire les chemins de recherche MIB et reconstruire l'arborescence MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1535" />
+        <location filename="../mainw.ui" line="1521" />
         <source>&amp;Import MIBs…</source>
         <translation>&amp;Importer des MIB…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1538" />
+        <location filename="../mainw.ui" line="1524" />
         <source>Ctrl+I</source>
         <translation>Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1541" />
+        <location filename="../mainw.ui" line="1527" />
         <source>Copy vendor MIB files into the library and load them</source>
         <translation>Copier les fichiers MIB du fournisseur dans la bibliothèque et les charger</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1546" />
+        <location filename="../mainw.ui" line="1532" />
         <source>MIB &amp;Library</source>
         <translation>&amp;Bibliothèque MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1549" />
+        <location filename="../mainw.ui" line="1535" />
         <source>List every indexed MIB module</source>
         <translation>Lister chaque module MIB indexé</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1554" />
+        <location filename="../mainw.ui" line="1540" />
         <source>&amp;Check Syntax</source>
         <translation>&amp;Vérifier la syntaxe</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1557" />
+        <location filename="../mainw.ui" line="1543" />
         <source>Run the structural checks and list every finding</source>
         <translation>Exécuter les contrôles structurels et lister chaque constat</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1562" />
+        <location filename="../mainw.ui" line="1548" />
         <source>&amp;Format Document</source>
         <translation>&amp;Formater le document</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1565" />
+        <location filename="../mainw.ui" line="1551" />
         <source>Re-indent the module the way the RFCs lay it out</source>
         <translation>Réindenter le module selon la présentation des RFC</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1574" />
+        <location filename="../mainw.ui" line="1560" />
         <source>&amp;Verify MIB Syntax</source>
         <translation>&amp;Vérifier la syntaxe MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1577" />
+        <location filename="../mainw.ui" line="1563" />
         <source>Ctrl+Shift+V</source>
         <translation>Ctrl+Shift+V</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1582" />
+        <location filename="../mainw.ui" line="1568" />
         <source>&amp;Extract MIB Module from RFC…</source>
         <translation>&amp;Extraire un module MIB d'une RFC…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1587" />
+        <location filename="../mainw.ui" line="1573" />
         <source>&amp;Agent Profiles…</source>
         <translation>&amp;Profils d'agent…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1592" />
+        <location filename="../mainw.ui" line="1578" />
         <source>&amp;MIB Tree</source>
         <translation>&amp;Arborescence MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1597" />
+        <location filename="../mainw.ui" line="1583" />
         <source>MIB M&amp;odules</source>
         <translation>M&amp;odules MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1602" />
+        <location filename="../mainw.ui" line="1588" />
         <source>MIB &amp;Editor</source>
         <translation>&amp;Éditeur MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1607" />
+        <location filename="../mainw.ui" line="1593" />
         <source>&amp;Discovery</source>
         <translation>&amp;Découverte</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1612" />
+        <location filename="../mainw.ui" line="1598" />
         <source>Trap &amp;Receiver</source>
         <translation>&amp;Récepteur de traps</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1617" />
+        <location filename="../mainw.ui" line="1603" />
         <source>&amp;Log</source>
         <translation>&amp;Journal</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1637" />
+        <location filename="../mainw.ui" line="1623" />
         <source>&amp;Polls</source>
         <translation>&amp;Interrogations</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1652" />
+        <location filename="../mainw.ui" line="1638" />
         <source>E&amp;xpand All</source>
         <translation>Tout &amp;développer</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1657" />
+        <location filename="../mainw.ui" line="1643" />
         <source>&amp;Collapse All</source>
         <translation>Tout &amp;replier</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1662" />
+        <location filename="../mainw.ui" line="1648" />
         <source>&amp;Keyboard Shortcuts</source>
         <translation>&amp;Raccourcis clavier</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1672" />
+        <location filename="../mainw.ui" line="1658" />
         <source>About &amp;Qt</source>
         <translation>À propos de &amp;Qt</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1677" />
+        <location filename="../mainw.ui" line="1663" />
         <source>SNMPv3 &amp;USM Profiles…</source>
         <extracomment>"USM Profiles" are just accounts, username-password pairs</extracomment>
         <translation>Profils &amp;USM SNMPv3…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1695" />
+        <location filename="../mainw.ui" line="1681" />
         <source>&amp;Preferences…</source>
         <translation>&amp;Préférences…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1700" />
+        <location filename="../mainw.ui" line="1686" />
         <source>&amp;Go to Line…</source>
         <translation>&amp;Aller à la ligne…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1715" />
+        <location filename="../mainw.ui" line="1701" />
         <source>Find in Results</source>
         <translation>Rechercher dans les résultats</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1718" />
+        <location filename="../mainw.ui" line="1704" />
         <source>Ctrl+Shift+F</source>
         <translation>Ctrl+Shift+F</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1727" />
+        <location filename="../mainw.ui" line="1713" />
         <source>&amp;Find…</source>
         <translation>&amp;Rechercher…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1739" />
+        <location filename="../mainw.ui" line="1725" />
         <source>&amp;Replace…</source>
         <translation>&amp;Remplacer…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1747" />
+        <location filename="../mainw.ui" line="1733" />
         <source>Find &amp;Next</source>
         <translation>Rechercher &amp;suivant</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1750" />
+        <location filename="../mainw.ui" line="1736" />
         <source>Find Next</source>
         <translation>Rechercher suivant</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1761" />
+        <location filename="../mainw.ui" line="1747" />
         <source>&amp;Multiple Variable Bindings…</source>
         <translation>&amp;Liaisons de variables multiples…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1769" />
+        <location filename="../mainw.ui" line="1755" />
         <source>&amp;Stop Walk</source>
         <translation>&amp;Arrêter le parcours</translation>
     </message>
@@ -2204,27 +2204,27 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
         <translation>Débogage</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1309" />
+        <location filename="../mainw.ui" line="1301" />
         <source>&amp;Edit</source>
         <translation>&amp;Édition</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1321" />
+        <location filename="../mainw.ui" line="1313" />
         <source>&amp;View</source>
         <translation>&amp;Affichage</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1337" />
+        <location filename="../mainw.ui" line="1327" />
         <source>&amp;Operations</source>
         <translation>&amp;Opérations</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1384" />
+        <location filename="../mainw.ui" line="1370" />
         <source>&amp;Help</source>
         <translation>&amp;Aide</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1342" />
+        <location filename="../mainw.ui" line="1332" />
         <source>&amp;Tools</source>
         <translation>&amp;Outils</translation>
     </message>
@@ -2234,142 +2234,142 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
         <translation>&amp;Fichier</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1411" />
+        <location filename="../mainw.ui" line="1397" />
         <source>New</source>
         <translation>Nouveau</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1414" />
+        <location filename="../mainw.ui" line="1400" />
         <source>Ctrl+N</source>
         <translation>Ctrl+N</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1426" />
+        <location filename="../mainw.ui" line="1412" />
         <source>Open</source>
         <translation>Ouvrir</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1429" />
+        <location filename="../mainw.ui" line="1415" />
         <source>Ctrl+O</source>
         <translation>Ctrl+O</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1441" />
+        <location filename="../mainw.ui" line="1427" />
         <source>Save</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1444" />
+        <location filename="../mainw.ui" line="1430" />
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1456" />
+        <location filename="../mainw.ui" line="1442" />
         <source>Save As</source>
         <translation>Enregistrer sous</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1471" />
+        <location filename="../mainw.ui" line="1457" />
         <source>Export Traps</source>
         <translation>Exporter les traps</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1483" />
+        <location filename="../mainw.ui" line="1469" />
         <source>Export &amp;Query Results…</source>
         <translation>Exporter les &amp;résultats de requête…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1486" />
+        <location filename="../mainw.ui" line="1472" />
         <source>Export Query Results</source>
         <translation>Exporter les résultats de requête</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1498" />
+        <location filename="../mainw.ui" line="1484" />
         <source>E&amp;xit</source>
         <translation>&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1501" />
+        <location filename="../mainw.ui" line="1487" />
         <source>Exit</source>
         <translation>Quitter</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1516" />
+        <location filename="../mainw.ui" line="1502" />
         <source>About</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1622" />
+        <location filename="../mainw.ui" line="1608" />
         <source>&amp;Watches</source>
         <translation>&amp;Surveillances</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1627" />
+        <location filename="../mainw.ui" line="1613" />
         <source>&amp;Bookmark This OID…</source>
         <translation>&amp;Ajouter cet OID aux favoris…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1632" />
+        <location filename="../mainw.ui" line="1618" />
         <source>&amp;Manage Bookmarks…</source>
         <translation>&amp;Gérer les favoris…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1642" />
+        <location filename="../mainw.ui" line="1628" />
         <source>&amp;Create Poll…</source>
         <translation>&amp;Créer une interrogation…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1647" />
+        <location filename="../mainw.ui" line="1633" />
         <source>&amp;Manage Polls…</source>
         <translation>&amp;Gérer les interrogations…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1667" />
+        <location filename="../mainw.ui" line="1653" />
         <source>&amp;Manual</source>
         <translation>&amp;Manuel</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1682" />
+        <location filename="../mainw.ui" line="1668" />
         <source>SnmpB Agent &amp;Simulator…</source>
         <translation>&amp;Simulateur d'agent SnmpB…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1690" />
+        <location filename="../mainw.ui" line="1676" />
         <source>Listen for &amp;Traps</source>
         <translation>Écouter les &amp;traps</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1712" />
+        <location filename="../mainw.ui" line="1698" />
         <source>Find in Res&amp;ults…</source>
         <translation>Rechercher dans les &amp;résultats…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1742" />
+        <location filename="../mainw.ui" line="1728" />
         <source>Ctrl+R</source>
         <translation>Ctrl+R</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1703" />
+        <location filename="../mainw.ui" line="1689" />
         <source>Ctrl+G</source>
         <translation>Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1730" />
+        <location filename="../mainw.ui" line="1716" />
         <source>Ctrl+F</source>
         <translation>Ctrl+F</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1753" />
+        <location filename="../mainw.ui" line="1739" />
         <source>Find next</source>
         <translation>Rechercher le suivant</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1756" />
+        <location filename="../mainw.ui" line="1742" />
         <source>F3</source>
         <translation>F3</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1772" />
+        <location filename="../mainw.ui" line="1758" />
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
@@ -2580,46 +2580,46 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
         <translation>%1</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="664" />
+        <location filename="../mibeditor.cpp" line="667" />
         <source>SnmpB: Open MIB File</source>
         <translation>SnmpB : Ouvrir un fichier MIB</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="665" />
+        <location filename="../mibeditor.cpp" line="668" />
         <source>Cannot open file %1: %2.
 </source>
         <translation>Impossible d'ouvrir le fichier %1 : %2.
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="679" />
+        <location filename="../mibeditor.cpp" line="688" />
         <source>Open File</source>
         <translation>Ouvrir un fichier</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="734" />
-        <location filename="../mibeditor.cpp" line="744" />
-        <location filename="../mibeditor.cpp" line="764" />
+        <location filename="../mibeditor.cpp" line="748" />
+        <location filename="../mibeditor.cpp" line="758" />
+        <location filename="../mibeditor.cpp" line="778" />
         <source>SnmpB: Save MIB File</source>
         <translation>SnmpB : Enregistrer le fichier MIB</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="785" />
+        <location filename="../mibeditor.cpp" line="799" />
         <source>Error </source>
         <translation>Erreur </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="791" />
+        <location filename="../mibeditor.cpp" line="805" />
         <source>Warning </source>
         <translation>Avertissement </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="799" />
+        <location filename="../mibeditor.cpp" line="813" />
         <source>Info </source>
         <translation>Info </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="813" />
+        <location filename="../mibeditor.cpp" line="827" />
         <source>(level %1), line %2: [%3] %4</source>
         <translation>(niveau %1), ligne %2 : [%3] %4</translation>
     </message>
@@ -2780,7 +2780,7 @@ Voulez-vous les enregistrer avant de fermer ?</translation>
         <translation>Tout remplacer ne peut pas fonctionner vers l'arrière lorsque le texte de remplacement contient le texte recherché : il continuerait à trouver le texte qu'il vient d'insérer. Recherchez vers l'avant ou utilisez un remplacement qui ne contient pas le texte recherché.</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="735" />
+        <location filename="../mibeditor.cpp" line="749" />
         <source>%1 is read-only.
 
 Save a copy into your MIB collection instead.</source>
@@ -2789,28 +2789,28 @@ Save a copy into your MIB collection instead.</source>
 Enregistrez plutôt une copie dans votre collection MIB.</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="745" />
-        <location filename="../mibeditor.cpp" line="765" />
+        <location filename="../mibeditor.cpp" line="759" />
+        <location filename="../mibeditor.cpp" line="779" />
         <source>Cannot save file %1: %2</source>
         <translation>Impossible d'enregistrer le fichier %1 : %2</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="756" />
+        <location filename="../mibeditor.cpp" line="770" />
         <source>Save As…</source>
         <translation>Enregistrer sous…</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="809" />
+        <location filename="../mibeditor.cpp" line="823" />
         <source>(level %1), line %2: %3</source>
         <translation>(niveau %1), ligne %2 : %3</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="827" />
+        <location filename="../mibeditor.cpp" line="841" />
         <source>Save the module first: verification reads the file from disk.</source>
         <translation>Enregistrez d'abord le module : la vérification lit le fichier sur le disque.</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="837" />
+        <location filename="../mibeditor.cpp" line="851" />
         <source>Starting MIB verification…</source>
         <translation>Démarrage de la vérification du MIB…</translation>
     </message>
@@ -2830,13 +2830,13 @@ Enregistrez plutôt une copie dans votre collection MIB.</translation>
         <translation>Le compilateur MIB n'a produit aucun module à partir de ce fichier.</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="847" />
+        <location filename="../mibeditor.cpp" line="861" />
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation>Vérification terminée. %1, %2, %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="848" />
+        <location filename="../mibeditor.cpp" line="862" />
         <source>%n errors</source>
         <translation>
             <numerusform>%n erreur</numerusform>
@@ -2844,7 +2844,7 @@ Enregistrez plutôt une copie dans votre collection MIB.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="849" />
+        <location filename="../mibeditor.cpp" line="863" />
         <source>%n warnings</source>
         <translation>
             <numerusform>%n avertissement</numerusform>
@@ -2852,7 +2852,7 @@ Enregistrez plutôt une copie dans votre collection MIB.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="850" />
+        <location filename="../mibeditor.cpp" line="864" />
         <source>%n infos</source>
         <translation>
             <numerusform>%n info</numerusform>
@@ -2860,22 +2860,22 @@ Enregistrez plutôt une copie dans votre collection MIB.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="959" />
+        <location filename="../mibeditor.cpp" line="973" />
         <source>%1: %2</source>
         <translation>%1 : %2</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1001" />
+        <location filename="../mibeditor.cpp" line="1015" />
         <source>Lint: no problems</source>
         <translation>Lint : aucun problème</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1002" />
+        <location filename="../mibeditor.cpp" line="1016" />
         <source>Structural checks: braces, strings, IMPORTS, OID parents, keyword values. "Verify MIB" runs the real compiler on the saved file.</source>
         <translation>Contrôles structurels : accolades, chaînes, IMPORTS, parents d'OID, valeurs de mots-clés. « Vérifier le MIB » exécute le vrai compilateur sur le fichier enregistré.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1008" />
+        <location filename="../mibeditor.cpp" line="1022" />
         <source>%n note(s) -- press F7 to list them.</source>
         <translation>
             <numerusform>%n note -- appuyez sur F7 pour l'afficher.</numerusform>
@@ -2883,7 +2883,7 @@ Enregistrez plutôt une copie dans votre collection MIB.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1013" />
+        <location filename="../mibeditor.cpp" line="1027" />
         <source>Lint: %n problem(s)</source>
         <translation>
             <numerusform>Lint : %n problème</numerusform>
@@ -2891,125 +2891,125 @@ Enregistrez plutôt une copie dans votre collection MIB.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1023" />
+        <location filename="../mibeditor.cpp" line="1037" />
         <source>First: line %1 — %2</source>
         <translation>Premier : ligne %1 — %2</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1036" />
+        <location filename="../mibeditor.cpp" line="1050" />
         <source>Syntax check: no problems found.</source>
         <translation>Vérification syntaxique : aucun problème trouvé.</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1038" />
+        <location filename="../mibeditor.cpp" line="1052" />
         <source>Structural checks only. "Verify MIB" compiles the saved file with net-snmp for the authoritative answer.</source>
         <translation>Contrôles structurels uniquement. « Vérifier le MIB » compile le fichier enregistré avec net-snmp pour la réponse faisant autorité.</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1053" />
+        <location filename="../mibeditor.cpp" line="1067" />
         <source>Error</source>
         <translation>Erreur</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1058" />
+        <location filename="../mibeditor.cpp" line="1072" />
         <source>Warning</source>
         <translation>Avertissement</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1062" />
+        <location filename="../mibeditor.cpp" line="1076" />
         <source>Info</source>
         <translation>Info</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1067" />
+        <location filename="../mibeditor.cpp" line="1081" />
         <source>%1, line %2: %3</source>
         <translation>%1, ligne %2 : %3</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1077" />
+        <location filename="../mibeditor.cpp" line="1091" />
         <source>%1 errors, %2 warnings, %3 infos</source>
         <translation>%1 erreurs, %2 avertissements, %3 infos</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1122" />
+        <location filename="../mibeditor.cpp" line="1136" />
         <source>Open RFC file</source>
         <translation>Ouvrir le fichier RFC</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1123" />
+        <location filename="../mibeditor.cpp" line="1137" />
         <source>RFC files (*.txt);;All Files (*.*)</source>
         <translation>Fichiers RFC (*.txt);;Tous les fichiers (*.*)</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1130" />
-        <location filename="../mibeditor.cpp" line="1146" />
-        <location filename="../mibeditor.cpp" line="1154" />
-        <location filename="../mibeditor.cpp" line="1188" />
-        <location filename="../mibeditor.cpp" line="1204" />
-        <location filename="../mibeditor.cpp" line="1232" />
-        <location filename="../mibeditor.cpp" line="1359" />
+        <location filename="../mibeditor.cpp" line="1144" />
+        <location filename="../mibeditor.cpp" line="1160" />
+        <location filename="../mibeditor.cpp" line="1168" />
+        <location filename="../mibeditor.cpp" line="1202" />
+        <location filename="../mibeditor.cpp" line="1218" />
+        <location filename="../mibeditor.cpp" line="1246" />
+        <location filename="../mibeditor.cpp" line="1373" />
         <source>SnmpB: Extract MIB from RFC</source>
         <translation>SnmpB : Extraire le MIB d'un RFC</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1131" />
+        <location filename="../mibeditor.cpp" line="1145" />
         <source>Cannot read file %1: %2
 </source>
         <translation>Impossible de lire le fichier %1 : %2
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1142" />
+        <location filename="../mibeditor.cpp" line="1156" />
         <source>Select a destination folder for MIB modules</source>
         <translation>Sélectionnez un dossier de destination pour les modules MIB</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1147" />
+        <location filename="../mibeditor.cpp" line="1161" />
         <source>No directory selected. Aborting.
 </source>
         <translation>Aucun dossier sélectionné. Abandon.
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1155" />
+        <location filename="../mibeditor.cpp" line="1169" />
         <source>Directory not writable by this user. Aborting.
 </source>
         <translation>Le dossier n'est pas accessible en écriture pour cet utilisateur. Abandon.
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1189" />
+        <location filename="../mibeditor.cpp" line="1203" />
         <source>Cannot create file %1: %2. Abort.
 </source>
         <translation>Impossible de créer le fichier %1 : %2. Abandon.
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1205" />
+        <location filename="../mibeditor.cpp" line="1219" />
         <source>The file %1 already exists.
 </source>
         <translation>Le fichier %1 existe déjà.
 </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1207" />
+        <location filename="../mibeditor.cpp" line="1221" />
         <source>Overwrite</source>
         <translation>Remplacer</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1209" />
+        <location filename="../mibeditor.cpp" line="1223" />
         <source>Skip</source>
         <translation>Ignorer</translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1233" />
+        <location filename="../mibeditor.cpp" line="1247" />
         <source>Cannot create file %1: %2. Skipping.
 </source>
         <translation>Impossible de créer le fichier %1 : %2. Ignoré.
 </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1361" />
+        <location filename="../mibeditor.cpp" line="1375" />
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation>
@@ -3018,7 +3018,7 @@ Enregistrez plutôt une copie dans votre collection MIB.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1379" />
+        <location filename="../mibeditor.cpp" line="1393" />
         <source>Line: %1, Col: %2</source>
         <translation>Ligne : %1, colonne : %2</translation>
     </message>
@@ -3232,229 +3232,239 @@ Le remplacer ?</translation>
 <context>
     <name>MibLibrary</name>
     <message>
-        <location filename="../miblibrary.cpp" line="63" />
+        <location filename="../miblibrary.cpp" line="65" />
         <source>Filter by module, file or path…</source>
         <translation>Filtrer par module, fichier ou chemin…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="66" />
+        <location filename="../miblibrary.cpp" line="68" />
         <source>Loaded only</source>
         <translation>Chargés uniquement</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="84" />
+        <location filename="../miblibrary.cpp" line="86" />
         <source>Module</source>
         <translation>Module</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="84" />
+        <location filename="../miblibrary.cpp" line="86" />
         <source>State</source>
         <translation>État</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="84" />
+        <location filename="../miblibrary.cpp" line="86" />
         <source>Language</source>
         <translation>Langue</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="84" />
+        <location filename="../miblibrary.cpp" line="86" />
         <source>Revision</source>
         <translation>Révision</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="85" />
+        <location filename="../miblibrary.cpp" line="87" />
         <source>File</source>
         <translation>Fichier</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="110" />
+        <location filename="../miblibrary.cpp" line="112" />
+        <source>New…</source>
+        <translation>Nouveau…</translation>
+    </message>
+    <message>
+        <location filename="../miblibrary.cpp" line="113" />
+        <source>Create a new MIB module in the MIB editor</source>
+        <translation>Créer un nouveau module MIB dans l'éditeur de MIB</translation>
+    </message>
+    <message>
+        <location filename="../miblibrary.cpp" line="114" />
         <source>Import…</source>
         <translation>Importer…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="111" />
+        <location filename="../miblibrary.cpp" line="115" />
         <source>Add MIB files to the library</source>
         <translation>Ajouter des fichiers MIB à la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="112" />
+        <location filename="../miblibrary.cpp" line="116" />
         <source>Load</source>
         <translation>Charger</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="113" />
+        <location filename="../miblibrary.cpp" line="117" />
         <source>Compile the module and load it again at every start</source>
         <translation>Compiler le module et le recharger à chaque démarrage</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="114" />
+        <location filename="../miblibrary.cpp" line="118" />
         <source>Unload</source>
         <translation>Décharger</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="115" />
+        <location filename="../miblibrary.cpp" line="119" />
         <source>Remove the module from the loaded set</source>
         <translation>Retirer le module de l’ensemble chargé</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="116" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Edit</source>
         <translation>Modifier</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="117" />
+        <location filename="../miblibrary.cpp" line="121" />
         <source>Open the module's file in the MIB editor</source>
         <translation>Ouvrir le fichier du module dans l’éditeur MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="118" />
+        <location filename="../miblibrary.cpp" line="122" />
         <source>Reveal</source>
         <translation>Révéler</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="119" />
+        <location filename="../miblibrary.cpp" line="123" />
         <source>Show the file in the system file manager</source>
         <translation>Afficher le fichier dans le gestionnaire de fichiers du système</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="120" />
+        <location filename="../miblibrary.cpp" line="124" />
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="121" />
+        <location filename="../miblibrary.cpp" line="125" />
         <source>Move the file to the trash and unload the module</source>
         <translation>Déplacer le fichier dans la corbeille et décharger le module</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="187" />
+        <location filename="../miblibrary.cpp" line="194" />
         <source>Error</source>
         <translation>Erreur</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="196" />
+        <location filename="../miblibrary.cpp" line="203" />
         <source>Shadowed</source>
         <translation>Masqué</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="201" />
+        <location filename="../miblibrary.cpp" line="208" />
         <source>Not loaded</source>
         <translation>Non chargé</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="206" />
+        <location filename="../miblibrary.cpp" line="213" />
         <source>Loaded</source>
         <translation>Chargé</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="211" />
+        <location filename="../miblibrary.cpp" line="218" />
         <source>Loaded (dependency)</source>
         <translation>Chargé (dépendance)</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="216" />
+        <location filename="../miblibrary.cpp" line="223" />
         <source>Pending</source>
         <translation>En attente</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="220" />
+        <location filename="../miblibrary.cpp" line="227" />
         <source>Not a MIB</source>
         <translation>Pas un MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="224" />
+        <location filename="../miblibrary.cpp" line="231" />
         <source>Available</source>
         <translation>Disponible</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="254" />
+        <location filename="../miblibrary.cpp" line="270" />
         <source>Not in use: the module is already defined by %1, which comes earlier on the MIB search path.</source>
         <translation>Non utilisé : le module est déjà défini par %1, qui apparaît plus tôt dans le chemin de recherche MIB.</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="288" />
+        <location filename="../miblibrary.cpp" line="304" />
         <source>%1 modules indexed, %2 loaded, %3 with errors</source>
         <translation>%1 modules indexés, %2 chargés, %3 en erreur</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="293" />
+        <location filename="../miblibrary.cpp" line="309" />
         <source> · %1 shadowed</source>
         <translation> · %1 masqué(s)</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="295" />
+        <location filename="../miblibrary.cpp" line="311" />
         <source> · %1 MIB paths</source>
         <translation> · %1 chemins MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="297" />
+        <location filename="../miblibrary.cpp" line="313" />
         <source> · collection: %1</source>
         <translation> · collection : %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="300" />
+        <location filename="../miblibrary.cpp" line="316" />
         <source>MIB collection: %1</source>
         <translation>Collection MIB : %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="303" />
+        <location filename="../miblibrary.cpp" line="319" />
         <source>%1 MIB search paths:</source>
         <translation>%1 chemins de recherche MIB :</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="386" />
+        <location filename="../miblibrary.cpp" line="402" />
         <source>&lt;b&gt;Language:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;Langue :&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="388" />
+        <location filename="../miblibrary.cpp" line="404" />
         <source>&lt;b&gt;Last revision:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;Dernière révision :&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="389" />
+        <location filename="../miblibrary.cpp" line="405" />
         <source>&lt;b&gt;Size:&lt;/b&gt; %1 bytes</source>
         <translation>&lt;b&gt;Taille :&lt;/b&gt; %1 octets</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="391" />
+        <location filename="../miblibrary.cpp" line="407" />
         <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(not in use)&lt;/span&gt;</source>
         <translation>&lt;b&gt;Masqué par :&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(non utilisé)&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="394" />
+        <location filename="../miblibrary.cpp" line="410" />
         <source>&lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</source>
         <translation>&lt;b style='color:%1;'&gt;Erreur :&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="396" />
+        <location filename="../miblibrary.cpp" line="412" />
         <source>&lt;b style='color:%1;'&gt;Not loaded:&lt;/b&gt; %2</source>
         <translation>&lt;b style='color:%1;'&gt;Non chargé :&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="416" />
+        <location filename="../miblibrary.cpp" line="432" />
         <source>Missing imports: %1. The module cannot compile until they are in the library; use Import to add them.</source>
         <translation>Imports manquants : %1. Le module ne peut pas être compilé tant qu'ils ne sont pas dans la bibliothèque ; utilisez Importer pour les ajouter.</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="437" />
+        <location filename="../miblibrary.cpp" line="453" />
         <source>Load the module to read its DESCRIPTION.</source>
         <translation>Chargez le module pour lire sa DESCRIPTION.</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="476" />
+        <location filename="../miblibrary.cpp" line="492" />
         <source>Edit MIB</source>
         <translation>Modifier la MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="477" />
+        <location filename="../miblibrary.cpp" line="493" />
         <source>The file does not exist any more:
 %1</source>
         <translation>Le fichier n'existe plus :
 %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../miblibrary.cpp" line="510" />
+        <location filename="../miblibrary.cpp" line="526" />
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>%n module est déjà chargé à chaque démarrage.</numerusform>
@@ -3462,17 +3472,17 @@ Le remplacer ?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="542" />
+        <location filename="../miblibrary.cpp" line="558" />
         <source>%1 (required by %2)</source>
         <translation>%1 (requis par %2)</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="548" />
+        <location filename="../miblibrary.cpp" line="564" />
         <source>Unload MIB</source>
         <translation>Décharger la MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="549" />
+        <location filename="../miblibrary.cpp" line="565" />
         <source>%1
 
 Unload the modules that import it first.</source>
@@ -3481,14 +3491,14 @@ Unload the modules that import it first.</source>
 Déchargez d'abord les modules qui l'importent.</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="598" />
-        <location filename="../miblibrary.cpp" line="627" />
-        <location filename="../miblibrary.cpp" line="649" />
+        <location filename="../miblibrary.cpp" line="614" />
+        <location filename="../miblibrary.cpp" line="643" />
+        <location filename="../miblibrary.cpp" line="665" />
         <source>Delete MIB</source>
         <translation>Supprimer la MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="599" />
+        <location filename="../miblibrary.cpp" line="615" />
         <source>These modules are not in your MIB collection, so their files are left alone:
 
 %1
@@ -3501,7 +3511,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 Utilisez Décharger pour cesser de compiler un module, ou importez-en une copie -- un fichier de votre collection masque celui fourni portant le même nom de module.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../miblibrary.cpp" line="617" />
+        <location filename="../miblibrary.cpp" line="633" />
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>Mettre %n fichier de module à la corbeille ?</numerusform>
@@ -3509,14 +3519,14 @@ Utilisez Décharger pour cesser de compiler un module, ou importez-en une copie 
         </translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="623" />
+        <location filename="../miblibrary.cpp" line="639" />
         <source>These modules import what you are deleting:
 %1</source>
         <translation>Ces modules importent ce que vous êtes en train de supprimer :
 %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="650" />
+        <location filename="../miblibrary.cpp" line="666" />
         <source>These files could not be moved to the trash:
 %1</source>
         <translation>Ces fichiers n'ont pas pu être mis à la corbeille :
@@ -4923,38 +4933,38 @@ Abandon.</translation>
     </message>
     <message>
         <location filename="../snmpengine_netsnmp.cpp" line="359" />
-        <location filename="../snmpengine_netsnmp.cpp" line="502" />
+        <location filename="../snmpengine_netsnmp.cpp" line="503" />
         <source>The engine is not bound to a target</source>
         <translation>Le moteur n'est lié à aucune cible</translation>
     </message>
     <message>
         <location filename="../snmpengine_netsnmp.cpp" line="366" />
-        <location filename="../snmpengine_netsnmp.cpp" line="509" />
+        <location filename="../snmpengine_netsnmp.cpp" line="510" />
         <source>The request is not a command the engine can send</source>
         <translation>La requête n'est pas une commande que le moteur peut envoyer</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="424" />
+        <location filename="../snmpengine_netsnmp.cpp" line="425" />
         <source>the agent reported: %1</source>
         <translation>l'agent a signalé : %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="433" />
+        <location filename="../snmpengine_netsnmp.cpp" line="434" />
         <source>Timeout: No Response from %1</source>
         <translation>Timeout : aucune réponse de %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="644" />
+        <location filename="../snmpengine_netsnmp.cpp" line="645" />
         <source>the boot counter entry is not a number</source>
         <translation>l'entrée du compteur de démarrage n'est pas un nombre</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="709" />
+        <location filename="../snmpengine_netsnmp.cpp" line="710" />
         <source>the user file could not be opened</source>
         <translation>le fichier des utilisateurs n'a pas pu être ouvert</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="756" />
+        <location filename="../snmpengine_netsnmp.cpp" line="757" />
         <source>%1 user record(s) could not be seeded</source>
         <translation>%1 enregistrement(s) d'utilisateur n'ont pas pu être initialisés</translation>
     </message>
@@ -5011,7 +5021,7 @@ Saisissez l'engine ID de l'agent dans le champ de contexte SNMPv3 du profil.</tr
         <translation type="vanished">Spécification d'écouteur de traps invalide : %1</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="589" />
+        <location filename="../snmpengine_netsnmp.cpp" line="590" />
         <source>The trap receiver is not running</source>
         <translation>Le récepteur de traps n'est pas démarré</translation>
     </message>
@@ -5024,7 +5034,7 @@ Saisissez l'engine ID de l'agent dans le champ de contexte SNMPv3 du profil.</tr
         <translation type="vanished">le fichier ne contient aucune entrée pour cette installation</translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="659" />
+        <location filename="../snmpengine_netsnmp.cpp" line="660" />
         <source>the file could not be opened</source>
         <translation>le fichier n'a pas pu être ouvert</translation>
     </message>
@@ -5740,58 +5750,58 @@ Saisissez l'engine ID de l'agent dans le champ de contexte SNMPv3 du profil.</tr
     <message>
         <location filename="../snmpb.cpp" line="119" />
         <location filename="../snmpb.cpp" line="139" />
-        <location filename="../snmpb.cpp" line="642" />
-        <location filename="../snmpb.cpp" line="705" />
+        <location filename="../snmpb.cpp" line="646" />
+        <location filename="../snmpb.cpp" line="709" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="443" />
+        <location filename="../snmpb.cpp" line="447" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>Le chargement des MIB au démarrage s’est terminé en %1 ms. L’onglet Journal indique à quoi chaque chargement a consacré son temps (compilation ou construction de l’arbre).</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="477" />
+        <location filename="../snmpb.cpp" line="481" />
         <source>MIB Explorer</source>
         <translation>Explorateur MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="524" />
+        <location filename="../snmpb.cpp" line="528" />
         <source>Query Results</source>
         <translation>Résultats des requêtes</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="525" />
+        <location filename="../snmpb.cpp" line="529" />
         <source>Watches</source>
         <translation>Surveillances</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="526" />
+        <location filename="../snmpb.cpp" line="530" />
         <source>Polls</source>
         <translation>Interrogations</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="527" />
+        <location filename="../snmpb.cpp" line="531" />
         <source>Trap Receiver</source>
         <translation>Récepteur de traps</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="528" />
+        <location filename="../snmpb.cpp" line="532" />
         <source>Log</source>
         <translation>Journal</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="529" />
+        <location filename="../snmpb.cpp" line="533" />
         <source>Discovery</source>
         <translation>Découverte</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="530" />
+        <location filename="../snmpb.cpp" line="534" />
         <source>MIB Library</source>
         <translation>Bibliothèque MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="636" />
+        <location filename="../snmpb.cpp" line="640" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5800,27 +5810,31 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fermeture de SnmpB. Corrigez les autorisations de ce répertoire, ou faites pointer XDG_CONFIG_HOME vers un répertoire qui vous appartient.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="706" />
+        <location filename="../snmpb.cpp" line="710" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>Passer la langue de l’interface à %1 ? L’application redémarrera.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="760" />
+        <location filename="../snmpb.cpp" line="764" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>L’agent du signet « %1 » n’existe plus ; l’agent actuellement sélectionné reste utilisé. Ajoutez de nouveau le profil ou modifiez le signet.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="776" />
+        <location filename="../snmpb.cpp" line="780" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>L’OID mis en signet %1 ne correspond à aucun objet dans les modules MIB chargés. Chargez son module ou vérifiez le signet.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1020" />
-        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
-        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Navigateur MIB SNMP, éditeur MIB et récepteur de traps.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Droits d'auteur&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (auteur original)&lt;br&gt;Page du projet : &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Projet d'origine : &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Normes implémentées&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Confidentialité USM — AES, RFC 3826&lt;br&gt;Authentification USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP sur TCP — RFC 3430&lt;br&gt;SNMP sur TLS — RFC 6353 (TSM, RFC 5591)&lt;br&gt;Découverte de l'Engine ID — RFC 5343&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) est un modèle de contrôle d'accès côté agent et n'est pas implémenté par une application de gestion.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compilé avec&lt;/b&gt;&lt;br&gt;net-snmp %2 — &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — compilateur MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les termes de la licence publique générale GNU publiée par la Free Software Foundation, version 2 de la licence, ou (à votre choix) toute version ultérieure.&lt;br&gt;Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE GARANTIE, sans même la garantie implicite de COMMERCIALISATION ou D'ADÉQUATION À UN USAGE PARTICULIER. Consultez la licence publique générale GNU pour plus de détails : &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+        <location filename="../snmpb.cpp" line="1024" />
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 (SNMP engine and MIB compiler) &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;Qt %4 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Navigateur de MIB SNMP, éditeur de MIB et récepteur de traps.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (auteur original)&lt;br&gt;Page d'accueil du projet : &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Projet original : &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Normes implémentées&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Confidentialité USM — AES, RFC 3826&lt;br&gt;Authentification USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP sur TCP — RFC 3430&lt;br&gt;SNMP sur TLS — RFC 6353 (TSM, RFC 5591)&lt;br&gt;Découverte de l'engine ID — RFC 5343&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) est un modèle de contrôle d'accès côté agent et n'est pas implémenté par une application de gestion.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Construit avec&lt;/b&gt;&lt;br&gt;net-snmp %2 (moteur SNMP et compilateur MIB) — &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;Qt %4 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les termes de la Licence publique générale GNU telle que publiée par la Free Software Foundation, soit la version 2 de la Licence, soit (à votre choix) toute version ultérieure.&lt;br&gt;Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE GARANTIE ; sans même la garantie implicite de COMMERCIALISABILITÉ ou d'ADÉQUATION À UN USAGE PARTICULIER. Voir la Licence publique générale GNU pour plus de détails : &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1081" />
+        <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 &amp;mdash; MIB compiler&lt;br&gt;Qt %6 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</source>
+        <translation type="vanished">&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Navigateur MIB SNMP, éditeur MIB et récepteur de traps.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Droits d'auteur&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (auteur original)&lt;br&gt;Page du projet : &lt;a href="https://github.com/nt74/snmpb"&gt;github.com/nt74/snmpb&lt;/a&gt;. Projet d'origine : &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Normes implémentées&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Confidentialité USM — AES, RFC 3826&lt;br&gt;Authentification USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP sur TCP — RFC 3430&lt;br&gt;SNMP sur TLS — RFC 6353 (TSM, RFC 5591)&lt;br&gt;Découverte de l'Engine ID — RFC 5343&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) est un modèle de contrôle d'accès côté agent et n'est pas implémenté par une application de gestion.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Compilé avec&lt;/b&gt;&lt;br&gt;net-snmp %2 — &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;%4 %5 — compilateur MIB&lt;br&gt;Qt %6 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier selon les termes de la licence publique générale GNU publiée par la Free Software Foundation, version 2 de la licence, ou (à votre choix) toute version ultérieure.&lt;br&gt;Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE GARANTIE, sans même la garantie implicite de COMMERCIALISATION ou D'ADÉQUATION À UN USAGE PARTICULIER. Consultez la licence publique générale GNU pour plus de détails : &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74/snmpb&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location filename="../snmpb.cpp" line="1082" />
         <source>About SnmpB</source>
         <translation>À propos de SnmpB</translation>
     </message>

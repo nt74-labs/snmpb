@@ -45,6 +45,7 @@ public slots:
 
 signals:
     void EditRequested(const QString &path);
+    void NewRequested();
 
 private slots:
     void ApplyFilter();
@@ -72,6 +73,7 @@ private:
     QLabel *status;
     QString statusFull;
     QString statusDetails;
+    QPushButton *newButton;
     QPushButton *importButton;
     QPushButton *loadButton;
     QPushButton *unloadButton;

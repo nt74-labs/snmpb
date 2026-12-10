@@ -6,27 +6,28 @@
 </head>
 <body>
 <h1>Felsökning</h1>
-<p class="purpose">Varje meddelande som programmet kan visa för dig:
-vad det betyder och vad du ska göra åt det. Strängarna citeras exakt som
+<p class="purpose">Alla meddelanden som programmet kan visa för dig:
+vad de betyder och vad du bör göra åt dem. Strängarna citeras exakt så som
 programmet återger dem; ⟨…⟩ markerar en del som beror på dina
 data.</p>
 
 <h2>Var ett meddelande visas</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th>Visningsyta</th><th>Används för</th></tr>
-    <tr><td>Modal varning</td><td>uppstartstillstånd, profilvalidering, en
-    begäran som inte ens kan påbörjas</td></tr>
-    <tr><td>Statusrad under resultaten</td><td>en operation som
+    <tr><td>Modal varning</td><td>startläge, profilvalidering, en
+    begäran som inte ens kan göras</td></tr>
+    <tr><td>Statusrad under resultaten</td><td>en åtgärd som
     försöktes och misslyckades</td></tr>
     <tr><td>Statusrad under tabellvyn</td><td>en tabelläsning som
     misslyckades</td></tr>
-    <tr><td>Trap-flikens rubrik</td><td>om notifikationssocketen
+    <tr><td>Trap-flikens rubrik</td><td>om aviseringssocketen
     lyssnar</td></tr>
     <tr><td>MIB-logg</td><td>kompilator- och importdiagnostik</td></tr>
-    <tr><td>Loggflik</td><td>fynd vid uppstart och SNMP-stackens
+    <tr><td>Loggflik</td><td>fynd vid start och SNMP-stackens
     logg</td></tr>
 </table>
-<p>Tumregel: en <em>modal</em> innebär att inget skickades; en <em>statusrad</em> innebär att det skickades och detta kom tillbaka.</p>
+<p>Tumregel: en <em>modal</em> betyder att inget skickades; en <em>status
+rad</em> betyder att det skickades och detta är vad som kom tillbaka.</p>
 
 <h2>Kontakt med agenten</h2>
 <table border="1" cellspacing="0" cellpadding="4">
@@ -34,40 +35,43 @@ data.</p>
     <tr><td><code>Timeout: no response from <em>address/port</em> after
     <em>budget</em>s x <em>retries</em> retries</code></td><td>
     inget svar inom timeout × (återförsök + 1): agenten är nere, fel
-    adress eller port, filtrerad UDP — eller en felaktig v1/v2c-community, vilket
-    enligt protokollets utformning inte går att skilja från en död agent. Kontrollera
+    adress eller port, UDP filtrerat – eller en felaktig v1/v2c-community, vilket
+    inte går att skilja från en död agent enligt protokollets konstruktion. Kontrollera
     communityn, eller byt till SNMPv3, där agenten anger felet.</td></tr>
     <tr><td><code>Timeout: no response from <em>address/port</em> after
-    <em>budget</em>s x <em>retries</em> retries</code>, below a table's
-    column header</td><td>samma fel, vid en tabellläsning; rubriken kommer från MIB, raderna finns inte där. En tabellavläsning som misslyckas av protokolskäl säger agenten namnger <code>Could not read the table:
+    <em>budget</em>s x <em>retries</em> retries</code>, under en tabells
+    kolumnrubrik</td><td>samma fel, vid en tabelläsning; rubriken kommer
+    från MIB:en, raderna saknas. En tabelläsning som misslyckas av
+    ett protokollskäl som agenten angett säger <code>Could not read the table:
     <em>what failed</em></code></td></tr>
     <tr><td><code>Transport error: <em>the engine's transport sentence,
-    e.g. a refused connect</em></code></td><td>profilen är på
-    TCP eller TLS men agenten serverar bara UDP där, porten är     fel, eller så nekades anslutningen</td></tr>
+    e.g. a refused connect</em></code></td><td>profilen använder
+    TCP eller TLS men agenten erbjuder bara UDP där, porten är
+    fel, eller anslutningen nekades</td></tr>
 </table>
-<p>Profildialoger avvisar en oanvändbar adress eller port när du trycker på OK,
-med ett meddelande som anger fältet; begäran ovan är vad som händer när
+<p>Profildialoger avvisar en oanvändbar adress eller port när du trycker OK,
+med ett meddelande som namnger fältet; förfrågan ovan är vad som händer när
 målet inte kan nås vid frågetillfället.</p>
 
-<h2>SNMPv3-avvisanden</h2>
-<p>Statusraden anger <code>The agent rejected the request: ⟨name of
-what failed⟩</code> — agentens egen REPORT, återges aldrig som data:</p>
+<h2>SNMPv3-avvisningar</h2>
+<p>Statusraden säger <code>The agent rejected the request: ⟨name of
+what failed⟩</code> — agentens egen REPORT, aldrig renderad som data:</p>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">Visas som</th><th width="54%">Betydelse och åtgärd</th></tr>
     <tr><td><code>SNMPv3: USM: Authentication failure</code></td><td>
-    autentiseringslösenfras eller protokoll matchar inte agentens
+    autentiseringsfras eller protokoll matchar inte agentens
     nyckel</td></tr>
     <tr><td><code>SNMPv3: USM: Unknown SecurityName</code></td><td>ingen
     sådan användare på agenten; namnet är skiftlägeskänsligt</td></tr>
     <tr><td><code>SNMPv3: USM: Message not in TimeWindow</code></td><td>
-    engine boots/tid stämmer inte överens — vanligtvis efter en omstart av agenten med
+    engine boots/time stämmer inte — vanligtvis efter en agentomstart med en
     förlorad boot-räknare; försök igen en gång och kontrollera sedan agentens
     <code>snmpEngineBoots</code></td></tr>
     <tr><td><code>SNMPv3: USM: Unsupported SecurityLevel</code></td><td>
-    profilen begär authPriv men användaren på agenten saknar sekretessprotokoll
-    (eller tvärtom)</td></tr>
-    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>inaktuell
-    cache efter att agenten byggts om</td></tr>
+    profilen begär authPriv men användaren på agenten har inget sekretessprotokoll
+    (eller omvänt)</td></tr>
+    <tr><td><code>SNMPv3: USM: Unknown EngineID</code></td><td>stale
+    cache after an agent rebuild</td></tr>
     <tr><td><code>SNMPv3: USM: Decryption error</code></td><td>wrong
     privacy passphrase, or a different privacy protocol — the agent
     cannot say which</td></tr>
@@ -88,10 +92,10 @@ failed:</p>
     engine ID exchange</code> — the connection never came up: agent
     accepts TLS on that port? agent trusts this client certificate?</li>
     <li><code>The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343
-    engine-ID request</code> — the transport came up but the engine-ID
-    discovery did not: the agent may not answer <code>snmpEngineID.0</code>;
+    engine-ID request</code> — transporten kom upp men upptäckten av engine-ID
+    misslyckades: agenten kanske inte svarar <code>snmpEngineID.0</code>;
     ange engine ID manuellt i profilen.</li>
-    <li>Servercertifikatproblem har följande namn:
+    <li>Servercertifikatproblem anges:
     <code>self-signed certificate in certificate chain</code> (utfärdaren finns inte
     i ditt förtroendelager), <code>hostname mismatch</code>, <code>the
     server certificate does not match the pinned fingerprint</code>.</li>
@@ -102,13 +106,14 @@ failed:</p>
     <tr><th width="46%">Du ser</th><th width="54%">Betydelse och åtgärd</th></tr>
     <tr><td><code>Error (level 0), line ⟨n⟩: …</code> i MIB-
     loggen</td><td>ett kompilatordiagnostikmeddelande; radnumret är
-    kompilatorns. "Verifiera" kompilerar den sparade kopian, inte bufferten.</td></tr>
+    kompilatorns. Verifiera kompilerar den sparade kopian, inte bufferten.</td></tr>
     <tr><td><code>Lint: ⟨n⟩ problem(s)</code></td><td>en strukturkontroll
     (klamrar, strängar, IMPORTS, OID-föräldrar) hittade något före
-    kompileringen; kör <em>Kontrollera syntax</em> för listan</td></tr>
+    kompileringen; öppna filen i MIB-redigeraren och kör dess
+    <em>Kontrollera syntax</em> för listan</td></tr>
     <tr><td><code>The MIB compiler read ⟨path⟩ but produced no module for
-    it.</code></td><td>vanligtvis en leverantörs-MIB som behöver en nyare net-snmp; 
-    biblioteket försöker igen med sådana filer först vid senare uppstarter</td></tr>
+    it.</code></td><td>vanligtvis en leverantörs-MIB som kräver en nyare net-snmp; biblioteket
+    försöker igen med sådana filer först vid senare starter</td></tr>
     <tr><td><code>No file on the MIB search paths declares ⟨module⟩.</code></td>
     <td>importera filen, eller ta bort modulen från förinläsningslistan</td></tr>
     <tr><td><code>Not in use: the module is already defined by ⟨path⟩ …
@@ -116,55 +121,55 @@ failed:</p>
     sökvägen vinner</td></tr>
     <tr><td><code>These modules are imported but not in the MIB
     library: …</code></td><td>en modul vars importer saknas kan inte
-    kompileras; importera även de saknade, eller sök upp dem med Lokalisera…</td></tr>
+    kompileras; importera även de saknade, eller Lokalisera… dem</td></tr>
 </table>
 
 <h2>Lokalt tillstånd och uppstart</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">Du ser</th><th width="54%">Betydelse och åtgärd</th></tr>
     <tr><td><code>Settings cannot be saved: ⟨dir⟩ is not
-    writable.</code></td><td>åtgärda behörigheterna för konfigurationskatalogen
+    writable.</code></td><td>rätta behörigheterna för konfigurationskatalogen
     (se <a href="files.html">Var SnmpB lagrar filer</a>)</td></tr>
     <tr><td><code>The SNMPv3 engine boot counter could not be read/written
-    to ⟨path⟩ …</code></td><td>räknaren skyddar mot replay-attacker; åtgärda
+    to ⟨path⟩ …</code></td><td>räknaren skyddar mot återuppspelningar; rätta
     katalogens behörigheter, annars kan agenter avvisa förfrågningar efter en
-    omstart tills räknaren har lärt sig igen</td></tr>
+    omstart tills räknaren lär sig igen</td></tr>
     <tr><td><code>No transport protocol enabled. Aborting.</code></td>
-    <td>den använda profilen har ingen av v1/v2c/v3 aktiverad; markera minst
+    <td>profilen som används har ingen av v1/v2c/v3 aktiverad; kryssa i minst
     en</td></tr>
     <tr><td><code>Could not create IPv4/IPv6 session.</code></td><td>den
-    familjen är endast inaktiverad för den här körningen; inställningen
+    familjen är inaktiverad endast för denna körning; inställningen
     ändras inte</td></tr>
 </table>
 
 <h2>Aviseringar</h2>
 <table border="1" cellspacing="0" cellpadding="4">
-    <tr><th width="46%">Du ser (flikrubrik för trap)</th><th width="54%">Betydelse och åtgärd</th></tr>
+    <tr><th width="46%">Du ser (trap-flikens rubrik)</th><th width="54%">Betydelse och åtgärd</th></tr>
     <tr><td><code>… Cannot listen on udp:162: the port is already in use
     by another process</code></td><td>en annan lyssnare upptar porten
-    (snmptrapd, en andra SnmpB-instans); stoppa den eller ändra porten i
+    (snmptrapd, en andra SnmpB); stoppa den eller ändra porten i
     Inställningar</td></tr>
     <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>använd en port över 1024, eller bevilja
-    privilegiet</td></tr>
+    (ports below 1024)</code></td><td>använd en port över 1024, eller ge
+    behörighet</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
     <td>rätta lyssnaradressen i Inställningar</td></tr>
     <tr><td><code>Notification rejected: ⟨reason⟩</code></td><td>en
-    notifikation anlände men kunde inte avkodas; orsaken tillhör samma kategori
+    notifikation anlände men kunde inte avkodas; orsaken är av samma klass
     som SNMPv3-avvisningarna ovan</td></tr>
 </table>
 
 <h2>Vad som avsiktligt inte kan skiljas åt</h2>
 <ul>
-    <li>Fel v1/v2c-community och död agent: protokollet kan inte tala om
-    det; SNMPv3 kan det.</li>
-    <li>Både fel sekretesslösenfras och fel sekretessprotokoll säger
+    <li>Fel v1/v2c-community och död agent: protokollet kan inte avgöra
+    det; SNMPv3 kan.</li>
+    <li>Fel sekretesslösenfras och fel sekretessprotokoll säger båda
     <code>Decryption error</code>.</li>
 </ul>
 
 <h2>Se även</h2>
 <ul>
-    <li><a href="profiles.html">Agentprofiler och transportprotokoll</a></li>
+    <li><a href="profiles.html">Agentprofiler och transporter</a></li>
     <li><a href="usm.html">SNMPv3-användare och säkerhet</a></li>
     <li><a href="traps.html">Traps och INFORMs</a></li>
     <li><a href="files.html">Var SnmpB lagrar filer</a></li>
