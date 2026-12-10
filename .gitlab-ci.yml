@@ -1,17 +1,17 @@
 # SPDX-FileCopyrightText: 2026 SnmpB contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# The Linux gates, on the SVT shared runners.
+# Every gate this project has: Linux, Linux+ASan, the static audits, and
+# Windows.
 #
-# Why here: the GitHub free plan bills runner minutes on a private
-# repository, and the Linux gates are the work that runs on every push.
-# The shared SVT runners are Linux containers (tag: k8s), so they carry
-# exactly these two jobs; Windows (2x) and macOS (10x) stay on GitHub,
-# where only a platform runner can execute them.
+# The Linux gates and the audits run on the SVT shared runners, which are
+# Linux containers (tag: k8s). Windows needs a real Windows host, so it runs
+# on the project runner on the test rig (tag: windows): that host carries the
+# MSVC, Qt, net-snmp and OpenSSL the rig already builds with, and
+# tools/windows/ci-build.ps1 configures, builds and tests with that toolchain.
 #
-# The steps are the ones .github/workflows/ci.yml ran for these two jobs,
-# and the lab's mirror.sh runs the same pair. A change to one belongs in
-# all three.
+# The Linux steps are the lab's mirror.sh pair; a change to one belongs in
+# both places.
 
 stages:
   - gate
@@ -109,3 +109,15 @@ audits:
     - python3 tools/audit-ui.py
     - python3 tools/manual-parity.py
     - python3 tools/ts-audit.py
+
+# Windows has no container equivalent: it needs MSVC, the Qt the app links,
+# and the net-snmp build the engine runs on, so it runs on the rig runner and
+# nothing in this job installs a dependency. The shell for that runner is
+# PowerShell, and the whole recipe lives in the script so the rig can run the
+# exact same steps by hand.
+windows:
+  stage: gate
+  tags: [windows]
+  timeout: 60 minutes
+  script:
+    - powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/ci-build.ps1
