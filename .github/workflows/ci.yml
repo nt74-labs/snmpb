@@ -140,7 +140,7 @@ jobs:
           esac
       - name: Configure, build, test
         run: |
-          cmake --preset ci-macos \
+          cmake --preset ci-macos
           cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
           ctest --preset ci-macos --output-on-failure
 
@@ -152,6 +152,10 @@ jobs:
       SNMPB_DEPS_PREFIX: C:/snmpb-deps
       # One place names the Qt install; the steps below read it.
       SNMPB_QT_ROOT: C:/Qt/6.12.1/msvc2022_64
+      # net-snmp is the only SNMP engine (ADR 0010): without OpenSSL it
+      # carries neither TSM/TLS nor the RFC 7860 SHA-2 USM protocols, and
+      # the link fails on the OIDs the engine passes to the library.
+      NETSNMP_WITH_SSL: 1
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -229,7 +233,7 @@ jobs:
           path: |
             c:/netsnmp
             C:/snmpb-deps
-          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'patches/net-snmp/*.patch', 'vcpkg.json') }}
+          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'patches/net-snmp/*.patch', 'vcpkg.json', '.github/workflows/ci.yml') }}
 
       - name: net-snmp 5.9 (win32 DLLs, from source)
         if: steps.cache-deps.outputs.cache-hit != 'true'
