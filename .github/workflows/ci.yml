@@ -1,18 +1,35 @@
 # The CMake presets are the single source of build truth; this matrix runs
-# them where no developer machine can: a fresh Linux container, macOS without
-# a developer's local state, and Windows 11. The two UI gates run as their
-# own steps because both already pass locally and are cheap to re-check on
-# every push.
+# them where no developer machine can: macOS without a developer's local
+# state, and Windows 11. The UI standards audit is its own job because it
+# already passes locally and is cheap to re-check on every push.
 #
 # Qt 6.12 comes from tools/qt-archive-install.sh everywhere except macOS
 # (Homebrew's qt formula); see the script's header for why the online
 # repository layout needs its own installer.
+#
+# The Linux gates (build, ctest, keyboard audit, ASan) run on the SVT
+# shared runners instead: see .gitlab-ci.yml and the internal mirror at
+# git.svt.se/st/snmpb. A private repository on the GitHub free plan bills
+# minutes, and Linux is the work that runs on every push; Windows (2x) and
+# macOS (10x) can only run here.
 
 name: ci
 
 on:
   push:
     branches: [main]
+    # Manuals and translations do not compile: a push touching only those
+    # files must not spend the runner minutes of the full matrix.
+    paths-ignore:
+      - 'app/manual/**'
+      - 'app/l10n/**'
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSES/**'
+      - 'packaging/licenses/**'
+  # macOS bills at 10x and runs on this schedule plus tags (see the job).
+  schedule:
+    - cron: '0 4 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -24,97 +41,16 @@ permissions:
   contents: read
 
 jobs:
-  linux:
-    name: linux (Qt 6.12, warnings-as-errors)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      # The archive Qt ships its own ICU (libicu*.so.73) with no rpath; the
-      # build tools in Qt's libexec/ and the linked app need it on the
-      # loader path for as long as they run against this Qt.
-      LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: System dependencies
-        run: |
-          sudo apt-get update
-          # The xcb platform plugin the keyboard audit drives the
-          # application through. The runner image ships no X client
-          # libraries at all (xvfb pulls only the X server's core set),
-          # and a plugin that cannot load exits the app before its
-          # window ever maps. This is the full ldd closure of libqxcb.
-          sudo apt-get install -y --no-install-recommends \
-            build-essential cmake ninja-build pkg-config \
-            libsnmp-dev libssl-dev zlib1g-dev \
-            libarchive-tools curl python3 \
-            libsecret-1-0 libsecret-1-dev \
-            xvfb xdotool x11-utils \
-            libgl-dev libegl1 \
-            libx11-6 libx11-xcb1 libxcb1 libxcb-render0 libxcb-sync1 \
-            libxcb-util1 libxkbcommon-x11-0 \
-            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
-            libxcb-render-util0 libxcb-shape0 libxcb-shm0 \
-            libxcb-xfixes0 libxcb-randr0 libxcb-xinerama0 \
-            libxcb-xkb1 libxcb-xinput0
-      - name: Qt 6.12.1 (desktop archive)
-        run: |
-          tools/qt-archive-install.sh \
-            linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg qtdeclarative qttools qttranslations icu --prefix "$PWD/qt-6.12.1"
-
-      - name: Configure, build, test
-        run: |
-          cmake --preset ci-linux \
-            -DCMAKE_PREFIX_PATH="$PWD/qt-6.12.1"
-          cmake --build --preset ci-linux --parallel "$(nproc)"
-          ctest --preset ci-linux --output-on-failure
-
-      - name: Keyboard audit (xvfb-run)
-        run: |
-          # xvfb-run starts the server, waits for it and tears it down;
-          # no fixed display number, no sleep-and-hope.
-          xvfb-run -a -s "-screen 0 1280x1024x24" \
-            env SNMPB_BIN="$PWD/build/ci-linux/app/snmpb" \
-            tools/keyboard-audit.py
-
-  linux-asan:
-    name: linux-asan (ASan/LSan, warnings-as-errors)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    env:
-      LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: System dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential cmake ninja-build pkg-config \
-            libsnmp-dev libssl-dev zlib1g-dev \
-            libarchive-tools curl python3 \
-            libsecret-1-0 libsecret-1-dev \
-            libgl-dev libegl1
-      - name: Qt 6.12.1 (desktop archive)
-        run: |
-          tools/qt-archive-install.sh \
-            linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
-            qtbase qtsvg qtdeclarative qttools qttranslations icu --prefix "$PWD/qt-6.12.1"
-
-      - name: Configure, build, test
-        env:
-          # The path must be absolute: ctest runs each test from the build
-          # directory, so a relative suppressions path is silently not loaded.
-          LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
-        run: |
-          cmake --preset ci-linux-asan \
-            -DCMAKE_PREFIX_PATH="$PWD/qt-6.12.1"
-          cmake --build --preset ci-linux-asan --parallel "$(nproc)"
-          ctest --preset ci-linux-asan --output-on-failure
-
   macos:
     name: macos (Homebrew Qt 6.12, warnings-as-errors)
+    # A macOS runner bills ten minutes per minute. Linux and Windows still
+    # gate every push; macOS runs on a tag, on the weekly schedule and on
+    # a manual dispatch, which is enough to catch platform drift before a
+    # release without spending half of each push's minutes.
+    if: >-
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.ref, 'refs/tags/')
     runs-on: macos-15
     timeout-minutes: 30
     env:
@@ -296,11 +232,17 @@ jobs:
           }
           $p = Start-Process msiexec -ArgumentList '/x', $msi, '/qn', '/norestart' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI uninstall failed: $($p.ExitCode)" }
+      # Per-push MSI copies filled the account's artifact quota (the run
+      # that hit it failed after a green build). The release workflow
+      # builds and ships its own MSI, so CI keeps a downloadable copy only
+      # for a tag or a manual run, for a week.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         with:
           name: SnmpB-win64-msi
           path: build/windows-release/*.msi
           if-no-files-found: error
+          retention-days: 7
 
   audit-ui:
     name: UI standards audit (static)
