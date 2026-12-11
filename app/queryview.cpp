@@ -25,6 +25,7 @@
 #include <QMenu>
 #include <QPainter>
 #include <QPushButton>
+#include <QProgressBar>
 #include <QProxyStyle>
 #include <QSet>
 #include <QSettings>
@@ -163,8 +164,27 @@ QueryView::QueryView(QWidget *parent)
     toolbar->addWidget(m_copy_all);
     toolbar->addWidget(m_export);
 
+    /* Busy indicator for a running walk or table walk. Range 0..0 animates a
+     * bar with no end: an agent never says how large a subtree is, so a
+     * percentage would be a guess dressed up as a measurement. The count, the
+     * rate and the elapsed time live in the status label beside it. */
+    m_busy = new QProgressBar(this);
+    m_busy->setRange(0, 0);
+    m_busy->setTextVisible(false);
+    m_busy->setFixedWidth(90);
+    m_busy->setMaximumHeight(qMax(8, fontMetrics().height() / 2));
+    m_busy->hide();
+    /* Hides itself a moment after the last progress update, whatever ended
+     * the operation -- a walk that finishes, fails, stalls or is stopped all
+     * stop pulsing. */
+    m_busy_idle = new QTimer(this);
+    m_busy_idle->setSingleShot(true);
+    m_busy_idle->setInterval(1500);
+    connect(m_busy_idle, &QTimer::timeout, m_busy, &QWidget::hide);
+
     auto *footer = new QHBoxLayout;
     footer->setContentsMargins(0, 0, 0, 0);
+    footer->addWidget(m_busy);
     footer->addWidget(m_status, 1);
     footer->addWidget(m_counts);
 
@@ -209,6 +229,10 @@ QueryView::QueryView(QWidget *parent)
             this, &QueryView::statusChanged);
     connect(m_table, &QueryModelBase::statusChanged,
             this, &QueryView::statusChanged);
+    connect(m_results, &QueryModelBase::progressChanged,
+            this, &QueryView::showBusy);
+    connect(m_table, &QueryModelBase::progressChanged,
+            this, &QueryView::showBusy);
     connect(m_results, &QueryResultModel::runStarted,
             this, &QueryView::showResultsPage);
     connect(m_table, &QueryTableModel::tableStarted,
@@ -428,6 +452,14 @@ void QueryView::hideErrorsChanged(bool hide)
 void QueryView::statusChanged(const QString &text, bool error)
 {
     showMessage(text, error);
+}
+
+void QueryView::showBusy()
+{
+    m_busy->show();
+    /* Restart, do not accumulate: the last pulse plus the interval is when the
+     * bar goes away. */
+    m_busy_idle->start();
 }
 
 void QueryView::showMessage(const QString &text, bool error)

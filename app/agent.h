@@ -47,6 +47,13 @@ struct OperationContext
         MibModule::AutomaticLoadingPolicy::Default;
     int requests = 0;
     int objects = 0;
+    // Progress readout: when the operation last refreshed the status line, in
+    // milliseconds since the epoch (0 before the first page). See
+    // Agent::WalkProgressText.
+    qint64 progress_ms = 0;
+    // When the operation's first page arrived (0 until then), so the readout
+    // can turn objects into a rate.
+    qint64 started_ms = 0;
     // Who frees the context. An async operation's callback ends it
     // (EndOperation at the cleanup label); a synchronous caller that
     // renders pages through the callback in a loop -- the TCP/TLS walk --
@@ -131,6 +138,13 @@ public:
     // The walk's next page: the seed the neutral body stored, the page
     // budget the context captured.
     void ContinueWalk(OperationContext *ctx);
+    // One line for a running walk or table walk: how much has arrived, how
+    // fast, for how long, and how to stop. Empty when it is too soon to
+    // refresh (the caller then leaves the status line alone). A subtree's size
+    // is unknowable in advance -- a GETBULK page announces nothing -- so this
+    // counts what came back instead of inventing a percentage.
+    QString WalkProgressText(OperationContext *ctx, const QString &verb,
+                             const QString &noun, qint64 done);
     // The table view's staged walk (see TableWalkContext): one callback
     // per round, the state machine in the context. The rounds ride the
     // engine seam (stage 1b-ii-3b); the replies arrive as the neutral

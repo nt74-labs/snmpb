@@ -102,11 +102,17 @@ public:
     explicit QueryModelBase(QObject *parent = nullptr);
 
     void setStatus(const QString &text, bool error = false);
+    // Long operations pulse this while they run. The view keeps its busy
+    // indicator visible for as long as the pulses arrive and hides it shortly
+    // after the last one, so every end path -- finished, failed, stopped,
+    // aborted -- clears it without having to know the indicator exists.
+    void pulseProgress() { emit progressChanged(); }
     QString status() const { return m_status; }
     bool statusIsError() const { return m_statusError; }
 
 signals:
     void statusChanged(const QString &text, bool error);
+    void progressChanged();
 
 private:
     QString m_status;
