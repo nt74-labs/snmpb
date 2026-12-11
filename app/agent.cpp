@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <QMessageBox>
 #include <QDate>
+#include <QDateTime>
 #include <QDialog>
 
 #include "mibview.h"
@@ -1498,6 +1499,20 @@ bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
             goto end;
         }
         ctx->walk_last_oid = next_seed;
+        /* Progress, so a two-minute walk is not a silent window: the status
+         * line the operator is already watching, and the busy bar the view
+         * shows for as long as those updates keep coming. Stop keeps working;
+         * a modal question here is what the walk must never do. */
+        {
+            const QString progress = WalkProgressText(ctx, tr("Walking"),
+                                                      tr("objects"),
+                                                      ctx->objects);
+            if (!progress.isEmpty())
+            {
+                results->setStatus(progress);
+                results->pulseProgress();
+            }
+        }
         return true;
     }
 
@@ -1580,6 +1595,39 @@ void Agent::EngineResponseDelivered(SnmpB::EngineEvent event,
     if (!AsyncCallbackEngine(event, pdu, detail, ctx))
         return;
     ContinueWalk(ctx);
+}
+
+// The progress line a running walk or table walk shows. Refreshes at most four
+// times a second: the status label is read, not measured, and one update per
+// page would be one per 25 objects. The rate is live, the elapsed time grows,
+// and past a threshold the line says how to get out -- the honest substitute
+// for a size estimate an SNMP agent cannot give.
+QString Agent::WalkProgressText(OperationContext *ctx, const QString &verb,
+                                const QString &noun, qint64 done)
+{
+    /* obj/row counts beyond this are where an operator needs to know that
+     * stopping is possible and normal, not a failure. */
+    const qint64 noisy = 5000;
+
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (ctx->started_ms == 0)
+        ctx->started_ms = now;
+    if ((ctx->progress_ms != 0) && ((now - ctx->progress_ms) < 250))
+        return QString();
+    ctx->progress_ms = now;
+
+    const qint64 ms = qMax<qint64>(1, now - ctx->started_ms);
+    const qint64 rate = qRound64((done * 1000.0) / ms);
+
+    QString text = tr("%1: %2 %3, %4/s, %5 s")
+                       .arg(verb)
+                       .arg(done)
+                       .arg(noun)
+                       .arg(rate)
+                       .arg(ms / 1000);
+    if (done >= noisy)
+        text += tr(" - large result, Esc stops it");
+    return text;
 }
 
 // The walk's next page: the seed the neutral body stored, the page
@@ -2378,6 +2426,17 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
 row_done:
     table->appendRow(ctx->instance, ctx->cells, ctx->raws);
     ctx->rows++;
+    /* Rows arrive one at a time here, so the count is the honest measure of
+     * how far a large table has got. Same status line, same busy bar. */
+    {
+        const QString progress = WalkProgressText(ctx, tr("Collecting"),
+                                                 tr("rows"), ctx->rows);
+        if (!progress.isEmpty())
+        {
+            table->setStatus(progress);
+            table->pulseProgress();
+        }
+    }
     ctx->cells.clear();
     ctx->raws.clear();
 

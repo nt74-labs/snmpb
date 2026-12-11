@@ -20,6 +20,7 @@ class QLabel;
 class QLineEdit;
 class QModelIndex;
 class QPoint;
+class QProgressBar;
 class QPushButton;
 class QStackedWidget;
 class QTableView;
@@ -98,6 +99,7 @@ private slots:
     void filterChanged(const QString &text);
     void hideErrorsChanged(bool hide);
     void statusChanged(const QString &text, bool error);
+    void showBusy();
     void updateCounts();
 
     void copySelection();
@@ -135,6 +137,8 @@ private:
     QTableView *m_results_view;
     QTableView *m_table_view;
     QTimer *m_resize;
+    QProgressBar *m_busy;
+    QTimer *m_busy_idle;
     QLabel *m_status;
     QLabel *m_counts;
     QueryDetailDialog *m_detail;
