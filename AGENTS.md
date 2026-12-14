@@ -40,7 +40,7 @@ When a change makes an ADR or doc wrong, fix the doc in the same change.
 | `cmake/`, `CMakePresets.json` | build configuration; presets carry all options |
 | `packaging/` | AppImage script and Windows MSI assets |
 | `mibs/` | bundled MIB modules |
-| `.github/workflows/` | `ci.yml` (build + test matrix), `appimage.yml` |
+| `.github/workflows/` | `release.yml` only: the tag-driven artefact build; the push gates live in `.gitlab-ci.yml` |
 
 ## Build and test
 

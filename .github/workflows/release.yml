@@ -3,18 +3,18 @@
 # them, and opens a draft GitHub release with checksums and the CHANGELOG
 # section as notes -- no manual step between tag and reviewable draft.
 #
-# The build recipes inside are verbatim copies of the green workflows
-# (ci.yml's windows and macos jobs, appimage.yml's container job).  They
-# are duplicated rather than refactored into shared workflow files on
-# purpose: ci.yml is verified on every push to main, and this file must
-# not put that at risk.  When a recipe changes, change both places; the
-# recipes list their pinned inputs inline.
+# This is the only workflow on GitHub, and it runs on a tag push alone.
+# Push and pull-request gating -- linux, linux-asan, windows and the
+# manual/translation audits -- runs on GitLab (see .gitlab-ci.yml).  GitHub
+# holds a private mirror of main and cuts the release artefacts here,
+# including the macOS DMG that no other host in this setup can build.  The
+# push recipes are gone rather than duplicated, so a build recipe changes in
+# exactly one place.
 #
-# Tag ownership lives here: ci.yml and appimage.yml run on pushes to
-# main only, and a tag therefore pays for exactly one build of each
-# artefact.  Tests run inside these jobs too -- a tag is cut from a
-# green main commit, but the artefacts a release ships must be built
-# and proven by this very run, not by an earlier, different build.
+# A tag therefore pays for exactly one build of each artefact.  Tests run
+# inside these jobs too -- a tag is cut from a green main commit, but the
+# artefacts a release ships must be built and proven by this very run, not
+# by an earlier, different build.
 #
 # Signing is deliberately absent: no code-signing certificates are
 # configured as repository secrets, so every step that would use one is
@@ -102,7 +102,7 @@ jobs:
           [ -n "$notes" ] || { echo "empty release notes" >&2; exit 1; }
 
           # The tag must point at a commit that is on main: a release
-          # never ships a state ci.yml has not certified.
+          # never ships a state the GitLab gates have not certified.
           git fetch --no-tags origin +main:refs/remotes/origin/main
           git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main ||
             { echo "tag $GITHUB_REF_NAME is not on main" >&2; exit 1; }
@@ -201,7 +201,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           # appimagetool stamps the squashfs with this epoch: the build
-          # becomes byte-reproducible for a given tree (same as appimage.yml).
+          # becomes byte-reproducible for a given tree.
           # Derived from the event timestamp rather than git: the job
           # container runs as a different user than the checkout, so git
           # refuses to read the repository (dubious ownership) and would
@@ -226,6 +226,7 @@ jobs:
             dist/*.AppImage
             dist/SHA256SUMS
           if-no-files-found: error
+          retention-days: 1
 
   windows:
     name: windows MSI (MSVC 2022, Qt 6.12)
@@ -254,7 +255,7 @@ jobs:
       - name: Resolve the vcpkg builtin-baseline
         shell: pwsh
         run: |
-          # Same guard as ci.yml: the manifest pins a builtin-baseline commit
+          # The manifest pins a builtin-baseline commit
           # that can be newer than the runner image's pre-installed vcpkg
           # checkout (or the checkout may be shallow); make it resolvable
           # first, or vcpkg dies with "baseline.json does not exist in that
@@ -357,6 +358,7 @@ jobs:
           name: SnmpB-win64-msi
           path: build/windows-release/*.msi
           if-no-files-found: error
+          retention-days: 1
 
   macos:
     name: macos dmg (Homebrew Qt 6.12)
@@ -404,6 +406,7 @@ jobs:
           name: SnmpB-macos-dmg
           path: build/macos-release/*.dmg
           if-no-files-found: error
+          retention-days: 1
 
   source:
     name: source archive
@@ -427,6 +430,7 @@ jobs:
             snmpb-*-source.tar.gz
             snmpb-*-source.tar.gz.sha256
           if-no-files-found: error
+          retention-days: 1
 
   release:
     name: draft release (checksums, notes, assets)
@@ -495,7 +499,7 @@ jobs:
       - name: Attest the release artefacts
         # Sigstore-signed provenance binding every release file to this
         # workflow run and commit; verifiable offline with
-        #   gh attestation verify <file> -R nt74/snmpb
+        #   gh attestation verify <file> -R nt74-labs/snmpb
         # Keyless: the runner's OIDC identity is exchanged for a
         # short-lived Sigstore certificate. The public-good Sigstore
         # instance only serves public repositories -- the GitHub private
