@@ -1037,7 +1037,7 @@ void Snmpb::AboutBox(bool)
         "&lt;<a href=\"mailto:snmpb1@gmail.com\">snmpb1@gmail.com</a>&gt; "
         "(original author)<br>"
         "Project home: "
-        "<a href=\"https://github.com/nt74/snmpb\">github.com/nt74/snmpb</a>. "
+        "<a href=\"https://github.com/nt74-labs/snmpb\">github.com/nt74-labs/snmpb</a>. "
         "Original project: "
         "<a href=\"https://sourceforge.net/projects/snmpb/\">SourceForge</a>, "
         "2004&ndash;2017.</p>"
@@ -1076,7 +1076,7 @@ void Snmpb::AboutBox(bool)
         "gnu.org/licenses/gpl-2.0</a>.</p>"
 
         "<p><b>Source</b><br>"
-        "github.com/nt74/snmpb</p>")
+        "github.com/nt74-labs/snmpb</p>")
 
         .arg(SNMPB_VERSION_STRING)
         .arg(NetSnmpRuntime::LibraryVersion())

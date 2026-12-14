@@ -10,7 +10,7 @@
 ## Reporting a vulnerability
 
 Do **not** open a public issue. Open a private security advisory on the
-project's GitHub repository (`github.com/nt74/snmpb`, Security tab, "Report a
+project's GitHub repository (`github.com/nt74-labs/snmpb`, Security tab, "Report a
 vulnerability") with:
 
 - affected version and platform,

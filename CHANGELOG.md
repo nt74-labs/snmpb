@@ -633,7 +633,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 - **The project home is the GitHub repository.** The installer
   metadata (`HOMEPAGE_URL`, `CPACK_PACKAGE_CONTACT`), and the About
-  box now point to `github.com/nt74/snmpb`, where this version lives;
+  box now point to `github.com/nt74-labs/snmpb`, where this version lives;
   the SourceForge page remains only as the credited 2004-2017 home of
   the original project.
 - **The test agent is renamed to the SnmpB Agent Simulator.** The name
