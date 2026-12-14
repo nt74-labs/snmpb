@@ -110,8 +110,8 @@ Keyless: the runner's OIDC identity is exchanged for a short-lived
 certificate, so there is nothing to rotate or leak. Anyone can verify a
 downloaded file against the repository:
 
-    gh attestation verify SnmpB-2.0.0-rc.2-win64.msi -R nt74/snmpb \
-        --signer-workflow nt74/snmpb/.github/workflows/release.yml
+    gh attestation verify SnmpB-2.0.0-rc.2-win64.msi -R nt74-labs/snmpb \
+        --signer-workflow nt74-labs/snmpb/.github/workflows/release.yml
 
 Pinning --signer-workflow is the CLI manual's recommendation: without it,
 any workflow in the repository could produce an attestation the check

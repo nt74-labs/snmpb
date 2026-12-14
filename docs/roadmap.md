@@ -1886,7 +1886,7 @@ so it is a container leg plus aarch64 tool pins and no code -- filed
 here as optional, deliberately not part of the 2.0.0 release.
 
 Done since the audit: `CPACK_PACKAGE_CONTACT` and `HOMEPAGE_URL` carry
-real values, and the About box names `github.com/nt74/snmpb` as the
+real values, and the About box names `github.com/nt74-labs/snmpb` as the
 project home, with SourceForge kept only as the original 2004-2017
 credit. Also done (2026-12-01): vcpkg binary cache, Qt archive cache
 and a cached dependency prefix on the Windows job, with the build steps
