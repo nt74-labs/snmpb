@@ -153,32 +153,40 @@ makes every icon vanish without an error.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs the presets on every push to `main`:
+The gates run on **GitLab** (`.gitlab-ci.yml`), on every push to `main`:
 
 | Job | Runner | What it proves |
 |---|---|---|
-| `linux` | ubuntu-24.04 | `ci-linux` preset: Qt 6.12, warnings-as-errors, CTest, then `tools/keyboard-audit.py` under Xvfb |
-| `linux-asan` | ubuntu-24.04 | `ci-linux-asan` preset with `tests/lsan.supp` |
-| `macos` | macos-latest | `ci-macos` preset against Homebrew Qt |
-| `windows` | windows-2022 | `windows-release` preset: MSVC, net-snmp built by `tools/netsnmp-build.cmd`, offscreen CTest |
-| `audit-ui` | ubuntu-24.04 | `tools/audit-ui.py`, static |
+| `linux` | `ubuntu:24.04` on k8s | `ci-linux` preset: Qt 6.12, warnings-as-errors, CTest, then `tools/keyboard-audit.py` under Xvfb |
+| `linux-asan` | `ubuntu:24.04` on k8s | `ci-linux-asan` preset with `tests/lsan.supp` |
+| `audits` | `python:3.12-slim` on k8s | `tools/manual-parity.py`, `tools/ts-audit.py`, `tools/audit-ui.py`, static |
+| `windows` | a Windows host tagged `windows` | `windows-release` preset: MSVC, net-snmp built by `tools/netsnmp-build.cmd`, offscreen CTest |
 
-`.github/workflows/appimage.yml` builds `SnmpB-<version>-<arch>.AppImage` and
-uploads it. The job runs in a **Debian 12 container** — the oldest glibc the
-release supports — so the artifact's loader requirement is the release's floor
-and not whatever the build host had. Everything the binary links is built or
-installed in that container:
+GitHub holds a private mirror of `main` and carries exactly one workflow,
+`.github/workflows/release.yml`, which runs on a `v*` tag and nowhere else. It
+builds the three release artefacts and the corresponding-source archive from
+the tagged commit and opens a draft release:
 
-* net-snmp from Debian 12 apt (5.9.3, meets the floor);
-* Qt 6.12 from the desktop archive, installed by `tools/qt-archive-install.sh`
+* the **AppImage**, in a **Debian 12 container** — the oldest glibc the release
+  supports — so the artifact's loader requirement is the release's floor and
+  not whatever the build host had. Everything the binary links is built or
+  installed in that container: net-snmp from Debian 12 apt (5.9.3, meets the
+  floor), Qt 6.12 from the desktop archive via `tools/qt-archive-install.sh`
   (Debian 12's own Qt is 6.4; the archive build is a RHEL 9 binary whose glibc
-  requirement is older than Debian 12's, so it links and runs there);
-* linuxdeploy, its Qt plugin and appimagetool at the release tags pinned in
-  the workflow.
+  requirement is older than Debian 12's, so it links and runs there), and
+  linuxdeploy, its Qt plugin and appimagetool at pinned, hash-checked tags.
+  The job finishes by booting the artifact headless under Xvfb — `--version`,
+  then a full start with `SNMPB_AUTO_QUIT_MS` — proving the bundle is
+  self-contained (no host Qt, no host net-snmp) before it is uploaded;
+* the **MSI** under MSVC 2022 with Qt 6.12, including the installed-tree
+  OpenSSL legacy-provider probe that proves SNMPv3 DES works from an
+  installed copy;
+* the **DMG** on `macos-15` against Homebrew Qt — the one artefact no host in
+  this setup can build otherwise;
+* the **source archive** for the corresponding-source obligation.
 
-The job finishes by booting the artifact headless under Xvfb — `--version`,
-then a full start with `SNMPB_AUTO_QUIT_MS` — proving the bundle is
-self-contained (no host Qt, no host net-snmp) before it is uploaded.
+Uploads are kept for one day and nothing is cached, so the repository's
+Actions storage stays at a few megabytes between releases.
 
 `tools/qt-archive-install.sh` is also the script to use on a machine that
 needs Qt 6.8+ outside a package manager (the Windows hand-setup did the same
