@@ -119,8 +119,12 @@ void MibLibrary::BuildUi()
     unloadButton->setToolTip(tr("Remove the module from the loaded set"));
     editButton = new QPushButton(tr("Edit"), this);
     editButton->setToolTip(tr("Open the module's file in the MIB editor"));
-    revealButton = new QPushButton(tr("Reveal"), this);
-    revealButton->setToolTip(tr("Show the file in the system file manager"));
+    // "Show in Folder" (the browser/industry wording): the action opens
+    // the containing directory in the system file manager -- it does not
+    // select the file, so "Reveal" would promise more than it does.
+    revealButton = new QPushButton(tr("Show in Folder"), this);
+    revealButton->setToolTip(tr("Open the folder that contains the file "
+                                "in the system file manager"));
     deleteButton = new QPushButton(tr("Delete"), this);
     deleteButton->setToolTip(tr("Move the file to the trash and unload the module"));
 

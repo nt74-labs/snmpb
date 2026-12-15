@@ -750,7 +750,7 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
     const QString modulePath = module ? module->Path() : QString();
 
     QAction *editMibAct = menu.addAction(tr("Edit MIB File"));
-    QAction *revealMibAct = menu.addAction(tr("Reveal MIB File"));
+    QAction *revealMibAct = menu.addAction(tr("Show MIB File in Folder"));
     editMibAct->setEnabled(!modulePath.isEmpty());
     revealMibAct->setEnabled(!modulePath.isEmpty());
 
