@@ -223,12 +223,12 @@ Inserisci l&apos;engine ID dell&apos;agente nel campo contesto SNMPv3 del profil
     <message>
         <location filename="../agent.cpp" line="1622"/>
         <source>%1: %2 %3, %4/s, %5 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 %3, %4/s, %5 s</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1629"/>
         <source> - large result, Esc stops it</source>
-        <translation type="unfinished"></translation>
+        <translation> - risultato esteso, Esc per interrompere</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2171"/>
@@ -238,12 +238,12 @@ Inserisci l&apos;engine ID dell&apos;agente nel campo contesto SNMPv3 del profil
     <message>
         <location filename="../agent.cpp" line="2432"/>
         <source>Collecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Raccolta</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2433"/>
         <source>rows</source>
-        <translation type="unfinished"></translation>
+        <translation>righe</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2464"/>
@@ -296,12 +296,12 @@ Inserisci l&apos;engine ID dell&apos;agente nel campo contesto SNMPv3 del profil
     <message>
         <location filename="../agent.cpp" line="1507"/>
         <source>Walking</source>
-        <translation type="unfinished"></translation>
+        <translation>Walk in corso</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1508"/>
         <source>objects</source>
-        <translation type="unfinished"></translation>
+        <translation>oggetti</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1530"/>
@@ -1171,7 +1171,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="166"/>
         <source>IPv6</source>
-        <translation type="unfinished"></translation>
+        <translation>IPv6</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="192"/>
@@ -1273,32 +1273,32 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../agentsimulator.cpp" line="607"/>
         <source>udp6 port %1</source>
-        <translation type="unfinished"></translation>
+        <translation>porta UDP6 %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="608"/>
         <source>udp6 port %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>porta UDP6%1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="612"/>
         <source>tcp6 port %1</source>
-        <translation type="unfinished"></translation>
+        <translation>porta TCP6 %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="613"/>
         <source>tcp6 port %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>porta TCP6%1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="621"/>
         <source>tls6 port %1</source>
-        <translation type="unfinished"></translation>
+        <translation>porta TLS6 %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="622"/>
         <source>tls6 port %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>porta TLS6%1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="630"/>
@@ -3393,12 +3393,12 @@ Sostituirlo?</translation>
     <message>
         <location filename="../miblibrary.cpp" line="125"/>
         <source>Show in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra nella cartella</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="126"/>
         <source>Open the folder that contains the file in the system file manager</source>
-        <translation type="unfinished"></translation>
+        <translation>Apri la cartella che contiene il file nel gestore file di sistema</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="128"/>
@@ -3777,7 +3777,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../mibview.cpp" line="753"/>
         <source>Show MIB File in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostra il file MIB nella cartella</translation>
     </message>
     <message>
         <source>Reveal MIB File</source>
@@ -5202,12 +5202,12 @@ Inserire l&apos;engine ID dell&apos;agente nel campo contesto SNMPv3 del profilo
     <message>
         <location filename="../netsnmptrapreceive.cpp" line="126"/>
         <source>; ports below 1024 need administrator privileges on Linux and macOS -- set another trap port in Preferences, for example 10162</source>
-        <translation type="unfinished"></translation>
+        <translation>; le porte inferiori a 1024 richiedono privilegi di amministratore su Linux e macOS -- impostare un'altra porta trap nelle Preferenze, per esempio 10162</translation>
     </message>
     <message>
         <location filename="../netsnmptrapreceive.cpp" line="130"/>
         <source>The trap listener %1 could not be bound: %2%3</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile associare il listener trap %1: %2%3</translation>
     </message>
     <message>
         <location filename="../netsnmptrapreceive.cpp" line="153"/>

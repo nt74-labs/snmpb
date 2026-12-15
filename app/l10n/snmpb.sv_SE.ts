@@ -223,12 +223,12 @@ Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     <message>
         <location filename="../agent.cpp" line="1622"/>
         <source>%1: %2 %3, %4/s, %5 s</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 %3, %4/s, %5 s</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1629"/>
         <source> - large result, Esc stops it</source>
-        <translation type="unfinished"></translation>
+        <translation> - stort resultat, Esc avbryter</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2171"/>
@@ -238,12 +238,12 @@ Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     <message>
         <location filename="../agent.cpp" line="2432"/>
         <source>Collecting</source>
-        <translation type="unfinished"></translation>
+        <translation>Samlar in</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2433"/>
         <source>rows</source>
-        <translation type="unfinished"></translation>
+        <translation>rader</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="2464"/>
@@ -296,12 +296,12 @@ Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     <message>
         <location filename="../agent.cpp" line="1507"/>
         <source>Walking</source>
-        <translation type="unfinished"></translation>
+        <translation>Går igenom</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1508"/>
         <source>objects</source>
-        <translation type="unfinished"></translation>
+        <translation>objekt</translation>
     </message>
     <message>
         <location filename="../agent.cpp" line="1530"/>
@@ -1171,7 +1171,7 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
     <message>
         <location filename="../agentsimulator.cpp" line="166"/>
         <source>IPv6</source>
-        <translation type="unfinished"></translation>
+        <translation>IPv6</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="192"/>
@@ -1273,32 +1273,32 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
     <message>
         <location filename="../agentsimulator.cpp" line="607"/>
         <source>udp6 port %1</source>
-        <translation type="unfinished"></translation>
+        <translation>udp6-port %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="608"/>
         <source>udp6 port %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>udp6-port%1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="612"/>
         <source>tcp6 port %1</source>
-        <translation type="unfinished"></translation>
+        <translation>tcp6-port %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="613"/>
         <source>tcp6 port %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>tcp6-port%1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="621"/>
         <source>tls6 port %1</source>
-        <translation type="unfinished"></translation>
+        <translation>tls6-port %1</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="622"/>
         <source>tls6 port %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>tls6-port%1: %2</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="630"/>
@@ -3393,12 +3393,12 @@ Vill du ersätta den?</translation>
     <message>
         <location filename="../miblibrary.cpp" line="125"/>
         <source>Show in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Visa i mapp</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="126"/>
         <source>Open the folder that contains the file in the system file manager</source>
-        <translation type="unfinished"></translation>
+        <translation>Öppna mappen som innehåller filen i systemets filhanterare</translation>
     </message>
     <message>
         <location filename="../miblibrary.cpp" line="128"/>
@@ -3777,7 +3777,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../mibview.cpp" line="753"/>
         <source>Show MIB File in Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Visa MIB-filen i mappen</translation>
     </message>
     <message>
         <source>Reveal MIB File</source>
@@ -5202,12 +5202,12 @@ Ange agentens engine ID i profilens SNMPv3-kontextfält.</translation>
     <message>
         <location filename="../netsnmptrapreceive.cpp" line="126"/>
         <source>; ports below 1024 need administrator privileges on Linux and macOS -- set another trap port in Preferences, for example 10162</source>
-        <translation type="unfinished"></translation>
+        <translation>; portar under 1024 kräver administratörsrättigheter i Linux och macOS -- ange en annan trap-port i Inställningar, till exempel 10162</translation>
     </message>
     <message>
         <location filename="../netsnmptrapreceive.cpp" line="130"/>
         <source>The trap listener %1 could not be bound: %2%3</source>
-        <translation type="unfinished"></translation>
+        <translation>Trap-lyssnaren %1 kunde inte bindas: %2%3</translation>
     </message>
     <message>
         <location filename="../netsnmptrapreceive.cpp" line="153"/>
