@@ -24,7 +24,10 @@
 
 namespace NetSnmpRuntime {
 
-// The legacy provider handle Shutdown unloads (see Init).
+// The legacy provider handle Shutdown unloads (see Init). The default
+// provider handle stays loaded for the process lifetime: unloading it
+// while the DRBG holds references would be the same trap the load
+// order fixed.
 #if OPENSSL_VERSION_NUMBER >= 0x30000000L
 static OSSL_PROVIDER *legacy_provider_ = nullptr;
 #endif
@@ -79,7 +82,20 @@ void Init(const QStringList &mibDirs)
     // system OpenSSL's own placement instead - AES needs no provider.
 #if OPENSSL_VERSION_NUMBER >= 0x30000000L
     if (qEnvironmentVariableIsSet("OPENSSL_MODULES"))
+    {
+        // Explicitly loading ANY provider switches off the implicit
+        // default-provider activation; the DRBG fetch inside the first
+        // RAND_bytes then finds no AES-CTR backing and fails for the
+        // rest of the process (the Windows/macOS profile saves died
+        // exactly there: "digital envelope routines::initialization
+        // error"). Activating "default" alongside restores it - the
+        // load order and the A/B measured on the Windows bench
+        // (randtest3.c, 2026-12-15) prove the pairing.
+        OSSL_PROVIDER *default_provider_ = OSSL_PROVIDER_load(nullptr,
+                                                              "default");
         legacy_provider_ = OSSL_PROVIDER_load(nullptr, "legacy");
+        Q_UNUSED(default_provider_)
+    }
 #endif
 
     init_snmp("snmpb");
