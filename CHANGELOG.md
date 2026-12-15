@@ -349,6 +349,34 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Queries against an unreachable agent now time out.** The engine's
+  pump walked net-snmp's global session list for the send deadline, but
+  a session opened through `snmp_sess_open` is not part of that list:
+  requests sent on it were never expired, so a GET against a dead
+  address or a closed port spun until the application was restarted.
+  The pump now runs `snmp_sess_timeout(session_)` in the same pass —
+  the "no response … after 3s × 1 retries" verdict fires on every
+  platform, verified live against a dead port on Linux, Windows and
+  macOS.
+- **Saving credentials works again on Windows and macOS bundles.**
+  Bundled builds set `OPENSSL_MODULES` and load the OpenSSL `legacy`
+  provider for the MIB compiler's pre-modern algorithms; that load
+  silently disables the default provider's implicit activation, so the
+  first `RAND_bytes` fails ("digital envelope routines::initialization
+  error") for the process lifetime. The AES key for the credential
+  envelopes could then never be created, and every save of `agents.ini`
+  and `usm_users.dat` was refused — while DPAPI and the Keychain
+  themselves were healthy — which read as persistence being broken on
+  both platforms; Linux, with no legacy load, always worked. The engine
+  now loads `default` alongside `legacy`; the round trip is verified
+  live on both platforms (envelope and file key created, a profile
+  survives an application restart).
+- **A privileged-port bind failure names the cause.** The trap receiver
+  binds UDP 162, which needs administrator privileges on Linux and
+  macOS; the failure text now says so and points at an unprivileged
+  alternative (for example port 10162 in Preferences) instead of a bare
+  "bind failed".
+
 - A fresh install starts with the full first-run MIB skeleton — the
   interface stack, host and entity inventory, the SNMPv3 framework
   remainder, RMON and the DISMAN modules — on every platform. The inherited
