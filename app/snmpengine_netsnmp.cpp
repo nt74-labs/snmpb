@@ -63,6 +63,7 @@ void NetSnmpEngine::Pump()
     // set is the real one, and its storage is the lfs_setptr member
     // the select and the read both take.
     netsnmp_large_fd_set fds;
+
     netsnmp_large_fd_set_init(&fds, FD_SETSIZE);
     NETSNMP_LARGE_FD_ZERO(&fds);
     int numfds = 0;
@@ -77,10 +78,16 @@ void NetSnmpEngine::Pump()
     netsnmp_large_fd_set_cleanup(&fds);
     if (!deadlines_suspended_)
     {
-        snmp_timeout();
+        // The sess_opened session is not in the library's global
+        // Sessions list, so the global snmp_timeout() walk never sees
+        // its requests: the deadline is the per-session call. (The
+        // dead-port measurement on 5.9.5.2 AND 5.9.4: "Query started"
+        // forever, zero resends - snmp_timeout() walked past this
+        // session every tick.) run_alarms stays: the library schedules
+        // timers of its own on the alarm queue.
+        snmp_sess_timeout(session_);
         run_alarms();
-    }
-}
+    }}
 
 void NetSnmpEngine::RearmPump()
 {

@@ -160,6 +160,11 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     transports_lay->addWidget(udp_on_);
     transports_lay->addWidget(tcp_on_);
     transports_lay->addWidget(tls_on_);
+    // One knob for all three listeners: the same port number serves
+    // both stacks (RFC 3417), so a per-transport IPv6 split would be
+    // three checkboxes that are always toggled together anyway.
+    v6_on_ = new QCheckBox(tr("IPv6"), this);
+    transports_lay->addWidget(v6_on_);
     form->addRow(tr("Transports"), transports_row);
     // 10162, not the RFC 6353 port 10161: the TCP listener defaults to
     // the same port number, and two TCP-based listeners cannot share it.
@@ -238,6 +243,8 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     connect(tcp_on_, &QCheckBox::toggled, this,
             &AgentSimulatorDialog::RestartListener);
     connect(tls_on_, &QCheckBox::toggled, this,
+            &AgentSimulatorDialog::RestartListener);
+    connect(v6_on_, &QCheckBox::toggled, this,
             &AgentSimulatorDialog::RestartListener);
     connect(tls_port_, &QSpinBox::valueChanged, this,
             &AgentSimulatorDialog::RestartListener);
@@ -461,6 +468,17 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     tls_ = new TlsListener(this);
     connect(tls_, &QTcpServer::newConnection, this,
             &AgentSimulatorDialog::AcceptTls);
+    // The IPv6 twins share the read/accept handlers: the wire protocol
+    // and the framing are address-family-blind (RFC 3417 s3).
+    udp6_ = new QUdpSocket(this);
+    connect(udp6_, &QUdpSocket::readyRead, this,
+            &AgentSimulatorDialog::ReadUdp);
+    tcp6_ = new QTcpServer(this);
+    connect(tcp6_, &QTcpServer::newConnection, this,
+            &AgentSimulatorDialog::AcceptTcp);
+    tls6_ = new TlsListener(this);
+    connect(tls6_, &QTcpServer::newConnection, this,
+            &AgentSimulatorDialog::AcceptTls);
     RestartListener();
 }
 
@@ -487,6 +505,9 @@ void AgentSimulatorDialog::RestartListener()
     udp_->close();
     tcp_->close();
     tls_->close();
+    udp6_->close();
+    tcp6_->close();
+    tls6_->close();
     // The maxLength above counts QChars, but the wire (and AgentProfile's
     // SetComm) count UTF-8 octets: a 255-character non-ASCII community
     // would exceed RFC 3584's bound. The red LED names the real limit.
@@ -519,7 +540,7 @@ void AgentSimulatorDialog::RestartListener()
     const bool tls_port_conflict = tls_on_->isChecked() &&
         tcp_on_->isChecked() && tcp == tls;
     if (tls_on_->isChecked() && !tls_port_conflict)
-        tls_state = TlsBind();
+        tls_state = TlsBind(tls_, QHostAddress::AnyIPv4);
 
     const bool udp_ok = udp_on_->isChecked() &&
                         udp_->bind(QHostAddress::AnyIPv4, udp);
@@ -527,6 +548,28 @@ void AgentSimulatorDialog::RestartListener()
                         tcp_->listen(QHostAddress::AnyIPv4, tcp);
     const bool tls_ok = tls_on_->isChecked() && !tls_port_conflict &&
                         tls_state.isEmpty();
+
+    // The IPv6 twins bind the same port numbers on the other stack;
+    // each keeps its own LED part so a failed ::1 bind does not dim
+    // the working IPv4 listeners. An explicit AnyIPv6 bind (V6ONLY)
+    // coexists with the IPv4 bind on every platform, Windows included.
+    const bool v6 = v6_on_->isChecked();
+    QString tls6_state;
+    bool udp6_ok = false;
+    bool tcp6_ok = false;
+    bool tls6_ok = false;
+    if (v6)
+    {
+        if (udp_on_->isChecked())
+            udp6_ok = udp6_->bind(QHostAddress::AnyIPv6, udp);
+        if (tcp_on_->isChecked())
+            tcp6_ok = tcp6_->listen(QHostAddress::AnyIPv6, tcp);
+        if (tls_on_->isChecked() && !tls_port_conflict)
+        {
+            tls6_state = TlsBind(tls6_, QHostAddress::AnyIPv6);
+            tls6_ok = tls6_state.isEmpty();
+        }
+    }
 
     // The status row is the agent's LED: every enabled transport is
     // listed with its port, green when bound, red with the reason when
@@ -559,6 +602,26 @@ void AgentSimulatorDialog::RestartListener()
                 : span(false, tr("tls port %1: %2")
                                  .arg(tls).arg(tls_state)));
     }
+    if (v6 && udp_on_->isChecked())
+        parts << (udp6_ok
+            ? span(true, tr("udp6 port %1").arg(udp))
+            : span(false, tr("udp6 port %1: %2")
+                              .arg(udp).arg(udp6_->errorString())));
+    if (v6 && tcp_on_->isChecked())
+        parts << (tcp6_ok
+            ? span(true, tr("tcp6 port %1").arg(tcp))
+            : span(false, tr("tcp6 port %1: %2")
+                              .arg(tcp).arg(tcp6_->errorString())));
+    if (v6 && tls_on_->isChecked())
+    {
+        if (tls_port_conflict)
+            ;   // the IPv4 TLS part above already names the conflict
+        else
+            parts << (tls6_ok
+                ? span(true, tr("tls6 port %1").arg(tls))
+                : span(false, tr("tls6 port %1: %2")
+                                 .arg(tls).arg(tls6_state)));
+    }
     if (parts.isEmpty())
     {
         // Every transport checkbox is off: nothing is listening, and the
@@ -570,7 +633,10 @@ void AgentSimulatorDialog::RestartListener()
     }
     const bool all_ok = (!udp_on_->isChecked() || udp_ok) &&
                         (!tcp_on_->isChecked() || tcp_ok) &&
-                        (!tls_on_->isChecked() || tls_ok);
+                        (!tls_on_->isChecked() || tls_ok) &&
+                        (!v6 || !udp_on_->isChecked() || udp6_ok) &&
+                        (!v6 || !tcp_on_->isChecked() || tcp6_ok) &&
+                        (!v6 || !tls_on_->isChecked() || tls6_ok);
     status_->setStyleSheet(all_ok
         ? "color: #2e7d32; font-weight: bold;"
         : "font-weight: bold;");
@@ -628,7 +694,8 @@ void AgentSimulatorDialog::showEvent(QShowEvent *)
 
 // Loads the certificate material and binds the TLS listener. Returns an
 // empty string on success, otherwise the reason (shown in the LED).
-QString AgentSimulatorDialog::TlsBind()
+QString AgentSimulatorDialog::TlsBind(QTcpServer *listener,
+                                      QHostAddress bind_address)
 {
     QFile cert_file(tls_cert_->text());
     if (tls_cert_->text().isEmpty() || !cert_file.open(QIODevice::ReadOnly))
@@ -677,11 +744,11 @@ QString AgentSimulatorDialog::TlsBind()
         return tr("a client CA bundle is needed to verify client "
                   "certificates");
     cfg.setPeerVerifyDepth(4);
-    static_cast<TlsListener *>(tls_)->cfg = cfg;
+    static_cast<TlsListener *>(listener)->cfg = cfg;
 
-    if (!tls_->listen(QHostAddress::AnyIPv4,
-                      static_cast<quint16>(tls_port_->value())))
-        return tls_->errorString();
+    if (!listener->listen(bind_address,
+                          static_cast<quint16>(tls_port_->value())))
+        return listener->errorString();
     Count(tr("TLS listening on port %1").arg(tls_port_->value()));
     return {};
 }

@@ -20,6 +20,7 @@
 #include <QDialog>
 #include <QElapsedTimer>
 #include <QHash>
+#include <QHostAddress>
 
 #include "agentsimsender.h"
 #include "agentsimsendwire.h"
@@ -98,7 +99,7 @@ private:
     void MirrorToFixtureLog(const QString &line);
     // Loads the TLS certificate material and binds the TLS listener;
     // empty return = bound, otherwise the reason for the LED.
-    QString TlsBind();
+    QString TlsBind(QTcpServer *listener, QHostAddress bind_address);
 
     // The sender's side (ADR 0010 stage 2): the widgets read into a
     // NotificationSpec; the session opens per destination/credential
@@ -126,6 +127,13 @@ private:
     // A TlsListener (defined in agentsimulator.cpp); held as the base
     // because the header must stay free of the TLS includes.
     QTcpServer *tls_ = nullptr;
+    // The IPv6 twins: one socket per stack (the trap receiver binds
+    // udp/udp6 the same way). Null-binding twins stay idle when the
+    // IPv6 checkbox is off; each reports its own bind result on the
+    // status row.
+    QUdpSocket *udp6_ = nullptr;
+    QTcpServer *tcp6_ = nullptr;
+    QTcpServer *tls6_ = nullptr;
     // SNMP over TCP has no framing (RFC 3417 s3): one message per
     // segment, but a sender may split it. Per-peer partial-message
     // buffers; TLS sockets (QSslSocket is a QTcpSocket) share the same
@@ -145,6 +153,9 @@ private:
     QCheckBox *tcp_on_ = nullptr;
     QCheckBox *tls_on_ = nullptr;
     QSpinBox *tls_port_ = nullptr;
+    // RFC 3417 s5 gives the transport a UDP port number; both stacks
+    // use the same one. Off by default: the rig's benches are IPv4.
+    QCheckBox *v6_on_ = nullptr;
     QLineEdit *tls_cert_ = nullptr;
     QLineEdit *tls_key_ = nullptr;
     QLineEdit *tls_pass_ = nullptr;

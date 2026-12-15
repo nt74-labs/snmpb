@@ -118,9 +118,19 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
             netsnmp_transport_open_server("snmptrap", spec.toLatin1());
         if (!transport)
         {
+            // A privileged port (the RFC 3413 default 162 on Linux/macOS)
+            // fails with EACCES/EPERM for a normal user; Windows has no
+            // port privilege wall, so there the text is still honest.
+            QString hint;
+            if (errno == EACCES || errno == EPERM)
+                hint = QObject::tr("; ports below 1024 need administrator "
+                                   "privileges on Linux and macOS -- set "
+                                   "another trap port in Preferences, for "
+                                   "example 10162");
             *error = QObject::tr("The trap listener %1 could not be bound: "
-                                 "%2")
-                         .arg(spec, QString::fromLatin1(strerror(errno)));
+                                 "%2%3")
+                         .arg(spec, QString::fromLatin1(strerror(errno)),
+                              hint);
             Stop();
             return false;
         }
