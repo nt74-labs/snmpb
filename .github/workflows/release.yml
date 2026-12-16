@@ -30,7 +30,7 @@ name: release
 
 on:
   push:
-    tags: ['v*']
+    tags: []
   # Manual escape hatch: Actions tab -> release -> Run workflow, select an
   # existing release tag to rebuild its artifacts.
   # The tag-push path with its guarded preflight stays the official one.
