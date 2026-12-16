@@ -355,7 +355,7 @@ void AgentProfileManager::ReadConfigFile ()
         newagent->SetTarget(QStringLiteral("127.0.0.1"),
                             QStringLiteral("161"));
         newagent->SetComms(QStringLiteral("public"),
-                           QStringLiteral("public"));
+                           QStringLiteral("private"));
         agents.append(newagent);
 
         name = QStringLiteral("localhostipv6");
@@ -364,7 +364,7 @@ void AgentProfileManager::ReadConfigFile ()
         ip6agent->SetTarget(QStringLiteral("::1"),
                             QStringLiteral("161"));
         ip6agent->SetComms(QStringLiteral("public"),
-                           QStringLiteral("public"));
+                           QStringLiteral("private"));
         agents.append(ip6agent);
     }
 }
@@ -764,10 +764,9 @@ void AgentProfileManager::Add()
     newagent->SetTarget("127.0.0.1", "161");
     newagent->SetTransport(AgentProfile::Transport::Udp);
     newagent->SetRetriesTimeout(1, 3);
-    // The read community stays the universal "public"; the write
-    // community stays empty, so a SET needs a deliberately typed string
-    // instead of shipping the textbook "private" default around.
-    newagent->SetComms("public", "");
+    // Read defaults to the universal "public", write to the conventional
+    // "private"; both are what SNMP guides and stock agents assume.
+    newagent->SetComms("public", "private");
     newagent->SetBulk(10, 0);
     newagent->SetUser("", 0);
     newagent->SetContext("", "");
