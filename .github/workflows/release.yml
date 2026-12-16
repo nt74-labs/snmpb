@@ -29,11 +29,9 @@
 name: release
 
 on:
-  push:
-    tags: []
-  # Manual escape hatch: Actions tab -> release -> Run workflow, select an
-  # existing release tag to rebuild its artifacts.
-  # The tag-push path with its guarded preflight stays the official one.
+  # Zero-burn gate: push triggers are disabled while the 2.0.0 artefacts are
+  # assembled by hand (an empty tags: [] would match ALL refs, not none).
+  # Restore "on: push: tags: ['v*']" for future releases.
   workflow_dispatch: {}
 
 concurrency:
