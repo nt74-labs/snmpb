@@ -757,10 +757,15 @@ void AgentSimulatorDialog::AcceptTls()
 {
     // Sockets are queued at TCP accept; the handshake then runs
     // asynchronously and the encrypted() signal opens the data path.
-    while (tls_->hasPendingConnections())
+    // Like AcceptTcp, the sender is the listening server (IPv4 or the
+    // IPv6 twin), so the same handler serves both stacks.
+    auto *server = qobject_cast<QTcpServer *>(sender());
+    if (!server)
+        return;
+    while (server->hasPendingConnections())
     {
         QSslSocket *socket =
-            qobject_cast<QSslSocket *>(tls_->nextPendingConnection());
+            qobject_cast<QSslSocket *>(server->nextPendingConnection());
         if (!socket)
             continue;
         connect(socket, &QSslSocket::encrypted, this, [this, socket]
@@ -816,23 +821,32 @@ void AgentSimulatorDialog::Count(const QString &line)
 
 void AgentSimulatorDialog::ReadUdp()
 {
-    while (udp_->hasPendingDatagrams())
+    // The IPv4 and IPv6 sockets share this handler: the sender is the
+    // socket whose datagrams are pending (the wire protocol is
+    // address-family-blind, RFC 3417 s3).
+    auto *socket = qobject_cast<QUdpSocket *>(sender());
+    if (!socket)
+        return;
+    while (socket->hasPendingDatagrams())
     {
         QByteArray datagram;
-        datagram.resize(int(udp_->pendingDatagramSize()));
+        datagram.resize(int(socket->pendingDatagramSize()));
         QHostAddress from;
         quint16 port = 0;
-        udp_->readDatagram(datagram.data(), datagram.size(), &from, &port);
-        Handle(datagram, [this, from, port](const QByteArray &answer)
-               { udp_->writeDatagram(answer, from, port); });
+        socket->readDatagram(datagram.data(), datagram.size(), &from, &port);
+        Handle(datagram, [socket, from, port](const QByteArray &answer)
+               { socket->writeDatagram(answer, from, port); });
     }
 }
 
 void AgentSimulatorDialog::AcceptTcp()
 {
-    while (tcp_->hasPendingConnections())
+    auto *server = qobject_cast<QTcpServer *>(sender());
+    if (!server)
+        return;
+    while (server->hasPendingConnections())
     {
-        QTcpSocket *socket = tcp_->nextPendingConnection();
+        QTcpSocket *socket = server->nextPendingConnection();
         connect(socket, &QObject::destroyed, this, &AgentSimulatorDialog::TcpGone);
         connect(socket, &QTcpSocket::disconnected, socket,
                 &QObject::deleteLater);
