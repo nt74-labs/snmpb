@@ -103,7 +103,7 @@ inline) found the facts this decision rests on:
      with net-snmp as the second adapter: USM/v3 (native engine probe;
      engineBoots/engineTime persistence as app/engineid.h already does), TCP,
      TLS/TSM. Golden walk parity against the snmp++ adapter; the TLS fixtures
-     and tests/tools/tls-probe are the TLS contract.
+     and the trap receiver's TLS paths are the TLS contract.
    - Stage 6 - Flip and excise. net-snmp becomes the default and only
      adapter. Delete tools/snmppp-build.sh, tools/snmppp-build.cmd,
      patches/snmp++/, app/snmpcompat.h, the snmp++ license entries and CI

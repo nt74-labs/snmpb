@@ -6,7 +6,10 @@
 - [ ] `project(SnmpB VERSION ...)` bumped — it is the single source of truth
 - [ ] AppStream `<release version=... date=...>` updated
 - [ ] `reuse lint` passes
-- [ ] `ci-*` preset green on Linux and macOS; Windows artefact built
+- [ ] `ci-*` preset green where the gates run: GitLab builds
+      linux/linux-asan/windows and the static audits; release.yml runs the
+      macOS preset at tag time. The `ci-macos` preset is for local
+      warnings-as-errors checks on a Mac, not a CI gate.
 - [ ] `ctest` green, including the integration suite
 - [ ] no new compiler warnings with `SNMPB_WARNINGS_AS_ERRORS=ON`
 - [ ] manual smoke test: launch, load IF-MIB, walk `system`, open a table,
@@ -110,7 +113,7 @@ Keyless: the runner's OIDC identity is exchanged for a short-lived
 certificate, so there is nothing to rotate or leak. Anyone can verify a
 downloaded file against the repository:
 
-    gh attestation verify SnmpB-2.0.0-rc.2-win64.msi -R nt74-labs/snmpb \
+    gh attestation verify SnmpB-2.0.0-win64.msi -R nt74-labs/snmpb \
         --signer-workflow nt74-labs/snmpb/.github/workflows/release.yml
 
 Pinning --signer-workflow is the CLI manual's recommendation: without it,

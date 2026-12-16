@@ -110,7 +110,7 @@ Runtime failures happen in two stages, and the message says which:
 | the request timed out, which cannot say which stage failed | `Could not establish the TLS context of profile "⟨name⟩":` then `The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343 engine-ID request:` `⟨reason⟩` then the two possibilities (connection never came up / agent does not answer `snmpEngineID.0`) and, if both check out, enter the engine ID manually |
 | engine ID learned, request failed | the request's own status line, with the transport's reason appended after an em dash |
 
-Transport reasons measured with `tests/tools/tls-probe` against the lab agent:
+Transport reasons measured against the lab agent's TLS paths:
 
 | Case | Reason |
 |---|---|

@@ -85,7 +85,7 @@ jobs:
             { echo "no AppStream <release> entry for $base" >&2; exit 1; }
 
           # A final tag needs its dated CHANGELOG section and must have
-          # emptied [Unreleased]; an rc draftspeaks from [Unreleased].
+          # emptied [Unreleased]; an rc draft speaks from [Unreleased].
           if [ "$pre" = false ]; then
             grep -qF "## [$tag] - " CHANGELOG.md ||
               { echo "CHANGELOG.md has no '## [$tag] - <date>' section" >&2; exit 1; }
@@ -389,7 +389,7 @@ jobs:
           esac
       - name: Configure, build, test
         run: |
-          cmake --preset macos-release \
+          cmake --preset macos-release
           cmake --build --preset macos-release --parallel "$(sysctl -n hw.ncpu)"
           ctest --preset macos-release --output-on-failure
 

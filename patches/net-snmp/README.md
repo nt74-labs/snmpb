@@ -24,3 +24,16 @@ carry the macro, so this closes an upstream inconsistency rather than adding
 anything new. The patch adds the missing macros in the header's own two-line
 style. `get_mib_parse_error_count` joined the list 2026-12-04: the fix-1
 diagnostics commit started calling it, and its MSVC link failed the same way.
+
+## 0002-win32-tsm-registration.patch (5.9.5.2)
+
+The win32 source tree wires the USM security model into the library's
+registration list (`init_usm()`/`shutdown_usm()` in
+`win32/snmpsm_init.h`/`snmpsm_shutdown.h`) but not the TSM (RFC 5591), so a
+TLS transport build links — the model exists — while `snmp_sess_open` with a
+`.tls` transport fails at session setup: no handler is registered for the
+security model. The patch adds `init_tsm()`/`shutdown_tsm()` beside the USM
+calls in the same two include files, mirroring what the Unix build gets from
+its configure-driven registration list. It is applied by
+`tools/netsnmp-build.cmd` only under `NETSNMP_WITH_SSL=1` (added 2026-12-05
+with that opt-in), so the plain win32 build keeps upstream behavior.

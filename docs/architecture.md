@@ -397,7 +397,7 @@ uses:
 | VACM as data (RFC 3415) | — | read/edit through ordinary requests |
 | Privacy: DES (RFC 3414), 3DES draft, AES-128 (RFC 3826) | yes | yes |
 | Privacy: AES-192/256 (de-facto key extension) | yes | yes |
-| Notifications (RFC 3413, 3418) | partially — `notify_register()` cannot read its socket in 4.0.x | trap/inform receiver on our own UDP sockets (`app/trapreceiver.cpp`), IPv4 + IPv6, INFORM answered |
+| Notifications (RFC 3413, 3418) | partially — `notify_register()` cannot read its socket in 4.0.x | trap/inform receiver on our own UDP sockets (`app/netsnmptrapreceive.cpp`), IPv4 + IPv6, INFORM answered |
 | Transport: UDP over IPv4/IPv6 (RFC 3417) | yes | yes |
 | Transport: TCP (RFC 3430) | yes (`TcpTransportMapping`, `TcpAddress`); client defects fixed by patch 0001 | yes — per-profile setting, v1/v2c/v3, GET/GETNEXT/GETBULK/WALK/TABLE/SET measured 2026-11-20 |
 | Transport: TLS over TCP (RFC 6353, updated by RFC 9456 for TLS 1.3), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`); client fixed by patches 0002-0005 | yes — per-profile, certificate identity, trust store, identity check and optional pin; measured 2026-11-20 |

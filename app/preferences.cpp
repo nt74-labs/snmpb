@@ -185,7 +185,7 @@ void Preferences::Execute ()
         // Two different kinds of change, with two different consequences:
         //
         // - the trap ports only affect the notification listeners, which the
-        //   application owns (app/trapreceiver.h), so they are re-opened in
+        //   application owns (app/netsnmptrapreceive.h), so they are re-opened in
         //   place -- no restart, and a port that is already taken is reported
         //   immediately instead of at the next start;
         // - the transport flags decide how the SNMP session itself was created,
