@@ -63,6 +63,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   not an instance; use Get Next, Bulk or Walk to reach the instances below
   it". Get Next, Get Bulk and Walk keep the OID verbatim: a node is a
   legal seed for all three.
+- **The agent simulator listens on IPv6.** The simulator dialog gains an
+  *IPv6* checkbox: ticking it binds the same query and trap ports on the
+  IPv6 wildcard addresses, so `udp6:[::1]:10161` and `tcp6:[::1]:10161`
+  answer alongside the IPv4 listeners, and the LED panel names the
+  family (`udp6 port 10161, tcp6 port 10161`). TLS binds its IPv6 twin
+  from the same checkbox; the certificate settings are shared with the
+  IPv4 TLS listener. One address family, one checkbox — a per-transport
+  split would ask a question the wire protocol cannot answer (RFC 3417
+  §3).
 ### Added
 
 - **The agent simulator sends traps and informs.** The simulator's
@@ -358,6 +367,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   the "no response … after 3s × 1 retries" verdict fires on every
   platform, verified live against a dead port on Linux, Windows and
   macOS.
+
+- **The simulator's IPv6 listeners serve requests now.** The IPv6
+  checkbox bound its sockets (the LED went green) but nothing was ever
+  read back: the shared read/accept handlers hardcoded the IPv4 socket
+  objects, so an IPv6 datagram fired `readyRead` at a handler that
+  polled the idle IPv4 socket, and the request starved. All three
+  handlers (`ReadUdp`, `AcceptTcp`, `AcceptTls`) now act on the socket
+  that raised the signal. Verified live on macOS with `snmpget` over
+  both `udp6:` and `tcp6:`; the TLS listener shares the fixed shape.
 - **Saving credentials works again on Windows and macOS bundles.**
   Bundled builds set `OPENSSL_MODULES` and load the OpenSSL `legacy`
   provider for the MIB compiler's pre-modern algorithms; that load
@@ -668,6 +686,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
   now matches the tool's purpose: a virtual device to exercise the
   manager against. Nothing about its behavior changes with the rename;
   the manual page follows the new name.
+- **The MIB library's "Reveal" action is now "Show in Folder".** The
+  action opens the folder containing the file; the old name suggested
+  it would select the file itself, which it never did. The new name
+  says what actually happens.
 - **The source reads like the Qt 6 / C++17 codebase it is.** A whole-tree
   syntax sweep (owner direction, after the comment-hygiene pass): all 90
   `NULL`s and `= 0` pointer defaults are `nullptr`, the ~680 `(void)`
