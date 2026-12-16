@@ -124,6 +124,11 @@ void TestNetAddress::problemNamesTheCause()
     // A literal is usable and produces no complaint.
     QVERIFY(NetAddress::DescribeProblem(QStringLiteral("192.0.2.10")).isEmpty());
     QVERIFY(NetAddress::DescribeProblem(QStringLiteral("::1")).isEmpty());
+    // The bracketed form is what people type out of a URL: the profile
+    // dialog's accept must take it too (it failed in the field once).
+    QVERIFY(NetAddress::DescribeProblem(QStringLiteral("[::1]")).isEmpty());
+    QCOMPARE(NetAddress::DescribeProblem(QStringLiteral("[::1]")),
+             NetAddress::DescribeProblem(QStringLiteral("::1")));
 }
 
 void TestNetAddress::unresolvableNameIsRefused()
