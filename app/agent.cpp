@@ -206,7 +206,7 @@ void Agent::StartTrapTimer()
 {
     // Legacy name from the polled design: notification reception does not go
     // through the session pump at all (see the comment at the top of
-    // app/trapreceiver.h), so there is nothing periodic to start. The trap
+    // app/netsnmptrapreceive.h), so there is nothing periodic to start. The trap
     // receiver changed its ports just now; re-derive the pump's wake-up
     // sources in case the change touched the session's fd set.
     engine->RearmPump();

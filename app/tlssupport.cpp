@@ -4,7 +4,7 @@
 // Platform socket headers, before anything that can pull in <windows.h>:
 // winsock2.h must come first on Windows or the build dies on redefined
 // struct sockaddr (the same guard netaddress.cpp and
-// trapreceiver.cpp already carry).
+// netsnmptrapreceive.cpp already carry).
 #ifdef _WIN32
 #  include <winsock2.h>
 #  include <ws2tcpip.h>

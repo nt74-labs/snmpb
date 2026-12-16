@@ -32,9 +32,9 @@ When a change makes an ADR or doc wrong, fix the doc in the same change.
 
 | Path | Contents |
 |---|---|
-| `app/` | the application; `agent.cpp` is the request engine, `trapreceiver.cpp` the notification listener, `netsnmp_backend.cpp` the MIB compiler adapter |
+| `app/` | the application; `agent.cpp` is the request engine, `netsnmptrapreceive.cpp` the notification listener, `netsnmp_backend.cpp` the MIB compiler adapter |
 | `tests/unit/` | Qt Test suites, run by `ctest` |
-| `tests/tools/` | protocol probes and lab drivers (USM matrix, TCP/TLS probes, echo responder) |
+| `tests/tools/` | test-support programs (`mibdump`, the SNMP echo responder used by the integration suites) |
 | `patches/net-snmp/` | patches applied to the pinned upstream net-snmp tarball; the set has a README |
 | `tools/` | dependency build scripts, UI/keyboard audits, icon and MIB utilities |
 | `cmake/`, `CMakePresets.json` | build configuration; presets carry all options |
@@ -52,8 +52,8 @@ ctest --preset linux-debug
 
 `cmake --list-presets` shows the presets valid on the host. Configuration
 goes in presets, not in `-D` flags on the command line. net-snmp is built
-from source into `$SNMPB_DEPS_PREFIX` (`tools/netsnmp-build.sh`,
-`tools/netsnmp-build.cmd`); see `BUILDING.md`.
+from source into `$SNMPB_DEPS_PREFIX` (`tools/netsnmp-build.cmd`); see
+`BUILDING.md`.
 
 Dependency builds and full app builds are heavy. Build on a machine meant for
 it (CI or a dedicated build host), not on a shared or interactive workstation.

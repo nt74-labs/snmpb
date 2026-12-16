@@ -4,14 +4,11 @@
 # Every gate this project has: Linux, Linux+ASan, the static audits, and
 # Windows.
 #
-# The Linux gates and the audits run on the internal shared runners, which are
-# Linux containers (tag: k8s). Windows needs a real Windows host, so it runs
-# on the project runner on the test rig (tag: windows): that host carries the
-# MSVC, Qt, net-snmp and OpenSSL the rig already builds with, and
-# tools/windows/ci-build.ps1 configures, builds and tests with that toolchain.
-#
-# The Linux steps are the lab's mirror.sh pair; a change to one belongs in
-# both places.
+# The Linux gates and the audits run on shared Linux runners (tag: k8s).
+# Windows needs a real Windows host, so it runs on a self-hosted runner
+# (tag: windows): that host carries the MSVC, Qt, net-snmp and OpenSSL the
+# project builds with, and tools/windows/ci-build.ps1 configures, builds and
+# tests with that toolchain.
 
 stages:
   - gate
@@ -41,13 +38,11 @@ variables:
       - qt-6.12.1
   before_script:
     - apt-get update -qq
-    # This list is the lab's container.sh, which builds this tree in this
-    # same image and is proven green for both presets. It is longer than
-    # the GitHub job's list because a runner image ships desktop libraries
-    # that a bare ubuntu:24.04 does not: the archive Qt links libQt6DBus
-    # against libdbus-1.so.3, and the xcb plugin the keyboard audit drives
-    # needs the full X client closure (a missing one exits the app before
-    # its window ever maps).
+    # The list is longer than the GitHub release job's because a runner
+    # image ships desktop libraries that a bare ubuntu:24.04 does not: the
+    # archive Qt links libQt6DBus against libdbus-1.so.3, and the xcb
+    # plugin the keyboard audit drives needs the full X client closure (a
+    # missing one exits the app before its window ever maps).
     - >
       apt-get install -y -qq --no-install-recommends
       build-essential cmake ninja-build pkg-config

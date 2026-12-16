@@ -34,6 +34,8 @@ committed:
 
 | Variable | Meaning |
 |---|---|
+| `SNMPB_DEPS_PREFIX` | prefix of a source-built dependency tree (net-snmp via `tools/netsnmp-build.cmd`, macOS Homebrew-installed MIB material); set by both CI workflows |
+| `PKG_CONFIG_PATH` | how pkg-config finds a non-system net-snmp (the macOS preset sets it to the Homebrew net-snmp) |
 | `HOMEBREW_PREFIX` | macOS only; defaults to `/opt/homebrew` |
 
 ## Debian / Ubuntu
@@ -49,8 +51,10 @@ with no extra configuration.
 
 net-snmp is required, not optional: without a MIB compiler SnmpB cannot resolve
 an OID, so configuration fails rather than producing a degraded build. There is
-no `SNMPB_WITH_LIBSMI` switch and no patch set: the vendored libsmi copy and the
-patches that used to live in `patches/` were removed in 2.0.0 (ADR 0001).
+no `SNMPB_WITH_LIBSMI` switch and no vendored libsmi: the libsmi copy and its
+patches were removed in 2.0.0 (ADR 0001). The net-snmp win32 patches in
+`patches/net-snmp/` are a different set — they fix the Windows build of
+upstream net-snmp itself (see that directory's README).
 
 ## macOS
 

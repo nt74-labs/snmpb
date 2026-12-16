@@ -42,12 +42,6 @@ SPDX-FileCopyrightText = "2004-2011 Martin Jolicoeur; 2026 SnmpB contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 
 [[annotations]]
-path = "app/icons/deemakdakshina/**"
-precedence = "aggregate"
-SPDX-FileCopyrightText = "Deemak Dakshina"
-SPDX-License-Identifier = "CC-BY-3.0"
-
-[[annotations]]
 path = "app/icons/ionicons/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Ionic Project"

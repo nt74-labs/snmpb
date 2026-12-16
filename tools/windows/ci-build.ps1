@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 SnmpB contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# The Windows gate, on the internal rig runner.
+# The Windows gate, on a self-hosted Windows runner.
 #
 # The rig already carries the toolchain these steps need (MSVC 2022, the
 # archive Qt 6.12.1, net-snmp and OpenSSL from vcpkg), so the job builds the
