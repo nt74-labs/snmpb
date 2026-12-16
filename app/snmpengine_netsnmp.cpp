@@ -87,7 +87,8 @@ void NetSnmpEngine::Pump()
         // timers of its own on the alarm queue.
         snmp_sess_timeout(session_);
         run_alarms();
-    }}
+    }
+}
 
 void NetSnmpEngine::RearmPump()
 {
