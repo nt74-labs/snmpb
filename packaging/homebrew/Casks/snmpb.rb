@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Homebrew cask for SnmpB — lives in a tap repo (e.g. github.com/nt74/homebrew-tap
 # at Casks/snmpb.rb) until the stable 2.0.0 is published and the repository is
 # public, at which point this file is the base for the PR to homebrew/cask.
