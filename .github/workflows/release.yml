@@ -121,8 +121,9 @@ jobs:
     container: debian:12@sha256:1d04200c2ece1d4d75a2a6f8e11ebce7d86a2ae28b34bb2c9cbb3ee9f4953e75
     env:
       SNMPB_DEPS_PREFIX: /opt/snmpb-deps
+      PKG_CONFIG_PATH: /opt/snmpb-deps/lib/pkgconfig
       QT_PREFIX: /opt/qt-6.12.1
-      LD_LIBRARY_PATH: /opt/qt-6.12.1/lib
+      LD_LIBRARY_PATH: /opt/qt-6.12.1/lib:/opt/snmpb-deps/lib
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -131,7 +132,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             build-essential cmake ninja-build pkg-config \
-            libsnmp-dev libssl-dev openssl zlib1g-dev \
+            libssl-dev openssl zlib1g-dev \
             libarchive-tools curl python3 ca-certificates git file appstream \
             libgl1 libegl1 libfontconfig1 libxkbcommon0 libxkbcommon-x11-0 \
             libxcb-cursor0 libglib2.0-0 libdbus-1-3 libdrm2 \
@@ -141,6 +142,10 @@ jobs:
             libxcb-render-util0 libxcb-shape0 libxcb-randr0 \
             libxcb-shm0 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 \
             xvfb xauth
+      - name: net-snmp 5.9.5.2 (source, same as MSI and DMG)
+        run: |
+          tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
+
       - name: Qt 6.12.1 (desktop archive)
         run: |
           tools/qt-archive-install.sh \
@@ -195,7 +200,7 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
           QMAKE: /opt/qt-6.12.1/bin/qmake6
-          LD_LIBRARY_PATH: /opt/qt-6.12.1/lib
+          LD_LIBRARY_PATH: /opt/qt-6.12.1/lib:/opt/snmpb-deps/lib
           QT_QPA_PLATFORM: offscreen
         run: |
           # appimagetool stamps the squashfs with this epoch: the build
