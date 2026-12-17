@@ -6,7 +6,7 @@
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QDir>
-
+#include <QFile>
 #include <QFileInfo>
 #include <QProcess>
 
@@ -16,9 +16,11 @@
 #ifdef Q_OS_LINUX
 #include <cerrno>
 #include <cstring>
+#include <linux/magic.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/statfs.h>
 #include <sys/un.h>
 #include <unistd.h>
 #endif
@@ -77,8 +79,49 @@ bool SpecIsPrivileged(const QString &spec)
 
 QString HelperPath()
 {
-    return QDir(QCoreApplication::applicationDirPath())
-        .filePath(QStringLiteral("snmpb-porthelper"));
+    const QString bundled =
+        QDir(QCoreApplication::applicationDirPath())
+            .filePath(QStringLiteral("snmpb-porthelper"));
+#ifdef Q_OS_LINUX
+    /* Root cannot reach a FUSE filesystem mounted by a normal user unless
+     * it was mounted with allow_other, and the AppImage runtime mounts
+     * without it: pkexec and sudo both fail the helper with "command not
+     * found" while the invoking user sees the file fine.  Stage the
+     * helper onto the user's regular cache filesystem and elevate that
+     * copy; it is refreshed whenever the bundled helper's size changes.
+     * (The staged copy is no wider a trust step than the AppDir one: an
+     * AppImage is entirely user-provided content to begin with.) */
+#ifndef FUSE_SUPER_MAGIC
+#define FUSE_SUPER_MAGIC 0x65735546
+#endif
+    struct statfs st;
+    if (QFileInfo(bundled).isExecutable()
+        && ::statfs(QCoreApplication::applicationDirPath()
+                        .toLocal8Bit().constData(),
+                    &st) == 0
+        && st.f_type == FUSE_SUPER_MAGIC)
+    {
+        const QString staged =
+            QDir(QStandardPaths::writableLocation(
+                     QStandardPaths::CacheLocation))
+                .filePath(QStringLiteral("bin/snmpb-porthelper"));
+        if (QFileInfo(staged).isExecutable()
+            && QFileInfo(staged).size() == QFileInfo(bundled).size())
+            return staged;
+        QDir().mkpath(QFileInfo(staged).absolutePath());
+        QFile::remove(staged);
+        if (QFile::copy(bundled, staged))
+        {
+            QFile::setPermissions(
+                staged,
+                QFile::ExeOwner | QFile::ReadOwner | QFile::WriteOwner
+                    | QFile::ExeGroup | QFile::ReadGroup
+                    | QFile::ExeOther | QFile::ReadOther);
+            return staged;
+        }
+    }
+#endif
+    return bundled;
 }
 
 void CloseAll()
