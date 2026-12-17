@@ -4,6 +4,26 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Listening on the standard trap port (162) from the AppImage now works
+  on all three elevation routes.** Two defects stopped it on Linux. The
+  helper shipped inside the AppImage's squashfs mount is invisible to
+  root — the AppImage runtime mounts its FUSE filesystem without
+  `allow_other`, so `pkexec` and `sudo` both failed the helper with
+  "command not found" while the invoking user saw the file fine — and the
+  helper is now staged onto the user's regular cache filesystem, with the
+  elevated run using that copy (refreshed whenever the bundled helper
+  changes size). And the sudo fallback, the GUI's own password dialog
+  used when no polkit agent answers, never worked at all: the helper
+  demands `PKEXEC_UID`, which only pkexec exports, so it exited before
+  binding even with a correctly typed password — it now accepts
+  `SUDO_UID`, sudo's equivalent, and applies the same socket-ownership
+  proof. Both are pinned by tests (an unidentified invoking user is
+  refused before any socket work; `SUDO_UID` reaches the socket stage).
+
 ## [2.0.0] - 2026-12-16
 
 ### Security
