@@ -312,8 +312,10 @@ private:
 
 
     // Opens the notification sockets from the current preferences. Returns
-    // false and fills error if one of them cannot be bound.
-    bool StartTrapReceiver(QString *error);
+    // false and fills error if one of them cannot be bound. allowElevation
+    // lets the Linux AppImage ask for the administrator password for a
+    // port below 1024; startup tries without prompting.
+    bool StartTrapReceiver(QString *error, bool allowElevation = false);
     void AddRejectedTrap(const SnmpB::EngineNotification &note);
 
 public slots:

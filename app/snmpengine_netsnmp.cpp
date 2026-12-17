@@ -3,6 +3,7 @@
 #include "snmpengine_netsnmp.h"
 #include "snmpengine_netsnmp_conv.h"
 #include "netsnmp_runtime.h"
+#include "privilegedports.h"
 
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
@@ -570,8 +571,9 @@ bool NetSnmpEngine::Listen(const QStringList &specs,
     // tolerated the double bind, which is why only the Windows rig
     // caught it).
     receiver_ = std::make_unique<NetSnmpTrapReceiver>();
+    const QHash<QString, int> prebound = PrivilegedPorts::TakeAll();
     return receiver_->Listen(specs, users, std::move(callback), cbdata,
-                             error);
+                             error, prebound);
 }
 
 void NetSnmpEngine::Unlisten()

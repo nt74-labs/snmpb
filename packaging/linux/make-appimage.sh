@@ -96,6 +96,14 @@ linuxdeploy \
 # incorrectly; fail loudly instead of shipping a directory that is not runnable.
 [ -x "$appdir/AppRun" ] || die "linuxdeploy produced no AppRun"
 
+# The privileged trap-port helper is installed beside snmpb, but linuxdeploy
+# is only given snmpb as --executable; strip the helper here so its debug
+# info does not ship in the AppImage.
+helper="$appdir/usr/bin/snmpb-porthelper"
+if [ -f "$helper" ] && command -v strip >/dev/null 2>&1; then
+    strip --strip-all "$helper" || die "could not strip snmpb-porthelper"
+fi
+
 # libnetsnmp is not installed by default on desktop distributions, so an
 # AppImage that links it from the host works on the build machine and fails
 # everywhere else.  linuxdeploy's exclusion list has changed over time; assert

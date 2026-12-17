@@ -355,6 +355,13 @@ versioning follows [Semantic Versioning](https://semver.org/).
   `SNMP-USER-BASED-SM-MIB` alongside MIB-II, `IF-MIB` and the SNMPv3 framework
   modules. A first walk against an unconfigured server or switch resolves
   without a module load on every OID; everything else still loads on demand.
+- **The Linux AppImage binds the standard trap port 162 through the
+  administrator prompt.** Enabling Tools -> Trap Receiver on a port below
+  1024 runs a small helper through pkexec (polkit's password dialog) that
+  binds the UDP sockets and hands the descriptors back; the GUI stays
+  unprivileged, and a cancelled prompt or missing pkexec leaves the old
+  "set another trap port" message. The release AppImage also builds
+  net-snmp 5.9.5.2 from source, the version the MSI and the DMG ship.
 
 ### Fixed
 

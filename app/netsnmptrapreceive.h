@@ -15,6 +15,7 @@
 #ifndef NETSNMPTRAPRECEIVE_H
 #define NETSNMPTRAPRECEIVE_H
 
+#include <QHash>
 #include <QTimer>
 #include <QVector>
 
@@ -42,9 +43,14 @@ public:
      * spike S6; a trap from an engine we hold no user for is rejected by
      * the library and never reaches `callback`). False with *error filled
      * when a spec cannot be bound; a user that cannot be seeded only
-     * warns. */
+     * warns.
+     * `prebound` carries UDP descriptors already bound by the privileged
+     * helper (Linux AppImage), keyed by spec.  Listen takes ownership of
+     * every descriptor in the map: the one for a spec becomes that
+     * listener's socket, leftovers are closed even on failure. */
     bool Listen(const QStringList &specs, const QVector<EngineUsmUser> &users,
-                TrapFn callback, void *cbdata, QString *error);
+                TrapFn callback, void *cbdata, QString *error,
+                const QHash<QString, int> &prebound = QHash<QString, int>());
     void Stop();
     bool IsRunning() const;
     /* The bound listeners, comma-joined ("udp:162, udp6:162"). */
