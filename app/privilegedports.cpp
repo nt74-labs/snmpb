@@ -4,19 +4,19 @@
 #include "privilegedports.h"
 
 #include <QByteArray>
-#include <QVector>
-
 #include <QCoreApplication>
 #include <QDir>
-#include <QEventLoop>
+
 #include <QFileInfo>
 #include <QProcess>
-#include <QSocketNotifier>
+
 #include <QStandardPaths>
+#include <QVector>
 
 #ifdef Q_OS_LINUX
 #include <cerrno>
 #include <cstring>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
@@ -108,82 +108,207 @@ QString Tr(const char *text)
     return QCoreApplication::translate("PrivilegedPorts", text);
 }
 
-/* Wait for the helper to connect to our Unix socket, or for the pkexec
- * process to end (the password dialog was dismissed or refused).  The
- * nested event loop keeps the desktop responsive while the polkit agent
- * shows its own dialog. */
+QString FindExecutableAny(const QString &name,
+                          const QStringList &fallbacks)
+{
+    const QString onPath = QStandardPaths::findExecutable(name);
+    if (!onPath.isEmpty())
+        return onPath;
+    for (const QString &candidate : fallbacks)
+    {
+        if (QFileInfo(candidate).isExecutable())
+            return candidate;
+    }
+    return QString();
+}
+
+QString LastLine(const QByteArray &output)
+{
+    const QStringList lines =
+        QString::fromLocal8Bit(output).trimmed().split(QLatin1Char('\n'),
+                                                      Qt::SkipEmptyParts);
+    return lines.isEmpty() ? QString() : lines.last().trimmed();
+}
+
+/* Wait for the helper to connect to our Unix socket, or for the
+ * elevating process to end (the password dialog was dismissed, sudo
+ * refused, no agent was available).  Polling (not QProcess signals)
+ * avoids the race where a fast failure finishes before a nested event
+ * loop connects its handlers. */
 bool ReceiveHelperConnection(int listen_fd, QProcess &proc, int *conn_fd,
                              int *exit_code, QByteArray *proc_output)
 {
-    QEventLoop loop;
-    int accepted = -1;
-    bool proc_finished = false;
-
-    QSocketNotifier notifier(listen_fd, QSocketNotifier::Read);
-    QObject::connect(&notifier, &QSocketNotifier::activated, &loop,
-                     [&]()
-                     {
-                         accepted = ::accept4(listen_fd, nullptr, nullptr,
-                                              SOCK_CLOEXEC);
-                         if (accepted >= 0)
-                             loop.quit();
-                     });
-    QObject::connect(&proc, &QProcess::finished, &loop,
-                     [&](int code, QProcess::ExitStatus)
-                     {
-                         if (accepted < 0)
-                             accepted = ::accept4(listen_fd, nullptr, nullptr,
-                                                  SOCK_CLOEXEC);
-                         proc_finished = true;
-                         *exit_code = code;
-                         loop.quit();
-                     });
-    QObject::connect(&proc, &QProcess::errorOccurred, &loop,
-                     [&](QProcess::ProcessError)
-                     {
-                         if (accepted < 0)
-                             accepted = ::accept4(listen_fd, nullptr, nullptr,
-                                                  SOCK_CLOEXEC);
-                         proc_finished = true;
-                         loop.quit();
-                     });
-
-    loop.exec();
-    *conn_fd = accepted;
-    if (proc_finished)
-        *proc_output = proc.readAllStandardOutput();
-    return accepted >= 0;
+    for (;;)
+    {
+        struct pollfd pfd;
+        pfd.fd = listen_fd;
+        pfd.events = POLLIN;
+        pfd.revents = 0;
+        if (::poll(&pfd, 1, 0) > 0 && (pfd.revents & POLLIN) != 0)
+        {
+            const int accepted =
+                ::accept4(listen_fd, nullptr, nullptr, SOCK_CLOEXEC);
+            if (accepted >= 0)
+            {
+                *conn_fd = accepted;
+                return true;
+            }
+        }
+        if (proc.waitForFinished(50))
+        {
+            // The helper may have connected and exited just before the
+            // process ended; take one last look at the queue.
+            pfd.revents = 0;
+            if (::poll(&pfd, 1, 0) > 0 && (pfd.revents & POLLIN) != 0)
+            {
+                const int accepted =
+                    ::accept4(listen_fd, nullptr, nullptr, SOCK_CLOEXEC);
+                if (accepted >= 0)
+                {
+                    *conn_fd = accepted;
+                    return true;
+                }
+            }
+            *exit_code = proc.exitCode();
+            *proc_output = proc.readAllStandardOutput();
+            return false;
+        }
+    }
 }
 
-
-bool PkexecMessage(int exit_code, const QByteArray &output, QString *error)
+enum class AttemptKind
 {
-    if (exit_code == 126)
+    Connected,
+    Cancelled,
+    Failed
+};
+
+struct Attempt
+{
+    AttemptKind kind = AttemptKind::Failed;
+    int conn_fd = -1;
+    int exit_code = -1;
+    QByteArray output;
+};
+
+Attempt RunHelperProcess(const QString &program, const QStringList &args,
+                         int listen_fd, const QByteArray &stdin_data,
+                         bool write_stdin)
+{
+    Attempt attempt;
+    QProcess proc;
+    proc.setProcessChannelMode(QProcess::MergedChannels);
+    proc.setProgram(program);
+    proc.setArguments(args);
+    proc.start();
+    if (!proc.waitForStarted(5000))
     {
-        *error = Tr("Authentication was cancelled; the notification "
-                    "receiver was not started on the privileged port.");
-        return true;
+        attempt.output = proc.errorString().toLocal8Bit();
+        return attempt;
     }
-    if (exit_code == 127)
+    if (write_stdin)
     {
-        *error = Tr("The administrator password could not be obtained; the "
-                    "notification receiver was not started on the privileged "
-                    "port.");
-        return true;
+        proc.write(stdin_data);
+        proc.closeWriteChannel();
     }
-    const QString text = QString::fromLocal8Bit(output).trimmed();
-    if (!text.isEmpty())
+
+    const bool connected = ReceiveHelperConnection(
+        listen_fd, proc, &attempt.conn_fd, &attempt.exit_code,
+        &attempt.output);
+    if (connected)
     {
-        *error = Tr("The privileged trap port could not be opened: %1")
-                     .arg(text);
-        return true;
+        if (!proc.waitForFinished(2000))
+        {
+            proc.kill();
+            proc.waitForFinished(1000);
+        }
+        attempt.kind = AttemptKind::Connected;
+        return attempt;
     }
-    return false;
+
+    if (!proc.waitForFinished(2000))
+    {
+        proc.kill();
+        proc.waitForFinished(1000);
+    }
+    attempt.output += proc.readAllStandardOutput();
+    if (attempt.exit_code == 126)
+        attempt.kind = AttemptKind::Cancelled;
+    return attempt;
+}
+
+bool AdoptConnection(int conn_fd, const QStringList &privileged,
+                     QString *error)
+{
+    struct ucred cred;
+    socklen_t cred_len = sizeof(cred);
+    if (::getsockopt(conn_fd, SOL_SOCKET, SO_PEERCRED, &cred, &cred_len) != 0
+        || cred.uid != 0)
+    {
+        ::close(conn_fd);
+        *error = Tr("The privileged-port helper did not run as root.");
+        return false;
+    }
+
+    char buf[512] = {0};
+    struct iovec iov;
+    iov.iov_base = buf;
+    iov.iov_len = sizeof(buf) - 1;
+    char control[CMSG_SPACE(sizeof(int) * 8)];
+    std::memset(control, 0, sizeof(control));
+    struct msghdr msg;
+    std::memset(&msg, 0, sizeof(msg));
+    msg.msg_iov = &iov;
+    msg.msg_iovlen = 1;
+    msg.msg_control = control;
+    msg.msg_controllen = sizeof(control);
+
+    const ssize_t received = ::recvmsg(conn_fd, &msg, MSG_CMSG_CLOEXEC);
+    ::close(conn_fd);
+    if (received <= 0)
+    {
+        *error = Tr("The privileged-port helper closed the connection without "
+                    "an answer.");
+        return false;
+    }
+    buf[received] = '\0';
+
+    QVector<int> fds;
+    for (struct cmsghdr *cmsg = CMSG_FIRSTHDR(&msg); cmsg;
+         cmsg = CMSG_NXTHDR(&msg, cmsg))
+    {
+        if (cmsg->cmsg_level != SOL_SOCKET || cmsg->cmsg_type != SCM_RIGHTS)
+            continue;
+        const int count = static_cast<int>(
+            (cmsg->cmsg_len - CMSG_LEN(0)) / sizeof(int));
+        const int *data =
+            reinterpret_cast<const int *>(CMSG_DATA(cmsg));
+        for (int i = 0; i < count; ++i)
+            fds.append(data[i]);
+    }
+
+    const QString reply = QString::fromLocal8Bit(buf).trimmed();
+    if (!reply.startsWith(QStringLiteral("OK")) ||
+        fds.size() != privileged.size())
+    {
+        for (const int fd : fds)
+            ::close(fd);
+        if (reply.startsWith(QStringLiteral("ERR:")))
+            *error = reply.mid(4);
+        else
+            *error = Tr("The privileged trap port could not be opened.");
+        return false;
+    }
+
+    for (int i = 0; i < privileged.size(); ++i)
+        acquired.insert(privileged.at(i), fds.at(i));
+    return true;
 }
 
 }  // namespace
 
-bool Acquire(const QStringList &specs, QString *error)
+bool Acquire(const QStringList &specs, QString *error,
+             const PasswordPrompt &askPassword)
 {
     CloseAll();
 
@@ -202,15 +327,6 @@ bool Acquire(const QStringList &specs, QString *error)
         *error = Tr("The privileged-port helper is missing from this "
                     "installation; set another trap port in Preferences, for "
                     "example 10162.");
-        return false;
-    }
-    const QString pkexec = QStandardPaths::findExecutable(
-        QStringLiteral("pkexec"));
-    if (pkexec.isEmpty())
-    {
-        *error = Tr("pkexec is not available, so the privileged trap port "
-                    "cannot be opened; set another trap port in Preferences, "
-                    "for example 10162.");
         return false;
     }
 
@@ -260,112 +376,123 @@ bool Acquire(const QStringList &specs, QString *error)
         return false;
     }
 
-    QProcess proc;
-    proc.setProcessChannelMode(QProcess::MergedChannels);
-    proc.setProgram(pkexec);
-    proc.setArguments(QStringList() << helper << sock_path << privileged);
-    proc.start();
-    if (!proc.waitForStarted(5000))
+    struct ListenerCleanup
     {
-        *error = Tr("pkexec could not be started: %1").arg(proc.errorString());
-        ::close(listen_fd);
-        ::unlink(path_bytes.constData());
-        return false;
-    }
-
-    int conn_fd = -1;
-    int exit_code = -1;
-    QByteArray proc_output;
-    const bool connected = ReceiveHelperConnection(
-        listen_fd, proc, &conn_fd, &exit_code, &proc_output);
-    ::close(listen_fd);
-    ::unlink(path_bytes.constData());
-
-    if (!connected)
-    {
-        if (!proc.waitForFinished(2000))
-            proc.kill();
-        proc_output += proc.readAllStandardOutput();
-        if (!PkexecMessage(exit_code, proc_output, error))
-            *error = Tr("The privileged-port helper did not start; set "
-                        "another trap port in Preferences, for example "
-                        "10162.");
-        return false;
-    }
-
-    struct ucred cred;
-    socklen_t cred_len = sizeof(cred);
-    if (::getsockopt(conn_fd, SOL_SOCKET, SO_PEERCRED, &cred, &cred_len) != 0
-        || cred.uid != 0)
-    {
-        ::close(conn_fd);
-        *error = Tr("The privileged-port helper did not run as root.");
-        return false;
-    }
-
-    char buf[512] = {0};
-    struct iovec iov;
-    iov.iov_base = buf;
-    iov.iov_len = sizeof(buf) - 1;
-    char control[CMSG_SPACE(sizeof(int) * 8)];
-    std::memset(control, 0, sizeof(control));
-    struct msghdr msg;
-    std::memset(&msg, 0, sizeof(msg));
-    msg.msg_iov = &iov;
-    msg.msg_iovlen = 1;
-    msg.msg_control = control;
-    msg.msg_controllen = sizeof(control);
-
-    const ssize_t received = ::recvmsg(conn_fd, &msg, MSG_CMSG_CLOEXEC);
-    if (received <= 0)
-    {
-        ::close(conn_fd);
-        proc.waitForFinished(2000);
-        *error = Tr("The privileged-port helper closed the connection without "
-                    "an answer.");
-        return false;
-    }
-    buf[received] = '\0';
-
-    QVector<int> fds;
-    for (struct cmsghdr *cmsg = CMSG_FIRSTHDR(&msg); cmsg;
-         cmsg = CMSG_NXTHDR(&msg, cmsg))
-    {
-        if (cmsg->cmsg_level != SOL_SOCKET || cmsg->cmsg_type != SCM_RIGHTS)
-            continue;
-        const int count = static_cast<int>(
-            (cmsg->cmsg_len - CMSG_LEN(0)) / sizeof(int));
-        const int *data =
-            reinterpret_cast<const int *>(CMSG_DATA(cmsg));
-        for (int i = 0; i < count; ++i)
-            fds.append(data[i]);
-    }
-    ::close(conn_fd);
-    proc.waitForFinished(2000);
-
-    const QString reply = QString::fromLocal8Bit(buf).trimmed();
-    if (!reply.startsWith(QStringLiteral("OK")) ||
-        fds.size() != privileged.size())
-    {
-        for (const int fd : fds)
+        int fd;
+        QByteArray path;
+        ~ListenerCleanup()
+        {
             ::close(fd);
-        if (reply.startsWith(QStringLiteral("ERR:")))
-            *error = reply.mid(4);
-        else
-            *error = Tr("The privileged trap port could not be opened.");
+            ::unlink(path.constData());
+        }
+    } cleanup{listen_fd, path_bytes};
+
+    QString last_error;
+    const QString pkexec = FindExecutableAny(
+        QStringLiteral("pkexec"),
+        {QStringLiteral("/usr/bin/pkexec"),
+         QStringLiteral("/usr/sbin/pkexec"),
+         QStringLiteral("/bin/pkexec"),
+         QStringLiteral("/sbin/pkexec")});
+    if (!pkexec.isEmpty())
+    {
+        // --disable-internal-agent: without a registered polkit agent
+        // pkexec's own textual agent blocks on /dev/tty, which the GUI
+        // cannot show (the menu action looks hung).  Fail fast there and
+        // fall back to the sudo password dialog below.
+        const QStringList args =
+            QStringList() << QStringLiteral("--disable-internal-agent")
+                          << helper << sock_path << privileged;
+        Attempt attempt = RunHelperProcess(pkexec, args, listen_fd,
+                                           QByteArray(), false);
+        if (attempt.kind == AttemptKind::Connected)
+            return AdoptConnection(attempt.conn_fd, privileged, error);
+        if (attempt.exit_code == 126)
+        {
+            *error = Tr("Authentication was cancelled; the notification "
+                        "receiver was not started on the privileged port.");
+            return false;
+        }
+        last_error = LastLine(attempt.output);
+    }
+
+    // No usable polkit agent (or no pkexec): ask through sudo, with our
+    // own password dialog fed over sudo's stdin.  Cached sudo credentials
+    // are tried first so no dialog appears when sudo already has them.
+    const QString sudo = FindExecutableAny(
+        QStringLiteral("sudo"),
+        {QStringLiteral("/usr/bin/sudo"), QStringLiteral("/bin/sudo"),
+         QStringLiteral("/usr/sbin/sudo"), QStringLiteral("/sbin/sudo")});
+    if (sudo.isEmpty())
+    {
+        *error = last_error.isEmpty()
+                     ? Tr("No password prompt is available: pkexec has no "
+                          "authentication agent and sudo was not found; set "
+                          "another trap port in Preferences, for example "
+                          "10162.")
+                     : last_error;
         return false;
     }
 
-    for (int i = 0; i < privileged.size(); ++i)
-        acquired.insert(privileged.at(i), fds.at(i));
-    return true;
+    {
+        const QStringList args =
+            QStringList() << QStringLiteral("-n") << helper << sock_path
+                          << privileged;
+        Attempt attempt = RunHelperProcess(sudo, args, listen_fd,
+                                           QByteArray(), false);
+        if (attempt.kind == AttemptKind::Connected)
+        {
+            return AdoptConnection(attempt.conn_fd, privileged, error);
+        }
+    }
+
+    const QString prompt =
+        Tr("Enter your administrator password to let SnmpB listen on the "
+           "privileged trap port.");
+    bool ok = false;
+    QString password;
+    if (askPassword)
+        password = askPassword(prompt, &ok);
+    if (!askPassword || !ok)
+    {
+        *error = Tr("Authentication was cancelled; the notification receiver "
+                    "was not started on the privileged port.");
+        return false;
+    }
+
+    QByteArray stdin_data = password.toUtf8();
+    stdin_data.append('\n');
+    password.fill(QChar());
+    const QStringList args =
+        QStringList() << QStringLiteral("-S") << QStringLiteral("-p")
+                      << QString() << QStringLiteral("--") << helper
+                      << sock_path << privileged;
+    Attempt attempt = RunHelperProcess(sudo, args, listen_fd, stdin_data,
+                                       true);
+    stdin_data.fill('\0');
+    if (attempt.kind == AttemptKind::Connected)
+    {
+        return AdoptConnection(attempt.conn_fd, privileged, error);
+    }
+
+    const QString detail = LastLine(attempt.output);
+    if (detail.isEmpty())
+        *error = Tr("The administrator password could not be obtained; the "
+                    "notification receiver was not started on the privileged "
+                    "port.");
+    else
+        *error = Tr("The administrator password could not be obtained: %1")
+                     .arg(detail);
+    return false;
 }
 
 #else  // !Q_OS_LINUX
 
-bool Acquire(const QStringList &specs, QString *error)
+bool Acquire(const QStringList &specs, QString *error,
+             const PasswordPrompt &askPassword)
 {
     Q_UNUSED(specs)
+    Q_UNUSED(askPassword)
     if (error)
         error->clear();
     return true;

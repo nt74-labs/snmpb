@@ -359,9 +359,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
   administrator prompt.** Enabling Tools -> Trap Receiver on a port below
   1024 runs a small helper through pkexec (polkit's password dialog) that
   binds the UDP sockets and hands the descriptors back; the GUI stays
-  unprivileged, and a cancelled prompt or missing pkexec leaves the old
-  "set another trap port" message. The release AppImage also builds
-  net-snmp 5.9.5.2 from source, the version the MSI and the DMG ship.
+  unprivileged. When no polkit agent answers, pkexec does not fall back to
+  a hidden terminal prompt (`--disable-internal-agent`) and SnmpB asks for
+  the password in its own dialog and runs the helper through sudo instead;
+  a cancelled prompt leaves the old "set another trap port" message. The
+  release AppImage also builds net-snmp 5.9.5.2 from source, the version
+  the MSI and the DMG ship.
 
 ### Fixed
 

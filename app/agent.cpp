@@ -1,5 +1,8 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include <QApplication>
+#include <QInputDialog>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QDate>
 #include <QDateTime>
@@ -96,7 +99,14 @@ bool Agent::StartTrapReceiver(QString *error, bool allowElevation)
     if (allowElevation)
     {
         QString privilegeError;
-        if (!SnmpB::PrivilegedPorts::Acquire(specs, &privilegeError))
+        const auto askPassword = [](const QString &prompt, bool *ok)
+        {
+            return QInputDialog::getText(QApplication::activeWindow(),
+                                         QStringLiteral("SnmpB"), prompt,
+                                         QLineEdit::Password, QString(), ok);
+        };
+        if (!SnmpB::PrivilegedPorts::Acquire(specs, &privilegeError,
+                                             askPassword))
         {
             *error = privilegeError;
             return false;

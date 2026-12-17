@@ -12,6 +12,8 @@
 #ifndef PRIVILEGEDPORTS_H
 #define PRIVILEGEDPORTS_H
 
+#include <functional>
+
 #include <QHash>
 #include <QString>
 #include <QStringList>
@@ -31,11 +33,15 @@ bool SpecIsPrivileged(const QString &spec);
 
 /* Acquire privileged listener sockets for the specs that need them.
  * On Linux, when the process is not root, snmpb-porthelper is run
- * through pkexec; the descriptors are kept keyed by spec until TakeAll().
- * On every other platform, and when no spec needs a privilege, this is a
- * no-op returning true with nothing stored.  False fills *error with the
- * user-facing reason. */
-bool Acquire(const QStringList &specs, QString *error);
+ * through pkexec; when no polkit agent is available it falls back to
+ * sudo with askPassword showing the password dialog.  The descriptors
+ * are kept keyed by spec until TakeAll().  On every other platform, and
+ * when no spec needs a privilege, this is a no-op returning true with
+ * nothing stored.  False fills *error with the user-facing reason. */
+using PasswordPrompt =
+    std::function<QString(const QString &prompt, bool *ok)>;
+bool Acquire(const QStringList &specs, QString *error,
+             const PasswordPrompt &askPassword = PasswordPrompt());
 
 /* Take every acquired descriptor, keyed by spec.  Ownership passes to
  * the caller; the map is empty after the call. */
