@@ -15,6 +15,14 @@
 
 #include "netsnmptrapreceive.h"
 
+#ifdef Q_OS_LINUX
+#include <arpa/inet.h>
+#include <cstring>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
+
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
 #include <net-snmp/library/snmp_api.h>
@@ -100,6 +108,7 @@ class TestNetSnmpTrapReceive : public QObject
 
 private slots:
     void initTestCase();
+    void adoptedPreboundSocketCatchesTrap();
     void v1TrapArrivesWithItsHeaderFields();
     void v2cTrapArrivesWithItsNotificationIdentity();
     void informIsAnsweredOnTheReceivedSession();
@@ -178,6 +187,59 @@ bool TestNetSnmpTrapReceive::PumpUntil(std::function<bool()> done,
         QThread::msleep(5);
     }
     return done();
+}
+
+void TestNetSnmpTrapReceive::adoptedPreboundSocketCatchesTrap()
+{
+#ifdef Q_OS_LINUX
+    const int fd = ::socket(AF_INET, SOCK_DGRAM, 0);
+    QVERIFY(fd >= 0);
+    struct sockaddr_in addr;
+    ::memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    addr.sin_port = 0;
+    QCOMPARE(::bind(fd, reinterpret_cast<struct sockaddr *>(&addr),
+                    sizeof(addr)), 0);
+    socklen_t len = sizeof(addr);
+    QCOMPARE(::getsockname(fd, reinterpret_cast<struct sockaddr *>(&addr),
+                           &len), 0);
+    const unsigned short port = ntohs(addr.sin_port);
+    const QString spec = QStringLiteral("udp:%1").arg(port);
+
+    NetSnmpTrapReceiver receiver;
+    int notifications = 0;
+    EngineNotification delivered;
+    QHash<QString, int> prebound;
+    prebound.insert(spec, fd);
+    QVERIFY(receiver.Listen({spec}, {},
+                            [&](const EngineNotification &note, void *)
+                            {
+                                notifications++;
+                                delivered = note;
+                            },
+                            nullptr, nullptr, prebound));
+    const auto ports = receiver.BoundPorts();
+    QCOMPARE(ports.size(), 1);
+    QCOMPARE(ports.first(), port);
+
+    NotificationSpec send;
+    send.version = NotificationVersion::V2c;
+    send.host = QStringLiteral("127.0.0.1");
+    send.port = port;
+    send.community = QStringLiteral("public");
+
+    Sender sender;
+    QVERIFY(sender.Open(send));
+    QVERIFY(sender.Send(send));
+    QVERIFY2(PumpUntil([&] { return notifications > 0; }, 3000),
+             "the trap on the adopted socket never arrived");
+    QCOMPARE(notifications, 1);
+    QCOMPARE(delivered.community, QStringLiteral("public"));
+    sender.Close();
+#else
+    QSKIP("the privileged socket handoff is a Linux AppImage path");
+#endif
 }
 
 void TestNetSnmpTrapReceive::v1TrapArrivesWithItsHeaderFields()

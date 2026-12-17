@@ -184,6 +184,21 @@ target_link_libraries(tst_netsnmptrapreceive PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-netsnmptrapreceive COMMAND tst_netsnmptrapreceive)
 
+# The privileged trap-port path: spec parsing and the helper's argument
+# grammar. The helper target exists only on Linux/Unix; the tests run on
+# every platform and skip the process case where it is not built.
+add_executable(tst_privilegedports unit/tst_privilegedports.cpp)
+target_link_libraries(tst_privilegedports PRIVATE
+    Qt6::Test
+    snmpb_privilegedports
+    SnmpB::warnings)
+if(UNIX AND NOT APPLE)
+    target_compile_definitions(tst_privilegedports PRIVATE
+        SNMPB_PORTHELPER_PATH="$<TARGET_FILE:snmpb-porthelper>")
+    add_dependencies(tst_privilegedports snmpb-porthelper)
+endif()
+add_test(NAME unit-privilegedports COMMAND tst_privilegedports)
+
 # The varbind decoder must refuse integers a long cannot hold (patch 0009):
 # hand-built BER blobs straight into snmp_parse_vb, the same call the
 # message decoder makes.

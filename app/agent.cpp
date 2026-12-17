@@ -23,6 +23,7 @@
 #include "engineid.h"
 #include "querymodels.h"
 #include "preferences.h"
+#include "privilegedports.h"
 #include "tablewalk.h"
 #include "mibselection.h"
 #include <QSet>
@@ -77,7 +78,7 @@ bool Agent::GetStartupResult(QString &err)
     return true;
 }
 
-bool Agent::StartTrapReceiver(QString *error)
+bool Agent::StartTrapReceiver(QString *error, bool allowElevation)
 {
     // "udp:162" binds all IPv4 interfaces, "udp6:162" all IPv6 - the
     // ports from the preferences, both stacks when both are enabled.
@@ -90,6 +91,18 @@ bool Agent::StartTrapReceiver(QString *error)
                       .arg(s->PreferencesObj()->GetTrapPort6());
     if (specs.isEmpty())
         return true;
+
+#ifdef Q_OS_LINUX
+    if (allowElevation)
+    {
+        QString privilegeError;
+        if (!SnmpB::PrivilegedPorts::Acquire(specs, &privilegeError))
+        {
+            *error = privilegeError;
+            return false;
+        }
+    }
+#endif
 
     // The receiver's USM users: the profile store, verbatim (the
     // protocol ints are the store's own space, the passphrases UTF-8;
@@ -140,9 +153,14 @@ void Agent::SetTrapReceiverEnabled(bool enabled)
         emit TrapReceiverChanged();
         return;
     }
+#ifdef Q_OS_LINUX
+    // Release the current sockets before the privileged helper binds the
+    // same port again; the engine replaces the receiver either way.
+    engine->Unlisten();
+#endif
 
     QString error;
-    if (StartTrapReceiver(&error))
+    if (StartTrapReceiver(&error, true))
         trap_error.clear();
     else
         trap_error = error;

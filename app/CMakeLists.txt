@@ -259,6 +259,16 @@ target_link_libraries(snmpb_agentsimsender
     PUBLIC Qt6::Core snmpb_netsnmpruntime SnmpB::warnings)
 target_include_directories(snmpb_agentsimsender
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+# The privileged trap-port acquisition (Linux AppImage): the pkexec
+# helper contract, the Unix-socket handoff and the listener spec parser.
+# Qt Core only; unit-tested without a window.
+add_library(snmpb_privilegedports STATIC
+    privilegedports.cpp
+    privilegedports.h)
+target_link_libraries(snmpb_privilegedports
+    PUBLIC Qt6::Core SnmpB::warnings)
+target_include_directories(snmpb_privilegedports
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 # The trap receiver's net-snmp implementation (ADR 0010 stage 3): the
 # listeners are net-snmp sessions and the delivery is the seam's
 # TrapFn. Own translation unit for the same no-mixing rule as the
@@ -267,7 +277,8 @@ add_library(snmpb_netsnmptrapreceive STATIC
     netsnmptrapreceive.cpp
     netsnmptrapreceive.h)
 target_link_libraries(snmpb_netsnmptrapreceive
-    PUBLIC Qt6::Core snmpb_netsnmpruntime SnmpB::warnings    snmpb_netsnmpconv
+    PUBLIC Qt6::Core snmpb_netsnmpruntime snmpb_privilegedports
+           SnmpB::warnings snmpb_netsnmpconv
 )
 target_include_directories(snmpb_netsnmptrapreceive
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -380,6 +391,23 @@ target_include_directories(snmpb PRIVATE
     ${SNMPB_GENERATED_DIR}
     )
 
+# The Linux AppImage's privileged trap-port helper (app/privilegedports.h):
+# run through pkexec when the receiver needs a port below 1024.  Static in
+# normal builds so it depends on nothing the host has to provide; sanitizer
+# builds link their runtime dynamically and skip the static link.
+if(UNIX AND NOT APPLE)
+    add_executable(snmpb-porthelper snmpb-porthelper.cpp)
+    target_link_libraries(snmpb-porthelper PRIVATE SnmpB::warnings)
+    # Qt's project setup sets CMAKE_INSTALL_RPATH for the GUI; a static
+    # executable has no dynamic section, and CMake's RPATH rewrite on
+    # install fails on it ("No valid ELF RPATH or RUNPATH entry").
+    set_target_properties(snmpb-porthelper PROPERTIES
+        SKIP_BUILD_RPATH TRUE
+        INSTALL_RPATH "")
+    if(NOT SNMPB_SANITIZER)
+        target_link_options(snmpb-porthelper PRIVATE -static)
+    endif()
+endif()
 
 # A raw build must be able to do what an install can: the application
 # finds the bundled MIB collection at <exe>/../mibs (BundledMibDirs in
@@ -521,6 +549,11 @@ install(TARGETS snmpb
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     BUNDLE  DESTINATION .)
 
+
+if(UNIX AND NOT APPLE)
+    install(TARGETS snmpb-porthelper
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 # The licence travels with the binary.  On macOS it belongs inside the bundle,
 # otherwise a dragged-and-dropped .app would lose it (and the DMG would gain a
 # stray directory next to the icon).  The Windows MSI quotes the same terms on

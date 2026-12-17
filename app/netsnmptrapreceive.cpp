@@ -23,9 +23,11 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
+#include <unistd.h>
 #endif
 
 #include "netsnmp_runtime.h"
+#include "privilegedports.h"
 
 namespace SnmpB
 {
@@ -72,6 +74,62 @@ QString V1NotifyOid(long generic, long specific, const QString &enterprise)
 }
 
 
+
+#ifdef Q_OS_LINUX
+/* A transport around a UDP socket the privileged helper already bound
+ * (app/privilegedports.h).  net-snmp has no public constructor that takes
+ * a descriptor, so an ephemeral local transport supplies the family's
+ * domain and callbacks; its socket is replaced by the helper's.  The
+ * local address copy keeps the requested port so the status line and
+ * reply formatting still show "udp:162". */
+netsnmp_transport *OpenAdoptedTransport(const QString &spec, int fd)
+{
+    bool ipv6 = false;
+    unsigned short port = 0;
+    if (!PrivilegedPorts::ParseSpec(spec, &ipv6, &port))
+    {
+        ::close(fd);
+        return nullptr;
+    }
+    const QByteArray tmpl = (ipv6 ? QStringLiteral("udp6:0")
+                                 : QStringLiteral("udp:0")).toLatin1();
+    netsnmp_transport *transport =
+        netsnmp_transport_open_server("snmptrap", tmpl.constData());
+    if (!transport)
+    {
+        ::close(fd);
+        return nullptr;
+    }
+    ::close(transport->sock);
+    transport->sock = fd;
+
+    const int one = 1;
+    if (ipv6)
+    {
+#ifdef IPV6_RECVPKTINFO
+        ::setsockopt(fd, IPPROTO_IPV6, IPV6_RECVPKTINFO, &one, sizeof(one));
+#endif
+        if (transport->local &&
+            transport->local_length >=
+                static_cast<int>(sizeof(struct sockaddr_in6)))
+            reinterpret_cast<struct sockaddr_in6 *>(transport->local)
+                ->sin6_port = htons(port);
+    }
+    else
+    {
+#ifdef IP_PKTINFO
+        ::setsockopt(fd, IPPROTO_IP, IP_PKTINFO, &one, sizeof(one));
+#endif
+        if (transport->local &&
+            transport->local_length >=
+                static_cast<int>(sizeof(struct sockaddr_in)))
+            reinterpret_cast<struct sockaddr_in *>(transport->local)
+                ->sin_port = htons(port);
+    }
+    return transport;
+}
+#endif
+
 }  // namespace
 
 NetSnmpTrapReceiver::NetSnmpTrapReceiver(QObject *parent)
@@ -89,9 +147,20 @@ NetSnmpTrapReceiver::~NetSnmpTrapReceiver()
 
 bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
                                  const QVector<EngineUsmUser> &users,
-                                 TrapFn callback, void *cbdata, QString *error)
+                                 TrapFn callback, void *cbdata, QString *error,
+                                 const QHash<QString, int> &prebound)
 {
     NetSnmpRuntime::Init();
+
+    QHash<QString, int> leftover = prebound;
+    auto closeLeftover = [&leftover]()
+    {
+#ifdef Q_OS_LINUX
+        for (auto it = leftover.cbegin(); it != leftover.cend(); ++it)
+            ::close(it.value());
+#endif
+        leftover.clear();
+    };
 
     trap_fn_ = std::move(callback);
     trap_cbdata_ = cbdata;
@@ -114,8 +183,18 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
         // Spike S5: snmp_open ignores localname/local_port and binds an
         // empty-host peername to a random port; the listener idiom is
         // snmptrapd's - open the transport explicitly, then snmp_add it.
+#ifdef Q_OS_LINUX
+        const int prebound_fd =
+            leftover.contains(spec) ? leftover.take(spec) : -1;
+        netsnmp_transport *transport =
+            prebound_fd >= 0
+                ? OpenAdoptedTransport(spec, prebound_fd)
+                : netsnmp_transport_open_server("snmptrap",
+                                                spec.toLatin1());
+#else
         netsnmp_transport *transport =
             netsnmp_transport_open_server("snmptrap", spec.toLatin1());
+#endif
         if (!transport)
         {
             // A privileged port (the RFC 3413 default 162 on Linux/macOS)
@@ -131,6 +210,7 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
                                  "%2%3")
                          .arg(spec, QString::fromLatin1(strerror(errno)),
                               hint);
+            closeLeftover();
             Stop();
             return false;
         }
@@ -153,13 +233,14 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
             *error = QObject::tr("The trap listener %1 could not be opened: "
                                  "%2")
                          .arg(spec, QString::fromLatin1(snmp_api_errstring(0)));
+            closeLeftover();
             Stop();
             return false;
         }
 
         listeners_.append({opened, spec});
     }
-
+    closeLeftover();
     pump_->start();
     return true;
 }
