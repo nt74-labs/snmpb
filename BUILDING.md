@@ -34,7 +34,7 @@ committed:
 
 | Variable | Meaning |
 |---|---|
-| `SNMPB_DEPS_PREFIX` | prefix of a source-built dependency tree (net-snmp via `tools/netsnmp-build.cmd`, macOS Homebrew-installed MIB material); set by both CI workflows |
+| `SNMPB_DEPS_PREFIX` | prefix of a source-built dependency tree (net-snmp via `tools/netsnmp-build.sh` (Linux) or `tools/netsnmp-build.cmd` (Windows), macOS Homebrew-installed MIB material); set by both CI workflows |
 | `PKG_CONFIG_PATH` | how pkg-config finds a non-system net-snmp (the macOS preset sets it to the Homebrew net-snmp) |
 | `HOMEBREW_PREFIX` | macOS only; defaults to `/opt/homebrew` |
 
@@ -48,6 +48,11 @@ sudo apt install build-essential cmake ninja-build pkg-config \
 
 `libsnmp-dev` provides net-snmp (the single engine); `pkg-config` finds it
 with no extra configuration.
+
+The release AppImage is built against net-snmp 5.9.5.2 from source
+(`tools/netsnmp-build.sh`), the same version the MSI and the DMG carry;
+`libsnmp-dev` is fine for development builds (minimum 5.9) but a release
+must not drift with the build image's package.
 
 net-snmp is required, not optional: without a MIB compiler SnmpB cannot resolve
 an OID, so configuration fails rather than producing a degraded build. There is
