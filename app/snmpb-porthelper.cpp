@@ -1,8 +1,9 @@
 /* SPDX-FileCopyrightText: 2026 SnmpB contributors
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * The privileged trap-port helper: run through pkexec by the GUI when
- * the notification receiver is enabled on a port below 1024.  It binds
+ * The privileged trap-port helper: run as root by the GUI (through pkexec,
+ * or through sudo when no polkit agent answers) when the notification
+ * receiver is enabled on a port below 1024.  It binds
  * the requested UDP sockets as root, hands the descriptors back over a
  * Unix socket owned by the invoking user, and exits.  No long-lived
  * root process, no shell, no arbitrary operations: the argument grammar
@@ -158,9 +159,17 @@ int main(int argc, char **argv)
     }
 
     uid_t caller_uid = 0;
-    if (!parse_uid(getenv("PKEXEC_UID"), &caller_uid))
+    /* The elevating parent vouches for the invoking user: pkexec exports
+     * PKEXEC_UID, sudo exports SUDO_UID.  Both are accepted so the GUI's
+     * sudo fallback (its own password dialog, used when no polkit agent
+     * answers) gets the same socket-ownership proof the pkexec path gets;
+     * without this, sudo runs the helper, the helper exits 2, and the
+     * correctly typed password can never work. */
+    if (!parse_uid(getenv("PKEXEC_UID"), &caller_uid)
+        && !parse_uid(getenv("SUDO_UID"), &caller_uid))
     {
-        fprintf(stderr, "snmpb-porthelper: PKEXEC_UID is not set\n");
+        fprintf(stderr, "snmpb-porthelper: neither PKEXEC_UID nor SUDO_UID "
+                        "is set\n");
         return 2;
     }
 

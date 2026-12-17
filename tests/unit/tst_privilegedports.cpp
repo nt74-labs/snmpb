@@ -24,6 +24,8 @@ private slots:
     void privilegedRangeIsBelow1024();
     void nonPrivilegedSpecsNeedNoHelper();
     void helperRejectsInvalidArguments();
+    void helperRejectsAnUnidentifiedInvokingUser();
+    void helperAcceptsSudoUid();
 };
 
 void TestPrivilegedPorts::parseAcceptsListenerSpecs()
@@ -112,6 +114,51 @@ void TestPrivilegedPorts::helperRejectsInvalidArguments()
     bad_proto.start();
     QVERIFY(bad_proto.waitForFinished(5000));
     QCOMPARE(bad_proto.exitCode(), 2);
+#else
+    QSKIP("the privileged-port helper is a Linux AppImage component");
+#endif
+}
+
+void TestPrivilegedPorts::helperRejectsAnUnidentifiedInvokingUser()
+{
+#ifdef SNMPB_PORTHELPER_PATH
+    // Neither pkexec nor sudo exports its UID env when the helper is run
+    // bare; the helper must refuse before it touches any socket (exit 2),
+    // not fall back to trusting nobody in particular.
+    const QString helper = QStringLiteral(SNMPB_PORTHELPER_PATH);
+    QProcess process;
+    process.setProgram(helper);
+    process.setProcessEnvironment(QProcessEnvironment());
+    process.setArguments(QStringList() << QStringLiteral("/tmp/missing")
+                                       << QStringLiteral("udp:162"));
+    process.start();
+    QVERIFY(process.waitForFinished(5000));
+    QCOMPARE(process.exitCode(), 2);
+#else
+    QSKIP("the privileged-port helper is a Linux AppImage component");
+#endif
+}
+
+void TestPrivilegedPorts::helperAcceptsSudoUid()
+{
+#ifdef SNMPB_PORTHELPER_PATH
+    // The GUI's sudo fallback runs the helper under sudo, which exports
+    // SUDO_UID instead of PKEXEC_UID.  The socket-ownership proof must be
+    // identical, so an argument the caller cannot own is refused the same
+    // way (exit 3, the socket stage) instead of the env stage (exit 2) --
+    // this is the regression that made a correctly typed sudo password
+    // never able to bind the port.
+    const QString helper = QStringLiteral(SNMPB_PORTHELPER_PATH);
+    QProcess process;
+    process.setProgram(helper);
+    QProcessEnvironment env;
+    env.insert(QStringLiteral("SUDO_UID"), QStringLiteral("1000"));
+    process.setProcessEnvironment(env);
+    process.setArguments(QStringList() << QStringLiteral("/tmp/missing")
+                                       << QStringLiteral("udp:162"));
+    process.start();
+    QVERIFY(process.waitForFinished(5000));
+    QCOMPARE(process.exitCode(), 3);
 #else
     QSKIP("the privileged-port helper is a Linux AppImage component");
 #endif
