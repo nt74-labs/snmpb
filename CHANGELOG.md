@@ -513,9 +513,9 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unpredictable, self-cleaning QTemporaryFile. The decrypted
   `agents.ini` working copy lives in the application's data directory
   beside the encrypted file, not in the world-listable system temp. A
-  new profile's write community no longer defaults to the textbook
-  `private`: the read community stays `public`, the write community
-  starts empty and must be typed on purpose. And the USM dialog now
+  new profile seeds the conventional v1/v2c community pair -- read
+  `public`, write `private` -- what SNMP guides and stock agents
+  assume, instead of `public` on both sides. And the USM dialog now
   labels MD5, DES, 3DES and IDEA as legacy beside their modern
   SHA-2/AES siblings. The plaintext-fallback permission claim in the
   audit was already fixed by the protected-store rework; the
