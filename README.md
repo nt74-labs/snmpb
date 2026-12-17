@@ -12,6 +12,12 @@ manager/browser: it does not implement an agent.
 > CMake + presets project. The vendored, unmaintained libsmi copy is gone
 > (`docs/adr/0001`), and so is the second wire stack.
 
+## Screenshots
+
+![SnmpB main window: MIB tree, walk results for the system group, and object details for sysUpTime](docs/screenshots/main-window.png)
+
+![SnmpB trap receiver: a received coldStart notification with its decoded bindings and info](docs/screenshots/trap-receiver.png)
+
 ## Features
 
 - SNMPv1, SNMPv2c and SNMPv3 with USM
