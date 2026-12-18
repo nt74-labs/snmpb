@@ -101,6 +101,9 @@ audits:
   tags: [k8s]
   timeout: 10 minutes
   script:
+    # reuse needs libmagic (file) and git to enumerate the tracked tree.
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends file git
     - python3 tools/audit-ui.py
     - python3 tools/manual-parity.py
     - python3 tools/ts-audit.py
