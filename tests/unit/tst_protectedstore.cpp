@@ -181,6 +181,11 @@ SecretStore::KeyResult ProvideReady()
     return { FixedTestKey(), SecretStore::Status::Ready };
 }
 
+SecretStore::KeyResult ProvideOtherReady()
+{
+    return { FileCrypto::NewKey(), SecretStore::Status::Ready };
+}
+
 SecretStore::KeyResult ProvideMissing()
 {
     return { QByteArray(), SecretStore::Status::Missing };
@@ -317,22 +322,58 @@ void TestProtectedStore::fallsBackDeliberatelyWhenNoStore()
     // it through -- the phase-2 marker printed "Failed" until this close.
     plain.close();
 
-    // A machine that once had a store: its envelope's key is unreachable
-    // for good (the blob came from another machine or user), so reading
-    // keeps today's behaviour -- the credential file moves aside, and the
-    // next save starts fresh in the fallback form.
+    // A machine that once had a store: while the envelope's key is not
+    // available (Missing is ambiguous -- no store here, or the store
+    // has not come up yet), the envelope must be left untouched, and a
+    // save must refuse instead of downgrading it to plaintext.
     SecretStore::SetKeyProviderForTests(&ProvideReady);
     const ProtectedStore::PublishResult second =
         PublishContent(dir, QByteArrayLiteral("data"), target);
     QVERIFY(second == ProtectedStore::PublishResult::Encrypted);
+    QFile beforeFile(target);
+    QVERIFY(beforeFile.open(QIODevice::ReadOnly));
+    const QByteArray beforeBytes = beforeFile.readAll();
+    beforeFile.close();
+    QVERIFY(FileCrypto::IsEnvelope(beforeBytes));
+
     SecretStore::SetKeyProviderForTests(&ProvideMissing);
+    QVERIFY2(PublishContent(dir, QByteArrayLiteral("changed"), target) ==
+                 ProtectedStore::PublishResult::StoreUnavailable,
+             "Missing must not overwrite an existing envelope with plaintext");
+    QFile unchanged(target);
+    QVERIFY(unchanged.open(QIODevice::ReadOnly));
+    QCOMPARE(unchanged.readAll(), beforeBytes);
+    unchanged.close();
+
     QTemporaryFile temp2;
     QString path2;
     const ProtectedStore::Read read = ProtectedStore::MaterializeForRead(
         target, Purpose, &temp2, &path2);
-    QVERIFY2(read == ProtectedStore::Read::Undecryptable, ReadName(read));
+    QVERIFY2(read == ProtectedStore::Read::StoreUnavailable, ReadName(read));
+    QVERIFY(QFile::exists(target));
+    QVERIFY(!QFile::exists(target + QStringLiteral(".undecryptable")));
+
+    // A key that is truly wrong for the envelope (the file came from a
+    // machine that used another key) still moves it aside; a second
+    // occurrence must not overwrite the first aside.
+    SecretStore::SetKeyProviderForTests(&ProvideOtherReady);
+    QTemporaryFile temp3;
+    QString path3;
+    QCOMPARE((ProtectedStore::MaterializeForRead(target, Purpose, &temp3,
+                                                &path3)),
+             ProtectedStore::Read::Undecryptable);
     QVERIFY(!QFile::exists(target));
     QVERIFY(QFile::exists(target + QStringLiteral(".undecryptable")));
+
+    QVERIFY((PublishContent(dir, QByteArrayLiteral("second"), target) ==
+             ProtectedStore::PublishResult::Encrypted));
+    QTemporaryFile temp4;
+    QString path4;
+    QCOMPARE((ProtectedStore::MaterializeForRead(target, Purpose, &temp4,
+                                                &path4)),
+             ProtectedStore::Read::Undecryptable);
+    QVERIFY(QFile::exists(target + QStringLiteral(".undecryptable")));
+    QVERIFY(QFile::exists(target + QStringLiteral(".undecryptable.1")));
 }
 
 // The agent-profile working copy holds one more contract: a QSettings

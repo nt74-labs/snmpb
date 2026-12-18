@@ -38,7 +38,13 @@ void VerifyMibFile(const QString &executable, const QString &file,
 {
     QProcess worker;
     worker.start(executable, QStringList{QLatin1String(MibVerifyOption), file} + paths);
-    if (!worker.waitForFinished(-1) || worker.exitStatus() != QProcess::NormalExit ||
+    if (!worker.waitForFinished(30000))
+    {
+        // A verifier that hangs must not freeze the editor forever.
+        worker.kill();
+        worker.waitForFinished(2000);
+    }
+    if (worker.exitStatus() != QProcess::NormalExit ||
         worker.exitCode() != 0)
     {
         const QString message = QCoreApplication::translate("MibEditor",

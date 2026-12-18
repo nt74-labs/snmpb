@@ -281,34 +281,45 @@ void USMProfileManager::Execute ()
                          "change exists in this session only");
             }
             else
-            switch (ProtectedStore::Publish(plainPath,
-                                            s->GetUsmUsersConfigFile(),
-                                            UsmCredentialPurpose))
             {
-            case ProtectedStore::PublishResult::Encrypted:
-                break;
-            case ProtectedStore::PublishResult::PlainFallback:
-                WarnPlaintextFallbackOnce(s, tr("USM users"));
-                break;
-            case ProtectedStore::PublishResult::StoreUnavailable:
-                // Status line, not a modal: same reasoning as the agent
-                // profile save -- a modal from teardown wedges headless
-                // runs, and the refusal itself already guarantees the
-                // file on disk is unchanged. The log carries the same
-                // text (protectedstore.cpp).
-                s->MainUI()->Query->showMessage(
-                    tr("SnmpB could not save the USM users: the operating "
-                       "system's credential store could not be reached, "
-                       "for example because the keyring is locked. "
-                       "Nothing was written; the users on disk are "
-                       "unchanged."),
-                    true);
-                break;
-            case ProtectedStore::PublishResult::Failed:
-                qWarning("SnmpB: could not update %s; the last USM "
-                         "change exists in this session only",
-                         qPrintable(s->GetUsmUsersConfigFile()));
-                break;
+                // The dialog's accepted list is the source of truth for
+                // this session too: reload the engine's USM table from
+                // the same file before the protected store handoff, so
+                // added/edited/removed users work without a restart.
+                QString engine_error;
+                if (!s->AgentObj()->GetEngine()->SeedUsers(plainPath,
+                                                           &engine_error))
+                    qWarning("SnmpB: could not seed the USM users: %s",
+                             qPrintable(engine_error));
+                switch (ProtectedStore::Publish(plainPath,
+                                                s->GetUsmUsersConfigFile(),
+                                                UsmCredentialPurpose))
+                {
+                case ProtectedStore::PublishResult::Encrypted:
+                    break;
+                case ProtectedStore::PublishResult::PlainFallback:
+                    WarnPlaintextFallbackOnce(s, tr("USM users"));
+                    break;
+                case ProtectedStore::PublishResult::StoreUnavailable:
+                    // Status line, not a modal: same reasoning as the agent
+                    // profile save -- a modal from teardown wedges headless
+                    // runs, and the refusal itself already guarantees the
+                    // file on disk is unchanged. The log carries the same
+                    // text (protectedstore.cpp).
+                    s->MainUI()->Query->showMessage(
+                        tr("SnmpB could not save the USM users: the operating "
+                           "system's credential store could not be reached, "
+                           "for example because the keyring is locked. "
+                           "Nothing was written; the users on disk are "
+                           "unchanged."),
+                        true);
+                    break;
+                case ProtectedStore::PublishResult::Failed:
+                    qWarning("SnmpB: could not update %s; the last USM "
+                             "change exists in this session only",
+                             qPrintable(s->GetUsmUsersConfigFile()));
+                    break;
+                }
             }
         }
         else

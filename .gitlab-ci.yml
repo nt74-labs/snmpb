@@ -46,7 +46,7 @@ variables:
     - >
       apt-get install -y -qq --no-install-recommends
       build-essential cmake ninja-build pkg-config
-      libsnmp-dev libssl-dev zlib1g-dev
+      libsnmp-dev libssl-dev zlib1g-dev openssl
       libarchive-tools curl python3 ca-certificates git file appstream
       libsecret-1-0 libsecret-1-dev
       xvfb xdotool x11-utils xauth

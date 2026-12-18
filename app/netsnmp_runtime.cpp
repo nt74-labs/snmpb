@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "netsnmp_runtime.h"
+#include "tlsclient.h"
 
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
@@ -70,6 +71,15 @@ void Init(const QStringList &mibDirs)
     if (!mibDirs.isEmpty())
         qputenv("MIBDIRS", mibDirs.join(QDir::listSeparator()).toUtf8());
     // The alarm machinery must not use signals inside a Qt GUI.
+    // net-snmp loads TLS certificates only from its SNMPCONFPATH tree;
+    // point it at the private per-process staging directory before
+    // init_snmp scans it. The engine stages each TLS profile there.
+    QString tls_config_error;
+    if (SnmpB::TlsClient::EnsureStagingRoot(&tls_config_error))
+        qputenv("SNMPCONFPATH",
+                SnmpB::TlsClient::StagingRoot().toLocal8Bit());
+    else
+        qWarning("SnmpB: %s", qPrintable(tls_config_error));
     netsnmp_ds_set_boolean(NETSNMP_DS_LIBRARY_ID,
                            NETSNMP_DS_LIB_ALARM_DONT_USE_SIG, 1);
 

@@ -124,6 +124,13 @@ SecretStore::KeyResult FileKeyWindows()
         return { key, SecretStore::Status::Ready };
     }
 
+    // A blob that exists but could not be opened (a sharing violation
+    // or an antivirus lock) is not an absent blob: generating and
+    // writing a new key would overwrite it and strand every envelope.
+    // Report it like any other unreachable store until the next call.
+    if (QFile::exists(BlobPath()))
+        return { QByteArray(), SecretStore::Status::Unavailable };
+
     key = GenerateKey();
     if (key.isEmpty())
         return { QByteArray(), SecretStore::Status::Unavailable };

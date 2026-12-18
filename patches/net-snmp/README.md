@@ -37,3 +37,15 @@ calls in the same two include files, mirroring what the Unix build gets from
 its configure-driven registration list. It is applied by
 `tools/netsnmp-build.cmd` only under `NETSNMP_WITH_SSL=1` (added 2026-12-05
 with that opt-in), so the plain win32 build keeps upstream behavior.
+
+
+## 0003-win32-cert-store-exports.patch (5.9.5.2)
+
+`netsnmp_certs_init`, `netsnmp_certs_shutdown` and `netsnmp_certs_load` are
+declared in `library/cert_util.h` without the `NETSNMP_IMPORT` macro. Unix
+exports them by default, but the win32 DLL exports only what the macro marks,
+so MSVC failed to link `snmpb_tlsclient` with LNK2019 (measured 2026-12-18
+against the 5.9.5.2 win32 build). The patch adds the macro to those three
+declarations, matching the neighbours in the same header block. The TLS
+client calls them to rescan the certificate directory after staging a
+profile's verified material.

@@ -322,7 +322,8 @@ DiscoveryThread::DiscoveryThread(QObject *parent):QThread(parent)
 }
 
 void DiscoveryThread::SendAgentInfo(const DiscoveryWire::Reply &reply,
-                                    const QString &address, int passVersion)
+                                    const QString &address, int passVersion,
+                                    quint16 port)
 {
     QStringList agent_info;
     QString name;
@@ -358,8 +359,11 @@ void DiscoveryThread::SendAgentInfo(const DiscoveryWire::Reply &reply,
     const QString protocol =
         passVersion == 3 ? DISC_SNMP_V3
         : passVersion == 2 ? DISC_SNMP_V2C : DISC_SNMP_V1;
+    const QString endpoint =
+        address + QLatin1Char('/')
+        + QString::number(port ? port : quint16(161));
 
-    agent_info << name << address << protocol << uptime
+    agent_info << name << endpoint << protocol << uptime
                << contact << location << description;
 
     emit SendAgent(agent_info);
@@ -593,7 +597,7 @@ void DiscoveryThread::run()
                                 engineIds.insert(fromAddress.toString(),
                                                  reply.engineId);
                             SendAgentInfo(reply, fromAddress.toString(),
-                                          cur_version);
+                                          cur_version, port);
                         }
                     }
                 }
@@ -700,11 +704,13 @@ void Discovery::AddAgentToProfiles()
         const QString port = (slash >= 0) ? endpoint.mid(slash + 1)
                                           : QString();
         const QString protocols = item_list[i]->text(2);
+        const QString rowPort =
+            port.isEmpty() ? QStringLiteral("161") : port;
 
         s->APManagerObj()->Add(item_list[i]->text(0).isEmpty()?
                                address:item_list[i]->text(0),
                                address,
-                               port,
+                               rowPort,
                                protocols.contains(QLatin1String(DISC_SNMP_V1)),
                                protocols.contains(QLatin1String(DISC_SNMP_V2C)),
                                protocols.contains(QLatin1String(DISC_SNMP_V3)),
@@ -909,6 +915,19 @@ void Discovery::Discover()
         num_transport = 1;
     }
 
+
+    constexpr quint64 kMaxDiscoveryAddresses = 4096;
+    if (scan.num_addresses > kMaxDiscoveryAddresses)
+    {
+        QMessageBox::critical(
+            nullptr, tr("Discovery range too large"),
+            tr("The selected range covers %1 addresses; the limit is %2. "
+               "Narrow the range and try again.")
+                .arg(QString::number(scan.num_addresses),
+                     QString::number(kMaxDiscoveryAddresses)),
+            QMessageBox::Ok);
+        return;
+    }
     // Progress ticks arrive once per second of the wait phase, for every
     // enabled protocol on every enabled transport: the range counts those
     // protocol passes, not the number of addresses probed.

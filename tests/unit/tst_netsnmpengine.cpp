@@ -290,6 +290,7 @@ private slots:
     void v3ContextNameReachesTheWire();
     void tcpDisconnectFailsPending();
     void reopenFailsPendingRequest();
+    void seedUsersReplacesPreviousTable();
 
 private:
     static void Exercise(SnmpEngine *engine, unsigned short port);
@@ -1054,6 +1055,91 @@ void TestNetSnmpEngine::reopenFailsPendingRequest()
     QCOMPARE(seen, EngineEvent::Failure);
     engine.Close();
 }
+void TestNetSnmpEngine::seedUsersReplacesPreviousTable()
+{
+    // A USM dialog accept re-seeds the engine from the new file. The
+    // second call must replace the previous table: net-snmp's user
+    // create only fills empty key slots, so the old passphrase would
+    // otherwise stay active, and a removed user would remain usable.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("usm.conf"));
+    const QByteArray userName("rotuser");
+    auto writeUser = [&](const QByteArray &authPass)
+    {
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+        QTextStream stream(&file);
+        stream << userName.toHex() << "\n"
+               << userName.toHex() << "\n"
+               << authPass.toHex() << "\n"
+               << QByteArray("privpass123").toHex() << "\n"
+               << "HMAC-SHA\n" << "AES128\n";
+    };
+
+    writeUser(QByteArray("oldauthpass1"));
+    NetSnmpEngine engine;
+    QString error;
+    QVERIFY2(engine.SeedUsers(path, &error), qPrintable(error));
+
+    writeUser(QByteArray("newauthpass2"));
+    QVERIFY2(engine.SeedUsers(path, &error), qPrintable(error));
+
+    static const QByteArray agentId("\xa7\x01\x02\x03\x04\x05\x06\x07");
+    static const QByteArray managerId(
+        QByteArrayLiteral("\xff\x78\x00\x00\x11\x22\x33\x44"));
+    FakeAgent agent;
+    AgentSimResponderWire::V3Context v3;
+    v3.engineId = agentId;
+    v3.boots = 1;
+    v3.peerEngineId = managerId;
+    v3.peerBoots = 1;
+    SnmpB::EngineUsmUser user;
+    user.name = QStringLiteral("rotuser");
+    user.authProto = 2;
+    user.authPass = QStringLiteral("newauthpass2");
+    user.privProto = 4;
+    user.privPass = QStringLiteral("privpass123");
+    v3.users.append(user);
+    agent.SetV3(v3);
+    QVERIFY2(agent.Start(10, &error), qPrintable(error));
+
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
+    target.version = EngineVersion::V3;
+    target.securityName = QStringLiteral("rotuser");
+    target.securityLevel = 2;
+    target.contextEngineId = agentId;
+    target.engineBoots = 1;
+    target.engineTime = 0;
+    target.timeout = 2;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Get;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    request.vbs.push_back(vb);
+    EnginePdu response;
+    EngineEvent event = EngineEvent::Failure;
+    QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+             qPrintable(error));
+    QCOMPARE(event, EngineEvent::Response);
+
+    // An empty file removes the user: the closed session cannot be
+    // reopened with the stale engine copy.
+    {
+        QFile empty(path);
+        QVERIFY(empty.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    }
+    QVERIFY2(engine.SeedUsers(path, &error), qPrintable(error));
+    error.clear();
+    QVERIFY(!engine.Open(target, &error));
+    QVERIFY2(error.contains(QStringLiteral("No v3 user named")),
+             qPrintable(error));
+    engine.Close();
+}
+
 void TestNetSnmpEngine::PumpUntil(std::function<bool()> done,
                                   int milliseconds)
 {

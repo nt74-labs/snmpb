@@ -161,6 +161,18 @@ target_link_libraries(tst_netsnmpengine PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-netsnmpengine COMMAND tst_netsnmpengine)
 
+# TLS client preparation against a local openssl s_server: pin, minimum
+# version and key passphrase handling. Skips when the openssl CLI is
+# absent.
+add_executable(tst_tlsclient unit/tst_tlsclient.cpp)
+target_link_libraries(tst_tlsclient PRIVATE
+    Qt6::Test Qt6::Network
+    snmpb_tlsclient
+    snmpb_netsnmpruntime
+    SnmpB::netsnmp
+    SnmpB::warnings)
+add_test(NAME unit-tlsclient COMMAND tst_tlsclient)
+
 # The agent simulator's notification sender, model level (ADR 0010
 # stage 2): the preset mapping, the drop rule and the net-snmp shapes
 # the dialog sends. The library link brings the net-snmp headers and

@@ -28,11 +28,21 @@ void WarnNoSecretStore()
 
 // Moves @p path aside instead of destroying it: the ciphertext is useless
 // here but may still decrypt on the machine (or as the user) that wrote it.
-void SetAside(const QString &path)
+bool SetAside(const QString &path)
 {
-    const QString aside = path + QStringLiteral(".undecryptable");
-    QFile::remove(aside);
-    QFile::rename(path, aside);
+    QString aside = path + QStringLiteral(".undecryptable");
+    for (int n = 1; QFile::exists(aside); ++n)
+        aside = path + QStringLiteral(".undecryptable.")
+                + QString::number(n);
+    return QFile::rename(path, aside);
+}
+
+bool IsEnvelopeFile(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return false;
+    return FileCrypto::IsEnvelope(file.read(64));
 }
 } // namespace
 
@@ -60,16 +70,18 @@ Read MaterializeForRead(const QString &path, const QByteArray &purpose,
     }
 
     const SecretStore::KeyResult key = SecretStore::FileKey();
-    if (key.status == SecretStore::Status::Unavailable)
+    if (key.status == SecretStore::Status::Unavailable ||
+        key.status == SecretStore::Status::Missing)
     {
-        // A locked keyring or a refused prompt, not a lost key: the
-        // envelope decrypts again the moment the store answers. Moving
-        // it aside now would discard readable credentials for nothing,
-        // so it stays exactly as it is and the caller reports that the
+        // A locked keyring, a refused prompt, or a machine with no
+        // store at all: the envelope decrypts again the moment the
+        // store answers (or on the machine that wrote it). Moving it
+        // aside now would discard readable credentials for nothing, so
+        // it stays exactly as it is and the caller reports that the
         // stored credentials are unreachable for now (secretstore.h).
-        qWarning("SnmpB: the OS credential store could not be reached; %s "
-                 "was left untouched and its credentials are unavailable "
-                 "for now",
+        qWarning("SnmpB: the OS credential store is unavailable or could "
+                 "not be reached; %s was left untouched and its "
+                 "credentials are unavailable for now",
                  qPrintable(path));
         return Read::StoreUnavailable;
     }
@@ -78,7 +90,9 @@ Read MaterializeForRead(const QString &path, const QByteArray &purpose,
     if (key.status != SecretStore::Status::Ready ||
         !FileCrypto::Decrypt(key.key, purpose, bytes, &plain))
     {
-        SetAside(path);
+        if (!SetAside(path))
+            qWarning("SnmpB: %s could not be set aside; the file was left "
+                     "in place", qPrintable(path));
         qWarning("SnmpB: %s could not be decrypted and was kept as %s "
                  "instead; the profiles it held are not available on this "
                  "machine or for this user",
@@ -124,6 +138,19 @@ PublishResult Publish(const QString &plainPath, const QString &target,
     // that exists but cannot be reached -- refuses the save; falling back
     // there would downgrade an encrypted file to plaintext just because
     // a keyring was locked (secretstore.h).
+    if (key.status == SecretStore::Status::Missing &&
+        IsEnvelopeFile(target))
+    {
+        // The target holds an envelope whose key is not in this store:
+        // writing the plaintext fallback over it would silently downgrade
+        // credentials that may still decrypt on the machine that wrote
+        // them. Leave it untouched, like any other unavailable store.
+        qWarning("SnmpB: %s is encrypted and the OS credential store has "
+                 "no key for it; refusing to overwrite it with plaintext",
+                 qPrintable(target));
+        return PublishResult::StoreUnavailable;
+    }
+
     if (key.status == SecretStore::Status::Missing)
     {
         // No OS store: keep the file usable, plaintext and owner-only.

@@ -24,6 +24,15 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title,
     type = nullptr;
     node = nullptr;
     flags = _flags;
+    // A module reload during the modal dialog replaces the node and type
+    // objects this selection remembers: drop the raw pointers so OK
+    // cannot dereference freed memory.
+    connect(s->MibModuleObj(), &MibModule::ModulesChanged, this,
+            [this]()
+            {
+                type = nullptr;
+                node = nullptr;
+            });
 
     dprompt = new QDialog(parent, Qt::WindowTitleHint);
     dprompt->resize(400, 500);

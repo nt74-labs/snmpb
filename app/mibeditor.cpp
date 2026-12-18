@@ -12,6 +12,7 @@
 #include <QVBoxLayout>
 #include <QFileInfo>
 #include <QTemporaryFile>
+#include <QSaveFile>
 #include <QPainter>
 #include "mibeditor.h"
 #include "apppaths.h"
@@ -656,9 +657,15 @@ void MibEditor::MibFileOpen(QString fileName)
 
     {
         QFile file(fileName);
-        if (file.open(QIODevice::ReadOnly | QFile::Text))
+        if (file.open(QIODevice::ReadOnly))
         {
-            s->MainUI()->MIBFile->setPlainText(file.readAll());
+            const QByteArray bytes = file.readAll();
+            QString text = QString::fromUtf8(bytes);
+            // Latin-1 vendor MIBs are common; without a fallback the
+            // replacement characters would be saved back over the file.
+            if (text.contains(QChar::ReplacementCharacter))
+                text = QString::fromLatin1(bytes);
+            s->MainUI()->MIBFile->setPlainText(text);
             SetCurrentFileName(fileName);
             s->MainUI()->MIBFile->moveCursor(QTextCursor::Start);
         }
@@ -697,18 +704,32 @@ void MibEditor::MibFileOpen()
 
 bool MibEditor::WriteFile(const QString &path, QString *error)
 {
-    QFile file(path);
-    if (!file.open(QFile::WriteOnly | QFile::Truncate))
+    QSaveFile file(path);
+    if (!file.open(QFile::WriteOnly))
     {
         if (error)
             *error = file.errorString();
         return false;
     }
 
-    QTextStream ts(&file);
-    ts << s->MainUI()->MIBFile->toPlainText();
-    file.close();
+    {
+        QTextStream ts(&file);
+        ts << s->MainUI()->MIBFile->toPlainText();
+        ts.flush();
+        if (ts.status() != QTextStream::Ok)
+        {
+            if (error)
+                *error = tr("The MIB text could not be written.");
+            return false;
+        }
+    }
 
+    if (!file.commit())
+    {
+        if (error)
+            *error = file.errorString();
+        return false;
+    }
     return true;
 }
 
@@ -1207,6 +1228,9 @@ void MibEditor::ExtractMIBfromRFC()
                 return;
             }
             file_tmpout.setTextModeEnabled(true);
+            // close() only resets the position: a shorter module
+            // written after a longer one would keep the old tail.
+            file_tmpout.resize(0);
 
             tmpout.setDevice(&file_tmpout); 
 

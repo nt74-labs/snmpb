@@ -69,7 +69,7 @@ QVariant WatchModel::data(const QModelIndex &index, int role) const
         {
         case ObjectColumn:
         case OidColumn:
-            return entry.oid;
+            return entry.oid.toHtmlEscaped();
         case ValueColumn:
         {
             const QString tip = entry.raw.isEmpty()
@@ -80,10 +80,12 @@ QVariant WatchModel::data(const QModelIndex &index, int role) const
             if (entry.changed && !entry.previous.isEmpty())
                 return tip + QStringLiteral("\n") +
                        tr("previous: %1").arg(entry.previous);
-            return tip;
+            return tip.toHtmlEscaped();
         }
         case StatusColumn:
-            return entry.status.isEmpty() ? QVariant() : QVariant(entry.status);
+            return entry.status.isEmpty()
+                       ? QVariant()
+                       : QVariant(entry.status.toHtmlEscaped());
         default:
             return QVariant();
         }

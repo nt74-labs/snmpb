@@ -1,0 +1,17 @@
+diff --git a/include/net-snmp/library/cert_util.h b/include/net-snmp/library/cert_util.h
+--- a/include/net-snmp/library/cert_util.h
++++ b/include/net-snmp/library/cert_util.h
+@@ -12,10 +12,13 @@
+      *
+      *************************************************************************/
+ 
++    NETSNMP_IMPORT
+     void netsnmp_certs_init(void);
+     NETSNMP_IMPORT
+     void netsnmp_certs_agent_init(void);
++    NETSNMP_IMPORT
+     void netsnmp_certs_shutdown(void);
++    NETSNMP_IMPORT
+     void netsnmp_certs_load(void);
+     netsnmp_container *netsnmp_cert_get_trustlist(void);
+ 

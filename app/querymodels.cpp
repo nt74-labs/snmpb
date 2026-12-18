@@ -63,19 +63,20 @@ QVariant QueryResultModel::data(const QModelIndex &index, int role) const
             // The tooltip repeats the OID: the index is a sequence number, not
             // something to copy.
             return (role == Qt::ToolTipRole)
-                       ? QVariant(entry.oid)
+                       ? QVariant(entry.oid.toHtmlEscaped())
                        : QVariant(index.row() + 1);
         case ObjectColumn:
             // An unresolved OID still has a row; an empty cell is honest about
             // it, "-" would look like a value.
-            return (role == Qt::ToolTipRole) ? QVariant(entry.oid)
-                                             : QVariant(entry.name);
+            return (role == Qt::ToolTipRole)
+                       ? QVariant(entry.oid.toHtmlEscaped())
+                       : QVariant(entry.name.toHtmlEscaped());
         case OidColumn:
-            return entry.oid;
+            return entry.oid.toHtmlEscaped();
         case TypeColumn:
-            return entry.type;
+            return entry.type.toHtmlEscaped();
         case StatusColumn:
-            return entry.status;
+            return entry.status.toHtmlEscaped();
         case ValueColumn:
         {
             if (role != Qt::ToolTipRole)
@@ -90,7 +91,7 @@ QVariant QueryResultModel::data(const QModelIndex &index, int role) const
             if (!entry.valueRaw.isEmpty() && entry.valueRaw != tip)
                 tip += QLatin1Char('\n') + tr("raw: ") + entry.valueRaw;
 
-            return tip;
+            return tip.toHtmlEscaped();
         }
         default:
             return QVariant();

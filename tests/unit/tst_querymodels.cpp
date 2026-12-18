@@ -35,6 +35,7 @@ private slots:
     void proxyFiltersRowsAddedAfterTheFilter();
     void proxySortsIndexNumerically();
     void valueTooltipCarriesTheRawScalar();
+    void tooltipEscapesMarkup();
     void valueSortsNumerically();
 
     void tableModelStartsEmpty();
@@ -334,6 +335,23 @@ void TestQueryModels::valueTooltipCarriesTheRawScalar()
     QCOMPARE(cell.data().toString(), QStringLiteral("10000000 bits/s"));
     QVERIFY(cell.data(Qt::ToolTipRole).toString().contains(
         QStringLiteral("raw: 10000000")));
+}
+
+void TestQueryModels::tooltipEscapesMarkup()
+{
+    QueryResultModel model;
+    QueryResultEntry e = entry(QStringLiteral("1.3.6.1.2.1.1.1.0"),
+                               QStringLiteral("sysDescr.0"),
+                               QStringLiteral("DisplayString"),
+                               QStringLiteral("<img src=\"file:///etc/passwd\">"));
+    e.valueFull = e.value;
+    model.appendEntry(e);
+
+    const QModelIndex cell = model.index(0, QueryResultModel::ValueColumn);
+    const QString tip = cell.data(Qt::ToolTipRole).toString();
+    QVERIFY2(!tip.contains(QStringLiteral("<img")),
+             "agent text must not reach QToolTip as HTML");
+    QVERIFY(tip.contains(QStringLiteral("&lt;img")));
 }
 
 void TestQueryModels::valueSortsNumerically()

@@ -155,29 +155,6 @@ EVP_PKEY *ReadPrivateKey(const QString &path, const QByteArray &passphrase,
 
 } // namespace
 
-QByteArray TlsPin::NormalizeFingerprint(const QByteArray &text)
-{
-    QByteArray normalized = text.trimmed().toUpper();
-    normalized.replace(":", "");
-    normalized.replace(" ", "");
-    if (normalized.startsWith("SHA256:"))
-        normalized.remove(0, 7);
-    return normalized;
-}
-
-QByteArray TlsPin::Sha256Fingerprint(X509 *certificate)
-{
-    if (!certificate)
-        return QByteArray();
-    unsigned char digest[EVP_MAX_MD_SIZE];
-    unsigned int length = 0;
-    if (X509_digest(certificate, EVP_sha256(), digest, &length) != 1)
-        return QByteArray();
-    return QByteArray(reinterpret_cast<const char *>(digest),
-                      static_cast<int>(length))
-        .toHex()
-        .toUpper();
-}
 
 TlsSettings TlsSettings::FromProfile(const AgentProfile *profile)
 {

@@ -11,6 +11,7 @@
 #include <QProcess>
 
 #include <QStandardPaths>
+#include <QTemporaryDir>
 #include <QVector>
 
 #ifdef Q_OS_LINUX
@@ -77,7 +78,7 @@ bool SpecIsPrivileged(const QString &spec)
     return ParseSpec(spec, nullptr, &port) && port < 1024;
 }
 
-QString HelperPath()
+QString HelperPath(QTemporaryDir *stage)
 {
     const QString bundled =
         QDir(QCoreApplication::applicationDirPath())
@@ -86,37 +87,19 @@ QString HelperPath()
     /* Root cannot reach a FUSE filesystem mounted by a normal user unless
      * it was mounted with allow_other, and the AppImage runtime mounts
      * without it: pkexec and sudo both fail the helper with "command not
-     * found" while the invoking user sees the file fine.  Stage the
-     * helper onto the user's regular cache filesystem and elevate that
-     * copy; it is refreshed whenever the bundled helper's size changes.
-     * (The staged copy is no wider a trust step than the AppDir one: an
-     * AppImage is entirely user-provided content to begin with.) */
-#ifndef FUSE_SUPER_MAGIC
-#define FUSE_SUPER_MAGIC 0x65735546
-#endif
-    struct statfs st;
-    if (QFileInfo(bundled).isExecutable()
-        && ::statfs(QCoreApplication::applicationDirPath()
-                        .toLocal8Bit().constData(),
-                    &st) == 0
-        && st.f_type == FUSE_SUPER_MAGIC)
+     * found" while the invoking user sees the file fine. Stage a fresh
+     * owner-only copy in a new temporary directory before every elevation;
+     * a cached copy selected by file size would let another process
+     * running as this user substitute the binary that root executes. */
+    if (stage && stage->isValid() && QFileInfo(bundled).isExecutable())
     {
         const QString staged =
-            QDir(QStandardPaths::writableLocation(
-                     QStandardPaths::CacheLocation))
-                .filePath(QStringLiteral("bin/snmpb-porthelper"));
-        if (QFileInfo(staged).isExecutable()
-            && QFileInfo(staged).size() == QFileInfo(bundled).size())
-            return staged;
-        QDir().mkpath(QFileInfo(staged).absolutePath());
-        QFile::remove(staged);
+            stage->filePath(QStringLiteral("snmpb-porthelper"));
         if (QFile::copy(bundled, staged))
         {
-            QFile::setPermissions(
-                staged,
-                QFile::ExeOwner | QFile::ReadOwner | QFile::WriteOwner
-                    | QFile::ExeGroup | QFile::ReadGroup
-                    | QFile::ExeOther | QFile::ReadOther);
+            QFile::setPermissions(staged,
+                                  QFile::ExeOwner | QFile::ReadOwner
+                                      | QFile::WriteOwner);
             return staged;
         }
     }
@@ -154,15 +137,15 @@ QString Tr(const char *text)
 QString FindExecutableAny(const QString &name,
                           const QStringList &fallbacks)
 {
-    const QString onPath = QStandardPaths::findExecutable(name);
-    if (!onPath.isEmpty())
-        return onPath;
+    // Try the fixed system locations before PATH: the elevation tool
+    // receives the administrator password on stdin, and a writable
+    // directory early in PATH must not be able to supply a fake sudo.
     for (const QString &candidate : fallbacks)
     {
         if (QFileInfo(candidate).isExecutable())
             return candidate;
     }
-    return QString();
+    return QStandardPaths::findExecutable(name);
 }
 
 QString LastLine(const QByteArray &output)
@@ -364,7 +347,8 @@ bool Acquire(const QStringList &specs, QString *error,
     if (privileged.isEmpty() || ::geteuid() == 0)
         return true;
 
-    const QString helper = HelperPath();
+    QTemporaryDir helper_stage;
+    const QString helper = HelperPath(&helper_stage);
     if (!QFileInfo(helper).isExecutable())
     {
         *error = Tr("The privileged-port helper is missing from this "

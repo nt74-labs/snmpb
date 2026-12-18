@@ -157,6 +157,9 @@ const QHash<QString, QString> &FocusMap()
 
 QUrl TopicUrl(const QString &topicId)
 {
+    if (topicId.isEmpty())
+        return QUrl(TopicResource(QStringLiteral("index"))
+                        .prepend(QStringLiteral("qrc")));
     // TopicResource is a resource path (":/manual/..."); the scheme
     // prefix attaches without a second colon.
     return QUrl(TopicResource(topicId).prepend(QStringLiteral("qrc")));

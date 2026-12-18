@@ -188,6 +188,21 @@ target_link_libraries(snmpb_agentsimresponder
 target_include_directories(snmpb_agentsimresponder
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# TLS client staging and pin/min-version verification for the net-snmp
+# engine (tlsclient.h): verifies the profile's material with OpenSSL and
+# stages copies in net-snmp's private SNMPCONFPATH certificate tree.
+add_library(snmpb_tlsclient STATIC
+    tlsclient.cpp
+    tlsclient.h)
+target_link_libraries(snmpb_tlsclient
+    PUBLIC Qt6::Core SnmpB::netsnmp OpenSSL::SSL OpenSSL::Crypto
+           SnmpB::warnings)
+if(WIN32)
+    target_link_libraries(snmpb_tlsclient PUBLIC ws2_32)
+endif()
+target_include_directories(snmpb_tlsclient
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 # Adapter #2's mapping file (ADR 0010 stage 5): the net-snmp varbind
 # and PDU API against the seam's neutral shapes.
 add_library(snmpb_netsnmpconv STATIC
@@ -233,7 +248,7 @@ add_library(snmpb_netsnmpruntime STATIC
     netsnmp_runtime.cpp
     netsnmp_runtime.h)
 target_link_libraries(snmpb_netsnmpruntime
-    PUBLIC Qt6::Core SnmpB::netsnmp SnmpB::warnings
+    PUBLIC Qt6::Core snmpb_tlsclient SnmpB::netsnmp SnmpB::warnings
            OpenSSL::Crypto)
 # The runtime's Pump drives select() over the receiver's sockets; on
 # Windows the call lives in ws2_32 and every consumer needs it too.

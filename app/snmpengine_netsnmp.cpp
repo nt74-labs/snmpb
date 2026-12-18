@@ -3,6 +3,7 @@
 #include "snmpengine_netsnmp.h"
 #include "snmpengine_netsnmp_conv.h"
 #include "netsnmp_runtime.h"
+#include "tlsclient.h"
 #include "privilegedports.h"
 
 #include <net-snmp/net-snmp-config.h>
@@ -20,6 +21,7 @@
 #include <net-snmp/library/snmp_transport.h>
 #include <net-snmp/library/tools.h>
 #include <net-snmp/library/snmpv3.h>
+#include <net-snmp/library/snmpusm.h>
 
 #include <QFile>
 #include <QTextStream>
@@ -242,6 +244,7 @@ void ApplyBoundContext(const EngineTarget &bound, netsnmp_pdu *pdu)
 
 bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
 {
+    NetSnmpRuntime::Init();
     if (session_ && has_target_ && !connection_lost_ &&
         SameTarget(bound_, target))
         return true;
@@ -251,6 +254,17 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
     // PeerName prefixes the scheme ("udp:", "tcp:", "tlstcp:"), and
     // the library's tdomain dispatch picks the transport from it.
     QString peer = PeerName(target);
+    TlsClient::Staged staged_tls;
+    struct StagedGuard
+    {
+        TlsClient::Staged *staged;
+        bool active = false;
+        ~StagedGuard()
+        {
+            if (active)
+                TlsClient::Cleanup(*staged);
+        }
+    } staged_guard{ &staged_tls };
     if (target.transport == EngineTarget::Transport::Tls)
     {
         // RFC 5591/6353: TLS speaks SNMPv3 with TSM - the certificate
@@ -284,6 +298,16 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
                                  "name");
             return false;
         }
+        const QString tlsHost =
+            target.addressText.section(QLatin1Char('/'), 0, 0);
+        bool tlsPortOk = false;
+        const quint16 tlsPort =
+            target.addressText.section(QLatin1Char('/'), 1).toUShort(&tlsPortOk);
+        if (!TlsClient::Stage(target.tls, tlsHost,
+                              tlsPortOk ? tlsPort : quint16(10161),
+                              &staged_tls, error))
+            return false;
+        staged_guard.active = true;
         netsnmp_container_init_list();
         config.transport_configuration =
             netsnmp_container_find("transport_configuration:fifo");
@@ -296,24 +320,18 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
         config.transport_configuration->compare =
             (netsnmp_container_compare *)
             netsnmp_transport_config_compare;
-        const QByteArray cert = target.tls.certFile.toLocal8Bit();
+        const QByteArray localCert = staged_tls.localCert.toLocal8Bit();
         CONTAINER_INSERT(config.transport_configuration,
                          netsnmp_transport_create_config(
-                             "localCert", cert.constData()));
-        if (!target.tls.caFile.isEmpty())
-        {
-            const QByteArray ca = target.tls.caFile.toLocal8Bit();
-            CONTAINER_INSERT(config.transport_configuration,
-                             netsnmp_transport_create_config(
-                                 "trust_cert", ca.constData()));
-        }
-        if (!target.tls.pin.isEmpty())
-        {
-            const QByteArray pin = target.tls.pin.toLocal8Bit();
-            CONTAINER_INSERT(config.transport_configuration,
-                             netsnmp_transport_create_config(
-                                 "peerCert", pin.constData()));
-        }
+                             "localCert", localCert.constData()));
+        const QByteArray trustCert = staged_tls.trustCert.toLocal8Bit();
+        CONTAINER_INSERT(config.transport_configuration,
+                         netsnmp_transport_create_config(
+                             "trust_cert", trustCert.constData()));
+        const QByteArray peerCert = staged_tls.peerCert.toLocal8Bit();
+        CONTAINER_INSERT(config.transport_configuration,
+                         netsnmp_transport_create_config(
+                             "peerCert", peerCert.constData()));
         const QString hostname = target.tls.identity.isEmpty()
             ? target.addressText.section('/', 0, 0)
             : target.tls.identity;
@@ -334,7 +352,6 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
         // forced AUTH_PRIV here too).
         config.securityLevel = SNMP_SEC_LEVEL_AUTHPRIV;
     }
-    config.peername = strdup(peer.toLatin1().constData());
     switch (target.version)
     {
     case EngineVersion::V1:  config.version = SNMP_VERSION_1;  break;
@@ -423,6 +440,7 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
     // the pump.
     config.callback = &NetSnmpEngine::SessionCallback;
     config.callback_magic = this;
+    config.peername = strdup(peer.toLatin1().constData());
 
     CloseSession();
     // The sess API: snmp_open's legacy overload in snmp_client.h
@@ -442,6 +460,20 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
         return false;
     }
 
+    if (target.transport == EngineTarget::Transport::Tls)
+    {
+        netsnmp_transport *transport = snmp_sess_transport(session_);
+        void *ssl = TlsClient::SessionSsl(transport);
+        QString tls_error;
+        if (!ssl || !TlsClient::VerifyHandshake(ssl, target.tls, &tls_error))
+        {
+            *error = ssl
+                         ? tls_error
+                         : QObject::tr("The TLS session was not established.");
+            Close();
+            return false;
+        }
+    }
     bound_ = target;
     has_target_ = true;
     connection_lost_ = false;
@@ -848,6 +880,7 @@ bool NetSnmpEngine::SeedUsers(const QString &path, QString *error)
     while (!stream.atEnd())
         lines.append(stream.readLine());
 
+    QVector<EngineUsmUser> parsed;
     int failures = 0;
     for (int i = 0; i + 5 < lines.size(); i += 6)
     {
@@ -868,7 +901,37 @@ bool NetSnmpEngine::SeedUsers(const QString &path, QString *error)
         user.authPass = QString::fromUtf8(authPass);
         user.privProto = privProto;
         user.privPass = QString::fromUtf8(privPass);
-        users_.append(user);
+        parsed.append(user);
+    }
+
+    // Replace the previous local-engine users. net-snmp's
+    // usm_create_user_from_session only fills empty key slots, so a
+    // changed passphrase would otherwise never reach the library (and a
+    // removed user would stay usable by the trap receiver). Remove only
+    // the names this engine seeded: a simulated agent's peer users live
+    // in the same process-wide USM table and must survive.
+    u_char localId[USM_MAX_ID_LENGTH];
+    const size_t localLen = snmpv3_get_engineID(localId, sizeof(localId));
+    for (const EngineUsmUser &old : users_)
+    {
+        if (localLen == 0)
+            break;
+        const QByteArray oldName = old.name.toUtf8();
+        struct usmUser *row =
+            usm_get_user(localId, localLen, oldName.constData());
+        if (row)
+        {
+            usm_remove_user(row);
+            usm_free_user(row);
+        }
+    }
+    users_ = parsed;
+    // A session bound to the old credentials must not be reused with
+    // the new table: the profile name may be unchanged while the
+    // passphrase or protocol changed.
+    CloseSession();
+    for (const EngineUsmUser &user : users_)
+    {
         if (!SeedUsmUser(user))
             failures++;
     }

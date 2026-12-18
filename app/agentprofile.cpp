@@ -20,8 +20,38 @@
 #include <QFileInfo>
 
 #include "protectedstore.h"
+#if defined(Q_OS_WIN)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <cerrno>
+#include <csignal>
+#include <sys/types.h>
+#endif
 
 namespace {
+
+bool ProcessAlive(qint64 pid)
+{
+    if (pid <= 0)
+        return false;
+#if defined(Q_OS_WIN)
+    HANDLE handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
+                                static_cast<DWORD>(pid));
+    if (!handle)
+        return false;
+    DWORD code = 0;
+    const bool alive = GetExitCodeProcess(handle, &code) && code == STILL_ACTIVE;
+    CloseHandle(handle);
+    return alive;
+#else
+    if (::kill(static_cast<pid_t>(pid), 0) == 0)
+        return true;
+    return errno == EPERM;
+#endif
+}
 
 
 // The plaintext fallback changes the at-rest protection of a stored
@@ -108,11 +138,24 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
          QDir(dataDir).entryInfoList({QStringLiteral("agents-*.ini")},
                                      QDir::Files))
     {
-        if (old.lastModified() < sweepLine)
+        bool ok = false;
+        const qint64 pid =
+            old.fileName()
+                .section(QLatin1Char('-'), 1, 1)
+                .toLongLong(&ok);
+        // A crash leaves the plaintext working copy behind; its file
+        // name carries the owner pid, so the next start can remove it as
+        // soon as that process is gone. Keep the age sweep for names
+        // without a pid (older builds) and for pid reuse.
+        if (ok && !ProcessAlive(pid))
+            QFile::remove(old.absoluteFilePath());
+        else if (old.lastModified() < sweepLine)
             QFile::remove(old.absoluteFilePath());
     }
 
     working = new QFile(dataDir + QStringLiteral("/agents-")
+                        + QString::number(QCoreApplication::applicationPid())
+                        + QLatin1Char('-')
                         + QUuid::createUuid().toString(QUuid::Id128)
                         + QStringLiteral(".ini"));
     if (!working->open(QIODevice::ReadWrite))

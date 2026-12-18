@@ -68,7 +68,8 @@ public:
     // GUI. SendAgentInfo is a plain method, not a slot on purpose: the
     // worker calls it directly.
     void SendAgentInfo(const DiscoveryWire::Reply &reply,
-                       const QString &address, int passVersion);
+                       const QString &address, int passVersion,
+                       quint16 port);
     void Progress();
 
 signals:
