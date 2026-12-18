@@ -1,5 +1,7 @@
 # SnmpB
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/nikostoutou)
+
 A desktop **SNMP MIB browser, editor and trap receiver** written in C++/Qt.
 
 SnmpB loads standard and private MIB modules, browses the resulting object
@@ -116,3 +118,10 @@ engine's test suite (`tests/unit/tst_netsnmpengine.cpp`).
 
 Vulnerability reports go through GitHub's private security advisories on this
 repository -- see `SECURITY.md`. Public issues are not the channel.
+
+## Support
+
+SnmpB is free software (GPL-2.0-or-later) and needs no account to use. If it
+saves you time, a one-off tip through [Ko-fi](https://ko-fi.com/nikostoutou)
+is the easiest way to say so -- tips are optional, payments are handled by
+Ko-fi, and supporters pay in their own currency.
