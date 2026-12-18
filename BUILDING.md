@@ -72,7 +72,7 @@ upstream net-snmp itself (see that directory's README).
 ## macOS
 
 ```bash
-brew install cmake ninja pkg-config qt openssl@4 net-snmp
+brew install cmake ninja pkg-config qt openssl@3 net-snmp
 ```
 
 `net-snmp` is keg-only, so its headers and `net-snmp-config` are not on the

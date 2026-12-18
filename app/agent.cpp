@@ -137,7 +137,7 @@ bool Agent::StartTrapReceiver(QString *error, bool allowElevation)
     }
 
     return engine->Listen(specs, users,
-        [this](const SnmpB::EngineNotification &note, void *cbdata)
+        [](const SnmpB::EngineNotification &note, void *cbdata)
         { static_cast<Agent *>(cbdata)->TrapDelivered(note); },
         this, error);
 }

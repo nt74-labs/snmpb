@@ -336,7 +336,9 @@ jobs:
             throw 'wix314-binaries.zip hash mismatch'
           }
           Expand-Archive wix314-binaries.zip -DestinationPath C:\wix314
-          Add-Content $env:GITHUB_ENV "CPACK_WIX_ROOT=C:\wix314"
+          # CPack locates candle/light through PATH: with --preset it drops
+          # -D values and it never reads CPACK_WIX_ROOT from the environment.
+          Add-Content $env:GITHUB_PATH "C:\wix314"
 
       - name: MSI package
         shell: cmd
@@ -388,7 +390,9 @@ jobs:
 
       - name: Homebrew dependencies
         run: |
-          brew install cmake ninja pkg-config qt openssl@4
+          # openssl@3 for net-snmp (see tools/netsnmp-build.sh); qt pulls in
+          # openssl@4 for its own TLS on its own.
+          brew install cmake ninja pkg-config qt openssl@3
 
       - name: net-snmp 5.9.5.2 (source, same as MSI and AppImage)
         run: |

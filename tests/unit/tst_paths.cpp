@@ -45,7 +45,7 @@ void TestPaths::collapsesTheInstalledPrefixForm()
     // bundled packs live next to the binary, so the naive join kept the
     // traversal. It has to come back out as one canonical directory.
 #if defined(Q_OS_WIN)
-    QSKIP("POSIX install layout");
+    QSKIP("POSIX install layout", );
 #else
     QCOMPARE(AppPaths::NormalizeDir(
                  QStringLiteral("/opt/snmpb/bin/../share/snmpb/mibs/ietf")),

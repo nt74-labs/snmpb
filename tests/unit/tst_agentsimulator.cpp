@@ -17,9 +17,7 @@ namespace
 // The RFC 2578 syntax tags (the seam's neutral tags; both engines'
 // constants carry the same values).
 constexpr int kInt = 0x02;
-constexpr int kOctets = 0x04;
 constexpr int kNull = 0x05;
-constexpr int kOid = 0x06;
 constexpr int kNoSuchInstance = 0x81;
 constexpr int kEndOfMibView = 0x82;
 

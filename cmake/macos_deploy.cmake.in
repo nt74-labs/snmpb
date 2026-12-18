@@ -136,9 +136,6 @@ if(IS_DIRECTORY "@SNMPB_OPENSSL_MODULES@")
         # which is exactly the bug this replaces: the provider then fails to
         # dlopen and DES support disappears without a word.)
         if(_ossl_crypto_count GREATER 0)
-            list(GET _ossl_crypto 0 _ossl_crypto_path)
-            get_filename_component(_ossl_crypto_name "${_ossl_crypto_path}" NAME)
-
             # The absolute path is recorded verbatim in the module, so read it
             # back and rewrite whatever it is -- Cellar, /usr/local, anything.
             # (CMake's regex engine has no \n class inside a bracket
@@ -159,6 +156,16 @@ if(IS_DIRECTORY "@SNMPB_OPENSSL_MODULES@")
                 endforeach()
 
                 if(_ossl_old)
+                    # The bundle can hold two libcrypto majors -- net-snmp's
+                    # and Qt's -- and the module only loads into its own, so
+                    # the target is the copy with the module's libcrypto name,
+                    # not whichever one sorts first.
+                    get_filename_component(_ossl_crypto_name "${_ossl_old}" NAME)
+                    if(NOT EXISTS "${_app}/Contents/Frameworks/${_ossl_crypto_name}")
+                        message(FATAL_ERROR
+                            "macOS deploy: the bundle has no ${_ossl_crypto_name} for ${_name}; "
+                            "macdeployqt did not copy net-snmp's OpenSSL")
+                    endif()
                     execute_process(COMMAND "@CMAKE_INSTALL_NAME_TOOL@"
                                     -change "${_ossl_old}"
                                             "@loader_path/../../Frameworks/${_ossl_crypto_name}"

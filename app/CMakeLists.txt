@@ -693,6 +693,37 @@ if(APPLE)
         endif()
     endif()
 
+    # A provider module only loads into the libcrypto of the OpenSSL it was
+    # built with ("unable to load provider legacy" otherwise). net-snmp brings
+    # its own OpenSSL -- tools/netsnmp-build.sh builds it against one Homebrew
+    # keg -- and that can be another major than the one find_package(OpenSSL)
+    # resolved for Qt. The module that matters is the one libcrypto will
+    # dlopen() from net-snmp, so when the net-snmp library names an
+    # libssl/libcrypto, take the modules from that OpenSSL instead.
+    set(_snmpb_netsnmp_lib "${pkgcfg_lib_NETSNMP_netsnmp}")
+    if(NOT _snmpb_netsnmp_lib AND NETSNMP_LIBRARY)
+        set(_snmpb_netsnmp_lib "${NETSNMP_LIBRARY}")
+    endif()
+    if(EXISTS "${_snmpb_netsnmp_lib}")
+        execute_process(COMMAND otool -L "${_snmpb_netsnmp_lib}"
+                        OUTPUT_VARIABLE _snmpb_netsnmp_deps
+                        RESULT_VARIABLE _snmpb_otool_rc
+                        ERROR_QUIET)
+        if(_snmpb_otool_rc EQUAL 0)
+            string(REPLACE "\n" ";" _snmpb_dep_lines "${_snmpb_netsnmp_deps}")
+            foreach(_line IN LISTS _snmpb_dep_lines)
+                string(STRIP "${_line}" _line)
+                if(_line MATCHES "^(/[^ ]*)/lib(ssl|crypto)[^/]*\\.dylib")
+                    if(IS_DIRECTORY "${CMAKE_MATCH_1}/ossl-modules")
+                        set(SNMPB_OPENSSL_MODULES "${CMAKE_MATCH_1}/ossl-modules")
+                    endif()
+                    break()
+                endif()
+            endforeach()
+        endif()
+    endif()
+    message(STATUS "OpenSSL provider modules .... ${SNMPB_OPENSSL_MODULES}")
+
     configure_file(
         ${PROJECT_SOURCE_DIR}/cmake/macos_deploy.cmake.in
         ${CMAKE_BINARY_DIR}/macos_deploy.cmake @ONLY)

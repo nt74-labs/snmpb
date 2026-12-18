@@ -64,7 +64,10 @@ cd "$work/net-snmp-${version}"
 openssl_prefix=${OPENSSL_PREFIX:-}
 if [ -z "$openssl_prefix" ]; then
     if [ "$(uname -s)" = "Darwin" ]; then
-        for formula in openssl@4 openssl@3 openssl; do
+        # OpenSSL 3, not 4: OpenSSL 4.1 made ASN1_STRING opaque, and net-snmp
+        # 5.9.5.2 still reads its fields directly (snmp_openssl.c), so it does
+        # not compile against openssl@4.
+        for formula in openssl@3; do
             candidate="$(brew --prefix "$formula" 2>/dev/null)" || continue
             if [ -d "$candidate/include/openssl" ]; then
                 openssl_prefix="$candidate"
@@ -72,7 +75,8 @@ if [ -z "$openssl_prefix" ]; then
             fi
         done
         if [ -z "$openssl_prefix" ]; then
-            echo "no Homebrew OpenSSL found (openssl@4, openssl@3 or openssl)" >&2
+            echo "no Homebrew openssl@3 found (brew install openssl@3; net-snmp" \
+                 "5.9.5.2 does not build against OpenSSL 4)" >&2
             exit 1
         fi
     else
@@ -84,8 +88,11 @@ echo "configuring net-snmp ${version} for ${prefix}"
 # --enable-blumenthal-aes: AES-192/256 are a draft extension, off in the
 # upstream default build; the USM profile dialog offers them, so every
 # release package must carry them.
+# --without-perl-modules: the Perl bindings are not used, and on macOS their
+# install step writes into the system Perl tree (/Library/Perl), which fails.
 ./configure --prefix="$prefix" --with-defaults \
     --disable-manuals --disable-scripts --disable-embedded-perl \
+    --without-perl-modules \
     --disable-agent --disable-applications --disable-static --enable-shared \
     --disable-mibs --enable-blumenthal-aes --with-openssl="$openssl_prefix" \
     --with-transports="TLSTCP DTLSUDP"
