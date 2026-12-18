@@ -7,6 +7,12 @@
 
 version = 1
 
+[[annotations]]
+path = ["app/images/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2004-2011 Martin Jolicoeur"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
 # The rewritten application icon and the artefacts generated from it are
 # original to this project.  This block is deliberately placed after the
 # app/images/** glob so it takes precedence for these three files (the master
@@ -16,13 +22,6 @@ path = ["app/images/snmpb.icns", "app/images/snmpb.ico", "app/images/snmpb.png"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 SnmpB contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
-
-[[annotations]]
-path = ["app/images/**"]
-precedence = "aggregate"
-SPDX-FileCopyrightText = "2004-2011 Martin Jolicoeur"
-SPDX-License-Identifier = "GPL-2.0-or-later"
-
 # The Windows licence page: RTF has no comment syntax, so the SPDX header
 # cannot live in the file itself.
 [[annotations]]

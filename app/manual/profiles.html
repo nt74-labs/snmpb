@@ -28,7 +28,8 @@ same settings from one box.</p>
     <li>Before the first profile is ever needed, the application
     already offers a <em>localhost</em> profile (127.0.0.1) and a
     <em>localhostipv6</em> profile ([::1]): port 161, SNMPv1 and v2c,
-    community <code>public</code> -- enough to exercise an agent
+    community <code>public</code> for reads and private for
+    SETs -- enough to exercise an agent
     running on the same host. They reappear whenever the profile list
     loads up empty, so a lost or empty profile file still leaves the
     application usable; edit them and your own list persists.</li>

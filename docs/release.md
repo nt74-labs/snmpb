@@ -3,13 +3,13 @@
 ## Before tagging
 
 - [ ] `CHANGELOG.md` has a dated section for the version (no `Unreleased` items left)
-- [ ] `project(SnmpB VERSION ...)` bumped — it is the single source of truth
-- [ ] AppStream `<release version=... date=...>` updated
+- [ ] `project(SnmpB VERSION ...)` bumped and matching `vcpkg.json`,
+      AppStream `<release version=... date=...>`, `man/snmpb.1` and the cask
 - [ ] `reuse lint` passes
-- [ ] `ci-*` preset green where the gates run: GitLab builds
-      linux/linux-asan/windows and the static audits; release.yml runs the
-      macOS preset at tag time. The `ci-macos` preset is for local
-      warnings-as-errors checks on a Mac, not a CI gate.
+- [ ] `ci-*` preset green where the gates run: the private GitLab pipeline
+      builds linux/linux-asan/windows and runs the static audits; GitHub pull
+      requests get no CI. `ci-macos` is for local warnings-as-errors checks on
+      a Mac; the release workflow's macOS job builds from the tag.
 - [ ] `ctest` green, including the integration suite
 - [ ] no new compiler warnings with `SNMPB_WARNINGS_AS_ERRORS=ON`
 - [ ] manual smoke test: launch, load IF-MIB, walk `system`, open a table,
@@ -51,19 +51,15 @@ ad-hoc signature.
 ```bash
 
 # Windows -> MSI
-# SNMPB_MSI_BUILD=<n> sets the fourth ProductVersion field: the CI-built
-# MSIs carry 2.0.0.<run number>, and Windows supersession is numeric. A
-# manually built MSI without the setting is plain 2.0.0 and can never
-# supersede an installed CI build -- give the manual build a build number
-# higher than any CI run you shipped.
-cmake --preset windows-release -DSNMPB_MSI_BUILD=<n> && cmake --build --preset windows-release
+# Windows -> MSI (CPack's WiX template allows same-version upgrades)
+cmake --preset windows-release && cmake --build --preset windows-release
 cmake --install build/windows-release --prefix dist/win
 cpack --preset windows-msi              # WIX -> .msi
 ```
 
 The Windows MSI needs the WiX toolset at build time: `CPACK_WIX_ROOT` pointed
 at a WiX 3.14 binaries layout (the `wix314-binaries.zip` release asset,
-extracted — the layout verified on the lab packaging host: `candle.exe` at its root), or WiX on
+extracted — the layout verified on the release build host: `candle.exe` at its root), or WiX on
 `PATH`. Installing the MSI needs administrator rights because it is
 per-machine, which is the form GPO, Intune and SCCM deploy. Scripted removal
 goes by product code (`msiexec /x {ProductCode}`, the `UninstallString` in
@@ -88,8 +84,9 @@ interactively.
 ## Publish
 
 - [ ] git tag `v<version>`, annotated, on main
-- [ ] `.github/workflows/release.yml` turns the tag into a draft release:
-      three artefacts, the source archive, one SHA256SUMS over all of
+- [ ] dispatch `.github/workflows/release.yml` from the Actions tab with
+      that tag selected (the workflow is `workflow_dispatch` only). It turns
+      the tag into a draft release:
       them, notes from the CHANGELOG. A `-rc` tag drafts from
       `[Unreleased]`; a final tag needs its dated `## [<version>] -`
       section and no `[Unreleased]` left; the preflight refuses a tag
@@ -132,10 +129,10 @@ SHA) - SLSA Build Level 2. It is not an OS trust signature:
 - **macOS Gatekeeper** accepts only an Apple Developer ID signature plus
   notarization (USD 99/yr). Until then a downloaded DMG opens with a
   right-click -> Open (first launch) or
-  `xattr -dr com.apple.quarantine /Applications/snmpb.app`; installs
-  through Homebrew skip the check entirely because `brew` strips the
-  quarantine attribute. A cask pointing at the releases is the free
-  route; a cask also needs the repository public.
+  `xattr -dr com.apple.quarantine /Applications/snmpb.app`. Homebrew
+  applies quarantine to cask downloads too, so a Homebrew cask is only
+  useful after notarization; until then distribute the DMG directly and
+  document the first-launch step.
 - **Windows SmartScreen** accepts only an Authenticode certificate
   (OV/EV). The free route for OSS is the
   [SignPath Foundation](https://signpath.org/) sponsored certificate
@@ -150,5 +147,6 @@ These are distribution concerns, not build concerns: none of them change
 what release.yml builds, only what wraps it.
 ## After
 
-- [ ] bump to the next `-dev` version in `project(VERSION)`
+- [ ] bump to the next version in `project(VERSION)` and the files it is
+      checked against (vcpkg.json, AppStream, man page, cask)
 - [ ] open issues for anything deferred into the next cycle

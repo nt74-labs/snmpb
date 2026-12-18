@@ -1,6 +1,6 @@
 # ADR 0010 — One SNMP engine: the wire moves to net-snmp
 
-- Status: implemented and rig-validated (2026-12-07: stages 1-6b complete - the seam, the trap receiver, the agent simulator, the manager adapter with v3/TCP/TLS, the flip (6a: the app constructs the net-snmp engine through the neutral factory; the walk machines, TLS paths and the USM dialog own no snmp++ types), and the excise (6b: snmp++ sources, patches, build tooling, CI steps and license rows removed; ADR 0004/0006/0007/0008 superseded); the test matrix became 33 suites when the four snmp++-only suites went with it. 2026-12-09: the Windows rig round trip passed - the tree and net-snmp 5.9.5.2 built with MSVC against vcpkg OpenSSL, 33/33 under ctest, the MSI built and installed, and the installed app driven through its UI (v2c Get/Next/Bulk/Walk against the machine's own SNMP service, coldStart traps received); the round trip's two Windows-only finds (uninitialized seeded profile members, the re-listen double bind) were fixed and regated. The Linux gates remain gcc + asan green on the final tree.)
+- Status: implemented and validated on Linux and Windows release builds (2026-12-07: stages 1-6b complete - the seam, the trap receiver, the agent simulator, the manager adapter with v3/TCP/TLS, the flip (6a: the app constructs the net-snmp engine through the neutral factory; the walk machines, TLS paths and the USM dialog own no snmp++ types), and the excise (6b: snmp++ sources, patches, build tooling, CI steps and license rows removed; ADR 0004/0006/0007/0008 superseded); the test matrix became 33 suites when the four snmp++-only suites went with it. 2026-12-09: the Windows round trip passed - the tree and net-snmp 5.9.5.2 built with MSVC against vcpkg OpenSSL, 33/33 under ctest, the MSI built and installed, and the installed app driven through its UI (v2c Get/Next/Bulk/Walk against the machine's own SNMP service, coldStart traps received); the round trip's two Windows-only finds (uninitialized seeded profile members, the re-listen double bind) were fixed and regated. The Linux gates remain gcc + asan green on the final tree.)
 - Date: 2026-12-05
 - Relates to: 0001 (net-snmp MIB backend), 0002 (no agent++), 0004 (select loop), 0006 (transport and TLS), 0007 (TCP patch), 0008 (TLS transport)
 
@@ -153,7 +153,7 @@ inline) found the facts this decision rests on:
    - S3 trap parity: udp/udp6 listeners in one set; a v2c trap, a v2c inform
      (retransmission stops on our reply), an authenticated v3 trap, a
      wrong-passphrase trap (reported, not silent), and a flood that must not
-     starve the UI. Measured 2026-12-06 on the rig: udp + udp6 listeners
+     starve the UI. Measured 2026-12-06 on Windows: udp + udp6 listeners
      in one select set (the win32 build needs Configure --with-ipv6 for
      the udp6 domain - now in tools/netsnmp-build.cmd); v1/v2c/v3 traps
      and the inform-with-reply all delivered, retransmission stopped on

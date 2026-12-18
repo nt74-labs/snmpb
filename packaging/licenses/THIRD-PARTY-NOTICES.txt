@@ -4,11 +4,14 @@ verbatim. Copyright in each component remains with its holders.
 
 Qt Toolkit (qtbase, qtsvg)
     Licence: GNU LGPL-3.0 (see Qt-LGPLv3.txt). The application links the
-    shared Qt libraries; they are distributed unmodified, as built by the
-    Qt project's own 6.12.1 desktop archives.
+    shared Qt libraries; they are distributed unmodified. The Windows
+    installer and the AppImage use the Qt project's 6.12.1 desktop
+    archives; the macOS bundle uses Homebrew's Qt 6.12.1 build. The LGPL
+    requires the GNU GPL text alongside this notice; GPL-3.0.txt is that
+    copy.
     Homepage: https://www.qt.io
-    Source availability: the complete source of the exact Qt 6.12.1
-    modules shipped here is published by the Qt project at
+    Source availability: the complete source of the Qt 6.12.1 modules
+    shipped here is published by the Qt project at
     https://download.qt.io/archive/qt/6.12/6.12.1/ ; a written offer to
     provide it on medium customarily used for software interchange is
     valid for three years from the date of this distribution.
@@ -20,25 +23,30 @@ International Components for Unicode (ICU)
     Homepage: https://icu.unicode.org
 
 OpenSSL
-    Licence: Apache-2.0 (see OpenSSL.txt). The Windows installer and the
-    AppImage bundle libcrypto (and the AppImage also libssl) as resolved
-    at build time: vcpkg's x64-windows port on Windows, the Debian 12
-    system library in the AppImage. The Windows and AppImage installs
-    also bundle the OpenSSL legacy provider module that SNMPv3 DES
-    privacy needs. macOS links the Homebrew build dynamically and does
-    not bundle it.
+    Licence: Apache-2.0 (see OpenSSL.txt). All three artefacts bundle the
+    OpenSSL shared libraries they were built against: vcpkg's
+    x64-windows port on Windows, the Debian 12 system build in the
+    AppImage, and the Homebrew build in the macOS bundle. The Windows
+    and AppImage installs also bundle the OpenSSL legacy provider module
+    that SNMPv3 DES privacy needs.
     Homepage: https://www.openssl.org
-    Source availability: https://www.openssl.org/source/ (the version
-    bundled is recorded by the build pipeline that produced this
+    Source availability: https://www.openssl.org/source/ (the exact
+    version is recorded by the build pipeline that produced the
     artefact).
 
 net-snmp
-    Licence: BSD-style (see net-snmp.txt). The Windows installer bundles
-    the netsnmp.dll the application was built against, compiled from
-    the net-snmp 5.9.5.2 source with the win32 patches from this
-    project's patches/net-snmp directory. The AppImage and macOS builds link the
-    system library and do not bundle it.
+    Licence: BSD-style (see net-snmp.txt). All three artefacts bundle
+    net-snmp 5.9.5.2 built from the upstream source with the Blumenthal
+    AES extension enabled; the Windows build additionally applies the
+    win32 patches under patches/net-snmp.
     Homepage: https://www.net-snmp.org
+
+Icons (Ionic and Open Iconic)
+    Licence: MIT (see MIT-icons.txt). The action icons from the Ionic
+    and Open Iconic projects are compiled into the application
+    resources; both copyright notices and the licence text are in that
+    file.
+    Homepage: https://ionic.io/ionicons and https://useiconic.com/open
 
 Where the binaries are published, the complete corresponding source --
 this project's source tree including every patch applied to the

@@ -145,12 +145,14 @@ failed:</p>
 <h2>Notificações</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">Vê (título do separador de traps)</th><th width="54%">Significado e solução</th></tr>
-    <tr><td><code>… Cannot listen on udp:162: the port is already in use
-    by another process</code></td><td>outro serviço à escuta ocupa a porta
+    <tr><td><code>… The trap listener udp:162 could not be bound: Address
+    already in use</code></td><td>outro serviço à escuta ocupa a porta
     (snmptrapd, um segundo SnmpB); termine-o ou altere a porta em
     Preferências</td></tr>
-    <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>utilize uma porta superior a 1024 ou conceda
+    <tr><td><code>… The trap listener udp:162 could not be bound:
+    Permission denied; ports below 1024 need administrator privileges on
+    Linux and macOS -- set another trap port in Preferences, for example
+    10162</code></td><td>utilize uma porta superior a 1024 ou conceda
     o privilégio</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
     <td>corrija o endereço de escuta em Preferências</td></tr>

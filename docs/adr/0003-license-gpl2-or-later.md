@@ -14,8 +14,7 @@ Since the Qt 6 port the application links:
 
 - **Qt 6** — GPLv3 / LGPLv3 / commercial;
 - **OpenSSL 3** — Apache-2.0;
-- **snmp++ 4** — BSD-style;
-- **net-snmp** (next) — BSD-style.
+- **net-snmp** — BSD-style (the single SNMP engine since ADR 0010).
 
 (Qwt 6, LGPL-2.1, was linked until the unfinished graph tab was removed; it was
 compatible too, so its removal does not change the outcome below.)
@@ -28,7 +27,9 @@ under GPLv3.
 
 - Declare the project as `GPL-2.0-or-later` in every file (`SPDX-License-Identifier`)
   and in `README.md` / packaging metadata.
-- Ship both `LICENSES/GPL-2.0-or-later.txt` and `LICENSES/GPL-3.0-or-later.txt`
+- Ship `LICENSES/GPL-2.0-or-later.txt` for the project's own grant and the
+  GPL-3.0 text as `packaging/licenses/GPL-3.0.txt`; the binary notices
+  include it beside the Qt LGPL notice, as LGPL-3.0 section 4(b) requires.
   so that a recipient can comply whichever version they choose.
 - Keep `LICENSE` as the human-readable licence file referenced by installers.
 - MIB modules stay under their own terms (`LicenseRef-IETF-MIB`).

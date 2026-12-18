@@ -42,12 +42,7 @@ compatible with GPL-2.0-or-later (see `docs/adr/0003`).
 ## Commits
 
 - One line, imperative, no trailing period: `mib: decode IMPLIED index suffixes`
-- Reference the area: `build:`, `mib:`, `pdu:`, `trap:`, `ui:`, `packaging:`.
-- Sign off your work (DCO):
-
-```
-Signed-off-by: Your Name <you@example.com>
-```
+- Reference the area: `fix:`, `feat:`, `build:`, `mib:`, `trap:`, `ui:`, `packaging:`, `docs:`. DCO sign-off is not required.
 
 ## Pull request checklist
 
@@ -58,6 +53,9 @@ Signed-off-by: Your Name <you@example.com>
 - [ ] user-visible change is in `CHANGELOG.md`
 - [ ] architectural change has an ADR
 - [ ] no vendored third-party source added
+
+GitHub pull requests get no CI; the build gates run on the maintainer's
+private GitLab pipeline and the release workflow is dispatched by hand.
 
 ## Review
 

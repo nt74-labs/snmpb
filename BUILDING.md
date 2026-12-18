@@ -1,7 +1,7 @@
 # Building SnmpB
 
-Everything is driven by CMake presets. There are no required `-D` flags.
-
+Everything is driven by CMake presets: the presets carry the build options.
+The Windows recipe below also sets the dependency paths it needs.
 ```
 cmake --preset <preset>        # configure
 cmake --build --preset <preset>
@@ -10,7 +10,8 @@ cmake --install build/<preset> --prefix <dir>
 ```
 
 Available presets: `linux-debug`, `linux-release`, `macos-debug`,
-`macos-release`, `windows-release`, `ci-linux`, `ci-macos`, `ci-linux-asan`.
+`macos-release`, `windows-release`, `ci-linux`, `ci-macos`, `ci-windows`,
+`ci-linux-asan`.
 `cmake --list-presets` shows the ones valid on your host.
 
 ## Toolchain baseline
@@ -34,17 +35,24 @@ committed:
 
 | Variable | Meaning |
 |---|---|
-| `SNMPB_DEPS_PREFIX` | prefix of a source-built dependency tree (net-snmp via `tools/netsnmp-build.sh` (Linux) or `tools/netsnmp-build.cmd` (Windows), macOS Homebrew-installed MIB material); set by both CI workflows |
-| `PKG_CONFIG_PATH` | how pkg-config finds a non-system net-snmp (the macOS preset sets it to the Homebrew net-snmp) |
+| `SNMPB_DEPS_PREFIX` | prefix of a source-built dependency tree (net-snmp via `tools/netsnmp-build.sh` (Linux) or `tools/netsnmp-build.cmd` (Windows), macOS Homebrew-installed MIB material); set by the release workflow and the GitLab gates |
 | `HOMEBREW_PREFIX` | macOS only; defaults to `/opt/homebrew` |
 
 ## Debian / Ubuntu
 
 ```bash
 sudo apt install build-essential cmake ninja-build pkg-config \
-                 qt6-base-dev qt6-svg-dev qt6-tools-dev \
                  libssl-dev zlib1g-dev libsnmp-dev git
+# Qt 6.8 or newer is required. Ubuntu 24.04 and Debian 12 ship 6.4, so fetch
+# the Qt 6.12.1 desktop archive and put it on CMAKE_PREFIX_PATH:
+tools/qt-archive-install.sh \
+  linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+  qtbase qtsvg icu --prefix /opt/qt-6.12.1
+export CMAKE_PREFIX_PATH=/opt/qt-6.12.1
 ```
+
+The `qt6-tools-dev` package is only needed for Qt LinguistTools when using a
+distribution Qt 6.8 or newer; translations are skipped without it.
 
 `libsnmp-dev` provides net-snmp (the single engine); `pkg-config` finds it
 with no extra configuration.
@@ -64,7 +72,7 @@ upstream net-snmp itself (see that directory's README).
 ## macOS
 
 ```bash
-brew install cmake ninja pkg-config qt openssl@3 net-snmp
+brew install cmake ninja pkg-config qt openssl@4 net-snmp
 ```
 
 `net-snmp` is keg-only, so its headers and `net-snmp-config` are not on the
@@ -90,6 +98,7 @@ Two supported toolchains:
   ```bat
   vcpkg install                 &rem OpenSSL, from the vcpkg.json manifest
   set OPENSSL_ROOT_DIR=<vcpkg>\installed\x64-windows
+  set NETSNMP_WITH_SSL=1
   tools\netsnmp-build.cmd       &rem net-snmp from source, under c:\netsnmp
   cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/msvc2022_64
   cmake --build --preset windows-release
@@ -146,7 +155,7 @@ not change it:
 
 To test a first start, remove both (`defaults delete org.snmpb.SnmpB` on macOS
 — deleting the plist alone leaves `cfprefsd` serving cached values). A build
-from before 2.0.1 may still have `~/.config/snmpb.sourceforge.net/`; it is
+from before 2.0.0 may still have `~/.config/snmpb.sourceforge.net/`; it is
 imported once and left in place.
 
 ## Tests
@@ -162,25 +171,30 @@ makes every icon vanish without an error.
 
 ## Continuous integration
 
-The gates run on **GitLab** (`.gitlab-ci.yml`), on every push to `main`:
+The gates run on the maintainer's private GitLab repository
+(`.gitlab-ci.yml`), on every push to `main` there; GitHub pull requests get
+no CI. The release workflow on GitHub is started by hand (see
+`docs/release.md`).
 
 | Job | Runner | What it proves |
 |---|---|---|
 | `linux` | `ubuntu:24.04` on k8s | `ci-linux` preset: Qt 6.12, warnings-as-errors, CTest, then `tools/keyboard-audit.py` under Xvfb |
 | `linux-asan` | `ubuntu:24.04` on k8s | `ci-linux-asan` preset with `tests/lsan.supp` |
-| `audits` | `python:3.12-slim` on k8s | `tools/manual-parity.py`, `tools/ts-audit.py`, `tools/audit-ui.py`, static |
-| `windows` | a Windows host tagged `windows` | `windows-release` preset: MSVC, net-snmp built by `tools/netsnmp-build.cmd`, offscreen CTest |
-
-GitHub holds a private mirror of `main` and carries exactly one workflow,
-`.github/workflows/release.yml`, which runs on a `v*` tag and nowhere else. It
-builds the three release artefacts and the corresponding-source archive from
-the tagged commit and opens a draft release:
+| `audits` | `python:3.12-slim` on k8s | `tools/manual-parity.py`, `tools/ts-audit.py`, `tools/audit-ui.py`, `reuse lint` |
+| `windows` | a self-hosted Windows host tagged `windows` | `ci-windows` preset: MSVC, no install step (MSVC 2022, Qt 6.12.1, net-snmp and OpenSSL from vcpkg are preinstalled), offscreen CTest |
+GitHub holds a mirror of `main` and carries exactly one workflow,
+`.github/workflows/release.yml`, which is dispatched by hand from the
+Actions tab. It builds the three release artefacts and the
+corresponding-source archive from the selected commit and opens a draft
+release:
 
 * the **AppImage**, in a **Debian 12 container** — the oldest glibc the release
   supports — so the artifact's loader requirement is the release's floor and
   not whatever the build host had. Everything the binary links is built or
-  installed in that container: net-snmp from Debian 12 apt (5.9.3, meets the
-  floor), Qt 6.12 from the desktop archive via `tools/qt-archive-install.sh`
+  installed in that container: net-snmp 5.9.5.2 from source via
+  `tools/netsnmp-build.sh` (same version and Blumenthal AES support as the
+  MSI and DMG), Qt 6.12 from the desktop archive via
+  `tools/qt-archive-install.sh`
   (Debian 12's own Qt is 6.4; the archive build is a RHEL 9 binary whose glibc
   requirement is older than Debian 12's, so it links and runs there), and
   linuxdeploy, its Qt plugin and appimagetool at pinned, hash-checked tags.

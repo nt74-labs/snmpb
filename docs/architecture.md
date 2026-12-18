@@ -1,12 +1,9 @@
-> **Superseded in part by `adr/0010-single-snmp-engine.md` (implemented,
-status: implemented).** The engine chapters below describe the pre-0010
-two-stack design, in which snmp++ owned queries, sets, walks, discovers and
-notification sending and net-snmp owned only the MIB API. Since ADR 0010 a
-single net-snmp engine owns all of it (`app/snmpengine_netsnmp*.cpp`,
-`app/netsnmptrapreceive.cpp`, `app/discoverywire.cpp`); snmp++ is no longer a
-dependency. ADR 0010 is the design of record for the engine's current shape
-and its compatibility contracts (error wordings, file formats).
-
+> **Engine design:** `adr/0010-single-snmp-engine.md` is the design of
+> record (implemented). Since ADR 0010 a single net-snmp engine owns the wire
+> and the MIB API (`app/snmpengine_netsnmp*.cpp`,
+> `app/netsnmptrapreceive.cpp`, `app/discoverywire.cpp`); snmp++ and libsmi
+> are no longer dependencies. ADR 0010 also records the compatibility
+> contracts kept from earlier releases (error wordings, file formats).
 # Architecture
 
 SnmpB is a **manager**: it issues requests and receives notifications. It never
@@ -27,12 +24,12 @@ not used — see `adr/0002-no-agentpp.md`.
 │               ↓ MibBackend (mibbackend.h)                      │
 │               NetSnmpBackend (netsnmp_backend.cpp)             │
 ├───────────────────────────────────────────────────────────────┤
-│ PDU engine    snmp++ Snmp object: get/getnext/getbulk/set,     │
-│               SnmpMessage load/unloadv3 (notifications)        │
+│ PDU engine    NetSnmpEngine over net-snmp: get/getnext/getbulk/ │
+│               set, v1/v2c/v3 USM, TCP/UDP/TLS/TSM               │
 ├───────────────────────────────────────────────────────────────┤
-│ Transport     UdpAddress / TcpAddress / TLSTM per profile;     │
-│               TrapReceiver owns the notification sockets       │
-│               (UdpListener)                                    │
+│ Transport     net-snmp transports (udp/udp6, tcp/tcp6, tlstcp)  │
+│               with TlsClient staging and policy checks;         │
+│               NetSnmpTrapReceive owns the notification sockets  │
 └───────────────────────────────────────────────────────────────┘
 ```
 
@@ -81,7 +78,7 @@ The three managers that edit persistent state use it:
 
 - `AgentProfileManager` — snapshots every profile field, restores the whole
   list (adds, deletes and edits) on reject.
-- `USMProfileManager` — same for the user table; the snmp++ table and the file
+- `USMProfileManager` — same for the user table; the engine user table and the file
   are only touched on accept.
 - `Preferences` — snapshots the members; the MIB search path and the splitter
   orientation are applied by `Save()`, never by a widget signal.
@@ -166,14 +163,14 @@ decides: Qt selects the gtk3 theme plugin from `XDG_CURRENT_DESKTOP`
 Adwaita-dark, `QPalette` comes out dark, `styleHints()->colorScheme()` is
 Dark; without the variable — as when a systemd unit launches the app outside
 the session — Qt falls back to the generic light palette and no setting
-inside the app changes that). The test container's unit carries
-`XDG_CURRENT_DESKTOP=XFCE` for exactly this reason. A desktop launched app
-needs nothing.
+inside the app changes that). Set `XDG_CURRENT_DESKTOP` explicitly when
+launching a desktop session outside the usual display manager. A desktop
+launched app needs nothing.
 
 ## Start-up: the window before the MIBs
 
 Compiling the preload set takes seconds on a real collection (3.8 s and
-25 500 objects for 32 modules). In 2.1 the whole load ran inside the startup
+25 500 objects for 32 modules). Before 2.0 the whole load ran inside the startup
 constructor, so the window appeared only after everything was parsed.
 
 The order now is: build the UI, show the window, then compile. `MibModule`'s
@@ -183,7 +180,7 @@ interactive ~2 s after launch and the tree fills in when parsing finishes.
 
 ## What the icons cost
 
-Measured on the test container (32 modules, 25 541 tree objects):
+Measured on a Linux test host (32 modules, 25 541 tree objects):
 
 | | before | after |
 |---|---|---|
@@ -275,51 +272,29 @@ definition, which is what makes it autonomous while the user works elsewhere.
   through `SnmpBExport::toCsv`: series' ticks never share a millisecond,
   and pretending otherwise would invent correlations.
 
-## Threading and event loop
-
 ## Lifecycle and resource bounds
 
-- Every object the first sanitizer inventory named destroys what it owns
-  (`Agent`, `Discovery`/`DiscoveryThread`, `Preferences`, the two profile
-  managers, `TrapItem`); `Snmpb::~Snmpb` tears the sessions down in
-  dependency order and runs snmp++'s SDK-mandated
-  `DefaultLog::cleanup()`. snmp++ has no global socket shutdown — `~Snmp`
-  closes the transport sockets per session.
-- The log singleton is released *before* the session teardown, because
-  the sessions log while they are destroyed and the Log widget is already
-  gone at that point; after `cleanup()` snmp++ falls back to its stdout
-  logger.
-- Bounded resources: the Log tab keeps the newest 10 000 blocks
-  (`QPlainTextEdit::maximumBlockCount`, the documented log-viewer
-  pattern), the trap log keeps the newest 10 000 notifications, poll
-  series keep the newest 20 000 samples, and the chart/statistics of the
-  Polls page are only rebuilt while that page is visible. The MIB editor's
-  undo stack starts fresh at every save (clear-on-save), so it covers the
-  edits since the last save rather than the session age. The USM time
-  table's unauthenticated-discovery entries are capped at 1 024
-  (`USM::set_max_discovered_engine_ids`); the v3MP engine-ID table's limit
-  is library-private in snmp++ 4.0.2 and keeps its 50 000 default.
-- A dropped TLS connection is not permanent: a transport failure drops the
-  dead TLS mappings (`Agent::NoteTransportFailure`), and the next request
-  rebuilds them and reconnects. The GET that discovers the drop reports the
-  cause first.
-- `SNMPB_AUTO_QUIT_MS` (inert unless set) quits through the normal exit
-  path for automated runs, which is what makes the sanitizer leak check
+- `Snmpb::~Snmpb` tears down the engine and UI objects in dependency order;
+  `NetSnmpEngine` fails pending requests before closing the session and never
+  calls back during destruction.
+- Bounded resources: the Log tab keeps the newest 10 000 blocks, the trap log
+  keeps the newest 10 000 notifications, poll series keep the newest 20 000
+  samples, and the chart/statistics of the Polls page are only rebuilt while
+  that page is visible. The MIB editor's undo stack starts fresh at every
+  save (clear-on-save).
+- A dropped TCP/TLS connection fails pending requests with a transport
+  failure; the next request reconnects.
+- `SNMPB_AUTO_QUIT_MS` (inert unless set) quits through the normal exit path
+  for automated runs, which is what makes the sanitizer leak check
   reproducible headlessly.
 
 ## Threading and event loop
 
-Today the application polls `SNMPProcessPendingEvents()` from a `QTimer`
-(100 ms idle, 5 ms while a request is in flight). This works but couples latency
-to a timer and makes cancellation coarse.
-
-Target model (roadmap M4/M5):
-
-- one `SnmpSession` per open target, owning its own snmp++ `Snmp` object,
-- a `QSocketNotifier` on the notify descriptor instead of timer polling,
-- requests matched by request-id, results delivered to the originating widget,
-- no blocking I/O on the GUI thread (table view, instance picker, name
-  resolution move to the session's worker).
+`NetSnmpEngine` owns one net-snmp session and pumps it from a 20 ms `QTimer`
+on the GUI thread; request deadlines and the notification pump share that
+event loop. Discovery runs its socket loop on a worker thread and marshals
+net-snmp's shared USM and wire state to the GUI thread through queued calls.
+Modal dialogs suspend request deadlines until they close.
 
 ## Per-user state
 
@@ -373,74 +348,32 @@ See `adr/` for the decisions that shaped this, and `release.md` for the process.
 
 ## Dependency versions and protocol coverage
 
-SnmpB links **snmp++ 4.0.x** (current release line; 3.3/3.4/3.5 are past
-end-of-life, 3.6.x is the previous current line) with OpenSSL as the only
-crypto backend. `cmake/SnmpBDependencies.cmake` requires 4.0 or newer, so a
-distribution cannot silently build against an EOL branch.
+SnmpB links **net-snmp 5.9+** with OpenSSL 3 as the only crypto backend. There
+is no snmp++ dependency and no libsmi; see ADR 0010 and ADR 0001. The
+agent-side toolkits (AGENT++, AgentX++) are deliberately not linked; see
+`adr/0002-no-agentpp.md`.
 
-The agent-side toolkits (AGENT++, AgentX++) are deliberately **not** linked;
-see `adr/0002-no-agentpp.md`. The AGENT++ documents on queued instrumentation,
-multi-agent processes (4.3+ initialisation, one `Mib`/`RequestList`/`v3MP` per
-agent) and MIB lock order therefore do not describe this application. If an
-agent simulator ever becomes a separate component, the minimum is AGENT++ 4.5.x
-(4.0–4.3 are EOL) and the locking order is `mib->lock_mib()` →
-`entry->start_synch()`, released in reverse.
+Protocol coverage in the shipped configuration (net-snmp built with OpenSSL,
+TLS transports and the Blumenthal AES extension):
 
-Protocol coverage, from the library's own RFC table plus what SnmpB actually
-uses:
+| Area | Used by SnmpB |
+|---|---|
+| SNMPv1/v2c/v3 framework (RFC 3410–3418, 3584) | yes |
+| USM: MD5, SHA-1 (RFC 3414) and SHA-224/256/384/512 (RFC 7860) | yes |
+| USM privacy: DES (RFC 3414), AES-128 (RFC 3826), AES-192/256 (Blumenthal draft) | yes; 3DES and IDEA are not offered |
+| VACM as data (RFC 3415) | read/edit through ordinary requests |
+| Notifications (RFC 3413, 3418) | trap/inform receiver on its own sockets (`app/netsnmptrapreceive.cpp`), IPv4 + IPv6, v1/v2c/v3 |
+| Transport: UDP over IPv4/IPv6 (RFC 3417) | yes |
+| Transport: TCP (RFC 3430) | per-profile, v1/v2c/v3 |
+| Transport: TLS over TCP (RFC 6353, RFC 9456 for TLS 1.3), TSM (RFC 5591) | per-profile, certificate identity, trust store, identity check and optional SHA-256 pin, minimum TLS 1.2/1.3 |
+| Transport: DTLS over UDP (RFC 6353) | no |
+| SNMP over SSH (RFC 5592) | no |
 
-| Area | In snmp++ 4.0.x | Used by SnmpB |
-|---|---|---|
-| SNMPv1/v2c/v3 framework (RFC 3410–3418, 3584) | yes | yes |
-| USM: MD5, SHA-1 (RFC 3414) | yes | yes |
-| USM: SHA-224/256/384/512 (RFC 7860, formerly RFC 7630, since snmp++ 3.3.6) | yes | yes — GET/WALK/SET measured at all three security levels, 2026-11-20 |
-| VACM as data (RFC 3415) | — | read/edit through ordinary requests |
-| Privacy: DES (RFC 3414), 3DES draft, AES-128 (RFC 3826) | yes | yes |
-| Privacy: AES-192/256 (de-facto key extension) | yes | yes |
-| Notifications (RFC 3413, 3418) | partially — `notify_register()` cannot read its socket in 4.0.x | trap/inform receiver on our own UDP sockets (`app/netsnmptrapreceive.cpp`), IPv4 + IPv6, INFORM answered |
-| Transport: UDP over IPv4/IPv6 (RFC 3417) | yes | yes |
-| Transport: TCP (RFC 3430) | yes (`TcpTransportMapping`, `TcpAddress`); client defects fixed by patch 0001 | yes — per-profile setting, v1/v2c/v3, GET/GETNEXT/GETBULK/WALK/TABLE/SET measured 2026-11-20 |
-| Transport: TLS over TCP (RFC 6353, updated by RFC 9456 for TLS 1.3), TSM (RFC 5591) | yes (`TLSTM`, `TlsAddress`); client fixed by patches 0002-0005 | yes — per-profile, certificate identity, trust store, identity check and optional pin; measured 2026-11-20 |
-| Transport: DTLS over UDP (RFC 6353) | **no** — not implemented in 4.0.2 | no |
-| SNMP over SSH (RFC 5592) | AGENT++ side | no |
-
-The transport is chosen by the address type in the target, so a profile choice
-costs one branch in `Setup()`: `UdpAddress`, `TcpAddress` or `TlsAddress`, each
-matched to the session's mapping. TCP and TLS shipped in 2.1. TLS implies
-SNMPv3 with the Transport Security Model — a certificate identity, not a USM
-user — which is why its profile fields are different rather than extra. The
-trust store is explicit (no OS roots), the server identity is checked by
-default (IP or DNS subjectAltName), and an optional SHA-256 pin makes the
-check exact without disabling it.
-
-TSM has no authoritative engine ID, so when a TLS profile has no context
-engine ID the application asks for `snmpEngineID.0` with the RFC 5343
-localEngineID once and caches the answer. A later request uses the real engine
-ID as its contextEngineID; net-snmp and SNMP4J both accept that flow.
-See ADR 0008 for the four snmp++ client fixes this needed and for the
-blocking-request limit in 2.1.
-
-A session owns one TCP connection per address family. Stock 4.0.2 reused the
-first one for every later target, blocked in `connect()` for the kernel's SYN
-timeout and let a reset raise `SIGPIPE`; patch 0001 and ADR 0007 make the
-connection follow the selected profile, bound the connect by the profile's
-timeout, and turn a dead stream into a transport error that the next request
-reconnects from.
-
-Two limits come from the library, not from us: DTLS is absent from 4.0.2, and
-the notification queue (`CNotifyEventQueue`) is UDP-only, so receiving traps over
-TCP or TLS is application code. The plan, the trust model and the exclusions are
-in `docs/roadmap.md` and `adr/0006-transport-and-tls.md`.
-
-Notification reception therefore does not use `Snmp::notify_register()` at all.
-In snmp++ 4.0.2 that queue creates its own socket but the only function that
-reads it, `receive_snmp_notification()`, first looks the descriptor up among the
-session's transport mappings and returns `SNMP_CLASS_TL_FAILED` when it finds
-none — which is always. The datagram is never read, the socket stays readable,
-and `EventListHolder::SNMPProcessPendingEvents()` spins in `while (nfound > 0)`
-at 100 % CPU (measured 2026-11-20; the library's own `receive_trap` example
-fails the same way). SnmpB binds its own sockets, drains them from a
-`QSocketNotifier`, and still delegates BER, USM and v3 processing to
-`SnmpMessage::load`/`unloadv3`. That is also the structure the TCP and TLS
-phases need, because those transports cannot be served by one queue socket in
-any case.
+TLS implies SNMPv3 with the Transport Security Model — a certificate identity,
+not a USM user — which is why its profile fields are different rather than
+extra. The trust store is explicit (no OS roots), the server identity is
+checked by default (IP or DNS subjectAltName), and an optional SHA-256 pin
+makes the check exact without disabling it. `SnmpB::TlsClient` stages the
+verified material and `NetSnmpEngine` re-checks the negotiated version and pin
+on the live net-snmp session. IPv6 over TLS is not attempted because net-snmp
+5.9 has no IPv6 TLS transport domain.

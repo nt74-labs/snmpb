@@ -22,7 +22,7 @@ Windows MSI.
 | `CONTRIBUTING.md` | before committing: code style, licence headers, commit format |
 | `docs/architecture.md` | before touching more than one module |
 | `docs/adr/` | before changing the engine, transports, dependencies, licence or config locations |
-| `docs/adr/0010-single-snmp-engine.md` | the engine's design of record; `docs/roadmap.md` is the pre-0010 plan, kept as history |
+| `docs/adr/0010-single-snmp-engine.md` | the engine's design of record; earlier plans are kept in `docs/history/` |
 | `docs/error-catalogue.md` | before changing a user-visible error string |
 | `CHANGELOG.md` | before releasing; every user-visible change gets an entry |
 
@@ -35,12 +35,12 @@ When a change makes an ADR or doc wrong, fix the doc in the same change.
 | `app/` | the application; `agent.cpp` is the request engine, `netsnmptrapreceive.cpp` the notification listener, `netsnmp_backend.cpp` the MIB compiler adapter |
 | `tests/unit/` | Qt Test suites, run by `ctest` |
 | `tests/tools/` | test-support programs (`mibdump`, the SNMP echo responder used by the integration suites) |
-| `patches/net-snmp/` | patches applied to the pinned upstream net-snmp tarball; the set has a README |
+| `patches/net-snmp/` | win32 patches applied to the pinned upstream net-snmp tarball; the set has a README |
 | `tools/` | dependency build scripts, UI/keyboard audits, icon and MIB utilities |
 | `cmake/`, `CMakePresets.json` | build configuration; presets carry all options |
 | `packaging/` | AppImage script and Windows MSI assets |
 | `mibs/` | bundled MIB modules |
-| `.github/workflows/` | `release.yml` only: the tag-driven artefact build; the push gates live in `.gitlab-ci.yml` |
+| `.github/workflows/` | `release.yml` only: the hand-dispatched artefact build; the push gates live in `.gitlab-ci.yml` |
 
 ## Build and test
 
@@ -52,11 +52,12 @@ ctest --preset linux-debug
 
 `cmake --list-presets` shows the presets valid on the host. Configuration
 goes in presets, not in `-D` flags on the command line. net-snmp is built
-from source into `$SNMPB_DEPS_PREFIX` (`tools/netsnmp-build.cmd`); see
-`BUILDING.md`.
+from source (`tools/netsnmp-build.sh` on Unix into `$SNMPB_DEPS_PREFIX`;
+`tools/netsnmp-build.cmd` on Windows into `%NETSNMP_PREFIX%`, default
+`c:\netsnmp`); see `BUILDING.md`.
 
-Dependency builds and full app builds are heavy. Build on a machine meant for
-it (CI or a dedicated build host), not on a shared or interactive workstation.
+Dependency builds and full app builds are heavy. Use CI or a dedicated build
+machine rather than a shared workstation.
 
 ## Hard rules
 
@@ -79,7 +80,7 @@ it (CI or a dedicated build host), not on a shared or interactive workstation.
 Follow `CONTRIBUTING.md`: one-line subject, imperative, area prefix
 (`trap:`, `mib:`, `ui:`, `build:`, `packaging:`, ...), short enough to read
 in `git log --oneline` (aim for 72 characters). Reasoning, measurements and
-lab results belong in the PR description, an ADR or `docs/`, not in the
+test results belong in the PR description, an ADR or `docs/`, not in the
 commit subject. Older history has very long subjects; do not copy that style.
 
 ## Repo hygiene

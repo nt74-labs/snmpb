@@ -53,7 +53,7 @@ Two facts limit scope:
    only deferred: its server transports accept one inbound connection at a time,
    while a trap receiver needs one per sender. It is blocked on upstream
    multi-connection support; the listener-list design and the precedents are in
-   `docs/roadmap.md`, Phase 5.
+   the historical roadmap, Phase 5 (kept outside the repository).
 7. **DTLS is out of scope** until the library provides a DTLS transport
    mapping. We do not write a second TLS stack.
 8. **No forking or vendoring of snmp++ for transport work.** If a patch is

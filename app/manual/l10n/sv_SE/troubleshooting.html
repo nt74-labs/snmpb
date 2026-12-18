@@ -145,12 +145,14 @@ failed:</p>
 <h2>Aviseringar</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">Du ser (trap-flikens rubrik)</th><th width="54%">Betydelse och åtgärd</th></tr>
-    <tr><td><code>… Cannot listen on udp:162: the port is already in use
-    by another process</code></td><td>en annan lyssnare upptar porten
+    <tr><td><code>… The trap listener udp:162 could not be bound: Address
+    already in use</code></td><td>en annan lyssnare upptar porten
     (snmptrapd, en andra SnmpB); stoppa den eller ändra porten i
     Inställningar</td></tr>
-    <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>använd en port över 1024, eller ge
+    <tr><td><code>… The trap listener udp:162 could not be bound:
+    Permission denied; ports below 1024 need administrator privileges on
+    Linux and macOS -- set another trap port in Preferences, for example
+    10162</code></td><td>använd en port över 1024, eller ge
     behörighet</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
     <td>rätta lyssnaradressen i Inställningar</td></tr>

@@ -5,9 +5,8 @@ pane that shows objects or agents, so that the tree, the details pane, the
 result tables and (later) the agent-side windows speak one language.
 
 Reference product for comparison: iReasoning MIB Browser Pro (measured
-2026-11-21, see the 2026-11-21 MIB tree and details audit).
-Nothing here is copied from it; the comparison only identified which questions
-the tree should answer.
+2026-11-21). Nothing here is copied from it; the comparison only identified
+which questions the tree should answer.
 
 ## The tree answers two questions with one glyph
 

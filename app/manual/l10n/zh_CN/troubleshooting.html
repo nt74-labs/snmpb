@@ -139,12 +139,14 @@ certificates: ⟨path⟩</code>,…). 运行时消息会说明哪个阶段
 <h2>通知</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">看到的内容（trap 选项卡标题）</th><th width="54%">含义与解决办法</th></tr>
-    <tr><td><code>… Cannot listen on udp:162: the port is already in use
-    by another process</code></td><td>另一个监听程序占用了该端口
+    <tr><td><code>… The trap listener udp:162 could not be bound: Address
+    already in use</code></td><td>另一个监听程序占用了该端口
     （snmptrapd、第二个 SnmpB）；请停止它，或在
     首选项中更改端口</td></tr>
-    <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>使用大于 1024 的端口，或授予
+    <tr><td><code>… The trap listener udp:162 could not be bound:
+    Permission denied; ports below 1024 need administrator privileges on
+    Linux and macOS -- set another trap port in Preferences, for example
+    10162</code></td><td>使用大于 1024 的端口，或授予
     该权限</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
     <td>请在首选项中修正监听地址</td></tr>

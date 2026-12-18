@@ -145,12 +145,14 @@ ha fallado:</p>
 <h2>Notificaciones</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">Lo que ve (título de la pestaña de traps)</th><th width="54%">Significado y solución</th></tr>
-    <tr><td><code>… Cannot listen on udp:162: the port is already in use
-    by another process</code></td><td>otro proceso a la escucha ocupa el puerto
+    <tr><td><code>… The trap listener udp:162 could not be bound: Address
+    already in use</code></td><td>otro proceso a la escucha ocupa el puerto
     (snmptrapd, otro SnmpB); detenlo o cambia el puerto en
     Preferencias</td></tr>
-    <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>usa un puerto superior a 1024 o concede
+    <tr><td><code>… The trap listener udp:162 could not be bound:
+    Permission denied; ports below 1024 need administrator privileges on
+    Linux and macOS -- set another trap port in Preferences, for example
+    10162</code></td><td>usa un puerto superior a 1024 o concede
     el privilegio</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
     <td>corrige la dirección de escucha en Preferencias</td></tr>

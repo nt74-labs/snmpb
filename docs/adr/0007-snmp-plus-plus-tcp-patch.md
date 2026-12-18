@@ -18,9 +18,9 @@ all in `TcpTransportMapping`:
    `connect()` on an already-connected socket. The kernel returns `EISCONN`,
    which the code treats as success, so the message goes to the previous agent.
    Measured: after a GET to 192.0.2.10:161, a GET to 192.0.2.11:16999 (no
-   listener) returned the lab agent's sysName.
+   listener) returned the test agent's sysName.
 2. **`connect()` blocks the caller for the kernel's SYN timeout.** Against a
-   filtered port on the lab LAN that was 75 s inside `Snmp::get()`. In a GUI
+   filtered port on the test network that was 75 s inside `Snmp::get()`. In a GUI
    that is a frozen window, and it is longer than any profile timeout.
 3. **A peer reset raises SIGPIPE**, whose default action terminates the
    process. The first request after an agent restart is enough to kill the

@@ -145,13 +145,15 @@ failed:</p>
 <h2>Notifications</h2>
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">You see (trap tab title)</th><th width="54%">Meaning and remedy</th></tr>
-    <tr><td><code>… Cannot listen on udp:162: the port is already in use
-    by another process</code></td><td>another listener holds the port
+    <tr><td><code>… The trap listener udp:162 could not be bound: Address
+    already in use</code></td><td>another listener holds the port
     (snmptrapd, a second SnmpB); stop it or change the port in
-    Preferences</td></tr>
-    <tr><td><code>… the port needs a privilege this user does not have
-    (ports below 1024)</code></td><td>use a port above 1024, or grant
-    the privilege</td></tr>
+    Preferences → Traps</td></tr>
+    <tr><td><code>… The trap listener udp:162 could not be bound:
+    Permission denied; ports below 1024 need administrator privileges on
+    Linux and macOS -- set another trap port in Preferences, for example
+    10162</code></td><td>use a port above 1024, or on Linux answer the
+    pkexec/sudo administrator-password prompt for the helper</td></tr>
     <tr><td><code>… the address is not an address of this host</code></td>
     <td>fix the listen address in Preferences</td></tr>
     <tr><td><code>Notification rejected: ⟨reason⟩</code></td><td>a

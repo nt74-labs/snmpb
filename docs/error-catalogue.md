@@ -1,12 +1,11 @@
 # Error catalogue
 
 Every failure path the application can put in front of a user, what it says,
-what it means, and what to do about it. Phase 6 requires this to be written
-down once instead of paraphrased per dialog; Phase 8's manual draws its
-troubleshooting table from here.
+what it means, and what to do about it. The application manual draws its
+troubleshooting table from this catalogue.
 
-Strings are quoted exactly as rendered (measured 2026-11-20 on the lab host against
-the lab agent, unless the row says otherwise). Placeholders that depend on the
+Strings are quoted as rendered (measured on a Linux test host against a
+net-snmp agent, unless the row says otherwise). Placeholders that depend on the
 user's data are shown as `⟨…⟩`.
 
 ## Where a message appears
@@ -77,7 +76,7 @@ were data; the status line says:
 | `snmpUnavailableContexts` | `SNMPv3: Unavailable Context` | The profile's context name does not exist on the agent. |
 | `snmpUnknownContexts` | `SNMPv3: Unknown Context` | Same class: the context name is not known at all. |
 
-Measured for the wrong-auth case (Phase 1 matrix, same wording in the GUI):
+Measured for the wrong-auth case (same wording in the GUI):
 GET `sysName.0` with a wrong auth passphrase → 0 rows, error styling,
 `The agent rejected the request: SNMPv3: USM: Authentication failure`.
 
@@ -110,7 +109,7 @@ Runtime failures happen in two stages, and the message says which:
 | the request timed out, which cannot say which stage failed | `Could not establish the TLS context of profile "⟨name⟩":` then `The agent at ⟨host⟩:⟨port⟩ did not answer the RFC 5343 engine-ID request:` `⟨reason⟩` then the two possibilities (connection never came up / agent does not answer `snmpEngineID.0`) and, if both check out, enter the engine ID manually |
 | engine ID learned, request failed | the request's own status line, with the transport's reason appended after an em dash |
 
-Transport reasons measured against the lab agent's TLS paths:
+Transport reasons measured against a test agent's TLS paths:
 
 | Case | Reason |
 |---|---|
@@ -164,10 +163,10 @@ blaming the connection:
 
 | Trigger | Surface | Message | Remedy |
 |---|---|---|---|
-| trap port taken at start or on re-enable | Trap tab title | `Trap log (reception disabled: Cannot listen on udp:162: the port is already in use by another process)` | Stop the other listener (`snmptrapd`, another SnmpB), or change the port in Preferences → Notifications. The rest of the application keeps working. |
-| privileged port, no permission | Trap tab title | `… Cannot listen on udp:162: the port needs a privilege this user does not have (ports below 1024)` (the parenthetical is POSIX-only) | Run the notification receiver as root, or use a port above 1024. On the Linux AppImage, enabling Tools -> Trap Receiver on a privileged port asks for the administrator password through pkexec (or a SnmpB password dialog driving sudo when no polkit agent answers) and binds it from a helper. |
-| privileged port helper cancelled or unavailable (Linux AppImage) | Trap tab title | `reception disabled: Authentication was cancelled; the notification receiver was not started on the privileged port.` or `The administrator password could not be obtained: ⟨reason⟩` (or the helper's bind reason) | Retry Tools -> Trap Receiver and enter the administrator password; if no prompt can be shown (or sudo refuses), use a port above 1024 (for example 10162). |
-| address is not local | Trap tab title | `… Cannot listen on ⟨addr⟩: the address is not an address of this host …` | Fix the listen address in Preferences. |
+| trap port taken at start or on re-enable | Trap tab title | `Trap log (reception disabled: The trap listener udp:162 could not be bound: Address already in use)` | Stop the other listener (`snmptrapd`, another SnmpB), or change the port in Preferences → Traps. The rest of the application keeps working. |
+| privileged port, no permission | Trap tab title | `Trap log (reception disabled: The trap listener udp:162 could not be bound: Permission denied; ports below 1024 need administrator privileges on Linux and macOS -- set another trap port in Preferences, for example 10162)` | On Linux the receiver offers the privileged-port helper through pkexec (polkit) or a SnmpB administrator-password dialog driving sudo; otherwise use a port above 1024. |
+| privileged port helper cancelled or unavailable (Linux) | Trap tab title | `reception disabled: Authentication was cancelled; the notification receiver was not started on the privileged port.` or `The administrator password could not be obtained; the notification receiver was not started on the privileged port.` or `The administrator password could not be obtained: ⟨reason⟩` | Retry Tools → Listen for Traps and enter the administrator password; if no prompt can be shown (or sudo refuses), use a port above 1024 (for example 10162). |
+| address is not local | Trap tab title | `Trap log (reception disabled: The trap listener ⟨addr⟩ could not be bound: Cannot assign requested address)` | Fix the listen address in Preferences → Traps. |
 | notification arrived but could not be decoded | Trap log row + details | `Notification rejected: ⟨reason⟩` (`SNMPv3: USM: Authentication failure`, `Unknown SecurityName`, …) | Same causes as §2; the counter name is the diagnosis. |
 
 ## What is deliberately indistinguishable
@@ -187,4 +186,4 @@ blaming the connection:
   empty-`LoadModule` path is covered by `Not loaded`.
 - `QTextCursor::setPosition: Position '⟨n⟩' out of range` can be printed to the
   console when the editor opens a file whose bracket highlight is computed
-  before the text is in place. Console-only; tracked for Phase 7.
+  before the text is in place. Console-only; no known user-visible impact.

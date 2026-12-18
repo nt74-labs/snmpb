@@ -36,6 +36,6 @@ application reads and edits `vacmSecurityToGroupTable`, `vacmAccessTable` and
   separate optional component — not inside the browser binary.
 
 Update (rc.1): the Tools menu now ships a small agent simulator — a read-only
-responder over a fixture view, hand-written snmp++ code inside the browser
+responder over a fixture view, hand-written net-snmp code inside the browser
 binary, no AGENT++ link. It is a debugging instrument (exposure documented
 in SECURITY.md), not the agent framework this ADR declines.

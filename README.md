@@ -12,7 +12,7 @@ manager/browser: it does not implement an agent.
 > carries both the MIB compiler and the whole wire (see `docs/adr/0010`),
 > with OpenSSL as the only crypto backend, and the build is a standard
 > CMake + presets project. The vendored, unmaintained libsmi copy is gone
-> (`docs/adr/0001`), and so is the second wire stack.
+> (`docs/adr/0001`).
 
 ## Screenshots
 
@@ -59,12 +59,22 @@ labeled as such in the changelog and the source tree.
 | Platform | Artefact | Notes |
 |---|---|---|
 | Linux | `SnmpB-<version>-x86_64.AppImage` | self-contained, no install step |
-| macOS | `SnmpB-<version>-macos-<arch>.dmg` | drag to Applications |
-| Windows | `SnmpB-<version>-win64.msi` | per-machine install, GPO/Intune friendly |
+| macOS | `SnmpB-<version>-macos-<arch>.dmg` | arm64, macOS 12 (Monterey) or newer; drag to Applications |
+| Windows | `SnmpB-<version>-win64.msi` | x64, per-machine install, GPO/Intune friendly |
 
 Those are the only three artefacts. There are no `.deb`/`.rpm` targets: the
 AppImage is the Linux deliverable, and distro packaging is left to whoever
-wants to maintain it downstream.
+wants to maintain it downstream. The AppImage targets x86_64 and uses the
+Debian 12 glibc baseline.
+
+Release downloads and the issue tracker are on GitHub:
+
+- Releases: <https://github.com/nt74-labs/snmpb/releases>
+- Issues: <https://github.com/nt74-labs/snmpb/issues>
+
+The DMG and the MSI are not code-signed. On macOS, open the DMG with
+right-click → Open the first time; on Windows, SmartScreen may ask for
+confirmation before the installer runs.
 
 ## Build from source
 
@@ -75,8 +85,8 @@ ctest --preset macos-release
 ```
 
 Prerequisites, per-OS package names and the dependency prefix variables are in
-[BUILDING.md](BUILDING.md). Nothing is configured with `-D` flags on the command
-line: the presets carry the configuration.
+[BUILDING.md](BUILDING.md). The presets carry the build configuration; the
+Windows recipe also sets the dependency paths shown there.
 
 ## Documentation
 
@@ -93,10 +103,20 @@ line: the presets carry the configuration.
 The manual that ships inside the application (F1, or Help → Manual) is
 [app/manual/](app/manual/index.html) — the same task-structured pages the
 binary displays, readable in any browser. The troubleshooting page there
-lists every message the application can print and what it means; the
+documents the messages the application can print and what they mean; the
 keyboard page is the canonical shortcut list.
 
-## Licence
+## History and credits
+
+SnmpB was started by Martin Jolicoeur and distributed through SourceForge as
+the 1.x series. Max ulidtko maintained the project from 2018 to 2020; the
+legacy changelog is preserved in
+[docs/history/changelog-legacy.txt](docs/history/changelog-legacy.txt).
+Version 2.0.0 is the Qt 6 modernization by the current contributors, with
+net-snmp as the single engine (ADR 0010) and the libsmi MIB compiler removed
+(ADR 0001).
+
+## License
 
 GPL-2.0-or-later. Every file carries an SPDX identifier; see `LICENSES/`.
 The MIB modules shipped under `mibs/` keep their own terms and are not
@@ -110,9 +130,8 @@ cannot be shipped with a dependency missing.
 SnmpB bundles no vendored third-party source. It links Qt 6, OpenSSL 3 and
 net-snmp 5.9+ from the system (or from a prefix you provide).
 
-The transports (UDP, TCP, TLS/TSM) are net-snmp's own; the stream and
-certificates behaviors the second stack's era pinned are kept by the
-engine's test suite (`tests/unit/tst_netsnmpengine.cpp`).
+The transports (UDP, TCP, TLS/TSM) are net-snmp's own; the engine test suite
+(`tests/unit/tst_netsnmpengine.cpp`) pins the stream and certificate behavior.
 
 ## Security
 

@@ -42,15 +42,19 @@ ports to be able to query it.
 |---|---|
 | Qt 6 | distro-maintained |
 | OpenSSL 3 | sole crypto backend (USM key derivation, TLS, the credential envelopes) |
-| net-snmp 5.9 | the single SNMP engine since ADR 0010: protocol (v1/v2c/v3, UDP/TCP/TLS), MIB compiler and value renderer; actively maintained, distro-packaged, built from upstream source plus this project's audit patches (`patches/net-snmp/`, each described in that directory's README) |
+| net-snmp 5.9 | the single SNMP engine since ADR 0010: protocol (v1/v2c/v3, UDP/TCP/TLS), MIB compiler and value renderer; actively maintained, distro-packaged, built from upstream source; Windows builds apply this project's win32 patches (`patches/net-snmp/`, each described in that directory's README) |
 | snmp++ 4.0.2 | **removed** in 2.0.0 (ADR 0010). The single net-snmp engine replaces it; the engine swap keeps snmp++'s file formats and user-visible error wordings as compatibility contracts; no code path links it any more |
 | libsmi 0.5.0 | **removed** in 2.0.0 (ADR 0001). Unmaintained since 2013 and affected by CVE-2026-111137 (out-of-bounds write in `smiValueAsString`); no code path links it any more, so the CVE does not apply |
 | Qwt 6.3 | **removed** — only the unfinished graph tab used it |
 
 ## Hardening notes
 
-- Running as root to bind port 162 is only needed for the trap receiver; prefer
-  a high port and a redirect, or drop privileges after bind.
+- The notification receiver can bind port 162 through a small static
+  helper that runs as root only for the rejected/unprivileged bind path,
+  invoked via polkit (`pkexec`) or a sudo password prompt. The helper is
+  an attack surface too: it accepts only a port number and passes the
+  bound socket back over a Unix socket checked with `SO_PEERCRED`.
+  Prefer a high port and a redirect where the platform allows it.
 - SNMPv3 passphrases are stored in the protected store: the operating
   system's credential store where one is available, otherwise an
   AES-256-GCM envelope readable only by the user's account. On a machine

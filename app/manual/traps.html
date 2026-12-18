@@ -78,9 +78,9 @@ with the reason logged; the log line names the counter.</p>
 <ul>
     <li><em>The trap listener udp… could not be bound</em>, naming the
     port — another trap receiver (or this application twice) holds the
-    port, or binding it needs a privilege this user does not have; pick
-    another port in Preferences, or grant the capability on a
-    privileged one.</li>
+    port, or binding it needs administrator privileges on Linux and
+    macOS; pick another port in Preferences → Traps, or on Linux answer
+    the pkexec/sudo administrator-password prompt for the helper.</li>
     <li>Nothing arrives at all: check that the agent is actually
     configured to send here, and that no firewall drops UDP to port
     162.</li>

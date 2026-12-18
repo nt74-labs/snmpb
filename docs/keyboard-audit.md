@@ -1,9 +1,8 @@
 # Keyboard-only audit
 
-Phase 6 requires every dialog to be operable without a mouse, because the three
-latent defects in the profile dialog were invisible to click testing: a skipped
-Tab stop, a mnemonic pointing at nothing, and a default button that was not the
-obvious one all look fine in a screenshot.
+Every dialog must be operable without a mouse, because a skipped Tab stop, a
+mnemonic pointing at nothing, and a default button that is not the obvious one
+all look fine in a screenshot.
 
 The audit is a script, not a checklist. It starts the application with a focus
 trace enabled, opens each dialog from the keyboard, walks it with Tab, closes it
@@ -13,9 +12,8 @@ with Escape, and then compares what received focus against the dialog's own
 ## The harness
 
 ```bash
-# on the machine with the display; the app must own the ports
-systemctl --user stop snmpb 2>/dev/null; sudo systemctl stop snmpb
-DISPLAY=:99 SNMPB_BIN=/opt/snmpb-test/bin/snmpb tools/keyboard-audit.py
+# on a machine with a display; the app must own the notification ports
+DISPLAY=:99 SNMPB_BIN=build/linux-release/app/snmpb tools/keyboard-audit.py
 ```
 
 - `app/main.cpp` prints one line per focus change when `SNMPB_FOCUS_TRACE=1`:
@@ -45,7 +43,7 @@ For each dialog it asserts:
 
 Exit status is non-zero if any check fails.
 
-## Cases and result (2026-11-20, lab host, Xvfb `:99`)
+## Cases and result (2026-11-20, Linux test host, Xvfb `:99`)
 
 | Dialog | Opened with | Stops | Focus cycle |
 |---|---|---|---|
@@ -55,7 +53,7 @@ Exit status is non-zero if any check fails.
 | `FindDialog` | `Ctrl+F` | 21 | `comboFind → checkWords → checkCase → checkBackward → buttonFindNext → buttonClose` |
 | `ReplaceDialog` | `Ctrl+R` | 26 | `comboFind → comboReplace → checkWords → checkCase → checkBackward → buttonReplace → buttonFindNext → buttonReplaceAll → buttonClose` |
 | `GotoLineDialog` | `Ctrl+G` | 16 | `spinLine → buttonGoTo → buttonCancel` |
-| `VarbindsDialog` | `Ctrl+M` | 26 | `NewOp → DeleteAllOp → QuitOp → VarbindsList` |
+| `VarbindsDialog` | `Alt+O`, `M` | 26 | `NewOp → DeleteAllOp → QuitOp → VarbindsList` |
 | `MibImportDialog` | `Ctrl+I` | 21 | `ImportFiles → AddFiles → AddFolder → RemoveFile → CopyIntoCollection → CancelButton → ImportButton` |
 
 All eight are operable with the keyboard alone; the run ends with
@@ -77,7 +75,7 @@ direction as the code is worse than no audit.
    `MibEditorWindow`, not `MainW`. The script accepted only `MainW` and so
    reported "Escape did not close it" for two dialogs that had closed — and
    then sent the next shortcut to a modal it believed was still open, which is
-   why `Ctrl+M` "did not open" Varbinds as well. The three failures were one
+   why the Varbinds shortcut "did not open" it as well. The three failures were one
    bug. Fixed by giving each case its dialog object name and judging "closed"
    on two signals: the window title after Escape, and a focus stop in some
    *other* top-level window. The editor's windows are the correct destination
@@ -135,7 +133,7 @@ Verified in the running application: `Alt+3` selects `SNMPv3`, `Alt+2` selects
   `error-catalogue.md`), not by this script.
 
 Adding those needs a query step and a MIB node selection; both are worth doing
-when the manual's screenshots are generated (Phase 8), not before.
+when the manual's screenshots are generated, not before.
 
 ## Files
 
