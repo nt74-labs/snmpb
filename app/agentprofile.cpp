@@ -870,11 +870,11 @@ void AgentProfileManager::Delete()
             // Readjust the currentprofile pointer with the new current widget item
             if ((p = ap.ProfileTree->currentItem()) != nullptr)
             {
-                for (int i = 0; i < agents.count(); i++) 
+                for (int j = 0; j < agents.count(); j++)
                 {
-                    if (agents[i]->IsPartOfAgentProfile(p))
+                    if (agents[j]->IsPartOfAgentProfile(p))
                     {
-                        currentprofile = agents[i];
+                        currentprofile = agents[j];
                         break;
                     }
                 }
@@ -1347,18 +1347,18 @@ QTreeWidgetItem *AgentProfile::GetGeneralWidgetItem()
     return general;
 }
 
-void AgentProfile::GetSupportedProtocol(bool *v1, bool *v2, bool *v3)
+void AgentProfile::GetSupportedProtocol(bool *v1, bool *v2, bool *v3flag)
 {
     if (v1) *v1 = v1support;
     if (v2) *v2 = v2support;
-    if (v3) *v3 = v3support;
+    if (v3flag) *v3flag = v3support;
 }
 
-void AgentProfile::SetSupportedProtocol(bool v1, bool v2, bool v3)
+void AgentProfile::SetSupportedProtocol(bool v1, bool v2, bool v3flag)
 {
     v1support = v1;
     v2support = v2;
-    v3support = v3;
+    v3support = v3flag;
 
     ApplySupportedProtocol();
 }
@@ -1656,14 +1656,14 @@ void AgentProfile::SetTlsVerifyIdentity()
 }
 
 void AgentProfile::SetTls(QString cert, QString key, QString pass, QString ca,
-                          QString secname, QString identity, QString pin,
+                          QString tlsSecName, QString identity, QString pin,
                           int minversion, bool verify)
 {
     tlscert = cert;
     tlskey = key;
     tlspass = pass;
     tlsca = ca;
-    tlssecname = secname;
+    tlssecname = tlsSecName;
     tlsidentity = identity;
     tlspin = pin;
     tlsminversion = (minversion == 13) ? 13 : 12;

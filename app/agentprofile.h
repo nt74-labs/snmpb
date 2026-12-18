@@ -30,8 +30,8 @@ public:
     void ProtocolV2Support(bool checked);
     void ProtocolV3Support(bool checked);
 
-    void GetSupportedProtocol(bool *v1, bool *v2, bool *v3);
-    void SetSupportedProtocol(bool v1, bool v2, bool v3);
+    void GetSupportedProtocol(bool *v1, bool *v2, bool *v3flag);
+    void SetSupportedProtocol(bool v1, bool v2, bool v3flag);
     void ApplySupportedProtocol();
 
     void SetName(QString n);
@@ -122,7 +122,7 @@ public:
     void SetTlsVerifyIdentity();
     bool GetTlsVerifyIdentity() const { return tlsverify; }
     void SetTls(QString cert, QString key, QString pass, QString ca,
-                QString secname, QString identity, QString pin,
+                QString tlsSecName, QString identity, QString pin,
                 int minversion, bool verify);
     void ApplyTransportUi();
     void ApplyTlsWidgets();

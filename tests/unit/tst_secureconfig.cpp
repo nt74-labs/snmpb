@@ -36,6 +36,7 @@ private slots:
 // Writes an empty file at @p path and leaves it deliberately wider than
 // owner-only, whatever the process umask was, so a case that calls this
 // tests the tightening and not the umask of the machine running it.
+#if !defined(Q_OS_WIN)
 static bool WritePermissive(const QString &path)
 {
     QFile file(path);
@@ -46,6 +47,7 @@ static bool WritePermissive(const QString &path)
                                  QFile::ReadOwner | QFile::WriteOwner |
                                  QFile::ReadGroup | QFile::ReadOther);
 }
+#endif
 
 void TestSecureConfig::restrictsAPermissiveFile()
 {

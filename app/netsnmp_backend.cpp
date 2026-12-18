@@ -750,16 +750,16 @@ private:
             QStringLiteral("\\bRFC\\s*(\\d{3,4})\\b"),
             QRegularExpression::CaseInsensitiveOption);
 
-        if (const auto m = rfc_name.match(name_); m.hasMatch())
-            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
-        else if (const auto m = published.match(text); m.hasMatch())
-            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
-        else if (const auto m = part_of.match(text); m.hasMatch())
-            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
-        else if (const auto m = rfc_mention.match(description_); m.hasMatch())
-            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
-        else if (const auto m = rfc_mention.match(text); m.hasMatch())
-            document_ = QStringLiteral("RFC %1").arg(m.captured(1));
+        if (const auto rfc1 = rfc_name.match(name_); rfc1.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(rfc1.captured(1));
+        else if (const auto rfc2 = published.match(text); rfc2.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(rfc2.captured(1));
+        else if (const auto rfc3 = part_of.match(text); rfc3.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(rfc3.captured(1));
+        else if (const auto rfc4 = rfc_mention.match(description_); rfc4.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(rfc4.captured(1));
+        else if (const auto rfc5 = rfc_mention.match(text); rfc5.hasMatch())
+            document_ = QStringLiteral("RFC %1").arg(rfc5.captured(1));
 
         // net-snmp does not record which SMI version a module is written in,
         // and its own parser accepts either. The declaration keywords are the

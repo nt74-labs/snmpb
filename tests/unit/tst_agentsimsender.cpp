@@ -360,7 +360,7 @@ void TestAgentSimSender::privacyKeyLocalizesWithTheAuthHash()
     u_char privKu[USM_PRIV_KU_LEN];
     size_t privKuLen = USM_PRIV_KU_LEN;
     QCOMPARE(generate_Ku(session.securityAuthProto,
-                         session.securityAuthProtoLen,
+                         static_cast<u_int>(session.securityAuthProtoLen),
                          reinterpret_cast<const u_char *>("honeypot123"),
                          11, privKu, &privKuLen), SNMPERR_SUCCESS);
     QCOMPARE(session.securityPrivKeyLen, privKuLen);

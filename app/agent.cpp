@@ -83,6 +83,7 @@ bool Agent::GetStartupResult(QString &err)
 
 bool Agent::StartTrapReceiver(QString *error, bool allowElevation)
 {
+    Q_UNUSED(allowElevation)
     // "udp:162" binds all IPv4 interfaces, "udp6:162" all IPv6 - the
     // ports from the preferences, both stacks when both are enabled.
     QStringList specs;
@@ -194,10 +195,6 @@ QString Agent::GetTrapReceiverStatus() const
 }
 
 
-// A notification that arrived but could not be decoded (unknown USM user, bad
-// digest, undecodable packet). It is shown in the trap log rather than dropped:
-// "nothing arrives" and "arrives and is rejected" look identical otherwise,
-// and the difference is the whole answer while debugging traps.
 // A notification that arrived but could not be decoded (unknown USM user, bad
 // digest, undecodable packet). It is shown in the trap log rather than dropped:
 // "nothing arrives" and "arrives and is rejected" look identical otherwise,
@@ -801,6 +798,7 @@ Agent::SingleResult Agent::SingleGet(const SnmpB::EngineTarget &target,
                                      ValueFormatting::View *view,
                                      QString *error)
 {
+    Q_UNUSED(target)
     SnmpB::EnginePdu request;
     request.type = SnmpB::EnginePduType::Get;
     SnmpB::EngineVb request_vb;

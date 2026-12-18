@@ -217,9 +217,9 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
             // strictness exposed it (the Windows round trip failed its
             // digest check).
             generate_Ku(session->securityAuthProto,
-                        session->securityAuthProtoLen,
+                        static_cast<u_int>(session->securityAuthProtoLen),
                         reinterpret_cast<const u_char *>(pass.constData()),
-                        pass.size(),
+                        static_cast<u_int>(pass.size()),
                         session->securityAuthKey,
                         &session->securityAuthKeyLen);
         }
@@ -238,9 +238,9 @@ void FillSession(const NotificationSpec &spec, struct snmp_session *session)
             // library localizes it against the engine identity at user
             // creation (see the auth block above).
             generate_Ku(session->securityAuthProto,
-                        session->securityAuthProtoLen,
+                        static_cast<u_int>(session->securityAuthProtoLen),
                         reinterpret_cast<const u_char *>(pass.constData()),
-                        pass.size(),
+                        static_cast<u_int>(pass.size()),
                         session->securityPrivKey,
                         &session->securityPrivKeyLen);
         }

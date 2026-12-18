@@ -673,8 +673,8 @@ void QueryView::exportCsv()
         return;
     }
 
-    const QByteArray data = resultsAsCsv();
-    if (file.write(data) != data.size())
+    const QByteArray bytes = resultsAsCsv();
+    if (file.write(bytes) != bytes.size())
     {
         showMessage(tr("Could not write %1: %2").arg(path, file.errorString()),
                     true);

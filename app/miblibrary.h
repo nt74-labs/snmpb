@@ -58,7 +58,7 @@ private:
 
     QString SelectedModule() const;
     QString SelectedPath() const;
-    void SetStatus(const QString &text, const QString &details = QString());
+    void SetStatus(const QString &text, const QString &detailText = QString());
 
 protected:
     void resizeEvent(QResizeEvent *event) override;

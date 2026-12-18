@@ -435,9 +435,9 @@ bool FillUsmSessionFields(const EngineUsmUser &user,
         seed->securityAuthProtoLen = int(auth_len);
         const QByteArray pass = user.authPass.toUtf8();
         seed->securityAuthKeyLen = USM_AUTH_KU_LEN;
-        if (generate_Ku(seed->securityAuthProto, seed->securityAuthProtoLen,
+        if (generate_Ku(seed->securityAuthProto, static_cast<u_int>(seed->securityAuthProtoLen),
                         reinterpret_cast<const u_char *>(pass.constData()),
-                        size_t(pass.size()), seed->securityAuthKey,
+                        static_cast<u_int>(pass.size()), seed->securityAuthKey,
                         &seed->securityAuthKeyLen) != SNMPERR_SUCCESS)
         {
             free(seed->securityEngineID);
@@ -455,9 +455,9 @@ bool FillUsmSessionFields(const EngineUsmUser &user,
         seed->securityPrivKeyLen = USM_PRIV_KU_LEN;
         // The AUTH protocol's hash derives the privacy key (RFC 3414
         // A.2, spike S6's measured recipe).
-        if (generate_Ku(seed->securityAuthProto, seed->securityAuthProtoLen,
+        if (generate_Ku(seed->securityAuthProto, static_cast<u_int>(seed->securityAuthProtoLen),
                         reinterpret_cast<const u_char *>(pass.constData()),
-                        size_t(pass.size()), seed->securityPrivKey,
+                        static_cast<u_int>(pass.size()), seed->securityPrivKey,
                         &seed->securityPrivKeyLen) != SNMPERR_SUCCESS)
         {
             free(seed->securityEngineID);
@@ -510,7 +510,7 @@ bool SeedUsmUserFor(const EngineUsmUser &user, const QByteArray &engineId,
         return false;
     if (boots || time)
         set_enginetime(reinterpret_cast<const u_char *>(engineId.constData()),
-                       size_t(engineId.size()), boots, time, TRUE);
+                       static_cast<u_int>(engineId.size()), boots, time, TRUE);
     return SeedUsmSession(
         user, reinterpret_cast<const u_char *>(engineId.constData()),
         size_t(engineId.size()));

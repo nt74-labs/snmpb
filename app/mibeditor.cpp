@@ -171,12 +171,12 @@ void MibEditor::AttachWindow(QWidget *page)
     window->resize(1100, 780);
 }
 
-void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
+void MibEditor::BuildMenuBar(QWidget *parentWindow, QVBoxLayout *layout)
 {
     Ui_MainW *ui = s->MainUI();
     MibTextEdit *edit = s->MainUI()->MIBFile;
 
-    QMenuBar *bar = new QMenuBar(window);
+    QMenuBar *bar = new QMenuBar(parentWindow);
 
     QMenu *fileMenu = bar->addMenu(tr("&File"));
     fileMenu->addAction(ui->fileNewAction);
@@ -191,8 +191,8 @@ void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
 
     QAction *closeAction = fileMenu->addAction(tr("&Close"));
     closeAction->setShortcut(QKeySequence::Close);
-    connect(closeAction, &QAction::triggered, window, &QWidget::close);
-    window->addAction(closeAction);
+    connect(closeAction, &QAction::triggered, parentWindow, &QWidget::close);
+    parentWindow->addAction(closeAction);
 
     QMenu *editMenu = bar->addMenu(tr("&Edit"));
 
@@ -222,7 +222,7 @@ void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
     connect(paste, &QAction::triggered, edit, &QTextEdit::paste);
 
     for (QAction *action : {undo, redo, cut, copy, paste})
-        window->addAction(action);
+        parentWindow->addAction(action);
 
     editMenu->addSeparator();
     editMenu->addAction(ui->actionFind);
@@ -260,7 +260,7 @@ void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
         QAction *action = editMenu->addAction(command.text);
         action->setShortcut(command.shortcut);
         connect(action, &QAction::triggered, edit, command.slot);
-        window->addAction(action);
+        parentWindow->addAction(action);
     }
 
     editMenu->addSeparator();
@@ -268,7 +268,7 @@ void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
     QAction *complete = editMenu->addAction(tr("&Complete Symbol"));
     complete->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space));
     connect(complete, &QAction::triggered, edit, &MibTextEdit::ShowCompletions);
-    window->addAction(complete);
+    parentWindow->addAction(complete);
 
     QMenu *viewMenu = bar->addMenu(tr("&View"));
 
@@ -283,7 +283,7 @@ void MibEditor::BuildMenuBar(QWidget *window, QVBoxLayout *layout)
     {
         QAction *action = viewMenu->addAction(command.first);
         connect(action, &QAction::triggered, edit, command.second);
-        window->addAction(action);
+        parentWindow->addAction(action);
     }
 
     QMenu *mibMenu = bar->addMenu(tr("&MIB"));

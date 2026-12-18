@@ -208,7 +208,7 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
                                    "example 10162");
             *error = QObject::tr("The trap listener %1 could not be bound: "
                                  "%2%3")
-                         .arg(spec, QString::fromLatin1(strerror(errno)),
+                         .arg(spec, qt_error_string(errno),
                               hint);
             closeLeftover();
             Stop();

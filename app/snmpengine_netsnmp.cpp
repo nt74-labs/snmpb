@@ -28,6 +28,19 @@
 
 namespace SnmpB {
 
+namespace {
+
+void FreeTransportConfigEntry(void *data, void *)
+{
+    auto *entry = static_cast<netsnmp_transport_config *>(data);
+    if (!entry)
+        return;
+    free(entry->key);
+    free(entry->value);
+    free(entry);
+}
+
+} // namespace
 NetSnmpEngine::NetSnmpEngine(QObject *parent)
     : QObject(parent)
 {
@@ -265,6 +278,18 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
                 TlsClient::Cleanup(*staged);
         }
     } staged_guard{ &staged_tls };
+    struct TransportConfigGuard
+    {
+        netsnmp_container **slot;
+        ~TransportConfigGuard()
+        {
+            if (!slot || !*slot)
+                return;
+            CONTAINER_CLEAR(*slot, FreeTransportConfigEntry, nullptr);
+            CONTAINER_FREE(*slot);
+            *slot = nullptr;
+        }
+    } transport_guard{ &config.transport_configuration };
     if (target.transport == EngineTarget::Transport::Tls)
     {
         // RFC 5591/6353: TLS speaks SNMPv3 with TSM - the certificate
@@ -422,7 +447,7 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
             config.flags |= SNMP_FLAGS_DONT_PROBE;
             if (target.engineBoots || target.engineTime)
                 set_enginetime(
-                    config.securityEngineID, config.securityEngineIDLen,
+                    config.securityEngineID, static_cast<u_int>(config.securityEngineIDLen),
                     target.engineBoots, target.engineTime, TRUE);
         }
     }
@@ -440,7 +465,7 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
     // the pump.
     config.callback = &NetSnmpEngine::SessionCallback;
     config.callback_magic = this;
-    config.peername = strdup(peer.toLatin1().constData());
+    config.peername = netsnmp_strdup(peer.toLatin1().constData());
 
     CloseSession();
     // The sess API: snmp_open's legacy overload in snmp_client.h
@@ -459,7 +484,10 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
                           QString::fromLatin1(snmp_api_errstring(0)));
         return false;
     }
-
+    // The session copy keeps the configuration pointer; clear it before the
+    // guard frees the container so the session never holds a dangling one.
+    if (netsnmp_session *s = snmp_sess_session(session_))
+        s->transport_configuration = nullptr;
     if (target.transport == EngineTarget::Transport::Tls)
     {
         netsnmp_transport *transport = snmp_sess_transport(session_);
@@ -751,6 +779,7 @@ bool NetSnmpEngine::LocalEngineId(const QByteArray &engineId,
     // keeps its own boot count (the distro build does not export the
     // setter, spike S6), and the LCD record seeds from it.
     Q_UNUSED(boots)
+    Q_UNUSED(error)
     NetSnmpRuntime::SetEngineIdentity(engineId);
     return true;
 }

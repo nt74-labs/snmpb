@@ -80,6 +80,7 @@ bool SpecIsPrivileged(const QString &spec)
 
 QString HelperPath(QTemporaryDir *stage)
 {
+    Q_UNUSED(stage)
     const QString bundled =
         QDir(QCoreApplication::applicationDirPath())
             .filePath(QStringLiteral("snmpb-porthelper"));
@@ -129,11 +130,6 @@ QHash<QString, int> TakeAll()
 
 namespace
 {
-QString Tr(const char *text)
-{
-    return QCoreApplication::translate("PrivilegedPorts", text);
-}
-
 QString FindExecutableAny(const QString &name,
                           const QStringList &fallbacks)
 {
@@ -272,7 +268,7 @@ bool AdoptConnection(int conn_fd, const QStringList &privileged,
         || cred.uid != 0)
     {
         ::close(conn_fd);
-        *error = Tr("The privileged-port helper did not run as root.");
+        *error = QCoreApplication::translate("PrivilegedPorts", "The privileged-port helper did not run as root.");
         return false;
     }
 
@@ -293,7 +289,7 @@ bool AdoptConnection(int conn_fd, const QStringList &privileged,
     ::close(conn_fd);
     if (received <= 0)
     {
-        *error = Tr("The privileged-port helper closed the connection without "
+        *error = QCoreApplication::translate("PrivilegedPorts", "The privileged-port helper closed the connection without "
                     "an answer.");
         return false;
     }
@@ -322,7 +318,7 @@ bool AdoptConnection(int conn_fd, const QStringList &privileged,
         if (reply.startsWith(QStringLiteral("ERR:")))
             *error = reply.mid(4);
         else
-            *error = Tr("The privileged trap port could not be opened.");
+            *error = QCoreApplication::translate("PrivilegedPorts", "The privileged trap port could not be opened.");
         return false;
     }
 
@@ -351,7 +347,7 @@ bool Acquire(const QStringList &specs, QString *error,
     const QString helper = HelperPath(&helper_stage);
     if (!QFileInfo(helper).isExecutable())
     {
-        *error = Tr("The privileged-port helper is missing from this "
+        *error = QCoreApplication::translate("PrivilegedPorts", "The privileged-port helper is missing from this "
                     "installation; set another trap port in Preferences, for "
                     "example 10162.");
         return false;
@@ -369,7 +365,7 @@ bool Acquire(const QStringList &specs, QString *error,
         static_cast<int>(sizeof(static_cast<struct sockaddr_un *>(nullptr)
                                    ->sun_path)))
     {
-        *error = Tr("The runtime directory path is too long for the "
+        *error = QCoreApplication::translate("PrivilegedPorts", "The runtime directory path is too long for the "
                     "privileged-port helper; set another trap port in "
                     "Preferences, for example 10162.");
         return false;
@@ -380,7 +376,7 @@ bool Acquire(const QStringList &specs, QString *error,
         ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (listen_fd < 0)
     {
-        *error = Tr("The privileged-port helper socket could not be created: "
+        *error = QCoreApplication::translate("PrivilegedPorts", "The privileged-port helper socket could not be created: "
                     "%1")
                      .arg(QString::fromLocal8Bit(std::strerror(errno)));
         return false;
@@ -395,7 +391,7 @@ bool Acquire(const QStringList &specs, QString *error,
         ::chmod(path_bytes.constData(), 0600) != 0 ||
         ::listen(listen_fd, 1) != 0)
     {
-        *error = Tr("The privileged-port helper socket could not be created: "
+        *error = QCoreApplication::translate("PrivilegedPorts", "The privileged-port helper socket could not be created: "
                     "%1")
                      .arg(QString::fromLocal8Bit(std::strerror(errno)));
         ::close(listen_fd);
@@ -436,7 +432,7 @@ bool Acquire(const QStringList &specs, QString *error,
             return AdoptConnection(attempt.conn_fd, privileged, error);
         if (attempt.exit_code == 126)
         {
-            *error = Tr("Authentication was cancelled; the notification "
+            *error = QCoreApplication::translate("PrivilegedPorts", "Authentication was cancelled; the notification "
                         "receiver was not started on the privileged port.");
             return false;
         }
@@ -453,7 +449,7 @@ bool Acquire(const QStringList &specs, QString *error,
     if (sudo.isEmpty())
     {
         *error = last_error.isEmpty()
-                     ? Tr("No password prompt is available: pkexec has no "
+                     ? QCoreApplication::translate("PrivilegedPorts", "No password prompt is available: pkexec has no "
                           "authentication agent and sudo was not found; set "
                           "another trap port in Preferences, for example "
                           "10162.")
@@ -474,7 +470,7 @@ bool Acquire(const QStringList &specs, QString *error,
     }
 
     const QString prompt =
-        Tr("Enter your administrator password to let SnmpB listen on the "
+        QCoreApplication::translate("PrivilegedPorts", "Enter your administrator password to let SnmpB listen on the "
            "privileged trap port.");
     bool ok = false;
     QString password;
@@ -482,7 +478,7 @@ bool Acquire(const QStringList &specs, QString *error,
         password = askPassword(prompt, &ok);
     if (!askPassword || !ok)
     {
-        *error = Tr("Authentication was cancelled; the notification receiver "
+        *error = QCoreApplication::translate("PrivilegedPorts", "Authentication was cancelled; the notification receiver "
                     "was not started on the privileged port.");
         return false;
     }
@@ -504,11 +500,11 @@ bool Acquire(const QStringList &specs, QString *error,
 
     const QString detail = LastLine(attempt.output);
     if (detail.isEmpty())
-        *error = Tr("The administrator password could not be obtained; the "
+        *error = QCoreApplication::translate("PrivilegedPorts", "The administrator password could not be obtained; the "
                     "notification receiver was not started on the privileged "
                     "port.");
     else
-        *error = Tr("The administrator password could not be obtained: %1")
+        *error = QCoreApplication::translate("PrivilegedPorts", "The administrator password could not be obtained: %1")
                      .arg(detail);
     return false;
 }

@@ -30,11 +30,12 @@ void TestSmoke::versionMatchesProject()
 
 void TestSmoke::versionIsModern()
 {
-    QVERIFY2(SNMPB_VERSION_MAJOR >= 2,
-             "The Qt6 / dependency-replacement release is 2.x");
-    QVERIFY(SNMPB_VERSION == ((SNMPB_VERSION_MAJOR << 16) |
-                              (SNMPB_VERSION_MINOR << 8)  |
-                               SNMPB_VERSION_PATCH));
+    static_assert(SNMPB_VERSION_MAJOR >= 2,
+                  "The Qt6 / dependency-replacement release is 2.x");
+    static_assert(SNMPB_VERSION == ((SNMPB_VERSION_MAJOR << 16) |
+                                    (SNMPB_VERSION_MINOR << 8)  |
+                                     SNMPB_VERSION_PATCH),
+                  "SNMPB_VERSION encodes the major/minor/patch fields");
 }
 
 // The MIB tree icons are QIcon(":/icon/...") with no file extension, so they

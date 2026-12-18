@@ -86,7 +86,7 @@ private:
 
     // A menu bar of its own: the window is separate, so a File menu that only
     // exists in the main window is a File menu the user cannot find.
-    void BuildMenuBar(QWidget *window, QVBoxLayout *layout);
+    void BuildMenuBar(QWidget *parentWindow, QVBoxLayout *layout);
     void UpdateSyntaxStatus();
     void RefreshVocabulary();
 

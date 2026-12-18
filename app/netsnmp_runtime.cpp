@@ -171,7 +171,7 @@ void SetEngineIdentity(const QByteArray &engineId)
     // entry an INFORM echo went out stamped (0,0) - the peer's
     // timeliness check rejected it (spike S6).
     set_enginetime(reinterpret_cast<const u_char *>(engineId.constData()),
-                   static_cast<size_t>(engineId.size()),
+                   static_cast<u_int>(engineId.size()),
                    snmpv3_local_snmpEngineBoots(),
                    snmpv3_local_snmpEngineTime(), TRUE);
 }

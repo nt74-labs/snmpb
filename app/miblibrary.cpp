@@ -681,10 +681,10 @@ void MibLibrary::RevealSelected()
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
 }
 
-void MibLibrary::SetStatus(const QString &text, const QString &details)
+void MibLibrary::SetStatus(const QString &text, const QString &detailText)
 {
     statusFull = text;
-    statusDetails = details;
+    statusDetails = detailText;
     ApplyStatusText();
 }
 

@@ -917,8 +917,8 @@ void PollPanel::exportSelected()
         return;
     }
 
-    const QByteArray data = SnmpBExport::toCsv(header, rows);
-    if (file.write(data) != data.size())
+    const QByteArray bytes = SnmpBExport::toCsv(header, rows);
+    if (file.write(bytes) != bytes.size())
     {
         setStatus(tr("Could not write %1: %2").arg(path, file.errorString()),
                   true);

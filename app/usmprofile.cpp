@@ -490,11 +490,11 @@ void USMProfileManager::Delete()
             // Readjust the currentprofile pointer with the new current widget item
             if ((p = up.ProfileTree->currentItem()) != nullptr)
             {
-                for (int i = 0; i < users.count(); i++) 
+                for (int j = 0; j < users.count(); j++)
                 {
-                    if (users[i]->IsPartOfUSMProfile(p))
+                    if (users[j]->IsPartOfUSMProfile(p))
                     {
-                        currentprofile = users[i];
+                        currentprofile = users[j];
                         break;
                     }
                 }

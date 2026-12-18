@@ -88,11 +88,11 @@ void SeedV3Users(const V3Context &v3)
     // call keeps an existing record (idempotent), and the LCD records
     // make the incoming time-window check pass.
     set_enginetime(reinterpret_cast<const u_char *>(v3.engineId.constData()),
-                   size_t(v3.engineId.size()), v3.boots, v3.time, TRUE);
+                   static_cast<u_int>(v3.engineId.size()), v3.boots, v3.time, TRUE);
     if (!v3.peerEngineId.isEmpty())
         set_enginetime(
             reinterpret_cast<const u_char *>(v3.peerEngineId.constData()),
-            size_t(v3.peerEngineId.size()), v3.peerBoots, v3.peerTime,
+            static_cast<u_int>(v3.peerEngineId.size()), v3.peerBoots, v3.peerTime,
             TRUE);
     for (const SnmpB::EngineUsmUser &user : v3.users)
     {

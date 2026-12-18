@@ -94,20 +94,27 @@ struct ScanSockets
         {
             v4 = OpenDatagramSocket(AF_INET);
             if (v4 == SNMPB_BAD_SOCKET)
-                return false;
-            // The 255.255.255.255 range scan needs the socket to allow
-            // broadcast destinations.
-            const int one = 1;
-            setsockopt(v4, SOL_SOCKET, SO_BROADCAST,
-                       reinterpret_cast<const char *>(&one), sizeof(one));
+            {
+                if (!ipv6)
+                    return false;
+            }
+            else
+            {
+                // The 255.255.255.255 range scan needs the socket to allow
+                // broadcast destinations.
+                const int one = 1;
+                setsockopt(v4, SOL_SOCKET, SO_BROADCAST,
+                           reinterpret_cast<const char *>(&one),
+                           sizeof(one));
+            }
         }
         if (ipv6)
         {
             v6 = OpenDatagramSocket(AF_INET6);
-            if (v6 == SNMPB_BAD_SOCKET)
+            if (v6 == SNMPB_BAD_SOCKET && v4 == SNMPB_BAD_SOCKET)
                 return false;
         }
-        return true;
+        return v4 != SNMPB_BAD_SOCKET || v6 != SNMPB_BAD_SOCKET;
     }
 
     void close()
@@ -490,6 +497,7 @@ void DiscoveryThread::run()
     if (!sockets.open(sp.ipv4_enabled, sp.ipv6_enabled))
     {
         sockets.close();
+        emit SignalStartStop(0);
         return;
     }
 
