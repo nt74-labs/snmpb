@@ -95,8 +95,8 @@ linux-asan:
 # run in seconds and belong on every push.
 audits:
   stage: gate
-  # A Python image: the three gates import nothing but the standard
-  # library, so this job needs no package install at all.
+  # A Python image: the static gates import nothing but the standard
+  # library; reuse is installed for the licence-header audit.
   image: python:3.12-slim
   tags: [k8s]
   timeout: 10 minutes
@@ -104,12 +104,14 @@ audits:
     - python3 tools/audit-ui.py
     - python3 tools/manual-parity.py
     - python3 tools/ts-audit.py
+    - python3 -m pip install --no-cache-dir reuse==6.3.0
+    - reuse lint
 
 # Windows has no container equivalent: it needs MSVC, the Qt the app links,
-# and the net-snmp build the engine runs on, so it runs on the rig runner and
-# nothing in this job installs a dependency. The shell for that runner is
-# PowerShell, and the whole recipe lives in the script so the rig can run the
-# exact same steps by hand.
+# and the net-snmp build the engine runs on, so it runs on a self-hosted
+# Windows runner and nothing in this job installs a dependency. The shell
+# for that runner is PowerShell, and the whole recipe lives in the script so
+# the same steps can run by hand.
 windows:
   stage: gate
   tags: [windows]

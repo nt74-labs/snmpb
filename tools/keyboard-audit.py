@@ -24,8 +24,7 @@ shortcut, walks it with Tab, closes it with Escape, and then checks:
 
 Usage (needs a display and the app's port free):
 
-    systemctl --user stop snmpb 2>/dev/null; sudo systemctl stop snmpb
-    DISPLAY=:99 SNMPB_BIN=/opt/snmpb-test/bin/snmpb tools/keyboard-audit.py
+    DISPLAY=:99 SNMPB_BIN=build/linux-release/app/snmpb tools/keyboard-audit.py
 
 Exit status is non-zero when any dialog fails a check.
 """

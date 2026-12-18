@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 SnmpB contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Batch-translate the Qt l10n template through the Clankers inference
+# Batch-translate the Qt l10n template through an OpenAI-compatible inference
 # service. The output is a machine draft: every file it produces needs a
 # fluent-speaker review before it ships (app/l10n/TRANSLATOR_HOWTO.md).
 #
@@ -87,7 +87,7 @@ def api(model, messages, max_tokens=12000, kwargs=None):
         "model": model,
         "messages": messages,
         "max_tokens": max_tokens,
-        # Reasoning eats max_tokens (the Clankers quirk): a draft is
+        # Reasoning eats max_tokens (an inference quirk): a draft is
         # mechanical, so its thinking is off; the reviewer reads at low.
         "chatTemplateKwargs": kwargs or {},
     }).encode()

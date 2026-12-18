@@ -61,7 +61,7 @@ icon="$appdir/usr/share/icons/hicolor/512x512/apps/org.snmpb.SnmpB.png"
 [ -f "$desktop" ] || die "desktop file missing: $desktop"
 [ -f "$icon" ]    || die "icon missing: $icon"
 
-version=$("$appdir/usr/bin/snmpb" --version 2>/dev/null | head -n1 | tr -dc '0-9.')
+version=$("$appdir/usr/bin/snmpb" --version 2>/dev/null | head -n1 | tr -dc '0-9.' || true)
 version=${version:-${SNMPB_VERSION:-}}
 [ -n "$version" ] || die "cannot determine the version; pass SNMPB_VERSION"
 
@@ -144,7 +144,25 @@ target="$outdir/SnmpB-${version}-${arch}.AppImage"
 # Let the caller sign with an AppImage signing key (optional).
 export APPIMAGE_EXTRACT_AND_RUN=${APPIMAGE_EXTRACT_AND_RUN:-1}
 
-appimagetool --no-appstream "$appdir" "$target"
+# Pin the AppImage runtime as well: appimagetool 1.9.1 otherwise fetches the
+# moving `continuous` runtime over the network at build time, which is both
+# unpinned code and fatal to reproducibility. Tag 20251108's runtime is an
+# immutable release asset; verify it and pass it explicitly.
+runtime_file="${APPIMAGE_RUNTIME_FILE:-}"
+runtime_tmp=""
+if [ -z "$runtime_file" ]; then
+    runtime_file="$(mktemp)"
+    runtime_tmp=$runtime_file
+    trap 'rm -f "$runtime_tmp"' EXIT
+    curl -fsSL --retry 3 --max-time 300 \
+        "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64" \
+        -o "$runtime_file"
+fi
+printf '%s  %s\n' \
+    2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d \
+    "$runtime_file" | sha256sum -c -
+
+appimagetool --no-appstream --runtime-file "$runtime_file" "$appdir" "$target"
 
 printf '\n%s\n' "built $target"
 if command -v sha256sum >/dev/null 2>&1; then

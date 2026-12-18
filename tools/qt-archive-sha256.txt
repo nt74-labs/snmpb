@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SHA-256 of the Qt 6.12.1 desktop archives resolved from Updates.xml.
+# Update this file together with the Qt version or component list.
+linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427qtbase-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z  4d788ab11c38af56f0d6fead23cf6e133e5fb9c8c31ffe41bfc1df2a21c1dc39
+linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427qtsvg-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z  7f1be015cf4adb403e671410931605da3ec4d446cd18407fdac16199dab2e75e
+linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427qtdeclarative-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z  f1099a9debf5c610ea4d59504dda85b62536febc62e68f47e47cb65c870f08d5
+linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427qttools-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z  a1933d2e769cb6492fb175f12bbf4541b7adcd205366108e1d1c37614c58bd98
+linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427qttranslations-Linux-RHEL_9_6-GCC-Linux-RHEL_9_6-X86_64.7z  08a80343d60079d763e92d12a8be58240a35677ccdcfc1beabe41164fef69546
+linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64/6.12.1-0-202611180427icu-linux-Rhel8.6-x86_64.7z  5e2f2e0016e4c3264a2eb38073e65f4a39b7aea8d48424e205551b3ac44c5937
+windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z  7e96dac9569f350c4e328be9f4a53ed18175ebfeec3e997cdd16832582ceb71e
+windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qtsvg-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z  a45551f4e5876ad1b2cd8d969967f78f5040f3c31cf9991892a3da130b8ee739
+windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qttools-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z  38870d9905d612d6801d2b2e0d2a1e48dc84a641f0674ee7106df3a80f820215
+windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64/6.12.1-0-202611180427qttranslations-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z  716a4c98a0a9db9f1ef043be44eac7a711e165f19e7b882625ba311617298a3e

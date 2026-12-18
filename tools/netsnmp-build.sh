@@ -64,7 +64,17 @@ cd "$work/net-snmp-${version}"
 openssl_prefix=${OPENSSL_PREFIX:-}
 if [ -z "$openssl_prefix" ]; then
     if [ "$(uname -s)" = "Darwin" ]; then
-        openssl_prefix="$(brew --prefix openssl@3)"
+        for formula in openssl@4 openssl@3 openssl; do
+            candidate="$(brew --prefix "$formula" 2>/dev/null)" || continue
+            if [ -d "$candidate/include/openssl" ]; then
+                openssl_prefix="$candidate"
+                break
+            fi
+        done
+        if [ -z "$openssl_prefix" ]; then
+            echo "no Homebrew OpenSSL found (openssl@4, openssl@3 or openssl)" >&2
+            exit 1
+        fi
     else
         openssl_prefix=/usr
     fi

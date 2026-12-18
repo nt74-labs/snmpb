@@ -1,12 +1,12 @@
-# The release pipeline.  A push of an annotated v<version> tag builds all
-# three artefacts from the tagged commit, wraps the source archive beside
-# them, and opens a draft GitHub release with checksums and the CHANGELOG
-# section as notes -- no manual step between tag and reviewable draft.
+# The release pipeline.  Dispatch this workflow from the Actions tab with an
+# annotated v<version> tag selected; it builds all three artefacts from the
+# tagged commit, wraps the source archive beside them, and opens a draft
+# GitHub release with checksums and the CHANGELOG section as notes.
 #
-# This is the only workflow on GitHub, and it runs on a tag push alone.
+# This is the only workflow on GitHub; it runs on workflow_dispatch alone.
 # Push and pull-request gating -- linux, linux-asan, windows and the
 # manual/translation audits -- runs on GitLab (see .gitlab-ci.yml).  GitHub
-# holds a private mirror of main and cuts the release artefacts here,
+# holds a mirror of main and cuts the release artefacts here,
 # including the macOS DMG that no other host in this setup can build.  The
 # push recipes are gone rather than duplicated, so a build recipe changes in
 # exactly one place.
@@ -82,13 +82,20 @@ jobs:
           grep -qF "<release version=\"$base\"" app/org.snmpb.SnmpB.metainfo.xml ||
             { echo "no AppStream <release> entry for $base" >&2; exit 1; }
 
+          grep -qF "SnmpB $base" man/snmpb.1 ||
+            { echo "man/snmpb.1 does not name SnmpB $base" >&2; exit 1; }
+
           # A final tag needs its dated CHANGELOG section and must have
           # emptied [Unreleased]; an rc draft speaks from [Unreleased].
           if [ "$pre" = false ]; then
             grep -qF "## [$tag] - " CHANGELOG.md ||
               { echo "CHANGELOG.md has no '## [$tag] - <date>' section" >&2; exit 1; }
-            ! grep -qF '## [Unreleased]' CHANGELOG.md ||
-              { echo "CHANGELOG.md still has [Unreleased] items" >&2; exit 1; }
+            if grep -qF '## [Unreleased]' CHANGELOG.md; then
+              pending=$(awk -v st="## [Unreleased]" -v nx="## [" \
+                'index($0, st)==1 {f=1; next} f && index($0, nx)==1 {f=0} f && /^- /' CHANGELOG.md)
+              [ -z "$pending" ] ||
+                { echo "CHANGELOG.md still has [Unreleased] items" >&2; exit 1; }
+            fi
             notes=$(awk -v st="## [$tag] - " -v nx="## [" \
               'index($0, st)==1 {f=1; next} f && index($0, nx)==1 {f=0} f' CHANGELOG.md)
           else
@@ -188,7 +195,7 @@ jobs:
           # make-appimage.sh runs appimagetool with --no-appstream; validate
           # here so a broken metainfo fails loudly instead of the AppImage
           # shipping without update information. Warnings are tolerated
-          # (a private repository 404s its own URLs); errors are not.
+          # (URL checks may warn before the release is published); errors are not.
           out="$(appstreamcli validate \
             dist/AppDir/usr/share/metainfo/org.snmpb.SnmpB.metainfo.xml 2>&1)" || true
           printf '%s\n' "$out"
@@ -204,13 +211,13 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           # appimagetool stamps the squashfs with this epoch: the build
-          # becomes byte-reproducible for a given tree.
-          # Derived from the event timestamp rather than git: the job
-          # container runs as a different user than the checkout, so git
-          # refuses to read the repository (dubious ownership) and would
-          # yield an empty value.
-          SOURCE_DATE_EPOCH=$(date -d "${{ github.event.head_commit.timestamp }}" +%s) \
-            packaging/linux/make-appimage.sh dist/AppDir dist
+          # becomes byte-reproducible for a given tree. Read it from the
+          # checked-out commit; safe.directory covers the container user
+          # differing from the checkout owner.
+          SOURCE_DATE_EPOCH=$(git -c safe.directory='*' show -s --format=%ct HEAD)
+          [ -n "$SOURCE_DATE_EPOCH" ] || { echo "empty SOURCE_DATE_EPOCH" >&2; exit 1; }
+          export SOURCE_DATE_EPOCH
+          packaging/linux/make-appimage.sh dist/AppDir dist
 
       - name: Smoke the artifact (boots on the bundled Qt, headless)
         env:
@@ -308,12 +315,12 @@ jobs:
           rem block regardless, so a failed producer would otherwise be
           rem masked by whatever succeeds after it. || exit /b 1 stops
           rem the block at the first real failure.
-          cmake --preset windows-release -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=%SNMPB_DEPS_PREFIX%;%SNMPB_QT_ROOT%" "-DSNMPB_MSI_BUILD=%GITHUB_RUN_NUMBER%" || exit /b 1
-          cmake --build --preset windows-release --parallel || exit /b 1
+          cmake --preset ci-windows -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=%SNMPB_DEPS_PREFIX%;%SNMPB_QT_ROOT%" || exit /b 1
+          cmake --build --preset ci-windows --parallel || exit /b 1
           if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
           copy "%SNMPB_QT_ROOT%\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
           set "PATH=%SNMPB_QT_ROOT%\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
-          ctest --test-dir build\windows-release -C Release --output-on-failure
+          ctest --preset ci-windows --output-on-failure
 
       - name: WiX 3.14 (installer toolset)
         shell: pwsh
@@ -381,7 +388,7 @@ jobs:
 
       - name: Homebrew dependencies
         run: |
-          brew install cmake ninja pkg-config qt openssl@3
+          brew install cmake ninja pkg-config qt openssl@4
 
       - name: net-snmp 5.9.5.2 (source, same as MSI and AppImage)
         run: |
@@ -398,9 +405,9 @@ jobs:
           esac
       - name: Configure, build, test
         run: |
-          cmake --preset macos-release
-          cmake --build --preset macos-release --parallel "$(sysctl -n hw.ncpu)"
-          ctest --preset macos-release --output-on-failure
+          cmake --preset ci-macos
+          cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
+          ctest --preset ci-macos --output-on-failure
 
       - name: DMG package
         # cpack stages its own copy of the install tree (this is where
@@ -408,12 +415,12 @@ jobs:
         # that; there is deliberately no `cmake --install` to a dist path
         # first -- anything deployed outside the staging tree never
         # reaches the image (see docs/release.md).
-        run: cpack --preset macos-dmg
+        run: cpack --preset macos-dmg-ci
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SnmpB-macos-dmg
-          path: build/macos-release/*.dmg
+          path: build/ci-macos/*.dmg
           if-no-files-found: error
           retention-days: 1
 

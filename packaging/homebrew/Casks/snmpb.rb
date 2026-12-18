@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 SnmpB contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Homebrew cask for SnmpB — lives in a tap repo (e.g. github.com/nt74/homebrew-tap
-# at Casks/snmpb.rb) until the stable 2.0.0 is published and the repository is
-# public, at which point this file is the base for the PR to homebrew/cask.
+# at Casks/snmpb.rb) until the repository is public. A notarized build is
+# required before a cask can pass Gatekeeper; see docs/release.md.
 #
 # The URL must be publicly downloadable: release assets of a private repository
 # need authentication, so no cask can serve them.
@@ -24,19 +24,16 @@ cask "snmpb" do
   desc "SNMP browser and MIB editor"
   homepage "https://github.com/nt74-labs/snmpb"
 
-  # Ad-hoc signed on purpose (no signing certificate yet). A Homebrew
-  # install never receives the quarantine attribute -- curl does not set
-  # it -- so Gatekeeper is not engaged and the app opens cleanly.
-  # Browsers still trigger the "damaged" dialog for the same DMG until a
-  # Developer ID signature exists; see docs/release.md.
-
+  # Ad-hoc signed on purpose (no signing certificate yet). Homebrew applies
+  # quarantine to cask downloads, so Gatekeeper will reject this unsigned
+  # build until it is notarized; distribute the DMG directly in the meantime.
+  # See docs/release.md.
   livecheck do
     url "https://github.com/nt74-labs/snmpb/releases"
     regex(/SnmpB[._-]v?(\d+(?:\.\d+)+)[._-]macos[._-]/i)
-    strategy :github_releases
   end
 
-  depends_on :macos # Qt 6.12 target requires macOS 11+
+  depends_on macos: :monterey
 
   # The bundle name is lowercase by design (CPack/productbuild output).
   app "snmpb.app"

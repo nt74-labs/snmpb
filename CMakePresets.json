@@ -108,6 +108,13 @@
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     },
     {
+      "name": "ci-windows",
+      "displayName": "CI (Windows)",
+      "inherits": ["windows-base", "ci"],
+      "binaryDir": "${sourceDir}/build/windows-release",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
       "name": "ci-linux-asan",
       "displayName": "CI (Linux, AddressSanitizer)",
       "inherits": "ci-linux",
@@ -126,6 +133,7 @@
     { "name": "windows-release", "configurePreset": "windows-release" },
     { "name": "ci-linux",      "configurePreset": "ci-linux", "jobs": 4 },
     { "name": "ci-macos",      "configurePreset": "ci-macos", "jobs": 4 },
+    { "name": "ci-windows",    "configurePreset": "ci-windows", "jobs": 4 },
     { "name": "ci-linux-asan", "configurePreset": "ci-linux-asan", "jobs": 4 }
   ],
 
@@ -173,6 +181,12 @@
       "environment": { "QT_QPA_PLATFORM": "offscreen" }
     },
     {
+      "name": "ci-windows",
+      "configurePreset": "ci-windows",
+      "output": { "outputOnFailure": true },
+      "environment": { "QT_QPA_PLATFORM": "offscreen" }
+    },
+    {
       "name": "ci-linux-asan",
       "configurePreset": "ci-linux-asan",
       "output": { "outputOnFailure": true },
@@ -185,6 +199,12 @@
       "name": "macos-dmg",
       "displayName": "macOS DMG",
       "configurePreset": "macos-release",
+      "generators": ["DragNDrop"]
+    },
+    {
+      "name": "macos-dmg-ci",
+      "displayName": "macOS DMG (CI preset)",
+      "configurePreset": "ci-macos",
       "generators": ["DragNDrop"]
     },
     {

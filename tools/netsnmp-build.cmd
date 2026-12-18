@@ -19,7 +19,7 @@ REM MIB-compiler API passes malloc'd buffers across that boundary -- two CRTs
 REM in one process is heap corruption waiting for its test case. The DLL
 REM build uses the process-wide CRT.
 REM
-REM Inputs:  %NETSNMP_VERSION%  (default 5.9.5.2, the version the lab runs)
+REM Inputs:  %NETSNMP_VERSION%  (default 5.9.5.2, the release version)
 REM          %NETSNMP_TARBALL%  (default: downloaded from SourceForge)
 REM          %NETSNMP_PREFIX%   (default c:/netsnmp)
 REM          Perl on PATH       (the win32 build is driven by Perl scripts)
@@ -75,8 +75,8 @@ powershell -NoProfile -Command "if ((Get-FileHash -Algorithm SHA256 '%TARBALL%')
 
 echo extracting
 if exist "%WORK%\net-snmp-%VERSION%" rmdir /s /q "%WORK%\net-snmp-%VERSION%"
-"C:\Program Files\7-Zip\7z.exe" x -y -o"%WORK%" "%TARBALL%" -bso0 -bsp0 || exit /b 1
-"C:\Program Files\7-Zip\7z.exe" x -y -o"%WORK%" "%WORK%\net-snmp-%VERSION%.tar" -bso0 -bsp0 || exit /b 1
+"%ProgramFiles%\7-Zip\7z.exe" x -y -o"%WORK%" "%TARBALL%" -bso0 -bsp0 || exit /b 1
+"%ProgramFiles%\7-Zip\7z.exe" x -y -o"%WORK%" "%WORK%\net-snmp-%VERSION%.tar" -bso0 -bsp0 || exit /b 1
 
 REM Apply from inside the extracted root: the patch paths are relative to it.
 REM All patches in name order.

@@ -33,30 +33,15 @@ set(CPACK_PACKAGE_DESCRIPTION
     "SnmpB is an SNMP MIB browser and editor with trap reception, \
 SNMPv3 USM, IPv6 support and agent discovery.")
 set(CPACK_PACKAGE_VERSION           "${PROJECT_VERSION}")
-# CI passes a build number (GITHUB_RUN_NUMBER): Windows compares MSI
-# ProductVersion numerically, and two installs of a bare "2.0.0" cannot
-# supersede each other. The artifact file name keeps PROJECT_VERSION.
-if(SNMPB_MSI_BUILD)
-    set(CPACK_PACKAGE_VERSION       "${PROJECT_VERSION}.${SNMPB_MSI_BUILD}")
-endif()
 set(CPACK_PACKAGE_VERSION_MAJOR     "${PROJECT_VERSION_MAJOR}")
 set(CPACK_PACKAGE_VERSION_MINOR     "${PROJECT_VERSION_MINOR}")
 set(CPACK_PACKAGE_VERSION_PATCH     "${PROJECT_VERSION_PATCH}")
 set(CPACK_PACKAGE_INSTALL_DIRECTORY "SnmpB")
-set(CPACK_PACKAGE_CONTACT           "nikos.toutou@protonmail.com")
+set(CPACK_PACKAGE_CONTACT           "SnmpB contributors")
 set(CPACK_PACKAGE_HOMEPAGE_URL      "${PROJECT_HOMEPAGE_URL}")
 set(CPACK_RESOURCE_FILE_LICENSE     "${PROJECT_SOURCE_DIR}/LICENSE")
 set(CPACK_RESOURCE_FILE_README      "${PROJECT_SOURCE_DIR}/README.md")
 set(CPACK_STRIP_FILES               TRUE)
-set(CPACK_SOURCE_GENERATOR          "TGZ")
-
-set(CPACK_SOURCE_IGNORE_FILES
-    "/build[^/]*/"
-    "/dist/"
-    "/\\\\.git/"
-    "/\\\\.gitignore"
-    "~$"
-    "\\\\.swp$")
 
 # Artefact names are branded "SnmpB-..." on every platform, matching README
 # and the AppImage script.

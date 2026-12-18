@@ -26,8 +26,9 @@
 # install Qt 6.12 into a Debian 12 container at all (Debian 12 itself ships
 # Qt 6.4, older than the project's 6.8 floor).
 #
-# Every archive is fetched together with the .sha1 published next to it and
-# verified before extraction; a mismatch is a hard failure. bsdtar
+# Every archive is verified against the SHA-256 manifest committed in
+# tools/qt-archive-sha256.txt before extraction; a missing entry or a
+# mismatch is a hard failure. bsdtar
 # (libarchive-tools) is the extractor on POSIX because it restores the
 # versioned-library symlink chain that 7-Zip's POSIX port refuses; Windows
 # uses the runner image's 7-Zip.
@@ -58,8 +59,7 @@ done
 
 BASE="https://download.qt.io/online/qtsdkrepository"
 PKG=$(basename "$REPO")
-WORK="${TMPDIR:-/tmp}/qt-archive-$PKG-$$"
-mkdir -p "$WORK"
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/qt-archive-$PKG-XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
 # Locate the extractor. The archives store the versioned-library chain as
@@ -163,16 +163,20 @@ for archive in "${ARCHIVES[@]}"; do
     url="$BASE/$REPO/$archive"
     echo "downloading $archive"
     curl -fsSL --retry 3 --max-time 600 "$url" -o "$archive"
-    curl -fsSL --retry 3 --max-time 60 "$url.sha1" -o "$archive.sha1"
 
-    expected=$(awk '{print $1}' "$archive.sha1")
-    if command -v sha1sum >/dev/null 2>&1; then
-        actual=$(sha1sum "$archive" | awk '{print $1}')
+    manifest="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/qt-archive-sha256.txt"
+    expected=$(awk -v k="$REPO/$archive" '$1 == k {print $2}' "$manifest")
+    if [ -z "$expected" ]; then
+        echo "no pinned sha256 for $REPO/$archive in $manifest" >&2
+        exit 2
+    fi
+    if command -v sha256sum >/dev/null 2>&1; then
+        actual=$(sha256sum "$archive" | awk '{print $1}')
     else
-        actual=$(shasum -a 1 "$archive" | awk '{print $1}')
+        actual=$(shasum -a 256 "$archive" | awk '{print $1}')
     fi
     if [ "$actual" != "$expected" ]; then
-        echo "sha1 mismatch for $archive" >&2
+        echo "sha256 mismatch for $archive" >&2
         echo "  expected $expected" >&2
         echo "  actual   $actual" >&2
         exit 2
@@ -190,7 +194,7 @@ for archive in "${ARCHIVES[@]}"; do
     if [ -d "$PREFIX/lib" ] && ls "$PREFIX"/libicu*.so* >/dev/null 2>&1; then
         mv "$PREFIX"/libicu*.so* "$PREFIX"/lib/
     fi
-    rm -f "$archive" "$archive.sha1"
+    rm -f "$archive"
 done
 
 echo "installed $(basename "$REPO") (${COMPONENTS[*]}) into $PREFIX"

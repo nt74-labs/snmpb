@@ -3,15 +3,14 @@
 #
 # The Windows gate, on a self-hosted Windows runner.
 #
-# The rig already carries the toolchain these steps need (MSVC 2022, the
+# The build host already carries the toolchain these steps need (MSVC 2022, the
 # archive Qt 6.12.1, net-snmp and OpenSSL from vcpkg), so the job builds the
 # same tree the interactive rebuild builds: same preset, same variables.
-# Nothing is installed here; a missing dependency is a broken rig, and the
+# Nothing is installed here; a missing dependency is a broken build host, and the
 # build fails loudly instead of silently repairing it.
 #
-# Run it by hand on the rig with the same command the job uses:
+# Run it by hand on the Windows build host with the same command the job uses:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/ci-build.ps1
-
 $ErrorActionPreference = "Stop"
 
 $vcvars = "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
@@ -27,11 +26,11 @@ $env:OPENSSL_SSL_LIBRARY = "C:/vcpkg/installed/x64-windows/lib/libssl.lib"
 $env:OPENSSL_CRYPTO_LIBRARY = "C:/vcpkg/installed/x64-windows/lib/libcrypto.lib"
 $env:PATH = "C:\Qt\6.12.1\msvc2022_64\bin;C:\netsnmp\bin;C:\vcpkg\installed\x64-windows\bin;$env:PATH"
 
-cmake --preset windows-release
+cmake --preset ci-windows
 if ($LASTEXITCODE -ne 0) { throw "configure failed" }
 
-cmake --build --preset windows-release --parallel
+cmake --build --preset ci-windows --parallel
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
-ctest --preset windows-release --output-on-failure
+ctest --preset ci-windows --output-on-failure
 if ($LASTEXITCODE -ne 0) { throw "tests failed" }

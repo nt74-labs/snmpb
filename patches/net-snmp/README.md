@@ -1,14 +1,17 @@
 # net-snmp patches
 
-net-snmp is linked as upstream, not forked. On Unix the distribution package
-is used as-is (pkg-config; `tools/` builds nothing). These patches exist for
-the Windows build only, where upstream ships no binaries since 5.7.0 and
-`tools/netsnmp-build.cmd` compiles the win32 tree from the same release
-tarball the lab tests against.
+net-snmp is linked as upstream, not forked. Release builds compile the
+pinned upstream tarball from source: `tools/netsnmp-build.sh` on Unix and
+`tools/netsnmp-build.cmd` on Windows. These patches are for the Windows build
+only, where upstream ships no binaries since 5.7.0 and the win32 DLL exports
+only what its headers mark; Unix builds use the upstream source unpatched
+through the same script.
 
 Apply order is the file-name order; all are `-p1` against the extracted
-`net-snmp-<version>/` tree. `tools/netsnmp-build.cmd` applies everything
-here before configuring. Each one is an upstream candidate.
+Apply order is the file-name order; all are `-p1` against the extracted
+`net-snmp-<version>/` tree. `tools/netsnmp-build.cmd` applies every patch
+here before configuring, regardless of `NETSNMP_WITH_SSL`. Each one is an
+upstream candidate.
 
 ## 0001-win32-missing-exports.patch (5.9.5.2)
 
@@ -35,8 +38,9 @@ TLS transport build links — the model exists — while `snmp_sess_open` with a
 security model. The patch adds `init_tsm()`/`shutdown_tsm()` beside the USM
 calls in the same two include files, mirroring what the Unix build gets from
 its configure-driven registration list. It is applied by
-`tools/netsnmp-build.cmd` only under `NETSNMP_WITH_SSL=1` (added 2026-12-05
-with that opt-in), so the plain win32 build keeps upstream behavior.
+`tools/netsnmp-build.cmd` applies it like every other patch in this directory,
+before configuring; the TLS transport build itself is enabled by
+`NETSNMP_WITH_SSL=1`.
 
 
 ## 0003-win32-cert-store-exports.patch (5.9.5.2)
