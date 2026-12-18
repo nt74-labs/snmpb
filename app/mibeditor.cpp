@@ -407,7 +407,7 @@ void MibEditor::MibFileModified(bool modified)
 
     QString ShownName;
     if (LoadedFile.isEmpty())
-        ShownName = "UNTITLED-MIB";
+        ShownName = tr("UNTITLED-MIB");
     else
         ShownName = QFileInfo(LoadedFile).fileName();
 

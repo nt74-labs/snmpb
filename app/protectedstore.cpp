@@ -125,8 +125,14 @@ PublishResult Publish(const QString &plainPath, const QString &target,
         FileCrypto::Encrypt(key.key, purpose, bytes, &out))
     {
         QSaveFile save(target);
-        if (!save.open(QIODevice::WriteOnly) ||
-            save.write(out) != out.size() || !save.commit())
+        if (!save.open(QIODevice::WriteOnly))
+            return PublishResult::Failed;
+#ifndef Q_OS_WIN
+        if (!save.setPermissions(QFileDevice::ReadOwner |
+                                 QFileDevice::WriteOwner))
+            return PublishResult::Failed;
+#endif
+        if (save.write(out) != out.size() || !save.commit())
             return PublishResult::Failed;
         if (!RestrictToOwner(target))
             return PublishResult::Failed;
@@ -155,8 +161,14 @@ PublishResult Publish(const QString &plainPath, const QString &target,
     {
         // No OS store: keep the file usable, plaintext and owner-only.
         QSaveFile save(target);
-        if (!save.open(QIODevice::WriteOnly) ||
-            save.write(bytes) != bytes.size() || !save.commit())
+        if (!save.open(QIODevice::WriteOnly))
+            return PublishResult::Failed;
+#ifndef Q_OS_WIN
+        if (!save.setPermissions(QFileDevice::ReadOwner |
+                                 QFileDevice::WriteOwner))
+            return PublishResult::Failed;
+#endif
+        if (save.write(bytes) != bytes.size() || !save.commit())
             return PublishResult::Failed;
         if (!RestrictToOwner(target))
             return PublishResult::Failed;

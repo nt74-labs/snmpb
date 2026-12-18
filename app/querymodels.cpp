@@ -191,6 +191,7 @@ void QueryResultModel::clear()
     }
 
     m_duplicates = 0;
+    m_errorCount = 0;
 }
 
 int QueryResultModel::appendEntry(const QueryResultEntry &entry)
@@ -206,6 +207,8 @@ int QueryResultModel::appendEntry(const QueryResultEntry &entry)
     {
         // Keep the row where it is, so the table does not jump under the
         // cursor during a walk, and let the newest value win.
+        if (m_entries.at(existing).isError() != normalised.isError())
+            m_errorCount += normalised.isError() ? 1 : -1;
         m_entries[existing] = normalised;
         m_duplicates++;
         emit dataChanged(index(existing, 0),
@@ -216,6 +219,8 @@ int QueryResultModel::appendEntry(const QueryResultEntry &entry)
     const int row = m_entries.size();
     beginInsertRows(QModelIndex(), row, row);
     m_entries.append(normalised);
+    if (normalised.isError())
+        m_errorCount++;
     if (!normalised.oid.isEmpty())
         m_rowByOid.insert(normalised.oid, row);
     endInsertRows();

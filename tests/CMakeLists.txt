@@ -67,7 +67,7 @@ set_tests_properties(unit-mibicons PROPERTIES
 
 # Hex rendering, byte selection and the query detail dialog that hosts the grid.
 add_executable(tst_hexview unit/tst_hexview.cpp ../app/hexview.cpp ../app/querydetail.cpp
-    ../app/detailstyle.cpp)
+    ../app/detailstyle.cpp ../app/export.cpp)
 target_include_directories(tst_hexview PRIVATE ../app)
 target_link_libraries(tst_hexview PRIVATE
     Qt6::Test

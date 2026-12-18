@@ -206,18 +206,26 @@ QString DottedOid(const unsigned long *values, size_t length)
 
 void Pump(bool suspendDeadlines)
 {
-    fd_set fds;
-    struct timeval tv = { 0, 0 };
-    int numfds = 0;
-    int block = 0;
-    FD_ZERO(&fds);
-    snmp_select_info(&numfds, &fds, &tv, &block);
-    // Non-blocking by contract: a zero timeout makes select return at
-    // once; snmp_timeout and run_alarms cover the timer side either way.
-    tv.tv_sec = 0;
-    tv.tv_usec = 0;
-    if (numfds > 0 && select(numfds, &fds, nullptr, nullptr, &tv) > 0)
+    // Drain until the sockets are empty, bounded so one noisy burst
+    // cannot starve the GUI event loop.
+    constexpr int kMaxDrainPerPump = 64;
+    for (int drained = 0; drained < kMaxDrainPerPump; ++drained)
+    {
+        fd_set fds;
+        struct timeval tv = { 0, 0 };
+        int numfds = 0;
+        int block = 0;
+        FD_ZERO(&fds);
+        snmp_select_info(&numfds, &fds, &tv, &block);
+        // Non-blocking by contract: a zero timeout makes select return at
+        // once; snmp_timeout and run_alarms cover the timer side either way.
+        tv.tv_sec = 0;
+        tv.tv_usec = 0;
+        if (numfds <= 0 ||
+            select(numfds, &fds, nullptr, nullptr, &tv) <= 0)
+            break;
         snmp_read(&fds);
+    }
     if (!suspendDeadlines)
     {
         snmp_timeout();

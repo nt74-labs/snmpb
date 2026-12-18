@@ -495,15 +495,7 @@ void QueryView::updateCounts()
     // to ignore the header. Show it only when a row actually carries an
     // exception or a PDU error. The inspector and the CSV keep the text either
     // way, so nothing becomes unreachable.
-    bool anyError = false;
-    for (int row = 0; row < m_results->rowCount(); ++row)
-    {
-        if (m_results->entryAt(row).isError())
-        {
-            anyError = true;
-            break;
-        }
-    }
+    const bool anyError = m_results->hasErrorEntries();
 
     m_results_view->setColumnHidden(QueryResultModel::StatusColumn, !anyError);
 }
@@ -779,7 +771,8 @@ void QueryView::tableContextMenu(const QPoint &position)
         QString text = index.data(Qt::DisplayRole).toString();
         text.replace(QLatin1Char('\r'), QLatin1Char(' '));
         text.replace(QLatin1Char('\n'), QLatin1Char(' '));
-        QGuiApplication::clipboard()->setText(text);
+        QGuiApplication::clipboard()->setText(
+            SnmpBExport::guardFormula(text));
     }
     else if (chosen == copy_row)
     {

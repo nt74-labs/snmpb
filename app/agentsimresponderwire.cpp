@@ -347,9 +347,6 @@ void HandleRequest(const QByteArray &datagram,
         snmp_free_pdu(request);
         return;
     }
-    // The v3 build consumed the response's usmStateReference (the USM
-    // frees it after one use); the pdu free below must not see it.
-    response->securityStateRef = nullptr;
 
     // The fault knobs. Drop uses the request counter: a dropped request
     // is not answered, so answers_ must not tick for it (the counter row

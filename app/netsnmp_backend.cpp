@@ -703,7 +703,7 @@ private:
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
             return;
 
-        const QString text = QString::fromUtf8(file.readAll());
+        const QString text = QString::fromUtf8(file.read(1024 * 1024));
 
         static const QRegularExpression org(
             QStringLiteral("ORGANIZATION\\s*\"([\\s\\S]*?)\""));

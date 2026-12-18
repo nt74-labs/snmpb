@@ -61,6 +61,21 @@ int SessionCallback(int op, struct snmp_session *, int reqid,
 
 }  // namespace
 
+
+// The fill allocated these on the scratch session; snmp_open copies
+// them into the opened session, so our copies are released on every path.
+void FreeSessionFields(struct snmp_session *session)
+{
+    if (!session)
+        return;
+    free(session->peername);
+    free(session->community);
+    free(session->securityName);
+    free(session->securityEngineID);
+    free(session->securityAuthProto);
+    free(session->securityPrivProto);
+}
+
 struct snmp_session *OpenSendSession(
     const AgentSim::NotificationSpec &spec, void *magic,
     void (*onEvent)(void *magic, SendEvent event, int reqid),
@@ -76,6 +91,7 @@ struct snmp_session *OpenSendSession(
         *error = QObject::tr("The USM user %1 could not be seeded into "
                              "the engine's user table.")
                      .arg(spec.securityName);
+        FreeSessionFields(scratch);
         delete scratch;
         return nullptr;
     }
@@ -93,12 +109,14 @@ struct snmp_session *OpenSendSession(
                      .arg(QString::fromLatin1(
                          snmp_api_errstring(scratch->s_snmp_errno)));
         delete data;
+        FreeSessionFields(scratch);
         delete scratch;
         return nullptr;
     }
     // snmp_open copies what it needs; the fill's own allocations are
     // ours and die with the scratch. The callback data rides in the
     // open session until CloseSendSession.
+    FreeSessionFields(scratch);
     delete scratch;
     return session;
 }

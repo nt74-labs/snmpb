@@ -110,7 +110,7 @@ bool Encrypt(const QByteArray &key, const QByteArray &purpose,
 bool Decrypt(const QByteArray &key, const QByteArray &purpose,
              const QByteArray &envelope, QByteArray *plain)
 {
-    if (!IsEnvelope(envelope))
+    if (key.size() != KeySize || !IsEnvelope(envelope))
         return false;
 
     const QByteArray nonce = envelope.mid(sizeof(Magic) + 1, NonceSize);

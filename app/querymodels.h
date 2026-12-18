@@ -156,6 +156,7 @@ public:
     int appendEntry(const QueryResultEntry &entry);
 
     int duplicateCount() const { return m_duplicates; }
+    bool hasErrorEntries() const { return m_errorCount > 0; }
     const QueryResultEntry &entryAt(int row) const { return m_entries.at(row); }
 
     // Historical engines printed OIDs with a leading dot; the table
@@ -171,6 +172,7 @@ private:
     QVector<QueryResultEntry> m_entries;
     QHash<QString, int> m_rowByOid;
     int m_duplicates = 0;
+    int m_errorCount = 0;
 };
 
 // "Table View" result: one row per table instance, one column per column

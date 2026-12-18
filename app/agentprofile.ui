@@ -595,12 +595,18 @@
             <property name="text">
              <string extracomment="this parameter is currently unused">Non repeaters</string>
             </property>
+            <property name="buddy">
+             <cstring>NonRepeaters</cstring>
+            </property>
            </widget>
           </item>
           <item row="1" column="0">
            <widget class="QLabel" name="MaxRepetitionsL">
             <property name="text">
              <string extracomment="this parameter is currently unused">Max repetitions</string>
+            </property>
+            <property name="buddy">
+             <cstring>MaxRepetitions</cstring>
             </property>
            </widget>
           </item>
@@ -864,6 +870,12 @@
             <property name="text">
              <string>…</string>
             </property>
+            <property name="accessibleName">
+             <string>Choose the TLS certificate file</string>
+            </property>
+            <property name="toolTip">
+             <string>Choose the TLS certificate file</string>
+            </property>
            </widget>
           </item>
           <item row="1" column="0">
@@ -883,6 +895,12 @@
            <widget class="QToolButton" name="TlsKeyBrowse">
             <property name="text">
              <string>…</string>
+            </property>
+            <property name="accessibleName">
+             <string>Choose the TLS private key file</string>
+            </property>
+            <property name="toolTip">
+             <string>Choose the TLS private key file</string>
             </property>
            </widget>
           </item>
@@ -920,6 +938,12 @@
            <widget class="QToolButton" name="TlsCaBrowse">
             <property name="text">
              <string>…</string>
+            </property>
+            <property name="accessibleName">
+             <string>Choose the TLS trust store (CA) file</string>
+            </property>
+            <property name="toolTip">
+             <string>Choose the TLS trust store (CA) file</string>
             </property>
            </widget>
           </item>

@@ -55,17 +55,17 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title,
 
     syntax_cb = new QComboBox(dprompt);
     gl->addWidget(syntax_cb, 5, 0, 1, 1);
-    syntax_cb->addItem("Integer32", QVariant(SyntaxTags::Int32));
-    syntax_cb->addItem("UInteger32", QVariant(SyntaxTags::Gauge32));
-    syntax_cb->addItem("Counter32", QVariant(SyntaxTags::Counter32));
-    syntax_cb->addItem("Gauge32", QVariant(SyntaxTags::Gauge32));
-    syntax_cb->addItem("Octet String", QVariant(SyntaxTags::Octets));
-    syntax_cb->addItem("Bits", QVariant(SyntaxTags::Bits));
-    syntax_cb->addItem("Object Identifier", QVariant(SyntaxTags::Oid));
-    syntax_cb->addItem("Counter64", QVariant(SyntaxTags::Counter64));
-    syntax_cb->addItem("Timeticks", QVariant(SyntaxTags::TimeTicks));
-    syntax_cb->addItem("IP address", QVariant(SyntaxTags::IpAddress));
-    syntax_cb->addItem("Opaque", QVariant(SyntaxTags::Opaque));
+    syntax_cb->addItem(tr("Integer32"), QVariant(SyntaxTags::Int32));
+    syntax_cb->addItem(tr("UInteger32"), QVariant(SyntaxTags::Gauge32));
+    syntax_cb->addItem(tr("Counter32"), QVariant(SyntaxTags::Counter32));
+    syntax_cb->addItem(tr("Gauge32"), QVariant(SyntaxTags::Gauge32));
+    syntax_cb->addItem(tr("Octet String"), QVariant(SyntaxTags::Octets));
+    syntax_cb->addItem(tr("Bits"), QVariant(SyntaxTags::Bits));
+    syntax_cb->addItem(tr("Object Identifier"), QVariant(SyntaxTags::Oid));
+    syntax_cb->addItem(tr("Counter64"), QVariant(SyntaxTags::Counter64));
+    syntax_cb->addItem(tr("Timeticks"), QVariant(SyntaxTags::TimeTicks));
+    syntax_cb->addItem(tr("IP address"), QVariant(SyntaxTags::IpAddress));
+    syntax_cb->addItem(tr("Opaque"), QVariant(SyntaxTags::Opaque));
 
     connect(syntax_cb, &QComboBox::currentIndexChanged, this, &MibSelection::GetSyntaxCb);
 

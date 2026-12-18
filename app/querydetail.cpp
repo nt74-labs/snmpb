@@ -5,6 +5,7 @@
 
 #include "detailstyle.h"
 #include "hexview.h"
+#include "export.h"
 #include "valueformatter.h"
 
 #include <QCheckBox>
@@ -600,6 +601,8 @@ void QueryDetailDialog::copyRow()
     QStringList cells;
     cells << m_entry.name << m_entry.oid << m_entry.type << m_entry.value
           << m_entry.status;
+    for (QString &cell : cells)
+        cell = SnmpBExport::guardFormula(cell);
 
     QString text = cells.join(QLatin1Char('\t'));
     text.replace(QLatin1Char('\r'), QLatin1Char(' '));

@@ -12,6 +12,7 @@
 #include <net-snmp/library/snmpv3.h>
 #include <net-snmp/library/lcd_time.h>
 #include <net-snmp/library/tools.h>
+#include <net-snmp/varbind_api.h>
 
 namespace SnmpB {
 
@@ -168,84 +169,107 @@ bool AddEngineVb(netsnmp_pdu *pdu, const EngineVb &vb, QString *error)
         return false;
     }
     const QVector<unsigned long> arcs(key.cbegin(), key.cend());
+    const size_t arc_count = size_t(arcs.size());
 
-    // The real types go through snmp_add_var's string forms (the
-    // measured path); the exceptions and Null are empty varbinds of
-    // their own tag.
+    // Explicit type and length through the varbind API: snmp_add_var
+    // parses strings (stopping octets at NUL and running them through
+    // DISPLAY-HINT and MIB ranges) and maps the unsigned syntaxes onto
+    // the wrong tag.
+    netsnmp_variable_list *added = nullptr;
     switch (vb.syntax)
     {
     case kSyntaxInt:
+    {
+        const long value = static_cast<long>(vb.signedValue);
+        added = snmp_pdu_add_variable(pdu, arcs.constData(), arc_count,
+                                      ASN_INTEGER, &value, sizeof(value));
+        break;
+    }
     case kSyntaxTimeTicks:
-    case kSyntaxCounter64:
     case kSyntaxCounter:
     case kSyntaxGauge:
     case kSyntaxUinteger:
-    case kSyntaxOid:
-    case kSyntaxOctets:
-    case kSyntaxIpAddress:
     {
-        const char kind = vb.syntax == kSyntaxInt ? 'i'
-                          : vb.syntax == kSyntaxTimeTicks ? 't'
-                          : vb.syntax == kSyntaxCounter64 ? 'C'
-                          : (vb.syntax == kSyntaxCounter ||
-                             vb.syntax == kSyntaxGauge ||
-                             vb.syntax == kSyntaxUinteger) ? 'u'
-                          : vb.syntax == kSyntaxOid ? 'o'
-                          : vb.syntax == kSyntaxIpAddress ? 'a' : 's';
-        QByteArray text;
-        switch (vb.syntax)
+        const u_char tag = vb.syntax == kSyntaxTimeTicks ? ASN_TIMETICKS
+                         : vb.syntax == kSyntaxCounter ? ASN_COUNTER
+                         : vb.syntax == kSyntaxGauge ? ASN_GAUGE
+                                                     : ASN_UINTEGER;
+        const quint32 value = quint32(vb.unsignedValue);
+        added = snmp_pdu_add_variable(pdu, arcs.constData(), arc_count,
+                                      tag, &value, sizeof(value));
+        break;
+    }
+    case kSyntaxCounter64:
+    {
+        struct counter64 value;
+        value.high = u_long(quint32(vb.unsignedValue >> 32));
+        value.low = u_long(quint32(vb.unsignedValue & 0xffffffffULL));
+        added = snmp_pdu_add_variable(pdu, arcs.constData(), arc_count,
+                                      ASN_COUNTER64, &value,
+                                      sizeof(value));
+        break;
+    }
+    case kSyntaxOid:
+    {
+        QVector<oid> value;
+        if (!vb.oidValue.isEmpty())
         {
-        case kSyntaxInt:
-            text = QByteArray::number(qint64(vb.signedValue));
-            break;
-        case kSyntaxOid:
-            text = vb.printable.toLatin1();
-            break;
-        case kSyntaxIpAddress:
-            // The four octets rebuild the dotted quad the library
-            // parses back; the parser guarantees the length on the way
-            // in (the snmp++ conv's rule).
-            if (vb.bytes.size() != 4)
-            {
-                *error = QObject::tr("The IP address varbind %1 does not "
-                                     "carry four octets.").arg(vb.oid);
-                return false;
-            }
-            text = QStringLiteral("%1.%2.%3.%4")
-                       .arg(quint8(vb.bytes.at(0)))
-                       .arg(quint8(vb.bytes.at(1)))
-                       .arg(quint8(vb.bytes.at(2)))
-                       .arg(quint8(vb.bytes.at(3)))
-                       .toLatin1();
-            break;
-        case kSyntaxOctets:
-            text = vb.bytes;
-            break;
-        default:
-            text = QByteArray::number(quint64(vb.unsignedValue));
-            break;
+            value.reserve(vb.oidValue.size());
+            for (quint32 arc : vb.oidValue)
+                value.append(oid(arc));
         }
-        if (snmp_add_var(pdu, arcs.constData(), size_t(arcs.size()),
-                         kind, text.constData()) != 0)
+        else
         {
-            *error = QObject::tr("The varbind %1 cannot be encoded.")
-                         .arg(vb.oid);
+            const auto parsed = NetSnmpRuntime::ParseOid(vb.printable);
+            value.reserve(parsed.size());
+            for (unsigned long arc : parsed)
+                value.append(oid(arc));
+        }
+        if (value.isEmpty())
+        {
+            *error = QObject::tr("The varbind %1 does not carry a numeric "
+                                 "OID value.").arg(vb.oid);
             return false;
         }
-        return true;
+        added = snmp_pdu_add_variable(
+            pdu, arcs.constData(), arc_count, ASN_OBJECT_ID,
+            value.constData(), size_t(value.size()) * sizeof(oid));
+        break;
     }
+    case kSyntaxOctets:
+        added = snmp_pdu_add_variable(pdu, arcs.constData(), arc_count,
+                                      ASN_OCTET_STR, vb.bytes.constData(),
+                                      size_t(vb.bytes.size()));
+        break;
+    case kSyntaxIpAddress:
+        if (vb.bytes.size() != 4)
+        {
+            *error = QObject::tr("The IP address varbind %1 does not "
+                                 "carry four octets.").arg(vb.oid);
+            return false;
+        }
+        added = snmp_pdu_add_variable(pdu, arcs.constData(), arc_count,
+                                      ASN_IPADDRESS, vb.bytes.constData(),
+                                      4);
+        break;
     default:
     {
         // The GET family's valueless varbinds ride the wire as Null;
         // 0x05 Null, 0x80 noSuchObject, 0x81 noSuchInstance and 0x82
-        // endOfMibView are
-        // empty varbinds of their own tag.
+        // endOfMibView are empty varbinds of their own tag.
         const u_char tag = vb.syntax == 0 ? ASN_NULL : u_char(vb.syntax);
-        snmp_varlist_add_variable(&pdu->variables, arcs.constData(),
-                                  size_t(arcs.size()), tag, nullptr, 0);
-        return true;
+        added = snmp_pdu_add_variable(pdu, arcs.constData(), arc_count,
+                                      tag, nullptr, 0);
+        break;
     }
     }
+    if (!added)
+    {
+        *error = QObject::tr("The varbind %1 cannot be encoded.")
+                     .arg(vb.oid);
+        return false;
+    }
+    return true;
 }
 
 netsnmp_pdu *BuildRequestPdu(const EnginePdu &request)

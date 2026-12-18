@@ -25,6 +25,7 @@
 #include "netsnmp_runtime.h"
 #include "snmpengine.h"
 #include "snmpengine_netsnmp.h"
+#include "snmpengine_netsnmp_conv.h"
 
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
@@ -291,6 +292,7 @@ private slots:
     void tcpDisconnectFailsPending();
     void reopenFailsPendingRequest();
     void seedUsersReplacesPreviousTable();
+    void addEngineVbUsesExplicitTypes();
 
 private:
     static void Exercise(SnmpEngine *engine, unsigned short port);
@@ -1138,6 +1140,110 @@ void TestNetSnmpEngine::seedUsersReplacesPreviousTable()
     QVERIFY2(error.contains(QStringLiteral("No v3 user named")),
              qPrintable(error));
     engine.Close();
+}
+
+void TestNetSnmpEngine::addEngineVbUsesExplicitTypes()
+{
+    netsnmp_pdu *pdu = snmp_pdu_create(SNMP_MSG_SET);
+    QVERIFY(pdu);
+    QString error;
+
+    EngineVb octets;
+    octets.oid = QStringLiteral("1.3.6.1.4.1.9999.1.0");
+    octets.syntax = 0x04;
+    octets.bytes = QByteArray("a\0b", 3);
+    QVERIFY2(AddEngineVb(pdu, octets, &error), qPrintable(error));
+
+    EngineVb counter;
+    counter.oid = QStringLiteral("1.3.6.1.4.1.9999.2.0");
+    counter.syntax = 0x41;
+    counter.unsignedValue = 7;
+    QVERIFY2(AddEngineVb(pdu, counter, &error), qPrintable(error));
+
+    EngineVb gauge;
+    gauge.oid = QStringLiteral("1.3.6.1.4.1.9999.3.0");
+    gauge.syntax = 0x42;
+    gauge.unsignedValue = 9;
+    QVERIFY2(AddEngineVb(pdu, gauge, &error), qPrintable(error));
+
+    EngineVb uinteger;
+    uinteger.oid = QStringLiteral("1.3.6.1.4.1.9999.4.0");
+    uinteger.syntax = 0x47;
+    uinteger.unsignedValue = 11;
+    QVERIFY2(AddEngineVb(pdu, uinteger, &error), qPrintable(error));
+
+    EngineVb ticks;
+    ticks.oid = QStringLiteral("1.3.6.1.4.1.9999.5.0");
+    ticks.syntax = 0x43;
+    ticks.unsignedValue = 13;
+    QVERIFY2(AddEngineVb(pdu, ticks, &error), qPrintable(error));
+
+    EngineVb c64;
+    c64.oid = QStringLiteral("1.3.6.1.4.1.9999.6.0");
+    c64.syntax = 0x46;
+    c64.unsignedValue = (quint64(1) << 32) | 2;
+    QVERIFY2(AddEngineVb(pdu, c64, &error), qPrintable(error));
+
+    EngineVb ip;
+    ip.oid = QStringLiteral("1.3.6.1.4.1.9999.7.0");
+    ip.syntax = 0x40;
+    ip.bytes = QByteArray("\x0a\x00\x00\x01", 4);
+    QVERIFY2(AddEngineVb(pdu, ip, &error), qPrintable(error));
+
+    EngineVb oid;
+    oid.oid = QStringLiteral("1.3.6.1.4.1.9999.8.0");
+    oid.syntax = 0x06;
+    oid.oidValue = { 1, 3, 6, 1 };
+    QVERIFY2(AddEngineVb(pdu, oid, &error), qPrintable(error));
+
+    netsnmp_variable_list *v = pdu->variables;
+    QVERIFY(v);
+    QCOMPARE(int(v->type), int(ASN_OCTET_STR));
+    QCOMPARE(int(v->val_len), 3);
+    QVERIFY(memcmp(v->val.string, "a\0b", 3) == 0);
+
+    v = v->next_variable;
+    QVERIFY(v);
+    QCOMPARE(int(v->type), int(ASN_COUNTER));
+    QCOMPARE(*v->val.integer, long(7));
+
+    v = v->next_variable;
+    QVERIFY(v);
+    QCOMPARE(int(v->type), int(ASN_GAUGE));
+    QCOMPARE(*v->val.integer, long(9));
+
+    v = v->next_variable;
+    QVERIFY(v);
+    QCOMPARE(int(v->type), int(ASN_UINTEGER));
+    QCOMPARE(*v->val.integer, long(11));
+
+    v = v->next_variable;
+    QVERIFY(v);
+    QCOMPARE(int(v->type), int(ASN_TIMETICKS));
+    QCOMPARE(*v->val.integer, long(13));
+
+    v = v->next_variable;
+    QVERIFY(v);
+    QCOMPARE(int(v->type), int(ASN_COUNTER64));
+    QCOMPARE(quint64(v->val.counter64->high), quint64(1));
+    QCOMPARE(quint64(v->val.counter64->low), quint64(2));
+
+    v = v->next_variable;
+    QVERIFY(v);
+    QCOMPARE(int(v->type), int(ASN_IPADDRESS));
+    QCOMPARE(int(v->val_len), 4);
+    QVERIFY(memcmp(v->val.string, "\x0a\x00\x00\x01", 4) == 0);
+
+    v = v->next_variable;
+    QVERIFY(v);
+    QCOMPARE(int(v->type), int(ASN_OBJECT_ID));
+    QCOMPARE(int(v->val_len), int(sizeof(::oid) * 4));
+    QCOMPARE(int(v->val.objid[0]), 1);
+    QCOMPARE(int(v->val.objid[1]), 3);
+    QCOMPARE(int(v->val.objid[2]), 6);
+    QCOMPARE(int(v->val.objid[3]), 1);
+
+    snmp_free_pdu(pdu);
 }
 
 void TestNetSnmpEngine::PumpUntil(std::function<bool()> done,

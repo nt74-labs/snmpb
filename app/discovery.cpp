@@ -14,6 +14,10 @@
 #include "usmprofile.h"
 
 #include <QDeadlineTimer>
+#include <QCoreApplication>
+#include <QMetaObject>
+#include <QMutex>
+#include <QWaitCondition>
 #include <QHostAddress>
 
 #ifndef _WIN32
@@ -229,6 +233,94 @@ struct AddressCursor
         }
     }
 };
+
+// net-snmp's USM user list, LCD and session globals are not locked. The
+// discovery worker only touches sockets; its v3 build (which seeds and
+// reads remote-identity USM users) and every reply parse run on the GUI
+// thread through these short queued calls. A cancelled call is marked
+// before the worker returns, and the queued functor only shares the
+// state object, so a late event never reads a dead stack frame.
+struct DiscoveryGuiCall
+{
+    QMutex mutex;
+    QWaitCondition ready;
+    bool done = false;
+    bool cancelled = false;
+    bool ok = false;
+    QByteArray message;
+    DiscoveryWire::Reply reply;
+};
+
+bool WaitForGuiCall(const std::shared_ptr<DiscoveryGuiCall> &call,
+                    const std::atomic<bool> &aborting)
+{
+    QMutexLocker lock(&call->mutex);
+    while (!call->done && !aborting.load())
+        call->ready.wait(&call->mutex, 50);
+    if (!call->done)
+    {
+        call->cancelled = true;
+        return false;
+    }
+    return call->ok;
+}
+
+bool BuildOnGuiThread(const DiscoveryWire::Probe &probe, qint32 reqid,
+                      QByteArray *out, const std::atomic<bool> &aborting)
+{
+    QObject *context = QCoreApplication::instance();
+    if (!context)
+        return false;
+    auto call = std::make_shared<DiscoveryGuiCall>();
+    const DiscoveryWire::Probe copy = probe;
+    QMetaObject::invokeMethod(context, [call, copy, reqid]() {
+        QMutexLocker lock(&call->mutex);
+        if (call->cancelled)
+            return;
+        call->ok = DiscoveryWire::BuildMessage(copy, reqid, &call->message);
+        call->done = true;
+        call->ready.wakeAll();
+    }, Qt::QueuedConnection);
+    if (!WaitForGuiCall(call, aborting))
+        return false;
+    *out = call->message;
+    return true;
+}
+
+bool ParseOnGuiThread(const QByteArray &datagram, DiscoveryWire::Reply *out,
+                      const std::atomic<bool> &aborting)
+{
+    QObject *context = QCoreApplication::instance();
+    if (!context)
+        return false;
+    auto call = std::make_shared<DiscoveryGuiCall>();
+    const QByteArray copy = datagram;
+    QMetaObject::invokeMethod(context, [call, copy]() {
+        QMutexLocker lock(&call->mutex);
+        if (call->cancelled)
+            return;
+        call->ok = DiscoveryWire::ParseReply(copy, &call->reply);
+        call->done = true;
+        call->ready.wakeAll();
+    }, Qt::QueuedConnection);
+    if (!WaitForGuiCall(call, aborting))
+        return false;
+    *out = call->reply;
+    return true;
+}
+
+void ForgetSeededUsersOnGuiThread()
+{
+    QObject *context = QCoreApplication::instance();
+    if (!context)
+    {
+        DiscoveryWire::ForgetSeededUsers();
+        return;
+    }
+    QMetaObject::invokeMethod(context, []() {
+        DiscoveryWire::ForgetSeededUsers();
+    }, Qt::QueuedConnection);
+}
 
 }  // namespace
 
@@ -496,8 +588,21 @@ void DiscoveryThread::run()
                 probe.users = sp.users;
 
                 QByteArray message;
-                if (!DiscoveryWire::BuildMessage(probe, ++reqid_, &message))
+                const qint32 reqid = ++reqid_;
+                const bool built =
+                    (probe.version == 3 && !probe.probeOnly)
+                        ? BuildOnGuiThread(probe, reqid, &message, aborting)
+                        : DiscoveryWire::BuildMessage(probe, reqid,
+                                                      &message);
+                if (!built)
                 {
+                    if (aborting)
+                    {
+                        sockets.close();
+                        ForgetSeededUsersOnGuiThread();
+                        emit SignalStartStop(0);
+                        return;
+                    }
                     // A address that cannot be probed is skipped, not a
                     // scan failure (the old scanner's next_addr rule).
                     cursor.advance();
@@ -518,7 +623,7 @@ void DiscoveryThread::run()
                         // A real failure on the socket itself: nothing
                         // further can be sent on it.
                         sockets.close();
-                        DiscoveryWire::ForgetSeededUsers();
+                        ForgetSeededUsersOnGuiThread();
                         emit SignalStartStop(0);
                         return;
                     }
@@ -531,7 +636,7 @@ void DiscoveryThread::run()
                 if (aborting == true)
                 {
                     sockets.close();
-                    DiscoveryWire::ForgetSeededUsers();
+                    ForgetSeededUsersOnGuiThread();
                     emit SignalStartStop(0);
                     return;
                 }
@@ -588,8 +693,8 @@ void DiscoveryThread::run()
                         const QHostAddress fromAddress(
                             reinterpret_cast<sockaddr *>(&from));
                         DiscoveryWire::Reply reply;
-                        if (DiscoveryWire::ParseReply(
-                                QByteArray(buffer, int(got)), &reply))
+                        if (ParseOnGuiThread(QByteArray(buffer, int(got)),
+                                             &reply, aborting))
                         {
                             // Any answer that names an engine identity
                             // teaches the v3 real form for next time.
@@ -605,7 +710,7 @@ void DiscoveryThread::run()
                 if (aborting == true)
                 {
                     sockets.close();
-                    DiscoveryWire::ForgetSeededUsers();
+                    ForgetSeededUsersOnGuiThread();
                     emit SignalStartStop(0);
                     return;
                 }
@@ -622,7 +727,7 @@ void DiscoveryThread::run()
     }
 
     sockets.close();
-    DiscoveryWire::ForgetSeededUsers();
+    ForgetSeededUsersOnGuiThread();
     emit SignalStartStop(0);
 }
 

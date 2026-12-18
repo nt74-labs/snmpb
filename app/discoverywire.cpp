@@ -57,11 +57,9 @@ static const unsigned char kV3ProbeMessage[] =
 };
 
 /* The per-identity users BuildMessage seeded, keyed by identity text -
- * what ForgetSeededUsers removes. Only the discovery worker seeds
- * remote-identity users, so a single-threaded list is honest.
- * ponytail: the list is not locked against the GUI thread; a v3 scan
- * racing a seeded user edit in the profile dialog shares the library's
- * user-list exposure snmp++ had. */
+ * what ForgetSeededUsers removes. The discovery thread dispatches all v3
+ * builds and reply parses to the GUI thread (discovery.cpp), so this list
+ * and the library's USM state have one owner. */
 QStringList g_seeded;
 
 int WireVersion(int passVersion)
@@ -254,7 +252,10 @@ void ForgetSeededUsers()
             usm_get_user(reinterpret_cast<const u_char *>(id.constData()),
                          size_t(id.size()), name.toUtf8().constData());
         if (user)
+        {
             usm_remove_user(user);
+            usm_free_user(user);
+        }
     }
     g_seeded.clear();
 }
