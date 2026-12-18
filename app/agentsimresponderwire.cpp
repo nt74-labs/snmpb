@@ -26,6 +26,10 @@ namespace AgentSimResponderWire
 {
 
 namespace {
+// SNMP_MAX_PACKET_LEN is 0x7fffffff: allocating that per answer asks the
+// allocator for 2 GiB (only overcommitting systems say yes). A UDP/TCP
+// SNMP message is at most 65535 octets; 64 KiB covers it.
+constexpr size_t kPacketBufferSize = 64 * 1024;
 
 /* One v3 answer (a report or a response) encoded and handed back. The
  * v3 build reads the PDU's own security material; the community-less
@@ -38,8 +42,8 @@ bool BuildV3Answer(netsnmp_pdu *pdu, const QByteArray &agentId,
     snmp_sess_init(&build_session);
     build_session.version = SNMP_VERSION_3;
 
-    u_char *packet = static_cast<u_char *>(calloc(1, SNMP_MAX_PACKET_LEN));
-    size_t packet_len = SNMP_MAX_PACKET_LEN;
+    u_char *packet = static_cast<u_char *>(calloc(1, kPacketBufferSize));
+    size_t packet_len = kPacketBufferSize;
     size_t offset = 0;
     if (!packet || snmp_build(&packet, &packet_len, &offset,
                               &build_session, pdu) != SNMPERR_SUCCESS)
@@ -53,7 +57,7 @@ bool BuildV3Answer(netsnmp_pdu *pdu, const QByteArray &agentId,
     // end, *offset is its length (see the v1/v2c answer below).
     *answer = QByteArray(
         reinterpret_cast<const char *>(packet) +
-            (SNMP_MAX_PACKET_LEN - offset),
+            (kPacketBufferSize - offset),
         int(offset));
     free(packet);
     Q_UNUSED(agentId);
@@ -330,8 +334,8 @@ void HandleRequest(const QByteArray &datagram,
     // default reverse encoding: the message lands at the buffer's end,
     // *offset carries its length, *pkt_len the start distance. The
     // reader takes the tail - the same form snmptrapd's send uses.
-    u_char *packet = static_cast<u_char *>(calloc(1, SNMP_MAX_PACKET_LEN));
-    size_t packet_len = SNMP_MAX_PACKET_LEN;
+    u_char *packet = static_cast<u_char *>(calloc(1, kPacketBufferSize));
+    size_t packet_len = kPacketBufferSize;
     size_t offset = 0;
     if (!packet || snmp_build(&packet, &packet_len, &offset,
                               &build_session, response) != SNMPERR_SUCCESS)
@@ -372,7 +376,7 @@ void HandleRequest(const QByteArray &datagram,
     *answered = true;
 
     QByteArray wire(reinterpret_cast<const char *>(packet) +
-                        (SNMP_MAX_PACKET_LEN - offset),
+                        (kPacketBufferSize - offset),
                     int(offset));
     free(packet);
     free(build_session.community);

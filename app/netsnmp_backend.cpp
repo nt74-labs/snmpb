@@ -294,16 +294,72 @@ bool HasSyntax(const struct tree *node)
 // DISPLAY-HINT application belongs to the compiler: RFC 2579 has a small
 // grammar and net-snmp has implemented it correctly for two decades. We only
 // need the text, so the printer is called for that one case.
+/* The agent's bytes and the MIB's DISPLAY-HINT both come from outside.
+ * net-snmp's octet-string printer (5.9.4/5.9.5.2) reads `width` bytes for
+ * x/d/o without checking the remaining length, so a hostile hint
+ * ("99999999x") or a short value over-reads the heap. Reject numeric
+ * widths above 8 bytes and pad the value with zeros so the last partial
+ * group's reads stay inside the buffer. */
+bool HintIsSafe(const char *hint, int *pad)
+{
+    *pad = 0;
+    if (!hint)
+        return false;
+
+    const char *p = hint;
+    while (*p)
+    {
+        if (*p == '*')
+            ++p;
+
+        int digits = 0;
+        long value = 0;
+        while (*p >= '0' && *p <= '9')
+        {
+            if (++digits > 9)
+                return false;
+            value = value * 10 + (*p++ - '0');
+        }
+
+        if (!*p)
+            return false;
+        const char code = *p++;
+        if (code == 'x' || code == 'd' || code == 'o')
+        {
+            const int width = value == 0 ? 1 : int(value);
+            if (width > 8)
+                return false;
+            *pad = qMax(*pad, width);
+        }
+
+        // Net-snmp consumes up to two separator/terminator characters
+        // after a format code; neither can be a digit or '*'.
+        if (*p && *p != '*' && !(*p >= '0' && *p <= '9'))
+            ++p;
+        if (*p && *p != '*' && !(*p >= '0' && *p <= '9'))
+            ++p;
+    }
+    return true;
+}
+
 QString HintedOctets(const QByteArray &bytes, const struct tree *raw)
 {
     if (!raw || !raw->hint)
         return QString();
 
+    int pad = 0;
+    if (!HintIsSafe(raw->hint, &pad))
+        return QString();
+
+    QByteArray safe = bytes;
+    if (pad > 0)
+        safe.append(QByteArray(pad, '\0'));
+
     netsnmp_variable_list var;
     memset(&var, 0, sizeof(var));
     var.type = ASN_OCTET_STR;
-    var.val.string =
-        reinterpret_cast<u_char *>(const_cast<char *>(bytes.constData()));
+    var.val.string = reinterpret_cast<u_char *>(
+        const_cast<char *>(safe.constData()));
     var.val_len = static_cast<size_t>(bytes.size());
 
     char buffer[4096] = {};
@@ -891,6 +947,12 @@ public:
         if (!initialised_)
             return QString();
 
+        // The module-node table is built from the tree at the moment a
+        // module is interned; loading another module adds nodes, so the
+        // cached view must be rebuilt. Otherwise modules loaded after the
+        // first one get no nodes, identity or description.
+        module_nodes_.clear();
+        module_nodes_built_ = false;
         const QFileInfo info(nameOrFile);
         const bool looks_like_file =
             nameOrFile.contains(QLatin1Char('/')) ||

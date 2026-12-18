@@ -98,6 +98,8 @@ private slots:
     void renderEnumeration();
     void renderCounter64();
     void renderInteger();
+    void renderHostileDisplayHint();
+    void secondModuleKeepsItsNodes();
 
     void moduleMetadata();
     void moduleImportsAreDistinct();
@@ -681,6 +683,107 @@ void TestMibBackend::renderInteger()
     const auto view = mib->RenderValue(value, type);
     QCOMPARE(view.pretty, QStringLiteral("7"));
     QCOMPARE(view.raw, QStringLiteral("7"));
+}
+
+void TestMibBackend::renderHostileDisplayHint()
+{
+    // A hostile vendor MIB can carry DISPLAY-HINT "99999999x": net-snmp's
+    // printer reads `width` bytes without a bound check. The backend has
+    // to reject the hint and pad short values so the printer stays inside
+    // the buffer (this test is run under ASan).
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("snmpb-hint.mib"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write(
+        "SNMPB-HINT-TEST-MIB DEFINITIONS ::= BEGIN\n"
+        "IMPORTS enterprises, OBJECT-TYPE FROM SNMPv2-SMI\n"
+        "        TEXTUAL-CONVENTION FROM SNMPv2-TC;\n"
+        "SnmpbHostileHint ::= TEXTUAL-CONVENTION\n"
+        "    DISPLAY-HINT \"99999999x\"\n"
+        "    STATUS current\n"
+        "    DESCRIPTION \"hostile hint\"\n"
+        "    SYNTAX OCTET STRING (SIZE (0..64))\n"
+        "snmpbHostileHint OBJECT-TYPE\n"
+        "    SYNTAX SnmpbHostileHint\n"
+        "    MAX-ACCESS read-only\n"
+        "    STATUS current\n"
+        "    DESCRIPTION \"node with hostile hint\"\n"
+        "    ::= { enterprises 99903 }\n"
+        "SnmpbShortHint ::= TEXTUAL-CONVENTION\n"
+        "    DISPLAY-HINT \"4x\"\n"
+        "    STATUS current\n"
+        "    DESCRIPTION \"short hint\"\n"
+        "    SYNTAX OCTET STRING (SIZE (0..64))\n"
+        "snmpbShortHint OBJECT-TYPE\n"
+        "    SYNTAX SnmpbShortHint\n"
+        "    MAX-ACCESS read-only\n"
+        "    STATUS current\n"
+        "    DESCRIPTION \"node with short hint\"\n"
+        "    ::= { enterprises 99904 }\n"
+        "END\n");
+    file.close();
+
+    const QString loaded = mib->LoadModule(path);
+    QCOMPARE(loaded, QStringLiteral("SNMPB-HINT-TEST-MIB"));
+
+    MibValue value;
+    value.type = MibBaseType::OctetString;
+    value.bytes = QByteArray("\x01\x02\x03", 3);
+
+    const MibNodeInfo *hostile =
+        mib->NodeByName(QStringLiteral("snmpbHostileHint"), loaded);
+    QVERIFY(hostile);
+    const auto hostileView = mib->RenderValue(value, hostile->Type());
+    QVERIFY(!hostileView.pretty.isEmpty());
+
+    value.bytes = QByteArray("\xab\xcd", 2);
+    const MibNodeInfo *shortHint =
+        mib->NodeByName(QStringLiteral("snmpbShortHint"), loaded);
+    QVERIFY(shortHint);
+    const auto shortView = mib->RenderValue(value, shortHint->Type());
+    QVERIFY2(shortView.pretty.contains(QStringLiteral("abcd"),
+                                       Qt::CaseInsensitive),
+             qPrintable(shortView.pretty));
+}
+
+void TestMibBackend::secondModuleKeepsItsNodes()
+{
+    // ModuleNodes() used to be built once, while the first module was
+    // loading; every module loaded afterwards came back with no nodes,
+    // identity or description, cached forever.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString first = dir.filePath(QStringLiteral("snmpb-first.mib"));
+    const QString second = dir.filePath(QStringLiteral("snmpb-second.mib"));
+    {
+        QFile file(first);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+        file.write(
+            "SNMPB-FIRST-TEST-MIB DEFINITIONS ::= BEGIN\n"
+            "IMPORTS enterprises FROM SNMPv2-SMI;\n"
+            "snmpbFirst OBJECT IDENTIFIER ::= { enterprises 99901 }\n"
+            "END\n");
+    }
+    {
+        QFile file(second);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+        file.write(
+            "SNMPB-SECOND-TEST-MIB DEFINITIONS ::= BEGIN\n"
+            "IMPORTS enterprises FROM SNMPv2-SMI;\n"
+            "snmpbSecond OBJECT IDENTIFIER ::= { enterprises 99902 }\n"
+            "END\n");
+    }
+
+    QCOMPARE(mib->LoadModule(first), QStringLiteral("SNMPB-FIRST-TEST-MIB"));
+    QCOMPARE(mib->LoadModule(second), QStringLiteral("SNMPB-SECOND-TEST-MIB"));
+
+    const MibModuleInfo *module =
+        mib->ModuleByName(QStringLiteral("SNMPB-SECOND-TEST-MIB"));
+    QVERIFY(module);
+    QVERIFY2(!mib->ModuleNodes(module).isEmpty(),
+             "the module loaded second has no nodes (stale module cache)");
 }
 
 void TestMibBackend::moduleMetadata()

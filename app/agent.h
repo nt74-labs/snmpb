@@ -213,6 +213,10 @@ public:
                                           const QString &oid,
                                           ValueFormatting::View *view,
                                           QString *error);
+    // True while an asynchronous operation (query, walk, table view) is
+    // in flight. Timer-driven polls and watches skip their round instead
+    // of re-opening the shared session under it.
+    bool HasActiveOperations() const { return !ops.empty(); }
     int SelectTableInstance(const QString& oid, QString& outinstance);
 
     static const MibNodeInfo *GetNodeFromOid(const QString &oid);

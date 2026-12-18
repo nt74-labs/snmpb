@@ -160,7 +160,7 @@ public:
                         quint64(uptime_.elapsed() / 10), 100,
                         QStringLiteral("public"), 0, false,
                         ++requests_, &answer, &log, &answered);
-                    if (!answer.isEmpty())
+                    if (!mute_ && !answer.isEmpty())
                         socket_->write(answer);
                 }
             });
@@ -173,6 +173,20 @@ public:
         return server_.serverPort();
     }
 
+    void Mute(bool mute) { mute_ = mute; }
+
+    void DropClient()
+    {
+        if (!socket_)
+            return;
+        socket_->disconnect(this);
+        socket_->abort();
+        socket_->deleteLater();
+        socket_ = nullptr;
+        buffer_.clear();
+    }
+
+    int requestCount() const { return requests_; }
 private:
     QTcpServer server_;
     QTcpSocket *socket_ = nullptr;
@@ -180,6 +194,7 @@ private:
     QVector<AgentSim::ViewEntry> view_;
     QElapsedTimer uptime_;
     int requests_ = 0;
+    bool mute_ = false;
 };
 
 // One async round trip pumped to completion: the reply (or the
@@ -272,6 +287,9 @@ private slots:
     void asyncSetUsesWriteCommunity();
     void ipv6AgentRoundTrip();
     void deadlineResumesAfterRearm();
+    void v3ContextNameReachesTheWire();
+    void tcpDisconnectFailsPending();
+    void reopenFailsPendingRequest();
 
 private:
     static void Exercise(SnmpEngine *engine, unsigned short port);
@@ -874,6 +892,168 @@ void TestNetSnmpEngine::deadlineResumesAfterRearm()
     engine.Close();
 }
 
+void TestNetSnmpEngine::v3ContextNameReachesTheWire()
+{
+    // The profile's context name is part of the scoped PDU, not the
+    // session. With noAuthNoPriv the scoped PDU is readable in clear, so
+    // the captured datagram proves the name was stamped on the request.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = WriteUsmUserFile(dir, QStringLiteral("usm.conf"),
+                                          QStringLiteral("testuser"),
+                                          QStringLiteral("AES128"));
+    QVERIFY(!path.isEmpty());
+    static const QByteArray agentId("\xa7\x01\x02\x03\x04\x05\x06\x07");
+
+    QUdpSocket sink;
+    QVERIFY(sink.bind(QHostAddress::LocalHost, 0));
+
+    NetSnmpEngine engine;
+    QString error;
+    QVERIFY2(engine.SeedUsers(path, &error), qPrintable(error));
+
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(sink.localPort());
+    target.version = EngineVersion::V3;
+    target.securityName = QStringLiteral("testuser");
+    target.securityLevel = 0;
+    target.contextName = QStringLiteral("audit-context");
+    target.contextEngineId = agentId;
+    target.engineBoots = 1;
+    target.engineTime = 0;
+    target.timeout = 1;
+    target.retries = 0;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Get;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    request.vbs.push_back(vb);
+    QVERIFY(engine.SendAsync(request,
+        [](EngineEvent, const EnginePdu &, const QString &, void *) {},
+        nullptr, &error));
+
+    QByteArray datagram;
+    for (int waited = 0; waited < 80 && !sink.hasPendingDatagrams(); ++waited)
+    {
+        QCoreApplication::processEvents();
+        engine.Pump();
+        QTest::qWait(10);
+    }
+    QVERIFY2(sink.hasPendingDatagrams(), "no v3 request reached the sink");
+    datagram.resize(int(sink.pendingDatagramSize()));
+    sink.readDatagram(datagram.data(), datagram.size());
+    QVERIFY2(datagram.contains(QByteArray("audit-context")),
+             "the context name did not reach the wire");
+    engine.Close();
+}
+
+void TestNetSnmpEngine::tcpDisconnectFailsPending()
+{
+    // A stream peer closing the connection reports DISCONNECT with reqid 0
+    // and marks the transport fd -1; net-snmp's next select_info frees the
+    // session. The engine must close the session itself and fail the
+    // pending request instead of touching freed memory or hanging it.
+    TcpFakeAgent agent;
+    QString error;
+    QVERIFY2(agent.Start(4, &error), qPrintable(error));
+
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
+    target.version = EngineVersion::V2c;
+    target.transport = EngineTarget::Transport::Tcp;
+    target.readCommunity = QStringLiteral("public");
+    target.writeCommunity = QStringLiteral("public");
+    target.timeout = 5;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Get;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    request.vbs.push_back(vb);
+    EnginePdu response;
+    EngineEvent event = EngineEvent::Failure;
+    QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+             qPrintable(error));
+    QCOMPARE(event, EngineEvent::Response);
+
+    agent.Mute(true);
+    const int before = agent.requestCount();
+    bool done = false;
+    EngineEvent lost = EngineEvent::Response;
+    QVERIFY(engine.SendAsync(request,
+        [&](EngineEvent arrived, const EnginePdu &, const QString &, void *)
+        {
+            done = true;
+            lost = arrived;
+        }, nullptr, &error));
+    QTRY_VERIFY_WITH_TIMEOUT(agent.requestCount() > before, 2000);
+    agent.DropClient();
+
+    for (int i = 0; i < 200 && !done; ++i)
+    {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        engine.Pump();
+        QTest::qWait(5);
+    }
+    QVERIFY2(done, "the pending TCP request was never failed");
+    QCOMPARE(lost, EngineEvent::TransportFailure);
+
+    for (int i = 0; i < 5; ++i)
+        engine.Pump();
+
+    agent.Mute(false);
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+    event = EngineEvent::Failure;
+    QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+             qPrintable(error));
+    QCOMPARE(event, EngineEvent::Response);
+    engine.Close();
+}
+
+void TestNetSnmpEngine::reopenFailsPendingRequest()
+{
+    // Opening another target closes the shared session. The pending
+    // request must get a Failure callback instead of being dropped with
+    // the map entry (a poll tick used to do this silently).
+    FakeAgent agent;
+    QString error;
+    QVERIFY2(agent.Start(4, &error), qPrintable(error));
+
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
+    target.version = EngineVersion::V2c;
+    target.readCommunity = QStringLiteral("public");
+    target.writeCommunity = QStringLiteral("public");
+    target.timeout = 2;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Get;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    request.vbs.push_back(vb);
+
+    bool done = false;
+    EngineEvent seen = EngineEvent::Response;
+    QVERIFY(engine.SendAsync(request,
+        [&](EngineEvent arrived, const EnginePdu &, const QString &, void *)
+        {
+            done = true;
+            seen = arrived;
+        }, nullptr, &error));
+
+    EngineTarget other = target;
+    other.timeout = target.timeout + 1;
+    QVERIFY2(engine.Open(other, &error), qPrintable(error));
+    QVERIFY2(done, "Open() cleared the pending request without a callback");
+    QCOMPARE(seen, EngineEvent::Failure);
+    engine.Close();
+}
 void TestNetSnmpEngine::PumpUntil(std::function<bool()> done,
                                   int milliseconds)
 {

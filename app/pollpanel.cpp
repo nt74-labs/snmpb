@@ -700,6 +700,11 @@ void PollPanel::refreshPoll(Poll *poll, qint64)
                      "message in the Log tab."), true);
         return;
     }
+    // A poll tick is a fresh synchronous GET on the shared session; doing
+    // that while a walk or table view is in flight would re-open the
+    // session under it. Skip this tick instead.
+    if (agent->HasActiveOperations())
+        return;
 
     for (PollSeries &series : poll->series)
     {

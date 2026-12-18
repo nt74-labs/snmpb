@@ -81,12 +81,13 @@ private:
                                int reqid, struct snmp_pdu *pdu,
                                void *magic);
 
-    void CloseSession();
+    void CloseSession(EngineEvent pending_event = EngineEvent::Failure);
 
     EngineTarget bound_;
     bool has_target_ = false;
     bool shutting_down_ = false;
     bool deadlines_suspended_ = false;
+    bool connection_lost_ = false;   // the stream peer closed (DISCONNECT)
     void *session_ = nullptr;   // the open target session (the sess API)
     QVector<EngineUsmUser> users_;   // the request side reads these
 

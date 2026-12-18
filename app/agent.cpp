@@ -2281,14 +2281,17 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
             goto finish;
 
         ctx->scope = ctx->row_entry + QLatin1Char('.') + column;
-        ctx->row_seed = vb.oid;
+        // The locator's GETNEXT already consumed the first instance of
+        // its column; start the row scan at the column node itself so
+        // the first row is not skipped (a one-row table showed none).
+        ctx->row_seed = ctx->scope;
         ctx->state = TableWalkContext::State::Row;
 
         {
             SnmpB::EnginePdu request;
             request.type = SnmpB::EnginePduType::GetNext;
             SnmpB::EngineVb seed;
-            seed.oid = vb.oid;
+            seed.oid = ctx->scope;
             request.vbs.push_back(std::move(seed));
             if (ContinueTable(ctx, request, "the first row request"))
                 return;

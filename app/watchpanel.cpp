@@ -222,6 +222,14 @@ void WatchPanel::refreshAll()
                      "message in the Log tab, then refresh again."), true);
         return;
     }
+    // Refreshing re-opens the shared session; a running walk or table
+    // view owns it right now. Leave the rows and say why nothing moved.
+    if (agent->HasActiveOperations())
+    {
+        setStatus(tr("Another SNMP operation is in progress; the watch "
+                     "refresh was skipped."));
+        return;
+    }
 
     int answered = 0;
     int failed = 0;

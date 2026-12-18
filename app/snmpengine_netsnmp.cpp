@@ -53,6 +53,15 @@ void NetSnmpEngine::Pump()
     // timers fired. While the deadlines are suspended (a modal dialog
     // is up) the retry timers and alarms hold still; the reads drain
     // as usual.
+    if (connection_lost_)
+    {
+        // The stream peer closed on an earlier read and net-snmp set the
+        // transport fd to -1. Close the session ourselves before the next
+        // select_info (which frees a socket-marked session behind our
+        // pointer) and fail every request still waiting on it.
+        CloseSession(EngineEvent::TransportFailure);
+        return;
+    }
     if (!session_)
     {
         NetSnmpRuntime::Pump(deadlines_suspended_);
@@ -76,6 +85,11 @@ void NetSnmpEngine::Pump()
                              &tv) > 0)
         snmp_sess_read(session_, fds.lfs_setptr);
     netsnmp_large_fd_set_cleanup(&fds);
+    if (connection_lost_)
+    {
+        CloseSession(EngineEvent::TransportFailure);
+        return;
+    }
     if (!deadlines_suspended_)
     {
         // The sess_opened session is not in the library's global
@@ -173,11 +187,65 @@ void ApplyWriteCommunity(const EngineTarget &bound, const EnginePdu &request,
                           nullptr));
     pdu->community_len = size_t(community.size());
 }
+/* Whether an Open() is for the target already bound. A poll tick or a
+ * watch refresh calls Open with the profile it already has; reusing the
+ * live session keeps an in-flight walk or table view alive. */
+bool SameTarget(const EngineTarget &a, const EngineTarget &b)
+{
+    return a.addressText == b.addressText &&
+           a.version == b.version &&
+           a.readCommunity == b.readCommunity &&
+           a.writeCommunity == b.writeCommunity &&
+           a.securityName == b.securityName &&
+           a.securityLevel == b.securityLevel &&
+           a.contextName == b.contextName &&
+           a.contextEngineId == b.contextEngineId &&
+           a.engineBoots == b.engineBoots &&
+           a.engineTime == b.engineTime &&
+           a.timeout == b.timeout &&
+           a.retries == b.retries &&
+           a.transport == b.transport &&
+           a.tls.certFile == b.tls.certFile &&
+           a.tls.keyFile == b.tls.keyFile &&
+           a.tls.passphrase == b.tls.passphrase &&
+           a.tls.caFile == b.tls.caFile &&
+           a.tls.securityName == b.tls.securityName &&
+           a.tls.identity == b.tls.identity &&
+           a.tls.pin == b.tls.pin &&
+           a.tls.verifyIdentity == b.tls.verifyIdentity &&
+           a.tls.minVersion == b.tls.minVersion;
+}
+
+/* The bound profile's context fields ride every request: the PDU level
+ * carries them over the wire, not the session (RFC 3413 scoped PDUs). */
+void ApplyBoundContext(const EngineTarget &bound, netsnmp_pdu *pdu)
+{
+    if (!pdu->contextName && !bound.contextName.isEmpty())
+    {
+        const QByteArray name = bound.contextName.toUtf8();
+        pdu->contextName = static_cast<char *>(
+            netsnmp_memdup_nt(name.constData(), size_t(name.size()),
+                              nullptr));
+        pdu->contextNameLen = size_t(name.size());
+    }
+    if (!pdu->contextEngineID && !bound.contextEngineId.isEmpty())
+    {
+        pdu->contextEngineID = reinterpret_cast<u_char *>(
+            netsnmp_memdup_nt(bound.contextEngineId.constData(),
+                              size_t(bound.contextEngineId.size()),
+                              nullptr));
+        pdu->contextEngineIDLen = size_t(bound.contextEngineId.size());
+    }
+}
 
 }  // namespace
 
 bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
 {
+    if (session_ && has_target_ && !connection_lost_ &&
+        SameTarget(bound_, target))
+        return true;
+
     netsnmp_session config;
     snmp_sess_init(&config);
     // PeerName prefixes the scheme ("udp:", "tcp:", "tlstcp:"), and
@@ -376,6 +444,7 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
 
     bound_ = target;
     has_target_ = true;
+    connection_lost_ = false;
     return true;
 }
 
@@ -385,14 +454,33 @@ void NetSnmpEngine::Close()
     has_target_ = false;
 }
 
-void NetSnmpEngine::CloseSession()
+void NetSnmpEngine::CloseSession(EngineEvent pending_event)
 {
+    // Take the pending table before closing: net-snmp's close frees its
+    // own request list without calling this engine's callback, so leaving
+    // the entries there would drop every in-flight operation without a
+    // word. The callbacks are delivered after the session is gone, and
+    // only when the engine is still alive (the destructor's close must not
+    // reach UI being torn down).
+    const QMap<int, Pending> pending = pending_;
+    pending_.clear();
+
     if (session_)
     {
         snmp_sess_close(session_);
         session_ = nullptr;
     }
-    pending_.clear();
+    connection_lost_ = false;
+
+    if (!shutting_down_)
+    {
+        const QString detail =
+            tr("The session was closed before the request completed");
+        for (auto it = pending.cbegin(); it != pending.cend(); ++it)
+            if (it.value().fn)
+                it.value().fn(pending_event, EnginePdu(), detail,
+                              it.value().cbdata);
+    }
 }
 
 EngineStatus NetSnmpEngine::SendBlocking(const EnginePdu &request,
@@ -424,6 +512,7 @@ EngineStatus NetSnmpEngine::SendBlocking(const EnginePdu &request,
     }
 
     ApplyWriteCommunity(bound_, request, pdu);
+    ApplyBoundContext(bound_, pdu);
 
     netsnmp_pdu *reply = nullptr;
     const int status = snmp_sess_synch_response(session_, pdu, &reply);
@@ -468,6 +557,14 @@ int NetSnmpEngine::SessionCallback(int op, struct snmp_session *session,
     auto *self = static_cast<NetSnmpEngine *>(magic);
     if (!self)
         return 1;
+    if (op == NETSNMP_CALLBACK_OP_DISCONNECT)
+    {
+        // The stream transport closed (reqid 0): mark it and let Pump
+        // close the session and fail the pending requests outside
+        // net-snmp's read call, where this callback is running.
+        self->connection_lost_ = true;
+        return 1;
+    }
 
     const auto it = self->pending_.constFind(reqid);
     if (it == self->pending_.constEnd())
@@ -541,6 +638,7 @@ bool NetSnmpEngine::SendAsync(const EnginePdu &request, ResponseFn callback,
         }
     }
     ApplyWriteCommunity(bound_, request, pdu);
+    ApplyBoundContext(bound_, pdu);
 
     // The library stamps the request id; the pending map keys on it.
     const int reqid = snmp_sess_send(session_, pdu);

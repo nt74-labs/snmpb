@@ -19,6 +19,10 @@ namespace DiscoveryWire
 {
 
 namespace {
+// SNMP_MAX_PACKET_LEN is 0x7fffffff: allocating that per probe asks the
+// allocator for 2 GiB. A SNMP message is at most 65535 octets; 64 KiB is
+// enough and safe under strict overcommit.
+constexpr size_t kPacketBufferSize = 64 * 1024;
 
 /* The v3 discovery probe, verbatim: a reportable no-user v3 GET. The
  * old scanner's byte array, kept as bytes on purpose - it is a fixed
@@ -165,8 +169,8 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
 
     // The reverse-encode convention: the message lands at the buffer's
     // end, *offset carries its length (the responder wire's read).
-    u_char *packet = static_cast<u_char *>(calloc(1, SNMP_MAX_PACKET_LEN));
-    size_t packet_len = SNMP_MAX_PACKET_LEN;
+    u_char *packet = static_cast<u_char *>(calloc(1, kPacketBufferSize));
+    size_t packet_len = kPacketBufferSize;
     size_t offset = 0;
     if (!packet || snmp_build(&packet, &packet_len, &offset, &config,
                               pdu) != SNMPERR_SUCCESS)
@@ -177,7 +181,7 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
     }
     *out = QByteArray(
         reinterpret_cast<const char *>(packet) +
-            (SNMP_MAX_PACKET_LEN - offset),
+            (kPacketBufferSize - offset),
         int(offset));
     free(packet);
     snmp_free_pdu(pdu);
