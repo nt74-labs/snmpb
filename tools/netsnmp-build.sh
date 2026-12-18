@@ -2,15 +2,20 @@
 # SPDX-FileCopyrightText: 2026 SnmpB contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Build net-snmp for Linux and install it as a development tree.
+# Build net-snmp for Linux and macOS and install it as a development tree.
 #
 #     tools/netsnmp-build.sh --prefix <prefix>
 #
-# The release AppImage builds net-snmp this way so the Linux package carries
-# the same 5.9.5.2 the Windows MSI and the macOS DMG do; the version and the
-# tarball hash are pinned together, as in tools/netsnmp-build.cmd.  A
-# distribution's libsnmp-dev is fine for development builds (>= 5.9), but a
-# release must not drift with whatever the build image ships.
+# The release AppImage and DMG build net-snmp this way so every package
+# carries the same 5.9.5.2 and the same protocol set, Blumenthal AES-192/256
+# included; the version and the tarball hash are pinned together, as in
+# tools/netsnmp-build.cmd.  A distribution's libsnmp-dev is fine for
+# development builds (>= 5.9), but a release must not drift with whatever the
+# build image ships.
+#
+# Output: <prefix> with lib/libnetsnmp.so* (libnetsnmp.dylib on macOS),
+# include/net-snmp and the pkg-config file.  Point CMake at it with
+# SNMPB_DEPS_PREFIX=<prefix> and PKG_CONFIG_PATH=<prefix>/lib/pkgconfig.
 #
 # Output: <prefix> with lib/libnetsnmp.so*, include/net-snmp and the
 # pkg-config file.  Point CMake at it with SNMPB_DEPS_PREFIX=<prefix> and
@@ -44,20 +49,40 @@ trap 'rm -rf "$work"' EXIT
 
 echo "downloading net-snmp ${version}"
 curl -fsSL --retry 3 -o "$work/net-snmp-${version}.tar.gz" "$url"
-printf '%s  %s\n' "$sha256" "$work/net-snmp-${version}.tar.gz" | sha256sum -c -
+# sha256sum is GNU coreutils; macOS ships shasum instead.
+if command -v sha256sum >/dev/null 2>&1; then
+    printf '%s  %s\n' "$sha256" "$work/net-snmp-${version}.tar.gz" | sha256sum -c -
+else
+    printf '%s  %s\n' "$sha256" "$work/net-snmp-${version}.tar.gz" | shasum -a 256 -c -
+fi
 
 tar xzf "$work/net-snmp-${version}.tar.gz" -C "$work"
 cd "$work/net-snmp-${version}"
 
+# OpenSSL 3 lives at /usr on Linux (libssl-dev, the AppImage build) and in
+# Homebrew's keg on macOS (the DMG build).
+openssl_prefix=${OPENSSL_PREFIX:-}
+if [ -z "$openssl_prefix" ]; then
+    if [ "$(uname -s)" = "Darwin" ]; then
+        openssl_prefix="$(brew --prefix openssl@3)"
+    else
+        openssl_prefix=/usr
+    fi
+fi
+
 echo "configuring net-snmp ${version} for ${prefix}"
+# --enable-blumenthal-aes: AES-192/256 are a draft extension, off in the
+# upstream default build; the USM profile dialog offers them, so every
+# release package must carry them.
 ./configure --prefix="$prefix" --with-defaults \
     --disable-manuals --disable-scripts --disable-embedded-perl \
     --disable-agent --disable-applications --disable-static --enable-shared \
-    --disable-mibs --with-openssl=/usr \
+    --disable-mibs --enable-blumenthal-aes --with-openssl="$openssl_prefix" \
     --with-transports="TLSTCP DTLSUDP"
 
 echo "building net-snmp ${version}"
-make -j"$(nproc)"
+jobs=$(nproc 2>/dev/null || sysctl -n hw.ncpu)
+make -j"$jobs"
 make install
 
 echo "OK: net-snmp ${version} installed under ${prefix}"

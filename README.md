@@ -24,7 +24,7 @@ manager/browser: it does not implement an agent.
 
 - SNMPv1, SNMPv2c and SNMPv3 with USM
   - authentication: MD5, SHA-1, SHA-224/256/384/512 (RFC 7860)
-  - privacy: DES, 3DES, AES-128 (RFC 3826), AES-192/256 (de-facto extension)
+  - privacy: DES, AES-128 (RFC 3826), AES-192/256 (Blumenthal draft)
 - IPv4 and IPv6, dual-stack sessions
 - MIB browser with syntax, access, status, ranges, enums and descriptions
 - MIB editor with syntax highlighting and RFC → MIB extraction

@@ -31,6 +31,29 @@ const QStringList kStorePrivIds{
     QStringLiteral("AES256"),
 };
 
+/* The Privacy Protocol combo offers only the protocols the bundled
+ * net-snmp implements. The store keeps the snmp++-style protocol ids
+ * (kStorePrivIds' indexes: 2 is IDEA, 3 is 3DESEDE, 4-6 are AES), so the
+ * combo index is not the protocol id and both directions translate. A
+ * stored IDEA or 3DES user opens as None: the library cannot honor it. */
+const int kPrivUiIds[] = { 0, 1, 4, 5, 6 };
+const int kPrivUiCount = int(sizeof(kPrivUiIds) / sizeof(kPrivUiIds[0]));
+
+int PrivProtoForUiIndex(int index)
+{
+    if (index < 0 || index >= kPrivUiCount)
+        return 0;
+    return kPrivUiIds[index];
+}
+
+int PrivUiIndexForProto(int proto)
+{
+    for (int i = 0; i < kPrivUiCount; ++i)
+        if (kPrivUiIds[i] == proto)
+            return i;
+    return 0;
+}
+
 QByteArray HexDecode(const QString &hex)
 {
     return QByteArray::fromHex(hex.toLatin1());
@@ -544,7 +567,7 @@ int USMProfile::SelectUSMProfile(QTreeWidgetItem * item)
         up->SecName->setText(name);
         up->AuthProtocol->setCurrentIndex(authproto);
         up->AuthPass->setText(authpass);
-        up->PrivProtocol->setCurrentIndex(privproto);
+        up->PrivProtocol->setCurrentIndex(PrivUiIndexForProto(privproto));
         up->PrivPass->setText(privpass);
 
         return 1;
@@ -630,7 +653,7 @@ QString USMProfile::GetAuthPass()
 
 void USMProfile::SetPrivProto()
 {
-    privproto = up->PrivProtocol->currentIndex();
+    privproto = PrivProtoForUiIndex(up->PrivProtocol->currentIndex());
 }
 
 int USMProfile::GetPrivProto()

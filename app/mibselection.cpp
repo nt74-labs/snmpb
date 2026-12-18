@@ -603,6 +603,12 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
         }
     }
 
+    // OKButtonPressed() fills the varbind's syntax and value while the
+    // dialog is up; clear the previous run's varbind before the dialog
+    // opens, never after it accepts, or the value the user just entered
+    // is wiped with it.
+    evb = SnmpB::EngineVb();
+
     // Show the gui to the user. If OK is pressed, construct and send the packet
     if (dprompt->exec())
     {
@@ -612,7 +618,6 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
         else
             tmpoid = result_oid;
 
-        evb = SnmpB::EngineVb();
         evb.oid = tmpoid;
 
         status = true;
@@ -632,6 +637,7 @@ void MibSelection::bgrun(const QString& oid)
     bmv->SelectFromOid(oid);
     SetOidInfoType(oid); 
     SetSyntax();
+    evb = SnmpB::EngineVb();
     OKButtonPressed();
 
     QString tmpoid;
@@ -640,7 +646,6 @@ void MibSelection::bgrun(const QString& oid)
     else
         tmpoid = result_oid;
 
-    evb = SnmpB::EngineVb();
     evb.oid = tmpoid;
 }
 

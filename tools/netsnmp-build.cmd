@@ -106,7 +106,9 @@ set "SSLARGS=--with-ssl --with-sslincdir=%OPENSSL_ROOT_DIR%\include --with-sslli
 :sslargs-done
 
 echo configuring
-perl Configure --with-sdk --config=release --linktype=dynamic --with-ipv6 %SSLARGS% --prefix="%PREFIX%" > configure.out 2>&1
+rem --enable-blumenthal-aes: AES-192/256 are a draft extension, off in the
+rem default build; the USM profile dialog offers them.
+perl Configure --with-sdk --config=release --linktype=dynamic --with-ipv6 %SSLARGS% --enable-blumenthal-aes --prefix="%PREFIX%" > configure.out 2>&1
 if errorlevel 1 type configure.out & popd & exit /b 1
 
 echo building

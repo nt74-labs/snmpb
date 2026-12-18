@@ -18,7 +18,7 @@
       MIB modules, queries and configures agents, and receives notifications.
     </p>
     <ul>
-      <li>SNMPv1, SNMPv2c and SNMPv3 with USM (MD5, SHA-1, SHA-2, DES, 3DES, AES-128/192/256)</li>
+      <li>SNMPv1, SNMPv2c and SNMPv3 with USM (MD5, SHA-1, SHA-2, DES, AES-128/192/256)</li>
       <li>MIB browser with node properties, enums, ranges and descriptions</li>
       <li>MIB editor with syntax highlighting and RFC-to-MIB extraction</li>
       <li>Get, GetNext, GetBulk, Get subtree, Walk, Set and table view</li>

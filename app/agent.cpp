@@ -699,7 +699,7 @@ Agent::SingleResult Agent::GetSingleValueForProfile(const QString &profile,
 // engine-neutral target and binds the engine. No dialogs in the core,
 // because the caller may be a timer driven poll.
 bool Agent::SetupSingleUi(const QString &oid, SnmpB::EngineTarget *target,
-                          QString *error)
+                          QString *error, bool validate_oid)
 {
     AgentProfile *ap = s->APManagerObj()->GetAgentProfile
                         (s->MainUI()->AgentProfile->currentText());
@@ -714,7 +714,7 @@ bool Agent::SetupSingleUi(const QString &oid, SnmpB::EngineTarget *target,
     else if (s->MainUI()->AgentProtoV2->isChecked())
         proto = kProtoV2c;
 
-    if (!SetupSingle(ap, proto, oid, target, error))
+    if (!SetupSingle(ap, proto, oid, target, error, validate_oid))
     {
         if (!error->isEmpty())
         {
@@ -730,16 +730,21 @@ bool Agent::SetupSingleUi(const QString &oid, SnmpB::EngineTarget *target,
 }
 
 bool Agent::SetupSingle(AgentProfile *ap, int proto, const QString &oid,
-                        SnmpB::EngineTarget *target, QString *error)
+                        SnmpB::EngineTarget *target, QString *error,
+                        bool validate_oid)
 {
     // The OID text is the user's field: reject an unusable one before any
-    // request is built, with the cause named.
-    const QString oid_error = SnmpBValueParser::ValidateOid(oid);
-    if (!oid_error.isEmpty())
+    // request is built, with the cause named. Explicit-varbind requests
+    // carry their own OIDs instead (SendRequest validated them).
+    if (validate_oid)
     {
-        *error = tr("The OID of this request is not valid: %1")
-                     .arg(oid_error);
-        return false;
+        const QString oid_error = SnmpBValueParser::ValidateOid(oid);
+        if (!oid_error.isEmpty())
+        {
+            *error = tr("The OID of this request is not valid: %1")
+                         .arg(oid_error);
+            return false;
+        }
     }
 
     // A v1/v2c TLS request is not a thing the protocol defines, so say so
@@ -1857,6 +1862,7 @@ SnmpB::EnginePdu Agent::MakeRequestPdu(SnmpOp op, const QString &oid,
     SnmpB::EnginePdu request;
     request.type = (op == SnmpOp::Get)     ? SnmpB::EnginePduType::Get
                  : (op == SnmpOp::GetNext) ? SnmpB::EnginePduType::GetNext
+                 : (op == SnmpOp::Set)     ? SnmpB::EnginePduType::Set
                                            : SnmpB::EnginePduType::GetBulk;
     if (vbs != nullptr && !vbs->isEmpty())
     {
@@ -1899,6 +1905,25 @@ void Agent::SendRequest(const QString &oid,
             request_oid = oid + QStringLiteral(".0");
     }
 
+    // The explicit-varbind forms (Set Value, Multiple Varbinds) name
+    // their own OIDs: the empty `oid` is not a request OID, so validate
+    // each varbind instead and tell the setup to skip the field check.
+    const bool explicit_vbs = vbs != nullptr && !vbs->isEmpty();
+    if (explicit_vbs)
+    {
+        for (const SnmpB::EngineVb &vb : *vbs)
+        {
+            const QString oid_error = SnmpBValueParser::ValidateOid(vb.oid);
+            if (!oid_error.isEmpty())
+            {
+                QMessageBox::warning(nullptr, tr("SnmpB"),
+                    tr("The OID of this request is not valid: %1")
+                        .arg(oid_error), QMessageBox::Ok);
+                return;
+            }
+        }
+    }
+
     // The wire side (stage 6a-3): the setup validates and fills the
     // operation's context; the wire send and the reply delivery go
     // through the seam. Every transport rides the same async path -
@@ -1907,7 +1932,7 @@ void Agent::SendRequest(const QString &oid,
     // on.
     SnmpB::EngineTarget target;
     QString bind_error;
-    if (!SetupSingleUi(request_oid, &target, &bind_error))
+    if (!SetupSingleUi(request_oid, &target, &bind_error, !explicit_vbs))
         return;
 
     ops.push_back(std::make_unique<OperationContext>(this));

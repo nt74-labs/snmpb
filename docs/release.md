@@ -28,8 +28,12 @@ cmake --preset linux-release && cmake --build --preset linux-release
 cmake --install build/linux-release --prefix dist/AppDir/usr
 packaging/linux/make-appimage.sh dist/AppDir dist
 
-# macOS -> DMG
-cmake --preset macos-release && cmake --build --preset macos-release
+# macOS -> DMG (net-snmp from source first: it carries the Blumenthal
+# AES-192/256 support the USM dialog offers; the Homebrew bottle does not)
+export SNMPB_DEPS_PREFIX="$PWD/deps"
+tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
+PKG_CONFIG_PATH="$SNMPB_DEPS_PREFIX/lib/pkgconfig" \
+  cmake --preset macos-release && cmake --build --preset macos-release
 cpack --preset macos-dmg                # DragNDrop -> .dmg
 ```
 

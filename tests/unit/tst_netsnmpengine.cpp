@@ -50,10 +50,13 @@ class FakeAgent : public QObject
 public:
     void SetV3(const AgentSimResponderWire::V3Context &v3) { v3_ = v3; }
 
-    bool Start(int tableRows, QString *error)
+    bool Start(int tableRows, QString *error,
+               const QString &community = QStringLiteral("public"),
+               const QHostAddress &address = QHostAddress::LocalHost)
     {
+        community_ = community;
         view_ = AgentSim::BuildView(tableRows);
-        if (!socket_.bind(QHostAddress::LocalHost, 0))
+        if (!socket_.bind(address, 0))
         {
             *error = socket_.errorString();
             return false;
@@ -75,7 +78,7 @@ public:
                 AgentSimResponderWire::HandleRequest(
                     datagram, view_,
                     quint64(uptime_.elapsed() / 10), 100,
-                    QStringLiteral("public"), 0, false,
+                    community_, 0, false,
                     ++requests_, &answer, &log, &answered, v3_);
                 if (!answer.isEmpty())
                     socket_.writeDatagram(answer, sender, senderPort);
@@ -89,6 +92,7 @@ public:
 private:
     QUdpSocket socket_;
     AgentSimResponderWire::V3Context v3_;
+    QString community_ = QStringLiteral("public");
     QVector<AgentSim::ViewEntry> view_;
     QElapsedTimer uptime_;
     unsigned short port_ = 0;
@@ -206,6 +210,51 @@ bool RoundTrip(SnmpEngine *engine, const EnginePdu &request,
     return done;
 }
 
+// One BER TLV off `msg` at *pos. False on a truncated or malformed
+// message; *tag and *value are the tag byte and the payload.
+bool NextTlv(const QByteArray &msg, int *pos, int *tag, QByteArray *value)
+{
+    if (*pos + 2 > msg.size())
+        return false;
+    *tag = uchar(msg.at(*pos));
+    int len = uchar(msg.at(*pos + 1));
+    int header = 2;
+    if (len & 0x80)
+    {
+        const int count = len & 0x7f;
+        if (count == 0 || count > 4 || *pos + 2 + count > msg.size())
+            return false;
+        len = 0;
+        for (int i = 0; i < count; ++i)
+            len = (len << 8) | uchar(msg.at(*pos + 2 + i));
+        header = 2 + count;
+    }
+    if (*pos + header + len > msg.size())
+        return false;
+    *value = msg.mid(*pos + header, len);
+    *pos += header + len;
+    return true;
+}
+
+// The USM user file the profile store writes (six lines: name, security
+// name, auth passphrase, priv passphrase hex-encoded, then the protocol
+// id strings).
+QString WriteUsmUserFile(const QTemporaryDir &dir, const QString &fileName,
+                         const QString &name, const QString &privId)
+{
+    const QString path = dir.filePath(fileName);
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return QString();
+    QTextStream stream(&file);
+    stream << name.toUtf8().toHex() << "\n"
+           << name.toUtf8().toHex() << "\n"
+           << QByteArray("authpass123").toHex() << "\n"
+           << QByteArray("privpass123").toHex() << "\n"
+           << "HMAC-SHA\n" << privId << "\n";
+    return path;
+}
+
 }  // namespace
 
 class TestNetSnmpEngine final : public QObject
@@ -218,6 +267,11 @@ private slots:
     void v3GetRoundTripWithProfileUser();
     void tcpWalkRidesOneConnection();
     void tlsOpenValidatesItsMaterial();
+    void v3SecurityLevelReachesTheWire();
+    void v3Aes192And256RoundTrip();
+    void asyncSetUsesWriteCommunity();
+    void ipv6AgentRoundTrip();
+    void deadlineResumesAfterRearm();
 
 private:
     static void Exercise(SnmpEngine *engine, unsigned short port);
@@ -433,7 +487,7 @@ void TestNetSnmpEngine::v3GetRoundTripWithProfileUser()
     target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
     target.version = EngineVersion::V3;
     target.securityName = QStringLiteral("testuser");
-    target.securityLevel = 3;   // authPriv
+    target.securityLevel = 2;   // authPriv (the profile's combo index)
     target.contextEngineId = agentId;
     target.engineBoots = 1;
     target.engineTime = 0;
@@ -519,7 +573,7 @@ void TestNetSnmpEngine::tlsOpenValidatesItsMaterial()
     target.addressText = QStringLiteral("127.0.0.1/10161");
     target.version = EngineVersion::V3;
     target.securityName = QStringLiteral("tlsuser");
-    target.securityLevel = 3;
+    target.securityLevel = 2;   // authPriv (the profile's combo index)
     target.transport = EngineTarget::Transport::Tls;
     target.tls.certFile = QStringLiteral("/nonexistent/cert.pem");
     target.tls.caFile = QStringLiteral("/nonexistent/ca.pem");
@@ -528,6 +582,295 @@ void TestNetSnmpEngine::tlsOpenValidatesItsMaterial()
     QVERIFY2(!engine.Open(target, &error),
              "the open should refuse the missing certificate");
     QVERIFY(!error.isEmpty());
+    engine.Close();
+}
+
+void TestNetSnmpEngine::v3SecurityLevelReachesTheWire()
+{
+    // The profile stores the security level as its combo index (0
+    // noAuthNoPriv, 1 authNoPriv, 2 authPriv); net-snmp's constants are
+    // one higher. The v3 header's msgFlags prove the mapping end to end:
+    // bit 0 is auth, bit 1 is priv, bit 2 is reportable.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = WriteUsmUserFile(dir, QStringLiteral("usm.conf"),
+                                          QStringLiteral("testuser"),
+                                          QStringLiteral("AES128"));
+    QVERIFY(!path.isEmpty());
+    static const QByteArray agentId("\xa7\x01\x02\x03\x04\x05\x06\x07");
+    // sysName.0 encoded: readable only while the scoped PDU is plaintext.
+    const QByteArray sysNameOid = QByteArray::fromHex("2b06010201010500");
+
+    QUdpSocket sink;
+    QVERIFY(sink.bind(QHostAddress::LocalHost, 0));
+
+    const int levels[] = { 0, 1, 2 };
+    const int expected_flags[] = { 0x04, 0x05, 0x07 };
+    for (int i = 0; i < 3; ++i)
+    {
+        NetSnmpEngine engine;
+        QString error;
+        QVERIFY2(engine.SeedUsers(path, &error), qPrintable(error));
+
+        EngineTarget target;
+        target.addressText = QStringLiteral("127.0.0.1/%1")
+                                 .arg(sink.localPort());
+        target.version = EngineVersion::V3;
+        target.securityName = QStringLiteral("testuser");
+        target.securityLevel = levels[i];
+        target.contextEngineId = agentId;
+        target.engineBoots = 1;
+        target.engineTime = 0;
+        target.timeout = 1;
+        target.retries = 0;
+        QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+        EnginePdu request;
+        request.type = EnginePduType::Get;
+        EngineVb vb;
+        vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+        request.vbs.push_back(vb);
+        QVERIFY(engine.SendAsync(request,
+            [](EngineEvent, const EnginePdu &, const QString &, void *) {},
+            nullptr, &error));
+
+        QByteArray datagram;
+        for (int waited = 0; waited < 80 && !sink.hasPendingDatagrams();
+             ++waited)
+        {
+            QCoreApplication::processEvents();
+            engine.Pump();
+            QTest::qWait(10);
+        }
+        QVERIFY2(sink.hasPendingDatagrams(), "no v3 request reached the sink");
+        datagram.resize(int(sink.pendingDatagramSize()));
+        sink.readDatagram(datagram.data(), datagram.size());
+
+        // v3 message: SEQUENCE { INTEGER version, SEQUENCE header { ...,
+        // OCTET STRING(1) msgFlags, INTEGER msgSecurityModel }, ... }.
+        int pos = 0, tag = 0;
+        QByteArray message, version, header, msgid, maxsize, flags, secmodel;
+        QVERIFY(NextTlv(datagram, &pos, &tag, &message) && tag == 0x30);
+        pos = 0;
+        QVERIFY(NextTlv(message, &pos, &tag, &version) && tag == 0x02);
+        QVERIFY(NextTlv(message, &pos, &tag, &header) && tag == 0x30);
+        int hpos = 0;
+        QVERIFY(NextTlv(header, &hpos, &tag, &msgid));
+        QVERIFY(NextTlv(header, &hpos, &tag, &maxsize));
+        QVERIFY(NextTlv(header, &hpos, &tag, &flags) && tag == 0x04);
+        QVERIFY(NextTlv(header, &hpos, &tag, &secmodel));
+        QCOMPARE(flags.size(), 1);
+        QCOMPARE(int(uchar(flags.at(0))), expected_flags[i]);
+        QCOMPARE(datagram.contains(sysNameOid), levels[i] < 2);
+        engine.Close();
+    }
+}
+
+void TestNetSnmpEngine::v3Aes192And256RoundTrip()
+{
+    // AES-192/256 ride the Blumenthal draft, which every release build
+    // enables (tools/netsnmp-build.sh, tools/netsnmp-build.cmd); a
+    // library built without it cannot honor the profile.
+    static const QByteArray agentId("\xa7\x01\x02\x03\x04\x05\x06\x07");
+    static const QByteArray managerId =
+        QByteArrayLiteral("\xff\x78\x00\x00\x11\x22\x33\x44");
+    const int priv_protos[] = { 5, 6 };
+    const char *priv_ids[] = { "AES192", "AES256" };
+    const char *names[] = { "aes192user", "aes256user" };
+
+    for (int i = 0; i < 2; ++i)
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString name = QString::fromLatin1(names[i]);
+        const QString path = WriteUsmUserFile(
+            dir, QStringLiteral("usm.conf"), name,
+            QString::fromLatin1(priv_ids[i]));
+        QVERIFY(!path.isEmpty());
+
+        NetSnmpEngine engine;
+        QString error;
+        QVERIFY2(engine.SeedUsers(path, &error), qPrintable(error));
+
+        FakeAgent agent;
+        AgentSimResponderWire::V3Context v3;
+        v3.engineId = agentId;
+        v3.boots = 1;
+        v3.peerEngineId = managerId;
+        v3.peerBoots = 1;
+        SnmpB::EngineUsmUser user;
+        user.name = name;
+        user.authProto = 2;    // SHA-1
+        user.authPass = QStringLiteral("authpass123");
+        user.privProto = priv_protos[i];
+        user.privPass = QStringLiteral("privpass123");
+        v3.users.append(user);
+        agent.SetV3(v3);
+        QVERIFY2(agent.Start(10, &error), qPrintable(error));
+
+        EngineTarget target;
+        target.addressText = QStringLiteral("127.0.0.1/%1")
+                                 .arg(agent.port());
+        target.version = EngineVersion::V3;
+        target.securityName = name;
+        target.securityLevel = 2;   // authPriv (the profile's combo index)
+        target.contextEngineId = agentId;
+        target.engineBoots = 1;
+        target.engineTime = 0;
+        target.timeout = 2;
+        QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+        EnginePdu request;
+        request.type = EnginePduType::Get;
+        EngineVb vb;
+        vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+        request.vbs.push_back(vb);
+        EnginePdu response;
+        EngineEvent event = EngineEvent::Failure;
+        QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+                 qPrintable(error));
+        QCOMPARE(event, EngineEvent::Response);
+        QCOMPARE(int(response.vbs.size()), 1);
+        QVERIFY(!response.vbs.front().printable.isEmpty());
+        engine.Close();
+    }
+}
+
+void TestNetSnmpEngine::asyncSetUsesWriteCommunity()
+{
+    // A SET carries the profile's write community, not the read one.
+    // The agent below answers only requests with community "private", so
+    // a SET that used the read community ("public") is dropped (RFC 3411
+    // s4.2.2) and the round trip times out. (The blocking path is GET-only
+    // in the manager, so the async send is the one a SET rides.)
+    FakeAgent agent;
+    QString error;
+    QVERIFY2(agent.Start(10, &error, QStringLiteral("private")),
+             qPrintable(error));
+
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
+    target.version = EngineVersion::V2c;
+    target.readCommunity = QStringLiteral("public");
+    target.writeCommunity = QStringLiteral("private");
+    target.timeout = 1;
+    target.retries = 0;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Set;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    vb.syntax = 0x04;
+    vb.bytes = QByteArray("nope");
+    request.vbs.push_back(vb);
+
+    EnginePdu response;
+    EngineEvent event = EngineEvent::Failure;
+    QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+             qPrintable(error));
+    QCOMPARE(event, EngineEvent::Response);
+    QCOMPARE(response.errorStatus, 6);   // notWritable from the read-only agent
+
+    engine.Close();
+}
+
+void TestNetSnmpEngine::ipv6AgentRoundTrip()
+{
+    // An IPv6 literal rides the udp6/tcp6 transport domain bracketed
+    // ("udp6:[::1]:port"); the IPv4-only udp: domain would read "::1" as
+    // host:port and refuse the open.
+    QUdpSocket probe;
+    if (!probe.bind(QHostAddress::LocalHostIPv6, 0))
+        QSKIP("the IPv6 loopback interface is not available");
+    probe.close();
+
+    FakeAgent agent;
+    QString error;
+    QVERIFY2(agent.Start(10, &error, QStringLiteral("public"),
+                         QHostAddress::LocalHostIPv6),
+             qPrintable(error));
+
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("::1/%1").arg(agent.port());
+    target.version = EngineVersion::V2c;
+    target.readCommunity = QStringLiteral("public");
+    target.timeout = 2;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Get;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    request.vbs.push_back(vb);
+    EnginePdu response;
+    EngineEvent event = EngineEvent::Failure;
+    QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+             qPrintable(error));
+    QCOMPARE(event, EngineEvent::Response);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QVERIFY(!response.vbs.front().printable.isEmpty());
+    engine.Close();
+}
+
+void TestNetSnmpEngine::deadlineResumesAfterRearm()
+{
+    // StopTimer suspends the deadlines while a modal dialog is up;
+    // StartTimer (RearmPump) resumes them when it closes. The re-arm has
+    // to clear the suspension, or every later request waits forever.
+    QUdpSocket sink;
+    QVERIFY(sink.bind(QHostAddress::LocalHost, 0));
+
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(sink.localPort());
+    target.version = EngineVersion::V2c;
+    target.readCommunity = QStringLiteral("public");
+    target.timeout = 1;
+    target.retries = 0;
+    QString error;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Get;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+    request.vbs.push_back(vb);
+
+    bool timed_out = false;
+    engine.SuspendDeadline();
+    QVERIFY(engine.SendAsync(request,
+        [&timed_out](EngineEvent event, const EnginePdu &,
+                     const QString &, void *)
+        {
+            if (event == EngineEvent::Timeout)
+                timed_out = true;
+        }, nullptr, &error));
+
+    const auto pump = [&engine](int milliseconds)
+    {
+        QElapsedTimer timer;
+        timer.start();
+        while (timer.elapsed() < milliseconds)
+        {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+            engine.Pump();
+            QThread::msleep(5);
+        }
+    };
+
+    pump(1400);   // past the 1 s deadline, but the deadline is suspended
+    QVERIFY2(!timed_out, "a suspended deadline fired");
+    engine.RearmPump();
+    for (int i = 0; i < 150 && !timed_out; ++i)
+    {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        engine.Pump();
+        QThread::msleep(10);
+    }
+    QVERIFY2(timed_out, "the deadline did not resume after RearmPump");
     engine.Close();
 }
 

@@ -18,7 +18,6 @@
 
 #include <net-snmp/library/container.h>
 #include <net-snmp/library/snmp_transport.h>
-#include <net-snmp/library/large_fd_set.h>
 #include <net-snmp/library/tools.h>
 #include <net-snmp/library/snmpv3.h>
 
@@ -93,8 +92,11 @@ void NetSnmpEngine::Pump()
 
 void NetSnmpEngine::RearmPump()
 {
-    // The timer in the constructor owns the wake-ups; the synchronous
-    // detours it guards against do not touch net-snmp's timers.
+    // The timer in the constructor owns the wake-ups; clearing the
+    // suspension re-arms the deadline side of it (StopTimer suspended it
+    // while a modal dialog was up; without this the request deadlines
+    // never run again for the rest of the session).
+    deadlines_suspended_ = false;
 }
 
 bool NetSnmpEngine::EnsureTlsMappings(const TlsSettings &settings,
@@ -131,15 +133,45 @@ namespace {
 
 /* The peername for a target: "host/port" as the profile carries it,
  * prefixed with the transport ("udp:host/port"; net-snmp's form uses a
- * colon for the port, so the slash becomes one). */
+ * colon for the port, so the slash becomes one). An IPv6 literal
+ * contains a colon, so it rides the udp6/tcp6 domain bracketed
+ * ("udp6:[::1]:161"): the plain udp/tcp domains are IPv4 and would
+ * read "::1" as a host:port pair. TLS has no IPv6 domain in net-snmp
+ * 5.9. */
 QString PeerName(const EngineTarget &target)
 {
+    const QString host = target.addressText.section('/', 0, 0);
+    const QString port = target.addressText.section('/', 1);
+    const bool ipv6 = host.contains(QLatin1Char(':'));
     const QString prefix =
-        target.transport == EngineTarget::Transport::Tcp ? QStringLiteral("tcp:")
+        target.transport == EngineTarget::Transport::Tcp
+            ? (ipv6 ? QStringLiteral("tcp6:") : QStringLiteral("tcp:"))
         : target.transport == EngineTarget::Transport::Tls
-            ? QStringLiteral("tlstcp:") : QStringLiteral("udp:");
-    return prefix + target.addressText.section('/', 0, 0) +
-           QLatin1Char(':') + target.addressText.section('/', 1);
+            ? QStringLiteral("tlstcp:")
+            : (ipv6 ? QStringLiteral("udp6:") : QStringLiteral("udp:"));
+    const QString node =
+        (ipv6 && target.transport != EngineTarget::Transport::Tls)
+            ? QLatin1Char('[') + host + QLatin1Char(']') : host;
+    return prefix + node + QLatin1Char(':') + port;
+}
+
+/* A v1/v2c SET carries the write community: net-snmp copies the
+ * session's community into the PDU only when the PDU has none, and a
+ * retry re-encodes the stored PDU, so stamping the write community on
+ * the PDU itself keeps it for the whole exchange without swapping the
+ * bound session's read community. */
+void ApplyWriteCommunity(const EngineTarget &bound, const EnginePdu &request,
+                         netsnmp_pdu *pdu)
+{
+    if (request.type != EnginePduType::Set ||
+        bound.version == EngineVersion::V3)
+        return;
+    const QByteArray community = bound.writeCommunity.toUtf8();
+    free(pdu->community);
+    pdu->community = reinterpret_cast<u_char *>(
+        netsnmp_memdup_nt(community.constData(), size_t(community.size()),
+                          nullptr));
+    pdu->community_len = size_t(community.size());
 }
 
 }  // namespace
@@ -228,10 +260,11 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
         config.securityName = reinterpret_cast<char *>(
             netsnmp_memdup_nt(tm.constData(), size_t(tm.size()), nullptr));
         config.securityNameLen = int(tm.size());
-        config.securityLevel =
-            target.securityLevel >= 3 ? SNMP_SEC_LEVEL_AUTHPRIV
-            : target.securityLevel == 2 ? SNMP_SEC_LEVEL_AUTHNOPRIV
-                                        : SNMP_SEC_LEVEL_NOAUTH;
+        // TLS provides authentication and privacy; asking for less would
+        // make the agent's TSM reject the message (RFC 5591 s4.2.1), so
+        // the profile's level does not lower it (the snmp++ adapter
+        // forced AUTH_PRIV here too).
+        config.securityLevel = SNMP_SEC_LEVEL_AUTHPRIV;
     }
     config.peername = strdup(peer.toLatin1().constData());
     switch (target.version)
@@ -283,9 +316,12 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
             netsnmp_memdup_nt(name.constData(), size_t(name.size()),
                               nullptr));
         config.securityNameLen = int(name.size());
+        // The profile stores the level as its combo index: 0
+        // noAuthNoPriv, 1 authNoPriv, 2 authPriv (see EngineTarget).
+        // net-snmp's constants are 1/2/3, one higher.
         config.securityLevel =
-            target.securityLevel >= 3 ? SNMP_SEC_LEVEL_AUTHPRIV
-            : target.securityLevel == 2 ? SNMP_SEC_LEVEL_AUTHNOPRIV
+            target.securityLevel >= 2 ? SNMP_SEC_LEVEL_AUTHPRIV
+            : target.securityLevel == 1 ? SNMP_SEC_LEVEL_AUTHNOPRIV
                                         : SNMP_SEC_LEVEL_NOAUTH;
         config.securityModel = SNMP_SEC_MODEL_USM;
         if (!target.contextEngineId.isEmpty())
@@ -387,36 +423,10 @@ EngineStatus NetSnmpEngine::SendBlocking(const EnginePdu &request,
         }
     }
 
-    // A SET carries the write community: the open session's community
-    // swaps for the SET call and is restored afterwards (a bound
-    // session has one community slot).
-    const bool is_set = request.type == EnginePduType::Set;
-    QByteArray write_community;
-    u_char *saved_community = nullptr;
-    size_t saved_len = 0;
-    if (is_set && bound_.version != EngineVersion::V3)
-    {
-        write_community = bound_.writeCommunity.toUtf8();
-        netsnmp_session *live = snmp_sess_session(session_);
-        saved_community = live->community;
-        saved_len = live->community_len;
-        free(live->community);
-        live->community = reinterpret_cast<u_char *>(
-            netsnmp_memdup_nt(write_community.constData(),
-                              size_t(write_community.size()), nullptr));
-        live->community_len = size_t(write_community.size());
-    }
+    ApplyWriteCommunity(bound_, request, pdu);
 
     netsnmp_pdu *reply = nullptr;
     const int status = snmp_sess_synch_response(session_, pdu, &reply);
-
-    if (saved_community)
-    {
-        netsnmp_session *live = snmp_sess_session(session_);
-        free(live->community);
-        live->community = saved_community;
-        live->community_len = saved_len;
-    }
 
     if (status == STAT_SUCCESS && reply &&
         reply->command == SNMP_MSG_RESPONSE)
@@ -530,6 +540,7 @@ bool NetSnmpEngine::SendAsync(const EnginePdu &request, ResponseFn callback,
             return false;
         }
     }
+    ApplyWriteCommunity(bound_, request, pdu);
 
     // The library stamps the request id; the pending map keys on it.
     const int reqid = snmp_sess_send(session_, pdu);

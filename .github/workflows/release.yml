@@ -373,13 +373,19 @@ jobs:
       # macos-base builds CMAKE_PREFIX_PATH from this; Homebrew's qt is
       # keg-only, so without it find_package(Qt6) fails on a fresh runner.
       HOMEBREW_PREFIX: /opt/homebrew
-      PKG_CONFIG_PATH: /opt/homebrew/opt/net-snmp/lib/pkgconfig
+      # The net-snmp built from source below (Blumenthal AES included)
+      # wins over any Homebrew copy: pkg-config searches this first.
+      PKG_CONFIG_PATH: ${{ github.workspace }}/deps/lib/pkgconfig
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Homebrew dependencies
         run: |
-          brew install cmake ninja pkg-config qt net-snmp openssl@3
+          brew install cmake ninja pkg-config qt openssl@3
+
+      - name: net-snmp 5.9.5.2 (source, same as MSI and AppImage)
+        run: |
+          tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
 
       - name: Qt version guard
         run: |

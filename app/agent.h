@@ -224,10 +224,14 @@ protected:
     // maps the profile onto the engine-neutral target and binds the
     // engine (stage 1b-ii-1). No dialogs in the core, because the caller
     // may be a timer driven poll.
+    // `validate_oid` is false for the explicit-varbind requests: their OID
+    // field is empty because each varbind names its own (SendRequest
+    // validates those itself).
     bool SetupSingleUi(const QString &oid, SnmpB::EngineTarget *target,
-                       QString *error);
+                       QString *error, bool validate_oid = true);
     bool SetupSingle(AgentProfile *ap, int proto, const QString &oid,
-                     SnmpB::EngineTarget *target, QString *error);
+                     SnmpB::EngineTarget *target, QString *error,
+                     bool validate_oid = true);
 
     // The send/classify/render half shared by both single-GET paths,
     // carried by the engine's blocking round trip (stage 1b-ii-1). The

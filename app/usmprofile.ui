@@ -108,16 +108,6 @@
         </item>
         <item>
          <property name="text">
-          <string notr="true">3DES (legacy)</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string notr="true">IDEA (legacy)</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
           <string notr="true">AES128</string>
          </property>
         </item>
