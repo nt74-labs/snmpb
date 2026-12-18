@@ -62,7 +62,12 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
-    <release version="2.0.0" date="2026-12-16">
+    <release version="2.0.1" date="2026-12-18">
+      <description>
+        <p>Security and packaging update: stricter TLS and USM handling, safer net-snmp discovery and resource management, corrected third-party notices, reproducible package inputs and compatible preset-based release builds.</p>
+      </description>
+    </release>
+    <release version="2.0.0" date="2026-12-17">
       <description>
         <p>Qt 6 port, a single net-snmp 5.9 engine (queries, walks, traps and discovers over UDP, TCP and TLS from one library), OpenSSL-only crypto and a standard CMake build.</p>
       </description>

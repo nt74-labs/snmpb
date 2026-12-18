@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-18
+
+Security and packaging update to the 2.0.0 line.
+
+### Security
+
+- Enforce the TLS policy before connecting: verify certificates, identity and pin, stage certificate material in an owner-only tree, and re-verify the negotiated TLS version and pin after the net-snmp session opens.
+- Reload USM users on change, reject credential-store downgrade attempts and protect encrypted files from truncation.
+- Serialize net-snmp discovery calls on the GUI thread, encode varbinds without string parsing and free session and scratch resources on every path.
+- Cap MIB header reads, guard CSV/formula exports, and make the privileged-port helper strings extractable for translation.
+
+### Changed
+
+- Rebuilt all release packages from the 2.0.1 commit with matching corresponding-source archives and SHA-256 checksums.
+- Corrected third-party notices: OpenSSL and net-snmp on all platforms, GPL-3.0 text beside Qt LGPL, and MIT notices for both icon sets.
+- Pinned the AppImage runtime and Qt archives by SHA-256, added `ci-windows` and `macos-dmg-ci` presets, and aligned the release workflow with them.
+- Updated the Homebrew cask metadata and platform minimums; dropped the stale roadmap from the repository and corrected the documentation and manual.
+
 ## [2.0.0] - 2026-12-17
 
 ### Highlights and upgrading from 1.x

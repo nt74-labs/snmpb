@@ -429,10 +429,10 @@ if(Python3_Interpreter_FOUND)
 endif()
 # Why tests/tools has no CTest entries beyond the unit suite: the probes,
 # responders and golden dumps are manual instruments. Several need a live
-# agent on the lab network (snmp-echo-responder, the TLS/TCP probes) or a
+# agent on a test network (snmp-echo-responder, the TLS/TCP probes) or a
 # human reading the output (mibdump's diff), so a CTest wiring would either
 # flake on the runners or pass trivially. They are built and run by hand,
-# on the lab host, when a protocol change needs them.
+# on a test host, when a protocol change needs them.
 
 # Whole-tree dump used to diff two MIB compilers against each other.  Not a
 # test: it is the input to tools/mib-golden-diff.py, which is what decides

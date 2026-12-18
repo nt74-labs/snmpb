@@ -24,12 +24,11 @@ if(MSVC)
         # codepage, which is mojibake or C4819-as-error on a non-Western
         # install.
         /utf-8
-        # Conformance mode: the default accepts pre-C++11 MSVCExtensions the
-        # snmp++ headers do not exercise; turning it on now keeps the port
-        # honest.
+        # Conformance mode: reject pre-C++11 MSVC extensions so the build
+        # matches standard C++.
         /permissive-)
     target_compile_definitions(snmpb_warnings INTERFACE
-        # <windows.h> drags in winsock1 and the min/max macros; snmp++ and
+        # <windows.h> drags in winsock1 and the min/max macros; net-snmp and
         # tlssupport include winsock2.h themselves, and <algorithm>'s
         # std::min/max must not be eaten by a macro.
         WIN32_LEAN_AND_MEAN

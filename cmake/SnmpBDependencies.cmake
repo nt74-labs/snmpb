@@ -15,8 +15,9 @@ include_guard(GLOBAL)
 # tells users to point the build at locally built dependencies. Qt's package
 # configuration rewrites CMAKE_PREFIX_PATH while it is being found, so by the
 # time we get here the value CMake started with may no longer be in the list --
-# which used to make a fresh clone fail to find snmp++ unless `snmp++_DIR` was
-# passed by hand. Re-declare them here, once, before anything is looked up.
+# which used to make a fresh clone fail to find locally built dependencies
+# unless each `_DIR` hint was passed by hand. Re-declare them here, once,
+# before anything is looked up.
 if(DEFINED ENV{SNMPB_DEPS_PREFIX} AND NOT "$ENV{SNMPB_DEPS_PREFIX}" STREQUAL "")
     list(APPEND CMAKE_PREFIX_PATH "$ENV{SNMPB_DEPS_PREFIX}")
 endif()

@@ -259,12 +259,9 @@ target_include_directories(snmpb_netsnmpruntime
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # The agent simulator's notification sender (ADR 0010 stage 2):
-# widget-free, on net-snmp -- the first wire code in the application
-# that is not snmp++. The wire glue (agentsimsendwire) lives in its own
-# translation unit: snmp++ and net-snmp cannot share one (both define
-# the classic snmp_pdu structs). The headers forward-declare the
-# net-snmp types, so only the library's build and its users pull the
-# headers in.
+# widget-free, on net-snmp. The wire glue (agentsimsendwire) lives in its
+# own translation unit. The headers forward-declare the net-snmp types, so
+# only the library's build and its users pull the headers in.
 add_library(snmpb_agentsimsender STATIC
     agentsimsender.cpp
     agentsimsender.h

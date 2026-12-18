@@ -28,11 +28,6 @@ cask "snmpb" do
   # quarantine to cask downloads, so Gatekeeper will reject this unsigned
   # build until it is notarized; distribute the DMG directly in the meantime.
   # See docs/release.md.
-  livecheck do
-    url "https://github.com/nt74-labs/snmpb/releases"
-    regex(/SnmpB[._-]v?(\d+(?:\.\d+)+)[._-]macos[._-]/i)
-  end
-
   depends_on macos: :monterey
 
   # The bundle name is lowercase by design (CPack/productbuild output).
