@@ -50,7 +50,6 @@ ad-hoc signature.
 
 ```bash
 
-# Windows -> MSI
 # Windows -> MSI (CPack's WiX template allows same-version upgrades)
 cmake --preset windows-release && cmake --build --preset windows-release
 cmake --install build/windows-release --prefix dist/win
@@ -86,8 +85,8 @@ interactively.
 - [ ] git tag `v<version>`, annotated, on main
 - [ ] dispatch `.github/workflows/release.yml` from the Actions tab with
       that tag selected (the workflow is `workflow_dispatch` only). It turns
-      the tag into a draft release:
-      them, notes from the CHANGELOG. A `-rc` tag drafts from
+      the tag into a draft release with the artefacts and notes from the
+      CHANGELOG. A `-rc` tag drafts from
       `[Unreleased]`; a final tag needs its dated `## [<version>] -`
       section and no `[Unreleased]` left; the preflight refuses a tag
       that disagrees with `project()`, `vcpkg.json` or the AppStream

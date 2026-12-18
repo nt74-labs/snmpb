@@ -57,6 +57,8 @@ done
 : "${PREFIX:?no --prefix given}"
 [ ${#COMPONENTS[@]} -gt 0 ] || usage
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 BASE="https://download.qt.io/online/qtsdkrepository"
 PKG=$(basename "$REPO")
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/qt-archive-$PKG-XXXXXX")
@@ -164,7 +166,7 @@ for archive in "${ARCHIVES[@]}"; do
     echo "downloading $archive"
     curl -fsSL --retry 3 --max-time 600 "$url" -o "$archive"
 
-    manifest="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/qt-archive-sha256.txt"
+    manifest="$SCRIPT_DIR/qt-archive-sha256.txt"
     expected=$(awk -v k="$REPO/$archive" '$1 == k {print $2}' "$manifest")
     if [ -z "$expected" ]; then
         echo "no pinned sha256 for $REPO/$archive in $manifest" >&2
