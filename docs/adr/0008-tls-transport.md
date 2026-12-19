@@ -8,8 +8,9 @@
 ## Context
 
 ADR 0006 decided that TLS is a per-profile transport and that the engine's
-`TLSTM`/TSM implementation carries it. Phase 4 implements that decision. The
-work found that the 4.0.2 TLS client is not usable as shipped: like the TCP
+`TLSTM`/TSM implementation carries it. The TLS transport work implements
+that decision. The work found that the 4.0.2 TLS client is not usable as
+shipped: like the TCP
 client before it, it can answer from the previous connection, it blocks the
 caller, and its failures have no reason. TSM also exposes two correlation
 defects that only appear with a real agent. The fixes are small library
@@ -49,8 +50,8 @@ patches, in the same spirit as ADR 0007 and with the same upstream intent.
    the transport work, but the async path still depends on that correlation.
    The GUI therefore runs TLS requests synchronously and renders the reply
    through the same callback code. This is a deliberate, documented limit of
-   2.1, not a second transport implementation. The probe exercises the async
-   path as well.
+   this release, not a second transport implementation. The probe exercises
+   the async path as well.
 7. **DTLS stays out of scope**: 4.0.2 has no DTLS transport mapping.
 
 ## Rationale
@@ -95,8 +96,9 @@ patches, in the same spirit as ADR 0007 and with the same upstream intent.
   that discovers for itself must therefore set the target's engine ID
   (`UTarget::set_engine_id`) and may leave the PDU's context unset. The
   application does both steps itself (it needs `authPriv` for VACM during
-  discovery); `tls-probe` now does the same, having previously relied on the
-  cache entry patch 0005 correctly stopped writing.
-- TCP/TLS notification reception remains blocked upstream (Phase 5), and
+  discovery); the TLS probe used during this work now does the same,
+  having previously relied on the cache entry patch 0005 correctly stopped
+  writing.
+- TCP/TLS notification reception remains blocked upstream, and
   DTLS remains unsupported.
-- Reported upstream with `tests/tools/tls-probe` as the reproduction.
+- Reported upstream with the TLS probe used during this work as the reproduction.

@@ -67,8 +67,7 @@ version=${version:-${SNMPB_VERSION:-}}
 
 arch=$(uname -m)
 case "$arch" in
-    x86_64|aarch64) ;;
-    arm64) arch=aarch64 ;;
+    x86_64) ;;
     *) die "unsupported architecture: $arch" ;;
 esac
 

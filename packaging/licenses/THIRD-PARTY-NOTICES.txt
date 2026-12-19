@@ -26,9 +26,9 @@ OpenSSL
     Licence: Apache-2.0 (see OpenSSL.txt). All three artefacts bundle the
     OpenSSL shared libraries they were built against: vcpkg's
     x64-windows port on Windows, the Debian 12 system build in the
-    AppImage, and the Homebrew build in the macOS bundle. The Windows
-    and AppImage installs also bundle the OpenSSL legacy provider module
-    that SNMPv3 DES privacy needs.
+    AppImage, and the Homebrew build in the macOS bundle. All three
+    installs also bundle the OpenSSL legacy provider module that SNMPv3
+    DES privacy needs.
     Homepage: https://www.openssl.org
     Source availability: https://www.openssl.org/source/ (the exact
     version is recorded by the build pipeline that produced the

@@ -1,5 +1,5 @@
 # Patch files must be byte-identical in every working tree: git apply
 # matches context lines exactly, and a CRLF checkout (the Git-for-Windows
 # default) fails to apply against the LF sources the patches target --
-# seen as "patch failed" on windows-2022 CI for the net-snmp win32 build.
+# seen as "patch failed" on Windows net-snmp builds.
 *.patch -text

@@ -29,7 +29,7 @@ Two facts limit scope:
 
 1. **Transport is a property of an agent profile**, not a global preference:
    UDP (default), TCP, TLS. The trap listener gets its own transport setting
-   when a non-UDP listener exists (not in 2.1).
+   when a non-UDP listener exists (not in this release).
 2. **Request/response traffic uses the engine's transport mappings.** We do not
    open sockets, frame messages or retry on our own for GET/GETNEXT/GETBULK/
    SET/WALK. `Setup()` chooses `UdpAddress`, `TcpAddress` or `TlsAddress`; the
@@ -49,11 +49,10 @@ Two facts limit scope:
 5. **The security-name mapping is ours.** `TlsTmSecurityCallback` has no default
    implementation in the library; we implement SAN/CN mapping with a
    fingerprint fallback and reject an empty name, as RFC 6353 requires.
-6. **Notification reception stays UDP in 2.1.** TCP/TLS trap reception is not
+6. **Notification reception stays UDP in this release.** TCP/TLS trap reception is not
    only deferred: its server transports accept one inbound connection at a time,
    while a trap receiver needs one per sender. It is blocked on upstream
-   multi-connection support; the listener-list design and the precedents are in
-   the historical roadmap, Phase 5 (kept outside the repository).
+   multi-connection support; this remains a known limitation of the release.
 7. **DTLS is out of scope** until the library provides a DTLS transport
    mapping. We do not write a second TLS stack.
 8. **No forking or vendoring of snmp++ for transport work.** If a patch is
@@ -74,7 +73,7 @@ Two facts limit scope:
   passive observers and nothing else. Making the pinned-fingerprint case an
   explicit, visible choice keeps the default honest.
 - Deferring TCP/TLS trap reception keeps a large, unownable piece out of a
-  release whose other phases are small.
+  release whose other work is small.
 
 ## Consequences
 

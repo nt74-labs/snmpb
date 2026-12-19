@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// The varbind rendering layer (vbview.cpp, roadmap 12.4 step 1) is the
+// The varbind rendering layer (vbview.cpp) is the
 // engine's contract with every view: results table, trap log, MIB dialog.
 // These tests drive it with hand-built varbinds against the shipped MIB
 // tree -- the same modules the application loads -- and pin the behaviors

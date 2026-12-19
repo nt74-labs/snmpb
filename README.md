@@ -99,6 +99,8 @@ Windows recipe also sets the dependency paths shown there.
 | [docs/architecture.md](docs/architecture.md) | layering: transport, PDU engine, MIB model, UI |
 | [docs/adr/](docs/adr/) | architecture decision records |
 | [docs/release.md](docs/release.md) | release checklist |
+| [docs/mib-tree-design.md](docs/mib-tree-design.md) | MIB tree icons, metrics and object-details pane |
+| [docs/keyboard-audit.md](docs/keyboard-audit.md) | keyboard accessibility harness and audit results |
 
 The manual that ships inside the application (F1, or Help → Manual) is
 [app/manual/](app/manual/index.html) — the same task-structured pages the

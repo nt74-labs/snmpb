@@ -22,7 +22,7 @@ Windows MSI.
 | `CONTRIBUTING.md` | before committing: code style, licence headers, commit format |
 | `docs/architecture.md` | before touching more than one module |
 | `docs/adr/` | before changing the engine, transports, dependencies, licence or config locations |
-| `docs/adr/0010-single-snmp-engine.md` | the engine's design of record; earlier plans are kept in `docs/history/` |
+| `docs/adr/0010-single-snmp-engine.md` | the engine's design of record; release history is in `docs/history/` |
 | `docs/error-catalogue.md` | before changing a user-visible error string |
 | `CHANGELOG.md` | before releasing; every user-visible change gets an entry |
 
@@ -34,7 +34,7 @@ When a change makes an ADR or doc wrong, fix the doc in the same change.
 |---|---|
 | `app/` | the application; `agent.cpp` is the request engine, `netsnmptrapreceive.cpp` the notification listener, `netsnmp_backend.cpp` the MIB compiler adapter |
 | `tests/unit/` | Qt Test suites, run by `ctest` |
-| `tests/tools/` | test-support programs (`mibdump`, the SNMP echo responder used by the integration suites) |
+| `tests/tools/` | test-support instruments (`mibdump`, a manual whole-tree MIB dumper) |
 | `patches/net-snmp/` | win32 patches applied to the pinned upstream net-snmp tarball; the set has a README |
 | `tools/` | dependency build scripts, UI/keyboard audits, icon and MIB utilities |
 | `cmake/`, `CMakePresets.json` | build configuration; presets carry all options |

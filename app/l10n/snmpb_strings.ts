@@ -4,38 +4,38 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="162"/>
+        <location filename="../agent.cpp" line="191"/>
         <source>not listening</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="163"/>
+        <location filename="../agent.cpp" line="192"/>
         <source>reception disabled: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="165"/>
+        <location filename="../agent.cpp" line="194"/>
         <source>listening on %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="190"/>
-        <location filename="../agent.cpp" line="191"/>
+        <location filename="../agent.cpp" line="215"/>
+        <location filename="../agent.cpp" line="216"/>
         <source>Rejected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="192"/>
+        <location filename="../agent.cpp" line="217"/>
         <source>Unknown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="203"/>
+        <location filename="../agent.cpp" line="228"/>
         <source>Notification rejected: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="301"/>
+        <location filename="../agent.cpp" line="326"/>
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -43,15 +43,16 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="310"/>
-        <location filename="../agent.cpp" line="328"/>
-        <location filename="../agent.cpp" line="339"/>
-        <location filename="../agent.cpp" line="696"/>
+        <location filename="../agent.cpp" line="335"/>
+        <location filename="../agent.cpp" line="353"/>
+        <location filename="../agent.cpp" line="364"/>
+        <location filename="../agent.cpp" line="721"/>
+        <location filename="../agent.cpp" line="1917"/>
         <source>SnmpB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="320"/>
+        <location filename="../agent.cpp" line="345"/>
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -59,291 +60,292 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="333"/>
+        <location filename="../agent.cpp" line="358"/>
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="358"/>
-        <location filename="../agent.cpp" line="372"/>
+        <location filename="../agent.cpp" line="383"/>
+        <location filename="../agent.cpp" line="397"/>
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="712"/>
+        <location filename="../agent.cpp" line="741"/>
+        <location filename="../agent.cpp" line="1918"/>
         <source>The OID of this request is not valid: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="721"/>
+        <location filename="../agent.cpp" line="751"/>
         <source>The TLS profile &quot;%1&quot; requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="755"/>
+        <location filename="../agent.cpp" line="785"/>
         <source>The TLS settings of profile &quot;%1&quot; cannot be used: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="871"/>
+        <location filename="../agent.cpp" line="902"/>
         <source>Could not send the %1 request: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1678"/>
-        <location filename="../agent.cpp" line="1892"/>
+        <location filename="../agent.cpp" line="1709"/>
+        <location filename="../agent.cpp" line="1943"/>
         <source>Query started</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1712"/>
+        <location filename="../agent.cpp" line="1743"/>
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1300"/>
+        <location filename="../agent.cpp" line="1331"/>
         <source>The response contained no variable bindings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1497"/>
+        <location filename="../agent.cpp" line="1528"/>
         <source>OID not increasing: the walk stopped at %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1537"/>
+        <location filename="../agent.cpp" line="1568"/>
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1539"/>
+        <location filename="../agent.cpp" line="1570"/>
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="623"/>
+        <location filename="../agent.cpp" line="648"/>
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="645"/>
+        <location filename="../agent.cpp" line="670"/>
         <source>The agent profile &quot;%1&quot; no longer exists. Re-add it or remove this series from the poll.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="784"/>
+        <location filename="../agent.cpp" line="815"/>
         <source>The agent did not answer: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="798"/>
+        <location filename="../agent.cpp" line="829"/>
         <source>The agent refused the request: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="821"/>
+        <location filename="../agent.cpp" line="852"/>
         <source>End of MIB View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1006"/>
+        <location filename="../agent.cpp" line="1037"/>
         <source>INFORM not answered: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1622"/>
+        <location filename="../agent.cpp" line="1653"/>
         <source>%1: %2 %3, %4/s, %5 s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1629"/>
+        <location filename="../agent.cpp" line="1660"/>
         <source> - large result, Esc stops it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2171"/>
+        <location filename="../agent.cpp" line="2222"/>
         <source>Could not read the table: could not send %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2432"/>
+        <location filename="../agent.cpp" line="2486"/>
         <source>Collecting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2433"/>
+        <location filename="../agent.cpp" line="2487"/>
         <source>rows</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2464"/>
+        <location filename="../agent.cpp" line="2518"/>
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1107"/>
-        <location filename="../agent.cpp" line="1119"/>
-        <location filename="../agent.cpp" line="1142"/>
+        <location filename="../agent.cpp" line="1138"/>
+        <location filename="../agent.cpp" line="1150"/>
+        <location filename="../agent.cpp" line="1173"/>
         <source>Loading %1…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1255"/>
-        <location filename="../agent.cpp" line="2140"/>
+        <location filename="../agent.cpp" line="1286"/>
+        <location filename="../agent.cpp" line="2191"/>
         <source>Transport error: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1430"/>
+        <location filename="../agent.cpp" line="1461"/>
         <source>nothing at or below %1; the agent&apos;s next object is %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1460"/>
+        <location filename="../agent.cpp" line="1491"/>
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1464"/>
+        <location filename="../agent.cpp" line="1495"/>
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1469"/>
+        <location filename="../agent.cpp" line="1500"/>
         <source>table</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1471"/>
+        <location filename="../agent.cpp" line="1502"/>
         <source>table column</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1472"/>
+        <location filename="../agent.cpp" line="1503"/>
         <source>group</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1507"/>
+        <location filename="../agent.cpp" line="1538"/>
         <source>Walking</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1508"/>
+        <location filename="../agent.cpp" line="1539"/>
         <source>objects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1530"/>
+        <location filename="../agent.cpp" line="1561"/>
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1532"/>
+        <location filename="../agent.cpp" line="1563"/>
         <source>Finished: 0 object(s): %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1546"/>
+        <location filename="../agent.cpp" line="1577"/>
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1366"/>
+        <location filename="../agent.cpp" line="1397"/>
         <source>Set finished: %1 object(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1368"/>
+        <location filename="../agent.cpp" line="1399"/>
         <source>Set failed: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2027"/>
+        <location filename="../agent.cpp" line="2078"/>
         <source>Aborting: the selection is not a table or a row</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2038"/>
+        <location filename="../agent.cpp" line="2089"/>
         <source>Aborting: the table has no row</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2062"/>
+        <location filename="../agent.cpp" line="2113"/>
         <source>Instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2063"/>
+        <location filename="../agent.cpp" line="2114"/>
         <source>Collecting table objects…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2277"/>
+        <location filename="../agent.cpp" line="2331"/>
         <source>OID not increasing: the agent returned %1 again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2371"/>
-        <location filename="../agent.cpp" line="2399"/>
+        <location filename="../agent.cpp" line="2425"/>
+        <location filename="../agent.cpp" line="2453"/>
         <source>not available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2356"/>
+        <location filename="../agent.cpp" line="2410"/>
         <source>Could not read the table: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1240"/>
-        <location filename="../agent.cpp" line="2131"/>
+        <location filename="../agent.cpp" line="1271"/>
+        <location filename="../agent.cpp" line="2182"/>
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1259"/>
-        <location filename="../agent.cpp" line="2142"/>
+        <location filename="../agent.cpp" line="1290"/>
+        <location filename="../agent.cpp" line="2193"/>
         <source>No response received: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2458"/>
+        <location filename="../agent.cpp" line="2512"/>
         <source>Finished: %1 row(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2525"/>
+        <location filename="../agent.cpp" line="2579"/>
         <source>Select the table instance to query</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2648"/>
+        <location filename="../agent.cpp" line="2702"/>
         <source>Type the table instance to query</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2655"/>
+        <location filename="../agent.cpp" line="2709"/>
         <source>Type an Instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="815"/>
-        <location filename="../agent.cpp" line="1355"/>
-        <location filename="../agent.cpp" line="1442"/>
+        <location filename="../agent.cpp" line="846"/>
+        <location filename="../agent.cpp" line="1386"/>
+        <location filename="../agent.cpp" line="1473"/>
         <source>No Such Object</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="818"/>
-        <location filename="../agent.cpp" line="1357"/>
-        <location filename="../agent.cpp" line="1444"/>
+        <location filename="../agent.cpp" line="849"/>
+        <location filename="../agent.cpp" line="1388"/>
+        <location filename="../agent.cpp" line="1475"/>
         <source>No Such Instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2532"/>
+        <location filename="../agent.cpp" line="2586"/>
         <source>Select Instance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -352,388 +354,348 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
     <name>AgentProfile</name>
     <message>
         <location filename="../agentprofile.ui" line="94"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="714"/>
         <source>Profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="115"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="715"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="136"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="717"/>
         <source>Target SNMP Agent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="157"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="718"/>
         <source>Address/hostname</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="182"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="721"/>
         <source>Agent Port</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="231"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="733"/>
         <source>Timeout and Retries</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="252"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="734"/>
         <source>Timeout (sec)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="263"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="735"/>
         <source>Retries</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="303"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="738"/>
         <source>Select the SNMP version to use</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="306"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="740"/>
         <source>Supported SNMP Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="424"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="743"/>
         <source>Community strings specific to SNMPv1/v2c can be entered here</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="427"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="745"/>
         <source>Communities</source>
         <extracomment>This has nothing to do with online/offline groups of people; rather, this is SNMP specific term, designating a piece of text used roughly as a password (or more like, a hidden directory name).</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="458"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="747"/>
         <source>Read community</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="479"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="749"/>
         <source>Write community</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="22"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="713"/>
         <source>SNMP Agent Profiles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="193"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="722"/>
         <source>Transport</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="196"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="724"/>
         <source>UDP is the SNMP default. TCP is RFC 3430, for agents that do not accept datagrams (or that a firewall only passes as a stream).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="206"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="731"/>
         <source>UDP (RFC 3417), TCP (RFC 3430) or TLS over TCP (RFC 6353). TLS requires SNMPv3 with the Transport Security Model (TSM); the USM user fields do not apply.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="210"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="726"/>
         <source>UDP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="215"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="727"/>
         <source>TCP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="220"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="728"/>
         <source>TLS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="284"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="736"/>
         <source> s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="369"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="741"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;General Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="493"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="750"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;SNMPv1 / v2c Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="548"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="751"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;GETBULK Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="555"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="752"/>
         <source>GETBULK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../agentprofile.ui" line="596"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="753"/>
         <source>Non repeaters</source>
         <extracomment>this parameter is currently unused</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="603"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="754"/>
+        <location filename="../agentprofile.ui" line="606"/>
         <source>Max repetitions</source>
         <extracomment>this parameter is currently unused</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="645"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="755"/>
+        <location filename="../agentprofile.ui" line="651"/>
         <source>SNMPv3 context</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="676"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="756"/>
+        <location filename="../agentprofile.ui" line="682"/>
         <source>Context Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="687"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="757"/>
+        <location filename="../agentprofile.ui" line="693"/>
         <source>Context Engine ID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="704"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="758"/>
+        <location filename="../agentprofile.ui" line="710"/>
         <source>SNMPv3 user (USM)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="725"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="759"/>
+        <location filename="../agentprofile.ui" line="731"/>
         <source>Security Level</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="736"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="760"/>
+        <location filename="../agentprofile.ui" line="742"/>
         <source>Security Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="748"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="761"/>
+        <location filename="../agentprofile.ui" line="754"/>
         <source>noAuthNoPriv</source>
         <extracomment>no authentication, no privacy</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="753"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="762"/>
+        <location filename="../agentprofile.ui" line="759"/>
         <source>authNoPriv</source>
         <extracomment>authenticated plaintext (no privacy)</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="758"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="763"/>
+        <location filename="../agentprofile.ui" line="764"/>
         <source>authPriv</source>
         <extracomment>both authentication and privacy protection (traffic encryption)</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="772"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="765"/>
+        <location filename="../agentprofile.ui" line="778"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;SNMPv3 Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="814"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="766"/>
+        <location filename="../agentprofile.ui" line="820"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;TLS Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="821"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="767"/>
+        <location filename="../agentprofile.ui" line="827"/>
         <source>TLS is SNMPv3 with the Transport Security Model (RFC 5591): the certificate proves the identity, so no USM user is used. The security name below must match what the agent derives from this client certificate (net-snmp: certSecName; SNMP4J: the certificate mapping). Paths must be absolute.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="831"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="768"/>
+        <location filename="../agentprofile.ui" line="837"/>
         <source>Client certificate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="852"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="769"/>
+        <location filename="../agentprofile.ui" line="858"/>
         <source>Certificate (PEM)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="865"/>
-        <location filename="../agentprofile.ui" line="885"/>
-        <location filename="../agentprofile.ui" line="922"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="770"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="772"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="775"/>
+        <location filename="../agentprofile.ui" line="871"/>
+        <location filename="../agentprofile.ui" line="897"/>
+        <location filename="../agentprofile.ui" line="940"/>
         <source>…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="872"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="771"/>
+        <location filename="../agentprofile.ui" line="874"/>
+        <location filename="../agentprofile.ui" line="877"/>
+        <source>Choose the TLS certificate file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../agentprofile.ui" line="884"/>
         <source>Private key (PEM)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="892"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="773"/>
+        <location filename="../agentprofile.ui" line="900"/>
+        <location filename="../agentprofile.ui" line="903"/>
+        <source>Choose the TLS private key file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../agentprofile.ui" line="910"/>
         <source>Key passphrase</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="909"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="774"/>
+        <location filename="../agentprofile.ui" line="927"/>
         <source>Trust store (CA)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="929"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="776"/>
+        <location filename="../agentprofile.ui" line="943"/>
+        <location filename="../agentprofile.ui" line="946"/>
+        <source>Choose the TLS trust store (CA) file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../agentprofile.ui" line="953"/>
         <source>Security name (TSM)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="949"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="777"/>
+        <location filename="../agentprofile.ui" line="973"/>
         <source>Server verification</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="970"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="778"/>
+        <location filename="../agentprofile.ui" line="994"/>
         <source>Expected server identity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="980"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="779"/>
+        <location filename="../agentprofile.ui" line="1004"/>
         <source>profile address when empty</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="990"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="780"/>
+        <location filename="../agentprofile.ui" line="1014"/>
         <source>Minimum TLS version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="1001"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="781"/>
+        <location filename="../agentprofile.ui" line="1025"/>
         <source>TLS 1.2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="1006"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="782"/>
+        <location filename="../agentprofile.ui" line="1030"/>
         <source>TLS 1.3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="1014"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="784"/>
+        <location filename="../agentprofile.ui" line="1038"/>
         <source>Verify the server certificate identity</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="1024"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="785"/>
+        <location filename="../agentprofile.ui" line="1048"/>
         <source>Pinned SHA-256 fingerprint</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.ui" line="1034"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_agentprofile.h" line="786"/>
+        <location filename="../agentprofile.ui" line="1058"/>
         <source>optional; AA:BB:… or 64 hex digits</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="1066"/>
-        <location filename="../agentprofile.cpp" line="1091"/>
-        <location filename="../agentprofile.cpp" line="1124"/>
+        <location filename="../agentprofile.cpp" line="1108"/>
+        <location filename="../agentprofile.cpp" line="1133"/>
+        <location filename="../agentprofile.cpp" line="1166"/>
         <source>SnmpB error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="1067"/>
-        <location filename="../agentprofile.cpp" line="1092"/>
-        <location filename="../agentprofile.cpp" line="1125"/>
+        <location filename="../agentprofile.cpp" line="1109"/>
+        <location filename="../agentprofile.cpp" line="1134"/>
+        <location filename="../agentprofile.cpp" line="1167"/>
         <source>At least one protocol must be selected
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="1423"/>
+        <location filename="../agentprofile.cpp" line="1465"/>
         <source>The community must not be empty (RFC 3584 bounds it at 1..255 octets).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="1426"/>
+        <location filename="../agentprofile.cpp" line="1468"/>
         <source>The community is longer than 255 bytes on the wire (RFC 3584&apos;s bound; non-ASCII characters count more than one byte each).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="1431"/>
-        <location filename="../agentprofile.cpp" line="1552"/>
+        <location filename="../agentprofile.cpp" line="1473"/>
+        <location filename="../agentprofile.cpp" line="1594"/>
         <source>SnmpB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="1541"/>
+        <location filename="../agentprofile.cpp" line="1583"/>
         <source>The context engine ID must be an even number of hexadecimal digits (for example 80001f8880e9c1f96b132c0600000000).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="1546"/>
+        <location filename="../agentprofile.cpp" line="1588"/>
         <source>The context engine ID decodes to %1 octets but RFC 3411 bounds snmpEngineID at 5..32.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -741,90 +703,90 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 <context>
     <name>AgentProfileManager</name>
     <message>
-        <location filename="../agentprofile.cpp" line="184"/>
+        <location filename="../agentprofile.cpp" line="227"/>
         <source>&amp;New agent profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="187"/>
+        <location filename="../agentprofile.cpp" line="230"/>
         <source>&amp;Delete agent profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="214"/>
+        <location filename="../agentprofile.cpp" line="257"/>
         <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="421"/>
+        <location filename="../agentprofile.cpp" line="464"/>
         <source>agent profiles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="431"/>
+        <location filename="../agentprofile.cpp" line="474"/>
         <source>SnmpB could not save the agent profiles: the operating system&apos;s credential store could not be reached, for example because the keyring is locked. Nothing was written; the profiles on disk are unchanged.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="494"/>
+        <location filename="../agentprofile.cpp" line="537"/>
         <source>Agent profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="504"/>
+        <location filename="../agentprofile.cpp" line="547"/>
         <source>TLS profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="505"/>
-        <location filename="../agentprofile.cpp" line="995"/>
+        <location filename="../agentprofile.cpp" line="548"/>
+        <location filename="../agentprofile.cpp" line="1037"/>
         <source>Profile &quot;%1&quot; cannot be used yet:
 
 %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="729"/>
+        <location filename="../agentprofile.cpp" line="772"/>
         <source>Select the TLS client certificate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="730"/>
+        <location filename="../agentprofile.cpp" line="773"/>
         <source>PEM files (*.pem *.crt *.cer);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="737"/>
+        <location filename="../agentprofile.cpp" line="780"/>
         <source>Select the TLS client private key</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="738"/>
+        <location filename="../agentprofile.cpp" line="781"/>
         <source>PEM files (*.pem *.key);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="745"/>
+        <location filename="../agentprofile.cpp" line="788"/>
         <source>Select the TLS trust store (a CA file, or type a directory)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="746"/>
+        <location filename="../agentprofile.cpp" line="789"/>
         <source>PEM files (*.pem *.crt);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="751"/>
+        <location filename="../agentprofile.cpp" line="794"/>
         <source>Actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="983"/>
+        <location filename="../agentprofile.cpp" line="1025"/>
         <source>(unnamed profile)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="1002"/>
+        <location filename="../agentprofile.cpp" line="1044"/>
         <source>Profile &quot;%1&quot; has an invalid port &quot;%2&quot;.
 
 A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for notifications.</source>
@@ -1163,8 +1125,8 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="381"/>
-        <location filename="../agentsimulator.cpp" line="1155"/>
-        <location filename="../agentsimulator.cpp" line="1241"/>
+        <location filename="../agentsimulator.cpp" line="1169"/>
+        <location filename="../agentsimulator.cpp" line="1255"/>
         <source>Send</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1329,107 +1291,107 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="768"/>
+        <location filename="../agentsimulator.cpp" line="773"/>
         <source>TLS connection from %1:%2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="778"/>
+        <location filename="../agentsimulator.cpp" line="783"/>
         <source>TLS %1:%2: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="811"/>
+        <location filename="../agentsimulator.cpp" line="816"/>
         <source>Requests: %1, answered: %2, dropped: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="870"/>
+        <location filename="../agentsimulator.cpp" line="884"/>
         <source>tcp: malformed BER header, connection closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="872"/>
+        <location filename="../agentsimulator.cpp" line="886"/>
         <source>tcp: not an SNMP message (tag %1, length %2), connection closed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1001"/>
+        <location filename="../agentsimulator.cpp" line="1015"/>
         <source>The trap OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1011"/>
+        <location filename="../agentsimulator.cpp" line="1025"/>
         <source>The enterprise OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1034"/>
+        <location filename="../agentsimulator.cpp" line="1048"/>
         <source>The USM user %1 is not in the application&apos;s user table (USM Profiles).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1070"/>
+        <location filename="../agentsimulator.cpp" line="1084"/>
         <source>The payload line %1 is not OID=type:value.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1080"/>
+        <location filename="../agentsimulator.cpp" line="1094"/>
         <source>The payload OID %1 is neither numeric dotted form nor a name in the loaded MIBs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1135"/>
+        <location filename="../agentsimulator.cpp" line="1149"/>
         <source>Inform request %1 acknowledged</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1138"/>
+        <location filename="../agentsimulator.cpp" line="1152"/>
         <source>Inform request %1 timed out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1141"/>
+        <location filename="../agentsimulator.cpp" line="1155"/>
         <source>Inform request %1 could not be sent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1164"/>
+        <location filename="../agentsimulator.cpp" line="1178"/>
         <source>Cannot send: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1172"/>
+        <location filename="../agentsimulator.cpp" line="1186"/>
         <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1182"/>
+        <location filename="../agentsimulator.cpp" line="1196"/>
         <source>Burst finished: %1 sent, %2 dropped of %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1193"/>
+        <location filename="../agentsimulator.cpp" line="1207"/>
         <source>Notification %1: dropped on purpose</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1206"/>
+        <location filename="../agentsimulator.cpp" line="1220"/>
         <source>Notification %1: could not be built: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1208"/>
+        <location filename="../agentsimulator.cpp" line="1222"/>
         <source>Burst aborted after %1 sent, %2 dropped</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1215"/>
+        <location filename="../agentsimulator.cpp" line="1229"/>
         <source>Notification %1: send failed: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimulator.cpp" line="1221"/>
+        <location filename="../agentsimulator.cpp" line="1235"/>
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1460,81 +1422,91 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../discovery.cpp" line="279"/>
+        <location filename="../discovery.cpp" line="378"/>
         <source>&amp;Add agent(s) to profile list</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="678"/>
+        <location filename="../discovery.cpp" line="795"/>
         <source>Actions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="757"/>
+        <location filename="../discovery.cpp" line="876"/>
         <source>Agent profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="758"/>
+        <location filename="../discovery.cpp" line="877"/>
         <source>Select a valid agent profile before starting a discovery</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="806"/>
+        <location filename="../discovery.cpp" line="925"/>
         <source>&quot;From&quot; address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="807"/>
-        <location filename="../discovery.cpp" line="820"/>
+        <location filename="../discovery.cpp" line="926"/>
+        <location filename="../discovery.cpp" line="939"/>
         <source>Invalid Address: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="819"/>
+        <location filename="../discovery.cpp" line="938"/>
         <source>&quot;To&quot; address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="834"/>
+        <location filename="../discovery.cpp" line="953"/>
         <source>IP version mismatch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="835"/>
+        <location filename="../discovery.cpp" line="954"/>
         <source>IP address version mismatch: %1 -&gt; %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="848"/>
-        <location filename="../discovery.cpp" line="874"/>
+        <location filename="../discovery.cpp" line="967"/>
+        <location filename="../discovery.cpp" line="993"/>
         <source>IP transport</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="849"/>
+        <location filename="../discovery.cpp" line="968"/>
         <source>IPv4 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="863"/>
-        <location filename="../discovery.cpp" line="901"/>
+        <location filename="../discovery.cpp" line="982"/>
+        <location filename="../discovery.cpp" line="1020"/>
         <source>Invalid address range</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="864"/>
+        <location filename="../discovery.cpp" line="983"/>
         <source>&apos;To address&apos; must be greater than &apos;From address&apos;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="875"/>
+        <location filename="../discovery.cpp" line="994"/>
         <source>IPv6 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="902"/>
+        <location filename="../discovery.cpp" line="1021"/>
         <source>&apos;To address&apos; must be greater than &apos;From address&apos; with a range no larger than 2^64 addresses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1036"/>
+        <source>Discovery range too large</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1037"/>
+        <source>The selected range covers %1 addresses; the limit is %2. Narrow the range and try again.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1542,49 +1514,41 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <name>FindDialog</name>
     <message>
         <location filename="../find.ui" line="16"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_find.h" line="146"/>
         <source>Find Text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../find.ui" line="54"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_find.h" line="147"/>
         <source>F&amp;ind:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../find.ui" line="85"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_find.h" line="148"/>
         <source>Options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../find.ui" line="106"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_find.h" line="149"/>
         <source>&amp;Whole words only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../find.ui" line="113"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_find.h" line="150"/>
         <source>Case &amp;sensitive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../find.ui" line="120"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_find.h" line="151"/>
         <source>Search &amp;backward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../find.ui" line="174"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_find.h" line="153"/>
         <source>&amp;Find Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../find.ui" line="164"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_find.h" line="152"/>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1593,25 +1557,21 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <name>GotoLineDialog</name>
     <message>
         <location filename="../gotoline.ui" line="16"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_gotoline.h" line="108"/>
         <source>Go to Line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gotoline.ui" line="37"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_gotoline.h" line="109"/>
         <source>&amp;Line:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gotoline.ui" line="112"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_gotoline.h" line="111"/>
         <source>&amp;Go to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../gotoline.ui" line="100"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_gotoline.h" line="110"/>
         <source>&amp;Cancel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1686,814 +1646,677 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <name>MainW</name>
     <message>
         <location filename="../mainw.ui" line="114"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1221"/>
         <source>Remote SNMP Agent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="295"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1231"/>
         <source>Query Results</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="442"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1234"/>
         <source>Verification log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="471"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1264"/>
         <source>Discovery</source>
         <extracomment>Scan, probing, IP range search</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="492"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1236"/>
         <source>Options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="513"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1237"/>
         <source>secs.</source>
         <extracomment>abbreviated &quot;seconds&quot;</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="544"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1239"/>
         <source>Use probe packet for SNMPv3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="563"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1240"/>
         <source>Use settings from SNMP Agent profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="661"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1248"/>
         <source>Scan range</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="736"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1249"/>
         <source>To address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="747"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1250"/>
         <source>From address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="783"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1252"/>
         <source>Local subnet(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="800"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1253"/>
         <source>IP networks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="823"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1261"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="828"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1260"/>
         <source>Address/Port</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="833"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1259"/>
         <source>Protocol</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="843"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1257"/>
         <source>Contact Person</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="848"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1256"/>
         <source>System Location</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="853"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1255"/>
         <source>System Description</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="870"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1262"/>
         <source>Abort</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="887"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1263"/>
         <source>Scan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="35"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1097"/>
         <source>SnmpB — SNMP MIB Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="28"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1096"/>
         <source>SnmpB - SNMP MIB Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="67"/>
         <location filename="../mainw.ui" line="218"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1229"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1232"/>
         <source>MIB tree</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="185"/>
         <location filename="../mainw.ui" line="188"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1224"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1227"/>
         <source>SNMP agent settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="261"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1230"/>
         <source>Object details</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="315"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1235"/>
         <source>MIB Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="358"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1233"/>
         <source>Loaded MIB module</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="533"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1238"/>
         <source>Timeout per protocol version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="628"/>
         <location filename="../mainw.ui" line="631"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1243"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1246"/>
         <source>Discovery agent settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="838"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1258"/>
         <source>Uptime</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="912"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1278"/>
         <source>Trap Receiver</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="955"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1265"/>
         <source>Trap log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="976"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1275"/>
         <source>#</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="981"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1274"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="986"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1273"/>
         <source>Time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="991"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1272"/>
         <source>Timestamp</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="996"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1271"/>
         <source>Notification Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1001"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1270"/>
         <source>Message Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1006"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1269"/>
         <source>Version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1011"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1268"/>
         <source>Agent Address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1016"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1267"/>
         <source>Agent Port</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1346"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1292"/>
         <source>&amp;Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1353"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1293"/>
         <source>&amp;Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1358"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1294"/>
         <source>&amp;Bookmarks</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1365"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1295"/>
         <source>Po&amp;lls</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1396"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1098"/>
         <source>&amp;New MIB Module…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1411"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1103"/>
         <source>&amp;Open MIB Module…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1426"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1108"/>
         <source>&amp;Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1441"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1113"/>
         <source>Save &amp;As…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1456"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1118"/>
         <source>Export &amp;Traps…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1501"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1133"/>
         <source>&amp;About SnmpB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1512"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1138"/>
         <source>&amp;Reload MIB Index</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1515"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1140"/>
         <source>F5</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1518"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1143"/>
         <source>Re-read the MIB search paths and rebuild the MIB tree</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1523"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1145"/>
         <source>&amp;Import MIBs…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1526"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1147"/>
         <source>Ctrl+I</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1529"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1150"/>
         <source>Copy vendor MIB files into the library and load them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1534"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1152"/>
         <source>MIB &amp;Library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1537"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1154"/>
         <source>List every indexed MIB module</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1542"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1156"/>
         <source>&amp;Check Syntax</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1545"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1158"/>
         <source>Run the structural checks and list every finding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1550"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1160"/>
         <source>&amp;Format Document</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1553"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1162"/>
         <source>Re-indent the module the way the RFCs lay it out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1562"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1164"/>
         <source>&amp;Verify MIB Syntax</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1565"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1166"/>
         <source>Ctrl+Shift+V</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1570"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1168"/>
         <source>&amp;Extract MIB Module from RFC…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1575"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1169"/>
         <source>&amp;Agent Profiles…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1580"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1170"/>
         <source>&amp;MIB Tree</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1585"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1171"/>
         <source>MIB M&amp;odules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1590"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1172"/>
         <source>MIB &amp;Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1595"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1173"/>
         <source>&amp;Discovery</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1600"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1174"/>
         <source>Trap &amp;Receiver</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1605"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1175"/>
         <source>&amp;Log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1625"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1179"/>
         <source>&amp;Polls</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1640"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1182"/>
         <source>E&amp;xpand All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1645"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1183"/>
         <source>&amp;Collapse All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1650"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1184"/>
         <source>&amp;Keyboard Shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1660"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1186"/>
         <source>About &amp;Qt</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1665"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1187"/>
         <source>SNMPv3 &amp;USM Profiles…</source>
         <extracomment>&quot;USM Profiles&quot; are just accounts, username-password pairs</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1683"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1190"/>
         <source>&amp;Preferences…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1688"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1191"/>
         <source>&amp;Go to Line…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1703"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1196"/>
         <source>Find in Results</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1706"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1198"/>
         <source>Ctrl+Shift+F</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1715"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1200"/>
         <source>&amp;Find…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1727"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1204"/>
         <source>&amp;Replace…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1735"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1208"/>
         <source>Find &amp;Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1738"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1209"/>
         <source>Find Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1749"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1216"/>
         <source>&amp;Multiple Variable Bindings…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1757"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1217"/>
         <source>&amp;Stop Walk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1047"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1276"/>
         <source>Trap content</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1093"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1277"/>
         <source>Trap info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1129"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1286"/>
         <source>Log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1167"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1279"/>
         <source>Enable SNMP stack logging</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1180"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1280"/>
         <source>Logging levels</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1201"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1281"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1214"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1282"/>
         <source>Warning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1227"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1283"/>
         <source>Event</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1240"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1284"/>
         <source>Info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1253"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1285"/>
         <source>Debug</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1303"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1288"/>
         <source>&amp;Edit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1315"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1289"/>
         <source>&amp;View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1329"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1290"/>
         <source>&amp;Operations</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1372"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1296"/>
         <source>&amp;Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1334"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1291"/>
         <source>&amp;Tools</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1292"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1287"/>
         <source>&amp;File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1399"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1099"/>
         <source>New</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1402"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1101"/>
         <source>Ctrl+N</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1414"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1104"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1417"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1106"/>
         <source>Ctrl+O</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1429"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1109"/>
         <source>Save</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1432"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1111"/>
         <source>Ctrl+S</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1444"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1114"/>
         <source>Save As</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1459"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1119"/>
         <source>Export Traps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1471"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1123"/>
         <source>Export &amp;Query Results…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1474"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1124"/>
         <source>Export Query Results</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1486"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1128"/>
         <source>E&amp;xit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1489"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1129"/>
         <source>Exit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1504"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1134"/>
         <source>About</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1610"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1176"/>
         <source>&amp;Watches</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1615"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1177"/>
         <source>&amp;Bookmark This OID…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1620"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1178"/>
         <source>&amp;Manage Bookmarks…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1630"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1180"/>
         <source>&amp;Create Poll…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1635"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1181"/>
         <source>&amp;Manage Polls…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1655"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1185"/>
         <source>&amp;Manual</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1670"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1188"/>
         <source>SnmpB Agent &amp;Simulator…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1678"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1189"/>
         <source>Listen for &amp;Traps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1700"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1195"/>
         <source>Find in Res&amp;ults…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1730"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1206"/>
         <source>Ctrl+R</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1691"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1193"/>
         <source>Ctrl+G</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1718"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1202"/>
         <source>Ctrl+F</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1741"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1211"/>
         <source>Find next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1744"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1214"/>
         <source>F3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1760"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_mainw.h" line="1219"/>
         <source>Esc</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2501,32 +2324,32 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>ManualBrowser</name>
     <message>
-        <location filename="../manualhelp.cpp" line="213"/>
+        <location filename="../manualhelp.cpp" line="216"/>
         <source>SnmpB Manual</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="230"/>
+        <location filename="../manualhelp.cpp" line="233"/>
         <source>Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="237"/>
+        <location filename="../manualhelp.cpp" line="240"/>
         <source>Go back one page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="243"/>
+        <location filename="../manualhelp.cpp" line="246"/>
         <source>Forward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="247"/>
+        <location filename="../manualhelp.cpp" line="250"/>
         <source>Go forward one page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="307"/>
+        <location filename="../manualhelp.cpp" line="310"/>
         <source>Contents</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2694,430 +2517,440 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>MibEditor</name>
     <message>
-        <location filename="../mibeditor.cpp" line="414"/>
+        <location filename="../mibeditor.cpp" line="415"/>
         <source>%1 *</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="416"/>
+        <location filename="../mibeditor.cpp" line="417"/>
         <source>%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="667"/>
+        <location filename="../mibeditor.cpp" line="674"/>
         <source>SnmpB: Open MIB File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="668"/>
+        <location filename="../mibeditor.cpp" line="675"/>
         <source>Cannot open file %1: %2.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="688"/>
+        <location filename="../mibeditor.cpp" line="695"/>
         <source>Open File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="748"/>
-        <location filename="../mibeditor.cpp" line="758"/>
-        <location filename="../mibeditor.cpp" line="778"/>
+        <location filename="../mibeditor.cpp" line="769"/>
+        <location filename="../mibeditor.cpp" line="779"/>
+        <location filename="../mibeditor.cpp" line="799"/>
         <source>SnmpB: Save MIB File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="799"/>
+        <location filename="../mibeditor.cpp" line="820"/>
         <source>Error </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="805"/>
+        <location filename="../mibeditor.cpp" line="826"/>
         <source>Warning </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="813"/>
+        <location filename="../mibeditor.cpp" line="834"/>
         <source>Info </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="827"/>
+        <location filename="../mibeditor.cpp" line="848"/>
         <source>(level %1), line %2: [%3] %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="32"/>
+        <location filename="../mibeditor.cpp" line="33"/>
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.MIB *.TXT *.MY);;All Files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="134"/>
-        <location filename="../mibeditor.cpp" line="366"/>
+        <location filename="../mibeditor.cpp" line="135"/>
+        <location filename="../mibeditor.cpp" line="367"/>
         <source>MIB Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="180"/>
+        <location filename="../mibeditor.cpp" line="181"/>
         <source>&amp;File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="191"/>
+        <location filename="../mibeditor.cpp" line="192"/>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="196"/>
+        <location filename="../mibeditor.cpp" line="197"/>
         <source>&amp;Edit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="201"/>
+        <location filename="../mibeditor.cpp" line="202"/>
         <source>&amp;Undo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="205"/>
+        <location filename="../mibeditor.cpp" line="206"/>
         <source>&amp;Redo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="211"/>
+        <location filename="../mibeditor.cpp" line="212"/>
         <source>Cu&amp;t</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="215"/>
+        <location filename="../mibeditor.cpp" line="216"/>
         <source>&amp;Copy</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="219"/>
+        <location filename="../mibeditor.cpp" line="220"/>
         <source>&amp;Paste</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="241"/>
+        <location filename="../mibeditor.cpp" line="242"/>
         <source>Toggle &amp;Comment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="243"/>
+        <location filename="../mibeditor.cpp" line="244"/>
         <source>&amp;Duplicate Line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="245"/>
+        <location filename="../mibeditor.cpp" line="246"/>
         <source>De&amp;lete Line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="247"/>
+        <location filename="../mibeditor.cpp" line="248"/>
         <source>Move Line &amp;Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="249"/>
+        <location filename="../mibeditor.cpp" line="250"/>
         <source>Move Line Do&amp;wn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="251"/>
+        <location filename="../mibeditor.cpp" line="252"/>
         <source>&amp;Indent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="253"/>
+        <location filename="../mibeditor.cpp" line="254"/>
         <source>Unin&amp;dent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="267"/>
+        <location filename="../mibeditor.cpp" line="268"/>
         <source>&amp;Complete Symbol</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="272"/>
+        <location filename="../mibeditor.cpp" line="273"/>
         <source>&amp;View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="275"/>
+        <location filename="../mibeditor.cpp" line="276"/>
         <source>Zoom &amp;In</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="276"/>
+        <location filename="../mibeditor.cpp" line="277"/>
         <source>Zoom &amp;Out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="277"/>
+        <location filename="../mibeditor.cpp" line="278"/>
         <source>&amp;Reset Zoom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="278"/>
+        <location filename="../mibeditor.cpp" line="279"/>
         <source>&amp;Word Wrap</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="288"/>
+        <location filename="../mibeditor.cpp" line="289"/>
         <source>&amp;MIB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="342"/>
-        <location filename="../mibeditor.cpp" line="362"/>
+        <location filename="../mibeditor.cpp" line="343"/>
+        <location filename="../mibeditor.cpp" line="363"/>
         <source>Untitled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="349"/>
+        <location filename="../mibeditor.cpp" line="350"/>
         <source> [read-only]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="354"/>
+        <location filename="../mibeditor.cpp" line="355"/>
         <source>%1 — MIB Editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="367"/>
+        <location filename="../mibeditor.cpp" line="368"/>
         <source>%1 has unsaved changes.
 
 Save them before closing?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="590"/>
-        <source>Replace All</source>
+        <location filename="../mibeditor.cpp" line="410"/>
+        <source>UNTITLED-MIB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../mibeditor.cpp" line="591"/>
+        <source>Replace All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibeditor.cpp" line="592"/>
         <source>Replace All cannot run backward when the replacement contains the search text: it would keep finding the text it just inserted. Search forward instead, or use a replacement that does not contain the search text.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="749"/>
+        <location filename="../mibeditor.cpp" line="722"/>
+        <source>The MIB text could not be written.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibeditor.cpp" line="770"/>
         <source>%1 is read-only.
 
 Save a copy into your MIB collection instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="759"/>
-        <location filename="../mibeditor.cpp" line="779"/>
+        <location filename="../mibeditor.cpp" line="780"/>
+        <location filename="../mibeditor.cpp" line="800"/>
         <source>Cannot save file %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="770"/>
+        <location filename="../mibeditor.cpp" line="791"/>
         <source>Save As…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="823"/>
+        <location filename="../mibeditor.cpp" line="844"/>
         <source>(level %1), line %2: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="841"/>
+        <location filename="../mibeditor.cpp" line="862"/>
         <source>Save the module first: verification reads the file from disk.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="851"/>
+        <location filename="../mibeditor.cpp" line="872"/>
         <source>Starting MIB verification…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibverify.cpp" line="44"/>
+        <location filename="../mibverify.cpp" line="50"/>
         <source>The MIB verifier could not complete its check.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibverify.cpp" line="53"/>
+        <location filename="../mibverify.cpp" line="59"/>
         <source>The MIB verifier returned an unreadable result.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibverify.cpp" line="67"/>
+        <location filename="../mibverify.cpp" line="73"/>
         <source>The MIB compiler produced no module from this file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="861"/>
+        <location filename="../mibeditor.cpp" line="882"/>
         <source>Verification complete. %1, %2, %3</source>
         <extracomment>%1, %2, %3 are placeholders for pluralized num. of errors, warnings, infos</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="862"/>
+        <location filename="../mibeditor.cpp" line="883"/>
         <source>%n errors</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="863"/>
+        <location filename="../mibeditor.cpp" line="884"/>
         <source>%n warnings</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="864"/>
+        <location filename="../mibeditor.cpp" line="885"/>
         <source>%n infos</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="973"/>
+        <location filename="../mibeditor.cpp" line="994"/>
         <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1015"/>
+        <location filename="../mibeditor.cpp" line="1036"/>
         <source>Lint: no problems</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1016"/>
+        <location filename="../mibeditor.cpp" line="1037"/>
         <source>Structural checks: braces, strings, IMPORTS, OID parents, keyword values. &quot;Verify MIB&quot; runs the real compiler on the saved file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1022"/>
+        <location filename="../mibeditor.cpp" line="1043"/>
         <source>%n note(s) -- press F7 to list them.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1027"/>
+        <location filename="../mibeditor.cpp" line="1048"/>
         <source>Lint: %n problem(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1037"/>
+        <location filename="../mibeditor.cpp" line="1058"/>
         <source>First: line %1 — %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1050"/>
+        <location filename="../mibeditor.cpp" line="1071"/>
         <source>Syntax check: no problems found.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1052"/>
+        <location filename="../mibeditor.cpp" line="1073"/>
         <source>Structural checks only. &quot;Verify MIB&quot; compiles the saved file with net-snmp for the authoritative answer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1067"/>
+        <location filename="../mibeditor.cpp" line="1088"/>
         <source>Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1072"/>
+        <location filename="../mibeditor.cpp" line="1093"/>
         <source>Warning</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1076"/>
+        <location filename="../mibeditor.cpp" line="1097"/>
         <source>Info</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1081"/>
+        <location filename="../mibeditor.cpp" line="1102"/>
         <source>%1, line %2: %3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1091"/>
+        <location filename="../mibeditor.cpp" line="1112"/>
         <source>%1 errors, %2 warnings, %3 infos</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1136"/>
+        <location filename="../mibeditor.cpp" line="1157"/>
         <source>Open RFC file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1137"/>
+        <location filename="../mibeditor.cpp" line="1158"/>
         <source>RFC files (*.txt);;All Files (*.*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1144"/>
-        <location filename="../mibeditor.cpp" line="1160"/>
-        <location filename="../mibeditor.cpp" line="1168"/>
-        <location filename="../mibeditor.cpp" line="1202"/>
-        <location filename="../mibeditor.cpp" line="1218"/>
-        <location filename="../mibeditor.cpp" line="1246"/>
-        <location filename="../mibeditor.cpp" line="1373"/>
+        <location filename="../mibeditor.cpp" line="1165"/>
+        <location filename="../mibeditor.cpp" line="1181"/>
+        <location filename="../mibeditor.cpp" line="1189"/>
+        <location filename="../mibeditor.cpp" line="1223"/>
+        <location filename="../mibeditor.cpp" line="1242"/>
+        <location filename="../mibeditor.cpp" line="1270"/>
+        <location filename="../mibeditor.cpp" line="1397"/>
         <source>SnmpB: Extract MIB from RFC</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1145"/>
+        <location filename="../mibeditor.cpp" line="1166"/>
         <source>Cannot read file %1: %2
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1156"/>
+        <location filename="../mibeditor.cpp" line="1177"/>
         <source>Select a destination folder for MIB modules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1161"/>
+        <location filename="../mibeditor.cpp" line="1182"/>
         <source>No directory selected. Aborting.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1169"/>
+        <location filename="../mibeditor.cpp" line="1190"/>
         <source>Directory not writable by this user. Aborting.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1203"/>
+        <location filename="../mibeditor.cpp" line="1224"/>
         <source>Cannot create file %1: %2. Abort.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1219"/>
+        <location filename="../mibeditor.cpp" line="1243"/>
         <source>The file %1 already exists.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1221"/>
+        <location filename="../mibeditor.cpp" line="1245"/>
         <source>Overwrite</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1223"/>
+        <location filename="../mibeditor.cpp" line="1247"/>
         <source>Skip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1247"/>
+        <location filename="../mibeditor.cpp" line="1271"/>
         <source>Cannot create file %1: %2. Skipping.
 </source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibeditor.cpp" line="1375"/>
+        <location filename="../mibeditor.cpp" line="1399"/>
         <source>%n MIB module(s) have been extracted. The following MIB modules were created: %1</source>
         <extracomment>%n is the number of MIBs for pluralization; %1 is multiline list of that many filenames.</extracomment>
         <translation type="unfinished">
@@ -3125,7 +2958,7 @@ Save a copy into your MIB collection instead.</source>
         </translation>
     </message>
     <message>
-        <location filename="../mibeditor.cpp" line="1393"/>
+        <location filename="../mibeditor.cpp" line="1417"/>
         <source>Line: %1, Col: %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3678,43 +3511,98 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibSelection</name>
     <message>
-        <location filename="../mibselection.cpp" line="32"/>
+        <location filename="../mibselection.cpp" line="41"/>
         <source>&lt;b&gt;OID:&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="44"/>
+        <location filename="../mibselection.cpp" line="53"/>
         <source>&lt;b&gt;Syntax:&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="76"/>
+        <location filename="../mibselection.cpp" line="58"/>
+        <source>Integer32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="59"/>
+        <source>UInteger32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="60"/>
+        <source>Counter32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="61"/>
+        <source>Gauge32</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="62"/>
+        <source>Octet String</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="63"/>
+        <source>Bits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="64"/>
+        <source>Object Identifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="65"/>
+        <source>Counter64</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="66"/>
+        <source>Timeticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="67"/>
+        <source>IP address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="68"/>
+        <source>Opaque</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../mibselection.cpp" line="85"/>
         <source>&lt;b&gt;Value:&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="226"/>
-        <location filename="../mibselection.cpp" line="259"/>
+        <location filename="../mibselection.cpp" line="235"/>
+        <location filename="../mibselection.cpp" line="268"/>
         <source>MIB Operation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="227"/>
+        <location filename="../mibselection.cpp" line="236"/>
         <source>Select an object in the MIB tree or a result row first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="410"/>
+        <location filename="../mibselection.cpp" line="419"/>
         <source>&lt;br&gt;&lt;b&gt;Range:&lt;/b&gt; </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="413"/>
+        <location filename="../mibselection.cpp" line="422"/>
         <source>%1 .. %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../mibselection.cpp" line="423"/>
+        <location filename="../mibselection.cpp" line="432"/>
         <source>&lt;br&gt;&lt;b&gt;&lt;font color=red&gt;WARNING: object is not writable!&lt;/font&gt;&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4227,72 +4115,72 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="728"/>
+        <location filename="../pollpanel.cpp" line="733"/>
         <source>The agent answered with a value that is not a number (%1). Only counters, gauges, integers and time ticks can be charted.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="830"/>
+        <location filename="../pollpanel.cpp" line="835"/>
         <source>Total (all series)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="849"/>
+        <location filename="../pollpanel.cpp" line="854"/>
         <source>%1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="870"/>
+        <location filename="../pollpanel.cpp" line="875"/>
         <source>Time (UTC)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="870"/>
+        <location filename="../pollpanel.cpp" line="875"/>
         <source>Poll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="870"/>
+        <location filename="../pollpanel.cpp" line="875"/>
         <source>Agent</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="870"/>
+        <location filename="../pollpanel.cpp" line="875"/>
         <source>OID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="871"/>
+        <location filename="../pollpanel.cpp" line="876"/>
         <source>Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="891"/>
+        <location filename="../pollpanel.cpp" line="896"/>
         <source>%1 has no samples yet. Start the poll and export after it has run.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="902"/>
+        <location filename="../pollpanel.cpp" line="907"/>
         <source>Export poll samples</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="903"/>
+        <location filename="../pollpanel.cpp" line="908"/>
         <source>CSV files (*.csv);;All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="910"/>
+        <location filename="../pollpanel.cpp" line="915"/>
         <source>Could not open %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="918"/>
+        <location filename="../pollpanel.cpp" line="923"/>
         <source>Could not write %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../pollpanel.cpp" line="923"/>
+        <location filename="../pollpanel.cpp" line="928"/>
         <source>Exported %1 samples to %2.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4301,133 +4189,111 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <name>Preferences</name>
     <message>
         <location filename="../preferences.ui" line="22"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="353"/>
         <source>Preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="69"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="354"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Transport Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="92"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="355"/>
         <source>Protocol</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="113"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="356"/>
         <source>Enable Internet Protocol v4 (IPv4)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="120"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="357"/>
         <source>Enable Internet Protocol v6 (IPv6)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="165"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="358"/>
         <source>Automatic MIB loading on walk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="186"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="359"/>
         <source>Enable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="193"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="360"/>
         <source>Enable and prompt for loading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="200"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="361"/>
         <source>Disable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="223"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="362"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;MIB Tree Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="275"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="363"/>
         <source>Reset to defaults</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="286"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="364"/>
         <source>MIB Module Search Paths</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="297"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="365"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Modules Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="304"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="366"/>
         <source>Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="315"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="367"/>
         <source>Add</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="330"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="368"/>
         <source>&lt;span style=&quot;font-size:11pt; font-weight:600;&quot;&gt;Traps Properties&lt;/span&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="353"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="369"/>
         <source>Trap listening ports</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="387"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="370"/>
         <source>IPv4 port number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="411"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="371"/>
         <source>IPv6 port number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="425"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="372"/>
         <source>Display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="446"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="373"/>
         <source>Show agent hostname (DNS resolve)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="453"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_preferences.h" line="374"/>
         <source>Always expand trap content bindings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4506,6 +4372,66 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <location filename="../preferences.cpp" line="519"/>
         <location filename="../preferences.cpp" line="533"/>
         <source>Must enable at least one transport protocol.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PrivilegedPorts</name>
+    <message>
+        <location filename="../privilegedports.cpp" line="271"/>
+        <source>The privileged-port helper did not run as root.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="292"/>
+        <source>The privileged-port helper closed the connection without an answer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="321"/>
+        <source>The privileged trap port could not be opened.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="350"/>
+        <source>The privileged-port helper is missing from this installation; set another trap port in Preferences, for example 10162.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="368"/>
+        <source>The runtime directory path is too long for the privileged-port helper; set another trap port in Preferences, for example 10162.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="379"/>
+        <location filename="../privilegedports.cpp" line="394"/>
+        <source>The privileged-port helper socket could not be created: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="435"/>
+        <location filename="../privilegedports.cpp" line="481"/>
+        <source>Authentication was cancelled; the notification receiver was not started on the privileged port.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="452"/>
+        <source>No password prompt is available: pkexec has no authentication agent and sudo was not found; set another trap port in Preferences, for example 10162.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="473"/>
+        <source>Enter your administrator password to let SnmpB listen on the privileged trap port.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="503"/>
+        <source>The administrator password could not be obtained; the notification receiver was not started on the privileged port.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../privilegedports.cpp" line="507"/>
+        <source>The administrator password could not be obtained: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4882,8 +4808,8 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentprofile.cpp" line="40"/>
-        <location filename="../usmprofile.cpp" line="100"/>
+        <location filename="../agentprofile.cpp" line="70"/>
+        <location filename="../usmprofile.cpp" line="123"/>
         <source>No operating-system credential store is available here, so the %1 stay on disk as plain text, readable only by your user account. A machine with a keyring or keychain stores them encrypted.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4919,174 +4845,184 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="76"/>
+        <location filename="../agentsimsendwire.cpp" line="91"/>
         <source>The USM user %1 could not be seeded into the engine&apos;s user table.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="90"/>
+        <location filename="../agentsimsendwire.cpp" line="106"/>
         <source>The sender session to %1 could not be opened: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimsendwire.cpp" line="114"/>
+        <location filename="../agentsimsendwire.cpp" line="132"/>
         <source>the library refused the message: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="161"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="302"/>
         <source>The TLS transport requires SNMPv3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="171"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="312"/>
         <source>The TLS certificate material does not exist (cert: %1, trust: %2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="181"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="322"/>
         <source>The TLS transport needs a security name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="190"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="341"/>
         <source>The TLS transport configuration could not be prepared</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="268"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="413"/>
         <source>No v3 user named %1 is seeded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="274"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="419"/>
         <source>The v3 profile for %1 cannot be honored by this engine</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="333"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="482"/>
         <source>The session to %1 could not be opened: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="366"/>
-        <location filename="../snmpengine_netsnmp.cpp" line="510"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="500"/>
+        <source>The TLS session was not established.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="552"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="679"/>
         <source>The engine is not bound to a target</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="373"/>
-        <location filename="../snmpengine_netsnmp.cpp" line="517"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="559"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="686"/>
         <source>The request is not a command the engine can send</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="432"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="593"/>
         <source>the agent reported: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="441"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="602"/>
         <source>Timeout: No Response from %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="652"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="825"/>
         <source>the boot counter entry is not a number</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="717"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="890"/>
         <source>the user file could not be opened</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="764"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="968"/>
         <source>%1 user record(s) could not be seeded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="597"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="769"/>
         <source>The trap receiver is not running</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp.cpp" line="667"/>
+        <location filename="../snmpengine_netsnmp.cpp" line="840"/>
         <source>the file could not be opened</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimresponderwire.cpp" line="47"/>
+        <location filename="../agentsimresponderwire.cpp" line="51"/>
         <source>Request %1: could not encode the v3 answer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimresponderwire.cpp" line="155"/>
+        <location filename="../agentsimresponderwire.cpp" line="159"/>
         <source>Request %1: undecodable datagram, dropped</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimresponderwire.cpp" line="170"/>
+        <location filename="../agentsimresponderwire.cpp" line="174"/>
         <source>Request %1: refused (v3 is not served), dropped</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimresponderwire.cpp" line="181"/>
+        <location filename="../agentsimresponderwire.cpp" line="185"/>
         <source>Request %1: refused (wrong community), dropped</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimresponderwire.cpp" line="218"/>
+        <location filename="../agentsimresponderwire.cpp" line="222"/>
         <source>Request %1: unsupported PDU type %2, dropped</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimresponderwire.cpp" line="339"/>
+        <location filename="../agentsimresponderwire.cpp" line="343"/>
         <source>Request %1: could not encode the answer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimresponderwire.cpp" line="356"/>
+        <location filename="../agentsimresponderwire.cpp" line="357"/>
         <source>Request %1: dropped on purpose</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../agentsimresponderwire.cpp" line="365"/>
+        <location filename="../agentsimresponderwire.cpp" line="366"/>
         <source>Request %1: %2 answered (%3 varbinds)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../netsnmptrapreceive.cpp" line="126"/>
+        <location filename="../netsnmptrapreceive.cpp" line="205"/>
         <source>; ports below 1024 need administrator privileges on Linux and macOS -- set another trap port in Preferences, for example 10162</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../netsnmptrapreceive.cpp" line="130"/>
+        <location filename="../netsnmptrapreceive.cpp" line="209"/>
         <source>The trap listener %1 could not be bound: %2%3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../netsnmptrapreceive.cpp" line="153"/>
+        <location filename="../netsnmptrapreceive.cpp" line="233"/>
         <source>The trap listener %1 could not be opened: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../netsnmptrapreceive.cpp" line="232"/>
+        <location filename="../netsnmptrapreceive.cpp" line="313"/>
         <source>No acknowledged-pending notification from %1 to answer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp_conv.cpp" line="166"/>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="167"/>
         <source>The varbind OID %1 is not numeric dotted form.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp_conv.cpp" line="210"/>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="230"/>
+        <source>The varbind %1 does not carry a numeric OID value.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="247"/>
         <source>The IP address varbind %1 does not carry four octets.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../snmpengine_netsnmp_conv.cpp" line="231"/>
+        <location filename="../snmpengine_netsnmp_conv.cpp" line="268"/>
         <source>The varbind %1 cannot be encoded.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5094,229 +5030,229 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QueryDetailDialog</name>
     <message>
-        <location filename="../querydetail.cpp" line="70"/>
-        <location filename="../querydetail.cpp" line="81"/>
+        <location filename="../querydetail.cpp" line="71"/>
+        <location filename="../querydetail.cpp" line="82"/>
         <source>Copy OID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="71"/>
+        <location filename="../querydetail.cpp" line="72"/>
         <source>Copy the numeric instance OID to the clipboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="79"/>
+        <location filename="../querydetail.cpp" line="80"/>
         <source>Copied</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="142"/>
+        <location filename="../querydetail.cpp" line="143"/>
         <source>OID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="143"/>
+        <location filename="../querydetail.cpp" line="144"/>
         <source>Instance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="144"/>
+        <location filename="../querydetail.cpp" line="145"/>
         <source>MIB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="145"/>
+        <location filename="../querydetail.cpp" line="146"/>
         <source>Also defined by</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="146"/>
+        <location filename="../querydetail.cpp" line="147"/>
         <source>Syntax</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="147"/>
+        <location filename="../querydetail.cpp" line="148"/>
         <source>Base type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="148"/>
+        <location filename="../querydetail.cpp" line="149"/>
         <source>Access</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="149"/>
+        <location filename="../querydetail.cpp" line="150"/>
         <source>Status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="150"/>
+        <location filename="../querydetail.cpp" line="151"/>
         <source>DefVal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="151"/>
+        <location filename="../querydetail.cpp" line="152"/>
         <source>Indexes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="152"/>
+        <location filename="../querydetail.cpp" line="153"/>
         <source>Units</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="153"/>
+        <location filename="../querydetail.cpp" line="154"/>
         <source>Values</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="154"/>
+        <location filename="../querydetail.cpp" line="155"/>
         <source>Reference</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="160"/>
+        <location filename="../querydetail.cpp" line="161"/>
         <source>This OID is not defined by any loaded MIB module. Load the module that declares it to see its syntax, access and description.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="170"/>
-        <location filename="../querydetail.cpp" line="203"/>
+        <location filename="../querydetail.cpp" line="171"/>
+        <location filename="../querydetail.cpp" line="204"/>
         <source>Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="179"/>
+        <location filename="../querydetail.cpp" line="180"/>
         <source>Show hex</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="180"/>
+        <location filename="../querydetail.cpp" line="181"/>
         <source>Show the bytes the agent sent as a hex dump instead of the rendered text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="205"/>
+        <location filename="../querydetail.cpp" line="206"/>
         <source>The value this agent returned, in the form its syntax defines</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="224"/>
+        <location filename="../querydetail.cpp" line="225"/>
         <source>Wire type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="228"/>
+        <location filename="../querydetail.cpp" line="229"/>
         <source>Description</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="247"/>
+        <location filename="../querydetail.cpp" line="248"/>
         <source>&amp;Get</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="248"/>
+        <location filename="../querydetail.cpp" line="249"/>
         <source>Get &amp;Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="249"/>
+        <location filename="../querydetail.cpp" line="250"/>
         <source>&amp;Walk Subtree</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="250"/>
+        <location filename="../querydetail.cpp" line="251"/>
         <source>&amp;Table View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="251"/>
+        <location filename="../querydetail.cpp" line="252"/>
         <source>S&amp;et…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="253"/>
+        <location filename="../querydetail.cpp" line="254"/>
         <source>Read this exact instance again (GET)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="254"/>
+        <location filename="../querydetail.cpp" line="255"/>
         <source>Read the next instance in the tree (GETNEXT)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="255"/>
+        <location filename="../querydetail.cpp" line="256"/>
         <source>Walk every instance at or below this object</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="256"/>
+        <location filename="../querydetail.cpp" line="257"/>
         <source>Open the MIB table this object belongs to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="257"/>
+        <location filename="../querydetail.cpp" line="258"/>
         <source>Open the type-aware value editor and send a SET</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="259"/>
+        <location filename="../querydetail.cpp" line="260"/>
         <source>Copy &amp;Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="260"/>
+        <location filename="../querydetail.cpp" line="261"/>
         <source>Copy &amp;Row</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="261"/>
+        <location filename="../querydetail.cpp" line="262"/>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="417"/>
+        <location filename="../querydetail.cpp" line="418"/>
         <source>(no MIB name)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="431"/>
+        <location filename="../querydetail.cpp" line="432"/>
         <source>Unresolved object</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="472"/>
+        <location filename="../querydetail.cpp" line="473"/>
         <source>Derived from the INDEX clause of the row this column belongs to.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="487"/>
+        <location filename="../querydetail.cpp" line="488"/>
         <source>%1 byte(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="490"/>
+        <location filename="../querydetail.cpp" line="491"/>
         <source>%1 character(s)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="533"/>
+        <location filename="../querydetail.cpp" line="534"/>
         <source>This object is not part of a MIB table</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="534"/>
+        <location filename="../querydetail.cpp" line="535"/>
         <source>Open the table this object belongs to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="536"/>
+        <location filename="../querydetail.cpp" line="537"/>
         <source>%1 — Variable Binding</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querydetail.cpp" line="581"/>
+        <location filename="../querydetail.cpp" line="582"/>
         <source>%1 byte(s) selected from 0x%2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5324,27 +5260,27 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QueryResultModel</name>
     <message>
-        <location filename="../querymodels.cpp" line="91"/>
+        <location filename="../querymodels.cpp" line="92"/>
         <source>raw: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querymodels.cpp" line="166"/>
+        <location filename="../querymodels.cpp" line="167"/>
         <source>Object</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querymodels.cpp" line="168"/>
+        <location filename="../querymodels.cpp" line="169"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querymodels.cpp" line="169"/>
+        <location filename="../querymodels.cpp" line="170"/>
         <source>Status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querymodels.cpp" line="170"/>
+        <location filename="../querymodels.cpp" line="171"/>
         <source>Value</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5352,12 +5288,12 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>QueryTableModel</name>
     <message>
-        <location filename="../querymodels.cpp" line="264"/>
+        <location filename="../querymodels.cpp" line="270"/>
         <source>not available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../querymodels.cpp" line="285"/>
+        <location filename="../querymodels.cpp" line="291"/>
         <source>Index instance %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5435,73 +5371,73 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="671"/>
+        <location filename="../queryview.cpp" line="663"/>
         <source>Export Query Results</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="671"/>
+        <location filename="../queryview.cpp" line="663"/>
         <source>CSV files (*.csv)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../queryview.cpp" line="671"/>
         <location filename="../queryview.cpp" line="679"/>
-        <location filename="../queryview.cpp" line="687"/>
         <source>Could not write %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="692"/>
+        <location filename="../queryview.cpp" line="684"/>
         <source>Exported %1 rows to %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="738"/>
+        <location filename="../queryview.cpp" line="730"/>
         <source>Show Details…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="740"/>
+        <location filename="../queryview.cpp" line="732"/>
         <source>Get</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="741"/>
+        <location filename="../queryview.cpp" line="733"/>
         <source>Get Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="742"/>
+        <location filename="../queryview.cpp" line="734"/>
         <source>Walk Subtree</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="743"/>
+        <location filename="../queryview.cpp" line="735"/>
         <source>Table View</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="745"/>
+        <location filename="../queryview.cpp" line="737"/>
         <source>Set…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="746"/>
+        <location filename="../queryview.cpp" line="738"/>
         <source>Add to Watches</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="750"/>
+        <location filename="../queryview.cpp" line="742"/>
         <source>Copy Cell</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="751"/>
+        <location filename="../queryview.cpp" line="743"/>
         <source>Copy Row</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../queryview.cpp" line="753"/>
+        <location filename="../queryview.cpp" line="745"/>
         <source>Copy All Rows</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5510,68 +5446,65 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <name>ReplaceDialog</name>
     <message>
         <location filename="../replace.ui" line="16"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="186"/>
         <source>Replace Text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="39"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="187"/>
         <source>R&amp;eplace:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="52"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="188"/>
         <source>&amp;Find:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="99"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="189"/>
         <source>Options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="120"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="190"/>
         <source>&amp;Whole words only</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="127"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="191"/>
         <source>Case &amp;sensitive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="134"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="192"/>
         <source>Search &amp;backward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="175"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="194"/>
         <source>&amp;Replace</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="165"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="193"/>
         <source>Find &amp;Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="196"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="196"/>
         <source>Replace &amp;All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../replace.ui" line="186"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_replace.h" line="195"/>
         <source>&amp;Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SnmpB::NetSnmpEngine</name>
+    <message>
+        <location filename="../snmpengine_netsnmp.cpp" line="538"/>
+        <source>The session was closed before the request completed</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5863,42 +5796,42 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="238"/>
+        <location filename="../tlssupport.cpp" line="215"/>
         <source>The TLS security name is empty. The agent derives it from the client certificate, and access control is checked against it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="245"/>
+        <location filename="../tlssupport.cpp" line="222"/>
         <source>Unsupported minimum TLS version.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="282"/>
+        <location filename="../tlssupport.cpp" line="259"/>
         <source>The private key does not belong to the certificate: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="290"/>
+        <location filename="../tlssupport.cpp" line="267"/>
         <source>The client certificate is not valid yet: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="297"/>
+        <location filename="../tlssupport.cpp" line="274"/>
         <source>The client certificate has expired: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="310"/>
+        <location filename="../tlssupport.cpp" line="287"/>
         <source>Cannot allocate the trust store.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="321"/>
+        <location filename="../tlssupport.cpp" line="298"/>
         <source>The trust store does not contain usable CA certificates (for a directory, run c_rehash): %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../tlssupport.cpp" line="336"/>
+        <location filename="../tlssupport.cpp" line="313"/>
         <source>The pinned fingerprint must be a SHA-256 digest (64 hexadecimal digits).</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6019,67 +5952,57 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <name>USMProfile</name>
     <message>
         <location filename="../usmprofile.ui" line="22"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="194"/>
         <source>SNMPv3 USM Profiles</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../usmprofile.ui" line="72"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="195"/>
         <source>Security</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../usmprofile.ui" line="101"/>
-        <location filename="../usmprofile.ui" line="147"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="196"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="198"/>
+        <location filename="../usmprofile.ui" line="137"/>
         <source>None</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.ui" line="185"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="200"/>
+        <location filename="../usmprofile.ui" line="175"/>
         <source>Privacy Protocol</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.ui" line="196"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="201"/>
+        <location filename="../usmprofile.ui" line="186"/>
         <source>Authentication Password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.ui" line="207"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="202"/>
+        <location filename="../usmprofile.ui" line="197"/>
         <source>Authentication Protocol</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.ui" line="218"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="203"/>
+        <location filename="../usmprofile.ui" line="208"/>
         <source>Privacy Password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.ui" line="232"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="204"/>
+        <location filename="../usmprofile.ui" line="222"/>
         <source>User</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.ui" line="260"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_usmprofile.h" line="205"/>
+        <location filename="../usmprofile.ui" line="250"/>
         <source>Security User Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="606"/>
+        <location filename="../usmprofile.cpp" line="640"/>
         <source>The passphrase is shorter than 8 octets (RFC 3414&apos;s minimum; it is localized from its UTF-8 bytes, and non-ASCII characters count more than one byte each).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="612"/>
+        <location filename="../usmprofile.cpp" line="646"/>
         <source>SnmpB</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6087,27 +6010,27 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>USMProfileManager</name>
     <message>
-        <location filename="../usmprofile.cpp" line="138"/>
+        <location filename="../usmprofile.cpp" line="161"/>
         <source>&amp;New USM profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="140"/>
+        <location filename="../usmprofile.cpp" line="163"/>
         <source>&amp;Delete USM profile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="268"/>
+        <location filename="../usmprofile.cpp" line="301"/>
         <source>USM users</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="277"/>
+        <location filename="../usmprofile.cpp" line="310"/>
         <source>SnmpB could not save the USM users: the operating system&apos;s credential store could not be reached, for example because the keyring is locked. Nothing was written; the users on disk are unchanged.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../usmprofile.cpp" line="423"/>
+        <location filename="../usmprofile.cpp" line="457"/>
         <source>Actions</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6116,109 +6039,91 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <name>Varbinds</name>
     <message>
         <location filename="../varbinds.ui" line="16"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="166"/>
         <source>Multiple Variable Bindings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="22"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="167"/>
         <source>Binding Operation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="106"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="174"/>
         <source>&amp;Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="123"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="175"/>
         <source>SNMP Operation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="28"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="168"/>
         <source>&amp;New</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="42"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="169"/>
         <source>&amp;Edit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="56"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="170"/>
         <source>&amp;Delete</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="67"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="171"/>
         <source>Delete A&amp;ll</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="81"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="172"/>
         <source>Move &amp;Up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="95"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="173"/>
         <source>Move Do&amp;wn</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="129"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="176"/>
         <source>&amp;Get</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="140"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="177"/>
         <source>Get &amp;Next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="151"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="178"/>
         <source>Get &amp;Bulk</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="162"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="179"/>
         <source>&amp;Set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="189"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="184"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="194"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="183"/>
         <source>OID</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="199"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="182"/>
         <source>Syntax</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../varbinds.ui" line="204"/>
-        <location filename="../../build/macos-release/app/snmpb_autogen/include/ui_varbinds.h" line="181"/>
         <source>Value</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6256,22 +6161,22 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchmodel.cpp" line="116"/>
+        <location filename="../watchmodel.cpp" line="118"/>
         <source>Object</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchmodel.cpp" line="118"/>
+        <location filename="../watchmodel.cpp" line="120"/>
         <source>Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchmodel.cpp" line="119"/>
+        <location filename="../watchmodel.cpp" line="121"/>
         <source>Status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchmodel.cpp" line="120"/>
+        <location filename="../watchmodel.cpp" line="122"/>
         <source>Changed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6364,42 +6269,47 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchpanel.cpp" line="275"/>
+        <location filename="../watchpanel.cpp" line="229"/>
+        <source>Another SNMP operation is in progress; the watch refresh was skipped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../watchpanel.cpp" line="283"/>
         <source>%1 answered</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchpanel.cpp" line="276"/>
+        <location filename="../watchpanel.cpp" line="284"/>
         <source>%1 failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchpanel.cpp" line="277"/>
+        <location filename="../watchpanel.cpp" line="285"/>
         <source>%1 changed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchpanel.cpp" line="279"/>
+        <location filename="../watchpanel.cpp" line="287"/>
         <source>%1 not queried: the request failed and the remaining watches go to the same agent.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchpanel.cpp" line="281"/>
+        <location filename="../watchpanel.cpp" line="289"/>
         <source>Refreshed %1 watches: %2.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchpanel.cpp" line="282"/>
+        <location filename="../watchpanel.cpp" line="290"/>
         <source>, </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchpanel.cpp" line="301"/>
+        <location filename="../watchpanel.cpp" line="309"/>
         <source>No watch selected. Click or arrow onto a row, then remove it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../watchpanel.cpp" line="310"/>
+        <location filename="../watchpanel.cpp" line="318"/>
         <source>Removed the watch for %1.</source>
         <translation type="unfinished"></translation>
     </message>

@@ -13,7 +13,7 @@
 // instead of stacking windows, which is what makes comparing two rows in a
 // walk practical.
 //
-// The 2.1 version of this window was four label/value pairs and a plain text
+// An earlier version of this window was four label/value pairs and a plain text
 // box. That answered "what is the value" and nothing else: no module, no
 // access, no syntax with its constraint, no index, no description, no raw
 // bytes. It read like a debug print because it was one.

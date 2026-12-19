@@ -6,7 +6,7 @@
 // SnmpB 2.0 inherited its look from whatever style the platform offered: a
 // Windows 98 tree on an unthemed Linux X server, a hard blue selection bar
 // that turned selected text white-on-blue, tabs and group boxes out of three
-// different eras. The 2.1 panes (tree, results, inspector) already share a
+// different eras. The tree, results and inspector panes already share a
 // vocabulary through detailstyle.h; this module applies it to the rest of the
 // application.
 //

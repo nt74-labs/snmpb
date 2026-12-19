@@ -29,7 +29,7 @@
 name: release
 
 on:
-  # Zero-burn gate: push triggers are disabled while the 2.0.0 artefacts are
+  # Zero-burn gate: push triggers are disabled while the 2.0.1 artefacts are
   # assembled by hand (an empty tags: [] would match ALL refs, not none).
   # Restore "on: push: tags: ['v*']" for future releases.
   workflow_dispatch: {}
@@ -62,7 +62,7 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
 
           # Final releases and prereleases share the base version:
-          # 2.0.0 and 2.0.0-rc.1 both take artefacts named from 2.0.0
+          # 2.0.1 and 2.0.1-rc.1 both take artefacts named from 2.0.1
           # by project(); the letter suffix is a release-layer concern.
           base="${tag%%-*}"
           pre=false
@@ -491,8 +491,8 @@ jobs:
 
       - name: Checksums over the release files
         # The artefacts arrive named from project()'s base version; the
-        # release names them with the full tag version (2.0.0-rc.1, not
-        # 2.0.0), so a draft can never be mistaken for the final.  The
+        # release names them with the full tag version (2.0.1-rc.1, not
+        # 2.0.1), so a draft can never be mistaken for the final.  The
         # per-build checksum files (the AppImage SHA256SUMS, the source
         # .sha256) die here: one SHA256SUMS file covers the release,
         # over the final names.

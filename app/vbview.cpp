@@ -8,7 +8,7 @@
 #include <QObject>
 
 // The rendered form of a varbind's value. Moved verbatim from Agent::
-// GetValueView (roadmap 12.4 step 1); the only change is the free-function
+// GetValueView; the only change is the free-function
 // form and the translation context (QObject instead of Agent).
 ValueFormatting::View VbValueView(const MibNodeInfo *node,
                                   const SnmpB::EngineVb &vb)

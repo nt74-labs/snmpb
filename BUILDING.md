@@ -35,7 +35,7 @@ committed:
 
 | Variable | Meaning |
 |---|---|
-| `SNMPB_DEPS_PREFIX` | prefix of a source-built dependency tree (net-snmp via `tools/netsnmp-build.sh` (Linux) or `tools/netsnmp-build.cmd` (Windows), macOS Homebrew-installed MIB material); set by the release workflow and the GitLab gates |
+| `SNMPB_DEPS_PREFIX` | prefix of a source-built dependency tree (net-snmp via `tools/netsnmp-build.sh` on Linux and macOS, or `tools/netsnmp-build.cmd` on Windows); set by the release workflow and the GitLab gates |
 | `HOMEBREW_PREFIX` | macOS only; defaults to `/opt/homebrew` |
 
 ## Debian / Ubuntu
@@ -181,7 +181,7 @@ no CI. The release workflow on GitHub is started by hand (see
 | `linux` | `ubuntu:24.04` on k8s | `ci-linux` preset: Qt 6.12, warnings-as-errors, CTest, then `tools/keyboard-audit.py` under Xvfb |
 | `linux-asan` | `ubuntu:24.04` on k8s | `ci-linux-asan` preset with `tests/lsan.supp` |
 | `audits` | `python:3.12-slim` on k8s | `tools/manual-parity.py`, `tools/ts-audit.py`, `tools/audit-ui.py`, `reuse lint` |
-| `windows` | a self-hosted Windows host tagged `windows` | `ci-windows` preset: MSVC, no install step (MSVC 2022, Qt 6.12.1, net-snmp and OpenSSL from vcpkg are preinstalled), offscreen CTest |
+| `windows` | a self-hosted Windows host tagged `windows` | `ci-windows` preset: MSVC, no install step (MSVC 2022, Qt 6.12.1, net-snmp under `C:\netsnmp` and OpenSSL from vcpkg are preinstalled), offscreen CTest |
 GitHub holds a mirror of `main` and carries exactly one workflow,
 `.github/workflows/release.yml`, which is dispatched by hand from the
 Actions tab. It builds the three release artefacts and the

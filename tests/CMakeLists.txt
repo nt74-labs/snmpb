@@ -331,7 +331,7 @@ target_compile_definitions(tst_mibbackend PRIVATE
 add_test(NAME unit-mibbackend COMMAND tst_mibbackend)
 
 # Varbind rendering: the engine's value/name layer against hand-built
-# varbinds and the shipped MIB tree (vbview.cpp, roadmap 12.4 step 1).
+# varbinds and the shipped MIB tree (vbview.cpp).
 add_executable(tst_vbview unit/tst_vbview.cpp)
 target_link_libraries(tst_vbview PRIVATE
     Qt6::Test
@@ -427,12 +427,11 @@ if(Python3_Interpreter_FOUND)
         COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/manual-parity.py"
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 endif()
-# Why tests/tools has no CTest entries beyond the unit suite: the probes,
-# responders and golden dumps are manual instruments. Several need a live
-# agent on a test network (snmp-echo-responder, the TLS/TCP probes) or a
-# human reading the output (mibdump's diff), so a CTest wiring would either
-# flake on the runners or pass trivially. They are built and run by hand,
-# on a test host, when a protocol change needs them.
+# Why tests/tools has no CTest entry: mibdump is a manual instrument for
+# comparing whole-tree MIB dumps against tools/mib-golden-diff.py. It needs a
+# human reading the diff, so a CTest wiring would either flake on the runners
+# or pass trivially; it is built and run by hand when a net-snmp or MIB-set
+# change needs it.
 
 # Whole-tree dump used to diff two MIB compilers against each other.  Not a
 # test: it is the input to tools/mib-golden-diff.py, which is what decides

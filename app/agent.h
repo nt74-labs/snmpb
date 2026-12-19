@@ -20,7 +20,7 @@
 #include "tlssupport.h"
 
 class QSocketNotifier;
-// One in-flight operation's own state (roadmap 12.4 step 3). The async
+// One in-flight operation's own state. The async
 // callbacks used to read and write shared Agent members -- the operation
 // OID, the request/object counters, the walk seed -- and the walk
 // continuation re-read the profile combo box mid-walk; both made a

@@ -20,7 +20,8 @@ Security and packaging update to the 2.0.0 line.
 - Rebuilt all release packages from the 2.0.1 commit with matching corresponding-source archives and SHA-256 checksums.
 - Corrected third-party notices: OpenSSL and net-snmp on all platforms, GPL-3.0 text beside Qt LGPL, and MIT notices for both icon sets.
 - Pinned the AppImage runtime and Qt archives by SHA-256, added `ci-windows` and `macos-dmg-ci` presets, and aligned the release workflow with them.
-- Updated the Homebrew cask metadata and platform minimums; dropped the stale roadmap from the repository and corrected the documentation and manual.
+- Cleaned up documentation, obsolete manual screenshots, translations and third-party notices for the public release.
+- Updated the Homebrew cask metadata and platform minimums and corrected the documentation and manual.
 
 ## [2.0.0] - 2026-12-17
 

@@ -5,7 +5,7 @@
 // SNMP engine and every view of it (results table, trap log, MIB selection
 // dialog, watch and poll panels). Nothing here touches a widget or the
 // Snmpb service locator; the process-wide MIB backend (mibbackend.h) is the
-// only collaborator. Extracted from Agent (roadmap 12.4 step 1) so the
+// only collaborator. Extracted from Agent so the
 // rendering can be unit-tested against hand-built varbinds.
 
 #ifndef SNMPB_VBVIEW_H

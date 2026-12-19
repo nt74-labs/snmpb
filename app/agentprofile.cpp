@@ -338,7 +338,7 @@ void AgentProfileManager::ReadConfigFile ()
                                        settings->value("v3").toBool());
         newagent->SetTarget(settings->value("address").toString(),
                             settings->value("port").toString());
-        // Absent in profiles written before 2.1: UDP, the protocol default.
+        // Absent in older profiles: UDP, the protocol default.
         const QString transport =
             settings->value("transport", QStringLiteral("udp")).toString();
         newagent->SetTransport(

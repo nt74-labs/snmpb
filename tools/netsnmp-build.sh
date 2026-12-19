@@ -17,14 +17,11 @@
 # include/net-snmp and the pkg-config file.  Point CMake at it with
 # SNMPB_DEPS_PREFIX=<prefix> and PKG_CONFIG_PATH=<prefix>/lib/pkgconfig.
 #
-# Output: <prefix> with lib/libnetsnmp.so*, include/net-snmp and the
-# pkg-config file.  Point CMake at it with SNMPB_DEPS_PREFIX=<prefix> and
-# PKG_CONFIG_PATH=<prefix>/lib/pkgconfig.
 
 set -euo pipefail
 
 usage() {
-    sed -n '2,15p' "${BASH_SOURCE[0]}" >&2
+    sed -n '2,19p' "${BASH_SOURCE[0]}" >&2
     exit 2
 }
 
@@ -67,13 +64,10 @@ if [ -z "$openssl_prefix" ]; then
         # OpenSSL 3, not 4: OpenSSL 4.1 made ASN1_STRING opaque, and net-snmp
         # 5.9.5.2 still reads its fields directly (snmp_openssl.c), so it does
         # not compile against openssl@4.
-        for formula in openssl@3; do
-            candidate="$(brew --prefix "$formula" 2>/dev/null)" || continue
-            if [ -d "$candidate/include/openssl" ]; then
-                openssl_prefix="$candidate"
-                break
-            fi
-        done
+        candidate="$(brew --prefix openssl@3 2>/dev/null)" || candidate=""
+        if [ -d "$candidate/include/openssl" ]; then
+            openssl_prefix="$candidate"
+        fi
         if [ -z "$openssl_prefix" ]; then
             echo "no Homebrew openssl@3 found (brew install openssl@3; net-snmp" \
                  "5.9.5.2 does not build against OpenSSL 4)" >&2

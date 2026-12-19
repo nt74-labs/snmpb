@@ -474,7 +474,7 @@ QWidget* Snmpb::MainWindow()
  * to the tree, and the tree -- the thing you navigate with -- disappeared
  * whenever you looked at results.
  *
- * 2.1 keeps the same widgets but gives them the shape every professional tool
+ * This workspace keeps the same widgets but gives them the shape every professional tool
  * uses: navigation pinned left, results tabbed in the centre, the editor a
  * document of its own.
  */

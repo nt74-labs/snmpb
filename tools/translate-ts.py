@@ -51,7 +51,6 @@ LANGS = {
     "it_IT": "Italian",
     "es_ES": "Spanish (Spain)",
     "pt_PT": "Portuguese (Portugal)",
-    "pt_PT": "Portuguese (Portugal)",
 }
 
 # Numerus categories per locale -- the same table ts-audit.py enforces.

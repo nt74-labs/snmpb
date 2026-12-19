@@ -15,9 +15,11 @@ as `snmpb.aa_BB.ts`** where aa_BB is your target locale identifier
 ISO-3166-1 two-letter country code).
 
 To test: put the translation file under app/l10n, and build project.
-Afterwards, run snmpb with the `SNMPB_LANG=aa_BB` environment variable
-set. English is always the default language: without `SNMPB_LANG` the
-application never loads a translation, whatever the system locale is.
+Afterwards, run snmpb with the `SNMPB_LANG=aa_BB` environment variable set.
+English is the default when no language is stored; without `SNMPB_LANG` and
+with no stored choice no translation loads, whatever the system locale is.
+The non-English catalogs shipped in this repository are machine-drafted;
+review them before relying on them in production.
 
 Inside the application the same choice is available under
 **Settings -> Language**. Picking an entry asks for confirmation, stores

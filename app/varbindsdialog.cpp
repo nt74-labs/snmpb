@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// The varbinds dialog, extracted from Agent (roadmap 12.4 step 4). See
+// The varbinds dialog, extracted from Agent. See
 // varbindsdialog.h. The Agent-side Varbinds* methods moved here verbatim;
 // only the operation entry points changed: they hand the dialog's list to
 // the Agent as a parameter instead of filling Agent::vblist.

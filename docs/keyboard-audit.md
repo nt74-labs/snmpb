@@ -127,7 +127,7 @@ Verified in the running application: `Alt+3` selects `SNMPv3`, `Alt+2` selects
 - The **row inspector** (`QueryDetailDialog`) is modeless and needs a result
   row to exist; the script has no query step.
 - The **Set dialog** requires a node to be selected in its own MIB tree, which
-  is a documented defect of its own (2.1 backlog: the value editor should use
+  is a documented defect of its own: the value editor should use
   the node the query selected).
 - The **message boxes** are checked only by the error-path pass (see
   `error-catalogue.md`), not by this script.

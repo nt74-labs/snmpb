@@ -6,7 +6,7 @@
 
 ## Context
 
-Phase 3 (TCP per profile) began with the spike the roadmap asked for: does
+The TCP-per-profile work began with an exploratory spike: does
 RFC 3430 work under SnmpB's `select()` loop? The answer was yes — GET,
 GETNEXT, GETBULK, WALK and SET all round-trip through `TcpTransportMapping`
 while `SNMP_PP_NO_POLL_SYSCALL` is defined (ADR 0004 needs no change).
@@ -39,7 +39,7 @@ The alternatives were:
   without a rebuild;
 - **own the socket and framing**, which ADR 0006 rejects and which duplicates
   the engine's transport layer;
-- **no TCP**, which fails the phase.
+- **no TCP**, which fails the requirement.
 
 The project rule is "do not fork; a patch is allowed if unavoidable, follows a
 patch discipline and is an upstream candidate" (ADR 0006). This is that case.
@@ -64,7 +64,7 @@ patch discipline and is an upstream candidate" (ADR 0006). This is that case.
    the socket, but a GUI should not depend on every future transport doing so.
 4. Keep the application on **one session**. The patch makes the one TCP
    connection follow the selected profile; no session-per-target machinery is
-   needed for 2.1. The architecture's session-per-target model remains the
+   needed for this release. The architecture's session-per-target model remains the
    direction for the worker-thread work, not a prerequisite for TCP.
 5. `app/snmpcompat.h` detects `set_connect_timeout()` so the tree still builds
    against an unpatched 4.0.2; without the patch TCP compiles but keeps the

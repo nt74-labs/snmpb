@@ -169,8 +169,8 @@ target_link_libraries(snmpb_mib PUBLIC Qt6::Core)
 target_link_libraries(snmpb_mib PRIVATE SnmpB::netsnmp SnmpB::warnings snmpb_value)
 target_include_directories(snmpb_mib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-# The varbind rendering layer: engine-side, widget-free (roadmap 12.4 step
-# 1), unit-testable against hand-built varbinds without a GUI (tst_vbview).
+# The varbind rendering layer: engine-side, widget-free and unit-testable
+# against hand-built varbinds without a GUI (tst_vbview).
 add_library(snmpb_vbview STATIC
     vbview.cpp
     vbview.h
@@ -604,7 +604,7 @@ if(UNIX AND NOT APPLE)
         DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages)
 
     # Ship the vector icon so HiDPI and unusual panel sizes stay sharp; the
-    # 256 px PNG is the fallback for toolkits that cannot read SVG.
+    # 512 px PNG is the fallback for toolkits that cannot read SVG.
     install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/images/snmpb.svg
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
         RENAME org.snmpb.SnmpB.svg)
@@ -667,14 +667,7 @@ if(APPLE)
     message(STATUS "macdeployqt ................ ${SNMPB_MACDEPLOYQT}")
 
     get_filename_component(_snmpb_qt_prefix "${Qt6_DIR}/../../.." ABSOLUTE)
-    set(SNMPB_QT_LIBDIR "${_snmpb_qt_prefix}/lib")
     set(SNMPB_QT_PLUGINS "${_snmpb_qt_prefix}/share/qt/plugins")
-
-    # The umbrella keg only holds symlinks into the per-module kegs, and
-    # file(COPY) copies a symlink as a symlink -- which lands a dangling
-    # framework in the bundle.  Copy the real directory instead.
-    file(REAL_PATH "${_snmpb_qt_prefix}/lib/QtSvg.framework"
-                   SNMPB_QT_SVG_FRAMEWORK)
 
     find_program(SNMPB_CODESIGN NAMES codesign)
     if(NOT SNMPB_CODESIGN)

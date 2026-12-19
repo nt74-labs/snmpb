@@ -3,7 +3,7 @@
 
 // The varbinds dialog: the user's list of variable bindings for
 // multi-varbind GET/GETNEXT/GETBULK/SET operations, with the value editor
-// behind it. Extracted from Agent (roadmap 12.4 step 4): the dialog owns
+// behind it. Extracted from Agent: the dialog owns
 // its list and hands a copy to every operation as a parameter, so the
 // Agent no longer carries shared varbind state between UI flows.
 

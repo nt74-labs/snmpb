@@ -1075,7 +1075,7 @@ bool Agent::AnswerInform(const SnmpB::EngineNotification &note,
 // yet, naming the type) stays here: the models hold finished strings and know
 // nothing about agents or MIBs.
 // The framing stays here so the strings keep the Agent translation
-// context; the body lives in vbview.cpp (roadmap 12.4 step 1).
+// context; the body lives in vbview.cpp.
 
 
 // See the declaration in agent.h for why a REPORT and an out-of-range
