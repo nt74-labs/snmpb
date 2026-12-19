@@ -237,7 +237,7 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // The trap receiver started before the USM profiles existed (the
     // Agent's constructor runs first); restart it so the receiver's
     // v3 users are in (stage 3b).
-    if (agent && agent->IsTrapReceiverEnabled())
+    if (agent && agent->IsTrapReceiverListening())
         agent->RestartTrapReceiver();
     editor = new MibEditor(this);
     discovery = new Discovery(this);
@@ -276,22 +276,30 @@ void Snmpb::BindToGUI(QMainWindow* mw)
 
     // Tools -> Trap Receiver: releases or re-opens the notification ports
     // without quitting, which is what a user needs when another tool wants
-    // port 162.
+    // port 162. The checkmark is the persisted user intent.
     w.actionTrapReceiver->setChecked(agent->IsTrapReceiverEnabled());
     connect( w.actionTrapReceiver, &QAction::toggled, this,
              [this](bool on) { agent->SetTrapReceiverEnabled(on); } );
 
-    // One place decides what the menu says. The agent emits this whenever the
-    // receiver changes state, including when a Preferences change re-opens it
-    // or when opening failed because the port was taken -- otherwise the check
-    // mark and reality drift apart.
+    // The action check mark is the persisted intent; the trap tab's status
+    // line carries the actual listening state or the bind error. The agent
+    // emits this whenever the intent is applied or a reopen is attempted.
     connect( agent, &Agent::TrapReceiverChanged, this, [this] {
-        const bool running = agent->IsTrapReceiverEnabled();
+        const bool enabled = agent->IsTrapReceiverEnabled();
         QSignalBlocker block(w.actionTrapReceiver);
-        w.actionTrapReceiver->setChecked(running);
+        w.actionTrapReceiver->setChecked(enabled);
         if (trap)
             trap->SetListenStatus();
     } );
+
+    // A persisted enabled receiver that could not open during construction
+    // gets one retry once the window exists, so a privileged-port elevation
+    // prompt has a parent. Disabled stays disabled.
+    QTimer::singleShot(0, this, [this] {
+        if (agent && agent->IsTrapReceiverEnabled()
+            && !agent->IsTrapReceiverListening())
+            agent->SetTrapReceiverEnabled(true);
+    });
     connect(w.helpAboutAction, &QAction::triggered, this, &Snmpb::AboutBox);
     connect(w.fileExportTrapsAction, &QAction::triggered,
             trap, &Trap::ExportAllTraps);
@@ -717,6 +725,13 @@ bool Snmpb::ChangeLanguage(const QString &locale, const QString &name)
     if (answer != QMessageBox::Yes)
         return false;
     settings.setValue("app/language", locale);
+    // Release the trap socket before the replacement process starts: the old
+    // instance holds port 162 until it exits, which makes Windows refuse the
+    // new instance's bind. This closes the listeners without changing the
+    // persisted user intent, so the new process restores the same state.
+    settings.sync();
+    if (agent)
+        agent->ReleaseTrapReceiverForRestart();
     QProcess::startDetached(QCoreApplication::applicationFilePath(),
                             QCoreApplication::arguments().mid(1));
     QCoreApplication::quit();

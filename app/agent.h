@@ -177,10 +177,16 @@ public:
 
     // Re-opens the notification sockets, e.g. after the trap port changed.
     void RestartTrapReceiver();
-    // Opens or closes them (Tools -> Trap Receiver). Closing releases the port
-    // without quitting, so another tool can take it.
+    // Persists and applies the user's choice (Tools -> Listen for Traps).
+    // Closing releases the port without quitting, so another tool can take it.
     void SetTrapReceiverEnabled(bool enabled);
+    // IsTrapReceiverEnabled is the persisted user intent (the menu checkmark);
+    // IsTrapReceiverListening is the actual socket state after the last attempt.
     bool IsTrapReceiverEnabled() const;
+    bool IsTrapReceiverListening() const;
+    // Closes the sockets for a process handoff without changing the persisted
+    // intent or the trap status; used before a language-switch restart.
+    void ReleaseTrapReceiverForRestart();
     // "udp:162, udp6:162", or the reason reception is off.
     QString GetTrapReceiverStatus() const;
 
@@ -392,6 +398,7 @@ private:
     QHash<QString, MibObjectDetails> object_details;
 
     // Trap panel state (the receiver lives on the engine).
+    bool trap_enabled_ = true;      // persisted user intent
     QString trap_error;
     unsigned int trapcount;
     // The in-flight operations. Each entry is owned here and freed by its

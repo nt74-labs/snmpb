@@ -76,6 +76,12 @@ elseif(WIN32)
     # CPACK_WIX_PROGRAM_MENU_FOLDER) for each executable listed here; without
     # it a working install has no way to launch the product.
     set(CPACK_PACKAGE_EXECUTABLES   "snmpb;SnmpB")
+    # CPack WIX has no setting for a Desktop shortcut; patch the generated
+    # Start Menu shortcut component to add one next to it.
+    set(CPACK_WIX_PATCH_FILE
+        "${PROJECT_SOURCE_DIR}/packaging/windows/desktop-shortcut.xml")
+    set(CPACK_WIX_EXTRA_SOURCES
+        "${PROJECT_SOURCE_DIR}/packaging/windows/desktop-folder.wxs")
 
     set(CPACK_PACKAGE_FILE_NAME
         "SnmpB-${PROJECT_VERSION}-win64")

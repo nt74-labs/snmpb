@@ -6,6 +6,7 @@
 #include <QMessageBox>
 #include <QDate>
 #include <QDateTime>
+#include <QSettings>
 #include <QDialog>
 
 #include "mibview.h"
@@ -54,9 +55,13 @@ Agent::Agent(Snmpb *snmpb)
 
     // The trap receiver lives on the engine (stage 1c); its delivery
     // callback lands in TrapDelivered.
-    QString traperr;
-    if (!StartTrapReceiver(&traperr))
-        trap_error = traperr;
+    trap_enabled_ = QSettings().value("network/trapenabled", true).toBool();
+    if (trap_enabled_)
+    {
+        QString traperr;
+        if (!StartTrapReceiver(&traperr))
+            trap_error = traperr;
+    }
 }
 Agent::~Agent()
 {
@@ -146,7 +151,7 @@ void Agent::RestartTrapReceiver()
     // Only re-open what was open. Stopping the receiver is how a user hands
     // the port to another tool; changing an unrelated preference afterwards
     // must not take it back behind their back.
-    if (IsTrapReceiverEnabled())
+    if (trap_enabled_)
     {
         SetTrapReceiverEnabled(true);   // re-opens on the new ports, emits
         return;
@@ -157,6 +162,12 @@ void Agent::RestartTrapReceiver()
 
 void Agent::SetTrapReceiverEnabled(bool enabled)
 {
+    trap_enabled_ = enabled;
+    {
+        QSettings settings;
+        settings.setValue("network/trapenabled", enabled);
+        settings.sync();
+    }
     if (!enabled)
     {
         engine->Unlisten();
@@ -164,11 +175,11 @@ void Agent::SetTrapReceiverEnabled(bool enabled)
         emit TrapReceiverChanged();
         return;
     }
-#ifdef Q_OS_LINUX
-    // Release the current sockets before the privileged helper binds the
-    // same port again; the engine replaces the receiver either way.
+    // Release the current sockets before the new ones bind: on Windows a
+    // second bind of the same port fails while the old socket is held, and
+    // on Linux the privileged helper needs the port free for the same
+    // reason.
     engine->Unlisten();
-#endif
 
     QString error;
     if (StartTrapReceiver(&error, true))
@@ -181,13 +192,25 @@ void Agent::SetTrapReceiverEnabled(bool enabled)
 
 bool Agent::IsTrapReceiverEnabled() const
 {
+    return trap_enabled_;
+}
+
+bool Agent::IsTrapReceiverListening() const
+{
     return engine->IsListening();
+}
+
+void Agent::ReleaseTrapReceiverForRestart()
+{
+    engine->Unlisten();
 }
 
 QString Agent::GetTrapReceiverStatus() const
 {
     if (!engine->IsListening())
     {
+        if (!trap_enabled_)
+            return tr("not listening");
         return trap_error.isEmpty() ? tr("not listening")
                                     : tr("reception disabled: %1").arg(trap_error);
     }

@@ -22,6 +22,11 @@ Security and packaging update to the 2.0.0 line.
 - Pinned the AppImage runtime and Qt archives by SHA-256, added `ci-windows` and `macos-dmg-ci` presets, and aligned the release workflow with them.
 - Cleaned up documentation, obsolete manual screenshots, translations and third-party notices for the public release.
 - Updated the Homebrew cask metadata and platform minimums and corrected the documentation and manual.
+- Added a Desktop shortcut to the Windows MSI alongside the Start Menu shortcut.
+
+### Fixed
+
+- Persisted the `Tools -> Listen for Traps` choice across restarts and language switches, separated the user's intent from the actual listener state, and released the trap socket before rebinding or restarting so port 162 is not left bound or unbound by a stale instance.
 
 ## [2.0.0] - 2026-12-17
 

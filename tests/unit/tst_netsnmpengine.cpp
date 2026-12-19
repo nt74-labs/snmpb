@@ -293,6 +293,7 @@ private slots:
     void reopenFailsPendingRequest();
     void seedUsersReplacesPreviousTable();
     void addEngineVbUsesExplicitTypes();
+    void relistenReplacesListenerOnSamePort();
 
 private:
     static void Exercise(SnmpEngine *engine, unsigned short port);
@@ -1244,6 +1245,40 @@ void TestNetSnmpEngine::addEngineVbUsesExplicitTypes()
     QCOMPARE(int(v->val.objid[3]), 1);
 
     snmp_free_pdu(pdu);
+}
+
+void TestNetSnmpEngine::relistenReplacesListenerOnSamePort()
+{
+    NetSnmpEngine engine;
+    QUdpSocket probe;
+    QVERIFY(probe.bind(QHostAddress::LocalHost, 0));
+    const unsigned short port = probe.localPort();
+    probe.close();
+
+    QStringList specs{QStringLiteral("udp:%1").arg(port)};
+    QUdpSocket probe6;
+    if (probe6.bind(QHostAddress::LocalHostIPv6, 0))
+    {
+        probe6.close();
+        specs << QStringLiteral("udp6:%1").arg(port);
+    }
+    QString error;
+    const auto callback = [](const EngineNotification &, void *) {};
+    QVERIFY2(engine.Listen(specs, {}, callback, nullptr, &error),
+             qPrintable(error));
+    QVERIFY(engine.IsListening());
+
+    error.clear();
+    QVERIFY2(engine.Listen(specs, {}, callback, nullptr, &error),
+             qPrintable(error));
+    QVERIFY(engine.IsListening());
+
+    engine.Unlisten();
+    QVERIFY(!engine.IsListening());
+    error.clear();
+    QVERIFY2(engine.Listen(specs, {}, callback, nullptr, &error),
+             qPrintable(error));
+    QVERIFY(engine.IsListening());
 }
 
 void TestNetSnmpEngine::PumpUntil(std::function<bool()> done,

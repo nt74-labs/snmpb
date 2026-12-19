@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: 2026 SnmpB contributors -->
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<CPackWiXPatch>
+  <CPackWiXFragment Id="CM_SHORTCUT">
+    <Shortcut Id="CM_SP_DESKTOP_snmpb.exe" Name="SnmpB"
+      Description="SnmpB SNMP MIB browser, editor and trap receiver"
+      Target="[#CM_FP_bin.snmpb.exe]" WorkingDirectory="CM_DP_bin"
+      Directory="DesktopFolder"/>
+  </CPackWiXFragment>
+</CPackWiXPatch>
