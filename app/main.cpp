@@ -128,10 +128,30 @@ int main( int argc, char ** argv )
     parser.setApplicationDescription(
         QObject::tr("SNMP MIB browser, editor and trap receiver"));
     parser.addHelpOption();
-    parser.addVersionOption();
+    // --version is handled below instead of with addVersionOption(), so that
+    // the output can carry the build identifier as well as the version.
+    const QCommandLineOption versionOption(
+        {QStringLiteral("v"), QStringLiteral("version")},
+        QCommandLineParser::tr("Displays version information."));
+    parser.addOption(versionOption);
     parser.addPositionalArgument(
         "file", QObject::tr("MIB module file to open in the editor"), "[file]");
     parser.process(app);
+
+    if (parser.isSet(versionOption)) {
+        // "SnmpB 2.0.2 (build 867f75ca1eda)". A source archive builds
+        // without git and prints the version alone.
+        QString text = app.applicationName() + QLatin1Char(' ') +
+                       app.applicationVersion();
+        const QString revision = QString::fromLatin1(SNMPB_GIT_REVISION);
+        if (revision != QLatin1String("unknown"))
+            text += QStringLiteral(" (") +
+                    QCoreApplication::translate("Snmpb", "build %1").arg(revision) +
+                    QLatin1Char(')');
+        std::fprintf(stdout, "%s\n", qPrintable(text));
+        std::fflush(stdout);
+        return 0;
+    }
 
     const QStringList positional = parser.positionalArguments();
     if (!positional.isEmpty())

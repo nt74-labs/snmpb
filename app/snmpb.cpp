@@ -1076,8 +1076,9 @@ void Snmpb::AboutBox(bool)
     // QMessageBox:about() renders rich text and keeps the box a consistent
     // size.  Everything here is HTML-escaped ASCII so the source stays
     // encoding-independent, and the whole block is one tr() unit so a
-    // translator sees it as the single message it is.
-    const QString body = tr(
+    // translator sees it as the single message it is.  The build identifier
+    // is inserted below the heading afterwards (see the end of this function).
+    QString body = tr(
         "<h2>SnmpB %1</h2>"
         "<p>SNMP MIB browser, MIB editor and trap receiver.</p>"
 
@@ -1134,6 +1135,16 @@ void Snmpb::AboutBox(bool)
         .arg(NetSnmpRuntime::LibraryVersion())
         .arg(QString::fromLatin1(OPENSSL_VERSION_TEXT).section(QChar(32), 1, 1))
         .arg(QT_VERSION_STR);
+
+    // The build identifier goes under the heading, outside the translated
+    // block above so that adding it leaves that block's translations valid.
+    // A source archive builds without git and carries no identifier.
+    const QString revision = QString::fromLatin1(SNMPB_GIT_REVISION);
+    const int end_of_heading = body.indexOf(QStringLiteral("</h2>"));
+    if (revision != QLatin1String("unknown") && end_of_heading >= 0)
+        body.insert(end_of_heading + 5,
+                    QStringLiteral("<p><small>%1</small></p>")
+                        .arg(tr("Build %1").arg(revision.toHtmlEscaped())));
 
     QMessageBox::about(MainWindow(), tr("About SnmpB"), body);
 }

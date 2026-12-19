@@ -28,13 +28,13 @@ payload=$(printf '%s' "$input" | jq -c '
                     },
                     {
                         type: "FactSet",
-                        facts: [
+                        facts: ([
                             field("Type"; .message_type // "notification"),
                             field("Source"; .agent_address // "unknown"),
                             field("OID"; .notification_oid // .notification // "unknown"),
                             field("Version"; .version // "unknown"),
                             field("Sequence"; .sequence // "?")
-                        ] + (if (.error // "") != "" then [field("Error"; .error)] else [] end)
+                        ] + (if (.error // "") != "" then [field("Error"; .error)] else [] end))
                     },
                     {
                         type: "TextBlock",
