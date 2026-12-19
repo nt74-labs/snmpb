@@ -110,10 +110,17 @@ keyboard page is the canonical shortcut list.
 
 ## History and credits
 
-SnmpB was started by Martin Jolicoeur and distributed through SourceForge as
-the 1.x series. Max ulidtko maintained the project from 2018 to 2020; the
-legacy changelog is preserved in
-[docs/history/changelog-legacy.txt](docs/history/changelog-legacy.txt).
+SnmpB was started by Martin Jolicoeur and published through SourceForge as
+versions 0.5 (2008) and 0.8 (2009); the 0.9 and 1.2 lines were left unreleased.
+Max ulidtko maintained the upstream tree from 2018 to 2020, and the last
+SourceForge-era commit is from 2021. The legacy project page is still at
+<https://sourceforge.net/projects/snmpb/>: it remains the record of the
+original releases, reviews and 0.8 downloads. The legacy changelog is
+preserved in
+[docs/history/changelog-legacy.txt](docs/history/changelog-legacy.txt), and the
+project history and migration notes are in
+[docs/history/sourceforge.md](docs/history/sourceforge.md).
+
 Version 2.0.0 is the Qt 6 modernization by the current contributors, with
 net-snmp as the single engine (ADR 0010) and the libsmi MIB compiler removed
 (ADR 0001). Version 2.0.1 is the first security and packaging update to that
