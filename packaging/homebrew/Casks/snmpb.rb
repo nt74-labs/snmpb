@@ -12,8 +12,8 @@
 # Test install:                        brew install --cask nt74/tap/snmpb
 
 cask "snmpb" do
-  version "2.0.0"
-  sha256 "cbca6e4a08b1f9dd54929dfde48379ddbb74a797a0d322232ee2426067478e11"
+  version "2.0.1"
+  sha256 "40a5a80de1e562098e2d05570a068a5bccbb0760d8d3ed15352138c27d4d5a9d"
 
   # The CI macOS runner is Apple Silicon today, so only the arm64 DMG is
   # published (SnmpB-<version>-macos-<arch>.dmg, SnmpBPackaging.cmake).
