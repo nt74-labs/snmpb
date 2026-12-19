@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Intégrations de notification</title>
+</head>
+<body>
+<h1>Intégrations de notification</h1>
+<p class="purpose">Envoyez les traps et INFORMs reçus vers des services de chat, des services push,
+des API d’alerte ou par e-mail en configurant le hook de commande de notification et un
+petit script wrapper.</p>
+
+<h2>Prérequis</h2>
+<ul>
+    <li>Le récepteur de traps est en cours d’exécution ; voir <a href="traps.html">Traps et
+    INFORMs</a>.</li>
+    <li>Configurez le hook dans <a href="preferences.html">Préférences</a>
+    sous Traps : activez <em>Exécuter une commande à l’arrivée d’une notification</em>
+    et saisissez la ligne de commande. La commande est exécutée directement, et non
+    via un shell.</li>
+    <li>Les recettes Unix nécessitent <code>sh</code>, <code>curl</code> et
+    <code>jq</code>; l'e-mail utilise <code>msmtp</code>. Sous Windows, la recette PowerShell
+    générique nécessite PowerShell 5.1 ou version ultérieure.</li>
+</ul>
+
+<h2>Fonctionnement du hook</h2>
+<p>Pour chaque notification reçue, y compris une notification rejetée, SnmpB écrit
+un objet JSON compact sur l'entrée standard de la commande et exporte ces
+variables d'environnement : <code>SNMPB_NOTIFICATION_TYPE</code>,
+<code>SNMPB_NOTIFICATION_OID</code>, <code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> et
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Les notifications sont délivrées une par une ; jusqu’à 16 attendent dans la file,
+les démarrages sont espacés d’au moins 100 ms, et une commande qui ne se termine pas
+dans les 10 secondes est arrêtée. Un code de retour non nul, un échec de démarrage, un
+timeout ou des notifications perdues apparaissent dans l’onglet Journal. La sortie standard est
+ignorée ; écrivez les diagnostics sur la sortie d’erreur.</p>
+
+<h2>JSON de notification</h2>
+<p>La charge utile contient <code>sequence</code>, <code>date</code>,
+<code>time</code>, <code>sysuptime</code>, <code>notification</code>,
+<code>notification_oid</code>, <code>message_type</code>,
+<code>version</code>, <code>agent_address</code>, <code>agent_port</code>,
+<code>community</code>, <code>security_level</code>,
+<code>context_name</code>, <code>context_engine_id</code>,
+<code>message_id</code>, éventuellement <code>error</code>, et
+<code>bindings</code> (un tableau d’objets avec <code>index</code>,
+<code>oid</code>, <code>name</code>, <code>type</code>, <code>value</code>
+et <code>raw</code>).</p>
+<p>Un exemple synthétique se trouve dans
+<code>contrib/notifications/sample-notification.json</code> dans l’arbre
+source.</p>
+
+<h2>Recettes</h2>
+<p><code>contrib/notifications/</code> contient des scripts que vous pouvez copier ou
+adapter. Configurez le chemin absolu du script choisi dans
+Préférences -> Traps.</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Script</th><th>Destination</th><th>Secret</th></tr>
+    <tr><td><code>slack.sh</code></td><td>Webhook entrant Slack</td>
+    <td><code>SLACK_WEBHOOK_URL</code> ou <code>slack.url</code></td></tr>
+    <tr><td><code>teams.sh</code></td><td>Webhook de workflow Microsoft Teams</td>
+    <td><code>TEAMS_WEBHOOK_URL</code> ou <code>teams.url</code></td></tr>
+    <tr><td><code>ntfy.sh</code></td><td>Sujet ntfy</td>
+    <td><code>NTFY_URL</code> ou <code>ntfy.url</code>; facultatif
+    <code>NTFY_TOKEN</code> ou <code>ntfy.token</code></td></tr>
+    <tr><td><code>discord.sh</code></td><td>Webhook Discord</td>
+    <td><code>DISCORD_WEBHOOK_URL</code> ou <code>discord.url</code></td></tr>
+    <tr><td><code>pagerduty.sh</code></td><td>PagerDuty Events API v2</td>
+    <td><code>PAGERDUTY_ROUTING_KEY</code> ou
+    <code>pagerduty.routing_key</code></td></tr>
+    <tr><td><code>generic-webhook.sh</code></td><td>POST JSON brut</td>
+    <td><code>WEBHOOK_URL</code> ou <code>webhook.url</code>; facultatif
+    <code>WEBHOOK_AUTH</code> ou <code>webhook.auth</code></td></tr>
+    <tr><td><code>email-msmtp.sh</code></td><td>e-mail via
+    <code>msmtp -t</code></td>
+    <td><code>SNMPB_NOTIFY_MAIL_TO</code> ou <code>mail.to</code></td></tr>
+    <tr><td><code>powershell-webhook.ps1</code></td><td>Webhook JSON
+    générique Windows</td>
+    <td><code>SNMPB_NOTIFY_WEBHOOK_URL</code> ou
+    <code>%APPDATA%\snmpb\notify\webhook.url</code></td></tr>
+</table>
+
+<h2>Slack, Teams, ntfy, Discord et PagerDuty</h2>
+<p>Créez d'abord le webhook ou le topic côté service, puis enregistrez son URL ou
+sa clé dans le fichier correspondant du répertoire de configuration privé. Sous
+Linux et macOS, ce répertoire est
+<code>${XDG_CONFIG_HOME:-$HOME/.config}/snmpb/notify/</code>; sous Windows, il
+est <code>%APPDATA%\snmpb\notify\</code>. Chaque script lit d'abord la variable
+d'environnement, puis se rabat sur la première ligne du fichier.</p>
+<p>Créez le répertoire et le fichier secret avec des autorisations réservées au propriétaire, par
+exemple :</p>
+<pre><code>install -d -m 700 "$HOME/.config/snmpb/notify"
+printf '%s\n' 'https://hooks.slack.com/services/...' &gt; "$HOME/.config/snmpb/notify/slack.url"
+chmod 600 "$HOME/.config/snmpb/notify/slack.url"</code></pre>
+<p>Les recettes Slack et Discord envoient un court résumé textuel avec la source,
+l'OID, la version, la séquence et le nombre de liaisons. La recette Teams envoie une
+Adaptive Card à un webhook de workflow, pas une carte de connecteur Office 365.
+La recette ntfy envoie du texte brut avec un en-tête de titre et un jeton Bearer
+facultatif. La recette PagerDuty déclenche un incident dont la clé de déduplication est
+l'adresse source et l'OID de notification, afin de regrouper les notifications répétées
+provenant du même agent.</p>
+
+<h2>Webhook générique et e-mail</h2>
+<p>La recette générique valide l'entrée et envoie en POST le JSON brut de la notification
+à <code>webhook.url</code>. Définissez <code>webhook.auth</code> lorsque le
+point de terminaison attend un en-tête <code>Authorization</code>, par exemple
+<code>Bearer ...</code>.</p>
+<p>La recette e-mail écrit un message brut avec le destinataire, l'objet et un
+résumé lisible ainsi que le corps JSON, puis le transmet à <code>msmtp -t</code>.
+Configurez le compte SMTP dans <code>msmtp</code>son propre fichier de configuration ;
+Les identifiants SMTP n'ont pas leur place dans les préférences de SnmpB.</p>
+<p>Sous Windows, <code>powershell-webhook.ps1</code> fournit la recette générique de
+webhook JSON sans shell Unix. Configurez-la comme suit :
+<code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+C:\path\to\powershell-webhook.ps1</code>. Pour les autres recettes, utilisez WSL
+ou Git Bash, ou écrivez un wrapper PowerShell équivalent.</p>
+
+<h2>Sécurité</h2>
+<ul>
+    <li>Ne placez jamais d'URL de webhook ni de jeton dans la ligne de commande
+    des préférences : les arguments peuvent apparaître dans les listes de processus, et le fichier
+    des préférences n'est pas un coffre-fort de secrets.</li>
+    <li>Préférez les variables d'environnement ou un fichier accessible uniquement par le propriétaire dans le
+    répertoire de configuration des notifications. Les recettes Unix transmettent l'URL
+    et les en-têtes à curl via un fichier de configuration temporaire accessible uniquement par le propriétaire et n'affichent
+    pas les secrets.</li>
+    <li>Une URL de webhook est un identifiant. Renouvelez-la si elle est exposée dans un
+    journal, une sortie de terminal ou une archive de support.</li>
+</ul>
+
+<h2>Tests</h2>
+<p>Définissez <code>SNMPB_NOTIFY_DRY_RUN=1</code> et un secret factice pour afficher
+la charge utile sans accès réseau, par exemple
+<code>SNMPB_NOTIFY_DRY_RUN=1 SLACK_WEBHOOK_URL=dummy ./slack.sh &lt;
+sample-notification.json</code>. Les scripts se terminent avec un code non nul en cas d’échec, donc
+l’onglet Journal affiche l’état d’échec en usage normal.</p>
+
+<h2>Dépannage</h2>
+<ul>
+    <li>La commande ne s’exécute pas : activez <em>Exécuter une commande lorsqu’une
+    notification arrive</em>, saisissez une commande non vide et vérifiez le
+    chemin absolu. Sous Windows, mettez entre guillemets les chemins contenant des espaces.</li>
+    <li>Code de sortie 127 ou erreur au démarrage : une dépendance telle que
+    <code>jq</code>, <code>curl</code> ou <code>msmtp</code> manque,
+    ou le chemin du script est incorrect. Exécutez le script manuellement avec l’exemple
+    JSON pour voir le diagnostic.</li>
+    <li>Erreurs HTTP : <code>curl</code> renvoie un code non nul pour les statuts
+    4xx et 5xx. Vérifiez l’URL du webhook, ses autorisations ou son jeton, ainsi que
+    l’état du service de destination.</li>
+    <li>Messages de file d'attente pleine ou d'expiration du délai dans l'onglet Journal : la destination est
+    lente ou les notifications arrivent plus vite qu'une toutes les 100 ms. Gardez le
+    script rapide et évitez d'attendre une saisie de l'utilisateur.</li>
+</ul>
+
+<h2>Voir aussi</h2>
+<ul>
+    <li><a href="traps.html">Traps et INFORMs</a></li>
+    <li><a href="preferences.html">Préférences</a></li>
+    <li><a href="credentials.html">Comment les identifiants sont stockés</a></li>
+    <li><a href="files.html">Où SnmpB conserve ses fichiers</a></li>
+</ul>
+</body>
+</html>

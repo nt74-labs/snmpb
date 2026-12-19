@@ -502,7 +502,7 @@
           <item row="1" column="0">
            <widget class="QLineEdit" name="TrapCommand">
             <property name="placeholderText">
-             <string>For example: msmtp -t</string>
+             <string>For example: /path/to/notify.sh</string>
             </property>
            </widget>
           </item>

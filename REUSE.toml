@@ -116,3 +116,10 @@ path = ["vcpkg.json", ".gitattributes", "app/.gitignore"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 SnmpB contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Notification recipe sample payload (JSON has no comment syntax).
+[[annotations]]
+path = ["contrib/notifications/*.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 SnmpB contributors"
+SPDX-License-Identifier = "GPL-2.0-or-later"

@@ -45,10 +45,10 @@
 <code>SNMPB_NOTIFICATION_SOURCE</code>,
 <code>SNMPB_NOTIFICATION_VERSION</code> 和
 <code>SNMPB_NOTIFICATION_SEQUENCE</code>。</p>
-<p>通知一次只传递一条，使用有界队列和
+<p>通知逐条投递，使用有界队列和
 超时；失败和丢弃的通知会在“日志”选项卡中报告。
-对于简单的邮件脚本，可以使用类似 <code>msmtp -t</code> 的命令，
-前提是您的系统提供该命令。</p>
+请参阅 <a href="notifications.html">通知集成</a> 以获取
+Slack、Teams、ntfy、电子邮件和通用 Webhook 的配置示例和密钥处理说明。</p>
 
 <h2>结果</h2>
 <p>设置保存在平台的原生配置存储中；
@@ -61,6 +61,7 @@ USM 用户和配置文件，并按下文所述方式保护
 <ul>
     <li><a href="mib-library.html">MIB 库</a></li>
     <li><a href="traps.html">Trap 和 INFORM</a></li>
+    <li><a href="notifications.html">通知集成</a></li>
     <li><a href="files.html">SnmpB 文件存放位置</a></li>
 </ul>
 </body>

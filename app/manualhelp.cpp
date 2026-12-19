@@ -41,6 +41,7 @@ const QVector<TopicSpec> kRegistry = {
     { "mib-library",       QT_TRANSLATE_NOOP("HelpTopics", "How to") },
     { "mib-editor",        QT_TRANSLATE_NOOP("HelpTopics", "How to") },
     { "traps",             QT_TRANSLATE_NOOP("HelpTopics", "How to") },
+    { "notifications",     QT_TRANSLATE_NOOP("HelpTopics", "How to") },
     { "discovery",         QT_TRANSLATE_NOOP("HelpTopics", "How to") },
     { "agent-simulator",   QT_TRANSLATE_NOOP("HelpTopics", "How to") },
     { "watches",           QT_TRANSLATE_NOOP("HelpTopics", "How to") },
@@ -82,6 +83,7 @@ const QHash<QString, QString> kFocusMap = {
     { "TrapsTab",          "traps" },
     { "LogTab",            "troubleshooting" },
     // Inner panels with their own page
+    { "NotificationHook",  "notifications" },
     { "QueryLayout",       "tables-and-walks" },
 };
 

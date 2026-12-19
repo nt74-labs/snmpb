@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification integrations</title>
+</head>
+<body>
+<h1>Notification integrations</h1>
+<p class="purpose">Send received traps and INFORMs to chat, push services,
+alerting APIs or email by configuring the notification command hook and a
+small wrapper script.</p>
+
+<h2>Prerequisites</h2>
+<ul>
+    <li>The trap receiver is running; see <a href="traps.html">Traps and
+    INFORMs</a>.</li>
+    <li>Configure the hook in <a href="preferences.html">Preferences</a>
+    under Traps: enable <em>Run a command when a notification arrives</em>
+    and enter the command line. The command is executed directly, not
+    through a shell.</li>
+    <li>The Unix recipes need <code>sh</code>, <code>curl</code> and
+    <code>jq</code>; email uses <code>msmtp</code>. On Windows the generic
+    PowerShell recipe needs PowerShell 5.1 or later.</li>
+</ul>
+
+<h2>How the hook runs</h2>
+<p>For each received notification, including a rejected one, SnmpB writes
+one compact JSON object to the command's standard input and exports these
+environment variables: <code>SNMPB_NOTIFICATION_TYPE</code>,
+<code>SNMPB_NOTIFICATION_OID</code>, <code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> and
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Notifications are delivered one at a time; up to 16 wait in the queue,
+starts are spaced by at least 100 ms, and a command that does not finish
+within 10 seconds is stopped. A non-zero exit status, a start failure, a
+timeout or dropped notifications appear in the Log tab. Standard output is
+ignored; write diagnostics to standard error.</p>
+
+<h2>Notification JSON</h2>
+<p>The payload contains <code>sequence</code>, <code>date</code>,
+<code>time</code>, <code>sysuptime</code>, <code>notification</code>,
+<code>notification_oid</code>, <code>message_type</code>,
+<code>version</code>, <code>agent_address</code>, <code>agent_port</code>,
+<code>community</code>, <code>security_level</code>,
+<code>context_name</code>, <code>context_engine_id</code>,
+<code>message_id</code>, an optional <code>error</code>, and
+<code>bindings</code> (an array of objects with <code>index</code>,
+<code>oid</code>, <code>name</code>, <code>type</code>, <code>value</code>
+and <code>raw</code>).</p>
+<p>A synthetic sample is in
+<code>contrib/notifications/sample-notification.json</code> in the source
+tree.</p>
+
+<h2>Recipes</h2>
+<p><code>contrib/notifications/</code> contains scripts you can copy or
+adapt. Configure the absolute path to the chosen script in
+Preferences -> Traps.</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Script</th><th>Destination</th><th>Secret</th></tr>
+    <tr><td><code>slack.sh</code></td><td>Slack incoming webhook</td>
+    <td><code>SLACK_WEBHOOK_URL</code> or <code>slack.url</code></td></tr>
+    <tr><td><code>teams.sh</code></td><td>Microsoft Teams workflow webhook</td>
+    <td><code>TEAMS_WEBHOOK_URL</code> or <code>teams.url</code></td></tr>
+    <tr><td><code>ntfy.sh</code></td><td>ntfy topic</td>
+    <td><code>NTFY_URL</code> or <code>ntfy.url</code>; optional
+    <code>NTFY_TOKEN</code> or <code>ntfy.token</code></td></tr>
+    <tr><td><code>discord.sh</code></td><td>Discord webhook</td>
+    <td><code>DISCORD_WEBHOOK_URL</code> or <code>discord.url</code></td></tr>
+    <tr><td><code>pagerduty.sh</code></td><td>PagerDuty Events API v2</td>
+    <td><code>PAGERDUTY_ROUTING_KEY</code> or
+    <code>pagerduty.routing_key</code></td></tr>
+    <tr><td><code>generic-webhook.sh</code></td><td>raw JSON POST</td>
+    <td><code>WEBHOOK_URL</code> or <code>webhook.url</code>; optional
+    <code>WEBHOOK_AUTH</code> or <code>webhook.auth</code></td></tr>
+    <tr><td><code>email-msmtp.sh</code></td><td>email through
+    <code>msmtp -t</code></td>
+    <td><code>SNMPB_NOTIFY_MAIL_TO</code> or <code>mail.to</code></td></tr>
+    <tr><td><code>powershell-webhook.ps1</code></td><td>Windows generic
+    JSON webhook</td>
+    <td><code>SNMPB_NOTIFY_WEBHOOK_URL</code> or
+    <code>%APPDATA%\snmpb\notify\webhook.url</code></td></tr>
+</table>
+
+<h2>Slack, Teams, ntfy, Discord and PagerDuty</h2>
+<p>Create the service-side webhook or topic first, then store its URL or
+key in the matching file under the private configuration directory. On
+Linux and macOS that directory is
+<code>${XDG_CONFIG_HOME:-$HOME/.config}/snmpb/notify/</code>; on Windows it
+is <code>%APPDATA%\snmpb\notify\</code>. Each script reads the environment
+variable first and falls back to the first line of the file.</p>
+<p>Create the directory and secret file with owner-only permissions, for
+example:</p>
+<pre><code>install -d -m 700 "$HOME/.config/snmpb/notify"
+printf '%s\n' 'https://hooks.slack.com/services/...' &gt; "$HOME/.config/snmpb/notify/slack.url"
+chmod 600 "$HOME/.config/snmpb/notify/slack.url"</code></pre>
+<p>The Slack and Discord recipes post a short text summary with source,
+OID, version, sequence and binding count. The Teams recipe sends an
+Adaptive Card to a workflow webhook, not an Office 365 connector card.
+The ntfy recipe sends plain text with a title header and an optional
+bearer token. The PagerDuty recipe triggers an incident whose dedup key is
+the source address and notification OID, so repeated notifications from
+the same agent are grouped.</p>
+
+<h2>Generic webhook and email</h2>
+<p>The generic recipe validates the input and POSTs the raw notification
+JSON to <code>webhook.url</code>. Set <code>webhook.auth</code> when the
+endpoint expects an <code>Authorization</code> header, for example
+<code>Bearer ...</code>.</p>
+<p>The email recipe writes a plain message with recipient, subject and a
+readable summary plus the JSON body, then pipes it to <code>msmtp -t</code>.
+Configure the SMTP account in <code>msmtp</code>'s own configuration file;
+SMTP credentials do not belong in SnmpB preferences.</p>
+<p>On Windows, <code>powershell-webhook.ps1</code> provides the generic
+JSON webhook recipe without a Unix shell. Configure it as
+<code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+C:\path\to\powershell-webhook.ps1</code>. For the other recipes use WSL
+or Git Bash, or write an equivalent PowerShell wrapper.</p>
+
+<h2>Security</h2>
+<ul>
+    <li>Never place a webhook URL or token in the Preferences command
+    line: arguments can appear in process listings, and the preferences
+    file is not a secret store.</li>
+    <li>Prefer environment variables or an owner-only file in the
+    notification configuration directory. The Unix recipes pass the URL
+    and headers to curl through a temporary owner-only config file and do
+    not print secrets.</li>
+    <li>A webhook URL is a credential. Rotate it if it is exposed in a
+    log, terminal output or support bundle.</li>
+</ul>
+
+<h2>Testing</h2>
+<p>Set <code>SNMPB_NOTIFY_DRY_RUN=1</code> and a dummy secret to print
+the payload without network access, for example
+<code>SNMPB_NOTIFY_DRY_RUN=1 SLACK_WEBHOOK_URL=dummy ./slack.sh &lt;
+sample-notification.json</code>. The scripts exit non-zero on failure, so
+the Log tab shows the failure status in normal use.</p>
+
+<h2>Troubleshooting</h2>
+<ul>
+    <li>The command does not run: enable <em>Run a command when a
+    notification arrives</em>, enter a non-empty command and verify the
+    absolute path. On Windows quote paths that contain spaces.</li>
+    <li>Exit status 127 or a startup error: a dependency such as
+    <code>jq</code>, <code>curl</code> or <code>msmtp</code> is missing,
+    or the script path is wrong. Run the script manually with the sample
+    JSON to see the diagnostic.</li>
+    <li>HTTP errors: <code>curl</code> returns non-zero for 4xx and 5xx
+    statuses. Check the webhook URL, its permissions or token, and the
+    destination service status.</li>
+    <li>Queue full or timeout messages in the Log tab: the destination is
+    slow or notifications arrive faster than one every 100 ms. Keep the
+    script quick and avoid waiting for user input.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+    <li><a href="traps.html">Traps and INFORMs</a></li>
+    <li><a href="preferences.html">Preferences</a></li>
+    <li><a href="credentials.html">How credentials are stored</a></li>
+    <li><a href="files.html">Where SnmpB keeps files</a></li>
+</ul>
+</body>
+</html>

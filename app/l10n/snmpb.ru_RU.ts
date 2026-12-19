@@ -4456,8 +4456,8 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     </message>
     <message>
         <location filename="../src/app/preferences.ui" line="505" />
-        <source>For example: msmtp -t</source>
-        <translation>Например: msmtp -t</translation>
+        <source>For example: /path/to/notify.sh</source>
+        <translation>Например: /path/to/notify.sh</translation>
     </message>
     <message>
         <location filename="../src/app/preferences.ui" line="333" />

@@ -44,10 +44,10 @@ entrée standard.</p>
 <code>SNMPB_NOTIFICATION_SOURCE</code>,
 <code>SNMPB_NOTIFICATION_VERSION</code> et
 <code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
-<p>Les notifications sont remises une par une, avec une file bornée et un
-timeout ; les échecs et les notifications abandonnées sont signalés dans l’onglet Journal.
-Pour un script de messagerie simple, une commande telle que <code>msmtp -t</code> peut être
-utilisée si votre système la fournit.</p>
+<p>Les notifications sont remises une par une, avec une file d'attente bornée et un
+timeout ; les échecs et les notifications abandonnées sont signalés dans l'onglet Journal.
+Voir <a href="notifications.html">Intégrations de notification</a> pour des recettes
+et la gestion des secrets pour Slack, Teams, ntfy, l'e-mail et les webhooks génériques.</p>
 
 <h2>Résultat</h2>
 <p>Les paramètres résident dans le magasin de configuration natif de la plateforme ; les
@@ -60,6 +60,7 @@ utilisateurs et profils USM, et sont protégés comme décrit dans
 <ul>
     <li><a href="mib-library.html">La bibliothèque MIB</a></li>
     <li><a href="traps.html">Traps et INFORMs</a></li>
+    <li><a href="notifications.html">Intégrations de notification</a></li>
     <li><a href="files.html">Où SnmpB conserve les fichiers</a></li>
 </ul>
 </body>

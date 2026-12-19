@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Aviseringsintegreringar</title>
+</head>
+<body>
+<h1>Aviseringsintegreringar</h1>
+<p class="purpose">Skicka mottagna traps och INFORMs till chatt, push-tjänster,
+larm-API:er eller e-post genom att konfigurera hooken för aviseringskommandon och ett
+litet wrapper-skript.</p>
+
+<h2>Förutsättningar</h2>
+<ul>
+    <li>Trapmottagaren är igång; se <a href="traps.html">Traps och
+    INFORMs</a>.</li>
+    <li>Konfigurera hooken i <a href="preferences.html">Inställningar</a>
+    under Traps: aktivera <em>Kör ett kommando när en avisering anländer</em>
+    och ange kommandoraden. Kommandot körs direkt, inte
+    via ett skal.</li>
+    <li>Unix-recepten kräver <code>sh</code>, <code>curl</code> och
+    <code>jq</code>; e-post använder <code>msmtp</code>. På Windows kräver det generiska
+    PowerShell-receptet PowerShell 5.1 eller senare.</li>
+</ul>
+
+<h2>Hur hooken körs</h2>
+<p>För varje mottagen notifiering, även en avvisad, skriver
+SnmpB ett kompakt JSON-objekt till kommandots standardindata och exporterar dessa
+miljövariabler: <code>SNMPB_NOTIFICATION_TYPE</code>,
+<code>SNMPB_NOTIFICATION_OID</code>, <code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> och
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Aviseringar levereras en i taget; upp till 16 väntar i kön,
+starter sker med minst 100 ms mellanrum, och ett kommando som inte avslutas
+inom 10 sekunder stoppas. En icke-noll avslutningsstatus, ett startfel, en
+timeout eller förlorade aviseringar visas i fliken Logg. Standardutdata
+ignoreras; skriv diagnostik till standardfel.</p>
+
+<h2>JSON för aviseringar</h2>
+<p>Nyttolasten innehåller <code>sequence</code>, <code>date</code>,
+<code>time</code>, <code>sysuptime</code>, <code>notification</code>,
+<code>notification_oid</code>, <code>message_type</code>,
+<code>version</code>, <code>agent_address</code>, <code>agent_port</code>,
+<code>community</code>, <code>security_level</code>,
+<code>context_name</code>, <code>context_engine_id</code>,
+<code>message_id</code>, en valfri <code>error</code>, och
+<code>bindings</code> (en array av objekt med <code>index</code>,
+<code>oid</code>, <code>name</code>, <code>type</code>, <code>value</code>
+och <code>raw</code>).</p>
+<p>Ett syntetiskt exempel finns i
+<code>contrib/notifications/sample-notification.json</code> i
+källträdet.</p>
+
+<h2>Recept</h2>
+<p><code>contrib/notifications/</code> innehåller skript som du kan kopiera eller
+anpassa. Ange den absoluta sökvägen till det valda skriptet under
+Inställningar -> Traps.</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Skript</th><th>Destination</th><th>Hemlighet</th></tr>
+    <tr><td><code>slack.sh</code></td><td>Slacks inkommande webhook</td>
+    <td><code>SLACK_WEBHOOK_URL</code> eller <code>slack.url</code></td></tr>
+    <tr><td><code>teams.sh</code></td><td>Microsoft Teams-arbetsflödeswebhook</td>
+    <td><code>TEAMS_WEBHOOK_URL</code> eller <code>teams.url</code></td></tr>
+    <tr><td><code>ntfy.sh</code></td><td>ntfy-ämne</td>
+    <td><code>NTFY_URL</code> eller <code>ntfy.url</code>; valfritt
+    <code>NTFY_TOKEN</code> eller <code>ntfy.token</code></td></tr>
+    <tr><td><code>discord.sh</code></td><td>Discord-webhook</td>
+    <td><code>DISCORD_WEBHOOK_URL</code> eller <code>discord.url</code></td></tr>
+    <tr><td><code>pagerduty.sh</code></td><td>PagerDuty Events API v2</td>
+    <td><code>PAGERDUTY_ROUTING_KEY</code> eller
+    <code>pagerduty.routing_key</code></td></tr>
+    <tr><td><code>generic-webhook.sh</code></td><td>rå JSON-POST</td>
+    <td><code>WEBHOOK_URL</code> eller <code>webhook.url</code>; valfritt
+    <code>WEBHOOK_AUTH</code> eller <code>webhook.auth</code></td></tr>
+    <tr><td><code>email-msmtp.sh</code></td><td>e-post via
+    <code>msmtp -t</code></td>
+    <td><code>SNMPB_NOTIFY_MAIL_TO</code> eller <code>mail.to</code></td></tr>
+    <tr><td><code>powershell-webhook.ps1</code></td><td>generisk
+    JSON-webhook för Windows</td>
+    <td><code>SNMPB_NOTIFY_WEBHOOK_URL</code> eller
+    <code>%APPDATA%\snmpb\notify\webhook.url</code></td></tr>
+</table>
+
+<h2>Slack, Teams, ntfy, Discord och PagerDuty</h2>
+<p>Skapa först tjänstesidans webhook eller ämne och lagra sedan dess URL eller
+nyckel i motsvarande fil under den privata konfigurationskatalogen. På
+Linux och macOS är katalogen
+<code>${XDG_CONFIG_HOME:-$HOME/.config}/snmpb/notify/</code>; på Windows
+är den <code>%APPDATA%\snmpb\notify\</code>. Varje skript läser
+miljövariabeln först och faller tillbaka på första raden i filen.</p>
+<p>Skapa katalogen och den hemliga filen med behörigheter endast för ägaren, till
+exempel:</p>
+<pre><code>install -d -m 700 "$HOME/.config/snmpb/notify"
+printf '%s\n' 'https://hooks.slack.com/services/...' &gt; "$HOME/.config/snmpb/notify/slack.url"
+chmod 600 "$HOME/.config/snmpb/notify/slack.url"</code></pre>
+<p>Slack- och Discord-recepten skickar en kort textsammanfattning med källa,
+OID, version, sekvens och antal bindningar. Teams-receptet skickar ett
+Adaptive Card till en workflow-webhook, inte ett Office 365-anslutningskort.
+ntfy-receptet skickar klartext med en titelheader och en valfri
+bearer-token. PagerDuty-receptet utlöser en incident vars dedup-nyckel är
+källadressen och aviserings-OID, så upprepade aviseringar från
+samma agent grupperas.</p>
+
+<h2>Allmän webhook och e-post</h2>
+<p>Det generiska receptet validerar indata och POSTar rå
+aviserings-JSON till <code>webhook.url</code>. Ange <code>webhook.auth</code> när
+slutpunkten förväntar sig en <code>Authorization</code> header, till exempel
+<code>Bearer ...</code>.</p>
+<p>E-postreceptet skriver ett enkelt meddelande med mottagare, ämne och en
+läsbar sammanfattning plus JSON-kroppen och skickar det sedan via pipe till <code>msmtp -t</code>.
+Konfigurera SMTP-kontot i <code>msmtp</code>:s egen konfigurationsfil;
+SMTP-uppgifter hör inte hemma i SnmpB-inställningarna.</p>
+<p>På Windows, <code>powershell-webhook.ps1</code> tillhandahålls det generiska
+JSON-webhookreceptet utan ett Unix-skal. Konfigurera det som
+<code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+C:\path\to\powershell-webhook.ps1</code>. För övriga recept använd WSL
+eller Git Bash, eller skriv en motsvarande PowerShell-wrapper.</p>
+
+<h2>Säkerhet</h2>
+<ul>
+    <li>Placera aldrig en webhook-URL eller token i kommandoraden för
+    Inställningar: argument kan visas i processlistor, och
+    inställningsfilen är inte en hemlighetslagring.</li>
+    <li>Föredra miljövariabler eller en fil som bara ägaren kan läsa i
+    konfigurationskatalogen för aviseringar. Unix-recepten skickar URL:en
+    och rubrikerna till curl via en tillfällig konfigurationsfil som bara
+    ägaren kan läsa och skriver inte ut hemligheter.</li>
+    <li>En webhook-URL är en autentiseringsuppgift. Byt den om den har exponerats i en
+    logg, terminalutdata eller ett supportpaket.</li>
+</ul>
+
+<h2>Testning</h2>
+<p>Ange <code>SNMPB_NOTIFY_DRY_RUN=1</code> och en dummyhemlighet för att skriva
+ut nyttolasten utan nätverksåtkomst, till exempel
+<code>SNMPB_NOTIFY_DRY_RUN=1 SLACK_WEBHOOK_URL=dummy ./slack.sh &lt;
+sample-notification.json</code>. Skripten avslutas med felkod skild från noll vid fel, så
+fliken Logg visar felstatusen vid normal användning.</p>
+
+<h2>Felsökning</h2>
+<ul>
+    <li>Kommandot körs inte: aktivera <em>Kör ett kommando när ett
+    meddelande anländer</em>, ange ett icke-tomt kommando och kontrollera den
+    absoluta sökvägen. På Windows ska sökvägar som innehåller blanksteg citeras.</li>
+    <li>Slutstatus 127 eller ett startfel: ett beroende som
+    <code>jq</code>, <code>curl</code> eller <code>msmtp</code> saknas,
+    eller skriptsökvägen är fel. Kör skriptet manuellt med exempel-
+    JSON för att se diagnostiken.</li>
+    <li>HTTP-fel: <code>curl</code> returnerar icke-noll för 4xx och 5xx
+    statuskoder. Kontrollera webhook-URL:en, dess behörigheter eller token och
+    måltjänstens status.</li>
+    <li>Meddelanden om full kö eller timeout i fliken Logg: målet är
+    långsamt eller meddelanden anländer oftare än ett per 100 ms. Håll
+    skriptet snabbt och undvik att vänta på användarindata.</li>
+</ul>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="traps.html">Traps och INFORMs</a></li>
+    <li><a href="preferences.html">Inställningar</a></li>
+    <li><a href="credentials.html">Hur autentiseringsuppgifter lagras</a></li>
+    <li><a href="files.html">Var SnmpB lagrar filer</a></li>
+</ul>
+</body>
+</html>

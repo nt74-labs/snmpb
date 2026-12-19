@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Интеграции уведомлений</title>
+</head>
+<body>
+<h1>Интеграции уведомлений</h1>
+<p class="purpose">Отправляйте полученные trap-сообщения и INFORMs в чаты, push-сервисы,
+API оповещений или по электронной почте, настроив хук команды уведомлений и
+небольшой скрипт-обёртку.</p>
+
+<h2>Предварительные условия</h2>
+<ul>
+    <li>Приёмник trap-сообщений запущен; см. <a href="traps.html">Trap-сообщения и
+    INFORMs</a>.</li>
+    <li>Настройте хук в разделе <a href="preferences.html">«Настройки»</a>
+    на вкладке Traps: включите <em>Запускать команду при получении уведомления</em>
+    и введите командную строку. Команда выполняется напрямую, а не
+    через оболочку.</li>
+    <li>Для рецептов Unix требуются <code>sh</code>, <code>curl</code> и
+    <code>jq</code>; для электронной почты используется <code>msmtp</code>. В Windows универсальному
+    рецепту PowerShell требуется PowerShell 5.1 или более поздняя версия.</li>
+</ul>
+
+<h2>Как работает хук</h2>
+<p>Для каждого полученного уведомления, включая отклонённое, SnmpB записывает
+один компактный объект JSON в стандартный ввод команды и экспортирует эти
+переменные среды: <code>SNMPB_NOTIFICATION_TYPE</code>,
+<code>SNMPB_NOTIFICATION_OID</code>, <code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> и
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Уведомления доставляются по одному; в очереди может ожидать до 16,
+запуски разделены интервалом не менее 100 мс, а команда, не завершившаяся
+за 10 секунд, останавливается. Ненулевой код выхода, сбой запуска,
+тайм-аут или потерянные уведомления отображаются на вкладке «Журнал». Стандартный вывод
+игнорируется; диагностику записывайте в стандартный поток ошибок.</p>
+
+<h2>JSON уведомления</h2>
+<p>Полезная нагрузка содержит <code>sequence</code>, <code>date</code>,
+<code>time</code>, <code>sysuptime</code>, <code>notification</code>,
+<code>notification_oid</code>, <code>message_type</code>,
+<code>version</code>, <code>agent_address</code>, <code>agent_port</code>,
+<code>community</code>, <code>security_level</code>,
+<code>context_name</code>, <code>context_engine_id</code>,
+<code>message_id</code>, необязательное поле <code>error</code>, а также
+<code>bindings</code> (массив объектов с <code>index</code>,
+<code>oid</code>, <code>name</code>, <code>type</code>, <code>value</code>
+и <code>raw</code>).</p>
+<p>Синтетический пример находится в
+<code>contrib/notifications/sample-notification.json</code> в исходном
+дереве.</p>
+
+<h2>Рецепты</h2>
+<p><code>contrib/notifications/</code> содержит скрипты, которые можно скопировать или
+адаптировать. Укажите абсолютный путь к выбранному скрипту в
+Настройки -> Ловушки.</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Скрипт</th><th>Назначение</th><th>Секрет</th></tr>
+    <tr><td><code>slack.sh</code></td><td>Входящий вебхук Slack</td>
+    <td><code>SLACK_WEBHOOK_URL</code> или <code>slack.url</code></td></tr>
+    <tr><td><code>teams.sh</code></td><td>Вебхук рабочего процесса Microsoft Teams</td>
+    <td><code>TEAMS_WEBHOOK_URL</code> или <code>teams.url</code></td></tr>
+    <tr><td><code>ntfy.sh</code></td><td>Тема ntfy</td>
+    <td><code>NTFY_URL</code> или <code>ntfy.url</code>; необязательно
+    <code>NTFY_TOKEN</code> или <code>ntfy.token</code></td></tr>
+    <tr><td><code>discord.sh</code></td><td>Вебхук Discord</td>
+    <td><code>DISCORD_WEBHOOK_URL</code> или <code>discord.url</code></td></tr>
+    <tr><td><code>pagerduty.sh</code></td><td>PagerDuty Events API v2</td>
+    <td><code>PAGERDUTY_ROUTING_KEY</code> или
+    <code>pagerduty.routing_key</code></td></tr>
+    <tr><td><code>generic-webhook.sh</code></td><td>POST с необработанным JSON</td>
+    <td><code>WEBHOOK_URL</code> или <code>webhook.url</code>; необязательно
+    <code>WEBHOOK_AUTH</code> или <code>webhook.auth</code></td></tr>
+    <tr><td><code>email-msmtp.sh</code></td><td>эл. почта через
+    <code>msmtp -t</code></td>
+    <td><code>SNMPB_NOTIFY_MAIL_TO</code> или <code>mail.to</code></td></tr>
+    <tr><td><code>powershell-webhook.ps1</code></td><td>универсальный
+    JSON-вебхук для Windows</td>
+    <td><code>SNMPB_NOTIFY_WEBHOOK_URL</code> или
+    <code>%APPDATA%\snmpb\notify\webhook.url</code></td></tr>
+</table>
+
+<h2>Slack, Teams, ntfy, Discord и PagerDuty</h2>
+<p>Сначала создайте вебхук или топик на стороне сервиса, затем сохраните его URL или
+ключ в соответствующем файле в приватном каталоге конфигурации. В
+Linux и macOS этот каталог —
+<code>${XDG_CONFIG_HOME:-$HOME/.config}/snmpb/notify/</code>; в Windows он
+находится <code>%APPDATA%\snmpb\notify\</code>. Каждый скрипт сначала читает переменную
+среды, а если она не задана — первую строку файла.</p>
+<p>Создайте каталог и файл с секретом с правами только для владельца,
+например:</p>
+<pre><code>install -d -m 700 "$HOME/.config/snmpb/notify"
+printf '%s\n' 'https://hooks.slack.com/services/...' &gt; "$HOME/.config/snmpb/notify/slack.url"
+chmod 600 "$HOME/.config/snmpb/notify/slack.url"</code></pre>
+<p>Рецепты Slack и Discord публикуют краткую текстовую сводку с источником,
+OID, версией, последовательностью и числом привязок. Рецепт Teams отправляет
+Adaptive Card в вебхук рабочего процесса, а не карточку коннектора Office 365.
+Рецепт ntfy отправляет простой текст с заголовком и необязательным
+bearer-токеном. Рецепт PagerDuty создаёт инцидент, ключ дедупликации которого —
+адрес источника и OID уведомления, поэтому повторные уведомления от одного агента группируются.</p>
+
+<h2>Универсальный вебхук и электронная почта</h2>
+<p>Универсальный рецепт проверяет входные данные и отправляет методом POST исходный JSON уведомления
+на <code>webhook.url</code>. Задайте <code>webhook.auth</code> если
+эндпоинт ожидает заголовок <code>Authorization</code>, например
+<code>Bearer ...</code>.</p>
+<p>Рецепт email создаёт обычное сообщение с получателем, темой и
+читаемой сводкой, а также телом JSON, затем передаёт его в <code>msmtp -t</code>.
+Настройте учётную запись SMTP в <code>msmtp</code> — собственный файл конфигурации;
+Учетные данные SMTP не должны храниться в настройках SnmpB.</p>
+<p>В Windows <code>powershell-webhook.ps1</code> предоставляет универсальный
+рецепт JSON webhook без оболочки Unix. Настройте его как
+<code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+C:\path\to\powershell-webhook.ps1</code>. Для остальных рецептов используйте WSL
+или Git Bash либо напишите эквивалентную обёртку PowerShell.</p>
+
+<h2>Безопасность</h2>
+<ul>
+    <li>Никогда не помещайте URL webhook или токен в командную строку
+    настроек: аргументы могут отображаться в списках процессов, а файл
+    настроек не является хранилищем секретов.</li>
+    <li>Предпочитайте переменные среды или файл, доступный только владельцу, в
+    каталоге конфигурации уведомлений. Рецепты Unix передают URL
+    и заголовки в curl через временный конфигурационный файл, доступный только владельцу, и не
+    выводят секреты.</li>
+    <li>URL webhook является учетными данными. Перевыпустите его, если он раскрыт в
+    журнале, выводе терминала или диагностическом пакете.</li>
+</ul>
+
+<h2>Тестирование</h2>
+<p>Задайте <code>SNMPB_NOTIFY_DRY_RUN=1</code> и фиктивный секрет для вывода
+полезной нагрузки без доступа к сети, например
+<code>SNMPB_NOTIFY_DRY_RUN=1 SLACK_WEBHOOK_URL=dummy ./slack.sh &lt;
+sample-notification.json</code>. Скрипты при сбое завершаются с ненулевым кодом, поэтому
+вкладка «Журнал» в обычном режиме показывает статус сбоя.</p>
+
+<h2>Устранение неполадок</h2>
+<ul>
+    <li>Команда не выполняется: включите <em>Выполнять команду при
+    поступлении уведомления</em>, введите непустую команду и проверьте
+    абсолютный путь. В Windows пути с пробелами заключайте в кавычки.</li>
+    <li>Код выхода 127 или ошибка запуска: зависимость, например
+    <code>jq</code>, <code>curl</code> или <code>msmtp</code> отсутствует,
+    или неверен путь к скрипту. Запустите скрипт вручную с образцом
+    JSON, чтобы увидеть диагностическое сообщение.</li>
+    <li>HTTP-ошибки: <code>curl</code> возвращает ненулевой код для статусов 4xx и 5xx
+    (ошибок клиента и сервера). Проверьте URL вебхука, его разрешения или токен, а также
+    состояние целевой службы.</li>
+    <li>Сообщения о переполнении очереди или тайм-ауте на вкладке «Журнал»: адресат
+    работает медленно или уведомления поступают чаще, чем раз в 100 мс. Скрипт
+    должен работать быстро и не ожидать ввода пользователя.</li>
+</ul>
+
+<h2>См. также</h2>
+<ul>
+    <li><a href="traps.html">Ловушки и INFORM-сообщения</a></li>
+    <li><a href="preferences.html">«Настройки»</a></li>
+    <li><a href="credentials.html">Как хранятся учётные данные</a></li>
+    <li><a href="files.html">Где SnmpB хранит файлы</a></li>
+</ul>
+</body>
+</html>

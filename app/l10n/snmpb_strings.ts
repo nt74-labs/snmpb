@@ -1598,24 +1598,25 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <location filename="../src/app/manualhelp.cpp" line="46"/>
         <location filename="../src/app/manualhelp.cpp" line="47"/>
         <location filename="../src/app/manualhelp.cpp" line="48"/>
+        <location filename="../src/app/manualhelp.cpp" line="49"/>
         <source>How to</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="49"/>
         <location filename="../src/app/manualhelp.cpp" line="50"/>
         <location filename="../src/app/manualhelp.cpp" line="51"/>
         <location filename="../src/app/manualhelp.cpp" line="52"/>
+        <location filename="../src/app/manualhelp.cpp" line="53"/>
         <source>Reference</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="53"/>
+        <location filename="../src/app/manualhelp.cpp" line="54"/>
         <source>Troubleshooting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="54"/>
+        <location filename="../src/app/manualhelp.cpp" line="55"/>
         <source>Terminology</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2330,32 +2331,32 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>ManualBrowser</name>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="216"/>
+        <location filename="../src/app/manualhelp.cpp" line="218"/>
         <source>SnmpB Manual</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="233"/>
+        <location filename="../src/app/manualhelp.cpp" line="235"/>
         <source>Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="240"/>
+        <location filename="../src/app/manualhelp.cpp" line="242"/>
         <source>Go back one page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="246"/>
+        <location filename="../src/app/manualhelp.cpp" line="248"/>
         <source>Forward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="250"/>
+        <location filename="../src/app/manualhelp.cpp" line="252"/>
         <source>Go forward one page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/app/manualhelp.cpp" line="310"/>
+        <location filename="../src/app/manualhelp.cpp" line="312"/>
         <source>Contents</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4331,7 +4332,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     </message>
     <message>
         <location filename="../src/app/preferences.ui" line="505"/>
-        <source>For example: msmtp -t</source>
+        <source>For example: /path/to/notify.sh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

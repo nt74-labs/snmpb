@@ -17,6 +17,7 @@
         <file>mib-library.html</file>
         <file>mib-editor.html</file>
         <file>traps.html</file>
+        <file>notifications.html</file>
         <file>agent-simulator.html</file>
         <file>discovery.html</file>
         <file>watches.html</file>

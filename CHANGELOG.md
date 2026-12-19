@@ -14,11 +14,13 @@ Feature update to the 2.0.x line.
 - Optional OID arc numbers in the MIB tree (Preferences -> MIB Tree); Find still searches plain node names.
 - Recursive MIB search paths and folder grouping in the MIB Library, with case-insensitive module sorting.
 - Notification command hook under Preferences -> Traps: runs a user command directly (no shell) with the notification JSON on stdin and bounded queue/rate protection.
+- Notification recipes in `contrib/notifications/` for Slack, Teams, ntfy, Discord, PagerDuty, email through `msmtp`, generic webhooks and a Windows PowerShell generic webhook, documented in the built-in manual.
 
 ### Changed
 
 - Documented the SourceForge-era project history and migration notes in `docs/history/sourceforge.md`.
-- Documented Go to OID, arc-number labels, folder grouping, recursive search paths and the notification command in the built-in manual, and expanded all nine machine-drafted UI and manual locales for the new strings.
+- Documented Go to OID, arc-number labels, folder grouping, recursive search paths, the notification command and notification integrations in the built-in manual, and expanded all nine machine-drafted UI and manual locales for the new strings.
+- Changed the notification command example placeholder from an email command to a generic script path.
 
 ## [2.0.1] - 2026-12-18
 

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Integrazioni di notifica</title>
+</head>
+<body>
+<h1>Integrazioni di notifica</h1>
+<p class="purpose">Invia i trap e gli INFORM ricevuti a servizi di chat, di push,
+API di alerting o e-mail configurando l'hook del comando di notifica e un
+piccolo script wrapper.</p>
+
+<h2>Prerequisiti</h2>
+<ul>
+    <li>Il ricevitore di trap è in esecuzione; vedi <a href="traps.html">Trap e
+    INFORM</a>.</li>
+    <li>Configura l'hook in <a href="preferences.html">Preferenze</a>
+    nella sezione Traps: abilita <em>Esegui un comando all'arrivo di una notifica</em>
+    e immettere la riga di comando. Il comando viene eseguito direttamente, non
+    tramite una shell.</li>
+    <li>Le ricette Unix richiedono <code>sh</code>, <code>curl</code> e
+    <code>jq</code>; l'email usa <code>msmtp</code>. Su Windows la ricetta generica
+    PowerShell richiede PowerShell 5.1 o versione successiva.</li>
+</ul>
+
+<h2>Come viene eseguito l'hook</h2>
+<p>Per ogni notifica ricevuta, comprese quelle rifiutate, SnmpB scrive
+un oggetto JSON compatto sullo standard input del comando ed esporta queste
+variabili d'ambiente: <code>SNMPB_NOTIFICATION_TYPE</code>,
+<code>SNMPB_NOTIFICATION_OID</code>, <code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> e
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Le notifiche vengono recapitate una alla volta; fino a 16 restano in coda,
+l'avvio è distanziato di almeno 100 ms e un comando che non termina
+entro 10 secondi viene interrotto. Uno stato di uscita diverso da zero, un errore di avvio, un
+timeout o notifiche perse compaiono nella scheda Log. L'output standard viene
+ignorato; scrivere la diagnostica sull'errore standard.</p>
+
+<h2>JSON della notifica</h2>
+<p>Il payload contiene <code>sequence</code>, <code>date</code>,
+<code>time</code>, <code>sysuptime</code>, <code>notification</code>,
+<code>notification_oid</code>, <code>message_type</code>,
+<code>version</code>, <code>agent_address</code>, <code>agent_port</code>,
+<code>community</code>, <code>security_level</code>,
+<code>context_name</code>, <code>context_engine_id</code>,
+<code>message_id</code>, un eventuale <code>error</code>, e
+<code>bindings</code> (un array di oggetti con <code>index</code>,
+<code>oid</code>, <code>name</code>, <code>type</code>, <code>value</code>
+e <code>raw</code>).</p>
+<p>Un esempio sintetico si trova in
+<code>contrib/notifications/sample-notification.json</code> nell'albero
+dei sorgenti.</p>
+
+<h2>Ricette</h2>
+<p><code>contrib/notifications/</code> contiene script che è possibile copiare o
+adattare. Configura il percorso assoluto dello script scelto in
+Preferenze -> Trap.</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Script</th><th>Destinazione</th><th>Segreto</th></tr>
+    <tr><td><code>slack.sh</code></td><td>Webhook in ingresso di Slack</td>
+    <td><code>SLACK_WEBHOOK_URL</code> o <code>slack.url</code></td></tr>
+    <tr><td><code>teams.sh</code></td><td>Webhook del flusso di lavoro Microsoft Teams</td>
+    <td><code>TEAMS_WEBHOOK_URL</code> o <code>teams.url</code></td></tr>
+    <tr><td><code>ntfy.sh</code></td><td>Topic ntfy</td>
+    <td><code>NTFY_URL</code> o <code>ntfy.url</code>; facoltativo
+    <code>NTFY_TOKEN</code> o <code>ntfy.token</code></td></tr>
+    <tr><td><code>discord.sh</code></td><td>Webhook Discord</td>
+    <td><code>DISCORD_WEBHOOK_URL</code> o <code>discord.url</code></td></tr>
+    <tr><td><code>pagerduty.sh</code></td><td>PagerDuty Events API v2</td>
+    <td><code>PAGERDUTY_ROUTING_KEY</code> o
+    <code>pagerduty.routing_key</code></td></tr>
+    <tr><td><code>generic-webhook.sh</code></td><td>POST JSON grezzo</td>
+    <td><code>WEBHOOK_URL</code> o <code>webhook.url</code>; facoltativo
+    <code>WEBHOOK_AUTH</code> o <code>webhook.auth</code></td></tr>
+    <tr><td><code>email-msmtp.sh</code></td><td>email tramite
+    <code>msmtp -t</code></td>
+    <td><code>SNMPB_NOTIFY_MAIL_TO</code> o <code>mail.to</code></td></tr>
+    <tr><td><code>powershell-webhook.ps1</code></td><td>Webhook JSON generico
+    di Windows</td>
+    <td><code>SNMPB_NOTIFY_WEBHOOK_URL</code> o
+    <code>%APPDATA%\snmpb\notify\webhook.url</code></td></tr>
+</table>
+
+<h2>Slack, Teams, ntfy, Discord e PagerDuty</h2>
+<p>Creare prima il webhook o il topic lato servizio, quindi memorizzare l'URL o
+la chiave nel file corrispondente nella directory di configurazione privata. Su
+Linux e macOS tale directory è
+<code>${XDG_CONFIG_HOME:-$HOME/.config}/snmpb/notify/</code>; su Windows
+è <code>%APPDATA%\snmpb\notify\</code>. Ogni script legge prima la
+variabile d'ambiente e ricorre alla prima riga del file.</p>
+<p>Creare la directory e il file segreto con permessi solo per il proprietario, ad
+esempio:</p>
+<pre><code>install -d -m 700 "$HOME/.config/snmpb/notify"
+printf '%s\n' 'https://hooks.slack.com/services/...' &gt; "$HOME/.config/snmpb/notify/slack.url"
+chmod 600 "$HOME/.config/snmpb/notify/slack.url"</code></pre>
+<p>Le ricette Slack e Discord pubblicano un breve riepilogo testuale con sorgente,
+OID, versione, sequenza e numero di binding. La ricetta Teams invia una
+Adaptive Card a un webhook di workflow, non una scheda di connettore Office 365.
+La ricetta ntfy invia testo semplice con un'intestazione del titolo e un
+bearer token facoltativo. La ricetta PagerDuty attiva un incidente la cui chiave di deduplicazione è
+l'indirizzo sorgente e l'OID di notifica, pertanto le notifiche ripetute dallo
+stesso agente vengono raggruppate.</p>
+
+<h2>Webhook generico ed email</h2>
+<p>La ricetta generica convalida l'input e invia in POST il JSON
+grezzo della notifica a <code>webhook.url</code>. Impostare <code>webhook.auth</code> quando l'endpoint
+prevede un <code>Authorization</code> header, ad esempio
+<code>Bearer ...</code>.</p>
+<p>La ricetta email scrive un messaggio semplice con destinatario, oggetto e un
+riepilogo leggibile e il corpo JSON, quindi lo invia tramite pipe a <code>msmtp -t</code>.
+Configurare l'account SMTP in <code>msmtp</code> nel relativo file di configurazione;
+le credenziali SMTP non devono essere inserite nelle preferenze di SnmpB.</p>
+<p>Su Windows, <code>powershell-webhook.ps1</code> fornisce la procedura generica
+webhook JSON senza una shell Unix. Configurala come
+<code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+C:\path\to\powershell-webhook.ps1</code>. Per le altre procedure usare WSL
+o Git Bash, oppure scrivere un wrapper PowerShell equivalente.</p>
+
+<h2>Sicurezza</h2>
+<ul>
+    <li>Non inserire mai un URL o un token webhook nella riga di comando
+    delle Preferenze: gli argomenti possono comparire negli elenchi dei processi e il file
+    delle preferenze non è un archivio di segreti.</li>
+    <li>Preferire variabili d'ambiente o un file accessibile solo al proprietario nella
+    directory di configurazione delle notifiche. Le procedure Unix passano URL
+    e intestazioni a curl tramite un file di configurazione temporaneo accessibile solo al proprietario e non
+    stampano segreti.</li>
+    <li>Un URL webhook è una credenziale. Ruotarlo se viene esposto in un
+    log, nell'output del terminale o in un bundle di supporto.</li>
+</ul>
+
+<h2>Test</h2>
+<p>Impostare <code>SNMPB_NOTIFY_DRY_RUN=1</code> e un segreto fittizio per stampare
+il payload senza accesso alla rete, per esempio
+<code>SNMPB_NOTIFY_DRY_RUN=1 SLACK_WEBHOOK_URL=dummy ./slack.sh &lt;
+sample-notification.json</code>. Gli script terminano con codice diverso da zero in caso di errore, quindi
+la scheda Log mostra lo stato di errore nell'uso normale.</p>
+
+<h2>Risoluzione dei problemi</h2>
+<ul>
+    <li>Il comando non viene eseguito: abilita <em>Esegui un comando quando
+    arriva una notifica</em>, inserisci un comando non vuoto e verifica il
+    percorso assoluto. Su Windows racchiudi tra virgolette i percorsi che contengono spazi.</li>
+    <li>Stato di uscita 127 o un errore di avvio: una dipendenza come
+    <code>jq</code>, <code>curl</code> o <code>msmtp</code> manca,
+    oppure il percorso dello script è errato. Esegui lo script manualmente con il JSON
+    di esempio per visualizzare la diagnostica.</li>
+    <li>Errori HTTP: <code>curl</code> restituisce un valore diverso da zero per gli stati 4xx e 5xx.
+    Controlla l'URL del webhook, i relativi permessi o token e lo
+    stato del servizio di destinazione.</li>
+    <li>Messaggi di coda piena o timeout nella scheda Log: la destinazione è
+    lenta o le notifiche arrivano più velocemente di una ogni 100 ms. Mantieni lo
+    script rapido ed evita di attendere l'input dell'utente.</li>
+</ul>
+
+<h2>Vedi anche</h2>
+<ul>
+    <li><a href="traps.html">Trap e INFORM</a></li>
+    <li><a href="preferences.html">Preferenze</a></li>
+    <li><a href="credentials.html">Come vengono archiviate le credenziali</a></li>
+    <li><a href="files.html">Dove SnmpB archivia i file</a></li>
+</ul>
+</body>
+</html>

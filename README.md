@@ -42,7 +42,9 @@ manager/browser: it does not implement an agent.
 - Trap log export to CSV or JSON
 - Notification command hook: run a user command on each notification, with the
   notification JSON on standard input and no shell involved; one process at a
-  time with a bounded queue and minimum interval
+  time with a bounded queue and minimum interval; ready-to-adapt scripts in
+  `contrib/notifications/` cover Slack, Teams, ntfy, Discord, PagerDuty, email
+  and generic webhooks
 - MIB library groups modules by folder and can scan subfolders recursively
 - USM user management (VACM is agent-side and deliberately out of scope)
 - An agent simulator under <em>Tools</em>: a read-only SNMPv1/v2c responder

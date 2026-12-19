@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Ενσωματώσεις ειδοποιήσεων</title>
+</head>
+<body>
+<h1>Ενσωματώσεις ειδοποιήσεων</h1>
+<p class="purpose">Στείλτε τις παγίδες και τα INFORMs που λαμβάνονται σε υπηρεσίες συνομιλίας, υπηρεσίες push,
+σε API ειδοποιήσεων ή σε email ρυθμίζοντας το hook εντολής ειδοποιήσεων και ένα
+μικρό script wrapper.</p>
+
+<h2>Προαπαιτούμενα</h2>
+<ul>
+    <li>Ο δέκτης παγίδων εκτελείται· βλ. <a href="traps.html">Παγίδες και
+    INFORMs</a>.</li>
+    <li>Ρυθμίστε το hook στις <a href="preferences.html">Προτιμήσεις</a>
+    στην ενότητα Παγίδες: ενεργοποιήστε <em>Εκτέλεση εντολής όταν φτάνει μια ειδοποίηση</em>
+    και εισαγάγετε τη γραμμή εντολών. Η εντολή εκτελείται απευθείας, όχι
+    μέσω κελύφους.</li>
+    <li>Οι συνταγές Unix απαιτούν <code>sh</code>, <code>curl</code> και
+    <code>jq</code>; το email χρησιμοποιεί <code>msmtp</code>. Στα Windows η γενική
+    συνταγή PowerShell απαιτεί PowerShell 5.1 ή νεότερη.</li>
+</ul>
+
+<h2>Πώς εκτελείται το hook</h2>
+<p>Για κάθε ειδοποίηση που λαμβάνεται, συμπεριλαμβανομένης μιας απορριφθείσας, το SnmpB γράφει
+ένα συμπαγές αντικείμενο JSON στην τυπική είσοδο της εντολής και εξάγει αυτές
+τις μεταβλητές περιβάλλοντος: <code>SNMPB_NOTIFICATION_TYPE</code>,
+<code>SNMPB_NOTIFICATION_OID</code>, <code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> και
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Οι ειδοποιήσεις παραδίδονται μία κάθε φορά· έως 16 περιμένουν στην ουρά,
+οι εκκινήσεις απέχουν τουλάχιστον 100 ms και μια εντολή που δεν ολοκληρώνεται
+εντός 10 δευτερολέπτων σταματά. Μη μηδενική κατάσταση εξόδου, αποτυχία εκκίνησης,
+λήξη χρονικού ορίου ή απορριφθείσες ειδοποιήσεις εμφανίζονται στην καρτέλα Log. Η τυπική έξοδος
+αγνοείται· γράψτε διαγνωστικά στην τυπική έξοδο σφάλματος.</p>
+
+<h2>JSON ειδοποίησης</h2>
+<p>Το φορτίο περιέχει <code>sequence</code>, <code>date</code>,
+<code>time</code>, <code>sysuptime</code>, <code>notification</code>,
+<code>notification_oid</code>, <code>message_type</code>,
+<code>version</code>, <code>agent_address</code>, <code>agent_port</code>,
+<code>community</code>, <code>security_level</code>,
+<code>context_name</code>, <code>context_engine_id</code>,
+<code>message_id</code>, ένα προαιρετικό <code>error</code>, και
+<code>bindings</code> (ένας πίνακας αντικειμένων με <code>index</code>,
+<code>oid</code>, <code>name</code>, <code>type</code>, <code>value</code>
+και <code>raw</code>).</p>
+<p>Ένα συνθετικό δείγμα βρίσκεται στο
+<code>contrib/notifications/sample-notification.json</code> στο δέντρο
+πηγαίου κώδικα.</p>
+
+<h2>Συνταγές</h2>
+<p><code>contrib/notifications/</code> περιέχει σενάρια που μπορείτε να αντιγράψετε ή
+να προσαρμόσετε. Ρυθμίστε την απόλυτη διαδρομή προς το επιλεγμένο σενάριο στις
+Προτιμήσεις -> Παγίδες.</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>Σενάριο</th><th>Προορισμός</th><th>Μυστικό</th></tr>
+    <tr><td><code>slack.sh</code></td><td>Εισερχόμενο webhook Slack</td>
+    <td><code>SLACK_WEBHOOK_URL</code> ή <code>slack.url</code></td></tr>
+    <tr><td><code>teams.sh</code></td><td>Webhook ροής εργασίας Microsoft Teams</td>
+    <td><code>TEAMS_WEBHOOK_URL</code> ή <code>teams.url</code></td></tr>
+    <tr><td><code>ntfy.sh</code></td><td>Θέμα ntfy</td>
+    <td><code>NTFY_URL</code> ή <code>ntfy.url</code>; προαιρετικό
+    <code>NTFY_TOKEN</code> ή <code>ntfy.token</code></td></tr>
+    <tr><td><code>discord.sh</code></td><td>Webhook του Discord</td>
+    <td><code>DISCORD_WEBHOOK_URL</code> ή <code>discord.url</code></td></tr>
+    <tr><td><code>pagerduty.sh</code></td><td>PagerDuty Events API v2</td>
+    <td><code>PAGERDUTY_ROUTING_KEY</code> ή
+    <code>pagerduty.routing_key</code></td></tr>
+    <tr><td><code>generic-webhook.sh</code></td><td>POST με ακατέργαστο JSON</td>
+    <td><code>WEBHOOK_URL</code> ή <code>webhook.url</code>; προαιρετικό
+    <code>WEBHOOK_AUTH</code> ή <code>webhook.auth</code></td></tr>
+    <tr><td><code>email-msmtp.sh</code></td><td>email μέσω
+    <code>msmtp -t</code></td>
+    <td><code>SNMPB_NOTIFY_MAIL_TO</code> ή <code>mail.to</code></td></tr>
+    <tr><td><code>powershell-webhook.ps1</code></td><td>Γενικό Windows
+    JSON webhook</td>
+    <td><code>SNMPB_NOTIFY_WEBHOOK_URL</code> ή
+    <code>%APPDATA%\snmpb\notify\webhook.url</code></td></tr>
+</table>
+
+<h2>Slack, Teams, ntfy, Discord και PagerDuty</h2>
+<p>Δημιουργήστε πρώτα το webhook ή το topic στην πλευρά της υπηρεσίας και έπειτα αποθηκεύστε το URL ή
+το κλειδί του στο αντίστοιχο αρχείο κάτω από τον ιδιωτικό κατάλογο διαμόρφωσης. Σε
+Linux και macOS ο κατάλογος αυτός είναι
+<code>${XDG_CONFIG_HOME:-$HOME/.config}/snmpb/notify/</code>; στα Windows
+είναι <code>%APPDATA%\snmpb\notify\</code>. Κάθε σενάριο διαβάζει πρώτα τη μεταβλητή
+περιβάλλοντος και, ως εφεδρική λύση, την πρώτη γραμμή του αρχείου.</p>
+<p>Δημιουργήστε τον κατάλογο και το αρχείο μυστικού με δικαιώματα μόνο για τον
+κάτοχο, για παράδειγμα:</p>
+<pre><code>install -d -m 700 "$HOME/.config/snmpb/notify"
+printf '%s\n' 'https://hooks.slack.com/services/...' &gt; "$HOME/.config/snmpb/notify/slack.url"
+chmod 600 "$HOME/.config/snmpb/notify/slack.url"</code></pre>
+<p>Οι συνταγές Slack και Discord δημοσιεύουν μια σύντομη σύνοψη κειμένου με πηγή,
+OID, έκδοση, ακολουθία και πλήθος δεσμεύσεων. Η συνταγή Teams στέλνει μια
+Adaptive Card σε webhook ροής εργασίας, όχι κάρτα connector του Office 365.
+Η συνταγή ntfy στέλνει απλό κείμενο με κεφαλίδα τίτλου και προαιρετικό
+διακριτικό bearer. Η συνταγή PagerDuty ενεργοποιεί ένα περιστατικό του οποίου το κλειδί dedup είναι
+η διεύθυνση πηγής και το OID ειδοποίησης, ώστε επαναλαμβανόμενες ειδοποιήσεις από
+τον ίδιο πράκτορα να ομαδοποιούνται.</p>
+
+<h2>Γενικό webhook και email</h2>
+<p>Η γενική συνταγή επικυρώνει την είσοδο και αποστέλλει με POST το ακατέργαστο
+JSON ειδοποίησης στο <code>webhook.url</code>. Ορίστε <code>webhook.auth</code> όταν το
+τελικό σημείο αναμένει <code>Authorization</code> κεφαλίδα, για παράδειγμα
+<code>Bearer ...</code>.</p>
+<p>Η συνταγή email γράφει ένα απλό μήνυμα με παραλήπτη, θέμα και μια
+ευανάγνωστη σύνοψη μαζί με το σώμα JSON και, στη συνέχεια, το διοχετεύει στο <code>msmtp -t</code>.
+Διαμορφώστε τον λογαριασμό SMTP στο <code>msmtp</code>το δικό του αρχείο ρυθμίσεων;
+Τα διαπιστευτήρια SMTP δεν ανήκουν στις Προτιμήσεις του SnmpB.</p>
+<p>Στα Windows, <code>powershell-webhook.ps1</code> παρέχει τη γενική
+διαδικασία JSON webhook χωρίς κέλυφος Unix. Ρυθμίστε το ως
+<code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+C:\path\to\powershell-webhook.ps1</code>. Για τις άλλες διαδικασίες χρησιμοποιήστε WSL
+ή Git Bash, ή γράψτε ένα ισοδύναμο περιτύλιγμα PowerShell.</p>
+
+<h2>Ασφάλεια</h2>
+<ul>
+    <li>Μην τοποθετείτε ποτέ διεύθυνση URL webhook ή token στη γραμμή
+    εντολών των Προτιμήσεων: τα ορίσματα μπορεί να εμφανιστούν σε λίστες
+    διεργασιών και το αρχείο προτιμήσεων δεν είναι αποθήκη μυστικών.</li>
+    <li>Προτιμήστε μεταβλητές περιβάλλοντος ή αρχείο μόνο για τον κάτοχο στον
+    κατάλογο ρυθμίσεων ειδοποιήσεων. Οι διαδικασίες Unix περνούν τη διεύθυνση URL
+    και τις κεφαλίδες στο curl μέσω προσωρινού αρχείου ρυθμίσεων μόνο για τον κάτοχο και δεν
+    εκτυπώνουν μυστικά.</li>
+    <li>Μια διεύθυνση URL webhook είναι διαπιστευτήριο. Ανανεώστε τη αν εκτεθεί σε
+    αρχείο καταγραφής, έξοδο τερματικού ή πακέτο υποστήριξης.</li>
+</ul>
+
+<h2>Δοκιμή</h2>
+<p>Ορίστε <code>SNMPB_NOTIFY_DRY_RUN=1</code> και ένα εικονικό μυστικό για εκτύπωση
+του ωφέλιμου φορτίου χωρίς πρόσβαση στο δίκτυο, για παράδειγμα
+<code>SNMPB_NOTIFY_DRY_RUN=1 SLACK_WEBHOOK_URL=dummy ./slack.sh &lt;
+sample-notification.json</code>. Τα σενάρια επιστρέφουν μη μηδενική τιμή σε αποτυχία, οπότε
+η καρτέλα Log εμφανίζει την κατάσταση αποτυχίας κατά την κανονική χρήση.</p>
+
+<h2>Αντιμετώπιση προβλημάτων</h2>
+<ul>
+    <li>Η εντολή δεν εκτελείται: ενεργοποιήστε <em>Εκτέλεση εντολής όταν
+    φτάνει μια ειδοποίηση</em>, εισαγάγετε μια μη κενή εντολή και επαληθεύστε την
+    απόλυτη διαδρομή. Στα Windows περικλείστε σε εισαγωγικά τις διαδρομές που περιέχουν κενά.</li>
+    <li>Κατάσταση εξόδου 127 ή σφάλμα εκκίνησης: μια εξάρτηση όπως
+    <code>jq</code>, <code>curl</code> ή <code>msmtp</code> λείπει,
+    ή η διαδρομή του σεναρίου είναι λανθασμένη. Εκτελέστε το σενάριο χειροκίνητα με το δείγμα
+    JSON για να δείτε τη διάγνωση.</li>
+    <li>Σφάλματα HTTP: <code>curl</code> επιστρέφει μη μηδενική τιμή για καταστάσεις 4xx και 5xx.
+    Ελέγξτε τη διεύθυνση URL του webhook, τα δικαιώματα ή το διακριτικό του και την
+    κατάσταση της υπηρεσίας προορισμού.</li>
+    <li>Μηνύματα πλήρους ουράς ή timeout στην καρτέλα Log: ο προορισμός είναι
+    αργός ή οι ειδοποιήσεις φτάνουν πιο γρήγορα από μία κάθε 100 ms. Κρατήστε το
+    σενάριο γρήγορο και αποφύγετε την αναμονή για είσοδο χρήστη.</li>
+</ul>
+
+<h2>Δείτε επίσης</h2>
+<ul>
+    <li><a href="traps.html">Traps και INFORMs</a></li>
+    <li><a href="preferences.html">Προτιμήσεις</a></li>
+    <li><a href="credentials.html">Πώς αποθηκεύονται τα διαπιστευτήρια</a></li>
+    <li><a href="files.html">Πού αποθηκεύει αρχεία το SnmpB</a></li>
+</ul>
+</body>
+</html>

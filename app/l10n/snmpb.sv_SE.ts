@@ -4444,8 +4444,8 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
     </message>
     <message>
         <location filename="../src/app/preferences.ui" line="505" />
-        <source>For example: msmtp -t</source>
-        <translation>Till exempel: msmtp -t</translation>
+        <source>For example: /path/to/notify.sh</source>
+        <translation>Till exempel: /path/to/notify.sh</translation>
     </message>
     <message>
         <location filename="../src/app/preferences.ui" line="333" />

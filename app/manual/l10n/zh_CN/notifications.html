@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>通知集成</title>
+</head>
+<body>
+<h1>通知集成</h1>
+<p class="purpose">通过配置通知命令钩子和一个
+小型包装脚本，将收到的 trap 和 INFORM 发送到聊天、推送服务、
+告警 API 或电子邮件。</p>
+
+<h2>前提条件</h2>
+<ul>
+    <li>Trap 接收器正在运行；请参阅 <a href="traps.html">Trap 和
+    INFORM</a>。</li>
+    <li>在 <a href="preferences.html">首选项</a>
+    的 Traps 下配置钩子：启用 <em>收到通知时运行命令</em>
+    并输入命令行。命令会直接执行，不
+    通过 shell。</li>
+    <li>Unix 方案需要 <code>sh</code>、<code>curl</code> 和
+    <code>jq</code>；邮件使用 <code>msmtp</code>。在 Windows 上，通用
+    PowerShell 方案需要 PowerShell 5.1 或更高版本。</li>
+</ul>
+
+<h2>钩子的运行方式</h2>
+<p>每收到一条通知（包括被拒绝的通知），SnmpB 都会向命令的标准输入写入
+一个紧凑的 JSON 对象，并导出以下
+环境变量： <code>SNMPB_NOTIFICATION_TYPE</code>，
+<code>SNMPB_NOTIFICATION_OID</code>、<code>SNMPB_NOTIFICATION_SOURCE</code>，
+<code>SNMPB_NOTIFICATION_VERSION</code> 和
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>。</p>
+<p>通知一次只传递一条；最多 16 条在队列中等待，
+启动间隔至少 100 毫秒，命令若未在 10 秒内完成
+将被停止。非零退出状态、启动失败、超时或丢弃的
+通知会显示在“日志”选项卡中。标准输出会被
+忽略；请将诊断信息写入标准错误。</p>
+
+<h2>通知 JSON</h2>
+<p>有效负载包含 <code>sequence</code>、<code>date</code>，
+<code>time</code>、<code>sysuptime</code>、<code>notification</code>，
+<code>notification_oid</code>、<code>message_type</code>，
+<code>version</code>、<code>agent_address</code>、<code>agent_port</code>，
+<code>community</code>、<code>security_level</code>，
+<code>context_name</code>、<code>context_engine_id</code>，
+<code>message_id</code>，一个可选的 <code>error</code>，以及
+<code>bindings</code> （对象数组，包含 <code>index</code>，
+<code>oid</code>、<code>name</code>、<code>type</code>、<code>value</code>
+和 <code>raw</code>）。</p>
+<p>合成示例见
+<code>contrib/notifications/sample-notification.json</code>，位于源代码
+树中。</p>
+
+<h2>方案</h2>
+<p><code>contrib/notifications/</code> 包含可复制或
+改编的脚本。请在
+首选项 -> 陷阱 中配置所选脚本的绝对路径。</p>
+<table border="1" cellspacing="0" cellpadding="4">
+    <tr><th>脚本</th><th>目标</th><th>密钥</th></tr>
+    <tr><td><code>slack.sh</code></td><td>Slack 传入 Webhook</td>
+    <td><code>SLACK_WEBHOOK_URL</code> 或 <code>slack.url</code></td></tr>
+    <tr><td><code>teams.sh</code></td><td>Microsoft Teams 工作流 Webhook</td>
+    <td><code>TEAMS_WEBHOOK_URL</code> 或 <code>teams.url</code></td></tr>
+    <tr><td><code>ntfy.sh</code></td><td>ntfy 主题</td>
+    <td><code>NTFY_URL</code> 或 <code>ntfy.url</code>；可选
+    <code>NTFY_TOKEN</code> 或 <code>ntfy.token</code></td></tr>
+    <tr><td><code>discord.sh</code></td><td>Discord Webhook</td>
+    <td><code>DISCORD_WEBHOOK_URL</code> 或 <code>discord.url</code></td></tr>
+    <tr><td><code>pagerduty.sh</code></td><td>PagerDuty Events API v2</td>
+    <td><code>PAGERDUTY_ROUTING_KEY</code> 或
+    <code>pagerduty.routing_key</code></td></tr>
+    <tr><td><code>generic-webhook.sh</code></td><td>原始 JSON POST</td>
+    <td><code>WEBHOOK_URL</code> 或 <code>webhook.url</code>；可选
+    <code>WEBHOOK_AUTH</code> 或 <code>webhook.auth</code></td></tr>
+    <tr><td><code>email-msmtp.sh</code></td><td>通过电子邮件发送
+    <code>msmtp -t</code></td>
+    <td><code>SNMPB_NOTIFY_MAIL_TO</code> 或 <code>mail.to</code></td></tr>
+    <tr><td><code>powershell-webhook.ps1</code></td><td>Windows 通用
+    JSON Webhook</td>
+    <td><code>SNMPB_NOTIFY_WEBHOOK_URL</code> 或
+    <code>%APPDATA%\snmpb\notify\webhook.url</code></td></tr>
+</table>
+
+<h2>Slack、Teams、ntfy、Discord 和 PagerDuty</h2>
+<p>先创建服务端的 Webhook 或主题，然后将其 URL 或
+密钥保存到私有配置目录下的对应文件中。在
+Linux 和 macOS 上，该目录为
+<code>${XDG_CONFIG_HOME:-$HOME/.config}/snmpb/notify/</code>；在 Windows 上，它
+为 <code>%APPDATA%\snmpb\notify\</code>。每个脚本先读取环境
+变量，若未设置则回退到文件的第一行。</p>
+<p>创建目录和密钥文件，仅授予所有者权限，
+例如：</p>
+<pre><code>install -d -m 700 "$HOME/.config/snmpb/notify"
+printf '%s\n' 'https://hooks.slack.com/services/...' &gt; "$HOME/.config/snmpb/notify/slack.url"
+chmod 600 "$HOME/.config/snmpb/notify/slack.url"</code></pre>
+<p>Slack 和 Discord 方案会发布简短文本摘要，其中包含源、
+OID、版本、序列和绑定数。Teams 方案会向工作流 webhook 发送
+Adaptive Card，而不是 Office 365 连接器卡片。
+ntfy 方案会发送纯文本，其中包含标题标头和可选的
+bearer token。PagerDuty 方案会触发事件，其去重键为
+源地址和通知 OID，因此来自同一代理的重复通知会被归为一组。</p>
+
+<h2>通用 webhook 与电子邮件</h2>
+<p>通用方案会验证输入，并将原始通知
+JSON POST 到 <code>webhook.url</code>。设置 <code>webhook.auth</code>（当
+端点需要 <code>Authorization</code> 标头时），例如
+<code>Bearer ...</code>。</p>
+<p>电子邮件方案会写入一条纯文本消息，其中包含收件人、主题、
+可读摘要及 JSON 正文，然后将其通过管道传给 <code>msmtp -t</code>。
+SMTP 账户配置于 <code>msmtp</code>自己的配置文件；
+SMTP 凭据不应放在 SnmpB 首选项中。</p>
+<p>在 Windows 上， <code>powershell-webhook.ps1</code> 提供通用的
+JSON webhook 方案，无需 Unix shell。请将其配置为
+<code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+C:\path\to\powershell-webhook.ps1</code>. 对于其他方案，请使用 WSL
+或 Git Bash，或编写等效的 PowerShell 包装脚本。</p>
+
+<h2>安全</h2>
+<ul>
+    <li>切勿将 webhook URL 或令牌放在首选项命令
+    行中：参数可能出现在进程列表中，且首选项
+    文件并非机密存储。</li>
+    <li>优先使用环境变量，或在
+    通知配置目录中使用仅所有者可访问的文件。Unix 方案通过临时且仅所有者可访问的配置文件将 URL
+    和标头传递给 curl，并且
+    不输出机密。</li>
+    <li>webhook URL 是一种凭据。如果它出现在
+    日志、终端输出或支持包中，请轮换该凭据。</li>
+</ul>
+
+<h2>测试</h2>
+<p>设置 <code>SNMPB_NOTIFY_DRY_RUN=1</code> 和一个虚拟密钥，用于在没有网络访问的情况下打印
+载荷，例如
+<code>SNMPB_NOTIFY_DRY_RUN=1 SLACK_WEBHOOK_URL=dummy ./slack.sh &lt;
+sample-notification.json</code>。脚本失败时以非零状态退出，因此
+“日志”选项卡在正常使用时会显示失败状态。</p>
+
+<h2>故障排除</h2>
+<ul>
+    <li>命令未运行：请启用 <em>收到通知时
+    运行命令</em>，请输入非空命令并验证
+    绝对路径。在 Windows 上，包含空格的路径需加引号。</li>
+    <li>退出状态 127 或启动错误：某个依赖项（例如
+    <code>jq</code>、<code>curl</code> 或 <code>msmtp</code> 缺失，
+    或脚本路径错误。使用示例
+    JSON 手动运行脚本以查看诊断信息。</li>
+    <li>HTTP 错误： <code>curl</code> 对 4xx 和 5xx
+    状态返回非零值。检查 webhook URL、其权限或令牌，以及
+    目标服务状态。</li>
+    <li>日志选项卡中的队列已满或超时消息：目标速度较慢，或通知到达速度快于每 100 ms 一条。请保持脚本运行迅速，并避免等待用户输入。</li>
+</ul>
+
+<h2>另请参见</h2>
+<ul>
+    <li><a href="traps.html">Trap 和 INFORM</a></li>
+    <li><a href="preferences.html">首选项</a></li>
+    <li><a href="credentials.html">凭据的存储方式</a></li>
+    <li><a href="files.html">SnmpB 文件存放位置</a></li>
+</ul>
+</body>
+</html>

@@ -4444,8 +4444,8 @@ Utilisez Ajouter pour choisir un répertoire ou saisissez le chemin complet (par
     </message>
     <message>
         <location filename="../src/app/preferences.ui" line="505" />
-        <source>For example: msmtp -t</source>
-        <translation>Par exemple : msmtp -t</translation>
+        <source>For example: /path/to/notify.sh</source>
+        <translation>Par exemple : /path/to/notify.sh</translation>
     </message>
     <message>
         <location filename="../src/app/preferences.ui" line="333" />
