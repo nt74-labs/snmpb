@@ -8,6 +8,7 @@
 # Optional sender: SNMPB_NOTIFY_MAIL_FROM or <config>/mail.from
 set -eu
 . "$(dirname "$0")/lib.sh"
+notify_require jq
 
 input=$(cat)
 to=$(notify_secret SNMPB_NOTIFY_MAIL_TO mail.to) || exit 1

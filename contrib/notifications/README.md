@@ -76,7 +76,9 @@ credentials in `msmtp`'s own configuration, not in the SnmpB preferences.
 - `powershell-webhook.ps1` - Windows generic JSON webhook example.
 
 Requirements: POSIX `sh`, `curl` and `jq` for the Unix scripts; `msmtp` for
-email; PowerShell 5.1 or later for the `.ps1` script.
+email; PowerShell 5.1 or later for the `.ps1` script. On macOS the scripts add
+`/opt/homebrew/bin` and `/usr/local/bin` to `PATH`, because a Finder launch does
+not inherit the shell `PATH`; a missing tool is reported by name.
 
 ## Testing without sending
 

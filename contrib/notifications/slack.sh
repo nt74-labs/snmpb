@@ -6,6 +6,7 @@
 # Secret: SLACK_WEBHOOK_URL or <config>/slack.url
 set -eu
 . "$(dirname "$0")/lib.sh"
+notify_require jq
 
 input=$(cat)
 text=$(printf '%s' "$input" | jq -r '

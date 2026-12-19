@@ -6,6 +6,7 @@
 # Adaptive Card.  Secret: TEAMS_WEBHOOK_URL or <config>/teams.url
 set -eu
 . "$(dirname "$0")/lib.sh"
+notify_require jq
 
 input=$(cat)
 payload=$(printf '%s' "$input" | jq -c '

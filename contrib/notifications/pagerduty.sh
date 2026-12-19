@@ -6,6 +6,7 @@
 # Secret: PAGERDUTY_ROUTING_KEY or <config>/pagerduty.routing_key
 set -eu
 . "$(dirname "$0")/lib.sh"
+notify_require jq
 
 input=$(cat)
 routing_key=$(notify_secret PAGERDUTY_ROUTING_KEY pagerduty.routing_key) || exit 1

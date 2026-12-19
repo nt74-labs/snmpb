@@ -9,6 +9,20 @@
 # file in the private config directory.  curl receives its URL and headers
 # through a temporary config file, never through the process argument list.
 
+
+# GUI launches on macOS do not inherit the shell PATH, so Homebrew tools such
+# as jq, curl and msmtp can be installed and still invisible to the hook.
+PATH="${PATH:-}"
+for _notify_dir in /opt/homebrew/bin /usr/local/bin; do
+    if [ -d "$_notify_dir" ]; then
+        case ":$PATH:" in
+            *":$_notify_dir:"*) ;;
+            *) PATH="$PATH:$_notify_dir" ;;
+        esac
+    fi
+done
+unset _notify_dir
+export PATH
 notify_config_dir() {
     printf '%s\n' "${SNMPB_NOTIFY_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/snmpb/notify}"
 }
@@ -38,6 +52,11 @@ notify_fail() {
     exit 1
 }
 
+notify_require() {
+    command -v "$1" >/dev/null 2>&1 ||
+        notify_fail "$1 is not installed or not on PATH"
+}
+
 notify_curl_escape() {
     printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
 }
@@ -53,6 +72,8 @@ notify_http() {
         printf '%s\n' "$payload"
         return 0
     fi
+
+    notify_require curl
 
     cfg=$(mktemp "${TMPDIR:-/tmp}/snmpb-notify.XXXXXX") || notify_fail "cannot create curl config"
     chmod 600 "$cfg"

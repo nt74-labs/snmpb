@@ -7,6 +7,7 @@
 # <config>/webhook.auth for an Authorization header.
 set -eu
 . "$(dirname "$0")/lib.sh"
+notify_require jq
 
 input=$(cat)
 printf '%s' "$input" | jq -e . >/dev/null 2>&1 || notify_fail "stdin is not valid JSON"

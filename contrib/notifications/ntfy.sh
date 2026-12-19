@@ -7,6 +7,7 @@
 # NTFY_TOKEN or <config>/ntfy.token for protected topics.
 set -eu
 . "$(dirname "$0")/lib.sh"
+notify_require jq
 
 input=$(cat)
 title=$(printf '%s' "$input" | jq -r '"SNMP notification from " + (.agent_address // "unknown")') ||
