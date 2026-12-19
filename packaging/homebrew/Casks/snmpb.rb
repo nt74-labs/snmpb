@@ -13,7 +13,7 @@
 
 cask "snmpb" do
   version "2.0.1"
-  sha256 "40a5a80de1e562098e2d05570a068a5bccbb0760d8d3ed15352138c27d4d5a9d"
+  sha256 "eaea1b56eae875ffb59aff2c5c03f19d87b4c859ac5ec7c5ffd6919d7ced3f31"
 
   # The CI macOS runner is Apple Silicon today, so only the arm64 DMG is
   # published (SnmpB-<version>-macos-<arch>.dmg, SnmpBPackaging.cmake).
