@@ -61,7 +61,10 @@ icon="$appdir/usr/share/icons/hicolor/512x512/apps/org.snmpb.SnmpB.png"
 [ -f "$desktop" ] || die "desktop file missing: $desktop"
 [ -f "$icon" ]    || die "icon missing: $icon"
 
-version=$("$appdir/usr/bin/snmpb" --version 2>/dev/null | head -n1 | tr -dc '0-9.' || true)
+# --version may include a build identifier after the version
+# ("SnmpB 2.0.2 (build 6e90b24a1b2c)"); take the first dotted number.
+version=$("$appdir/usr/bin/snmpb" --version 2>/dev/null \
+    | sed -n '1s/^[^0-9]*\([0-9][0-9.]*\).*/\1/p' || true)
 version=${version:-${SNMPB_VERSION:-}}
 [ -n "$version" ] || die "cannot determine the version; pass SNMPB_VERSION"
 
