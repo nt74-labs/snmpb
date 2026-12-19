@@ -69,6 +69,16 @@ y se registra el motivo; la línea del registro indica el contador.</p>
     <li>El receptor se enlaza únicamente a UDP; los receptores de notificaciones TCP y TLS
     no forman parte de esta versión.</li>
     <li>La preferencia «<em>Mostrar nombres de agentes</em>» es un compromiso deliberado: al activarla, el receptor resuelve la dirección de origen de cada notificación para obtener un nombre en el hilo de la aplicación, por lo que un servidor de nombres lento ralentiza la lista de traps. Está desactivada de forma predeterminada.</li>
+    <li>Comando de notificación opcional: activar <em>Ejecutar un comando cuando
+    llegue una notificación</em> en <a href="preferences.html">Preferencias</a>
+    -> Trampas. El comando se inicia directamente sin un shell; el
+    JSON de la notificación llega por su entrada estándar y los campos
+    <code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+    <code>SNMPB_NOTIFICATION_SOURCE</code>,
+    <code>SNMPB_NOTIFICATION_VERSION</code> y
+    <code>SNMPB_NOTIFICATION_SEQUENCE</code> se exportan como variables
+    de entorno. Las notificaciones se gestionan de una en una con una cola
+    limitada y un timeout, y los diagnósticos del hook aparecen en la pestaña Registro.</li>
 </ul>
 
 <h2>Solución de problemas</h2>

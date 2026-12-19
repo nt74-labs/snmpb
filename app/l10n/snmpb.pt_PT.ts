@@ -2332,6 +2332,11 @@ Uma porta é um número entre 1 e 65535: o SNMP usa 161 para consultas e 162 par
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
+    <message>
+        <location filename="../src/app/mainw.ui" line="1750" />
+        <source>Go to &amp;OID…</source>
+        <translation>Ir para &amp;OID…</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -3501,6 +3506,11 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
         <translation>Não foi possível mover estes ficheiros para a lixeira:
 %1</translation>
     </message>
+    <message>
+        <location filename="../src/app/miblibrary.cpp" line="374" />
+        <source> · including subfolders</source>
+        <translation> · a incluir subpastas</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -4426,6 +4436,42 @@ Utilize Adicionar para escolher um diretório ou escreva o caminho completo (por
         <location filename="../preferences.cpp" line="533" />
         <source>Must enable at least one transport protocol.</source>
         <translation>É necessário ativar pelo menos um protocolo de transporte.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.cpp" line="297" />
+        <source>Enable a command to run on notifications or clear the checkbox.</source>
+        <translation>Ative a execução de um comando nas notificações ou desmarque a caixa de verificação.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="505" />
+        <source>For example: msmtp -t</source>
+        <translation>Por exemplo: msmtp -t</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="333" />
+        <source>Include subfolders in each search path</source>
+        <translation>Incluir subpastas em cada caminho de pesquisa</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="477" />
+        <location filename="../src/app/preferences.cpp" line="296" />
+        <source>Notification command</source>
+        <translation>Comando de notificação</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="498" />
+        <source>Run a command when a notification arrives</source>
+        <translation>Executar um comando ao receber uma notificação</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="165" />
+        <source>Show OID arc number before each node name</source>
+        <translation>Mostrar o número do arco OID antes de cada nome de nó</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="512" />
+        <source>The command is executed directly, not through a shell. The notification is written as JSON to standard input.</source>
+        <translation>O comando é executado diretamente, não através de uma shell. A notificação é escrita como JSON na entrada padrão.</translation>
     </message>
 </context>
 <context>
@@ -5789,6 +5835,23 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
         <source>About SnmpB</source>
         <translation>Acerca do SnmpB</translation>
     </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="865" />
+        <location filename="../src/app/snmpb.cpp" line="875" />
+        <location filename="../src/app/snmpb.cpp" line="884" />
+        <source>Go to OID</source>
+        <translation>Ir para OID</translation>
+    </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="885" />
+        <source>No loaded MIB node matches OID %1. Load the module that defines it in Tools -&gt; MIB Library.</source>
+        <translation>Nenhum nó MIB carregado corresponde ao OID %1. Carregue o módulo que o define em Ferramentas -&gt; Biblioteca MIB.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="866" />
+        <source>OID (dotted numeric, for example 1.3.6.1.2.1.1.5.0):</source>
+        <translation>OID (numérico separado por pontos, por exemplo 1.3.6.1.2.1.1.5.0):</translation>
+    </message>
 </context>
 <context>
     <name>TimeSeriesChart</name>
@@ -6367,6 +6430,39 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>Removeu a monitorização de %1.</translation>
+    </message>
+</context>
+<context>
+    <name>TrapHook</name>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="162" />
+        <source>Could not start notification command: %1</source>
+        <translation>Não foi possível iniciar o comando de notificação: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="145" />
+        <source>Notification command crashed.</source>
+        <translation>O comando de notificação terminou inesperadamente.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="148" />
+        <source>Notification command exited with status %1.</source>
+        <translation>O comando de notificação terminou com o estado %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="87" />
+        <source>Notification command is empty or invalid.</source>
+        <translation>O comando de notificação está vazio ou é inválido.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="67" />
+        <source>Notification command queue is full; further notifications are dropped.</source>
+        <translation>A fila de comandos de notificação está cheia; as notificações seguintes são descartadas.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="119" />
+        <source>Notification command timed out after %1 ms.</source>
+        <translation>O comando de notificação excedeu o tempo limite após %1 ms.</translation>
     </message>
 </context>
 </TS>

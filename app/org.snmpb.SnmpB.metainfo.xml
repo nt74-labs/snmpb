@@ -62,6 +62,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.0.2" date="2026-12-19">
+      <description>
+        <p>Go to OID, optional OID arc numbers in the MIB tree, recursive MIB module folders grouped by folder, and a notification command hook for traps and INFORMs.</p>
+      </description>
+    </release>
     <release version="2.0.1" date="2026-12-18">
       <description>
         <p>Security and packaging update: stricter TLS and USM handling, safer net-snmp discovery and resource management, corrected third-party notices, reproducible package inputs and compatible preset-based release builds.</p>

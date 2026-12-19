@@ -34,7 +34,7 @@ MibModule::MibModule(Snmpb *snmpb)
     // load itself is deferred (Snmpb::BindToGUI) so the window comes up
     // immediately and the tree fills right after the first paint.
     ReadMibPaths();
-    index.Scan(Mib()->SearchPaths());
+    index.Scan(Mib()->SearchPaths(), Recursive);
     index.CacheSave();
 }
 
@@ -100,6 +100,8 @@ void MibModule::ReadMibPaths()
     paths.removeAll(collection);
     paths.prepend(collection);
 
+    Recursive = settings.value("mibpaths/recursive", false).toBool();
+
     Mib()->SetSearchPaths(paths);
 
     // Heal the stored copy only when there was something to heal. Rewriting a
@@ -139,6 +141,16 @@ void MibModule::WriteMibPaths(const QStringList &paths)
 
 void MibModule::SetSearchPaths(const QStringList &dirs)
 {
+    SetSearchPaths(dirs, Recursive);
+}
+
+void MibModule::SetSearchPaths(const QStringList &dirs, bool recursive)
+{
+    Recursive = recursive;
+
+    QSettings settings;
+    settings.setValue("mibpaths/recursive", recursive);
+    settings.sync();
     QStringList paths = dirs;
 
     // The collection is not a preference: every operation in this class
@@ -373,13 +385,27 @@ void MibModule::ModuleFileChanged(const QString &path)
     // copy somewhere else must not make the same module appear twice in the
     // index -- and must not make the compiler parse two files that declare
     // the same module name, which it reports as a "replacement" warning.
-    const QString dir = QFileInfo(path).absolutePath();
-    if (!Mib()->SearchPaths().contains(dir))
+    const QString absolute = QFileInfo(path).absoluteFilePath();
+    bool in_search = false;
+    for (const QString &root : Mib()->SearchPaths()) {
+        const QString cleanRoot = QDir::cleanPath(root);
+        const QString prefix = cleanRoot.endsWith(QLatin1Char('/'))
+                                   ? cleanRoot
+                                   : cleanRoot + QLatin1Char('/');
+        if (Recursive && absolute.startsWith(prefix)) {
+            in_search = true;
+            break;
+        }
+        if (!Recursive && QFileInfo(path).absolutePath() == root) {
+            in_search = true;
+            break;
+        }
+    }
+    if (!in_search)
     {
         emit ModulesChanged();
         return;
     }
-
     index.Refresh(path);
     index.CacheSave();
 
@@ -586,7 +612,7 @@ void MibModule::RescanPath()
 {
     ReadMibPaths();
 
-    index.Scan(Mib()->SearchPaths());
+    index.Scan(Mib()->SearchPaths(), Recursive);
     index.CacheSave();
 
     Refresh();

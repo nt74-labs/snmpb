@@ -2332,6 +2332,11 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
+    <message>
+        <location filename="../src/app/mainw.ui" line="1750" />
+        <source>Go to &amp;OID…</source>
+        <translation>转到 &amp;OID…</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -3490,6 +3495,11 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <translation>以下文件无法移至回收站：
 %1</translation>
     </message>
+    <message>
+        <location filename="../src/app/miblibrary.cpp" line="374" />
+        <source> · including subfolders</source>
+        <translation> · 包括子文件夹</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -4414,6 +4424,42 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <location filename="../preferences.cpp" line="533" />
         <source>Must enable at least one transport protocol.</source>
         <translation>必须启用至少一个传输协议。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.cpp" line="297" />
+        <source>Enable a command to run on notifications or clear the checkbox.</source>
+        <translation>启用通知时运行的命令，或清除该复选框。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="505" />
+        <source>For example: msmtp -t</source>
+        <translation>例如：msmtp -t</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="333" />
+        <source>Include subfolders in each search path</source>
+        <translation>在每个搜索路径中包含子文件夹</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="477" />
+        <location filename="../src/app/preferences.cpp" line="296" />
+        <source>Notification command</source>
+        <translation>通知命令</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="498" />
+        <source>Run a command when a notification arrives</source>
+        <translation>收到通知时运行命令</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="165" />
+        <source>Show OID arc number before each node name</source>
+        <translation>在每个节点名称前显示 OID 弧编号</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="512" />
+        <source>The command is executed directly, not through a shell. The notification is written as JSON to standard input.</source>
+        <translation>命令直接执行，不通过 shell。通知以 JSON 形式写入标准输入。</translation>
     </message>
 </context>
 <context>
@@ -5777,6 +5823,23 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <source>About SnmpB</source>
         <translation>关于 SnmpB</translation>
     </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="865" />
+        <location filename="../src/app/snmpb.cpp" line="875" />
+        <location filename="../src/app/snmpb.cpp" line="884" />
+        <source>Go to OID</source>
+        <translation>转到 OID</translation>
+    </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="885" />
+        <source>No loaded MIB node matches OID %1. Load the module that defines it in Tools -&gt; MIB Library.</source>
+        <translation>没有已加载的 MIB 节点与 OID %1 匹配。请在“工具”-&gt;“MIB 库”中加载定义该节点的模块。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="866" />
+        <source>OID (dotted numeric, for example 1.3.6.1.2.1.1.5.0):</source>
+        <translation>OID（点分数字，例如 1.3.6.1.2.1.1.5.0）：</translation>
+    </message>
 </context>
 <context>
     <name>TimeSeriesChart</name>
@@ -6355,6 +6418,39 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>已移除 %1 的监视项。</translation>
+    </message>
+</context>
+<context>
+    <name>TrapHook</name>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="162" />
+        <source>Could not start notification command: %1</source>
+        <translation>无法启动通知命令：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="145" />
+        <source>Notification command crashed.</source>
+        <translation>通知命令已崩溃。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="148" />
+        <source>Notification command exited with status %1.</source>
+        <translation>通知命令已退出，状态为 %1。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="87" />
+        <source>Notification command is empty or invalid.</source>
+        <translation>通知命令为空或无效。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="67" />
+        <source>Notification command queue is full; further notifications are dropped.</source>
+        <translation>通知命令队列已满；后续通知将被丢弃。</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="119" />
+        <source>Notification command timed out after %1 ms.</source>
+        <translation>通知命令在 %1 毫秒后超时。</translation>
     </message>
 </context>
 </TS>

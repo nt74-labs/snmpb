@@ -19,6 +19,8 @@
 #include <QProcess>
 #include <QDir>
 #include <QMessageBox>
+#include <QInputDialog>
+#include <QLineEdit>
 #include "snmpb.h"
 #include "apppaths.h"
 #include "manualhelp.h"
@@ -33,6 +35,8 @@
 #include "watchpanel.h"
 #include "pollpanel.h"
 #include "bookmarks.h"
+#include "miboidutil.h"
+#include "valueparser.h"
 
 #include "agentprofile.h"
 #include "usmprofile.h"
@@ -402,6 +406,7 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // the editor when its window is -- the actions must never point at an
     // invisible widget.
     connect(w.actionFind, &QAction::triggered, this, &Snmpb::Find);
+    connect(w.actionGoToOid, &QAction::triggered, this, &Snmpb::GoToOid);
     connect(w.actionFindNext, &QAction::triggered, this, &Snmpb::FindNext);
     connect(w.actionReloadMibs, &QAction::triggered, this, &Snmpb::ReloadMibs);
     connect(w.actionImportMibs, &QAction::triggered, library, &MibLibrary::Import);
@@ -432,6 +437,9 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             this, &Snmpb::HelpManual);
     connect(w.actionAboutQt, &QAction::triggered, qApp, &QApplication::aboutQt);
 
+
+    // The loader needs the display setting before the tree is populated.
+    loader.SetShowArcs(prefs->GetShowNodeArcs());
     // Register every MIB tree to the MIB loader object
     w.MIBTree->RegisterToLoader(&loader);
 
@@ -848,6 +856,35 @@ void Snmpb::ShowQueryResults()
 
         w.Query->focusResults();
     });
+}
+
+void Snmpb::GoToOid()
+{
+    bool ok = false;
+    const QString typed = QInputDialog::getText(
+        mainwin, tr("Go to OID"),
+        tr("OID (dotted numeric, for example 1.3.6.1.2.1.1.5.0):"),
+        QLineEdit::Normal, operations->currentOid(), &ok);
+    if (!ok)
+        return;
+
+    const QString oid = MibOidUtil::NormalizeInput(typed);
+    const QString error = SnmpBValueParser::ValidateOid(oid);
+    if (!error.isEmpty())
+    {
+        QMessageBox::warning(mainwin, tr("Go to OID"), error);
+        return;
+    }
+
+    ShowTreeTab();
+    QString resolved;
+    if (!w.MIBTree->GoToOid(oid, &resolved))
+    {
+        QMessageBox::information(
+            mainwin, tr("Go to OID"),
+            tr("No loaded MIB node matches OID %1. Load the module that "
+               "defines it in Tools -> MIB Library.").arg(oid));
+    }
 }
 
 void Snmpb::Find()

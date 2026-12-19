@@ -35,6 +35,11 @@ struct MibIndexEntry
     QString identityParent; // the root's parent, unresolved
     quint32 identitySubid = 0;
 
+    // Derived on every scan, not cached: the search root the file came from
+    // and its folder relative to that root (empty for files directly in the
+    // root). The MIB Library groups rows by these.
+    QString root;
+    QString folder;
     QStringList imports;    // distinct module names in the IMPORTS clause
 
     qint64 mtime = 0;
@@ -62,7 +67,7 @@ public:
     // earlier in the list win when two files declare the same module.
     // Unchanged files come from the cache, so a rescan after adding one file
     // is cheap.
-    void Scan(const QStringList &directories);
+    void Scan(const QStringList &directories, bool recursive = false);
 
     // Add or replace a single file without rescanning the directories. Used by
     // the importer and after an editor save.

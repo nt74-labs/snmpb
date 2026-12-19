@@ -8,8 +8,8 @@
 #include "syntaxnames.h"
 #include "preferences.h"
 #include "export.h"
+#include "traphook.h"
 #include "uimetrics.h"
-
 #include <QBrush>
 #include <QColor>
 #include <QHeaderView>
@@ -24,6 +24,7 @@
 #include <QJsonObject>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 
 namespace
 {
@@ -190,7 +191,12 @@ void TrapItem::AddVarBind(const SnmpB::EngineVb &vb)
 Trap::Trap(Snmpb *snmpb)
 {
     s = snmpb;
- 
+
+    hook = new TrapHook(this);
+    connect(hook, &TrapHook::Diagnostic, this, [this](const QString &message) {
+        s->MainUI()->LogOutput->appendPlainText(message);
+    });
+    ReloadNotificationHook();
     s->MainUI()->TrapContent->header()->hide();
     s->MainUI()->TrapContent->setSortingEnabled( false );
     // One column, sized to the widest line: a binding is an OID plus a value,
@@ -282,6 +288,21 @@ TrapItem* Trap::Add(const QString &notifyId, const QStringList &values,
                                 error);
     
     return (ti);
+}
+
+void Trap::ReloadNotificationHook()
+{
+    if (!hook)
+        return;
+    hook->SetEnabled(s->PreferencesObj()->GetTrapCommandEnabled());
+    hook->SetCommand(s->PreferencesObj()->GetTrapCommand());
+}
+
+void Trap::NotificationComplete(TrapItem *item)
+{
+    if (!hook || !item)
+        return;
+    hook->Notify(item->ToJson());
 }
 
 void Trap::SelectedTrap(QTreeWidgetItem * item, QTreeWidgetItem *)
@@ -482,6 +503,8 @@ QJsonObject TrapItem::ToJson()
     trap.insert(QStringLiteral("context_name"), _ctxname);
     trap.insert(QStringLiteral("context_engine_id"), _ctxid);
     trap.insert(QStringLiteral("message_id"), _msgid);
+    if (!_error.isEmpty())
+        trap.insert(QStringLiteral("error"), _error);
 
     QJsonArray bindings;
     for (const QStringList &binding : extractBindings(content))

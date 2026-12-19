@@ -72,6 +72,16 @@ com o motivo registado; a linha do registo indica o contador.</p>
     com contrapartidas: quando está ativada, o recetor converte o endereço de origem de cada notificação
     num nome na thread da aplicação, pelo que um servidor de nomes lento
     torna a lista de traps lenta. Está desativada por predefinição.</li>
+    <li>Comando de notificação opcional: ativar <em>Executar um comando quando
+    chega uma notificação</em> em <a href="preferences.html">Preferências</a>
+    -> Traps. O comando é iniciado diretamente sem shell; o
+    JSON da notificação chega à sua entrada padrão e os campos
+    <code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+    <code>SNMPB_NOTIFICATION_SOURCE</code>,
+    <code>SNMPB_NOTIFICATION_VERSION</code> e
+    <code>SNMPB_NOTIFICATION_SEQUENCE</code> são exportados como variáveis
+    de ambiente. As notificações são tratadas uma de cada vez com uma fila limitada
+    e um timeout, e os diagnósticos do hook aparecem no separador Registo.</li>
 </ul>
 
 <h2>Resolução de problemas</h2>

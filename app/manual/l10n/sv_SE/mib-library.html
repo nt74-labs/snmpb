@@ -17,9 +17,9 @@ och liknande), från en agentleverantör eller ett standardiseringsorgan.</p>
 
 <h2>Procedur</h2>
 <ol>
-    <li>Öppna fliken MIB-moduler (<em>Visa → MIB-moduler</em>). Modullistan visar alla
-    filer i biblioteket med deras status (laddad eller inte), språk,
-    revision och sökväg.</li>
+    <li>Öppna fliken MIB-moduler (<em>Visa → MIB-moduler</em> och välj fliken Moduler. Modullistan visar varje
+    fil i biblioteket med dess status (laddad eller inte), språk,
+    revision och sökväg; moduler grupperas under mappen som innehåller dem i förhållande till deras sökrot.</li>
     <li>Tryck <em>Ny…</em> för att skapa en ny modul: MIB-redigeraren
     öppnas med ett namnlöst dokument, och dess spardialog börjar i
     samlingsmappen.</li>
@@ -30,12 +30,14 @@ och liknande), från en agentleverantör eller ett standardiseringsorgan.</p>
     <li>Välj en modul och tryck <em>Läs in</em> för att kompilera in den i
     trädet och låta den läsas in på nytt vid varje start; <em>Läs ut</em> tar bort den
     från den inlästa uppsättningen (filen finns kvar i biblioteket).</li>
-    <li>Tryck på <em>Redigera</em> för att öppna modulens fil i MIB-redigeraren —
+    <li>Tryck <em>Redigera</em> för att öppna modulens fil i MIB-redigeraren —
     se <a href="mib-editor.html">MIB-redigeraren</a>.</li>
     <li>Använd filterfältet för att hitta en modul efter namn, fil eller sökväg, och
     <em>Endast inlästa</em> för att begränsa listan. Inlästa moduler visas även
     i <em>fetstil</em> i modulkolumnen – den vanliga listkonventionen
-    för ett aktivt objekt.</li>
+    för ett aktivt objekt. Filtret matchar modul-, fil- och sökvägsnamn
+    oberoende av skiftläge, och en mapprubrik förblir synlig när något underobjekt
+    matchar.</li>
 </ol>
 
 <h2>Automatisk inläsning</h2>
@@ -61,6 +63,17 @@ notifikationsmoduler -- läses in innan du har rört något, så en ny enhet
 svarar med namn i stället för siffror. Från och med då är
 förinläsningslistan din: det du läser in eller tar bort behålls exakt som du
 lämnar det.</p>
+
+<h2>Mappar och rekursiv sökning</h2>
+<p>Moduler grupperas under mappen som innehåller dem i förhållande till
+sökroten; filer direkt i en rot visas under rotmappens
+namn. Aktivera <em>Inkludera undermappar i varje sökväg</em> i
+<a href="preferences.html">Inställningar</a> under Moduler för att indexera filer
+i undermappar också.</p>
+<p>Sökvägar genomsöks i ordning. När två filer deklarerar samma
+modul vinner den första sökvägen och den andra markeras <em>Skuggad</em> i
+listan. Sidfoten redovisar antal moduler, laddade, fel och skuggade,
+och anger när undermappar ingår.</p>
 
 <h2>Resultat</h2>
 <p>Inlästa moduler visas i MIB-trädet; deras objekt löses upp via namn överallt (adressfältet, varbind-väljaren, radgranskaren). F5 läser om indexet och trädet efter att du har ändrat filer utanför programmet.</p>

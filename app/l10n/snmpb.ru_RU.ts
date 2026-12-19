@@ -2332,6 +2332,11 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
+    <message>
+        <location filename="../src/app/mainw.ui" line="1750" />
+        <source>Go to &amp;OID…</source>
+        <translation>Перейти к &amp;OID…</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -3512,6 +3517,11 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <translation>Эти файлы не удалось переместить в корзину:
 %1</translation>
     </message>
+    <message>
+        <location filename="../src/app/miblibrary.cpp" line="374" />
+        <source> · including subfolders</source>
+        <translation> · включая вложенные папки</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -4438,6 +4448,42 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <location filename="../preferences.cpp" line="533" />
         <source>Must enable at least one transport protocol.</source>
         <translation>Необходимо включить хотя бы один транспортный протокол.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.cpp" line="297" />
+        <source>Enable a command to run on notifications or clear the checkbox.</source>
+        <translation>Включите выполнение команды при уведомлениях или снимите флажок.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="505" />
+        <source>For example: msmtp -t</source>
+        <translation>Например: msmtp -t</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="333" />
+        <source>Include subfolders in each search path</source>
+        <translation>Включать вложенные папки в каждый путь поиска</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="477" />
+        <location filename="../src/app/preferences.cpp" line="296" />
+        <source>Notification command</source>
+        <translation>Команда уведомлений</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="498" />
+        <source>Run a command when a notification arrives</source>
+        <translation>Запускать команду при получении уведомления</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="165" />
+        <source>Show OID arc number before each node name</source>
+        <translation>Показывать номер дуги OID перед именем каждого узла</translation>
+    </message>
+    <message>
+        <location filename="../src/app/preferences.ui" line="512" />
+        <source>The command is executed directly, not through a shell. The notification is written as JSON to standard input.</source>
+        <translation>Команда выполняется напрямую, не через оболочку. Уведомление записывается как JSON в стандартный ввод.</translation>
     </message>
 </context>
 <context>
@@ -5801,6 +5847,23 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>About SnmpB</source>
         <translation>О SnmpB</translation>
     </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="865" />
+        <location filename="../src/app/snmpb.cpp" line="875" />
+        <location filename="../src/app/snmpb.cpp" line="884" />
+        <source>Go to OID</source>
+        <translation>Перейти к OID</translation>
+    </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="885" />
+        <source>No loaded MIB node matches OID %1. Load the module that defines it in Tools -&gt; MIB Library.</source>
+        <translation>Ни один загруженный узел MIB не соответствует OID %1. Загрузите определяющий его модуль в разделе «Инструменты -&gt; Библиотека MIB».</translation>
+    </message>
+    <message>
+        <location filename="../src/app/snmpb.cpp" line="866" />
+        <source>OID (dotted numeric, for example 1.3.6.1.2.1.1.5.0):</source>
+        <translation>OID (числовой с точками, например 1.3.6.1.2.1.1.5.0):</translation>
+    </message>
 </context>
 <context>
     <name>TimeSeriesChart</name>
@@ -6379,6 +6442,39 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>Наблюдение для %1 удалено.</translation>
+    </message>
+</context>
+<context>
+    <name>TrapHook</name>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="162" />
+        <source>Could not start notification command: %1</source>
+        <translation>Не удалось запустить команду уведомления: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="145" />
+        <source>Notification command crashed.</source>
+        <translation>Команда уведомления завершилась аварийно.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="148" />
+        <source>Notification command exited with status %1.</source>
+        <translation>Команда уведомления завершилась со статусом %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="87" />
+        <source>Notification command is empty or invalid.</source>
+        <translation>Команда уведомления пуста или некорректна.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="67" />
+        <source>Notification command queue is full; further notifications are dropped.</source>
+        <translation>Очередь команд уведомления заполнена; дальнейшие уведомления отбрасываются.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/traphook.cpp" line="119" />
+        <source>Notification command timed out after %1 ms.</source>
+        <translation>Превышено время ожидания команды уведомления: %1 мс.</translation>
     </message>
 </context>
 </TS>

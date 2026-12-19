@@ -27,12 +27,28 @@ receiver.</p>
     listeners use what is enabled here</td></tr>
     <tr><td>MIB Tree</td><td>the automatic loading policy — <em>load all</em>,
     <em>load and prompt</em>, or <em>no automatic loading</em> (see
-    <a href="mib-library.html">The MIB library</a>)</td></tr>
+    <a href="mib-library.html">The MIB library</a>); show an OID arc number before each node name</td></tr>
     <tr><td>Modules</td><td>the module search paths: folders the library
-    compiles from; add, remove, or reset to the defaults</td></tr>
+    compiles from; add, remove, or reset to the defaults; optionally include subfolders in each search path</td></tr>
     <tr><td>Traps</td><td>the IPv4 and IPv6 notification ports; show the
-    agent name in the trap log; expand trap bindings by default</td></tr>
+    agent name in the trap log; expand trap bindings by default; optionally run a command for each notification</td></tr>
 </table>
+
+<h2>Notification command</h2>
+<p>The Traps page can run a program of your choice for each notification.
+The hook is off by default. Enable <em>Run a command when a notification
+arrives</em> and enter the command line; the command is started directly,
+not through a shell, and the notification is written as JSON to its
+standard input.</p>
+<p>The program also receives a few fields as environment variables:
+<code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+<code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> and
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Notifications are delivered one at a time, with a bounded queue and a
+timeout; failures and dropped notifications are reported in the Log tab.
+For a simple mail script, a command such as <code>msmtp -t</code> can be
+used if your system provides it.</p>
 
 <h2>Result</h2>
 <p>Settings live in the platform's native configuration store; the

@@ -17,9 +17,9 @@ e simili), forniti da un fornitore di agent o da un ente di standardizzazione.</
 
 <h2>Procedura</h2>
 <ol>
-    <li>Apri la scheda MIB Modules (<em>View → MIB Modules</em>). L'elenco dei moduli mostra ogni
-    file della libreria con il suo stato (caricato o meno), il linguaggio,
-    la revisione e il percorso.</li>
+    <li>Apri la scheda MIB Modules (<em>View → MIB Modules</em> e selezionare la scheda Moduli. L'elenco dei moduli mostra ogni
+    file nella libreria con il relativo stato (caricato o meno), linguaggio,
+    revisione e percorso; i moduli sono raggruppati sotto la cartella che li contiene rispetto alla relativa radice di ricerca.</li>
     <li>Premi <em>Nuovo…</em> per creare un nuovo modulo: l'editor MIB
     si apre con un documento senza titolo e la finestra di salvataggio parte
     nella cartella della raccolta.</li>
@@ -30,12 +30,14 @@ e simili), forniti da un fornitore di agent o da un ente di standardizzazione.</
     <li>Seleziona un modulo e premi <em>Carica</em> per compilarlo nell'albero
     e farlo ricaricare a ogni avvio; <em>Scarica</em> lo rimuove
     dal set caricato (il file resta nella libreria).</li>
-    <li>Premere <em>Modifica</em> per aprire il file del modulo nell'editor MIB —
+    <li>Premi <em>Modifica</em> per aprire il file del modulo nell'editor MIB —
     vedi <a href="mib-editor.html">L'editor MIB</a>.</li>
     <li>Usare il campo filtro per trovare un modulo per nome, file o percorso, e
     <em>Solo caricati</em> per limitare l'elenco. I moduli caricati vengono anche
-    mostrati in <em>grassetto</em> nella colonna del modulo — la convenzione standard degli elenchi
-    per un elemento attivo.</li>
+    mostrati in <em>grassetto</em> nella colonna del modulo — la convenzione standard dell'elenco
+    per un elemento attivo. Il filtro corrisponde ai nomi di moduli, file e percorsi
+    senza distinzione tra maiuscole e minuscole, e l'intestazione di una cartella resta visibile quando un elemento figlio
+    corrisponde.</li>
 </ol>
 
 <h2>Caricamento automatico</h2>
@@ -61,6 +63,17 @@ notifiche -- viene caricato prima che tu abbia toccato nulla, così
 un nuovo dispositivo risponde con nomi anziché numeri. Da quel momento
 l'elenco di precaricamento è tuo: ciò che carichi o scarichi resta
 esattamente come lo lasci.</p>
+
+<h2>Cartelle e ricerca ricorsiva</h2>
+<p>I moduli sono raggruppati sotto la cartella che li contiene rispetto alla
+radice di ricerca; i file direttamente in una radice compaiono sotto il nome
+della cartella radice. Abilitare <em>Includi le sottocartelle in ogni percorso di ricerca</em> in
+<a href="preferences.html">Preferenze</a> in Moduli per indicizzare anche i file
+nelle sottocartelle.</p>
+<p>I percorsi di ricerca vengono analizzati in ordine. Quando due file dichiarano lo stesso
+modulo, vince il primo percorso e l'altro viene contrassegnato come <em>Mascherato</em> nell'
+elenco. Il piè di pagina riporta i conteggi di moduli, caricati, errori e mascherati
+ e segnala quando sono incluse le sottocartelle.</p>
 
 <h2>Risultato</h2>
 <p>I moduli caricati compaiono nell'albero MIB; i loro oggetti si risolvono per nome

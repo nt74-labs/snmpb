@@ -20,6 +20,11 @@ library</a>.</p>
     <li>Open the MIB Explorer (the left-hand pane, raised by <em>View → MIB Tree</em>). The tree shows every loaded
     module under the <code>iso</code> root; F5 reloads the index after you
     have added or removed files.</li>
+    <li>Use <em>View -> Go to OID...</em> to jump to an object by dotted
+    numeric OID (for example <code>1.3.6.1.2.1.1.5.0</code>, with or
+    without a leading dot). The tree expands to the longest matching
+    loaded node and selects it. If no loaded module defines the OID, a
+    message points to <em>Tools -> MIB Library</em>.</li>
     <li>Click a node to select it. The details panel beside the tree shows
     the object's name, OID, module, kind, access and description.</li>
     <li>Right-click the node to open the operations menu — <em>Get</em>,
@@ -40,6 +45,14 @@ scalar can be read, get-next and walked, a table column can be read and
 set through its instances, a table and a table row can be opened as a
 table, and only a scalar can be added to the watches. <em>Stop</em> appears while a walk is
 in progress.</p>
+
+<h2>OID labels and navigation</h2>
+<p>The <em>Show OID arc number before each node name</em> option in
+<a href="preferences.html">Preferences</a> under MIB Tree prefixes each
+tree label with the last OID arc, for example <code>3- org</code>. The
+full OID remains in the node tooltip and details panel. <em>View -> Find</em>
+searches node names, not numeric OIDs; use <em>Go to OID...</em> for an
+OID.</p>
 
 <h2>Node kinds and icons</h2>
 <table border="1" cellspacing="0" cellpadding="4">

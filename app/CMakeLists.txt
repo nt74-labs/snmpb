@@ -97,6 +97,9 @@ set(GUI_SOURCES
     watchpanel.h
     trap.cpp
     trap.h
+    traphook.cpp
+    traphook.h
+    miboidutil.h
     tlssupport.cpp
     tlssettings.h
     tlssupport.h

@@ -17,9 +17,9 @@ et similaires), provenant d'un fournisseur d'agent ou d'un organisme de normalis
 
 <h2>Procédure</h2>
 <ol>
-    <li>Ouvrez l'onglet Modules MIB (<em>Affichage → Modules MIB</em>). La liste des modules affiche chaque
-    fichier de la bibliothèque avec son état (chargé ou non), son langage,
-    sa révision et son chemin.</li>
+    <li>Ouvrez l'onglet Modules MIB (<em>Affichage → Modules MIB</em> et sélectionnez son onglet Modules. La liste des modules affiche chaque
+    fichier de la bibliothèque avec son état (chargé ou non), sa langue,
+    sa révision et son chemin ; les modules sont regroupés sous le dossier qui les contient par rapport à leur racine de recherche.</li>
     <li>Appuyez sur <em>Nouveau…</em> pour créer un nouveau module : l’éditeur de MIB
     s’ouvre avec un document sans titre et sa boîte de dialogue d’enregistrement démarre dans
     le dossier de la collection.</li>
@@ -34,8 +34,10 @@ et similaires), provenant d'un fournisseur d'agent ou d'un organisme de normalis
     voir <a href="mib-editor.html">L'éditeur MIB</a>.</li>
     <li>Utilisez le champ de filtre pour trouver un module par nom, fichier ou chemin, et
     <em>Chargés uniquement</em> pour restreindre la liste. Les modules chargés s'affichent aussi
-    en <em>gras</em> dans la colonne module — la convention de liste standard
-    pour un élément actif.</li>
+    en <em>gras</em> dans la colonne module — convention standard des listes
+    pour un élément actif. Le filtre correspond aux noms de module, de fichier et de chemin
+    sans tenir compte de la casse, et un en-tête de dossier reste visible lorsqu’un enfant
+    correspond.</li>
 </ol>
 
 <h2>Chargement automatique</h2>
@@ -62,6 +64,17 @@ qu'un nouvel appareil répond en noms plutôt qu'en nombres. À partir de là, l
 liste de préchargement vous appartient : ce que vous chargez ou déchargez est conservé exactement tel que vous
 le laissez.</p>
 
+<h2>Dossiers et recherche récursive</h2>
+<p>Les modules sont regroupés sous le dossier qui les contient par rapport à la
+racine de recherche ; les fichiers directement dans une racine apparaissent sous le nom
+du dossier racine. Activez <em>Inclure les sous-dossiers dans chaque chemin de recherche</em> dans
+<a href="preferences.html">Préférences</a> sous Modules pour indexer les fichiers
+des sous-dossiers aussi.</p>
+<p>Les chemins de recherche sont analysés dans l’ordre. Lorsque deux fichiers déclarent le même
+module, le premier chemin l’emporte et l’autre est marqué <em>Masqué</em> dans
+la liste. Le pied de page indique les compteurs de modules, chargés, erreurs et masqués,
+et signale lorsque les sous-dossiers sont inclus.</p>
+
 <h2>Résultat</h2>
 <p>Les modules chargés apparaissent dans l’arborescence MIB ; leurs objets se résolvent par nom
 partout (barre d’adresse, sélecteur de varbind, inspecteur de ligne). F5 recharge l’index et
@@ -81,7 +94,7 @@ l’application.</p>
 <h2>Voir aussi</h2>
 <ul>
     <li><a href="mib-explorer.html">Parcourir l’arborescence MIB</a></li>
-    <li><a href="mib-editor.html">L’éditeur MIB</a></li>
+    <li><a href="mib-editor.html">L'éditeur MIB</a></li>
     <li><a href="preferences.html">Préférences</a></li>
 </ul>
 </body>

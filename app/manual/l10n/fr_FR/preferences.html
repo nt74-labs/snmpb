@@ -26,12 +26,28 @@ persiste après un redémarrage.</li>
 les écouteurs utilisent ce qui est activé ici</td></tr>
     <tr><td>Arborescence MIB</td><td>la politique de chargement automatique — <em>tout charger</em>,
     <em>charger et demander confirmation</em>, ou <em>aucun chargement automatique</em> (voir
-    <a href="mib-library.html">La bibliothèque MIB</a>)</td></tr>
+    <a href="mib-library.html">La bibliothèque MIB</a>); afficher le numéro d'arc OID avant chaque nom de nœud</td></tr>
     <tr><td>Modules</td><td>les chemins de recherche des modules : dossiers à partir desquels la bibliothèque
-compile ; ajoutez, supprimez ou rétablissez les valeurs par défaut</td></tr>
+    effectue ses compilations ; ajoutez, supprimez ou réinitialisez aux valeurs par défaut ; incluez éventuellement les sous-dossiers dans chaque chemin de recherche</td></tr>
     <tr><td>Traps</td><td>les ports de notification IPv4 et IPv6 ; afficher le
-nom de l’agent dans le journal des traps ; développer les liaisons des traps par défaut</td></tr>
+    nom de l'agent dans le journal des traps ; développer les liaisons de trap par défaut ; exécuter éventuellement une commande pour chaque notification</td></tr>
 </table>
+
+<h2>Commande de notification</h2>
+<p>La page Traps peut exécuter un programme de votre choix pour chaque notification.
+Le hook est désactivé par défaut. Activez <em>Exécuter une commande lorsqu'une notification
+arrive</em> et saisissez la ligne de commande ; la commande est lancée directement,
+pas via un shell, et la notification est écrite au format JSON sur son
+entrée standard.</p>
+<p>Le programme reçoit également quelques champs via des variables d'environnement :
+<code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+<code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> et
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Les notifications sont remises une par une, avec une file bornée et un
+timeout ; les échecs et les notifications abandonnées sont signalés dans l’onglet Journal.
+Pour un script de messagerie simple, une commande telle que <code>msmtp -t</code> peut être
+utilisée si votre système la fournit.</p>
 
 <h2>Résultat</h2>
 <p>Les paramètres résident dans le magasin de configuration natif de la plateforme ; les

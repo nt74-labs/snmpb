@@ -1320,6 +1320,7 @@
     <addaction name="actionViewDiscovery"/>
     <addaction name="actionViewTraps"/>
     <addaction name="actionViewLog"/>
+    <addaction name="actionGoToOid"/>
     <addaction name="separator"/>
     <addaction name="actionExpandAll"/>
     <addaction name="actionCollapseAll"/>
@@ -1742,6 +1743,11 @@
    </property>
    <property name="shortcut">
     <string>F3</string>
+   </property>
+  </action>
+  <action name="actionGoToOid">
+   <property name="text">
+    <string>Go to &amp;OID…</string>
    </property>
   </action>
   <action name="actionMultipleVarbinds">

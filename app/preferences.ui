@@ -8,8 +8,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>598</width>
-    <height>469</height>
+    <width>640</width>
+    <height>560</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -159,6 +159,13 @@
        <property name="spacing">
         <number>6</number>
        </property>
+       <item row="2" column="0">
+        <widget class="QCheckBox" name="ShowNodeArcs">
+         <property name="text">
+          <string>Show OID arc number before each node name</string>
+         </property>
+        </widget>
+       </item>
        <item row="3" column="0">
         <widget class="QGroupBox" name="AutomaticLoading">
          <property name="title">
@@ -320,6 +327,13 @@
    </property>
   </widget>
        </item>
+       <item row="4" column="0" colspan="3">
+        <widget class="QCheckBox" name="RecursivePaths">
+         <property name="text">
+          <string>Include subfolders in each search path</string>
+         </property>
+        </widget>
+       </item>
       </layout>
      </widget>
      <widget class="QWidget" name="TrapProps">
@@ -458,6 +472,54 @@
         </widget>
        </item>
        <item row="4" column="0">
+        <widget class="QGroupBox" name="NotificationHook">
+         <property name="title">
+          <string>Notification command</string>
+         </property>
+         <layout class="QGridLayout">
+          <property name="leftMargin">
+           <number>9</number>
+          </property>
+          <property name="topMargin">
+           <number>9</number>
+          </property>
+          <property name="rightMargin">
+           <number>9</number>
+          </property>
+          <property name="bottomMargin">
+           <number>9</number>
+          </property>
+          <property name="spacing">
+           <number>6</number>
+          </property>
+          <item row="0" column="0">
+           <widget class="QCheckBox" name="TrapCommandEnabled">
+            <property name="text">
+             <string>Run a command when a notification arrives</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLineEdit" name="TrapCommand">
+            <property name="placeholderText">
+             <string>For example: msmtp -t</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="TrapCommandHint">
+            <property name="text">
+             <string>The command is executed directly, not through a shell. The notification is written as JSON to standard input.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item row="5" column="0">
         <spacer>
          <property name="orientation">
           <enum>Qt::Vertical</enum>
@@ -491,6 +553,7 @@
  </widget>
  <tabstops>
   <tabstop>PreferencesTree</tabstop>
+  <tabstop>ShowNodeArcs</tabstop>
   <tabstop>MibLoadingEnable</tabstop>
   <tabstop>MibLoadingEnablePrompt</tabstop>
   <tabstop>MibLoadingDisable</tabstop>
@@ -498,10 +561,13 @@
   <tabstop>ModulePathsReset</tabstop>
   <tabstop>ModulePathsAdd</tabstop>
   <tabstop>ModulePathsDelete</tabstop>
+  <tabstop>RecursivePaths</tabstop>
   <tabstop>TrapPort</tabstop>
   <tabstop>TrapPort6</tabstop>
   <tabstop>ShowAgentName</tabstop>
   <tabstop>ExpandTrapBinding</tabstop>
+  <tabstop>TrapCommandEnabled</tabstop>
+  <tabstop>TrapCommand</tabstop>
   <tabstop>EnableIPv4</tabstop>
   <tabstop>EnableIPv6</tabstop>
   <tabstop>OKCancelBox</tabstop>

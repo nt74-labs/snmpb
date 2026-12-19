@@ -72,6 +72,16 @@ la raison étant consignée ; la ligne de journal indique le compteur.</p>
     délibéré : lorsqu'elle est activée, le récepteur résout l'adresse source de chaque notification
     en un nom sur le thread applicatif, de sorte qu'un serveur de noms
     lent ralentit la liste des traps. Elle est désactivée par défaut.</li>
+    <li>Commande de notification facultative : activer <em>Exécuter une commande lorsqu'une
+    notification arrive</em> sous <a href="preferences.html">Préférences</a>
+    -> Traps. La commande est lancée directement sans shell ; le
+    JSON de notification arrive sur son entrée standard et les champs
+    <code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+    <code>SNMPB_NOTIFICATION_SOURCE</code>,
+    <code>SNMPB_NOTIFICATION_VERSION</code> et
+    <code>SNMPB_NOTIFICATION_SEQUENCE</code> sont exportés comme variables
+    d'environnement. Les notifications sont traitées une par une avec une file d'attente bornée
+    et un timeout, et les diagnostics du hook apparaissent dans l'onglet Journal.</li>
 </ul>
 
 <h2>Dépannage</h2>

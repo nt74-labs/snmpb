@@ -72,6 +72,16 @@ och orsaken loggas; loggraden anger räknaren.</p>
     avvägning: när den är aktiverad slår mottagaren upp varje notifieringens
     källadress till ett namn på programtråden, så en långsam namnserver
     saktar ner trap-listan. Den är avstängd som standard.</li>
+    <li>Valfritt aviseringskommando: aktivera <em>Kör ett kommando när en
+    avisering anländer</em> under <a href="preferences.html">Inställningar</a>
+    -> Traps. Kommandot startas direkt utan skal; aviseringens JSON
+    anländer på dess standardindata och fälten
+    <code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+    <code>SNMPB_NOTIFICATION_SOURCE</code>,
+    <code>SNMPB_NOTIFICATION_VERSION</code> och
+    <code>SNMPB_NOTIFICATION_SEQUENCE</code> exporteras som
+    miljövariabler. Aviseringar hanteras en i taget med en begränsad kö
+    och en timeout, och hook-diagnostik visas i fliken Logg.</li>
 </ul>
 
 <h2>Felsökning</h2>

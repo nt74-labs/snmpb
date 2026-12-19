@@ -27,12 +27,28 @@
     监听器将使用此处启用的协议</td></tr>
     <tr><td>MIB 树</td><td>自动加载策略 — <em>全部加载</em>，
     <em>加载并提示</em>，或 <em>不自动加载</em>（参见
-    <a href="mib-library.html">MIB 库</a>）</td></tr>
-    <tr><td>模块</td><td>模块搜索路径：MIB 库
-    编译模块所用的文件夹；可添加、移除或重置为默认值</td></tr>
-    <tr><td>Trap</td><td>IPv4 和 IPv6 通知端口；在 Trap 日志中显示
-    代理名称；默认展开 Trap 绑定</td></tr>
+    <a href="mib-library.html">MIB 库</a>); 在每个节点名称前显示 OID 弧号</td></tr>
+    <tr><td>模块</td><td>模块搜索路径：库
+    编译所用的文件夹；可添加、移除或重置为默认值；可选择在每个搜索路径中包含子文件夹</td></tr>
+    <tr><td>Trap</td><td>IPv4 和 IPv6 通知端口；在 Trap 日志中
+    显示代理名称；默认展开 Trap 绑定；可选择为每个通知运行命令</td></tr>
 </table>
+
+<h2>通知命令</h2>
+<p>Trap 页面可为每个通知运行您选择的程序。
+该钩子默认关闭。启用 <em>当通知
+到达时运行命令</em> 并输入命令行；该命令直接启动，
+不通过 shell，且通知以 JSON 形式写入其
+标准输入。</p>
+<p>该程序还会以环境变量形式接收几个字段：
+<code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+<code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> 和
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>。</p>
+<p>通知一次只传递一条，使用有界队列和
+超时；失败和丢弃的通知会在“日志”选项卡中报告。
+对于简单的邮件脚本，可以使用类似 <code>msmtp -t</code> 的命令，
+前提是您的系统提供该命令。</p>
 
 <h2>结果</h2>
 <p>设置保存在平台的原生配置存储中；

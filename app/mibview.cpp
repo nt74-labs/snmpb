@@ -24,6 +24,7 @@
 #include "appstyle.h"
 #include "detailstyle.h"
 #include "mibnode.h"
+#include "miboidutil.h"
 #include "mibview.h"
 
 // The node-kind enum lives on MibNode; the file works in kinds throughout.
@@ -258,6 +259,7 @@ void BasicMibView::ExecuteFind()
 
 void BasicMibView::Find(bool reevaluate)
 {
+    QString searchText;
     if (reevaluate)
     {
         find_string = find_uid.comboFind->currentText();
@@ -304,9 +306,10 @@ void BasicMibView::Find(bool reevaluate)
     {
         cur = *it;
 
-        if ((find_word && !cur->text(0).compare(find_string, 
+        searchText = static_cast<MibNode *>(cur)->SearchName();
+        if ((find_word && !searchText.compare(find_string,
                            find_cs?Qt::CaseSensitive:Qt::CaseInsensitive)) ||
-            (!find_word && cur->text(0).contains(find_string, 
+            (!find_word && searchText.contains(find_string,
                            find_cs?Qt::CaseSensitive:Qt::CaseInsensitive)))
         {
             // Found item. Expand its ancestors first: a node four levels down
@@ -390,7 +393,52 @@ void BasicMibView::SelectAndRevealFromOid(const QString& oid)
         return;
     }
 }
+void BasicMibView::RefreshTree()
+{
+    clear();
+    SetDirty();
+    Populate();
+}
 
+bool BasicMibView::GoToOid(const QString &input, QString *resolved)
+{
+    const QString oid = MibOidUtil::NormalizeInput(input);
+    if (oid.isEmpty())
+        return false;
+
+    QStringList candidates;
+    QList<MibNode *> nodes;
+    QTreeWidgetItemIterator it(this);
+    while (QTreeWidgetItem *cur = *it++) {
+        MibNode *node = static_cast<MibNode *>(cur);
+        const QString nodeOid = node->GetOid();
+        if (nodeOid.isEmpty())
+            continue;
+        candidates << nodeOid;
+        nodes << node;
+    }
+
+    const QString best = MibOidUtil::BestNodeOid(oid, candidates);
+    if (best.isEmpty())
+        return false;
+
+    for (MibNode *node : nodes) {
+        if (node->GetOid() != best)
+            continue;
+
+        for (QTreeWidgetItem *parent = node->parent(); parent;
+             parent = parent->parent())
+            parent->setExpanded(true);
+
+        setCurrentItem(node);
+        scrollToItem(node, QAbstractItemView::PositionAtCenter);
+        setFocus(Qt::ShortcutFocusReason);
+        if (resolved)
+            *resolved = best;
+        return true;
+    }
+    return false;
+}
 void BasicMibView::ExpandNode( QTreeWidgetItem * item)
 {
     // speed up navigating deep hierarchies
@@ -949,7 +997,7 @@ MibNode * MibViewLoader::PopulateSubTree (const MibNodeInfo *smiNode, MibNode *p
     if (smiNode)
     {
         current = new MibNode(KindToMibNodeType(smiNode->Kind()), 
-                              smiNode, parent, sibling);
+                              smiNode, parent, sibling, ShowArcs);
         
         for (const MibNodeInfo *childNode = Mib()->Child(smiNode);
              childNode;

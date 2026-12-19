@@ -72,6 +72,16 @@ with the reason logged; the log line names the counter.</p>
     trade-off: with it on, the receiver resolves every notification's
     source address to a name on the application thread, so a slow name
     server slows the trap list. It is off by default.</li>
+    <li>Optional notification command: enable <em>Run a command when a
+    notification arrives</em> under <a href="preferences.html">Preferences</a>
+    -> Traps. The command is started directly without a shell; the
+    notification JSON arrives on its standard input and the fields
+    <code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+    <code>SNMPB_NOTIFICATION_SOURCE</code>,
+    <code>SNMPB_NOTIFICATION_VERSION</code> and
+    <code>SNMPB_NOTIFICATION_SEQUENCE</code> are exported as environment
+    variables. Notifications are handled one at a time with a bounded queue
+    and a timeout, and hook diagnostics appear in the Log tab.</li>
 </ul>
 
 <h2>Troubleshooting</h2>

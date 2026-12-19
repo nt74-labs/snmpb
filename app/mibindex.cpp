@@ -7,6 +7,7 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -205,7 +206,38 @@ MibIndexEntry MibIndex::Probe(const QString &path)
     return entry;
 }
 
-void MibIndex::Scan(const QStringList &directories)
+static bool PathStartsWithRoot(const QString &path, const QString &root)
+{
+    const QString cleanPath = QDir::cleanPath(path);
+    const QString cleanRoot = QDir::cleanPath(root);
+    if (cleanPath == cleanRoot)
+        return true;
+    const QString prefix = cleanRoot.endsWith(QLatin1Char('/'))
+                               ? cleanRoot : cleanRoot + QLatin1Char('/');
+    return cleanPath.startsWith(prefix);
+}
+
+// The search root that owns `path`; the order of the roots decides ties, so
+// a file in a nested root still belongs to the first matching root.
+static void FillLocation(MibIndexEntry &entry, const QStringList &dirs,
+                         const QString &path)
+{
+    entry.root.clear();
+    entry.folder.clear();
+
+    for (const QString &dir : dirs) {
+        if (!PathStartsWithRoot(path, dir))
+            continue;
+
+        entry.root = dir;
+        const QString rel = QDir(dir).relativeFilePath(
+            QFileInfo(path).absolutePath());
+        entry.folder = (rel == QLatin1String(".")) ? QString() : rel;
+        return;
+    }
+}
+
+void MibIndex::Scan(const QStringList &directories, bool recursive)
 {
     QHash<QString, MibIndexEntry> cached;
     const bool haveCache = CacheLoad();
@@ -225,8 +257,27 @@ void MibIndex::Scan(const QStringList &directories)
         if (!dir.exists())
             continue;
 
-        const QFileInfoList files = dir.entryInfoList(QDir::Files | QDir::Readable,
-                                                      QDir::Name);
+        QList<QFileInfo> files;
+        if (recursive)
+        {
+            QDirIterator it(dirPath, QDir::Files | QDir::Readable,
+                            QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                it.next();
+                files << it.fileInfo();
+            }
+            std::sort(files.begin(), files.end(),
+                      [](const QFileInfo &a, const QFileInfo &b)
+            {
+                return QString::compare(a.absoluteFilePath(),
+                                        b.absoluteFilePath(),
+                                        Qt::CaseInsensitive) < 0;
+            });
+        }
+        else
+            files = dir.entryInfoList(QDir::Files | QDir::Readable,
+                                      QDir::Name);
+
         for (const QFileInfo &info : files)
         {
             if (!LooksLikeMibFile(info.fileName()))
@@ -239,11 +290,15 @@ void MibIndex::Scan(const QStringList &directories)
             if (it != cached.constEnd() &&
                 it->mtime == stamp && it->size == info.size())
             {
-                entries << it.value();
+                MibIndexEntry entry = it.value();
+                FillLocation(entry, directories, path);
+                entries << entry;
                 continue;
             }
 
-            entries << Probe(path);
+            MibIndexEntry entry = Probe(path);
+            FillLocation(entry, directories, path);
+            entries << entry;
         }
     }
 
@@ -255,7 +310,7 @@ void MibIndex::Refresh(const QString &path)
     const QString absolute = QFileInfo(path).absoluteFilePath();
 
     MibIndexEntry fresh = Probe(absolute);
-
+    FillLocation(fresh, searchDirs, absolute);
     for (int i = 0; i < entries.size(); ++i)
     {
         if (entries[i].path == absolute)
@@ -274,9 +329,10 @@ void MibIndex::Refresh(const QString &path)
 // search path sort last, so they never shadow an indexed one.
 static int RankFor(const QStringList &dirs, const QString &path)
 {
-    const QString dir = QFileInfo(path).absolutePath();
-    const int index = dirs.indexOf(dir);
-    return index < 0 ? dirs.size() + 1 : index;
+    for (int i = 0; i < dirs.size(); ++i)
+        if (PathStartsWithRoot(path, dirs.at(i)))
+            return i;
+    return dirs.size() + 1;
 }
 
 void MibIndex::Reindex()
@@ -288,7 +344,23 @@ void MibIndex::Reindex()
         const int rb = RankFor(searchDirs, b.path);
         if (ra != rb)
             return ra < rb;
-        return a.file.toLower() < b.file.toLower();
+        if (a.folder != b.folder) {
+            if (a.folder.isEmpty() || b.folder.isEmpty())
+                return a.folder.isEmpty();
+            const int da = a.folder.count(QLatin1Char('/'));
+            const int db = b.folder.count(QLatin1Char('/'));
+            if (da != db)
+                return da < db;
+            const int fc = QString::compare(a.folder, b.folder,
+                                            Qt::CaseInsensitive);
+            if (fc != 0)
+                return fc < 0;
+        }
+        const int name_cmp = QString::compare(a.file, b.file,
+                                               Qt::CaseInsensitive);
+        if (name_cmp != 0)
+            return name_cmp < 0;
+        return QString::compare(a.path, b.path, Qt::CaseInsensitive) < 0;
     });
 
     byModule.clear();

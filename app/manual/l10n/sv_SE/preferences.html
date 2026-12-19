@@ -26,12 +26,28 @@ grupperade i en dialog: transport, MIB-träd, modulsökvägar och trapmottagare.
     lyssnare använder det som är aktiverat här</td></tr>
     <tr><td>MIB-träd</td><td>den automatiska inläsningspolicyn — <em>läs in alla</em>,
     <em>läs in och fråga</em>, eller <em>ingen automatisk inläsning</em> (se
-    <a href="mib-library.html">MIB-biblioteket</a>)</td></tr>
+    <a href="mib-library.html">MIB-biblioteket</a>); visa ett OID-bågnummer före varje nodnamn</td></tr>
     <tr><td>Moduler</td><td>modulsökvägarna: mappar som biblioteket
-    kompilerar från; lägg till, ta bort eller återställ till standardvärdena</td></tr>
-    <tr><td>Traps</td><td>IPv4- och IPv6-portarna för aviseringar; visa
-    agentnamnet i trap-loggen; expandera trap-bindningar som standard</td></tr>
+    kompilerar från; lägg till, ta bort eller återställ till standardvärdena; inkludera eventuellt undermappar i varje sökväg</td></tr>
+    <tr><td>Traps</td><td>IPv4- och IPv6-aviseringsportarna; visa
+    agentnamnet i trap-loggen; expandera trap-bindningar som standard; kör eventuellt ett kommando för varje avisering</td></tr>
 </table>
+
+<h2>Aviseringskommando</h2>
+<p>Sidan Traps kan köra ett program som du väljer för varje avisering.
+Hooken är avstängd som standard. Aktivera <em>Kör ett kommando när en avisering
+anländer</em> och ange kommandoraden; kommandot startas direkt,
+inte via ett shell, och aviseringen skrivs som JSON till dess
+standardindata.</p>
+<p>Programmet tar även emot några fält som miljövariabler:
+<code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+<code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> och
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Aviseringar levereras en i taget, med en begränsad kö och en
+timeout; fel och förlorade aviseringar rapporteras i fliken Logg.
+För ett enkelt e-postskript kan ett kommando som <code>msmtp -t</code> användas
+om ditt system tillhandahåller det.</p>
 
 <h2>Resultat</h2>
 <p>Inställningarna finns i plattformens inbyggda konfigurationslager; platserna för respektive operativsystem listas i <a href="files.html">Var SnmpB lagrar

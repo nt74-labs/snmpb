@@ -27,12 +27,28 @@ trap.</p>
     listener usano quanto è abilitato qui</td></tr>
     <tr><td>Albero MIB</td><td>la politica di caricamento automatico — <em>carica tutto</em>,
     <em>carica e chiedi</em>, oppure <em>nessun caricamento automatico</em> (vedere
-    <a href="mib-library.html">La libreria MIB</a>)</td></tr>
-    <tr><td>Moduli</td><td>i percorsi di ricerca dei moduli: le cartelle da cui la libreria
-    compila; aggiungere, rimuovere o ripristinare i valori predefiniti</td></tr>
-    <tr><td>Trap</td><td>le porte di notifica IPv4 e IPv6; mostrare il
-    nome dell'agente nel registro delle trap; espandere le associazioni delle trap per impostazione predefinita</td></tr>
+    <a href="mib-library.html">La libreria MIB</a>); mostra il numero dell'arco OID prima del nome di ogni nodo</td></tr>
+    <tr><td>Moduli</td><td>i percorsi di ricerca dei moduli: cartelle da cui la libreria
+    compila; aggiungi, rimuovi o ripristina i valori predefiniti; includi facoltativamente le sottocartelle in ogni percorso di ricerca</td></tr>
+    <tr><td>Trap</td><td>le porte di notifica IPv4 e IPv6; mostra il
+    nome dell'agente nel registro dei trap; espandi i binding dei trap per impostazione predefinita; esegui facoltativamente un comando per ogni notifica</td></tr>
 </table>
+
+<h2>Comando di notifica</h2>
+<p>La pagina Trap può eseguire un programma a tua scelta per ogni notifica.
+L'hook è disattivato per impostazione predefinita. Abilita <em>Esegui un comando quando
+arriva una notifica</em> e inserisci la riga di comando; il comando viene avviato direttamente,
+non tramite una shell, e la notifica viene scritta come JSON sul suo
+standard input.</p>
+<p>Il programma riceve anche alcuni campi come variabili di ambiente:
+<code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+<code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> e
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Le notifiche vengono recapitate una alla volta, con una coda limitata e un
+timeout; gli errori e le notifiche scartate vengono segnalati nella scheda Log.
+Per un semplice script di posta, un comando come <code>msmtp -t</code> può essere
+utilizzato se il sistema lo fornisce.</p>
 
 <h2>Risultato</h2>
 <p>Le impostazioni risiedono nell'archivio di configurazione nativo della piattaforma; le

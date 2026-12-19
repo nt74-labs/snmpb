@@ -17,6 +17,11 @@ biblioteket</a>.</p>
     <li>Öppna MIB-utforskaren (den vänstra rutan, som öppnas med <em>Visa → MIB-träd</em>). Trädet visar varje laddad
     modul under <code>iso</code> roten; F5 läser om indexet efter att du
     har lagt till eller tagit bort filer.</li>
+    <li>Använd <em>Visa -> Gå till OID...</em> för att hoppa till ett objekt med punktavgränsat
+    numeriskt OID (till exempel <code>1.3.6.1.2.1.1.5.0</code>, med eller
+    utan inledande punkt). Trädet expanderar till den längsta matchande
+    laddade noden och markerar den. Om ingen laddad modul definierar OID:et
+    hänvisar ett meddelande till <em>Verktyg -> MIB-bibliotek</em>.</li>
     <li>Klicka på en nod för att markera den. Informationspanelen bredvid trädet visar
     objektets namn, OID, modul, typ, åtkomst och beskrivning.</li>
     <li>Högerklicka på noden för att öppna åtgärdsmenyn — <em>Get</em>,
@@ -37,6 +42,14 @@ skalär kan läsas, get-next:as och walkas, en tabellkolumn kan läsas och
 sättas via sina instanser, en tabell och en tabellrad kan öppnas som en
 tabell, och endast en skalär kan läggas till i bevakningarna. <em>Stopp</em> visas medan en walk
 pågår.</p>
+
+<h2>OID-etiketter och navigering</h2>
+<p>Alternativet <em>Visa OID-bågnummer före varje nodnamn</em> i
+<a href="preferences.html">Inställningar</a> under MIB-trädet prefixar varje
+trädetikett med den sista OID-bågen, till exempel <code>3- org</code>. Hela
+OID:et finns kvar i nodens verktygstips och detaljpanelen. <em>Visa -> Sök</em>
+söker nodnamn, inte numeriska OID:er; använd <em>Gå till OID...</em> för en
+OID.</p>
 
 <h2>Nodtyper och ikoner</h2>
 <table border="1" cellspacing="0" cellpadding="4">

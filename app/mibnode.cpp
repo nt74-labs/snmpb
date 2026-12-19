@@ -5,14 +5,17 @@
 #include <QApplication>
 
 #include "mibdescribe.h"
+#include "miboidutil.h"
 
 MibNode::MibNode(MibType mibtype, const MibNodeInfo *node,
-                 MibNode *parent, MibNode *sibling)
+                 MibNode *parent, MibNode *sibling, bool showArc)
     : QTreeWidgetItem(parent, sibling)
     , Type(mibtype)
     , Node(node)
+    , Label(node ? node->Name() : QString())
+    , ShowArc(showArc)
 {
-    setText(0, node ? node->Name() : QString());
+    UpdateText();
 
     // The OID is what a command-line operator compares against, and what the
     // search box accepts. The tooltip is the one place a row can carry it
@@ -28,14 +31,21 @@ MibNode::MibNode(MibType mibtype, const MibNodeInfo *node,
 
     UpdateIcon();
 }
-
 MibNode::MibNode(QString label, QTreeWidget* parent)
     : QTreeWidgetItem(parent)
     , Type(MibType::Node)
     , Node(nullptr)
+    , Label(label)
+    , ShowArc(false)
 {
-    setText(0, label);
+    UpdateText();
     UpdateIcon();
+}
+
+void MibNode::UpdateText()
+{
+    setText(0, Node ? MibOidUtil::DisplayLabel(Label, Node->OidString(), ShowArc)
+                    : Label);
 }
 
 void MibNode::UpdateIcon()

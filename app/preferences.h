@@ -20,6 +20,10 @@ struct PreferencesState
     bool enableipv6 = true;
     bool expandtrapbinding = false;
     bool showagentname = false;
+    bool shownodearcs = false;
+    bool recursivepaths = false;
+    bool trapcommandenabled = false;
+    QString trapcommand;
     int automaticloading = 2;
 };
 
@@ -41,6 +45,9 @@ public:
     bool ShouldListenStdTrapPort6();
     bool GetExpandTrapBinding();
     bool GetShowAgentName();
+    bool GetShowNodeArcs();
+    bool GetTrapCommandEnabled();
+    QString GetTrapCommand();
     int GetAutomaticLoading();
     void SaveCurrentProfile(QString &name, int proto);
     int GetCurrentProfile(QString &name);
@@ -92,6 +99,10 @@ private:
     bool enableipv6;
     bool expandtrapbinding;
     bool showagentname;
+    bool shownodearcs;
+    bool recursivepaths;
+    bool trapcommandenabled;
+    QString trapcommand;
     int automaticloading;
     QString curprofile;
     int curproto;

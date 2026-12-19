@@ -17,9 +17,9 @@ e semelhantes), de um fornecedor de agente ou de um organismo de normalização.
 
 <h2>Procedimento</h2>
 <ol>
-    <li>Abra o separador Módulos MIB (<em>Ver → Módulos MIB</em>). A lista de módulos mostra todos os
-    ficheiros da biblioteca com o respetivo estado (carregado ou não), linguagem,
-    revisão e caminho.</li>
+    <li>Abra o separador Módulos MIB (<em>Ver → Módulos MIB</em> e selecione o separador Módulos. A lista de módulos mostra cada
+    ficheiro da biblioteca com o respetivo estado (carregado ou não), idioma,
+    revisão e caminho; os módulos são agrupados na pasta que os contém relativamente à respetiva raiz de pesquisa.</li>
     <li>Prima <em>Novo…</em>para criar um novo módulo: o editor de MIB
     abre com um documento sem título e a respetiva caixa de diálogo de guardar começa na
     pasta da coleção.</li>
@@ -34,8 +34,10 @@ e semelhantes), de um fornecedor de agente ou de um organismo de normalização.
     consulte <a href="mib-editor.html">O editor de MIB</a>.</li>
     <li>Utilize o campo de filtro para localizar um módulo por nome, ficheiro ou caminho, e
     <em>Apenas carregados</em> para restringir a lista. Os módulos carregados também
-    aparecem em <em>negrito</em>na coluna do módulo — a convenção da lista padrão
-    para um item ativo.</li>
+    aparecem em <em>negrito</em> na coluna do módulo — a convenção habitual de lista
+    para um item ativo. O filtro corresponde a nomes de módulo, ficheiro e caminho
+    sem distinguir maiúsculas de minúsculas, e o cabeçalho de uma pasta permanece visível quando qualquer elemento subordinado
+    corresponde.</li>
 </ol>
 
 <h2>Carregamento automático</h2>
@@ -61,6 +63,17 @@ notificação -- é carregado antes de ter tocado em nada, para que
 um dispositivo novo responda com nomes em vez de números. A partir daí, a
 lista de pré-carregamento é sua: o que carregar ou descarregar é mantido exatamente como o
 deixar.</p>
+
+<h2>Pastas e pesquisa recursiva</h2>
+<p>Os módulos são agrupados na pasta que os contém relativamente à
+raiz de pesquisa; os ficheiros diretamente numa raiz aparecem sob o nome
+da pasta raiz. Ative <em>Incluir subpastas em cada caminho de pesquisa</em> na janela
+<a href="preferences.html">Preferências</a>, na secção Módulos para indexar também ficheiros
+em subpastas.</p>
+<p>Os caminhos de pesquisa são analisados por ordem. Quando dois ficheiros declaram o mesmo
+módulo, prevalece o primeiro caminho e o outro é marcado como <em>Sobreposto</em> na
+lista. O rodapé indica as contagens de módulos, carregados, com erros e sobrepostos,
+e assinala quando são incluídas subpastas.</p>
 
 <h2>Resultado</h2>
 <p>Os módulos carregados aparecem na árvore MIB; os respetivos objetos resolvem-se por nome

@@ -19,7 +19,7 @@ and similar), from an agent vendor or a standards body.</p>
 <ol>
     <li>Open <em>Tools → MIB Library</em> and select its Modules tab. The module list shows every
     file in the library with its state (loaded or not), language,
-    revision and path.</li>
+    revision and path; modules are grouped under the folder that contains them relative to their search root.</li>
     <li>Press <em>New…</em> to create a fresh module: the MIB editor
     opens with an untitled document, and its save dialog starts in
     the collection folder.</li>
@@ -35,7 +35,9 @@ and similar), from an agent vendor or a standards body.</p>
     <li>Use the filter field to find a module by name, file or path, and
     <em>Loaded only</em> to restrict the list. Loaded modules also
     show in <em>bold</em> in the module column — the standard list
-    convention for an active item.</li>
+    convention for an active item. The filter matches module, file and path names
+    without regard to case, and a folder heading stays visible when any child
+    matches.</li>
 </ol>
 
 <h2>Automatic loading</h2>
@@ -61,6 +63,17 @@ notification modules -- is loaded before you have touched anything, so
 a new device answers in names rather than numbers. From that point the
 preload list is yours: what you load or unload is kept exactly as you
 leave it.</p>
+
+<h2>Folders and recursive search</h2>
+<p>Modules are grouped under the folder that contains them relative to the
+search root; files directly in a root appear under the root folder's
+name. Enable <em>Include subfolders in each search path</em> in
+<a href="preferences.html">Preferences</a> under Modules to index files
+in subfolders too.</p>
+<p>Search paths are scanned in order. When two files declare the same
+module, the first path wins and the other is marked <em>Shadowed</em> in
+the list. The footer reports the module, loaded, error and shadowed
+counts, and notes when subfolders are included.</p>
 
 <h2>Result</h2>
 <p>Loaded modules appear in the MIB tree; their objects resolve by name

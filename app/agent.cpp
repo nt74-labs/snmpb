@@ -246,9 +246,10 @@ void Agent::AddRejectedTrap(const SnmpB::EngineNotification &note)
                    ? QStringLiteral("-")
                    : QString::number(note.sourcePort));
 
-    s->TrapObj()->Add(QString(), values, empty, empty, empty, empty, empty,
-                      QString(),
-                      tr("Notification rejected: %1").arg(reason));
+    TrapItem *ti = s->TrapObj()->Add(
+        QString(), values, empty, empty, empty, empty, empty,
+        QString(), tr("Notification rejected: %1").arg(reason));
+    s->TrapObj()->NotificationComplete(ti);
 }
 void Agent::StartTrapTimer()
 {
@@ -1060,6 +1061,7 @@ void Agent::TrapDelivered(const SnmpB::EngineNotification &note)
             ti->SetError(tr("INFORM not answered: %1").arg(reply_error));
     }
 
+    s->TrapObj()->NotificationComplete(ti);
     trapcount++;
 }
 

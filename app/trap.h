@@ -11,6 +11,8 @@
 #include "snmpengine.h"
 #include "snmpengine.h"
 
+class TrapHook;
+
 
 class TrapItem : public QTreeWidgetItem
 {
@@ -76,6 +78,10 @@ public:
                   QString &ctxname, QString &ctxid, QString &msgid,
                   const QString &enterprise = QString(),
                   const QString &error = QString());
+    // Called once the item is fully populated (bindings and INFORM status),
+    // so the notification command sees the same data the log/export has.
+    void NotificationComplete(TrapItem *item);
+    void ReloadNotificationHook();
     
 protected slots:
     void SelectedTrap( QTreeWidgetItem * item, QTreeWidgetItem * old);
@@ -98,6 +104,7 @@ private:
 
 private:
     Snmpb *s;
+    TrapHook *hook = nullptr;
 };
 
 #endif /* TRAP_H */

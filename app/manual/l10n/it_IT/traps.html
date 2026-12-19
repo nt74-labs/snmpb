@@ -71,6 +71,16 @@ effettua polling di nulla.</li>
     deliberato: se attiva, il ricevitore risolve l'indirizzo di origine di ogni notifica
     in un nome sul thread dell'applicazione, quindi un server dei nomi lento
     rallenta l'elenco dei trap. È disattivata per impostazione predefinita.</li>
+    <li>Comando di notifica opzionale: abilita <em>Esegui un comando quando arriva una
+    notifica</em> in <a href="preferences.html">Preferenze</a>
+    -> Trap. Il comando viene avviato direttamente senza shell; il
+    JSON della notifica arriva sul suo standard input e i campi
+    <code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+    <code>SNMPB_NOTIFICATION_SOURCE</code>,
+    <code>SNMPB_NOTIFICATION_VERSION</code> e
+    <code>SNMPB_NOTIFICATION_SEQUENCE</code> vengono esportati come variabili
+    d'ambiente. Le notifiche vengono gestite una alla volta con una coda
+    limitata e un timeout; la diagnostica dell'hook compare nella scheda Log.</li>
 </ul>
 
 <h2>Risoluzione dei problemi</h2>

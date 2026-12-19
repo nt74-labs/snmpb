@@ -17,6 +17,7 @@
 #include <QSplitter>
 #include <QTextBrowser>
 #include <QTreeWidget>
+#include <QHash>
 
 #include <QFont>
 #include <QUrl>
@@ -40,6 +41,38 @@ enum Column
     FileColumn,
     ColumnCount
 };
+class MibLibraryItem : public QTreeWidgetItem
+{
+public:
+    using QTreeWidgetItem::QTreeWidgetItem;
+
+    bool operator<(const QTreeWidgetItem &other) const override
+    {
+        const int column = treeWidget() ? treeWidget()->sortColumn()
+                                       : ModuleColumn;
+        const QString left = text(column);
+        const QString right = other.text(column);
+        int cmp = QString::compare(left, right, Qt::CaseInsensitive);
+        if (cmp == 0)
+            cmp = QString::compare(left, right, Qt::CaseSensitive);
+        return cmp < 0;
+    }
+};
+
+QString GroupKey(const MibIndexEntry &entry)
+{
+    return entry.root + QLatin1Char('\n') + entry.folder;
+}
+
+QString GroupLabel(const MibIndexEntry &entry)
+{
+    if (!entry.folder.isEmpty())
+        return entry.folder;
+    if (!entry.root.isEmpty())
+        return QFileInfo(entry.root).fileName();
+    return QFileInfo(entry.path).absolutePath();
+}
+
 } // namespace
 
 MibLibrary::MibLibrary(Snmpb *snmpb, QWidget *parent)
@@ -75,7 +108,7 @@ void MibLibrary::BuildUi()
 
     modules = new QTreeWidget(splitter);
     modules->setObjectName(QLatin1String("MibLibraryTree"));
-    modules->setRootIsDecorated(false);
+    modules->setRootIsDecorated(true);
     modules->setAlternatingRowColors(true);
     modules->setSelectionMode(QAbstractItemView::ExtendedSelection);
     modules->setSortingEnabled(true);
@@ -181,9 +214,12 @@ void MibLibrary::Refresh()
     modules->setSortingEnabled(false);
     modules->clear();
 
+    int module_count = 0;
     int loaded_count = 0;
     int error_count = 0;
     int shadowed_count = 0;
+
+    QHash<QString, MibLibraryItem *> groups;
 
     for (const MibIndexEntry &entry : index->Entries())
     {
@@ -242,10 +278,26 @@ void MibLibrary::Refresh()
                 << entry.revision
                 << entry.file;
 
-        QTreeWidgetItem *item = new QTreeWidgetItem(modules, columns);
+        const QString group_key = GroupKey(entry);
+        MibLibraryItem *group = groups.value(group_key, nullptr);
+        if (!group)
+        {
+            group = new MibLibraryItem(modules,
+                                       QStringList(GroupLabel(entry)));
+            group->setFirstColumnSpanned(true);
+            group->setFlags(group->flags() & ~Qt::ItemIsSelectable);
+            QFont group_font = group->font(ModuleColumn);
+            group_font.setBold(true);
+            group->setFont(ModuleColumn, group_font);
+            group->setExpanded(true);
+            groups.insert(group_key, group);
+        }
+
+        QTreeWidgetItem *item = new MibLibraryItem(group, columns);
         item->setData(ModuleColumn, Qt::UserRole, entry.path);
         item->setData(ModuleColumn, Qt::UserRole + 1, entry.module);
         item->setData(StateColumn, Qt::UserRole, loaded);
+        ++module_count;
         if (loaded)
         {
             // The standard list convention for an active item: a bold
@@ -291,7 +343,10 @@ void MibLibrary::Refresh()
 
     if (!previous.isEmpty())
     {
-        const QList<QTreeWidgetItem *> found = modules->findItems(previous, Qt::MatchExactly, ModuleColumn);
+        const QList<QTreeWidgetItem *> found =
+            modules->findItems(previous,
+                               Qt::MatchExactly | Qt::MatchRecursive,
+                               ModuleColumn);
         if (!found.isEmpty())
             found.first()->setSelected(true);
     }
@@ -306,7 +361,7 @@ void MibLibrary::Refresh()
     // every path lives in the tooltip, and the label elides instead of growing.
     const QStringList paths = s->MibModuleObj()->SearchPaths();
     QString footer = tr("%1 modules indexed, %2 loaded, %3 with errors")
-                         .arg(modules->topLevelItemCount())
+                         .arg(module_count)
                          .arg(loaded_count)
                          .arg(error_count);
     if (shadowed_count > 0)
@@ -315,6 +370,8 @@ void MibLibrary::Refresh()
         footer += tr(" · %1 MIB paths").arg(paths.size());
     else
         footer += tr(" · collection: %1").arg(AppPaths::MibCollectionDir());
+    if (s->MibModuleObj()->SearchRecursive())
+        footer += tr(" · including subfolders");
 
     QStringList detailLines;
     detailLines << tr("MIB collection: %1").arg(AppPaths::MibCollectionDir());
@@ -333,20 +390,31 @@ void MibLibrary::ApplyFilter()
 
     for (int i = 0; i < modules->topLevelItemCount(); ++i)
     {
-        QTreeWidgetItem *item = modules->topLevelItem(i);
+        QTreeWidgetItem *group = modules->topLevelItem(i);
+        bool group_visible = false;
 
-        bool visible = true;
-
-        if (only_loaded && !item->data(StateColumn, Qt::UserRole).toBool())
-            visible = false;
-        if (visible && !needle.isEmpty())
+        for (int j = 0; j < group->childCount(); ++j)
         {
-            visible = false;
-            for (int c = 0; c < ColumnCount && !visible; ++c)
-                visible = item->text(c).contains(needle, Qt::CaseInsensitive);
+            QTreeWidgetItem *item = group->child(j);
+            bool visible = true;
+
+            if (only_loaded && !item->data(StateColumn, Qt::UserRole).toBool())
+                visible = false;
+            if (visible && !needle.isEmpty())
+            {
+                visible = false;
+                for (int c = 0; c < ColumnCount && !visible; ++c)
+                    visible = item->text(c).contains(needle,
+                                                     Qt::CaseInsensitive);
+            }
+
+            item->setHidden(!visible);
+            group_visible = group_visible || visible;
         }
 
-        item->setHidden(!visible);
+        group->setHidden(!group_visible);
+        if (group_visible && !needle.isEmpty())
+            group->setExpanded(true);
     }
 
     SelectionChanged();

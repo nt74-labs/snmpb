@@ -82,6 +82,7 @@ public slots:
     // for, not wherever the focus happened to be.
     void ShowQueryResults();
     void Find();
+    void GoToOid();
     void FindNext();
     void ReloadMibs();
     void ManageAgentProfiles(bool);

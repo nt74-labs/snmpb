@@ -30,7 +30,7 @@ public:
     enum class FoldState { COLLAPSED, EXPANDED };
 
     MibNode(MibType mibtype, const MibNodeInfo *node, MibNode *parent,
-            MibNode *sibling = nullptr);
+            MibNode *sibling = nullptr, bool showArc = false);
     MibNode(QString label, QTreeWidget *parent);
 
     // The glyph for this node: shape is the kind, fill and colour are access.
@@ -42,11 +42,19 @@ public:
     // menu offers "edit the file this node came from".
     const MibNodeInfo *NodeInfo() const { return Node; }
     QString GetOid();
+    // The plain node name, independent of the optional arc prefix shown in
+    // the tree; Find searches this, never the displayed label.
+    QString SearchName() const { return Label; }
     MibType GetKind() const { return Type; }
+
+private:
+    void UpdateText();
 
 private:
     MibType Type;
     const MibNodeInfo *Node;
+    QString Label;
+    bool ShowArc;
 };
 
 #endif /* MIBNODE_H */

@@ -17,9 +17,9 @@ y similares), de un proveedor de agentes o de un organismo de normalización.</p
 
 <h2>Procedimiento</h2>
 <ol>
-    <li>Abra la pestaña Módulos MIB (<em>Ver → Módulos MIB</em>). La lista de módulos muestra todos los
+    <li>Abra la pestaña Módulos MIB (<em>Ver → Módulos MIB</em> y seleccione su pestaña Módulos. La lista de módulos muestra todos los
     archivos de la biblioteca con su estado (cargado o no), idioma,
-    revisión y ruta.</li>
+    revisión y ruta; los módulos se agrupan en la carpeta que los contiene en relación con su raíz de búsqueda.</li>
     <li>Pulse <em>Nuevo…</em> para crear un módulo nuevo: el editor de MIB
     se abre con un documento sin título y su diálogo de guardado se inicia en
     la carpeta de la colección.</li>
@@ -35,7 +35,9 @@ y similares), de un proveedor de agentes o de un organismo de normalización.</p
     <li>Use el campo de filtro para buscar un módulo por nombre, archivo o ruta, y
     <em>Solo cargados</em> para restringir la lista. Los módulos cargados también
     se muestran en <em>negrita</em> en la columna de módulo — la convención estándar de lista
-    para un elemento activo.</li>
+    para un elemento activo. El filtro coincide con nombres de módulo, archivo y ruta
+    sin distinguir mayúsculas de minúsculas, y el encabezado de carpeta permanece visible cuando coincide algún elemento
+    hijo.</li>
 </ol>
 
 <h2>Carga automática</h2>
@@ -60,6 +62,15 @@ módulos de notificación-- se carga antes de tocar nada, así que
 un dispositivo nuevo responde con nombres en lugar de números. A partir de ahí, la
 lista de precarga es suya: lo que cargue o descargue se conserva exactamente como lo
 deje.</p>
+
+<h2>Carpetas y búsqueda recursiva</h2>
+<p>Los módulos se agrupan en la carpeta que los contiene en relación con la
+raíz de búsqueda; los archivos directamente en una raíz aparecen bajo el nombre de la carpeta raíz. Active <em>Incluir subcarpetas en cada ruta de búsqueda</em> en
+<a href="preferences.html">Preferencias</a> en Módulos para indexar también archivos
+en subcarpetas.</p>
+<p>Las rutas de búsqueda se exploran en orden. Cuando dos archivos declaran el mismo
+módulo, prevalece la primera ruta y la otra se marca como <em>Oculto</em> en
+la lista. El pie muestra los recuentos de módulos, cargados, errores y ocultos, e indica cuándo se incluyen subcarpetas.</p>
 
 <h2>Resultado</h2>
 <p>Los módulos cargados aparecen en el árbol MIB; sus objetos se resuelven por nombre

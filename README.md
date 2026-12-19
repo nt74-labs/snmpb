@@ -8,7 +8,7 @@ SnmpB loads standard and private MIB modules, browses the resulting object
 tree, queries and configures agents, and receives notifications. It is a
 manager/browser: it does not implement an agent.
 
-> **Status:** 2.0.1 — the Qt 6 modernization line. One SNMP engine: net-snmp
+> **Status:** 2.0.2 - the Qt 6 modernization line. One SNMP engine: net-snmp
 > carries both the MIB compiler and the whole wire (see `docs/adr/0010`),
 > with OpenSSL as the only crypto backend, and the build is a standard
 > CMake + presets project. The vendored, unmaintained libsmi copy is gone
@@ -26,7 +26,8 @@ manager/browser: it does not implement an agent.
   - authentication: MD5, SHA-1, SHA-224/256/384/512 (RFC 7860)
   - privacy: DES, AES-128 (RFC 3826), AES-192/256 (Blumenthal draft)
 - IPv4 and IPv6, dual-stack sessions
-- MIB browser with syntax, access, status, ranges, enums and descriptions
+- MIB browser with syntax, access, status, ranges, enums and descriptions;
+  Go to OID navigation and optional OID arc numbers in the tree
 - MIB editor with syntax highlighting and RFC → MIB extraction
 - Get, Get Next, Get Bulk, Get Subtree, Walk, Set, multi-varbind operations
 - Query results as a sortable, filterable table with TSV copy and CSV export;
@@ -39,6 +40,10 @@ manager/browser: it does not implement an agent.
   listener, and a notification that cannot be decoded is shown with its reason
   rather than dropped
 - Trap log export to CSV or JSON
+- Notification command hook: run a user command on each notification, with the
+  notification JSON on standard input and no shell involved; one process at a
+  time with a bounded queue and minimum interval
+- MIB library groups modules by folder and can scan subfolders recursively
 - USM user management (VACM is agent-side and deliberately out of scope)
 - An agent simulator under <em>Tools</em>: a read-only SNMPv1/v2c responder
   (Get, GetNext, GetBulk against a fixture table) with fault knobs —

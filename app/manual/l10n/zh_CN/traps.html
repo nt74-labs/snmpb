@@ -66,6 +66,16 @@
     <li>“<em>显示代理名称</em>”首选项是一种有意做出的
     权衡：启用后，接收器会在应用线程上将每条通知的
     源地址解析为名称，因此名称服务器响应慢会拖慢陷阱列表。默认关闭。</li>
+    <li>可选通知命令：启用 <em>收到
+    通知时运行命令</em> 位于 <a href="preferences.html">首选项</a>
+    -> Trap。命令不经过 shell 直接启动；
+    通知 JSON 通过标准输入传入，字段
+    <code>SNMPB_NOTIFICATION_TYPE</code>、<code>SNMPB_NOTIFICATION_OID</code>、
+    <code>SNMPB_NOTIFICATION_SOURCE</code>、
+    <code>SNMPB_NOTIFICATION_VERSION</code> 和
+    <code>SNMPB_NOTIFICATION_SEQUENCE</code> 将被导出为环境
+    变量。通知通过有界队列逐条处理，
+    并设有超时；钩子诊断信息显示在日志选项卡中。</li>
 </ul>
 
 <h2>故障排除</h2>

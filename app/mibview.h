@@ -27,12 +27,17 @@ class BasicMibView : public QTreeWidget
     Q_OBJECT
     
 public:
+public:
     BasicMibView ( QWidget * parent = 0 );
     void Populate ();
     void SetDirty();
     void RegisterToLoader(MibViewLoader *loader); 
     void SelectFromOid(const QString& oid);
-
+    // Rebuild this view after a display-only setting changed.
+    void RefreshTree();
+    // Select and reveal the deepest loaded node that is an exact match or a
+    // complete arc prefix of `input`. Returns false when nothing matches.
+    bool GoToOid(const QString &input, QString *resolved = nullptr);
 public slots:
     // Navigation commands: the menu, the toolbar and the address bar all end
     // up here, so they are public rather than context-menu only.
@@ -194,6 +199,8 @@ public:
     bool IsModuleLoaded(const QString &module) const;
     MibNode *PopulateSubTree (const MibNodeInfo *smiNode, MibNode *parent, MibNode *sibling);    
     void RegisterView(BasicMibView* view);
+    void SetShowArcs(bool show) { ShowArcs = show; }
+    bool ShowArcsEnabled() const { return ShowArcs; }
 
 signals:
     void LogError(const QString& text);
@@ -220,6 +227,7 @@ private:
     // SET/GET dialog's tree is stack-scoped), so hold QPointers and skip the
     // dead ones instead of dereferencing freed widgets.
     QList<QPointer<BasicMibView>> views;
+    bool ShowArcs = false;
 };
 
 #endif /* MIBVIEW_H */

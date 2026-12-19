@@ -20,6 +20,10 @@ MIB</a>.</p>
     <li>Ouvrez l'Explorateur MIB (le volet gauche, affiché par <em>Affichage → Arborescence MIB</em>). L’arborescence affiche chaque
     module chargé sous le <code>iso</code> racine ; F5 recharge l’index après
     avoir ajouté ou supprimé des fichiers.</li>
+    <li>Utilisez <em>Affichage -> Aller à l’OID...</em> pour accéder à un objet par un
+    OID numérique en notation pointée (par exemple <code>1.3.6.1.2.1.1.5.0</code>, avec ou
+    sans point initial). L’arbre s’étend jusqu’au nœud chargé dont la correspondance est la plus longue et le sélectionne. Si aucun module chargé ne définit l’OID, un
+    message renvoie vers <em>Outils -> Bibliothèque MIB</em>.</li>
     <li>Cliquez sur un nœud pour le sélectionner. Le panneau de détails à côté de l’arborescence affiche
     le nom, l’OID, le module, le type, l’accès et la description de l’objet.</li>
     <li>Cliquez avec le bouton droit sur le nœud pour ouvrir le menu des opérations — <em>Get</em>,
@@ -28,7 +32,7 @@ MIB</a>.</p>
     <em>Rechercher</em>, et <em>Développer</em>/<em>Réduire</em> pour le
     sous-arbre.</li>
     <li>Double-cliquez sur un nœud pour exécuter la requête naturelle : <em>Get</em> pour
-    un scalaire, <em>Walk</em> pour une table, une ligne ou une colonne. Les autres types de nœuds
+    un scalaire, <em>Parcourir</em> pour une table, une ligne ou une colonne. Les autres types de nœuds
     se déploient et se replient au double-clic.</li>
 </ol>
 
@@ -40,6 +44,14 @@ scalaire peut être lu, faire l'objet d'un get-next et d'un walk, une colonne de
 définie via ses instances, une table et une ligne de table peuvent être ouvertes comme une
 table, et seul un scalaire peut être ajouté aux surveillances. <em>Arrêter</em> apparaît pendant qu'un walk est
 en cours.</p>
+
+<h2>Libellés et navigation des OID</h2>
+<p>L’<em>option Afficher le numéro d’arc OID avant chaque nom de nœud</em> dans
+<a href="preferences.html">Préférences</a> sous l'arbre MIB préfixe chaque
+étiquette d'arbre avec le dernier arc OID, par exemple <code>3- org</code>. L'OID
+complet reste dans l'infobulle du nœud et le panneau de détails. <em>Affichage -> Rechercher</em>
+recherche les noms de nœuds, et non les OID numériques ; utilisez <em>Aller à l'OID...</em> pour un
+OID.</p>
 
 <h2>Types de nœuds et icônes</h2>
 <table border="1" cellspacing="0" cellpadding="4">

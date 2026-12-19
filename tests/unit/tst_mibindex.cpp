@@ -11,6 +11,7 @@
 #include <QtTest>
 
 #include <QTemporaryDir>
+#include <QDir>
 #include <QFile>
 
 #include "mibindex.h"
@@ -100,6 +101,7 @@ private slots:
     void bindsTheModuleRootOid();
     void smiv1FileHasNoRoot();
     void oldRegexWouldHaveBoundTheWrongOid();
+    void recursiveScanAndFolderMetadataAndShadowing();
 };
 
 void TestMibIndex::bindsTheModuleRootOid()
@@ -146,6 +148,64 @@ void TestMibIndex::oldRegexWouldHaveBoundTheWrongOid()
     ProbeText(mentionBeforeDefinition, &entry);
     QCOMPARE(entry.identityParent, QStringLiteral("tstRoot"));
     QCOMPARE(entry.identitySubid, 8072u);
+}
+
+void TestMibIndex::recursiveScanAndFolderMetadataAndShadowing()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString root = dir.path();
+    QVERIFY(QDir(root).mkdir(QStringLiteral("sub")));
+    QVERIFY(QDir(root).mkdir(QStringLiteral("sub/deep")));
+
+    const QString topPath = root + QStringLiteral("/TOP-MIB.my");
+    const QString subPath = root + QStringLiteral("/sub/SUB-MIB.my");
+    const QString dupPath = root + QStringLiteral("/sub/deep/TOP-MIB.my");
+
+    QFile top(topPath);
+    QVERIFY(top.open(QIODevice::WriteOnly));
+    QVERIFY(top.write(simpleModule) > 0);
+    top.close();
+
+    QByteArray sub = QByteArray(simpleModule);
+    sub.replace("TST-MIB", "SUB-MIB");
+    sub.replace("testModule", "subModule");
+    QFile subFile(subPath);
+    QVERIFY(subFile.open(QIODevice::WriteOnly));
+    QVERIFY(subFile.write(sub) > 0);
+    subFile.close();
+
+    QFile dup(dupPath);
+    QVERIFY(dup.open(QIODevice::WriteOnly));
+    QVERIFY(dup.write(simpleModule) > 0);
+    dup.close();
+
+    MibIndex index;
+    index.Scan({root}, false);
+    QCOMPARE(index.Entries().size(), 1);
+    QCOMPARE(index.Entries().first().module, QStringLiteral("TST-MIB"));
+    QVERIFY(index.Entries().first().folder.isEmpty());
+
+    index.Scan({root}, true);
+    QCOMPARE(index.Entries().size(), 3);
+
+    bool sawSub = false;
+    bool sawDeep = false;
+    for (const MibIndexEntry &entry : index.Entries()) {
+        if (entry.path == subPath) {
+            sawSub = true;
+            QCOMPARE(entry.folder, QStringLiteral("sub"));
+            QCOMPARE(entry.root, root);
+        }
+        if (entry.path == dupPath) {
+            sawDeep = true;
+            QCOMPARE(entry.folder, QStringLiteral("sub/deep"));
+            QCOMPARE(entry.root, root);
+            QVERIFY(!entry.shadowedBy.isEmpty());
+        }
+    }
+    QVERIFY(sawSub);
+    QVERIFY(sawDeep);
 }
 
 QTEST_MAIN(TestMibIndex)

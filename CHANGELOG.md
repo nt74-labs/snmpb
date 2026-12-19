@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] - 2026-12-19
+
+Feature update to the 2.0.x line.
+
+### Added
+
+- Go to OID: select and reveal the loaded MIB node for a dotted numeric OID, including instance and longest-prefix matching.
+- Optional OID arc numbers in the MIB tree (Preferences -> MIB Tree); Find still searches plain node names.
+- Recursive MIB search paths and folder grouping in the MIB Library, with case-insensitive module sorting.
+- Notification command hook under Preferences -> Traps: runs a user command directly (no shell) with the notification JSON on stdin and bounded queue/rate protection.
+
+### Changed
+
+- Documented the SourceForge-era project history and migration notes in `docs/history/sourceforge.md`.
+- Documented Go to OID, arc-number labels, folder grouping, recursive search paths and the notification command in the built-in manual, and expanded all nine machine-drafted UI and manual locales for the new strings.
+
 ## [2.0.1] - 2026-12-18
 
 Security and packaging update to the 2.0.0 line.

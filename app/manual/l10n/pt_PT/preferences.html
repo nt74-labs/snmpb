@@ -27,12 +27,28 @@ recetor de traps.</p>
     listeners usam o que estiver ativado aqui</td></tr>
     <tr><td>Árvore MIB</td><td>a política de carregamento automático — <em>carregar tudo</em>,
     <em>carregar e perguntar</em>, ou <em>sem carregamento automático</em> (ver
-    <a href="mib-library.html">A biblioteca MIB</a>)</td></tr>
+    <a href="mib-library.html">A biblioteca MIB</a>); mostrar um número de arco OID antes de cada nome de nó</td></tr>
     <tr><td>Módulos</td><td>os caminhos de pesquisa de módulos: pastas a partir das quais a biblioteca
-    compila; adicione, remova ou reponha as predefinições</td></tr>
+    compila; adicionar, remover ou repor os valores predefinidos; incluir opcionalmente subpastas em cada caminho de pesquisa</td></tr>
     <tr><td>Traps</td><td>as portas de notificação IPv4 e IPv6; mostrar o
-    nome do agente no registo de traps; expandir as associações de traps por predefinição</td></tr>
+    nome do agente no registo de traps; expandir as associações de trap por predefinição; opcionalmente executar um comando para cada notificação</td></tr>
 </table>
+
+<h2>Comando de notificação</h2>
+<p>A página Traps pode executar um programa à sua escolha para cada notificação.
+O hook está desativado por predefinição. Ative <em>Executar um comando quando uma notificação
+chega</em> e introduza a linha de comandos; o comando é iniciado diretamente,
+não através de uma shell, e a notificação é escrita como JSON na sua
+entrada padrão.</p>
+<p>O programa recebe também alguns campos como variáveis de ambiente:
+<code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+<code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> e
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>As notificações são entregues uma de cada vez, com uma fila limitada e um
+timeout; as falhas e as notificações descartadas são indicadas no separador Registo.
+Para um script de correio simples, um comando como <code>msmtp -t</code> pode ser
+utilizado se o seu sistema o disponibilizar.</p>
 
 <h2>Resultado</h2>
 <p>As definições residem no armazenamento de configuração nativo da plataforma; as

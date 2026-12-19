@@ -59,6 +59,8 @@ Preferences::Preferences(Snmpb *snmpb)
     // boxes' 1..65535 so a bad value cannot disable the receiver silently.
     trapport4 = qBound(1, settings.value("trapport4", 162).toInt(), 65535);
     trapport6 = qBound(1, settings.value("trapport6", 162).toInt(), 65535);
+    trapcommandenabled = settings.value("trapcommandenabled", false).toBool();
+    trapcommand = settings.value("trapcommand").toString();
 }
 
 // The preferences form's Ui struct is allocated in Init(); nothing else
@@ -113,6 +115,14 @@ void Preferences::Init()
             this, &Preferences::SelectAutomaticLoading);
     connect(p->ShowAgentName, &QCheckBox::toggled,
             this, &Preferences::SetShowAgentName);
+    connect(p->ShowNodeArcs, &QCheckBox::toggled,
+            this, [this](bool checked) { shownodearcs = checked; });
+    connect(p->RecursivePaths, &QCheckBox::toggled,
+            this, [this](bool checked) { recursivepaths = checked; });
+    connect(p->TrapCommandEnabled, &QCheckBox::toggled,
+            this, [this](bool checked) { trapcommandenabled = checked; });
+    connect(p->TrapCommand, &QLineEdit::textChanged,
+            this, [this](const QString &text) { trapcommand = text; });
     connect(p->ModulePathsReset, &QPushButton::clicked,
             this, &Preferences::MibPathReset);
     connect(p->ModulePathsAdd, &QPushButton::clicked,
@@ -132,11 +142,19 @@ void Preferences::Init()
     showagentname = settings.value("misc/showagentname", false).toBool();
     p->ShowAgentName->setChecked(showagentname);
 
+    shownodearcs = settings.value("ui/shownodearcs", false).toBool();
+    p->ShowNodeArcs->setChecked(shownodearcs);
+
+    recursivepaths = settings.value("mibpaths/recursive", false).toBool();
+    p->RecursivePaths->setChecked(recursivepaths);
+
+    p->TrapCommandEnabled->setChecked(trapcommandenabled);
+    p->TrapCommand->setText(trapcommand);
+
     automaticloading = settings.value("misc/automaticloading", 2).toInt();
     if (automaticloading == 1) p->MibLoadingEnable->setChecked(true);
     else if (automaticloading == 2) p->MibLoadingEnablePrompt->setChecked(true);
     else if (automaticloading == 3) p->MibLoadingDisable->setChecked(true);
-
     curprofile = settings.value("ui/selectedprofile", "localhost").toString();
     curproto = settings.value("ui/selectedproto", 0).toInt();
 
@@ -271,15 +289,29 @@ bool Preferences::Save()
     settings.setValue("network/enableipv4", enableipv4);
     settings.setValue("network/enableipv6", enableipv6);
 
+    // Notification command is validated before anything is written; an
+    // enabled but empty command would be silently dead.
+    if (trapcommandenabled && trapcommand.trimmed().isEmpty())
+    {
+        QMessageBox::warning(pw, tr("Notification command"),
+                             tr("Enable a command to run on notifications "
+                                "or clear the checkbox."));
+        return false;
+    }
+
     settings.setValue("ui/expandtrapbinding", expandtrapbinding);
     settings.setValue("misc/showagentname", showagentname);
     settings.setValue("misc/automaticloading", automaticloading);
+    settings.setValue("ui/shownodearcs", shownodearcs);
+    settings.setValue("network/trapcommandenabled", trapcommandenabled);
+    settings.setValue("network/trapcommand", trapcommand.trimmed());
+    settings.sync();
 
     // MIB paths go through the module layer: it enforces the collection-first
     // rule, writes one canonical spelling and re-indexes. Writing the array
     // here as well would be a second implementation of the same rule, which is
     // how "<prefix>/bin/../share/..." survived in the first place.
-    s->MibModuleObj()->SetSearchPaths(mibpaths);
+    s->MibModuleObj()->SetSearchPaths(mibpaths, recursivepaths);
 
     // Save MIB preload list
     QStringList preloads = s->MibModuleObj()->GetWantedModules();
@@ -291,6 +323,15 @@ bool Preferences::Save()
     }
     settings.endArray();
 
+
+    // Display changes need a tree rebuild; changing the command is live.
+    if (s->MibLoaderObj()->ShowArcsEnabled() != shownodearcs)
+    {
+        s->MibLoaderObj()->SetShowArcs(shownodearcs);
+        s->MainUI()->MIBTree->RefreshTree();
+    }
+    if (s->TrapObj())
+        s->TrapObj()->ReloadNotificationHook();
 
     // Refresh UI: the tree is a permanent dock, so refresh it directly.
     s->MainUI()->MIBTree->Populate();
@@ -566,6 +607,21 @@ bool Preferences::GetShowAgentName()
     return showagentname;
 }
 
+bool Preferences::GetShowNodeArcs()
+{
+    return shownodearcs;
+}
+
+bool Preferences::GetTrapCommandEnabled()
+{
+    return trapcommandenabled;
+}
+
+QString Preferences::GetTrapCommand()
+{
+    return trapcommand;
+}
+
 bool Preferences::GetEnableIPv4()
 {
     return enableipv4;
@@ -625,6 +681,10 @@ PreferencesState Preferences::Snapshot() const
     state.enableipv6 = enableipv6;
     state.expandtrapbinding = expandtrapbinding;
     state.showagentname = showagentname;
+    state.shownodearcs = shownodearcs;
+    state.recursivepaths = recursivepaths;
+    state.trapcommandenabled = trapcommandenabled;
+    state.trapcommand = trapcommand;
     state.automaticloading = automaticloading;
     return state;
 }
@@ -637,6 +697,10 @@ void Preferences::Restore(const PreferencesState &state)
     enableipv6 = state.enableipv6;
     expandtrapbinding = state.expandtrapbinding;
     showagentname = state.showagentname;
+    shownodearcs = state.shownodearcs;
+    recursivepaths = state.recursivepaths;
+    trapcommandenabled = state.trapcommandenabled;
+    trapcommand = state.trapcommand;
     automaticloading = state.automaticloading;
 }
 
@@ -654,6 +718,7 @@ void Preferences::SelectedPreferences(QTreeWidgetItem * item, QTreeWidgetItem *)
     {
         p->PreferencesProps->setCurrentIndex(1);
 
+        p->ShowNodeArcs->setChecked(shownodearcs);
         if (automaticloading == 1) p->MibLoadingEnable->setChecked(true);
         else if (automaticloading == 2) p->MibLoadingEnablePrompt->setChecked(true);
         else if (automaticloading == 3) p->MibLoadingDisable->setChecked(true);
@@ -662,7 +727,7 @@ void Preferences::SelectedPreferences(QTreeWidgetItem * item, QTreeWidgetItem *)
     if (item == modules)
     {
         p->PreferencesProps->setCurrentIndex(2);
-
+        p->RecursivePaths->setChecked(recursivepaths);
         MibPathRefresh();
     }
     else
@@ -674,6 +739,8 @@ void Preferences::SelectedPreferences(QTreeWidgetItem * item, QTreeWidgetItem *)
         p->TrapPort6->setValue(trapport6);
         p->ExpandTrapBinding->setCheckState(expandtrapbinding==true?Qt::Checked:Qt::Unchecked);
         p->ShowAgentName->setCheckState(showagentname==true?Qt::Checked:Qt::Unchecked);
+        p->TrapCommandEnabled->setChecked(trapcommandenabled);
+        p->TrapCommand->setText(trapcommand);
     }
 }
 

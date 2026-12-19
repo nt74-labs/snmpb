@@ -43,7 +43,7 @@ public:
 
     MibIndex *Index() { return &index; }
     QStringList SearchPaths() const { return Mib()->SearchPaths(); }
-
+    bool SearchRecursive() const { return Recursive; }
     bool IsLoaded(const QString &module) const;
     bool IsPreloaded(const QString &module) const;
     QStringList LoadedModules() const;
@@ -60,7 +60,7 @@ public:
     // Replaces the whole search path: persists it in canonical form, re-indexes
     // and recompiles what is loaded. The user collection is always first.
     void SetSearchPaths(const QStringList &dirs);
-
+    void SetSearchPaths(const QStringList &dirs, bool recursive);
     // A file was rewritten on disk (the editor saved it). Re-index it and, if
     // it belongs to the loaded set, rebuild the compiler and the tree.
     void ModuleFileChanged(const QString &path);
@@ -110,6 +110,7 @@ private:
     QHash<QString, QString> LoadErrors;
     QHash<QString, QString> LoadProblems;
 
+    bool Recursive = false;
     AutomaticLoadingPolicy Policy;
 };
 

@@ -140,6 +140,24 @@ target_link_libraries(tst_tablewalk PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-tablewalk COMMAND tst_tablewalk)
 
+
+# OID helpers: arc display and longest-prefix node resolution for Go to OID.
+add_executable(tst_miboidutil unit/tst_miboidutil.cpp)
+target_include_directories(tst_miboidutil PRIVATE ../app)
+target_link_libraries(tst_miboidutil PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-miboidutil COMMAND tst_miboidutil)
+
+# Notification command hook: JSON payload, direct command splitting, and one
+# real child process on POSIX.
+add_executable(tst_traphook unit/tst_traphook.cpp ../app/traphook.cpp)
+target_include_directories(tst_traphook PRIVATE ../app)
+target_link_libraries(tst_traphook PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-traphook COMMAND tst_traphook)
+
 # The agent simulator's responder (agentsimulator.h): GET/GETNEXT/GETBULK semantics
 # without sockets, because every fault test built on the tool measures
 # against these.

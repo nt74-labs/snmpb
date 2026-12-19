@@ -26,12 +26,28 @@ receptor de traps.</p>
     <tr><td>Transporte</td><td>Habilite IPv4 y/o IPv6; el descubrimiento y los receptores de escucha usan lo que se habilite aquí</td></tr>
     <tr><td>Árbol MIB</td><td>la política de carga automática — <em>cargar todo</em>,
     <em>cargar y preguntar</em>, o <em>sin carga automática</em> (véase
-    <a href="mib-library.html">La biblioteca MIB</a>)</td></tr>
-    <tr><td>Módulos</td><td>las rutas de búsqueda de módulos: carpetas de las que la biblioteca
-    compila; añada, elimine o restablezca los valores predeterminados</td></tr>
+    <a href="mib-library.html">La biblioteca MIB</a>); mostrar un número de arco de OID antes de cada nombre de nodo</td></tr>
+    <tr><td>Módulos</td><td>las rutas de búsqueda de módulos: carpetas desde las que la biblioteca
+    compila; añadir, quitar o restablecer los valores predeterminados; incluir opcionalmente subcarpetas en cada ruta de búsqueda</td></tr>
     <tr><td>Traps</td><td>los puertos de notificación IPv4 e IPv6; mostrar el
-    nombre del agente en el registro de traps; expandir los enlaces de las traps de forma predeterminada</td></tr>
+    nombre del agente en el registro de traps; expandir las vinculaciones de trap de forma predeterminada; ejecutar opcionalmente un comando para cada notificación</td></tr>
 </table>
+
+<h2>Comando de notificación</h2>
+<p>La página Trampas puede ejecutar un programa de su elección para cada notificación.
+El hook está desactivado de forma predeterminada. Active <em>Ejecutar un comando cuando llegue
+una notificación</em> e introduzca la línea de comandos; el comando se inicia directamente,
+no a través de un shell, y la notificación se escribe como JSON en su
+entrada estándar.</p>
+<p>El programa también recibe algunos campos como variables de entorno:
+<code>SNMPB_NOTIFICATION_TYPE</code>, <code>SNMPB_NOTIFICATION_OID</code>,
+<code>SNMPB_NOTIFICATION_SOURCE</code>,
+<code>SNMPB_NOTIFICATION_VERSION</code> y
+<code>SNMPB_NOTIFICATION_SEQUENCE</code>.</p>
+<p>Las notificaciones se entregan de una en una, con una cola limitada y un
+tiempo de espera; los fallos y las notificaciones descartadas se informan en la pestaña Registro.
+Para un script de correo sencillo, un comando como <code>msmtp -t</code> se puede
+usar si tu sistema lo proporciona.</p>
 
 <h2>Resultado</h2>
 <p>La configuración se guarda en el almacén de configuración nativo de la plataforma; las

@@ -20,6 +20,11 @@ de MIB</a>.</p>
     <li>Abra el Explorador de MIB (el panel izquierdo, que se abre con <em>Ver → Árbol MIB</em>). El árbol muestra todos los módulos cargados
     bajo la <code>iso</code> raíz; F5 recarga el índice después de que
     haya añadido o eliminado archivos.</li>
+    <li>Use <em>Ver -> Ir a OID...</em> para ir a un objeto mediante un OID
+    numérico con puntos (por ejemplo <code>1.3.6.1.2.1.1.5.0</code>, con o
+    sin punto inicial). El árbol se expande hasta el nodo cargado
+    cuya coincidencia sea más larga y lo selecciona. Si ningún módulo cargado define el OID, un
+    mensaje remite a <em>Herramientas -> Biblioteca de MIB</em>.</li>
     <li>Haga clic en un nodo para seleccionarlo. El panel de detalles junto al árbol muestra
     el nombre del objeto, OID, módulo, tipo, acceso y descripción.</li>
     <li>Haga clic derecho en el nodo para abrir el menú de operaciones — <em>Get</em>,
@@ -40,6 +45,14 @@ escalar se puede leer, get-next y recorrer; una columna de tabla se puede leer y
 establecer a través de sus instancias; una tabla y una fila de tabla se pueden abrir como una
 tabla, y solo se puede añadir un escalar a las vigilancias. <em>Detener</em> aparece mientras hay un recorrido
 en curso.</p>
+
+<h2>Etiquetas de OID y navegación</h2>
+<p>La opción <em>Mostrar el número de arco del OID antes de cada nombre de nodo</em> en
+<a href="preferences.html">Preferencias</a> en Árbol MIB antepone a cada
+etiqueta del árbol el último arco del OID, por ejemplo <code>3- org</code>. El
+OID completo permanece en la información emergente del nodo y en el panel de detalles. <em>Ver -> Buscar</em>
+busca nombres de nodo, no OID numéricos; use <em>Ir a OID...</em> para un
+OID.</p>
 
 <h2>Tipos de nodo e iconos</h2>
 <table border="1" cellspacing="0" cellpadding="4">
