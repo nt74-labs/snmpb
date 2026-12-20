@@ -26,9 +26,9 @@ QByteArray BerLength(size_t length)
     return prefix + out;
 }
 
-QByteArray Tlv(char tag, const QByteArray &value)
+QByteArray Tlv(quint8 tag, const QByteArray &value)
 {
-    return QByteArray(1, tag) + BerLength(size_t(value.size())) + value;
+    return QByteArray(1, static_cast<char>(tag)) + BerLength(size_t(value.size())) + value;
 }
 
 QByteArray Integer(quint32 value)
@@ -62,7 +62,7 @@ QByteArray V3Report(quint32 requestId, quint32 messageId,
     const QByteArray varbind = Sequence(
         Tlv(0x06, unknownEngineOid) + Tlv(0x41, QByteArray(1, char(1))));
     const QByteArray reportPdu = Tlv(
-        char(0xa8), Integer(requestId) + Integer(0) + Integer(0) +
+        0xa8, Integer(requestId) + Integer(0) + Integer(0) +
                   Sequence(varbind));
     const QByteArray scoped = Sequence(
         Octet(engineId) + Octet(QByteArray()) + reportPdu);
