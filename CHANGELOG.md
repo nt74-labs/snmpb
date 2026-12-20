@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.3] - 2026-12-20
+
+Bug-fix update to the 2.0.x line.
+
+### Fixed
+
+- Discovery: a scan no longer stops silently part-way. On macOS the second request to the IPv6 all-nodes address (`ff02::1`) failed when the scan did not name a network interface; the scan then ended without a message and left the progress bar where it stopped. Every request to a link-local IPv6 address now names its interface.
+- Discovery: no send can hold the scan. Each send gives up after 200 ms and is tried once more; before, one send to an address of the local subnet could stay inside the kernel for minutes.
+- Discovery: the end of every scan is stated under the progress bar and in the Log tab (passes sent, passes whose requests could not be sent, devices found), also after Abort. Requests that failed are counted per pass instead of ending the scan.
+
+### Changed
+
+- Discovery "Local subnet(s)" sends one request to every host address of the computer's own IPv4 subnets instead of one broadcast, the way network management systems scan. If those subnets hold more than 4096 host addresses, the local broadcast address is used and the Log tab says so. IPv6 keeps the all-nodes multicast address, once per interface. Addresses at which no device answers the address request are counted separately from failed sends.
+- Discovery: the progress bar names the pass it is counting (address family and SNMP version), and each protocol pass waits for its configured time even when replies keep arriving.
+- Unit test `unit-discoverytargets` for the choice of scan addresses.
+
 ## [2.0.2] - 2026-12-19
 
 Feature update to the 2.0.x line.

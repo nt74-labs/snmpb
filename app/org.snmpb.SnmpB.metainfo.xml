@@ -62,6 +62,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.0.3" date="2026-12-20">
+      <description>
+        <p>Bug-fix update. Discovery scans complete on macOS: the IPv6 all-nodes probe names its network interface, the requests of a "Local subnet(s)" scan go to every host of the computer's own IPv4 subnets, and a scan reports how it ended instead of stopping silently.</p>
+      </description>
+    </release>
     <release version="2.0.2" date="2026-12-19">
       <description>
         <p>Go to OID, optional OID arc numbers in the MIB tree, recursive MIB module folders grouped by folder, and a notification command hook for traps and INFORMs.</p>
