@@ -198,6 +198,8 @@ void FreeSessionFields(netsnmp_session *session)
     session->securityName = nullptr;
     std::free(session->securityEngineID);
     session->securityEngineID = nullptr;
+    std::free(session->contextName);
+    session->contextName = nullptr;
 }
 
 struct SessionFieldGuard
@@ -264,6 +266,12 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
     if (probe.version == 3)
     {
         config.securityModel = SNMP_SEC_MODEL_USM;
+        // snmp_build() on a raw session has no snmp_sess_open() copy to
+        // supply the default empty context name; an explicit empty name
+        // is still required (blank context would fail with
+        // SNMPERR_BAD_CONTEXT, RFC 3413 scoped PDU contextName).
+        config.contextName = netsnmp_strdup("");
+        config.contextNameLen = 0;
         const QByteArray name = probe.secName.toUtf8();
         config.securityName = reinterpret_cast<char *>(
             netsnmp_memdup_nt(name.constData(), size_t(name.size()),

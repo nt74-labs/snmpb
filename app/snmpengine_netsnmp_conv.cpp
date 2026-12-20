@@ -446,6 +446,17 @@ bool FillUsmSessionFields(const EngineUsmUser &user,
             return false;
         }
     }
+    else
+    {
+        // usm_create_user_from_session() always copies the protocol OIDs
+        // and extends the privacy key; a NULL auth OID would leave the
+        // user without the library's canonical noAuth marker.
+        seed->securityAuthProto = static_cast<oid *>(
+            netsnmp_memdup_nt(usmNoAuthProtocol,
+                              OID_LENGTH(usmNoAuthProtocol) * sizeof(oid),
+                              nullptr));
+        seed->securityAuthProtoLen = int(OID_LENGTH(usmNoAuthProtocol));
+    }
     if (priv)
     {
         seed->securityPrivProto = static_cast<oid *>(
@@ -466,6 +477,18 @@ bool FillUsmSessionFields(const EngineUsmUser &user,
             free(seed->securityPrivProto);
             return false;
         }
+    }
+    else
+    {
+        // usm_create_user_from_session() calls usm_extend_user_kul() even
+        // with no privacy configured; its privacy-protocol lookup fails on
+        // a NULL OID (AuthNoPriv profiles could not be seeded). The
+        // canonical noPriv OID makes the extension a no-op (length 0).
+        seed->securityPrivProto = static_cast<oid *>(
+            netsnmp_memdup_nt(usmNoPrivProtocol,
+                              OID_LENGTH(usmNoPrivProtocol) * sizeof(oid),
+                              nullptr));
+        seed->securityPrivProtoLen = int(OID_LENGTH(usmNoPrivProtocol));
     }
     return true;
 }

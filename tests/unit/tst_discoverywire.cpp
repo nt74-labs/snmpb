@@ -87,6 +87,8 @@ private slots:
     void rejectsInvalidRequestId();
     void parsesV3DiscoveryReportEvenWhenUsmRefuses();
     void rejectsNonReplyDatagram();
+    void buildsV3RequestWithBlankContext();
+    void buildsV3AuthNoPrivAndNoAuthRequests();
 };
 
 void TestDiscoveryWire::initTestCase()
@@ -170,6 +172,80 @@ void TestDiscoveryWire::rejectsNonReplyDatagram()
     DiscoveryWire::Reply reply;
     QVERIFY(!DiscoveryWire::ParseReply(out, &reply));
     QVERIFY(!DiscoveryWire::ParseReply(QByteArray("trojan"), &reply));
+}
+
+void TestDiscoveryWire::buildsV3RequestWithBlankContext()
+{
+    // The two-phase v3 path sends an authenticated GET after the probe.
+    // A profile with no context name must still build: the raw session
+    // needs an explicit empty context name (net-snmp rejects NULL).
+    const QByteArray engineId = QByteArray::fromHex("80001f888001020301");
+    DiscoveryWire::Probe probe;
+    probe.version = 3;
+    probe.engineId = engineId;
+    probe.engineBoots = 1;
+    probe.engineTime = 100;
+    probe.secName = QStringLiteral("blankctx");
+    probe.secLevel = 2;    // authPriv
+
+    SnmpB::EngineUsmUser user;
+    user.name = QStringLiteral("blankctx");
+    user.authProto = 2;    // SHA-1
+    user.authPass = QStringLiteral("authpass123");
+    user.privProto = 4;    // AES-128
+    user.privPass = QStringLiteral("privpass123");
+    probe.users.append(user);
+
+    QByteArray out;
+    QVERIFY2(DiscoveryWire::BuildMessage(probe, 9, &out),
+             "a non-probe v3 GET with a blank context name must build");
+    QVERIFY(!out.isEmpty());
+    DiscoveryWire::ForgetSeededUsers();
+}
+
+void TestDiscoveryWire::buildsV3AuthNoPrivAndNoAuthRequests()
+{
+    // AuthNoPriv users have no privacy protocol; seeding must still
+    // create a usable USM row rather than failing on a NULL priv OID.
+    DiscoveryWire::Probe probe;
+    probe.version = 3;
+    probe.engineId = QByteArray::fromHex("80001f888001020302");
+    probe.engineBoots = 1;
+    probe.engineTime = 100;
+    probe.secName = QStringLiteral("authnopriv");
+    probe.secLevel = 1;    // authNoPriv
+
+    SnmpB::EngineUsmUser user;
+    user.name = QStringLiteral("authnopriv");
+    user.authProto = 2;    // SHA-1
+    user.authPass = QStringLiteral("authpass123");
+    user.privProto = 0;    // none
+    probe.users.append(user);
+
+    QByteArray out;
+    QVERIFY2(DiscoveryWire::BuildMessage(probe, 10, &out),
+             "an authNoPriv v3 GET must seed its user and build");
+    QVERIFY(!out.isEmpty());
+
+    // noAuthNoPriv has neither protocol OID; the canonical placeholders
+    // still have to produce a usable user for the non-probe GET.
+    DiscoveryWire::Probe noauth;
+    noauth.version = 3;
+    noauth.engineId = QByteArray::fromHex("80001f888001020303");
+    noauth.engineBoots = 1;
+    noauth.engineTime = 100;
+    noauth.secName = QStringLiteral("noauthuser");
+    noauth.secLevel = 0;
+
+    SnmpB::EngineUsmUser plain;
+    plain.name = QStringLiteral("noauthuser");
+    noauth.users.append(plain);
+
+    QByteArray plainOut;
+    QVERIFY2(DiscoveryWire::BuildMessage(noauth, 11, &plainOut),
+             "a noAuthNoPriv non-probe v3 GET must build");
+    QVERIFY(!plainOut.isEmpty());
+    DiscoveryWire::ForgetSeededUsers();
 }
 
 QTEST_GUILESS_MAIN(TestDiscoveryWire)
