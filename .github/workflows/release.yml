@@ -1,15 +1,15 @@
-# The release pipeline.  Dispatch this workflow from the Actions tab with an
-# annotated v<version> tag selected; it builds all three artefacts from the
-# tagged commit, wraps the source archive beside them, and opens a draft
-# GitHub release with checksums and the CHANGELOG section as notes.
+# The release pipeline.  Push an annotated v<version> tag (or dispatch this
+# workflow from the Actions tab with the tag selected); it builds all three
+# artefacts from the tagged commit, wraps the source archive beside them,
+# and opens a draft GitHub release with checksums and the CHANGELOG section
+# as notes.
 #
-# This is the only workflow on GitHub; it runs on workflow_dispatch alone.
-# Push and pull-request gating -- linux, linux-asan, windows and the
-# manual/translation audits -- runs on GitLab (see .gitlab-ci.yml).  GitHub
-# holds a mirror of main and cuts the release artefacts here,
-# including the macOS DMG that no other host in this setup can build.  The
-# push recipes are gone rather than duplicated, so a build recipe changes in
-# exactly one place.
+# Push and pull-request gating -- Linux, Linux+ASan, Windows, macOS and the
+# static audits -- runs in ci.yml; the same gates also run on GitLab (see
+# .gitlab-ci.yml).  GitHub holds a mirror of main and cuts the release
+# artefacts here, including the macOS DMG that no other host in this setup
+# can build.  The push recipes are gone rather than duplicated, so a build
+# recipe changes in exactly one place.
 #
 # A tag therefore pays for exactly one build of each artefact.  Tests run
 # inside these jobs too -- a tag is cut from a green main commit, but the
@@ -29,9 +29,8 @@
 name: release
 
 on:
-  # Zero-burn gate: push triggers are disabled while the 2.0.1 artefacts are
-  # assembled by hand (an empty tags: [] would match ALL refs, not none).
-  # Restore "on: push: tags: ['v*']" for future releases.
+  push:
+    tags: ['v*']
   workflow_dispatch: {}
 
 concurrency:

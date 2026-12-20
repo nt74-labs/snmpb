@@ -6,10 +6,11 @@
 - [ ] `project(SnmpB VERSION ...)` bumped and matching `vcpkg.json`,
       AppStream `<release version=... date=...>`, `man/snmpb.1` and the cask
 - [ ] `reuse lint` passes
-- [ ] `ci-*` preset green where the gates run: the internal GitLab pipeline
-      builds linux/linux-asan/windows and runs the static audits; GitHub pull
-      requests get no CI. `ci-macos` is for local warnings-as-errors checks on
-      a Mac; the release workflow's macOS job builds from the tag.
+- [ ] `ci-*` preset green where the gates run: GitHub Actions CI runs
+      linux/linux-asan/windows/macos and the static audits on push, pull
+      request and dispatch; the internal GitLab pipeline keeps the same
+      gates. `ci-macos` is also available for local warnings-as-errors
+      checks on a Mac; the release workflow's macOS job builds from the tag.
 - [ ] `ctest` green, including the integration suite
 - [ ] no new compiler warnings with `SNMPB_WARNINGS_AS_ERRORS=ON`
 - [ ] manual smoke test: launch, load IF-MIB, walk `system`, open a table,
@@ -82,9 +83,9 @@ interactively.
 
 ## Publish
 
-- [ ] git tag `v<version>`, annotated, on main
-- [ ] dispatch `.github/workflows/release.yml` from the Actions tab with
-      that tag selected (the workflow is `workflow_dispatch` only). It turns
+- [ ] push annotated git tag `v<version>` on main (the tag push starts
+      `.github/workflows/release.yml`; it can also be dispatched from the
+      Actions tab with that tag selected). It turns
       the tag into a draft release with the artefacts and notes from the
       CHANGELOG. A `-rc` tag drafts from
       `[Unreleased]`; a final tag needs its dated `## [<version>] -`

@@ -1,0 +1,357 @@
+# The normal CI gate on GitHub: Linux, Linux+ASan, the static audits,
+# Windows (warnings-as-errors, tests and MSI) and macOS (build and tests).
+#
+# The same gates also run on the internal GitLab pipeline; GitHub Actions
+# runs on every push to main, every pull request and on demand. The Windows
+# and macOS jobs use the same toolchain recipes as release.yml so a change
+# caught by a tag build is caught here first.
+#
+# Artifacts are kept only for a tag or a manual run: per-push MSI copies
+# would fill the account artifact quota, and the release workflow builds
+# its own MSI and DMG from the tag.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Off: it has already cancelled a main run mid-flight.
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: linux (Qt 6.12, tests and keyboard audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      QT_ROOT: ${{ github.workspace }}/qt-6.12.1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: System dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential cmake ninja-build pkg-config \
+            libsnmp-dev libssl-dev zlib1g-dev openssl \
+            libarchive-tools curl python3 ca-certificates git file appstream \
+            libsecret-1-0 libsecret-1-dev \
+            xvfb xdotool x11-utils xauth \
+            libgl-dev libegl1 libfontconfig1 \
+            libx11-6 libx11-xcb1 libxcb1 libxcb-render0 libxcb-sync1 \
+            libxcb-util1 libxkbcommon0 libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-shm0 \
+            libxcb-xfixes0 libxcb-randr0 libxcb-xinerama0 \
+            libxcb-xkb1 libxcb-xinput0 \
+            libglib2.0-0 libdbus-1-3 libdrm2
+
+      - name: Cache Qt 6.12.1 (linux_gcc_64)
+        id: cache-qt
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: qt-6.12.1
+          key: qt-6.12.1-linux-${{ hashFiles('tools/qt-archive-install.sh', 'tools/qt-archive-sha256.txt') }}
+
+      - name: Qt 6.12.1 (desktop archive, linux_gcc_64)
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        run: |
+          tools/qt-archive-install.sh \
+            linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+            qtbase qtsvg qtdeclarative qttools qttranslations icu \
+            --prefix "$QT_ROOT"
+
+      - name: Configure, build, test
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
+        run: |
+          cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT"
+          cmake --build --preset ci-linux --parallel "$(nproc)"
+          ctest --preset ci-linux --output-on-failure
+
+      - name: Keyboard audit
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
+        run: |
+          xvfb-run -a -s "-screen 0 1280x1024x24" \
+            env SNMPB_BIN="$GITHUB_WORKSPACE/build/ci-linux/app/snmpb" \
+            tools/keyboard-audit.py
+
+  linux-asan:
+    name: linux-asan (g++-13, AddressSanitizer)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      QT_ROOT: ${{ github.workspace }}/qt-6.12.1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: System dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential g++-13 cmake ninja-build pkg-config \
+            libsnmp-dev libssl-dev zlib1g-dev openssl \
+            libarchive-tools curl python3 ca-certificates git file appstream \
+            libsecret-1-0 libsecret-1-dev \
+            libgl-dev libegl1 libfontconfig1 \
+            libx11-6 libx11-xcb1 libxcb1 libxcb-render0 libxcb-sync1 \
+            libxcb-util1 libxkbcommon0 libxkbcommon-x11-0 \
+            libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-shm0 \
+            libxcb-xfixes0 libxcb-randr0 libxcb-xinerama0 \
+            libxcb-xkb1 libxcb-xinput0 \
+            libglib2.0-0 libdbus-1-3 libdrm2
+
+      - name: Cache Qt 6.12.1 (linux_gcc_64)
+        id: cache-qt
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: qt-6.12.1
+          key: qt-6.12.1-linux-${{ hashFiles('tools/qt-archive-install.sh', 'tools/qt-archive-sha256.txt') }}
+
+      - name: Qt 6.12.1 (desktop archive, linux_gcc_64)
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        run: |
+          tools/qt-archive-install.sh \
+            linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+            qtbase qtsvg qtdeclarative qttools qttranslations icu \
+            --prefix "$QT_ROOT"
+
+      - name: Configure, build, test
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
+          LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
+        run: |
+          cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT"
+          cmake --build --preset ci-linux-asan --parallel "$(nproc)"
+          ctest --preset ci-linux-asan --output-on-failure
+
+  audits:
+    name: audits (UI, manuals, translations, reuse)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Static gates
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends file git python3-venv
+          python3 tools/audit-ui.py
+          python3 tools/manual-parity.py
+          python3 tools/ts-audit.py
+          python3 -m venv .venv-reuse
+          .venv-reuse/bin/pip install --no-cache-dir reuse==6.3.0
+          .venv-reuse/bin/reuse lint
+
+  windows:
+    name: windows (MSVC 2022, Qt 6.12, warnings-as-errors)
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      SNMPB_DEPS_PREFIX: C:/snmpb-deps
+      SNMPB_QT_ROOT: C:/Qt/6.12.1/msvc2022_64
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: MSVC environment (vcvars64)
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
+        with:
+          arch: x64
+
+      - name: Cache Qt 6.12.1 (msvc2022_64)
+        id: cache-qt
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: C:/Qt/6.12.1/msvc2022_64
+          key: qt-6.12.1-msvc2022_64-${{ hashFiles('tools/qt-archive-install.sh', 'tools/qt-archive-sha256.txt') }}
+
+      - name: Qt 6.12.1 (desktop archive, msvc2022_64)
+        if: steps.cache-qt.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          tools/qt-archive-install.sh \
+            windows_x86/desktop/qt6_6121/qt6_6121_msvc2022_64/qt.qt6.6121.win64_msvc2022_64 \
+            qtbase qtsvg qttools qttranslations --prefix /c/Qt/6.12.1/msvc2022_64
+
+      - name: Cache vcpkg binaries (x64-windows)
+        id: cache-vcpkg
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: vcpkg-binary-cache
+          key: vcpkg-x64-windows-${{ hashFiles('vcpkg.json', '.github/workflows/ci.yml') }}
+
+      - name: Resolve the vcpkg builtin-baseline
+        shell: pwsh
+        run: |
+          # The manifest pins a builtin-baseline commit that can be newer
+          # than the runner image's pre-installed vcpkg checkout (or the
+          # checkout may be shallow): make the commit resolvable first, or
+          # vcpkg dies with "baseline.json does not exist in that commit".
+          $baseline = (Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          git -C $env:VCPKG_INSTALLATION_ROOT fetch --prune origin
+          git -C $env:VCPKG_INSTALLATION_ROOT cat-file -e "$baseline^{commit}"
+          if ($LASTEXITCODE -ne 0) {
+            git -C $env:VCPKG_INSTALLATION_ROOT fetch --depth=1 origin $baseline
+            git -C $env:VCPKG_INSTALLATION_ROOT cat-file -e "$baseline^{commit}"
+            if ($LASTEXITCODE -ne 0) { throw "vcpkg baseline $baseline is not resolvable" }
+          }
+
+      - name: OpenSSL (vcpkg manifest)
+        shell: pwsh
+        run: |
+          # Binary cache: with a hit, install is a restore, not a build.
+          New-Item -ItemType Directory -Force vcpkg-binary-cache | Out-Null
+          $env:VCPKG_DEFAULT_BINARY_CACHE = "$PWD\vcpkg-binary-cache"
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install --triplet x64-windows
+          # A native tool's non-zero exit does not stop a pwsh script on
+          # its own; without this check a failed install flows on into a
+          # missing-OpenSSL configure.
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install failed: $LASTEXITCODE" }
+          Add-Content $env:GITHUB_ENV "OPENSSL_ROOT_DIR=$PWD\vcpkg_installed\x64-windows"
+          # netsnmp-build.cmd drives the win32 tree with perl; vcpkg fetched
+          # one for the OpenSSL port, and its directory goes on PATH. A
+          # missing perl must not fail the step: net-snmp's build reports
+          # the real problem if it needs it.
+          $perl = Get-ChildItem "$env:VCPKG_INSTALLATION_ROOT\downloads\tools\perl" `
+            -Recurse -Filter perl.exe -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+          if ($perl) {
+            Add-Content $env:GITHUB_ENV "VCPKG_PERL=$(Split-Path -Parent $perl.FullName)"
+          }
+
+      - name: Cache the net-snmp prefix
+        id: cache-deps
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: c:/netsnmp
+          key: deps-win64-${{ hashFiles('tools/netsnmp-build.cmd', 'patches/net-snmp/*.patch', 'vcpkg.json', '.github/workflows/ci.yml') }}
+
+      - name: net-snmp 5.9 (win32 DLLs, from source)
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        shell: cmd
+        run: |
+          rem The single engine needs its crypto: OpenSSL is in the
+          rem vcpkg tree OPENSSL_ROOT_DIR points at. Without --with-ssl
+          rem the build has no USM and no TLS transports.
+          set "PATH=%VCPKG_PERL%;%PATH%"
+          set "NETSNMP_WITH_SSL=1"
+          tools\netsnmp-build.cmd
+
+      - name: Configure, build, test
+        shell: cmd
+        run: |
+          rem Each line must fail the step on its own: cmd runs the whole
+          rem block regardless, so a failed producer would otherwise be
+          rem masked by whatever succeeds after it. || exit /b 1 stops
+          rem the block at the first real failure.
+          cmake --preset ci-windows -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=%SNMPB_DEPS_PREFIX%;%SNMPB_QT_ROOT%" || exit /b 1
+          cmake --build --preset ci-windows --parallel || exit /b 1
+          if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
+          copy "%SNMPB_QT_ROOT%\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
+          set "PATH=%SNMPB_QT_ROOT%\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
+          ctest --preset ci-windows --output-on-failure
+
+      - name: WiX 3.14 (installer toolset)
+        shell: pwsh
+        run: |
+          # The binaries zip needs no installer and no admin rights; WiX
+          # 3.14.1 is the toolset the packaging verification run verified.
+          curl.exe -fsSL --retry 3 -o wix314-binaries.zip `
+            https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
+          # An immutable release asset: pin its content, so a truncated
+          # mirror or a redirect page fails here and not inside WiX.
+          if ((Get-FileHash wix314-binaries.zip).Hash -ne
+              '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31') {
+            throw 'wix314-binaries.zip hash mismatch'
+          }
+          Expand-Archive wix314-binaries.zip -DestinationPath C:\wix314
+          # CPack locates candle/light through PATH: with --preset it drops
+          # -D values and it never reads CPACK_WIX_ROOT from the environment.
+          Add-Content $env:GITHUB_PATH "C:\wix314"
+
+      - name: MSI package
+        shell: cmd
+        run: cpack --preset windows-msi
+
+      - name: Installed-tree OpenSSL provider check
+        shell: pwsh
+        run: |
+          # 12.1(3): the MSI must be able to use the legacy provider from
+          # its own bin directory -- OpenSSL 3 otherwise keeps DES out of
+          # reach of an installed copy. Install the package, run the
+          # provider probe (tools/windows/legacy-probe.ps1) as a child
+          # process, then prove the package uninstalls cleanly. The probe
+          # P/Invokes the shipped libcrypto, and a native DLL stays mapped
+          # for the life of its host process, so it must not share this
+          # process with the uninstaller: with the files open, the
+          # installer's deletions fail with 1603.
+          $msi = (Get-ChildItem build/windows-release/*.msi | Select-Object -First 1).FullName
+          $p = Start-Process msiexec -ArgumentList '/i', $msi, '/qn', '/norestart' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "MSI install failed: $($p.ExitCode)" }
+          & pwsh -NoProfile -File tools/windows/legacy-probe.ps1
+          if ($LASTEXITCODE -ne 0) {
+            throw 'the installed legacy provider did not serve DES-CBC; SNMPv3 DES would fail'
+          }
+          $p = Start-Process msiexec -ArgumentList '/x', $msi, '/qn', '/norestart' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "MSI uninstall failed: $($p.ExitCode)" }
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        with:
+          name: SnmpB-win64-msi
+          path: build/windows-release/*.msi
+          if-no-files-found: error
+          retention-days: 7
+
+  macos:
+    name: macos (Homebrew Qt 6.12, build and tests)
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
+      # macos-base builds CMAKE_PREFIX_PATH from this; Homebrew's qt is
+      # keg-only, so without it find_package(Qt6) fails on a fresh runner.
+      HOMEBREW_PREFIX: /opt/homebrew
+      # The net-snmp built from source below (Blumenthal AES included)
+      # wins over any Homebrew copy: pkg-config searches this first.
+      PKG_CONFIG_PATH: ${{ github.workspace }}/deps/lib/pkgconfig
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Homebrew dependencies
+        run: |
+          # openssl@3 for net-snmp (see tools/netsnmp-build.sh); qt pulls in
+          # openssl@4 for its own TLS on its own.
+          brew install cmake ninja pkg-config qt openssl@3
+
+      - name: net-snmp 5.9.5.2 (source, same as MSI and AppImage)
+        run: |
+          tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
+
+      - name: Qt version guard
+        run: |
+          # macos-15 is pinned, but Homebrew still bumps qt underneath it;
+          # turn a silent bump into a loud failure at the documented floor.
+          v="$(/opt/homebrew/opt/qt/bin/qmake -query QT_VERSION)"
+          case "$v" in
+            6.[89].*|6.1[0-9].*) ;;
+            *) echo "Homebrew qt is $v, expected >= 6.8" >&2; exit 1 ;;
+          esac
+
+      - name: Configure, build, test
+        run: |
+          cmake --preset ci-macos
+          cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
+          ctest --preset ci-macos --output-on-failure
