@@ -151,9 +151,9 @@ jobs:
           python3 tools/audit-ui.py
           python3 tools/manual-parity.py
           python3 tools/ts-audit.py
-          python3 -m venv .venv-reuse
-          .venv-reuse/bin/pip install --no-cache-dir reuse==6.3.0
-          .venv-reuse/bin/reuse lint
+          python3 -m venv "$RUNNER_TEMP/reuse-venv"
+          "$RUNNER_TEMP/reuse-venv/bin/pip" install --no-cache-dir reuse==6.3.0
+          "$RUNNER_TEMP/reuse-venv/bin/reuse" lint
 
   windows:
     name: windows (MSVC 2022, Qt 6.12, warnings-as-errors)
