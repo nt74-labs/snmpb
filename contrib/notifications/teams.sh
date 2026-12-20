@@ -19,7 +19,7 @@ payload=$(printf '%s' "$input" | jq -c '
             content: {
                 "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
                 type: "AdaptiveCard",
-                version: "1.4",
+                version: "1.2",
                 body: [
                     {
                         type: "TextBlock",

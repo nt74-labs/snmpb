@@ -14,11 +14,13 @@ payload=$(printf '%s' "$input" | jq -c --arg rk "$routing_key" '
     {
         routing_key: $rk,
         event_action: "trigger",
-        dedup_key: ((.agent_address // "unknown") + ":" + (.notification_oid // .notification // "unknown")),
+        # PagerDuty Events API v2 caps dedup_key at 255 and summary at 1024.
+        dedup_key: (((.agent_address // "unknown") + ":" +
+                     (.notification_oid // .notification // "unknown")) | .[0:255]),
         payload: {
-            summary: ("SNMP " + (.message_type // "notification") + " from " +
-                      (.agent_address // "unknown") + ": " +
-                      (.notification_oid // .notification // "unknown")),
+            summary: (("SNMP " + (.message_type // "notification") + " from " +
+                       (.agent_address // "unknown") + ": " +
+                       (.notification_oid // .notification // "unknown")) | .[0:1024]),
             source: (.agent_address // "snmpb"),
             severity: "warning",
             component: "snmpb",

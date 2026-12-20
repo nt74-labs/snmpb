@@ -22,6 +22,13 @@ Feature update to the 2.0.x line.
 - Documented Go to OID, arc-number labels, folder grouping, recursive search paths, the notification command and notification integrations in the built-in manual, and expanded all nine machine-drafted UI and manual locales for the new strings.
 - Changed the notification command example placeholder from an email command to a generic script path.
 
+### Fixed
+
+- Persist the recursive MIB search option and index modules in subfolders.
+- Keep built-in `SNMPv2-MIB` objects in a fresh MIB tree so Go to OID resolves `sysName`.
+- Drop stale MIB search directories and restore current bundled packs after an AppImage upgrade or mount change.
+- Match the Teams workflow Adaptive Card version to the Teams documentation and cap PagerDuty `dedup_key` and `payload.summary` to the Events API v2 limits.
+
 ## [2.0.1] - 2026-12-18
 
 Security and packaging update to the 2.0.0 line.

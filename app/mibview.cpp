@@ -26,6 +26,7 @@
 #include "mibnode.h"
 #include "miboidutil.h"
 #include "mibview.h"
+#include "miblint.h"
 
 // The node-kind enum lives on MibNode; the file works in kinds throughout.
 using MibType = MibNode::MibType;
@@ -922,6 +923,12 @@ int MibViewLoader::IsPartOfLoadedModules(const MibNodeInfo *node)
 
     if (!module)
         return 0;
+
+    // Backend builtins such as SNMPv2-MIB are parsed before the preload
+    // loop runs, so they never appear in `loaded`, yet the library reports
+    // them as loaded and the tree needs their objects (system, sysName).
+    if (MibLint::IsBuiltinModule(module->Name()))
+        return 1;
 
     for (const MibModuleInfo *loadedModule : loaded)
         if (loadedModule->Name() == module->Name())

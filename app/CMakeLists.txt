@@ -47,6 +47,7 @@ set(GUI_SOURCES
     mibhighlighter.h
     mibmodule.cpp
     mibmodule.h
+    mibpathstore.h
     mibicons.cpp
     mibicons.h
     mibnode.cpp

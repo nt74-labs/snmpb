@@ -15,6 +15,7 @@
 #include "mibpreloads.h"
 #include "miblint.h"
 #include "qsettingsarray.h"
+#include "mibpathstore.h"
 #include "preferences.h"
 #include "apppaths.h"
 
@@ -68,7 +69,7 @@ void MibModule::CompilerError(const MibError &error)
 
 void MibModule::ReadMibPaths()
 {
-    QStringList paths;
+    QStringList normalized;
     QStringList stored;     // verbatim, so a heal can be detected
 
     QSettings settings;
@@ -83,22 +84,18 @@ void MibModule::ReadMibPaths()
 
         if (!stored.contains(value))
             stored << value;
-        if (!dir.isEmpty() && !paths.contains(dir))
-            paths << dir;
+        if (!dir.isEmpty() && !normalized.contains(dir))
+            normalized << dir;
     }
 
-    // Nothing usable stored: this is either a first run or a configuration
-    // whose directories were deleted. Fall back to the packs shipped next to
-    // the binary rather than coming up with an empty tree.
-    if (paths.isEmpty())
-        paths = AppPaths::BundledMibDirs();
-
-    // The user's own collection always comes first. Import writes into it, the
-    // editor saves into it, and a module the user added has to shadow the
-    // bundled module of the same name instead of colliding with it.
+    // Drop directories that vanished (an AppImage extraction path from a
+    // previous build, a removed collection) and restore missing bundled
+    // packs. The user's own collection always comes first: Import writes into
+    // it, the editor saves into it, and a module the user added has to shadow
+    // the bundled module of the same name instead of colliding with it.
     const QString collection = AppPaths::MibCollectionDir();
-    paths.removeAll(collection);
-    paths.prepend(collection);
+    QStringList paths = SnmpBMibPaths::Resolve(
+        normalized, AppPaths::BundledMibDirs(), collection);
 
     Recursive = settings.value("mibpaths/recursive", false).toBool();
 
@@ -131,12 +128,9 @@ void MibModule::WriteMibPaths(const QStringList &paths)
 
     QSettings settings;
 
-    WriteStringArray(settings, "mibpaths", "dir", ordered);
-
-    // SetSearchPaths() writes and then rescans, and the rescan re-reads this
-    // array; syncing keeps the two passes from disagreeing about what is on
-    // disk.
-    settings.sync();
+    // Keep the recursive flag beside the array; WriteStringArray() removes
+    // the whole group, so writing it after the array is what preserves it.
+    SnmpBMibPaths::WritePaths(settings, ordered, Recursive);
 }
 
 void MibModule::SetSearchPaths(const QStringList &dirs)
@@ -148,9 +142,6 @@ void MibModule::SetSearchPaths(const QStringList &dirs, bool recursive)
 {
     Recursive = recursive;
 
-    QSettings settings;
-    settings.setValue("mibpaths/recursive", recursive);
-    settings.sync();
     QStringList paths = dirs;
 
     // The collection is not a preference: every operation in this class

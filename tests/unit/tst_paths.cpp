@@ -12,8 +12,11 @@
 #include <QtTest>
 
 #include <QDir>
+#include <QSettings>
+#include <QTemporaryDir>
 
 #include "apppaths.h"
+#include "mibpathstore.h"
 
 class TestPaths : public QObject
 {
@@ -29,6 +32,9 @@ private slots:
     void expandsHome();
     void treatsBlankAsEmpty();
     void neverLeavesAParentSegment();
+    void mibPathsRestoreBundledAfterStalePath();
+    void mibPathsKeepIntentionalBundledRemoval();
+    void mibPathsWritePreservesRecursive();
 };
 
 void TestPaths::collapsesParentSegments()
@@ -123,6 +129,68 @@ void TestPaths::neverLeavesAParentSegment()
         QVERIFY2(QDir::isAbsolutePath(result), qPrintable(result));
     }
 }
+
+void TestPaths::mibPathsRestoreBundledAfterStalePath()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString root = temp.path();
+    const QString collection = root + QStringLiteral("/collection");
+    const QString custom = root + QStringLiteral("/custom");
+    const QString bundledA = root + QStringLiteral("/bundled/a");
+    const QString bundledB = root + QStringLiteral("/bundled/b");
+    for (const QString &dir : {collection, custom, bundledA, bundledB})
+        QVERIFY(QDir().mkpath(dir));
+
+    // An AppImage Upgrade replaces the extraction directory. The stored
+    // bundled path disappears, while the collection and custom folder stay.
+    const QString stale = root + QStringLiteral("/old-extraction/mibs/ietf");
+    const QStringList paths = SnmpBMibPaths::Resolve(
+        {stale, collection, custom}, {bundledA, bundledB}, collection);
+    QCOMPARE(paths, QStringList({collection, custom, bundledA, bundledB}));
+}
+
+void TestPaths::mibPathsKeepIntentionalBundledRemoval()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    const QString root = temp.path();
+    const QString collection = root + QStringLiteral("/collection");
+    const QString custom = root + QStringLiteral("/custom");
+    const QString bundledA = root + QStringLiteral("/bundled/a");
+    for (const QString &dir : {collection, custom, bundledA})
+        QVERIFY(QDir().mkpath(dir));
+
+    // Every stored directory exists and the user removed the bundled pack
+    // on purpose: nothing is missing, so do not put it back.
+    const QStringList paths = SnmpBMibPaths::Resolve(
+        {collection, custom}, {bundledA}, collection);
+    QCOMPARE(paths, QStringList({collection, custom}));
+}
+
+void TestPaths::mibPathsWritePreservesRecursive()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QSettings settings(temp.filePath("test.ini"), QSettings::IniFormat);
+    const QString collection = temp.path() + QStringLiteral("/collection");
+    const QString custom = temp.path() + QStringLiteral("/custom");
+    QVERIFY(QDir().mkpath(collection));
+    QVERIFY(QDir().mkpath(custom));
+
+    SnmpBMibPaths::WritePaths(settings, {collection, custom}, true);
+    QCOMPARE(ReadStringArray(settings, "mibpaths", "dir"),
+             QStringList({collection, custom}));
+    QVERIFY(settings.value("mibpaths/recursive", false).toBool());
+
+    // Writing a shorter array must still preserve the flag (the array
+    // writer removes the whole group, which used to erase it).
+    SnmpBMibPaths::WritePaths(settings, {collection}, false);
+    QCOMPARE(ReadStringArray(settings, "mibpaths", "dir"),
+             QStringList({collection}));
+    QVERIFY(!settings.value("mibpaths/recursive", true).toBool());
+}
+
 
 QTEST_GUILESS_MAIN(TestPaths)
 #include "tst_paths.moc"
