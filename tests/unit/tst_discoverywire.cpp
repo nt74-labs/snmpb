@@ -86,6 +86,7 @@ private slots:
     void v3ProbeLayoutAndUniqueIds();
     void rejectsInvalidRequestId();
     void parsesV3DiscoveryReportEvenWhenUsmRefuses();
+    void parsesSnmpdDiscoveryReport();
     void rejectsNonReplyDatagram();
     void buildsV3RequestWithBlankContext();
     void buildsV3AuthNoPrivAndNoAuthRequests();
@@ -157,6 +158,30 @@ void TestDiscoveryWire::parsesV3DiscoveryReportEvenWhenUsmRefuses()
     QCOMPARE(reply.engineTime, quint32(123));
     QCOMPARE(reply.requestId, qint32(42));
     QCOMPARE(reply.messageId, DiscoveryWire::V3MessageIdForRequest(42));
+    QCOMPARE(reply.reportOid,
+             QStringLiteral("1.3.6.1.6.3.15.1.1.4.0"));
+}
+
+void TestDiscoveryWire::parsesSnmpdDiscoveryReport()
+{
+    // Live Reply from net-snmp 5.9.5.2 snmpd to the v3 discovery probe.
+    // snmp_parse refuses the noAuth Report before parsing the scoped PDU,
+    // so this covers the raw plaintext fallback.
+    const QByteArray report = QByteArray::fromHex(
+        "306d02010330100203010003020300ffe30401000201030421301f0411"
+        "80001f8880fc40dc3b6ced276b00000000020101020158040004000400"
+        "3033041180001f8880fc40dc3b6ced276b000000000400a81c02010302"
+        "01000201003011300f060a2b060106030f01010400410102");
+    DiscoveryWire::Reply reply;
+    QVERIFY(DiscoveryWire::ParseReply(report, &reply));
+    QCOMPARE(reply.version, 3);
+    QVERIFY(reply.report);
+    QCOMPARE(reply.engineId,
+             QByteArray::fromHex("80001f8880fc40dc3b6ced276b00000000"));
+    QCOMPARE(reply.engineBoots, quint32(1));
+    QCOMPARE(reply.engineTime, quint32(88));
+    QCOMPARE(reply.requestId, qint32(3));
+    QCOMPARE(reply.messageId, quint32(0x010003));
     QCOMPARE(reply.reportOid,
              QStringLiteral("1.3.6.1.6.3.15.1.1.4.0"));
 }

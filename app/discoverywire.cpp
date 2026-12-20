@@ -198,6 +198,10 @@ void FreeSessionFields(netsnmp_session *session)
     session->securityName = nullptr;
     std::free(session->securityEngineID);
     session->securityEngineID = nullptr;
+    std::free(session->securityAuthProto);
+    session->securityAuthProto = nullptr;
+    std::free(session->securityPrivProto);
+    session->securityPrivProto = nullptr;
     std::free(session->contextName);
     session->contextName = nullptr;
 }
@@ -215,6 +219,185 @@ QString FirstVarbindOid(const netsnmp_pdu *pdu)
     SnmpB::EngineVb vb;
     SnmpB::ToEngineVb(pdu->variables, &vb);
     return vb.oid;
+}
+
+
+bool DecodeOidValue(const u_char *value, size_t len, QString *out)
+{
+    if (!value || len == 0 || !out)
+        return false;
+    const u_char *p = value;
+    const u_char *end = value + len;
+    auto readSub = [&](quint64 &v) {
+        v = 0;
+        int count = 0;
+        while (p < end) {
+            const u_char byte = *p++;
+            if (++count > 5)
+                return false;
+            v = (v << 7) | quint64(byte & 0x7f);
+            if ((byte & 0x80) == 0)
+                return true;
+        }
+        return false;
+    };
+    quint64 first = 0;
+    if (!readSub(first))
+        return false;
+    quint64 arc1 = 0;
+    quint64 arc2 = 0;
+    if (first < 40) {
+        arc1 = 0;
+        arc2 = first;
+    } else if (first < 80) {
+        arc1 = 1;
+        arc2 = first - 40;
+    } else {
+        arc1 = 2;
+        arc2 = first - 80;
+    }
+    QString oid = QString::number(arc1) + QLatin1Char('.') +
+                  QString::number(arc2);
+    while (p < end) {
+        quint64 sub = 0;
+        if (!readSub(sub))
+            return false;
+        oid += QLatin1Char('.') + QString::number(sub);
+    }
+    *out = oid;
+    return true;
+}
+
+/* Raw v3 discovery/plaintext parse for messages the USM layer refuses:
+ * net-snmp's snmp_parse refuses a noAuth discovery Report with an empty
+ * user name before it parses the scoped PDU, leaving pdu->command zero.
+ * The wire fields needed by discovery are plaintext in the v3 header and
+ * scoped PDU, so read them directly. Encrypted authPriv responses are
+ * not handled here; they require the seeded USM user through snmp_parse. */
+bool ParseV3Raw(const QByteArray &datagram, Reply *out)
+{
+    const u_char *p = reinterpret_cast<const u_char *>(datagram.constData());
+    const u_char *end = p + datagram.size();
+    u_char tag = 0;
+    const u_char *value = nullptr;
+    size_t len = 0;
+
+    if (!ReadBerTlv(p, end, tag, value, len) || tag != 0x30)
+        return false;
+    p = value;
+    end = value + len;
+
+    quint64 version = 0;
+    if (!ReadBerInteger(p, end, 0x02, version) || version != 3)
+        return false;
+
+    // msgGlobalData: msgID, msgMaxSize, msgFlags, msgSecurityModel
+    if (!ReadBerTlv(p, end, tag, value, len) || tag != 0x30)
+        return false;
+    {
+        const u_char *g = value;
+        const u_char *gEnd = value + len;
+        quint64 msgid = 0;
+        quint64 ignored = 0;
+        if (!ReadBerInteger(g, gEnd, 0x02, msgid))
+            return false;
+        if (!ReadBerInteger(g, gEnd, 0x02, ignored))
+            return false;
+        if (!ReadBerTlv(g, gEnd, tag, value, len) || tag != 0x04)
+            return false;
+        if (!ReadBerInteger(g, gEnd, 0x02, ignored))
+            return false;
+        out->messageId = quint32(msgid);
+    }
+
+    // msgSecurityParameters: authoritative engine identity and time
+    if (!ReadBerTlv(p, end, tag, value, len) || tag != 0x04)
+        return false;
+    {
+        const u_char *sp = value;
+        const u_char *spEnd = value + len;
+        if (!ReadBerTlv(sp, spEnd, tag, value, len) || tag != 0x30)
+            return false;
+        const u_char *q = value;
+        const u_char *qEnd = value + len;
+        if (!ReadBerTlv(q, qEnd, tag, value, len) || tag != 0x04)
+            return false;
+        out->engineId = QByteArray(reinterpret_cast<const char *>(value),
+                                   int(len));
+        quint64 boots = 0;
+        quint64 time = 0;
+        if (!ReadBerInteger(q, qEnd, 0x02, boots) ||
+            !ReadBerInteger(q, qEnd, 0x02, time))
+            return false;
+        out->engineBoots = quint32(boots);
+        out->engineTime = quint32(time);
+    }
+
+    // scopedPduData: only plaintext scoped PDUs can be read raw
+    if (!ReadBerTlv(p, end, tag, value, len) || tag != 0x30)
+        return false;
+    {
+        const u_char *sc = value;
+        const u_char *scEnd = value + len;
+        if (!ReadBerTlv(sc, scEnd, tag, value, len) || tag != 0x04)
+            return false;
+        if (!ReadBerTlv(sc, scEnd, tag, value, len) || tag != 0x04)
+            return false;
+        if (!ReadBerTlv(sc, scEnd, tag, value, len))
+            return false;
+        if (tag != 0xa8 && tag != 0xa2)
+            return false;
+        out->report = (tag == 0xa8);
+        const u_char *pdu = value;
+        const u_char *pduEnd = value + len;
+        quint64 reqid = 0;
+        quint64 errstat = 0;
+        quint64 errindex = 0;
+        if (!ReadBerInteger(pdu, pduEnd, 0x02, reqid) ||
+            !ReadBerInteger(pdu, pduEnd, 0x02, errstat) ||
+            !ReadBerInteger(pdu, pduEnd, 0x02, errindex))
+            return false;
+        out->requestId = qint32(reqid);
+        out->errorStatus = qint64(errstat);
+        if (!ReadBerTlv(pdu, pduEnd, tag, value, len) || tag != 0x30)
+            return false;
+        const u_char *vl = value;
+        const u_char *vlEnd = value + len;
+        while (vl < vlEnd) {
+            if (!ReadBerTlv(vl, vlEnd, tag, value, len) || tag != 0x30)
+                break;
+            const u_char *vb = value;
+            const u_char *vbEnd = value + len;
+            if (!ReadBerTlv(vb, vbEnd, tag, value, len) || tag != 0x06)
+                break;
+            SnmpB::EngineVb parsed;
+            if (!DecodeOidValue(value, len, &parsed.oid))
+                break;
+            if (out->report && out->reportOid.isEmpty())
+                out->reportOid = parsed.oid;
+            if (!out->report) {
+                if (!ReadBerTlv(vb, vbEnd, tag, value, len))
+                    break;
+                parsed.syntax = tag;
+                if (tag == 0x04) {
+                    parsed.bytes = QByteArray(
+                        reinterpret_cast<const char *>(value), int(len));
+                    parsed.printable = QString::fromUtf8(parsed.bytes);
+                } else if (tag == 0x43) {
+                    quint64 ticks = 0;
+                    for (size_t i = 0; i < len && i < 5; ++i)
+                        ticks = (ticks << 8) | value[i];
+                    parsed.unsignedValue = ticks;
+                    parsed.printable = QString::number(ticks);
+                }
+                out->vbs.push_back(std::move(parsed));
+            }
+            if (out->report)
+                break;
+        }
+    }
+    out->version = 3;
+    return true;
 }
 
 }  // namespace
@@ -266,17 +449,16 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
     if (probe.version == 3)
     {
         config.securityModel = SNMP_SEC_MODEL_USM;
-        // snmp_build() on a raw session has no snmp_sess_open() copy to
-        // supply the default empty context name; an explicit empty name
-        // is still required (blank context would fail with
-        // SNMPERR_BAD_CONTEXT, RFC 3413 scoped PDU contextName).
-        config.contextName = netsnmp_strdup("");
-        config.contextNameLen = 0;
         const QByteArray name = probe.secName.toUtf8();
         config.securityName = reinterpret_cast<char *>(
             netsnmp_memdup_nt(name.constData(), size_t(name.size()),
                               nullptr));
         config.securityNameLen = int(name.size());
+        const QByteArray contextName = probe.contextName.toUtf8();
+        config.contextName = reinterpret_cast<char *>(
+            netsnmp_memdup_nt(contextName.constData(),
+                              size_t(contextName.size()), nullptr));
+        config.contextNameLen = size_t(contextName.size());
         config.securityLevel =
             probe.secLevel >= 2 ? SNMP_SEC_LEVEL_AUTHPRIV
             : probe.secLevel == 1 ? SNMP_SEC_LEVEL_AUTHNOPRIV
@@ -291,6 +473,24 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
                 netsnmp_memdup_nt(probe.engineId.constData(),
                                   size_t(probe.engineId.size()), nullptr));
             config.securityEngineIDLen = int(probe.engineId.size());
+            config.flags |= SNMP_FLAGS_DONT_PROBE;
+            const SnmpB::EngineUsmUser *selected = nullptr;
+            for (const SnmpB::EngineUsmUser &user : probe.users)
+                if (user.name == probe.secName)
+                {
+                    selected = &user;
+                    break;
+                }
+            if (probe.secLevel > 0 && !selected)
+                return false;
+            if (selected && !SnmpB::FillSessionUsmKeys(&config, *selected))
+                return false;
+            // FillSessionUsmKeys writes the user's auth/priv level; the
+            // profile's security level still decides what the request asks.
+            config.securityLevel =
+                probe.secLevel >= 2 ? SNMP_SEC_LEVEL_AUTHPRIV
+                : probe.secLevel == 1 ? SNMP_SEC_LEVEL_AUTHNOPRIV
+                                      : SNMP_SEC_LEVEL_NOAUTH;
             for (const SnmpB::EngineUsmUser &user : probe.users)
                 if (SnmpB::SeedUsmUserFor(user, probe.engineId,
                                           probe.engineBoots,
@@ -397,6 +597,12 @@ bool ParseReply(const QByteArray &datagram, Reply *out)
 
     if (parsed != SNMPERR_SUCCESS)
     {
+        // net-snmp's USM refuses a noAuth discovery Report (empty user)
+        // before parsing its scoped PDU; read the plaintext fields directly.
+        if (ParseV3Raw(datagram, out)) {
+            snmp_free_pdu(pdu);
+            return true;
+        }
         // A v3 message the USM refused still names its sender and may have
         // had its scoped Report PDU parsed (snmpv3_parse does that on the
         // error path). Only a Report is a discovery answer; never accept a

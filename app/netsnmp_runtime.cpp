@@ -153,8 +153,10 @@ void Shutdown()
 
 void SetEngineIdentity(const QByteArray &engineId)
 {
-    if (!initialized || engineId.isEmpty())
+    if (engineId.isEmpty())
         return;
+    if (!initialized)
+        Init();
 
     // Verbatim: the application's identity is not a config-file
     // suggestion (spike S6: set_exact_engineID is the 5.9 setter; the

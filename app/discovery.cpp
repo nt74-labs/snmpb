@@ -888,20 +888,25 @@ void DiscoveryThread::run()
                     if (ParseOnGuiThread(QByteArray(buffer, int(got)),
                                          &reply, aborting))
                     {
-                        // RFC 3412 section 7.2 / RFC 3416 section 4.1:
-                        // only the outstanding request's version, msgID
-                        // (v3) and request-id may be correlated, and only
-                        // the expected Report counter is a discovery answer.
+                        // RFC 3412 section 7.2: a v3 reply is correlated by
+                        // its unique msgID. A Report's PDU request-id is not
+                        // required to echo (net-snmp sends 0 on
+                        // usmStatsNotInTimeWindows). A non-Report v3 reply
+                        // also echoes the request-id (RFC 3416 section 4.1).
                         bool accept = false;
-                        if (reply.version == wireVersion &&
-                            pending.contains(reply.requestId))
+                        if (reply.version == wireVersion)
                         {
                             if (wireVersion == 3)
                             {
+                                const qint32 msgReq =
+                                    qint32(reply.messageId & 0xffffu);
                                 const bool msgOk =
                                     reply.messageId ==
-                                    DiscoveryWire::V3MessageIdForRequest(
-                                        reply.requestId);
+                                        DiscoveryWire::V3MessageIdForRequest(
+                                            msgReq) &&
+                                    pending.contains(msgReq) &&
+                                    (reply.report ||
+                                     reply.requestId == msgReq);
                                 if (msgOk && reply.report)
                                     accept = !expectedReportOid.isEmpty() &&
                                              reply.reportOid ==
@@ -909,7 +914,8 @@ void DiscoveryThread::run()
                                 else if (msgOk && !requireReport)
                                     accept = true;
                             }
-                            else if (!reply.report && !requireReport)
+                            else if (pending.contains(reply.requestId) &&
+                                     !reply.report && !requireReport)
                             {
                                 accept = true;
                             }
