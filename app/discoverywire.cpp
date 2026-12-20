@@ -9,11 +9,13 @@
 
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/types.h>
+#include <net-snmp/library/lcd_time.h>
 #include <net-snmp/library/snmp_api.h>
 #include <net-snmp/library/snmp_impl.h>
 #include <net-snmp/library/tools.h>
 #include <net-snmp/library/snmpusm.h>
 
+#include <cstdlib>
 
 namespace DiscoveryWire
 {
@@ -24,17 +26,26 @@ namespace {
 // enough and safe under strict overcommit.
 constexpr size_t kPacketBufferSize = 64 * 1024;
 
+// RFC 3416 request-id is a signed 32-bit INTEGER, but the fixed v3 discovery
+// probe has a two-octet request-id field. The scan keeps its ids in the
+// positive 15-bit range (a pass has at most 4096 addresses), so the encoded
+// value is always a positive INTEGER. The msgID shares the low 16 bits with
+// the request-id but keeps the original 0x01 high octet, giving every v3
+// probe a unique msgID as RFC 3412 section 6.2 recommends.
+constexpr qint32 kMaxProbeRequestId = 0x7fff;
+
 /* The v3 discovery probe, verbatim: a reportable no-user v3 GET. The
  * old scanner's byte array, kept as bytes on purpose - it is a fixed
  * wire artifact, not something to rebuild through a library whose USM
  * would want a session, a user and an LCD record first. The request id
- * is stamped at the marked offsets. */
+ * is stamped at the marked offsets; the msgID low bytes are stamped too
+ * so concurrent probes have distinct msgIDs. */
 static const unsigned char kV3ProbeMessage[] =
 {
     0x30, 0x3a,
     0x02, 0x01, 0x03,             // Version: 3
     0x30, 0x0f,                   // global header length 15
-    0x02, 0x03, 0x01, 0x00, 0x00, // message id
+    0x02, 0x03, 0x01, 0x00, 0x00, // message id (low 2 bytes stamped)
     0x02, 0x02, 0x10, 0x00,       // message max size
     0x04, 0x01, 0x04,             // flags (reportable set)
     0x02, 0x01, 0x03,             // security model USM
@@ -69,17 +80,160 @@ int WireVersion(int passVersion)
                             : int(SNMP_VERSION_3);
 }
 
+/* Minimal BER reader for the v3 USM security parameters. net-snmp's
+ * snmp_parse does not expose the authoritative boots/time in the PDU, and
+ * its USM layer may reject a discovery Report before exposing them; the
+ * fields are in plaintext in every SNMPv3 message's securityParameters. */
+bool ReadBerLength(const u_char *&p, const u_char *end, size_t &len)
+{
+    if (p >= end)
+        return false;
+    const u_char first = *p++;
+    if ((first & 0x80) == 0)
+    {
+        len = first;
+        return len <= size_t(end - p);
+    }
+    const int count = first & 0x7f;
+    if (count == 0 || count > 4 || p + count > end)
+        return false;
+    size_t value = 0;
+    for (int i = 0; i < count; ++i)
+        value = (value << 8) | *p++;
+    len = value;
+    return len <= size_t(end - p);
+}
+
+bool ReadBerTlv(const u_char *&p, const u_char *end, u_char &tag,
+                const u_char *&value, size_t &len)
+{
+    if (p >= end)
+        return false;
+    tag = *p++;
+    if (!ReadBerLength(p, end, len))
+        return false;
+    if (size_t(end - p) < len)
+        return false;
+    value = p;
+    p += len;
+    return true;
+}
+
+bool ReadBerInteger(const u_char *&p, const u_char *end, u_char expected,
+                    quint64 &out)
+{
+    const u_char *value = nullptr;
+    size_t len = 0;
+    u_char tag = 0;
+    if (!ReadBerTlv(p, end, tag, value, len) || tag != expected ||
+        len == 0 || len > 4)
+        return false;
+    if (value[0] & 0x80)
+        return false;     // boots/time are non-negative
+    quint64 v = 0;
+    for (size_t i = 0; i < len; ++i)
+        v = (v << 8) | value[i];
+    out = v;
+    return true;
+}
+
+bool ParseV3Security(const QByteArray &datagram, QByteArray *engineId,
+                     quint32 *boots, quint32 *time)
+{
+    const u_char *p = reinterpret_cast<const u_char *>(datagram.constData());
+    const u_char *end = p + datagram.size();
+    u_char tag = 0;
+    const u_char *value = nullptr;
+    size_t len = 0;
+
+    if (!ReadBerTlv(p, end, tag, value, len) || tag != 0x30)
+        return false;
+    p = value;
+    end = value + len;
+
+    quint64 version = 0;
+    if (!ReadBerInteger(p, end, 0x02, version) || version != 3)
+        return false;
+
+    // msgGlobalData
+    if (!ReadBerTlv(p, end, tag, value, len) || tag != 0x30)
+        return false;
+
+    // msgSecurityParameters is an OCTET STRING containing the USM sequence
+    if (!ReadBerTlv(p, end, tag, value, len) || tag != 0x04)
+        return false;
+    const u_char *sp = value;
+    const u_char *spEnd = value + len;
+    if (!ReadBerTlv(sp, spEnd, tag, value, len) || tag != 0x30)
+        return false;
+    const u_char *q = value;
+    const u_char *qEnd = value + len;
+
+    // msgAuthoritativeEngineID
+    if (!ReadBerTlv(q, qEnd, tag, value, len) || tag != 0x04)
+        return false;
+    if (engineId)
+        *engineId = QByteArray(reinterpret_cast<const char *>(value),
+                               int(len));
+    quint64 b = 0;
+    quint64 t = 0;
+    if (!ReadBerInteger(q, qEnd, 0x02, b))
+        return false;
+    if (!ReadBerInteger(q, qEnd, 0x02, t))
+        return false;
+    if (boots)
+        *boots = quint32(b);
+    if (time)
+        *time = quint32(t);
+    return true;
+}
+
+void FreeSessionFields(netsnmp_session *session)
+{
+    if (!session)
+        return;
+    std::free(session->community);
+    session->community = nullptr;
+    std::free(session->securityName);
+    session->securityName = nullptr;
+    std::free(session->securityEngineID);
+    session->securityEngineID = nullptr;
+}
+
+struct SessionFieldGuard
+{
+    netsnmp_session *session;
+    ~SessionFieldGuard() { FreeSessionFields(session); }
+};
+
+QString FirstVarbindOid(const netsnmp_pdu *pdu)
+{
+    if (!pdu || !pdu->variables)
+        return QString();
+    SnmpB::EngineVb vb;
+    SnmpB::ToEngineVb(pdu->variables, &vb);
+    return vb.oid;
+}
+
 }  // namespace
 
 bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
 {
+    if (!out || reqid <= 0 || reqid > kMaxProbeRequestId)
+        return false;
+    if (probe.version == 3 && !probe.probeOnly && probe.engineId.isEmpty())
+        return false;
+
     if (probe.version == 3 && probe.probeOnly)
     {
-        // The byte array carries the id at a fixed spot (see above).
+        // The byte array carries the id at fixed spots (see above).
         *out = QByteArray(reinterpret_cast<const char *>(kV3ProbeMessage),
                           int(sizeof(kV3ProbeMessage)));
-        out->data()[50] = char(reqid >> 8);
-        out->data()[51] = char(reqid & 0xFF);
+        const quint16 low = quint16(reqid);
+        out->data()[10] = char((low >> 8) & 0xff);
+        out->data()[11] = char(low & 0xff);
+        out->data()[50] = char((low >> 8) & 0xff);
+        out->data()[51] = char(low & 0xff);
         return true;
     }
 
@@ -105,6 +259,7 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
 
     netsnmp_session config;
     snmp_sess_init(&config);
+    SessionFieldGuard guard{&config};
     config.version = WireVersion(probe.version);
     if (probe.version == 3)
     {
@@ -129,15 +284,31 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
                                   size_t(probe.engineId.size()), nullptr));
             config.securityEngineIDLen = int(probe.engineId.size());
             for (const SnmpB::EngineUsmUser &user : probe.users)
-                if (SnmpB::SeedUsmUserFor(user, probe.engineId, 0, 0))
+                if (SnmpB::SeedUsmUserFor(user, probe.engineId,
+                                          probe.engineBoots,
+                                          probe.engineTime))
                 {
                     const QString seededKey = probe.engineId.toHex() +
                         QLatin1Char(':') + user.name;
                     if (!g_seeded.contains(seededKey))
                         g_seeded.append(seededKey);
                 }
+            // RFC 3414 section 4: an authenticated request starts with the
+            // learned authoritative engine time; the USM layer reads it
+            // from the LCD via this id.
+            set_enginetime(reinterpret_cast<const u_char *>(
+                               probe.engineId.constData()),
+                           u_int(probe.engineId.size()),
+                           probe.engineBoots, probe.engineTime, TRUE);
         }
-        request.contextEngineId = probe.contextEngineIdText.toUtf8();
+        // The profile field holds hex text (AgentProfile::SetContextEngineID);
+        // decode it to the octets that go on the wire. Empty means the
+        // default context of the discovered engine itself.
+        QByteArray context =
+            QByteArray::fromHex(probe.contextEngineIdText.trimmed().toLatin1());
+        if (context.isEmpty() && !probe.engineId.isEmpty())
+            context = probe.engineId;
+        request.contextEngineId = context;
         request.contextName = probe.contextName;
     }
     else
@@ -155,6 +326,8 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
     // The direct build reads the PDU's own version field (the adapter's
     // measured rule; snmp_pdu_create leaves it at -1).
     pdu->version = config.version;
+    if (probe.version == 3)
+        pdu->msgid = qint64(V3MessageIdForRequest(reqid));
     for (const SnmpB::EngineVb &vb : request.vbs)
     {
         QString error;
@@ -188,6 +361,18 @@ bool BuildMessage(const Probe &probe, qint32 reqid, QByteArray *out)
 
 bool ParseReply(const QByteArray &datagram, Reply *out)
 {
+    if (!out)
+        return false;
+    *out = Reply();
+    if (datagram.isEmpty())
+        return false;
+
+    QByteArray rawEngineId;
+    quint32 rawBoots = 0;
+    quint32 rawTime = 0;
+    const bool rawV3 = ParseV3Security(datagram, &rawEngineId, &rawBoots,
+                                       &rawTime);
+
     // The parse is session-independent (the responder wire's measured
     // rule): a default-version session accepts every wire version, and
     // the USM paths read what they need from the message itself.
@@ -195,23 +380,32 @@ bool ParseReply(const QByteArray &datagram, Reply *out)
     snmp_sess_init(&parse_session);
     parse_session.version = SNMP_DEFAULT_VERSION;
     netsnmp_pdu *pdu = snmp_pdu_create(0);
+    if (!pdu)
+        return false;
     const int parsed = snmp_parse(
         nullptr, &parse_session, pdu,
         reinterpret_cast<u_char *>(const_cast<char *>(datagram.constData())),
         size_t(datagram.size()));
+
     if (parsed != SNMPERR_SUCCESS)
     {
-        // A v3 message the USM refused still names its sender: the
-        // header parse fills the identity before USM says no, and that
-        // identity is the whole discovery answer for a probe.
-        if (pdu->version == SNMP_VERSION_3 && pdu->securityEngineID &&
-            pdu->securityEngineIDLen > 0)
+        // A v3 message the USM refused still names its sender and may have
+        // had its scoped Report PDU parsed (snmpv3_parse does that on the
+        // error path). Only a Report is a discovery answer; never accept a
+        // Request/Response from the error path.
+        if (pdu->version == SNMP_VERSION_3 &&
+            pdu->command == SNMP_MSG_REPORT && rawV3 &&
+            !rawEngineId.isEmpty())
         {
             out->version = 3;
             out->report = true;
-            out->engineId = QByteArray(
-                reinterpret_cast<const char *>(pdu->securityEngineID),
-                int(pdu->securityEngineIDLen));
+            out->engineId = rawEngineId;
+            out->engineBoots = rawBoots;
+            out->engineTime = rawTime;
+            out->requestId = qint32(pdu->reqid);
+            out->messageId = quint32(pdu->msgid);
+            out->errorStatus = qint64(pdu->errstat);
+            out->reportOid = FirstVarbindOid(pdu);
             snmp_free_pdu(pdu);
             return true;
         }
@@ -219,21 +413,64 @@ bool ParseReply(const QByteArray &datagram, Reply *out)
         return false;
     }
 
-    out->version = pdu->version == SNMP_VERSION_1 ? 1
-                 : pdu->version == SNMP_VERSION_2c ? 2 : 3;
-    out->report = pdu->command == SNMP_MSG_REPORT;
-    if (pdu->securityEngineID && pdu->securityEngineIDLen > 0)
-        out->engineId = QByteArray(
-            reinterpret_cast<const char *>(pdu->securityEngineID),
-            int(pdu->securityEngineIDLen));
-    if (!out->report)
-        for (netsnmp_variable_list *vp = pdu->variables; vp;
-             vp = vp->next_variable)
+    int wireVersion = 0;
+    if (pdu->version == SNMP_VERSION_1)
+        wireVersion = 1;
+    else if (pdu->version == SNMP_VERSION_2c)
+        wireVersion = 2;
+    else if (pdu->version == SNMP_VERSION_3)
+        wireVersion = 3;
+    if (wireVersion == 0)
+    {
+        snmp_free_pdu(pdu);
+        return false;
+    }
+
+    out->version = wireVersion;
+    out->requestId = qint32(pdu->reqid);
+    out->messageId = quint32(pdu->msgid);
+    out->errorStatus = qint64(pdu->errstat);
+
+    if (wireVersion == 3)
+    {
+        if (pdu->command != SNMP_MSG_RESPONSE &&
+            pdu->command != SNMP_MSG_REPORT)
         {
-            SnmpB::EngineVb vb;
-            SnmpB::ToEngineVb(vp, &vb);
-            out->vbs.push_back(std::move(vb));
+            snmp_free_pdu(pdu);
+            return false;
         }
+        out->report = (pdu->command == SNMP_MSG_REPORT);
+        if (pdu->securityEngineID && pdu->securityEngineIDLen > 0)
+            out->engineId = QByteArray(
+                reinterpret_cast<const char *>(pdu->securityEngineID),
+                int(pdu->securityEngineIDLen));
+        if (out->engineId.isEmpty())
+            out->engineId = rawEngineId;
+        if (rawV3)
+        {
+            out->engineBoots = rawBoots;
+            out->engineTime = rawTime;
+        }
+        if (out->report)
+        {
+            out->reportOid = FirstVarbindOid(pdu);
+            snmp_free_pdu(pdu);
+            return true;
+        }
+    }
+    else if (pdu->command != SNMP_MSG_RESPONSE)
+    {
+        snmp_free_pdu(pdu);
+        return false;
+    }
+
+    for (netsnmp_variable_list *vp = pdu->variables; vp;
+         vp = vp->next_variable)
+    {
+        SnmpB::EngineVb vb;
+        SnmpB::ToEngineVb(vp, &vb);
+        out->vbs.push_back(std::move(vb));
+    }
     snmp_free_pdu(pdu);
     return true;
 }

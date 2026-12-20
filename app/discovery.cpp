@@ -22,6 +22,7 @@
 #include <QMutex>
 #include <QWaitCondition>
 #include <QHostAddress>
+#include <QSet>
 
 #ifndef _WIN32
 #include <arpa/inet.h>
@@ -117,6 +118,74 @@ static bool IsUnreachableError(int error)
     return error == EADDRNOTAVAIL || error == ENETUNREACH ||
            error == EHOSTDOWN || error == EHOSTUNREACH;
 #endif
+}
+
+static int LastSocketError()
+{
+#ifdef _WIN32
+    return WSAGetLastError();
+#else
+    return errno;
+#endif
+}
+
+static QString SocketErrorText(int error)
+{
+    return qt_error_string(error);
+}
+
+// The two v3 Reports that belong to RFC 3414 discovery and time sync.
+static const char *const kUnknownEngineOid = "1.3.6.1.6.3.15.1.1.4.0";
+static const char *const kNotInTimeWindowOid = "1.3.6.1.6.3.15.1.1.2.0";
+
+struct EngineIdentity
+{
+    QByteArray engineId;
+    quint32 engineBoots = 0;
+    quint32 engineTime = 0;
+};
+
+struct ReceivedReply
+{
+    DiscoveryWire::Reply reply;
+    QHostAddress from;
+    int scopeId = 0;
+};
+
+struct PhaseResult
+{
+    quint64 sent = 0;
+    quint64 failed = 0;
+    quint64 unreachable = 0;
+    QString firstError;
+    QVector<ReceivedReply> replies;
+    bool aborted = false;
+};
+
+static QString TargetKey(const QHostAddress &address, int scopeId)
+{
+    return address.toString() + QLatin1Char('/') + QString::number(scopeId);
+}
+
+static int ScopeFromSockaddr(const sockaddr_storage &from)
+{
+    if (from.ss_family == AF_INET6)
+        return int(reinterpret_cast<const sockaddr_in6 *>(&from)->sin6_scope_id);
+    return 0;
+}
+
+// A link-local address typed with a zone (%eth0 or %3) keeps it through
+// QHostAddress; map that zone to the interface index the sockaddr needs.
+static int ScopeIdFor(const QHostAddress &address, int defaultScope)
+{
+    const QString zone = address.scopeId();
+    if (zone.isEmpty())
+        return defaultScope;
+    bool ok = false;
+    const int numeric = zone.toInt(&ok);
+    if (ok && numeric > 0)
+        return numeric;
+    return int(QNetworkInterface::interfaceIndexFromName(zone));
 }
 
 /* Both scan sockets: one per enabled family, existing only while a scan
@@ -235,12 +304,14 @@ bool FillSockaddr(QHostAddress address, quint16 port, int scope_id,
 struct AddressCursor
 {
     QHostAddress start;
+    QString scope;
     quint32 v4 = 0;
     quint64 hi = 0, lo = 0;
 
     void begin(const QHostAddress &from)
     {
         start = from;
+        scope = from.scopeId();
         if (from.protocol() == QAbstractSocket::IPv4Protocol)
         {
             v4 = from.toIPv4Address();
@@ -268,7 +339,10 @@ struct AddressCursor
             a[i] = quint8((hi >> ((7 - i) * 8)) & 0xFF);
             a[i + 8] = quint8((lo >> ((7 - i) * 8)) & 0xFF);
         }
-        return QHostAddress(a);
+        QHostAddress result(a);
+        if (!scope.isEmpty())
+            result.setScopeId(scope);
+        return result;
     }
 
     void advance()
@@ -483,32 +557,35 @@ void DiscoveryThread::SendAgentInfo(const DiscoveryWire::Reply &reply,
     QString description;
 
     // Five identity varbinds answer the probe: sysDescr, sysUpTime,
-    // sysContact, sysName, sysLocation - in the order the probe asked.
-    // A probe's REPORT (or any answer with fewer) leaves the text empty
-    // and the row still lands: the agent was found.
-    const int vbs = reply.vbs.size();
-    for (int k = 0; k < 5 && k < vbs; k++)
+    // sysContact, sysName, sysLocation. Match them by OID, not by position;
+    // a probe's REPORT (or any answer with fewer) leaves the text empty and
+    // the row still lands: the agent was found.
+    if (reply.errorStatus == 0)
     {
-        const SnmpB::EngineVb &vb = reply.vbs[k];
-        if (k == 1)
-            uptime = UptimeText(vb.unsignedValue);
-        else
+        for (const SnmpB::EngineVb &vb : reply.vbs)
         {
-            const QString text = InfoText(vb);
-            switch (k)
+            if (vb.oid == QLatin1String("1.3.6.1.2.1.1.1.0"))
+                description = InfoText(vb);
+            else if (vb.oid == QLatin1String("1.3.6.1.2.1.1.3.0"))
             {
-            case 0: description = text; break;
-            case 2: contact = text;      break;
-            case 3: name = text;         break;
-            case 4: location = text;     break;
-            default: break;
+                // RFC 2578 ASN.1 tag for TimeTicks; exception values (0x80
+                // to 0x82) or another syntax must not become an uptime.
+                if (vb.syntax == 0x43)
+                    uptime = UptimeText(vb.unsignedValue);
             }
+            else if (vb.oid == QLatin1String("1.3.6.1.2.1.1.4.0"))
+                contact = InfoText(vb);
+            else if (vb.oid == QLatin1String("1.3.6.1.2.1.1.5.0"))
+                name = InfoText(vb);
+            else if (vb.oid == QLatin1String("1.3.6.1.2.1.1.6.0"))
+                location = InfoText(vb);
         }
     }
 
+    const int version = reply.version ? reply.version : passVersion;
     const QString protocol =
-        passVersion == 3 ? DISC_SNMP_V3
-        : passVersion == 2 ? DISC_SNMP_V2C : DISC_SNMP_V1;
+        version == 3 ? DISC_SNMP_V3
+        : version == 2 ? DISC_SNMP_V2C : DISC_SNMP_V1;
     const QString endpoint =
         address + QLatin1Char('/')
         + QString::number(port ? port : quint16(161));
@@ -545,20 +622,28 @@ void DiscoveryThread::run()
     const DiscoveryScan &sp = params;
 
     // What the scan did, for the Log tab and for the line under the bar.
-    int passes_total = 0;
     int passes_not_sent = 0;
+    int passes_completed = 0;
     QStringList address_counts;   // per address family, for the last line
     quint64 requests_sent = 0;
     quint64 requests_failed = 0;
     quint64 requests_unreachable = 0;
     QStringList notes;       // one line per pass whose requests went nowhere
 
+    const int num_proto =
+        (sp.use_v1 ? 1 : 0) + (sp.use_v2c ? 1 : 0) + (sp.use_v3 ? 1 : 0);
+    int passes_planned = num_proto *
+        (sp.local_broadcast
+             ? ((sp.ipv4_enabled ? 1 : 0) + (sp.ipv6_enabled ? 1 : 0))
+             : 1);
+
     ScanSockets sockets;
     if (!sockets.open(sp.ipv4_enabled, sp.ipv6_enabled))
     {
+        const int err = LastSocketError();
         sockets.close();
         emit SignalLog(tr("Discovery: no network socket could be opened (%1).")
-                           .arg(QString::fromLocal8Bit(strerror(errno))));
+                           .arg(SocketErrorText(err)));
         emit SignalFinished(0, 0, false,
                             tr("Discovery could not start: no network "
                                "socket could be opened."));
@@ -576,48 +661,314 @@ void DiscoveryThread::run()
         if (requests_failed > 0)
             emit SignalLog(tr("Discovery: %1 of %2 requests could not be sent.")
                                .arg(requests_failed)
-                               .arg(requests_sent + requests_failed));
+                               .arg(requests_sent + requests_failed +
+                                    requests_unreachable));
         if (requests_unreachable > 0)
             emit SignalLog(tr("Discovery: %1 requests went to addresses at "
                               "which no device answered the address "
                               "request.")
                                .arg(requests_unreachable));
         if (aborted)
-            emit SignalLog(tr("Discovery aborted: %1 of %2 passes sent.")
-                               .arg(passes_total - passes_not_sent)
-                               .arg(passes_total));
+            emit SignalLog(tr("Discovery aborted: %1 of %2 passes completed.")
+                               .arg(passes_completed)
+                               .arg(passes_planned));
         else
             emit SignalLog(tr("Discovery finished: %1 addresses per pass; "
                               "%2 of %3 passes sent.")
                                .arg(address_counts.join(QStringLiteral(", ")))
-                               .arg(passes_total - passes_not_sent)
-                               .arg(passes_total));
-        emit SignalFinished(passes_total, passes_not_sent, aborted,
+                               .arg(passes_planned - passes_not_sent)
+                               .arg(passes_planned));
+        emit SignalFinished(passes_planned, passes_not_sent, aborted,
                             QString());
         emit SignalStartStop(0);
     };
 
-    // The engine identities answers have named, keyed by address (the
-    // same table shape the old scanner's engine kept per address). Only
-    // this thread reads and writes it.
-    QHash<QString, QByteArray> engineIds;
-
     emit SignalStartStop(1);
-
     current_progress = 0;
+    // Request ids stay in the positive 15-bit range used by the fixed v3
+    // discovery probe; the scan's worst case is 5 x 4096 probes.
+    reqid_ = 0;
 
-    quint16 port = 0;
+    quint16 port = 161;
     {
         bool port_ok = false;
         const quint16 parsed = sp.port.toUShort(&port_ok);
-        if (port_ok)
+        if (port_ok && parsed != 0)
             port = parsed;
     }
+
+    const int waitSeconds = qMax(1, sp.wait_time);
+    auto wireVersionLabel = [](int version) {
+        return QString::fromLatin1(version == 1 ? DISC_SNMP_V1
+                                    : version == 2 ? DISC_SNMP_V2C
+                                                   : DISC_SNMP_V3);
+    };
+
+    auto runPhase = [&](NativeSocket sender, int wireVersion,
+                        const QVector<DiscoveryTargets::Target> &phaseTargets,
+                        bool probeOnly,
+                        const QHash<QString, EngineIdentity> &engineInfos,
+                        bool requireReport, const QString &expectedReportOid,
+                        bool advanceProgress) -> PhaseResult
+    {
+        PhaseResult result;
+        QSet<qint32> pending;
+        for (const DiscoveryTargets::Target &target : phaseTargets)
+        {
+            if (aborting.load())
+            {
+                result.aborted = true;
+                return result;
+            }
+            DiscoveryWire::Probe probe;
+            probe.version = wireVersion;
+            probe.community = sp.read_comm;
+            probe.secName = sp.sec_name;
+            probe.secLevel = sp.sec_level;
+            probe.contextName = sp.context_name;
+            probe.contextEngineIdText = sp.context_engine_id;
+            probe.probeOnly = (wireVersion == 3 && probeOnly);
+            probe.users = sp.users;
+            if (wireVersion == 3 && !probeOnly)
+            {
+                const EngineIdentity info =
+                    engineInfos.value(TargetKey(target.address, target.scopeId));
+                if (info.engineId.isEmpty())
+                {
+                    ++result.failed;
+                    if (result.firstError.isEmpty())
+                        result.firstError =
+                            tr("the SNMPv3 engine identity is not known");
+                    continue;
+                }
+                probe.engineId = info.engineId;
+                probe.engineBoots = info.engineBoots;
+                probe.engineTime = info.engineTime;
+            }
+
+            QByteArray message;
+            const qint32 reqid = ++reqid_;
+            const bool built =
+                (wireVersion == 3 && !probeOnly)
+                    ? BuildOnGuiThread(probe, reqid, &message, aborting)
+                    : DiscoveryWire::BuildMessage(probe, reqid, &message);
+            if (!built)
+            {
+                if (aborting.load())
+                {
+                    result.aborted = true;
+                    return result;
+                }
+                ++result.failed;
+                if (result.firstError.isEmpty())
+                    result.firstError = tr("the request could not be built");
+                continue;
+            }
+
+            sockaddr_storage sa;
+            socklen_t sa_len = 0;
+            if (!FillSockaddr(target.address, port, target.scopeId, &sa,
+                              &sa_len))
+            {
+                ++result.failed;
+                if (result.firstError.isEmpty())
+                    result.firstError = tr("unsupported address");
+                continue;
+            }
+            const auto sendOnce = [&]() {
+                return SendDatagram(sender, message.constData(),
+                                    int(message.size()),
+                                    reinterpret_cast<sockaddr *>(&sa),
+                                    sa_len);
+            };
+            int sendResult = sendOnce();
+            if (sendResult >= 0)
+            {
+                ++result.sent;
+                pending.insert(reqid);
+            }
+            else
+            {
+                sendResult = sendOnce();
+                if (sendResult >= 0)
+                {
+                    ++result.sent;
+                    pending.insert(reqid);
+                }
+                else
+                {
+                    const int err = LastSocketError();
+                    if (IsUnreachableError(err))
+                        ++result.unreachable;
+                    else
+                    {
+                        ++result.failed;
+                        if (result.firstError.isEmpty())
+                            result.firstError = SocketErrorText(err);
+                    }
+                }
+            }
+            if (aborting.load())
+            {
+                result.aborted = true;
+                return result;
+            }
+        }
+
+        // Now wait for the responses, one-second slices with a progress tick
+        // each (the old scanner's msec ladder). The slice is measured from
+        // the tick before it, not from the last reply, so a stream of replies
+        // cannot hold the pass open (and the bar) beyond its time.
+        QDeadlineTimer slice(1000);
+        for (int num_sec = 1;;)
+        {
+            if (aborting.load())
+            {
+                result.aborted = true;
+                return result;
+            }
+            fd_set readfds;
+            FD_ZERO(&readfds);
+            FD_SET(sender, &readfds);
+
+            struct timeval fd_timeout;
+            if (!slice.hasExpired())
+            {
+                const qint64 remaining = slice.remainingTime();
+                fd_timeout.tv_sec = time_t(remaining / 1000);
+#ifdef _WIN32
+                fd_timeout.tv_usec = long((remaining % 1000) * 1000);
+#else
+                fd_timeout.tv_usec =
+                    suseconds_t((remaining % 1000) * 1000);
+#endif
+            }
+            else
+            {
+                fd_timeout.tv_sec = 0;
+                fd_timeout.tv_usec = 0;
+            }
+
+#ifdef _WIN32
+            const int nfound = select(0, &readfds, nullptr, nullptr,
+                                      &fd_timeout);
+#else
+            const int nfound = select(int(sender) + 1, &readfds, nullptr,
+                                      nullptr, &fd_timeout);
+#endif
+            if (nfound < 0)
+            {
+                const int err = LastSocketError();
+#ifdef _WIN32
+                const bool interrupted = (err == WSAEINTR);
+#else
+                const bool interrupted = (err == EINTR);
+#endif
+                if (!interrupted)
+                {
+                    if (result.firstError.isEmpty())
+                        result.firstError = SocketErrorText(err);
+                    break;
+                }
+            }
+            else if (nfound > 0 && FD_ISSET(sender, &readfds))
+            {
+                char buffer[65536];
+                sockaddr_storage from;
+                socklen_t from_len = sizeof(from);
+                const int got = ReceiveDatagram(
+                    sender, buffer, int(sizeof(buffer)),
+                    reinterpret_cast<sockaddr *>(&from), &from_len);
+                if (got > 0)
+                {
+                    const QHostAddress fromAddress(
+                        reinterpret_cast<sockaddr *>(&from));
+                    const int fromScope = ScopeFromSockaddr(from);
+                    DiscoveryWire::Reply reply;
+                    if (ParseOnGuiThread(QByteArray(buffer, int(got)),
+                                         &reply, aborting))
+                    {
+                        // RFC 3412 section 7.2 / RFC 3416 section 4.1:
+                        // only the outstanding request's version, msgID
+                        // (v3) and request-id may be correlated, and only
+                        // the expected Report counter is a discovery answer.
+                        bool accept = false;
+                        if (reply.version == wireVersion &&
+                            pending.contains(reply.requestId))
+                        {
+                            if (wireVersion == 3)
+                            {
+                                const bool msgOk =
+                                    reply.messageId ==
+                                    DiscoveryWire::V3MessageIdForRequest(
+                                        reply.requestId);
+                                if (msgOk && reply.report)
+                                    accept = !expectedReportOid.isEmpty() &&
+                                             reply.reportOid ==
+                                                 expectedReportOid;
+                                else if (msgOk && !requireReport)
+                                    accept = true;
+                            }
+                            else if (!reply.report && !requireReport)
+                            {
+                                accept = true;
+                            }
+                        }
+                        if (accept)
+                            result.replies.append(
+                                ReceivedReply{reply, fromAddress, fromScope});
+                    }
+                }
+            }
+
+            if (aborting.load())
+            {
+                result.aborted = true;
+                return result;
+            }
+            if (slice.hasExpired())
+            {
+                if (advanceProgress)
+                    Progress();
+                if (num_sec >= waitSeconds)
+                    break;
+                ++num_sec;
+                slice.setDeadline(1000, Qt::CoarseTimer);
+            }
+        }
+        return result;
+    };
+
+    auto aggregate = [&](const PhaseResult &r) {
+        requests_sent += r.sent;
+        requests_failed += r.failed;
+        requests_unreachable += r.unreachable;
+    };
+    auto notePass = [&](const QString &pass_name, const PhaseResult &r,
+                        const QString &error) {
+        const QString reason =
+            !error.isEmpty()
+                ? error
+                : (r.unreachable > 0
+                       ? tr("no device answered the address request")
+                       : tr("nothing to send"));
+        ++passes_not_sent;
+        notes << pass_name + QStringLiteral(": ") + reason;
+    };
+    auto logPartial = [&](const QString &pass_name, const PhaseResult &r,
+                          const QString &error, int targetCount) {
+        if (r.failed > 0)
+            emit SignalLog(tr("Discovery: %1: %2 of %3 requests could "
+                              "not be sent (%4).")
+                               .arg(pass_name)
+                               .arg(r.failed)
+                               .arg(targetCount)
+                               .arg(error));
+    };
 
     for (int t = 0; t < 2; t++) // for all transports
     {
         QString address_str;
-
         if (sp.local_broadcast)
         {
             if ((t == 0) && (sp.ipv4_enabled == true))
@@ -631,7 +982,6 @@ void DiscoveryThread::run()
         else
         {
             address_str = sp.from_address + "/" + sp.port;
-
             const QHostAddress parsed(address_str.section('/', 0, 0));
             const bool ipv4 = parsed.protocol() == QAbstractSocket::IPv4Protocol;
             if (!(((t == 0) && ipv4 && (sp.ipv4_enabled == true)) ||
@@ -642,30 +992,54 @@ void DiscoveryThread::run()
         const QHostAddress start_address(address_str.section('/', 0, 0));
         const bool is_v4 =
             start_address.protocol() == QAbstractSocket::IPv4Protocol;
-        // Requests go out from the socket the replies come back to.
         const NativeSocket sender = is_v4 ? sockets.v4 : sockets.v6;
+        if (sender == SNMPB_BAD_SOCKET)
+        {
+            emit SignalLog(tr("Discovery: no %1 socket could be opened; "
+                              "that address family is skipped.")
+                               .arg(is_v4 ? tr("IPv4") : tr("IPv6")));
+            passes_planned -= num_proto;
+            continue;
+        }
 
         // The addresses of this transport, the same for every protocol
-        // pass. "Local subnet(s)": one request per host of the computer's
-        // own IPv4 subnets, and for IPv6 the all-nodes address of each
-        // interface, named by interface. A typed-in range keeps its
-        // addresses, and the address stepping restarts at the range head.
+        // pass. "Local subnet(s)": for IPv4 every host of the computer's
+        // own IPv4 subnets (broadcast fallback when too large or none),
+        // for IPv6 the all-nodes address of each eligible interface named
+        // by interface. A typed-in range keeps its addresses.
         QVector<DiscoveryTargets::Target> targets;
         if (sp.local_broadcast)
         {
-            bool fell_back = false;
+            DiscoveryTargets::FallbackReason fallback =
+                DiscoveryTargets::FallbackReason::None;
             targets = DiscoveryTargets::LocalTargets(
-                DiscoveryTargets::ReadLinks(), is_v4, &fell_back);
-            if (fell_back)
-                emit SignalLog(
-                    tr("Discovery: the local subnets hold more than %1 "
-                       "addresses; the local broadcast address is used "
-                       "instead.").arg(DiscoveryTargets::kMaxAddresses));
+                DiscoveryTargets::ReadLinks(), is_v4, &fallback);
+            if (is_v4)
+            {
+                if (fallback == DiscoveryTargets::FallbackReason::TooLarge)
+                    emit SignalLog(
+                        tr("Discovery: the local IPv4 subnets hold more than "
+                           "%1 host addresses; the local broadcast address is "
+                           "used instead.")
+                            .arg(DiscoveryTargets::kMaxAddresses));
+                else if (fallback ==
+                         DiscoveryTargets::FallbackReason::NoInterface)
+                    emit SignalLog(
+                        tr("Discovery: no eligible local IPv4 subnet was "
+                           "found; the local broadcast address is used "
+                           "instead."));
+            }
+            else if (fallback == DiscoveryTargets::FallbackReason::NoInterface)
+                emit SignalLog(tr("Discovery: no eligible IPv6 interface was "
+                                  "found; IPv6 is skipped."));
+            if (targets.isEmpty())
+            {
+                passes_planned -= num_proto;
+                continue;
+            }
         }
         else
         {
-            // An address typed by hand names no interface; a link-local
-            // one needs it (the first interface with IPv6).
             const int default_scope = DiscoveryTargets::DefaultInterface(
                 DiscoveryTargets::ReadLinks());
             AddressCursor cursor;
@@ -674,7 +1048,7 @@ void DiscoveryThread::run()
             {
                 const QHostAddress current = cursor.current();
                 const int scope = DiscoveryTargets::IsLinkLocal(current)
-                                      ? default_scope : 0;
+                                      ? ScopeIdFor(current, default_scope) : 0;
                 targets.append(DiscoveryTargets::Target{current, scope});
                 cursor.advance();
             }
@@ -686,272 +1060,205 @@ void DiscoveryThread::run()
         for (int i = 0; i < 3; i++) // For all SNMP protocols
         {
             int cur_version;
-
-            switch(i)
+            switch (i)
             {
-                case 0:
-                    if (sp.use_v1 == false)
-                        continue;
-                    cur_version = 1;
-                    break;
-                case 1:
-                    if (sp.use_v2c == false)
-                        continue;
-                    cur_version = 2;
-                    break;
-                case 2:
-                    if (sp.use_v3 == false)
-                        continue;
-                    cur_version = 3;
-                    break;
-                default:
+            case 0:
+                if (sp.use_v1 == false)
                     continue;
+                cur_version = 1;
+                break;
+            case 1:
+                if (sp.use_v2c == false)
+                    continue;
+                cur_version = 2;
+                break;
+            case 2:
+                if (sp.use_v3 == false)
+                    continue;
+                cur_version = 3;
+                break;
+            default:
+                continue;
             }
 
             const QString pass_name =
                 (is_v4 ? tr("IPv4") : tr("IPv6")) + QStringLiteral(", ") +
-                QString::fromLatin1(cur_version == 1 ? DISC_SNMP_V1
-                                    : cur_version == 2 ? DISC_SNMP_V2C
-                                                       : DISC_SNMP_V3);
+                wireVersionLabel(cur_version);
             emit SignalPhase(pass_name);
 
-            quint64 sent = 0;
-            quint64 failed = 0;
-            quint64 unreachable = 0;
-            QString first_error;
-
-            // One probe datagram per address: the v3 real form carries
-            // the engine identity remembered for exactly that address,
-            // and the other forms are cheap to rebuild.
-            for (const DiscoveryTargets::Target &target : targets)
+            if (cur_version == 3 && !sp.use_v3_probe)
             {
-                const QString target_text = target.address.toString();
-
-                DiscoveryWire::Probe probe;
-                probe.version = cur_version;
-                probe.community = sp.read_comm;
-                probe.secName = sp.sec_name;
-                probe.secLevel = sp.sec_level;
-                probe.contextName = sp.context_name;
-                probe.contextEngineIdText = sp.context_engine_id;
-                probe.probeOnly = sp.use_v3_probe;
-                probe.engineId = engineIds.value(target_text);
-                probe.users = sp.users;
-
-                QByteArray message;
-                const qint32 reqid = ++reqid_;
-                const bool built =
-                    (probe.version == 3 && !probe.probeOnly)
-                        ? BuildOnGuiThread(probe, reqid, &message, aborting)
-                        : DiscoveryWire::BuildMessage(probe, reqid,
-                                                      &message);
-                if (!built)
+                // RFC 3414 section 4: learn the authoritative engine ID
+                // with the noAuthNoPriv discovery probe, then send the
+                // authenticated GET to the agents that answered.
+                QHash<QString, EngineIdentity> engineInfos;
+                const PhaseResult discovery = runPhase(
+                    sender, 3, targets, true, {}, true,
+                    QString::fromLatin1(kUnknownEngineOid), true);
+                if (discovery.aborted)
                 {
-                    if (aborting)
+                    aggregate(discovery);
+                    stop(true);
+                    return;
+                }
+                aggregate(discovery);
+
+                QVector<DiscoveryTargets::Target> realTargets;
+                QSet<QString> seenTargets;
+                for (const ReceivedReply &rec : discovery.replies)
+                {
+                    const QString key = TargetKey(rec.from, rec.scopeId);
+                    if (rec.reply.engineId.isEmpty() ||
+                        engineInfos.contains(key))
+                        continue;
+                    // RFC 3414 section 4: the authenticated follow-up
+                    // starts with boots/time zero; the agent's
+                    // notInTimeWindow Report supplies the current values
+                    // for the retry below.
+                    engineInfos.insert(
+                        key, EngineIdentity{rec.reply.engineId, 0, 0});
+                    if (!seenTargets.contains(key))
                     {
+                        seenTargets.insert(key);
+                        realTargets.append(DiscoveryTargets::Target{
+                            rec.from, rec.scopeId});
+                    }
+                    SendAgentInfo(rec.reply, rec.from.toString(),
+                                  rec.reply.version, port);
+                }
+
+                PhaseResult real;
+                if (!realTargets.isEmpty())
+                {
+                    real = runPhase(
+                        sender, 3, realTargets, false, engineInfos, false,
+                        QString::fromLatin1(kNotInTimeWindowOid), true);
+                    if (real.aborted)
+                    {
+                        aggregate(real);
                         stop(true);
                         return;
                     }
-                    // An address that cannot be probed is not a scan
-                    // failure (the old scanner's next_addr rule); it is
-                    // counted, so the end of the scan can say so.
-                    ++failed;
-                    if (first_error.isEmpty())
-                        first_error = tr("the request could not be built");
-                    continue;
-                }
+                    aggregate(real);
 
-                sockaddr_storage sa;
-                socklen_t sa_len = 0;
-                if (!FillSockaddr(target.address, port, target.scopeId,
-                                  &sa, &sa_len))
-                {
-                    ++failed;
-                    if (first_error.isEmpty())
-                        first_error = tr("unsupported address");
-                }
-                else
-                {
-                    const auto send = [&](NativeSocket s) {
-                        return SendDatagram(
-                            s, message.constData(), int(message.size()),
-                            reinterpret_cast<sockaddr *>(&sa), sa_len);
-                    };
-                    if (send(sender) >= 0)
-                        ++sent;
-                    else
+                    QVector<DiscoveryTargets::Target> syncTargets;
+                    QSet<QString> seenSync;
+                    for (const ReceivedReply &rec : real.replies)
                     {
-                        const int err = errno;
-                        // One more attempt on the same socket. A send can
-                        // fail because of what an earlier request left
-                        // behind on the socket (measured on macOS 27.3:
-                        // the first send of a pass fails with "Host is
-                        // down" although the address takes the request at
-                        // once), or because the address is being resolved
-                        // and the send ran out of its time (SetSendTimeout).
-                        // The second attempt shows which it is.
-                        if (send(sender) >= 0)
+                        if (rec.reply.report)
                         {
-                            ++sent;
-                            if (aborting)
+                            if (rec.reply.reportOid !=
+                                QLatin1String(kNotInTimeWindowOid))
+                                continue;
+                            const QString key =
+                                TargetKey(rec.from, rec.scopeId);
+                            const auto it = engineInfos.find(key);
+                            if (it == engineInfos.end())
+                                continue;
+                            it->engineBoots = rec.reply.engineBoots;
+                            it->engineTime = rec.reply.engineTime;
+                            if (!seenSync.contains(key))
                             {
-                                stop(true);
-                                return;
+                                seenSync.insert(key);
+                                syncTargets.append(DiscoveryTargets::Target{
+                                    rec.from, rec.scopeId});
                             }
-                            continue;
                         }
-
-                        // Not sent: counted, and named in the report. The
-                        // other addresses and passes still run. An
-                        // address without a device is not a failed send.
-                        if (IsUnreachableError(err))
-                            ++unreachable;
                         else
                         {
-                            ++failed;
-                            if (first_error.isEmpty())
-                                first_error =
-                                    QString::fromLocal8Bit(strerror(err));
+                            SendAgentInfo(rec.reply, rec.from.toString(),
+                                          rec.reply.version, port);
                         }
+                    }
+                    if (!syncTargets.isEmpty())
+                    {
+                        const PhaseResult retry = runPhase(
+                            sender, 3, syncTargets, false, engineInfos, false,
+                            QString::fromLatin1(kNotInTimeWindowOid), false);
+                        if (retry.aborted)
+                        {
+                            aggregate(retry);
+                            stop(true);
+                            return;
+                        }
+                        aggregate(retry);
+                        for (const ReceivedReply &rec : retry.replies)
+                            if (!rec.reply.report)
+                                SendAgentInfo(rec.reply, rec.from.toString(),
+                                              rec.reply.version, port);
                     }
                 }
 
-                if (aborting == true)
-                {
-                    stop(true);
-                    return;
-                }
-            }
-
-            // Now wait for the responses, one-second slices with a
-            // progress tick each (the old scanner's msec ladder). The
-            // slice is measured from the tick before it, not from the
-            // last reply, so a stream of replies cannot hold the pass
-            // open (and the bar) beyond its time.
-            QDeadlineTimer slice(1000);
-            for (int num_sec = 1;;)
-            {
-                fd_set readfds;
-                FD_ZERO(&readfds);
-                FD_SET(sender, &readfds);
-
-                struct timeval fd_timeout;
-                if (!slice.hasExpired())
-                {
-                    const qint64 remaining = slice.remainingTime();
-                    fd_timeout.tv_sec = time_t(remaining / 1000);
-                    // suseconds_t is POSIX; Winsock declares tv_usec as
-                    // a plain long, and every supported Windows long is
-                    // 32-bit.
-#ifdef _WIN32
-                    fd_timeout.tv_usec = long((remaining % 1000) * 1000);
-#else
-                    fd_timeout.tv_usec =
-                        suseconds_t((remaining % 1000) * 1000);
-#endif
-                }
+                const PhaseResult combined{
+                    discovery.sent + real.sent,
+                    discovery.failed + real.failed,
+                    discovery.unreachable + real.unreachable,
+                    !discovery.firstError.isEmpty() ? discovery.firstError
+                                                    : real.firstError,
+                    {}, false};
+                if (combined.sent == 0)
+                    notePass(pass_name, combined, combined.firstError);
                 else
                 {
-                    fd_timeout.tv_sec = 0;
-                    fd_timeout.tv_usec = 0;
+                    logPartial(pass_name, combined, combined.firstError,
+                               targets.size());
+                    if (realTargets.isEmpty())
+                        emit SignalLog(tr("Discovery: %1: no SNMPv3 agent "
+                                          "answered the discovery probe.")
+                                           .arg(pass_name));
                 }
-
-#ifdef _WIN32
-                const int nfound = select(0, &readfds, nullptr,
-                                          nullptr, &fd_timeout);
-#else
-                const int nfound = select(int(sender) + 1, &readfds,
-                                          nullptr, nullptr, &fd_timeout);
-#endif
-
-                if ((nfound > 0) && (FD_ISSET(sender, &readfds)))
-                {
-                    char buffer[65536];
-                    sockaddr_storage from;
-                    socklen_t from_len = sizeof(from);
-                    const int got = ReceiveDatagram(
-                        sender, buffer, int(sizeof(buffer)),
-                        reinterpret_cast<sockaddr *>(&from), &from_len);
-                    if (got > 0)
-                    {
-                        const QHostAddress fromAddress(
-                            reinterpret_cast<sockaddr *>(&from));
-                        DiscoveryWire::Reply reply;
-                        if (ParseOnGuiThread(QByteArray(buffer, int(got)),
-                                             &reply, aborting))
-                        {
-                            // Any answer that names an engine identity
-                            // teaches the v3 real form for next time.
-                            if (!reply.engineId.isEmpty())
-                                engineIds.insert(fromAddress.toString(),
-                                                 reply.engineId);
-                            SendAgentInfo(reply, fromAddress.toString(),
-                                          cur_version, port);
-                        }
-                    }
-                }
-
-                if (aborting == true)
-                {
-                    stop(true);
-                    return;
-                }
-
-                if (slice.hasExpired())
-                {
-                    Progress();
-                    if (num_sec >= sp.wait_time)
-                        break;
-                    num_sec++;
-                    slice.setDeadline(1000, Qt::CoarseTimer);
-                }
+                ++passes_completed;
+                continue;
             }
 
-            ++passes_total;
-            requests_sent += sent;
-            requests_failed += failed;
-            requests_unreachable += unreachable;
-            if (sent == 0)
+            PhaseResult result;
+            if (cur_version == 3)
+                result = runPhase(
+                    sender, 3, targets, true, {}, true,
+                    QString::fromLatin1(kUnknownEngineOid), true);
+            else
+                result = runPhase(sender, cur_version, targets, false, {},
+                                  false, QString(), true);
+            if (result.aborted)
             {
-                ++passes_not_sent;
-                notes << pass_name + QStringLiteral(": ") +
-                             (first_error.isEmpty()
-                                  ? (unreachable > 0
-                                         ? tr("no device answered the "
-                                              "address request")
-                                         : tr("nothing to send"))
-                                  : first_error);
+                aggregate(result);
+                stop(true);
+                return;
             }
-            else if (failed > 0)
-                emit SignalLog(tr("Discovery: %1: %2 of %3 requests could "
-                                  "not be sent (%4).")
-                                   .arg(pass_name)
-                                   .arg(failed)
-                                   .arg(targets.size())
-                                   .arg(first_error));
+            aggregate(result);
+            for (const ReceivedReply &rec : result.replies)
+                SendAgentInfo(rec.reply, rec.from.toString(),
+                              rec.reply.version, port);
+            if (result.sent == 0)
+                notePass(pass_name, result, result.firstError);
+            else
+                logPartial(pass_name, result, result.firstError,
+                           targets.size());
+            ++passes_completed;
         }
     }
 
     stop(false);
 }
-
 void Discovery::DisplayAgent(QStringList agent_info)
 {
     // Check if the agent already exists in the list
-    QList<QTreeWidgetItem *> laddr = 
-        s->MainUI()->DiscoveryOutput->findItems(agent_info[1], 
+    QList<QTreeWidgetItem *> laddr =
+        s->MainUI()->DiscoveryOutput->findItems(agent_info[1],
                                                 Qt::MatchExactly, 1);
 
-    // If it exists, add the new supported protocol to its list.
     if (!laddr.isEmpty())
     {
-        if (!((agent_info[2] == DISC_SNMP_V1) && 
-              strstr(laddr[0]->text(2).toLatin1().data(), DISC_SNMP_V1)) && 
-            !((agent_info[2] == DISC_SNMP_V2C) && 
-              strstr(laddr[0]->text(2).toLatin1().data(), DISC_SNMP_V2C)) && 
-            !((agent_info[2] == DISC_SNMP_V3) && 
-              strstr(laddr[0]->text(2).toLatin1().data(), DISC_SNMP_V3)))
-        laddr[0]->setText(2,  laddr[0]->text(2) + "/" + agent_info[2]);
+        QTreeWidgetItem *row = laddr[0];
+        // A later pass (or the authenticated follow-up after the v3
+        // discovery Report) may know fields the first answer left empty.
+        for (int column : {0, 3, 4, 5, 6})
+            if (!agent_info[column].isEmpty())
+                row->setText(column, agent_info[column]);
+
+        const QStringList protocols = row->text(2).split(QLatin1Char('/'));
+        if (!protocols.contains(agent_info[2]))
+            row->setText(2, row->text(2) + QLatin1Char('/') + agent_info[2]);
     }
     else
     {
@@ -1281,10 +1588,13 @@ void Discovery::Discover()
     // protocol passes, not the number of addresses probed. A "Local
     // subnet(s)" scan is one address from here; the worker takes its
     // addresses from DiscoveryTargets.
-    const int num_proto = (scan.use_v1?1:0)+(scan.use_v2c?1:0)+(scan.use_v3?1:0);
+    const int v3_phases = (scan.use_v3 && !scan.use_v3_probe) ? 2 : 1;
+    const int ticks_per_transport = scan.wait_time *
+        ((scan.use_v1 ? 1 : 0) + (scan.use_v2c ? 1 : 0) +
+         (scan.use_v3 ? v3_phases : 0));
 
-    s->MainUI()->DiscoveryProgress->setRange(0, 
-        num_transport*num_proto*scan.wait_time);
+    s->MainUI()->DiscoveryProgress->setRange(0,
+        num_transport*ticks_per_transport);
 
     dt->SetScan(scan);
     dt->start();

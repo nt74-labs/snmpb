@@ -6,53 +6,49 @@
 </head>
 <body>
 <h1>Descubrimiento</h1>
-<p class="purpose">Busque agentes SNMP en una red (mediante difusión local o
-en una subred) y vea qué versiones de protocolo responden; luego añádelos
-a la lista de perfiles de agentes.</p>
-<p><img src="images/DiscoveryTab.png" alt="La pestaña Descubrimiento con un análisis configurado"></p>
+<p class="purpose">Busque agentes SNMP en la red local o en un rango de direcciones, vea qué versiones de protocolo responden y luego añádalos a la lista de perfiles de agente.</p>
+<p><img src="images/DiscoveryTab.png" alt="La pestaña Descubrimiento con una exploración configurada"></p>
 
 <h2>Requisitos previos</h2>
-<p>Accesibilidad de la red que desea analizar y comunidades que
-aceptan los agentes (para el sondeo v1/v2c). El descubrimiento SNMPv3 envía una
-solicitud de descubrimiento no autenticada que los agentes responden con su
-engine ID.</p>
+<p>Accesibilidad de la red que desea explorar y comunidades que los agentes aceptan (para sondeo v1/v2c). El descubrimiento SNMPv3 envía la solicitud estándar de descubrimiento no autenticada del modelo de seguridad basado en usuarios (RFC 3414): un engine ID y un nombre de usuario vacíos, con una lista de enlaces de variables vacía. El agente responde con un Report que contiene su engine ID.</p>
 
 <h2>Procedimiento</h2>
 <ol>
-    <li>Abra la pestaña Descubrimiento (<em>Ver → Descubrimiento</em>).</li>
-    <li>Elija qué sondear: SNMPv1, SNMPv2c, SNMPv3 — el resultado
-    registra todas las versiones con las que haya respondido un agente.</li>
-    <li>Elija <em>Subred(es) local(es)</em> para sondear solo el segmento local
-    (un único datagrama de difusión y multidifusión, al que responde cada agente presente en él),
-    o <em>redes IP</em> para explorar un rango de direcciones. El tiempo de espera es
-    cuánto espera cada solicitud por una respuesta; los enlaces lentos necesitan
-    más.</li>
-    <li>Inicie la exploración. Los agentes encontrados aparecen en la lista de salida con
-    la dirección, las versiones a las que ha respondido y el sysName si el agente lo ha proporcionado.</li>
+    <li>Abra la pestaña Descubrimiento (<em>Ver - Descubrimiento</em>).</li>
+    <li>Elija qué sondear: SNMPv1, SNMPv2c, SNMPv3. El resultado registra todas las versiones a las que respondió un agente.</li>
+    <li>Elija <em>Subred(es) local(es)</em> para explorar redes conectadas directamente: para IPv4, se envía una solicitud a cada dirección host de las subredes IPv4 propias del equipo; para IPv6, se envía una solicitud a todos los nodos (ff02::1) por cada interfaz apta, indicando esa interfaz. Si las subredes IPv4 locales contienen más de 4096 direcciones host, o no se encuentra ninguna subred IPv4 local, se usa la dirección de difusión local y la pestaña Registro lo indica. Elija <em>Redes IP</em> para explorar un rango de direcciones explícito (hasta 4096 direcciones); use un rango manual para subredes enrutadas. El tiempo de espera es cuánto espera cada pasada del protocolo a recibir respuestas; los enlaces lentos necesitan más.</li>
+    <li>Mantenga marcada la casilla <em>Usar paquete de sondeo para SNMPv3</em> en el sondeo de descubrimiento no autenticado, o desmárquela para crear la solicitud SNMPv3 a partir de los ajustes USM del perfil seleccionado.</li>
+    <li>Inicie la exploración. La barra de progreso indica la pasada que está contando (familia de direcciones y versión de SNMP). Los agentes encontrados aparecen en la lista de salida con la dirección, las versiones respondidas y sysName cuando el agente lo proporcionó. La pestaña Registro informa del final de cada exploración, incluidas las pasadas cuyas solicitudes no se pudieron enviar y las solicitudes a direcciones inalcanzables; la línea bajo la barra indica el resultado y las pasadas no enviadas. <em>Interrumpir</em> detiene la exploración e informa de cuántas pasadas
+    se completaron.</li>
     <li>Seleccione entradas y elija <em>Añadir agente(s) a la lista de perfiles</em>
-    desde el menú de acciones — un perfil por agente, creado y escrito
-    a la vez (nombrado a partir de su dirección, clonado a partir de la configuración
-    del perfil de descubrimiento seleccionado).</li>
+    desde el menú de acciones. Se crea y escribe un perfil por agente al
+    instante, con el nombre de su dirección y clonado a partir de la
+    configuración del perfil de descubrimiento seleccionado.</li>
 </ol>
 
 <h2>Resultado</h2>
-<p>Perfiles para los agentes que ha elegido, listos en el cuadro de perfiles del Explorador de MIB.
-El descubrimiento nunca envía a un agente más solicitudes de sondeo que las previstas; no se escribe nada en los agentes.</p>
+<p>Perfiles para los agentes que eligió, listos en el cuadro de perfiles del MIB
+Explorer. El descubrimiento contacta con los agentes solo con las
+solicitudes de sondeo de solo lectura; no se escribe nada en los agentes.</p>
 
 <h2>Solución de problemas</h2>
 <ul>
-    <li>No se han encontrado agentes: el descubrimiento por difusión solo cubre el segmento
-    local — para otras subredes, escanee el rango; compruebe que los agentes
-    responden a la comunidad usada para el sondeo, ya que una comunidad incorrecta es
-    indistinguible del silencio (consulte
+    <li>No se han encontrado agentes: <em>Subred(es) local(es)</em> abarca solo subredes
+    conectadas directamente; para subredes enrutadas, explore un rango de direcciones. Compruebe que
+    los agentes responden a la comunidad utilizada para el sondeo, ya que una
+    comunidad incorrecta es indistinguible del silencio (véase
     <a href="troubleshooting.html">Solución de problemas</a>).</li>
-    <li>Respuestas parciales: el tiempo de espera determina cuánto espera cada sondeo;
-    auméntelo para segmentos lentos o remotos.</li>
+    <li>Solicitudes fallidas o pasadas no enviadas: la pestaña Registro indica el motivo
+    de cada pasada, como una solicitud que no se pudo construir, una dirección
+    no admitida o ningún dispositivo que responda a la solicitud de dirección. Aumente el tiempo de espera
+    para segmentos lentos o distantes.</li>
+    <li>Respuestas parciales: el tiempo de espera determina cuánto
+    espera cada pasada del protocolo; auméntelo para segmentos lentos o distantes.</li>
 </ul>
 
 <h2>Véase también</h2>
 <ul>
-    <li><a href="profiles.html">Perfiles y transportes de agentes</a></li>
+    <li><a href="profiles.html">Perfiles de agente y transportes</a></li>
     <li><a href="first-get.html">Su primer GET</a></li>
 </ul>
 </body>

@@ -20,6 +20,7 @@ private slots:
     void commandPartsKeepDirectArguments();
     void runsCommandWithJsonOnStdinAndEnvironment();
     void disabledHookRunsNothing();
+    void disablingHookDropsQueuedNotifications();
 };
 
 void TestTrapHook::payloadIsCompactJsonWithNewline()
@@ -119,6 +120,41 @@ void TestTrapHook::disabledHookRunsNothing()
     hook.Notify(QJsonObject());
     QTest::qWait(250);
     QVERIFY(!QFileInfo::exists(marker));
+#endif
+}
+
+void TestTrapHook::disablingHookDropsQueuedNotifications()
+{
+#ifdef Q_OS_WIN
+    QSKIP("shell script fixture is POSIX-only", );
+#else
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString script = dir.filePath(QStringLiteral("slow.sh"));
+    const QString marker = dir.filePath(QStringLiteral("runs.txt"));
+    QFile file(script);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write("#!/bin/sh\n"
+                       "printf 'run\\n' >> \"$1\"\n"
+                       "sleep 1\n") > 0);
+    file.close();
+    QVERIFY(QFile::setPermissions(script, QFileDevice::ReadOwner |
+                                              QFileDevice::WriteOwner |
+                                              QFileDevice::ExeOwner));
+
+    TrapHook hook;
+    hook.SetEnabled(true);
+    hook.SetCommand(QStringLiteral("/bin/sh %1 %2").arg(script, marker));
+    hook.Notify(QJsonObject());
+    hook.Notify(QJsonObject());
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(marker), 1000);
+
+    hook.SetEnabled(false);
+    QTest::qWait(1500);
+
+    QFile runs(marker);
+    QVERIFY(runs.open(QIODevice::ReadOnly));
+    QCOMPARE(runs.readAll().count('\n'), 1);
 #endif
 }
 

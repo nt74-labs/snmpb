@@ -102,6 +102,7 @@ private slots:
     void smiv1FileHasNoRoot();
     void oldRegexWouldHaveBoundTheWrongOid();
     void recursiveScanAndFolderMetadataAndShadowing();
+    void nestedSearchRootsDoNotDuplicateFiles();
 };
 
 void TestMibIndex::bindsTheModuleRootOid()
@@ -206,6 +207,29 @@ void TestMibIndex::recursiveScanAndFolderMetadataAndShadowing()
     }
     QVERIFY(sawSub);
     QVERIFY(sawDeep);
+}
+
+void TestMibIndex::nestedSearchRootsDoNotDuplicateFiles()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString root = dir.path();
+    QVERIFY(QDir(root).mkdir(QStringLiteral("vendor")));
+    const QString subPath = root + QStringLiteral("/vendor/VENDOR-MIB.my");
+
+    QByteArray sub = QByteArray(simpleModule);
+    sub.replace("TST-MIB", "VENDOR-MIB");
+    sub.replace("testModule", "vendorModule");
+    QFile file(subPath);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write(sub) > 0);
+    file.close();
+
+    MibIndex index;
+    index.Scan({root, root + QStringLiteral("/vendor")}, true);
+    QCOMPARE(index.Entries().size(), 1);
+    QCOMPARE(index.Entries().first().path, subPath);
+    QVERIFY(index.Entries().first().shadowedBy.isEmpty());
 }
 
 QTEST_MAIN(TestMibIndex)

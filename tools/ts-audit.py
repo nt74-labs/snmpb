@@ -3,29 +3,58 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Audit the translation catalogs.
 
-Two failure shapes have already shipped once each: lupdate expands a
-plural message into one <numerusform> per plural category of the locale,
-and an edit or a refill that stopped halfway leaves empty forms or
-unfinished strings behind - invisible until one locale renders the wrong
-plural at runtime. This audit fails the suite instead:
+Failure shapes that have already shipped or nearly shipped:
 
+  * lupdate expands a plural message into one <numerusform> per plural
+    category of the locale, and an edit or a refill that stopped halfway
+    leaves empty forms or unfinished strings behind;
+  * a new UI string lands in the source tree and the template, but the
+    localized catalogs are never updated, so the locales silently show
+    English (the 2.0.3 discovery strings landed this way).
+
+This audit fails the suite when:
+
+  * a localized catalog lacks a message that the template carries, or
+    still carries one the template dropped;
   * every plural message carries exactly nplurals forms for its locale,
     none empty;
   * no unfinished translation remains.
 
 The English reference catalog (snmpb_strings.ts) is intentionally
-all-unfinished and is not audited.
+all-unfinished and is not audited for translation content.
 """
 import glob
 import sys
 import xml.etree.ElementTree as ET
 
 NPLURALS = {"uk_UA": 3, "ru_RU": 3, "zh_CN": 1}
+TEMPLATE = "app/l10n/snmpb_strings.ts"
+
+
+def message_keys(path):
+    tree = ET.parse(path)
+    keys = set()
+    for ctx in tree.getroot().iter("context"):
+        context = ctx.findtext("name") or ""
+        for msg in ctx.iter("message"):
+            keys.add((context, msg.findtext("source") or ""))
+    return keys
+
 
 failed = False
+template_keys = message_keys(TEMPLATE)
 for path in sorted(glob.glob("app/l10n/snmpb.*_*.ts")):
     lang = path.split(".")[-2]
     n = NPLURALS.get(lang, 2)
+    keys = message_keys(path)
+    missing = template_keys - keys
+    extra = keys - template_keys
+    for context, source in sorted(missing):
+        print(f"{path}: missing message [{context}] {source[:60]!r}")
+        failed = True
+    for context, source in sorted(extra):
+        print(f"{path}: obsolete message [{context}] {source[:60]!r}")
+        failed = True
     tree = ET.parse(path)
     for ctx in tree.getroot().iter("context"):
         for msg in ctx.iter("message"):

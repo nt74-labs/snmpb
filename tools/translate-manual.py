@@ -9,6 +9,7 @@ Text nodes and translatable attributes (alt, title) are extracted with
 their markup context, translated in page-sized chunks, and reassembled;
 tags, href targets and image sources pass through untouched. Output:
 app/manual/l10n/<locale>/<page>.html, one images/ directory per locale
+(existing pages are skipped unless --force is passed)
 filled by tools/help-shots.sh runs (SNMPB_SHOTS).
 """
 import html.parser
@@ -174,15 +175,18 @@ def translate_page(lang, page):
 
 
 def main():
-    langs = sys.argv[1:] or sorted(tts.LANGS)
+    force = "--force" in sys.argv[1:]
+    langs = [a for a in sys.argv[1:] if not a.startswith("--")] \
+        or sorted(tts.LANGS)
     pages = sorted(p.name for p in MANUAL.glob("*.html"))
     for lang in langs:
         for page in pages:
             out_dir = OUT / lang
             out_dir.mkdir(parents=True, exist_ok=True)
             out_path = out_dir / page
-            if out_path.exists():
-                print(lang, page, "exists, skipping", flush=True)
+            if out_path.exists() and not force:
+                print(lang, page, "exists, skipping (use --force to rewrite)",
+                      flush=True)
                 continue
             translated = translate_page(lang, page)
             if translated is None:

@@ -63,7 +63,11 @@ inline QString BestNodeOid(const QString &input,
         if (candidate.isEmpty())
             continue;
         const bool exact = (oid == candidate);
-        const bool prefix = oid.size() > candidate.size() &&
+        // The iso root "1" prefixes every OID in the tree; matching it as a
+        // prefix would hide "No loaded MIB node matches" for unloaded modules.
+        // It is still a valid exact match when the user types "1".
+        const bool prefix = candidate != QLatin1String("1") &&
+                            oid.size() > candidate.size() &&
                             oid.startsWith(candidate) &&
                             oid.at(candidate.size()) == QLatin1Char('.');
         if ((exact || prefix) && candidate.size() > best.size())

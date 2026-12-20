@@ -171,7 +171,7 @@ makes every icon vanish without an error.
 
 ## Continuous integration
 
-The gates run on the maintainer's private GitLab repository
+The gates run on the maintainer's internal GitLab repository
 (`.gitlab-ci.yml`), on every push to `main` there; GitHub pull requests get
 no CI. The release workflow on GitHub is started by hand (see
 `docs/release.md`).

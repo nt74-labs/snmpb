@@ -435,6 +435,16 @@ target_link_libraries(tst_discoverytargets PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-discoverytargets COMMAND tst_discoverytargets)
 
+# Discovery wire: RFC 3414 v3 discovery probe layout and Report parsing.
+add_executable(tst_discoverywire unit/tst_discoverywire.cpp)
+target_link_libraries(tst_discoverywire PRIVATE
+    Qt6::Test
+    snmpb_netsnmpengine
+    snmpb_netsnmpruntime
+    SnmpB::netsnmp
+    SnmpB::warnings)
+add_test(NAME unit-discoverywire COMMAND tst_discoverywire)
+
 # The shipped tree has to be self-consistent: everything reachable from
 # mibs/CORE.list must be present and parseable.  A mangled or partially
 # installed tree is then a build failure rather than a user's unresolved node.

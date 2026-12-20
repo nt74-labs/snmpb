@@ -16,6 +16,7 @@ private slots:
     void bestNodeMatchesExactAndInstance();
     void bestNodeDoesNotMatchAcrossArcBoundary();
     void returnsEmptyWhenNothingMatches();
+    void rootAloneDoesNotMatchDescendants();
 };
 
 void TestMibOidUtil::normalizesLeadingDot()
@@ -89,6 +90,15 @@ void TestMibOidUtil::returnsEmptyWhenNothingMatches()
     QVERIFY(MibOidUtil::BestNodeOid(QStringLiteral("1.3.6.99"), candidates)
                 .isEmpty());
     QVERIFY(MibOidUtil::BestNodeOid(QString(), candidates).isEmpty());
+}
+
+void TestMibOidUtil::rootAloneDoesNotMatchDescendants()
+{
+    const QStringList candidates = {QStringLiteral("1")};
+    QVERIFY(MibOidUtil::BestNodeOid(QStringLiteral("1.3.6.1.4.1.99999.1"),
+                                    candidates).isEmpty());
+    QCOMPARE(MibOidUtil::BestNodeOid(QStringLiteral("1"), candidates),
+             QStringLiteral("1"));
 }
 
 QTEST_GUILESS_MAIN(TestMibOidUtil)

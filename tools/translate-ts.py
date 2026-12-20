@@ -18,8 +18,11 @@
 # same table ts-audit.py enforces; a refill that collapses them fails
 # the audit.
 #
-# Usage: tools/translate-ts.py [lang ...]   (default: all languages below)
-# Reads app/l10n/snmpb_strings.ts, writes app/l10n/snmpb.<locale>.ts.
+# Usage: tools/translate-ts.py [--force] [lang ...]
+# (default language list: all languages below). Without --force an existing
+# locale file is updated in place and only unfinished messages are sent to
+# the model; --force rebuilds the locale from the template.
+# Reads app/l10n/snmpb_strings.ts or the existing locale file, writes the locale.
 
 import concurrent.futures
 import json
@@ -277,15 +280,42 @@ def do_chunk(lang, pairs, template_path):
     return drafts
 
 
+def msg_needs_translation(msg, nplurals):
+    tr = msg.find("translation")
+    if tr is None:
+        return True
+    if tr.get("type") == "unfinished":
+        return True
+    if msg.get("numerus") == "yes":
+        forms = tr.findall("numerusform")
+        return (len(forms) != nplurals
+                or any(not (f.text or "").strip() for f in forms))
+    return not (tr.text or "").strip()
+
+
 def main():
-    langs = sys.argv[1:] or list(LANGS)
+    force = "--force" in sys.argv[1:]
+    langs = [a for a in sys.argv[1:] if not a.startswith("--")] or list(LANGS)
     template = "app/l10n/snmpb_strings.ts"
-    tree, items = load_template(template)
-    print(f"{len(items)} strings, {len(items) // CHUNK + 1} chunks",
-          flush=True)
 
     for lang in langs:
-        slots = expand(items, NPLURALS.get(lang, 2))
+        out = f"app/l10n/snmpb.{lang}.ts"
+        incremental = os.path.exists(out) and not force
+        source = out if incremental else template
+        tree, items = load_template(source)
+        nplurals = NPLURALS.get(lang, 2)
+        all_slots = expand(items, nplurals)
+        if incremental:
+            slots = [s for s in all_slots
+                     if msg_needs_translation(s[1], nplurals)]
+        else:
+            slots = all_slots
+        print(f"{lang}: {len(items)} strings, {len(slots)} slots to translate",
+              flush=True)
+        if not slots:
+            print(f"{lang}: nothing unfinished in {out}", flush=True)
+            continue
+
         chunks = [slots[i:i + CHUNK] for i in range(0, len(slots), CHUNK)]
         results = [None] * len(chunks)
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as ex:
@@ -296,13 +326,13 @@ def main():
                 done = sum(1 for r in results if r is not None)
                 print(f"{lang}: {done}/{len(chunks)} chunks", flush=True)
 
-        out = f"app/l10n/snmpb.{lang}.ts"
-        # Start from the template so locations stay identical. The slots
-        # reference the load-time tree; the file is written from THIS
-        # re-parse, so the writer walks the written tree's messages in
-        # order (identical to the template's) and consumes n slots per
-        # message -- one per numerus category.
-        ltree = ET.parse(template)
+        # Start from the locale tree in incremental mode so locations and
+        # reviewed translations stay untouched; --force starts from the
+        # template. The slots reference the load-time tree; the file is
+        # written from THIS re-parse, so the writer walks the written
+        # tree's messages in order and consumes n slots per message --
+        # one per numerus category.
+        ltree = ET.parse(source)
         root = ltree.getroot()
         root.set("language", lang)
         flat = [d for c in results for d in (c or [])]
@@ -312,7 +342,9 @@ def main():
             src = msg.findtext("source")
             if not src:
                 continue
-            n = NPLURALS.get(lang, 2) if msg.get("numerus") == "yes" else 1
+            n = nplurals if msg.get("numerus") == "yes" else 1
+            if incremental and not msg_needs_translation(msg, nplurals):
+                continue
             tr = msg.find("translation")
             if tr is None:
                 tr = ET.SubElement(msg, "translation")
@@ -343,7 +375,7 @@ def main():
                 if not tr.text:
                     tr.text = ""
         ltree.write(out, encoding="utf-8", xml_declaration=True)
-        print(f"{lang}: wrote {out} ({filled}/{len(items)} translated)",
+        print(f"{lang}: wrote {out} ({filled} translated, {len(items)} messages)",
               flush=True)
 
 

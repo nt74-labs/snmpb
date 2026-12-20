@@ -790,7 +790,10 @@
            <item row="0" column="2">
             <widget class="QLabel" name="DiscoveryLocal2">
              <property name="text">
-              <string notr="true">-&gt; own IPv4 subnets / FF02::1</string>
+              <string>-&gt; own IPv4 subnets / FF02::1</string>
+             </property>
+             <property name="buddy">
+              <cstring>DiscoveryLocal</cstring>
              </property>
             </widget>
            </item>

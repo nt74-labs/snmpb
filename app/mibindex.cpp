@@ -16,6 +16,7 @@
 #include <QObject>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSet>
 #include <QStandardPaths>
 
 #include <algorithm>
@@ -250,6 +251,10 @@ void MibIndex::Scan(const QStringList &directories, bool recursive)
 
     entries.clear();
     searchDirs = directories;
+    // Recursive roots can overlap (a search path inside another search
+    // path). QDirIterator descends each root independently, so without this
+    // dedup the same file is collected twice and shadows itself in Reindex().
+    QSet<QString> seen;
 
     for (const QString &dirPath : directories)
     {
@@ -284,6 +289,13 @@ void MibIndex::Scan(const QStringList &directories, bool recursive)
                 continue;
 
             const QString path = info.absoluteFilePath();
+            const QString canonical = info.canonicalFilePath();
+            const QString seenKey = canonical.isEmpty()
+                                        ? QDir::cleanPath(path)
+                                        : canonical;
+            if (seen.contains(seenKey))
+                continue;
+            seen.insert(seenKey);
             const qint64 stamp = info.lastModified().toMSecsSinceEpoch();
 
             const auto it = cached.constFind(path);

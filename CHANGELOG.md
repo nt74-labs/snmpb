@@ -4,6 +4,33 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+
+## [2.0.4] - 2026-12-20
+
+Hardening update to the 2.0.x line.
+
+### Fixed
+
+- Discovery: skip an address family whose socket could not be opened instead of using a bad handle, and treat a select error other than EINTR as the end of that pass.
+- Discovery: fall back to local broadcast when any eligible IPv4 subnet exceeds 4096 hosts, not only when the combined host list does; report no eligible IPv4 subnet separately from the size fallback.
+- Discovery: use the platform's last socket error (Winsock on Windows) for send failure classification and messages; retry keeps the final error.
+- Discovery: validate reply version, v3 msgID, request-id and Report counter; accept only usmStatsUnknownEngineIDs for discovery and usmStatsNotInTimeWindows for time sync, and keep correlation across broadcast replies.
+- Discovery: make the SNMPv3 probe follow RFC 3414 section 4: learn the engine identity and boots/time from the discovery Report, then send the authenticated GET with the learned identity and retry once after a time-window Report. Unique per-probe msgID and bounded positive request-id; context engine ID hex is decoded and defaults to the discovered engine.
+- Discovery: fix per-probe session-field leaks, default an invalid or empty profile port to 161, keep a typed IPv6 zone through the address cursor, and match returned varbinds by OID instead of position.
+- Discovery: count planned passes and requests across abort and report failed requests out of all attempts; report real progress for the two-phase SNMPv3 pass.
+- Notification hook: enforce the minimum start interval when the queue is idle and drop queued notifications when the hook is disabled.
+- Preferences: validate the notification command before writing any settings, so a rejected save leaves the trap port and transport values untouched.
+- MIB index: skip a file reached from two nested recursive search roots instead of indexing and shadowing it twice.
+- MIB Library: allow deleting modules that live in subfolders of the MIB collection when recursive search is enabled.
+- Go to OID: do not match the iso root as a prefix, so an unloaded one-arc OID reports that no loaded node matches.
+- Release metadata: synced `vcpkg.json` with the project version and refreshed the Homebrew cask.
+
+### Changed
+
+- Updated the built-in Discovery manual and its nine localized versions for the subnet sweep, per-interface IPv6, RFC 3414 discovery and scan reporting; updated all nine UI catalogs for the new strings.
+- `tools/ts-audit.py` now fails when a localized catalog is missing a template message or keeps an obsolete one.
+- Added `unit-discoverywire` coverage for the RFC 3414 probe layout, unique ids, Report parsing and malformed datagrams.
+
 ## [2.0.3] - 2026-12-20
 
 Bug-fix update to the 2.0.x line.

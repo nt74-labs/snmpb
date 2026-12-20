@@ -6,55 +6,74 @@
 </head>
 <body>
 <h1>Scoperta</h1>
-<p class="purpose">Trova gli agenti SNMP su una rete — tramite broadcast locale o
-attraverso una sottorete — e verifica a quali versioni di protocollo rispondono, quindi aggiungili
-all'elenco dei profili agente.</p>
+<p class="purpose">Trova gli agenti SNMP nella rete locale o in un intervallo di indirizzi,
+vedi a quali versioni del protocollo rispondono, poi aggiungili all'elenco
+dei profili agente.</p>
 <p><img src="images/DiscoveryTab.png" alt="La scheda Scoperta con una scansione configurata"></p>
 
 <h2>Prerequisiti</h2>
-<p>Raggiungibilità della rete che vuoi scansionare e delle community che gli
-agenti accettano (per il probing v1/v2c). La scoperta SNMPv3 invia una
-richiesta di scoperta non autenticata a cui gli agenti rispondono con la propria
-identità engine.</p>
+<p>Raggiungibilità della rete da scandire e community accettate dagli
+agenti (per il probing v1/v2c). La scoperta SNMPv3 invia la richiesta di
+scoperta standard non autenticata dello User-based Security Model (RFC 3414):
+un'identità engine e un nome utente vuoti, con un elenco di variable-bind vuoto.
+L'agente risponde con un Report che riporta la propria identità engine.</p>
 
 <h2>Procedura</h2>
 <ol>
-    <li>Apri la scheda Scoperta (<em>Visualizza → Scoperta</em>).</li>
-    <li>Scegli cosa sondare: SNMPv1, SNMPv2c, SNMPv3 — il risultato
+    <li>Apri la scheda Scoperta (<em>Visualizza - Scoperta</em>).</li>
+    <li>Scegli cosa interrogare: SNMPv1, SNMPv2c, SNMPv3. Il risultato
     registra ogni versione a cui un agente ha risposto.</li>
-    <li>Scegli <em>Subnet locale/i</em> per sondare solo il segmento locale
-    (un unico datagramma broadcast e multicast, ogni agente su di esso risponde),
-    oppure <em>Reti IP</em> per scansionare un intervallo di indirizzi. Il tempo di attesa indica
-    quanto tempo ogni richiesta attende una risposta; i collegamenti lenti ne richiedono
-    di più.</li>
-    <li>Avvia la scansione. Gli agenti trovati compaiono nell'elenco dei risultati con
-    indirizzo, versioni a cui ha risposto e sysName, se fornito dall'agente.</li>
-    <li>Seleziona le voci e scegli <em>Aggiungi agente/i all'elenco dei profili</em>
-    dal menu azioni — un profilo per agente, creato e scritto
-    in un'unica operazione (denominato in base al suo indirizzo, clonato dalle impostazioni
-    del profilo di discovery selezionato).</li>
+    <li>Scegli <em>Subnet locali</em> per scandire le reti direttamente connesse:
+    per IPv4, una richiesta va a ogni indirizzo host delle subnet IPv4 del
+    computer; per IPv6, una richiesta all-nodes (ff02::1) viene inviata su ogni
+    interfaccia idonea con il nome dell'interfaccia. Se le subnet IPv4 locali
+    contengono più di 4096 indirizzi host, o non viene trovata alcuna subnet IPv4
+    locale, si usa l'indirizzo broadcast locale e la scheda Log lo indica. Scegli
+    <em>Reti IP</em> per scandire un intervallo di indirizzi esplicito (fino a 4096
+    indirizzi); usa un intervallo manuale per subnet instradate. Il tempo di
+    attesa è quanto ogni passata del protocollo attende le risposte; i collegamenti
+    lenti richiedono di più.</li>
+    <li>Mantieni <em>Usa pacchetto probe per SNMPv3</em> selezionato per la
+    sonda di scoperta non autenticata, oppure deselezionalo per costruire la richiesta SNMPv3
+    dalle impostazioni USM del profilo selezionato.</li>
+    <li>Avvia la scansione. La barra di avanzamento indica la passata che sta contando
+    (famiglia di indirizzi e versione SNMP). Gli agenti trovati compaiono nell'elenco
+    di output con indirizzo, versioni a cui hanno risposto e sysName, se l'agente
+    lo ha fornito. La scheda Log segnala la fine di ogni scansione, comprese
+    le passate le cui richieste non sono state inviate e le richieste a indirizzi
+    non raggiungibili; la riga sotto la barra indica il risultato e le eventuali passate non
+    inviate. <em>Interrompi</em> interrompe la scansione e riporta quante passate
+    sono state completate.</li>
+    <li>Seleziona le voci e scegli <em>Aggiungi agenti all'elenco dei profili</em>
+    dal menu Azioni. Viene creato e scritto subito un profilo per ogni agente,
+    denominato in base al suo indirizzo e clonato dalle impostazioni del profilo
+    di rilevamento selezionato.</li>
 </ol>
 
 <h2>Risultato</h2>
 <p>Profili per gli agenti scelti, pronti nella casella dei profili del MIB
-Explorer. Il rilevamento non contatta mai un agente con più richieste di
-sondaggio; nulla viene scritto negli agenti.</p>
+Explorer. Il rilevamento contatta gli agenti solo con richieste di sondaggio
+in sola lettura; nulla viene scritto negli agenti.</p>
 
 <h2>Risoluzione dei problemi</h2>
 <ul>
-    <li>Nessun agente trovato: il rilevamento broadcast copre solo il segmento
-locale — per altre sottoreti scansionare l'intervallo; verificare che gli agenti
-rispondano alla community usata per il sondaggio, poiché una community errata è
-indistinguibile dal silenzio (vedere
-<a href="troubleshooting.html">Risoluzione dei problemi</a>).</li>
-    <li>Risposte parziali: il tempo di attesa determina quanto attende ogni sondaggio;
-aumentarlo per segmenti lenti o distanti.</li>
+    <li>Nessun agente trovato: <em>Subnet locali</em> copre solo subnet
+    collegate direttamente; per subnet instradate scansiona un intervallo di indirizzi. Verifica che
+    gli agenti rispondano alla community usata per il sondaggio, poiché una
+    community errata è indistinguibile dal silenzio (vedere
+    <a href="troubleshooting.html">Risoluzione dei problemi</a>).</li>
+    <li>Richieste fallite o passate non inviate: la scheda Log indica il motivo
+    di ogni passata, ad esempio una richiesta che non è stato possibile costruire, un indirizzo
+    non supportato o nessun dispositivo che risponda alla richiesta di indirizzo. Aumenta il tempo di attesa
+    per segmenti lenti o distanti.</li>
+    <li>Risposte parziali: il tempo di attesa stabilisce quanto a lungo attende
+    ogni passata del protocollo; aumentalo per segmenti lenti o distanti.</li>
 </ul>
 
 <h2>Vedi anche</h2>
 <ul>
-    <li><a href="profiles.html">Profili degli agenti e trasporti</a></li>
-    <li><a href="first-get.html">La tua prima GET</a></li>
+    <li><a href="profiles.html">Profili agente e trasporti</a></li>
+    <li><a href="first-get.html">Il tuo primo GET</a></li>
 </ul>
 </body>
 </html>

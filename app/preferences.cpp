@@ -281,13 +281,6 @@ bool Preferences::Save()
         return false;
     }
 
-    QSettings settings;
-
-    // Save preferences
-    settings.setValue("network/trapport4", trapport4);
-    settings.setValue("network/trapport6", trapport6);
-    settings.setValue("network/enableipv4", enableipv4);
-    settings.setValue("network/enableipv6", enableipv6);
 
     // Notification command is validated before anything is written; an
     // enabled but empty command would be silently dead.
@@ -298,6 +291,14 @@ bool Preferences::Save()
                                 "or clear the checkbox."));
         return false;
     }
+
+    QSettings settings;
+
+    // Save preferences
+    settings.setValue("network/trapport4", trapport4);
+    settings.setValue("network/trapport6", trapport6);
+    settings.setValue("network/enableipv4", enableipv4);
+    settings.setValue("network/enableipv6", enableipv6);
 
     settings.setValue("ui/expandtrapbinding", expandtrapbinding);
     settings.setValue("misc/showagentname", showagentname);

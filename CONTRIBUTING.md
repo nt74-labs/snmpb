@@ -55,7 +55,7 @@ compatible with GPL-2.0-or-later (see `docs/adr/0003`).
 - [ ] no vendored third-party source added
 
 GitHub pull requests get no CI; the build gates run on the maintainer's
-private GitLab pipeline and the release workflow is dispatched by hand.
+internal GitLab pipeline and the release workflow is dispatched by hand.
 
 ## Review
 

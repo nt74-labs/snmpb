@@ -3,38 +3,39 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="191" />
+        <location filename="../agent.cpp" line="213" />
+        <location filename="../agent.cpp" line="214" />
         <source>not listening</source>
         <translation>未监听</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="192" />
+        <location filename="../agent.cpp" line="215" />
         <source>reception disabled: %1</source>
         <translation>接收已禁用：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="194" />
+        <location filename="../agent.cpp" line="217" />
         <source>listening on %1</source>
         <translation>正在 %1 上监听</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="215" />
-        <location filename="../agent.cpp" line="216" />
+        <location filename="../agent.cpp" line="238" />
+        <location filename="../agent.cpp" line="239" />
         <source>Rejected</source>
         <translation>已拒绝</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="217" />
+        <location filename="../agent.cpp" line="240" />
         <source>Unknown</source>
         <translation>未知</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="228" />
+        <location filename="../agent.cpp" line="251" />
         <source>Notification rejected: %1</source>
         <translation>通知被拒绝：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="326" />
+        <location filename="../agent.cpp" line="350" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -45,16 +46,16 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
 SNMPv3 请求仍可正常工作；计数器从零开始，因此，记住此客户端的代理可能会返回 NotInTimeWindow，直到重新学习此客户端为止。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="335" />
-        <location filename="../agent.cpp" line="353" />
-        <location filename="../agent.cpp" line="364" />
-        <location filename="../agent.cpp" line="721" />
-        <location filename="../agent.cpp" line="1917" />
+        <location filename="../agent.cpp" line="359" />
+        <location filename="../agent.cpp" line="377" />
+        <location filename="../agent.cpp" line="388" />
+        <location filename="../agent.cpp" line="745" />
+        <location filename="../agent.cpp" line="1942" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="345" />
+        <location filename="../agent.cpp" line="369" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -65,7 +66,7 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
 请修复该目录的权限。没有该计数器，代理在重启后可能会将此客户端的请求当作重放而拒绝。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="358" />
+        <location filename="../agent.cpp" line="382" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
@@ -74,285 +75,285 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 SNMPv1 和 v2c 不受影响；在修复此问题之前，SNMPv3 请求将失败。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="383" />
-        <location filename="../agent.cpp" line="397" />
+        <location filename="../agent.cpp" line="407" />
+        <location filename="../agent.cpp" line="421" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation>无法加载 USM 用户文件 %1（%2）。在重新输入用户之前，SNMPv3 请求将因 Unknown SecurityName 而失败。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="741" />
-        <location filename="../agent.cpp" line="1918" />
+        <location filename="../agent.cpp" line="765" />
+        <location filename="../agent.cpp" line="1943" />
         <source>The OID of this request is not valid: %1</source>
         <translation>此请求的 OID 无效：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="751" />
+        <location filename="../agent.cpp" line="775" />
         <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation>TLS 配置文件“%1”要求使用 SNMPv3 (TSM)。请为此代理选择 SNMPv3。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="785" />
+        <location filename="../agent.cpp" line="809" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
         <translation>无法使用配置文件“%1”的 TLS 设置：%2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="902" />
+        <location filename="../agent.cpp" line="926" />
         <source>Could not send the %1 request: %2</source>
         <translation>无法发送 %1 请求：%2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1709" />
-        <location filename="../agent.cpp" line="1943" />
+        <location filename="../agent.cpp" line="1734" />
+        <location filename="../agent.cpp" line="1968" />
         <source>Query started</source>
         <translation>查询已开始</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1743" />
+        <location filename="../agent.cpp" line="1768" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation>完成：1 个请求，1 个对象 — 只有一个对象且其下无内容，因此使用了 GET。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1331" />
+        <location filename="../agent.cpp" line="1356" />
         <source>The response contained no variable bindings</source>
         <translation>响应中没有任何变量绑定</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1528" />
+        <location filename="../agent.cpp" line="1553" />
         <source>OID not increasing: the walk stopped at %1</source>
         <translation>OID 未递增：遍历在 %1 处停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1568" />
+        <location filename="../agent.cpp" line="1593" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation>在 %1 个请求、%2 个对象后停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1570" />
+        <location filename="../agent.cpp" line="1595" />
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation>完成：%1 个请求，%2 个对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="648" />
+        <location filename="../agent.cpp" line="672" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation>未构建请求：无法使用当前代理配置文件（请参见刚才显示的消息）。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="670" />
+        <location filename="../agent.cpp" line="694" />
         <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
         <translation>代理配置文件“%1”已不存在。请重新添加它，或从轮询中移除此序列。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="815" />
+        <location filename="../agent.cpp" line="839" />
         <source>The agent did not answer: %1</source>
         <translation>代理未响应：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="829" />
+        <location filename="../agent.cpp" line="853" />
         <source>The agent refused the request: %1</source>
         <translation>代理拒绝了请求：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="852" />
+        <location filename="../agent.cpp" line="876" />
         <source>End of MIB View</source>
         <translation>MIB 视图结束</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1037" />
+        <location filename="../agent.cpp" line="1061" />
         <source>INFORM not answered: %1</source>
         <translation>INFORM 未得到应答：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1653" />
+        <location filename="../agent.cpp" line="1678" />
         <source>%1: %2 %3, %4/s, %5 s</source>
         <translation>%1：%2 %3，%4/秒，%5 秒</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1660" />
+        <location filename="../agent.cpp" line="1685" />
         <source> - large result, Esc stops it</source>
         <translation> - 结果较多，按 Esc 可停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2222" />
+        <location filename="../agent.cpp" line="2247" />
         <source>Could not read the table: could not send %1</source>
         <translation>无法读取表：无法发送 %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2486" />
+        <location filename="../agent.cpp" line="2511" />
         <source>Collecting</source>
         <translation>收集中</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2487" />
+        <location filename="../agent.cpp" line="2512" />
         <source>rows</source>
         <translation>行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2518" />
+        <location filename="../agent.cpp" line="2543" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation>在 %1 个请求、%2 行后停止</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1138" />
-        <location filename="../agent.cpp" line="1150" />
-        <location filename="../agent.cpp" line="1173" />
+        <location filename="../agent.cpp" line="1163" />
+        <location filename="../agent.cpp" line="1175" />
+        <location filename="../agent.cpp" line="1198" />
         <source>Loading %1…</source>
         <translation>正在加载 %1…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1286" />
-        <location filename="../agent.cpp" line="2191" />
+        <location filename="../agent.cpp" line="1311" />
+        <location filename="../agent.cpp" line="2216" />
         <source>Transport error: %1</source>
         <translation>传输错误：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1461" />
+        <location filename="../agent.cpp" line="1486" />
         <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>在 %1 处及其下无任何对象；代理的下一个对象是 %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1491" />
+        <location filename="../agent.cpp" line="1516" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation> — %1 是标量的节点；其实例为 %1.0</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1495" />
+        <location filename="../agent.cpp" line="1520" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation> — %1 是 %2 节点，不是实例；请使用 Get Next、Bulk 或 Walk 到达其下的实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1500" />
+        <location filename="../agent.cpp" line="1525" />
         <source>table</source>
         <translation>表</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1502" />
+        <location filename="../agent.cpp" line="1527" />
         <source>table column</source>
         <translation>表列</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1503" />
+        <location filename="../agent.cpp" line="1528" />
         <source>group</source>
         <translation>组</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1538" />
+        <location filename="../agent.cpp" line="1563" />
         <source>Walking</source>
         <translation>遍历中</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1539" />
+        <location filename="../agent.cpp" line="1564" />
         <source>objects</source>
         <translation>个对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1561" />
+        <location filename="../agent.cpp" line="1586" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>完成：0 个对象：代理在 %1 处及其下未返回任何内容。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1563" />
+        <location filename="../agent.cpp" line="1588" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>完成：0 个对象：%1。</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1577" />
+        <location filename="../agent.cpp" line="1602" />
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation>，已合并 %1 个重复 OID</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1397" />
+        <location filename="../agent.cpp" line="1422" />
         <source>Set finished: %1 object(s)</source>
         <translation>设置完成：%1 个对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1399" />
+        <location filename="../agent.cpp" line="1424" />
         <source>Set failed: %1</source>
         <translation>设置失败：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2078" />
+        <location filename="../agent.cpp" line="2103" />
         <source>Aborting: the selection is not a table or a row</source>
         <translation>正在中止：所选内容不是表或行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2089" />
+        <location filename="../agent.cpp" line="2114" />
         <source>Aborting: the table has no row</source>
         <translation>正在中止：该表没有行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2113" />
+        <location filename="../agent.cpp" line="2138" />
         <source>Instance</source>
         <translation>实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2114" />
+        <location filename="../agent.cpp" line="2139" />
         <source>Collecting table objects…</source>
         <translation>正在收集表对象…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2331" />
+        <location filename="../agent.cpp" line="2356" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>OID 未递增：代理再次返回了 %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2425" />
-        <location filename="../agent.cpp" line="2453" />
+        <location filename="../agent.cpp" line="2450" />
+        <location filename="../agent.cpp" line="2478" />
         <source>not available</source>
         <translation>不可用</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2410" />
+        <location filename="../agent.cpp" line="2435" />
         <source>Could not read the table: %1</source>
         <translation>无法读取表：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1271" />
-        <location filename="../agent.cpp" line="2182" />
+        <location filename="../agent.cpp" line="1296" />
+        <location filename="../agent.cpp" line="2207" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation>超时：%1 在 %2 秒 × %3 次重试后无响应</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1290" />
-        <location filename="../agent.cpp" line="2193" />
+        <location filename="../agent.cpp" line="1315" />
+        <location filename="../agent.cpp" line="2218" />
         <source>No response received: %1</source>
         <translation>未收到响应：%1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2512" />
+        <location filename="../agent.cpp" line="2537" />
         <source>Finished: %1 row(s)</source>
         <translation>完成：%1 行</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2579" />
+        <location filename="../agent.cpp" line="2604" />
         <source>Select the table instance to query</source>
         <translation>选择要查询的表实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2702" />
+        <location filename="../agent.cpp" line="2727" />
         <source>Type the table instance to query</source>
         <translation>输入要查询的表实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2709" />
+        <location filename="../agent.cpp" line="2734" />
         <source>Type an Instance</source>
         <translation>输入实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="846" />
-        <location filename="../agent.cpp" line="1386" />
-        <location filename="../agent.cpp" line="1473" />
+        <location filename="../agent.cpp" line="870" />
+        <location filename="../agent.cpp" line="1411" />
+        <location filename="../agent.cpp" line="1498" />
         <source>No Such Object</source>
         <translation>无此对象</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="849" />
-        <location filename="../agent.cpp" line="1388" />
-        <location filename="../agent.cpp" line="1475" />
+        <location filename="../agent.cpp" line="873" />
+        <location filename="../agent.cpp" line="1413" />
+        <location filename="../agent.cpp" line="1500" />
         <source>No Such Instance</source>
         <translation>无此实例</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2586" />
+        <location filename="../agent.cpp" line="2611" />
         <source>Select Instance</source>
         <translation>选择实例</translation>
     </message>
@@ -1411,22 +1412,22 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>BasicMibView</name>
     <message>
-        <location filename="../mibview.cpp" line="105" />
+        <location filename="../mibview.cpp" line="107" />
         <source>Expand</source>
         <translation>展开</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="108" />
+        <location filename="../mibview.cpp" line="110" />
         <source>Collapse</source>
         <translation>折叠</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="111" />
+        <location filename="../mibview.cpp" line="113" />
         <source>Find</source>
         <translation>查找</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="420" />
+        <location filename="../mibview.cpp" line="469" />
         <source>Operations</source>
         <translation>操作</translation>
     </message>
@@ -1434,92 +1435,214 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../discovery.cpp" line="378" />
+        <location filename="../discovery.cpp" line="503" />
         <source>&amp;Add agent(s) to profile list</source>
         <translation>&amp;将代理添加到配置文件列表</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../discovery.cpp" line="1312" />
+        <source>Aborted: %n device(s) found</source>
+        <translation><numerusform>已中止：找到 %n 台设备</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../discovery.cpp" line="1313" />
+        <source>Finished: %n device(s) found</source>
+        <translation><numerusform>已完成：找到 %n 台设备</numerusform></translation>
+    </message>
     <message>
-        <location filename="../discovery.cpp" line="795" />
+        <location filename="../discovery.cpp" line="1315" />
+        <source>; %1 of %2 passes not sent (see Log)</source>
+        <translation>；%1/%2 轮未发送（参见日志）</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1329" />
         <source>Actions</source>
         <translation>动作</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="876" />
+        <location filename="../discovery.cpp" line="1410" />
         <source>Agent profile</source>
         <translation>代理配置文件</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="877" />
+        <location filename="../discovery.cpp" line="1411" />
         <source>Select a valid agent profile before starting a discovery</source>
         <translation>启动发现前请选择有效的代理配置文件</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="925" />
+        <location filename="../discovery.cpp" line="1460" />
         <source>"From" address</source>
         <translation>“From”地址</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="926" />
-        <location filename="../discovery.cpp" line="939" />
+        <location filename="../discovery.cpp" line="1461" />
+        <location filename="../discovery.cpp" line="1474" />
         <source>Invalid Address: %1</source>
         <translation>无效地址：%1</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="938" />
+        <location filename="../discovery.cpp" line="1473" />
         <source>"To" address</source>
         <translation>“To”地址</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="953" />
+        <location filename="../discovery.cpp" line="1488" />
         <source>IP version mismatch</source>
         <translation>IP 版本不匹配</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="954" />
+        <location filename="../discovery.cpp" line="1489" />
         <source>IP address version mismatch: %1 -&gt; %2</source>
         <translation>IP 地址版本不匹配：%1 -&gt; %2</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="967" />
-        <location filename="../discovery.cpp" line="993" />
+        <location filename="../discovery.cpp" line="1502" />
+        <location filename="../discovery.cpp" line="1528" />
         <source>IP transport</source>
         <translation>IP 传输</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="968" />
+        <location filename="../discovery.cpp" line="1503" />
         <source>IPv4 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>已指定 IPv4 地址，但传输不可用（请参见“选项”菜单-&gt;“首选项”-&gt;“传输”）</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="982" />
-        <location filename="../discovery.cpp" line="1020" />
+        <location filename="../discovery.cpp" line="1517" />
+        <location filename="../discovery.cpp" line="1555" />
         <source>Invalid address range</source>
         <translation>无效地址范围</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="983" />
+        <location filename="../discovery.cpp" line="1518" />
         <source>'To address' must be greater than 'From address'</source>
         <translation>“To”地址必须大于“From”地址</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="994" />
+        <location filename="../discovery.cpp" line="1529" />
         <source>IPv6 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>已指定 IPv6 地址，但传输不可用（参见“选项”菜单-&gt;“首选项”-&gt;“传输”）</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="1021" />
+        <location filename="../discovery.cpp" line="1556" />
         <source>'To address' must be greater than 'From address' with a range no larger than 2^64 addresses</source>
         <translation>“结束地址”必须大于“起始地址”，且范围不得超过 2^64 个地址</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="1036" />
+        <location filename="../discovery.cpp" line="1571" />
         <source>Discovery range too large</source>
         <translation>发现范围过大</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="1037" />
+        <location filename="../discovery.cpp" line="1572" />
         <source>The selected range covers %1 addresses; the limit is %2. Narrow the range and try again.</source>
         <translation>所选范围包含 %1 个地址；上限为 %2。请缩小范围后重试。</translation>
+    </message>
+</context>
+<context>
+    <name>DiscoveryThread</name>
+    <message>
+        <location filename="../discovery.cpp" line="644" />
+        <source>Discovery: no network socket could be opened (%1).</source>
+        <translation>发现：无法打开网络套接字（%1）。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="647" />
+        <source>Discovery could not start: no network socket could be opened.</source>
+        <translation>无法启动发现：无法打开网络套接字。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="659" />
+        <source>Discovery: pass not sent: %1</source>
+        <translation>发现：未发送轮次：%1</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="661" />
+        <source>Discovery: %1 of %2 requests could not be sent.</source>
+        <translation>发现：%2 个请求中有 %1 个无法发送。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="666" />
+        <source>Discovery: %1 requests went to addresses at which no device answered the address request.</source>
+        <translation>发现：%1 个请求发往的地址没有设备响应地址请求。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="671" />
+        <source>Discovery aborted: %1 of %2 passes completed.</source>
+        <translation>发现已中止：已完成 %1/%2 轮。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="675" />
+        <source>Discovery finished: %1 addresses per pass; %2 of %3 passes sent.</source>
+        <translation>发现完成：每轮 %1 个地址；已发送 %2/%3 轮。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="740" />
+        <source>the SNMPv3 engine identity is not known</source>
+        <translation>SNMPv3 引擎标识未知</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="763" />
+        <source>the request could not be built</source>
+        <translation>无法构建请求</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="774" />
+        <source>unsupported address</source>
+        <translation>不支持的地址</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="952" />
+        <source>no device answered the address request</source>
+        <translation>没有设备响应地址请求</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="953" />
+        <source>nothing to send</source>
+        <translation>没有可发送的内容</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="960" />
+        <source>Discovery: %1: %2 of %3 requests could not be sent (%4).</source>
+        <translation>发现：%1：%2/%3 个请求无法发送（%4）。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="997" />
+        <source>Discovery: no %1 socket could be opened; that address family is skipped.</source>
+        <translation>发现：无法打开 %1 套接字；跳过该地址族。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="999" />
+        <location filename="../discovery.cpp" line="1055" />
+        <location filename="../discovery.cpp" line="1084" />
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="999" />
+        <location filename="../discovery.cpp" line="1055" />
+        <location filename="../discovery.cpp" line="1084" />
+        <source>IPv6</source>
+        <translation>IPv6</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1020" />
+        <source>Discovery: the local IPv4 subnets hold more than %1 host addresses; the local broadcast address is used instead.</source>
+        <translation>发现：本地 IPv4 子网包含的主机地址超过 %1 个；改用本地广播地址。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1027" />
+        <source>Discovery: no eligible local IPv4 subnet was found; the local broadcast address is used instead.</source>
+        <translation>发现：未找到符合条件的本地 IPv4 子网；改用本地广播地址。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1032" />
+        <source>Discovery: no eligible IPv6 interface was found; IPv6 is skipped.</source>
+        <translation>发现：未找到符合条件的 IPv6 接口；跳过 IPv6。</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1202" />
+        <source>Discovery: %1: no SNMPv3 agent answered the discovery probe.</source>
+        <translation>发现：%1：没有 SNMPv3 代理响应发现探测。</translation>
     </message>
 </context>
 <context>
@@ -1609,24 +1732,25 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <location filename="../manualhelp.cpp" line="46" />
         <location filename="../manualhelp.cpp" line="47" />
         <location filename="../manualhelp.cpp" line="48" />
+        <location filename="../manualhelp.cpp" line="49" />
         <source>How to</source>
         <translation>操作指南</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="49" />
         <location filename="../manualhelp.cpp" line="50" />
         <location filename="../manualhelp.cpp" line="51" />
         <location filename="../manualhelp.cpp" line="52" />
+        <location filename="../manualhelp.cpp" line="53" />
         <source>Reference</source>
         <translation>参考</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="53" />
+        <location filename="../manualhelp.cpp" line="54" />
         <source>Troubleshooting</source>
         <translation>故障排除</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="54" />
+        <location filename="../manualhelp.cpp" line="55" />
         <source>Terminology</source>
         <translation>术语</translation>
     </message>
@@ -1719,47 +1843,47 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>本地子网</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="800" />
+        <location filename="../mainw.ui" line="803" />
         <source>IP networks</source>
         <translation>IP 网络</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="823" />
+        <location filename="../mainw.ui" line="826" />
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="828" />
+        <location filename="../mainw.ui" line="831" />
         <source>Address/Port</source>
         <translation>地址/端口</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="833" />
+        <location filename="../mainw.ui" line="836" />
         <source>Protocol</source>
         <translation>协议</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="843" />
+        <location filename="../mainw.ui" line="846" />
         <source>Contact Person</source>
         <translation>联系人</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="848" />
+        <location filename="../mainw.ui" line="851" />
         <source>System Location</source>
         <translation>系统位置</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="853" />
+        <location filename="../mainw.ui" line="856" />
         <source>System Description</source>
         <translation>系统描述</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="870" />
+        <location filename="../mainw.ui" line="873" />
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="887" />
+        <location filename="../mainw.ui" line="890" />
         <source>Scan</source>
         <translation>扫描</translation>
     </message>
@@ -1812,528 +1936,533 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>发现代理设置</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="838" />
+        <location filename="../mainw.ui" line="793" />
+        <source>-&gt; own IPv4 subnets / FF02::1</source>
+        <translation>-&gt; 本机 IPv4 子网 / FF02::1</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="841" />
         <source>Uptime</source>
         <translation>运行时间</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="912" />
+        <location filename="../mainw.ui" line="915" />
         <source>Trap Receiver</source>
         <translation>Trap 接收器</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="955" />
+        <location filename="../mainw.ui" line="958" />
         <source>Trap log</source>
         <translation>Trap 日志</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="976" />
+        <location filename="../mainw.ui" line="979" />
         <source>#</source>
         <translation>#</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="981" />
+        <location filename="../mainw.ui" line="984" />
         <source>Date</source>
         <translation>日期</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="986" />
+        <location filename="../mainw.ui" line="989" />
         <source>Time</source>
         <translation>时间</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="991" />
+        <location filename="../mainw.ui" line="994" />
         <source>Timestamp</source>
         <translation>时间戳</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="996" />
+        <location filename="../mainw.ui" line="999" />
         <source>Notification Type</source>
         <translation>通知类型</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1001" />
+        <location filename="../mainw.ui" line="1004" />
         <source>Message Type</source>
         <translation>消息类型</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1006" />
+        <location filename="../mainw.ui" line="1009" />
         <source>Version</source>
         <translation>版本</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1011" />
+        <location filename="../mainw.ui" line="1014" />
         <source>Agent Address</source>
         <translation>代理地址</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1016" />
+        <location filename="../mainw.ui" line="1019" />
         <source>Agent Port</source>
         <translation>代理端口</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1346" />
+        <location filename="../mainw.ui" line="1350" />
         <source>&amp;Settings</source>
         <translation>设置(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1353" />
+        <location filename="../mainw.ui" line="1357" />
         <source>&amp;Language</source>
         <translation>语言(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1358" />
+        <location filename="../mainw.ui" line="1362" />
         <source>&amp;Bookmarks</source>
         <translation>书签(&amp;B)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1365" />
+        <location filename="../mainw.ui" line="1369" />
         <source>Po&amp;lls</source>
         <translation>轮询(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1396" />
+        <location filename="../mainw.ui" line="1400" />
         <source>&amp;New MIB Module…</source>
         <translation>新建 MIB 模块(&amp;N)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1411" />
+        <location filename="../mainw.ui" line="1415" />
         <source>&amp;Open MIB Module…</source>
         <translation>打开 MIB 模块(&amp;O)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1426" />
+        <location filename="../mainw.ui" line="1430" />
         <source>&amp;Save</source>
         <translation>保存(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1441" />
+        <location filename="../mainw.ui" line="1445" />
         <source>Save &amp;As…</source>
         <translation>另存为(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1456" />
+        <location filename="../mainw.ui" line="1460" />
         <source>Export &amp;Traps…</source>
         <translation>导出 Trap(&amp;T)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1501" />
+        <location filename="../mainw.ui" line="1505" />
         <source>&amp;About SnmpB</source>
         <translation>关于 SnmpB(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1512" />
+        <location filename="../mainw.ui" line="1516" />
         <source>&amp;Reload MIB Index</source>
         <translation>重新加载 MIB 索引(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1515" />
+        <location filename="../mainw.ui" line="1519" />
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1518" />
+        <location filename="../mainw.ui" line="1522" />
         <source>Re-read the MIB search paths and rebuild the MIB tree</source>
         <translation>重新读取 MIB 搜索路径并重建 MIB 树</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1523" />
+        <location filename="../mainw.ui" line="1527" />
         <source>&amp;Import MIBs…</source>
         <translation>导入 MIB(&amp;I)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1526" />
+        <location filename="../mainw.ui" line="1530" />
         <source>Ctrl+I</source>
         <translation>Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1529" />
+        <location filename="../mainw.ui" line="1533" />
         <source>Copy vendor MIB files into the library and load them</source>
         <translation>将厂商 MIB 文件复制到库中并加载</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1534" />
+        <location filename="../mainw.ui" line="1538" />
         <source>MIB &amp;Library</source>
         <translation>MIB 库(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1537" />
+        <location filename="../mainw.ui" line="1541" />
         <source>List every indexed MIB module</source>
         <translation>列出每个已索引的 MIB 模块</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1542" />
+        <location filename="../mainw.ui" line="1546" />
         <source>&amp;Check Syntax</source>
         <translation>检查语法(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1545" />
+        <location filename="../mainw.ui" line="1549" />
         <source>Run the structural checks and list every finding</source>
         <translation>运行结构检查并列出所有发现项</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1550" />
+        <location filename="../mainw.ui" line="1554" />
         <source>&amp;Format Document</source>
         <translation>格式化文档(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1553" />
+        <location filename="../mainw.ui" line="1557" />
         <source>Re-indent the module the way the RFCs lay it out</source>
         <translation>按 RFC 的布局重新缩进模块</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1562" />
+        <location filename="../mainw.ui" line="1566" />
         <source>&amp;Verify MIB Syntax</source>
         <translation>验证 MIB 语法(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1565" />
+        <location filename="../mainw.ui" line="1569" />
         <source>Ctrl+Shift+V</source>
         <translation>Ctrl+Shift+V</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1570" />
+        <location filename="../mainw.ui" line="1574" />
         <source>&amp;Extract MIB Module from RFC…</source>
         <translation>从 RFC 提取 MIB 模块(&amp;E)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1575" />
+        <location filename="../mainw.ui" line="1579" />
         <source>&amp;Agent Profiles…</source>
         <translation>代理配置文件(&amp;A)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1580" />
+        <location filename="../mainw.ui" line="1584" />
         <source>&amp;MIB Tree</source>
         <translation>MIB 树(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1585" />
+        <location filename="../mainw.ui" line="1589" />
         <source>MIB M&amp;odules</source>
         <translation>MIB 模块(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1590" />
+        <location filename="../mainw.ui" line="1594" />
         <source>MIB &amp;Editor</source>
         <translation>MIB 编辑器(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1595" />
+        <location filename="../mainw.ui" line="1599" />
         <source>&amp;Discovery</source>
         <translation>发现(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1600" />
+        <location filename="../mainw.ui" line="1604" />
         <source>Trap &amp;Receiver</source>
         <translation>Trap 接收器(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1605" />
+        <location filename="../mainw.ui" line="1609" />
         <source>&amp;Log</source>
         <translation>日志(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1625" />
+        <location filename="../mainw.ui" line="1629" />
         <source>&amp;Polls</source>
         <translation>轮询(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1640" />
+        <location filename="../mainw.ui" line="1644" />
         <source>E&amp;xpand All</source>
         <translation>全部展开(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1645" />
+        <location filename="../mainw.ui" line="1649" />
         <source>&amp;Collapse All</source>
         <translation>全部折叠(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1650" />
+        <location filename="../mainw.ui" line="1654" />
         <source>&amp;Keyboard Shortcuts</source>
         <translation>键盘快捷键(&amp;K)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1660" />
+        <location filename="../mainw.ui" line="1664" />
         <source>About &amp;Qt</source>
         <translation>关于 Qt(&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1665" />
+        <location filename="../mainw.ui" line="1669" />
         <source>SNMPv3 &amp;USM Profiles…</source>
         <extracomment>"USM Profiles" are just accounts, username-password pairs</extracomment>
         <translation>SNMPv3 USM 配置文件(&amp;U)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1683" />
+        <location filename="../mainw.ui" line="1687" />
         <source>&amp;Preferences…</source>
         <translation>首选项(&amp;P)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1688" />
+        <location filename="../mainw.ui" line="1692" />
         <source>&amp;Go to Line…</source>
         <translation>转到行(&amp;G)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1703" />
+        <location filename="../mainw.ui" line="1707" />
         <source>Find in Results</source>
         <translation>在结果中查找</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1706" />
+        <location filename="../mainw.ui" line="1710" />
         <source>Ctrl+Shift+F</source>
         <translation>Ctrl+Shift+F</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1715" />
+        <location filename="../mainw.ui" line="1719" />
         <source>&amp;Find…</source>
         <translation>查找(&amp;F)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1727" />
+        <location filename="../mainw.ui" line="1731" />
         <source>&amp;Replace…</source>
         <translation>替换(&amp;R)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1735" />
+        <location filename="../mainw.ui" line="1739" />
         <source>Find &amp;Next</source>
         <translation>查找下一个(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1738" />
+        <location filename="../mainw.ui" line="1742" />
         <source>Find Next</source>
         <translation>查找下一个</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1749" />
+        <location filename="../mainw.ui" line="1758" />
         <source>&amp;Multiple Variable Bindings…</source>
         <translation>多个变量绑定(&amp;M)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1757" />
+        <location filename="../mainw.ui" line="1766" />
         <source>&amp;Stop Walk</source>
         <translation>停止遍历(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1047" />
+        <location filename="../mainw.ui" line="1050" />
         <source>Trap content</source>
         <translation>Trap 内容</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1093" />
+        <location filename="../mainw.ui" line="1096" />
         <source>Trap info</source>
         <translation>Trap 信息</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1129" />
+        <location filename="../mainw.ui" line="1132" />
         <source>Log</source>
         <translation>日志</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1167" />
+        <location filename="../mainw.ui" line="1170" />
         <source>Enable SNMP stack logging</source>
         <translation>启用 SNMP 协议栈日志记录</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1180" />
+        <location filename="../mainw.ui" line="1183" />
         <source>Logging levels</source>
         <translation>日志级别</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1201" />
+        <location filename="../mainw.ui" line="1204" />
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1214" />
+        <location filename="../mainw.ui" line="1217" />
         <source>Warning</source>
         <translation>警告</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1227" />
+        <location filename="../mainw.ui" line="1230" />
         <source>Event</source>
         <translation>事件</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1240" />
+        <location filename="../mainw.ui" line="1243" />
         <source>Info</source>
         <translation>信息</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1253" />
+        <location filename="../mainw.ui" line="1256" />
         <source>Debug</source>
         <translation>调试</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1303" />
+        <location filename="../mainw.ui" line="1306" />
         <source>&amp;Edit</source>
         <translation>&amp;编辑</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1315" />
+        <location filename="../mainw.ui" line="1318" />
         <source>&amp;View</source>
         <translation>&amp;查看</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1329" />
+        <location filename="../mainw.ui" line="1333" />
         <source>&amp;Operations</source>
         <translation>&amp;操作</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1372" />
+        <location filename="../mainw.ui" line="1376" />
         <source>&amp;Help</source>
         <translation>&amp;帮助</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1334" />
+        <location filename="../mainw.ui" line="1338" />
         <source>&amp;Tools</source>
         <translation>&amp;工具</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1292" />
+        <location filename="../mainw.ui" line="1295" />
         <source>&amp;File</source>
         <translation>&amp;文件</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1399" />
+        <location filename="../mainw.ui" line="1403" />
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1402" />
+        <location filename="../mainw.ui" line="1406" />
         <source>Ctrl+N</source>
         <translation>Ctrl+N</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1414" />
+        <location filename="../mainw.ui" line="1418" />
         <source>Open</source>
         <translation>打开</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1417" />
+        <location filename="../mainw.ui" line="1421" />
         <source>Ctrl+O</source>
         <translation>Ctrl+O</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1429" />
+        <location filename="../mainw.ui" line="1433" />
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1432" />
+        <location filename="../mainw.ui" line="1436" />
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1444" />
+        <location filename="../mainw.ui" line="1448" />
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1459" />
+        <location filename="../mainw.ui" line="1463" />
         <source>Export Traps</source>
         <translation>导出 Trap</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1471" />
+        <location filename="../mainw.ui" line="1475" />
         <source>Export &amp;Query Results…</source>
         <translation>导出查询结果(&amp;Q)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1474" />
+        <location filename="../mainw.ui" line="1478" />
         <source>Export Query Results</source>
         <translation>导出查询结果</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1486" />
+        <location filename="../mainw.ui" line="1490" />
         <source>E&amp;xit</source>
         <translation>退出(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1489" />
+        <location filename="../mainw.ui" line="1493" />
         <source>Exit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1504" />
+        <location filename="../mainw.ui" line="1508" />
         <source>About</source>
         <translation>关于</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1610" />
+        <location filename="../mainw.ui" line="1614" />
         <source>&amp;Watches</source>
         <translation>&amp;监视</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1615" />
+        <location filename="../mainw.ui" line="1619" />
         <source>&amp;Bookmark This OID…</source>
         <translation>&amp;收藏此 OID…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1620" />
+        <location filename="../mainw.ui" line="1624" />
         <source>&amp;Manage Bookmarks…</source>
         <translation>&amp;管理书签…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1630" />
+        <location filename="../mainw.ui" line="1634" />
         <source>&amp;Create Poll…</source>
         <translation>&amp;创建轮询…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1635" />
+        <location filename="../mainw.ui" line="1639" />
         <source>&amp;Manage Polls…</source>
         <translation>&amp;管理轮询…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1655" />
+        <location filename="../mainw.ui" line="1659" />
         <source>&amp;Manual</source>
         <translation>&amp;手册</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1670" />
+        <location filename="../mainw.ui" line="1674" />
         <source>SnmpB Agent &amp;Simulator…</source>
         <translation>SnmpB 代理 &amp;模拟器…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1678" />
+        <location filename="../mainw.ui" line="1682" />
         <source>Listen for &amp;Traps</source>
         <translation>监听 &amp;Trap</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1700" />
+        <location filename="../mainw.ui" line="1704" />
         <source>Find in Res&amp;ults…</source>
         <translation>在结果中查找(&amp;U)…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1730" />
+        <location filename="../mainw.ui" line="1734" />
         <source>Ctrl+R</source>
         <translation>Ctrl+R</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1691" />
+        <location filename="../mainw.ui" line="1695" />
         <source>Ctrl+G</source>
         <translation>Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1718" />
+        <location filename="../mainw.ui" line="1722" />
         <source>Ctrl+F</source>
         <translation>Ctrl+F</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1741" />
+        <location filename="../mainw.ui" line="1745" />
         <source>Find next</source>
         <translation>查找下一个</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1744" />
+        <location filename="../mainw.ui" line="1748" />
         <source>F3</source>
         <translation>F3</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1760" />
+        <location filename="../mainw.ui" line="1769" />
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
     <message>
-        <location filename="../src/app/mainw.ui" line="1750" />
+        <location filename="../mainw.ui" line="1753" />
         <source>Go to &amp;OID…</source>
         <translation>转到 &amp;OID…</translation>
     </message>
@@ -2341,32 +2470,32 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>ManualBrowser</name>
     <message>
-        <location filename="../manualhelp.cpp" line="216" />
+        <location filename="../manualhelp.cpp" line="218" />
         <source>SnmpB Manual</source>
         <translation>SnmpB 手册</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="233" />
+        <location filename="../manualhelp.cpp" line="235" />
         <source>Back</source>
         <translation>返回</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="240" />
+        <location filename="../manualhelp.cpp" line="242" />
         <source>Go back one page</source>
         <translation>返回上一页</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="246" />
+        <location filename="../manualhelp.cpp" line="248" />
         <source>Forward</source>
         <translation>前进</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="250" />
+        <location filename="../manualhelp.cpp" line="252" />
         <source>Go forward one page</source>
         <translation>前进一页</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="310" />
+        <location filename="../manualhelp.cpp" line="312" />
         <source>Contents</source>
         <translation>目录</translation>
     </message>
@@ -3197,256 +3326,256 @@ Replace it?</source>
 <context>
     <name>MibLibrary</name>
     <message>
-        <location filename="../miblibrary.cpp" line="65" />
+        <location filename="../miblibrary.cpp" line="99" />
         <source>Filter by module, file or path…</source>
         <translation>按模块、文件或路径筛选…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="68" />
+        <location filename="../miblibrary.cpp" line="102" />
         <source>Loaded only</source>
         <translation>仅显示已加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="86" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Module</source>
         <translation>模块</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="86" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>State</source>
         <translation>状态</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="86" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="86" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Revision</source>
         <translation>修订</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="87" />
+        <location filename="../miblibrary.cpp" line="121" />
         <source>File</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="112" />
+        <location filename="../miblibrary.cpp" line="146" />
         <source>New…</source>
         <translation>新建…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="113" />
+        <location filename="../miblibrary.cpp" line="147" />
         <source>Create a new MIB module in the MIB editor</source>
         <translation>在 MIB 编辑器中新建 MIB 模块</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="114" />
+        <location filename="../miblibrary.cpp" line="148" />
         <source>Import…</source>
         <translation>导入…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="115" />
+        <location filename="../miblibrary.cpp" line="149" />
         <source>Add MIB files to the library</source>
         <translation>将 MIB 文件添加到库</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="116" />
+        <location filename="../miblibrary.cpp" line="150" />
         <source>Load</source>
         <translation>加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="117" />
+        <location filename="../miblibrary.cpp" line="151" />
         <source>Compile the module and load it again at every start</source>
         <translation>编译模块并在每次启动时重新加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="118" />
+        <location filename="../miblibrary.cpp" line="152" />
         <source>Unload</source>
         <translation>卸载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="119" />
+        <location filename="../miblibrary.cpp" line="153" />
         <source>Remove the module from the loaded set</source>
         <translation>从已加载集合中移除模块</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="120" />
+        <location filename="../miblibrary.cpp" line="154" />
         <source>Edit</source>
         <translation>编辑</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="121" />
+        <location filename="../miblibrary.cpp" line="155" />
         <source>Open the module's file in the MIB editor</source>
         <translation>在 MIB 编辑器中打开模块文件</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="125" />
+        <location filename="../miblibrary.cpp" line="159" />
         <source>Show in Folder</source>
         <translation>在文件夹中显示</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="126" />
+        <location filename="../miblibrary.cpp" line="160" />
         <source>Open the folder that contains the file in the system file manager</source>
         <translation>在系统文件管理器中打开包含该文件的文件夹</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="128" />
+        <location filename="../miblibrary.cpp" line="162" />
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="129" />
+        <location filename="../miblibrary.cpp" line="163" />
         <source>Move the file to the trash and unload the module</source>
         <translation>将文件移到回收站并卸载模块</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="198" />
+        <location filename="../miblibrary.cpp" line="235" />
         <source>Error</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="207" />
+        <location filename="../miblibrary.cpp" line="244" />
         <source>Shadowed</source>
         <translation>被遮蔽</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="212" />
+        <location filename="../miblibrary.cpp" line="249" />
         <source>Not loaded</source>
         <translation>未加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="217" />
+        <location filename="../miblibrary.cpp" line="254" />
         <source>Loaded</source>
         <translation>已加载</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="222" />
+        <location filename="../miblibrary.cpp" line="259" />
         <source>Loaded (dependency)</source>
         <translation>已加载（依赖）</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="227" />
+        <location filename="../miblibrary.cpp" line="264" />
         <source>Pending</source>
         <translation>待处理</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="231" />
+        <location filename="../miblibrary.cpp" line="268" />
         <source>Not a MIB</source>
         <translation>非 MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="235" />
+        <location filename="../miblibrary.cpp" line="272" />
         <source>Available</source>
         <translation>可用</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="274" />
+        <location filename="../miblibrary.cpp" line="327" />
         <source>Not in use: the module is already defined by %1, which comes earlier on the MIB search path.</source>
         <translation>未使用：该模块已由 MIB 搜索路径中更靠前的 %1 定义。</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="308" />
+        <location filename="../miblibrary.cpp" line="364" />
         <source>%1 modules indexed, %2 loaded, %3 with errors</source>
         <translation>已索引 %1 个模块，已加载 %2 个，%3 个有错误</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="313" />
+        <location filename="../miblibrary.cpp" line="369" />
         <source> · %1 shadowed</source>
         <translation> · %1 个被遮蔽</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="315" />
+        <location filename="../miblibrary.cpp" line="371" />
         <source> · %1 MIB paths</source>
         <translation> · %1 个 MIB 路径</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="317" />
+        <location filename="../miblibrary.cpp" line="373" />
         <source> · collection: %1</source>
         <translation> · 集合：%1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="320" />
+        <location filename="../miblibrary.cpp" line="378" />
         <source>MIB collection: %1</source>
         <translation>MIB 集合：%1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="323" />
+        <location filename="../miblibrary.cpp" line="381" />
         <source>%1 MIB search paths:</source>
         <translation>%1 个 MIB 搜索路径：</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="406" />
+        <location filename="../miblibrary.cpp" line="475" />
         <source>&lt;b&gt;Language:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;语言：&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="408" />
+        <location filename="../miblibrary.cpp" line="477" />
         <source>&lt;b&gt;Last revision:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;最后修订：&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="409" />
+        <location filename="../miblibrary.cpp" line="478" />
         <source>&lt;b&gt;Size:&lt;/b&gt; %1 bytes</source>
         <translation>&lt;b&gt;大小：&lt;/b&gt; %1 字节</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="411" />
+        <location filename="../miblibrary.cpp" line="480" />
         <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(not in use)&lt;/span&gt;</source>
         <translation>&lt;b&gt;被以下项遮蔽：&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;（未使用）&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="414" />
+        <location filename="../miblibrary.cpp" line="483" />
         <source>&lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</source>
         <translation>&lt;b style='color:%1;'&gt;错误：&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="416" />
+        <location filename="../miblibrary.cpp" line="485" />
         <source>&lt;b style='color:%1;'&gt;Not loaded:&lt;/b&gt; %2</source>
         <translation>&lt;b style='color:%1;'&gt;未加载：&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="436" />
+        <location filename="../miblibrary.cpp" line="505" />
         <source>Missing imports: %1. The module cannot compile until they are in the library; use Import to add them.</source>
         <translation>缺少导入：%1。在它们加入库之前，模块无法编译；请使用“导入”添加。</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="457" />
+        <location filename="../miblibrary.cpp" line="526" />
         <source>Load the module to read its DESCRIPTION.</source>
         <translation>加载模块以读取其 DESCRIPTION。</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="496" />
+        <location filename="../miblibrary.cpp" line="565" />
         <source>Edit MIB</source>
         <translation>编辑 MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="497" />
+        <location filename="../miblibrary.cpp" line="566" />
         <source>The file does not exist any more:
 %1</source>
         <translation>文件已不存在：
 %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../miblibrary.cpp" line="530" />
+        <location filename="../miblibrary.cpp" line="599" />
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>已有 %n 个模块设置为在每次启动时加载。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="562" />
+        <location filename="../miblibrary.cpp" line="631" />
         <source>%1 (required by %2)</source>
         <translation>%1（%2 需要）</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="568" />
+        <location filename="../miblibrary.cpp" line="637" />
         <source>Unload MIB</source>
         <translation>卸载 MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="569" />
+        <location filename="../miblibrary.cpp" line="638" />
         <source>%1
 
 Unload the modules that import it first.</source>
@@ -3455,14 +3584,14 @@ Unload the modules that import it first.</source>
 请先卸载导入它的模块。</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="618" />
-        <location filename="../miblibrary.cpp" line="647" />
-        <location filename="../miblibrary.cpp" line="669" />
+        <location filename="../miblibrary.cpp" line="692" />
+        <location filename="../miblibrary.cpp" line="721" />
+        <location filename="../miblibrary.cpp" line="743" />
         <source>Delete MIB</source>
         <translation>删除 MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="619" />
+        <location filename="../miblibrary.cpp" line="693" />
         <source>These modules are not in your MIB collection, so their files are left alone:
 
 %1
@@ -3475,28 +3604,28 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 使用“卸载”停止编译某个模块，或导入一个副本——集合中的同名文件会遮蔽随附文件。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../miblibrary.cpp" line="637" />
+        <location filename="../miblibrary.cpp" line="711" />
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>要将 %n 个模块文件移至回收站吗？</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="643" />
+        <location filename="../miblibrary.cpp" line="717" />
         <source>These modules import what you are deleting:
 %1</source>
         <translation>以下模块导入了您正在删除的内容：
 %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="670" />
+        <location filename="../miblibrary.cpp" line="744" />
         <source>These files could not be moved to the trash:
 %1</source>
         <translation>以下文件无法移至回收站：
 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/miblibrary.cpp" line="374" />
+        <location filename="../miblibrary.cpp" line="375" />
         <source> · including subfolders</source>
         <translation> · 包括子文件夹</translation>
     </message>
@@ -3504,51 +3633,51 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 <context>
     <name>MibModule</name>
     <message>
-        <location filename="../mibmodule.cpp" line="60" />
+        <location filename="../mibmodule.cpp" line="61" />
         <source>line %1: %2</source>
         <translation>第 %1 行：%2</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="64" />
+        <location filename="../mibmodule.cpp" line="65" />
         <source>ERROR(%1) loading %2: %3</source>
         <translation>加载 %2 时出错(%1)：%3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibmodule.cpp" line="478" />
+        <location filename="../mibmodule.cpp" line="495" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>先重试 %n 个模块，再处理其余模块：编译器只会在全新树中读取它们。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="554" />
+        <location filename="../mibmodule.cpp" line="571" />
         <source>No file on the MIB search paths declares %1.</source>
         <translation>MIB 搜索路径中没有任何文件声明 %1。</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="556" />
+        <location filename="../mibmodule.cpp" line="573" />
         <source>The MIB compiler read %1 but produced no module for it. This MIB may need a different net-snmp version.</source>
         <translation>MIB 编译器读取了 %1，但未为其生成模块。此 MIB 可能需要不同的 net-snmp 版本。</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="560" />
+        <location filename="../mibmodule.cpp" line="577" />
         <source>%1 is no longer on disk. Remove the module, or import the file again.</source>
         <translation>%1 已不在磁盘上。请移除该模块，或重新导入该文件。</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="564" />
+        <location filename="../mibmodule.cpp" line="581" />
         <source>Error: `%1` cannot be loaded: %2</source>
         <translation>错误：无法加载 `%1`：%2</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="703" />
+        <location filename="../mibmodule.cpp" line="720" />
         <source>Unknown OID %1
 Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>未知 OID %1
 是否尝试加载定义此 OID 的 MIB 模块 %2？</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="702" />
+        <location filename="../mibmodule.cpp" line="719" />
         <source>SnmpB automatic MIB loading</source>
         <translation>SnmpB 自动加载 MIB</translation>
     </message>
@@ -3670,84 +3799,84 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibView</name>
     <message>
-        <location filename="../mibview.cpp" line="438" />
+        <location filename="../mibview.cpp" line="487" />
         <source>Walk</source>
         <translation>遍历</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="443" />
-        <location filename="../mibview.cpp" line="711" />
+        <location filename="../mibview.cpp" line="492" />
+        <location filename="../mibview.cpp" line="760" />
         <source>Get</source>
         <translation>获取</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="445" />
-        <location filename="../mibview.cpp" line="454" />
-        <location filename="../mibview.cpp" line="463" />
+        <location filename="../mibview.cpp" line="494" />
+        <location filename="../mibview.cpp" line="503" />
+        <location filename="../mibview.cpp" line="512" />
         <source>Prompt for Instance…</source>
         <translation>提示输入实例…</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="461" />
-        <location filename="../mibview.cpp" line="720" />
+        <location filename="../mibview.cpp" line="510" />
+        <location filename="../mibview.cpp" line="769" />
         <source>GETBULK</source>
         <translation>GETBULK</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="470" />
+        <location filename="../mibview.cpp" line="519" />
         <source>Set…</source>
         <translation>设置…</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="477" />
+        <location filename="../mibview.cpp" line="526" />
         <source>Multiple Varbinds…</source>
         <translation>多个变量绑定…</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="479" />
+        <location filename="../mibview.cpp" line="528" />
         <source>Add to Watches</source>
         <translation>添加到监视列表</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="484" />
+        <location filename="../mibview.cpp" line="533" />
         <source>Pin this object's instance in the watch list (a scalar is read in one GET)</source>
         <translation>将此对象的实例固定到监视列表（标量通过一次 GET 读取）</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="752" />
+        <location filename="../mibview.cpp" line="801" />
         <source>Edit MIB File</source>
         <translation>编辑 MIB 文件</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="753" />
+        <location filename="../mibview.cpp" line="802" />
         <source>Show MIB File in Folder</source>
         <translation>在文件夹中显示 MIB 文件</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="448" />
-        <location filename="../mibview.cpp" line="457" />
-        <location filename="../mibview.cpp" line="466" />
+        <location filename="../mibview.cpp" line="497" />
+        <location filename="../mibview.cpp" line="506" />
+        <location filename="../mibview.cpp" line="515" />
         <source>Select Instance</source>
         <translation>选择实例</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="452" />
-        <location filename="../mibview.cpp" line="715" />
+        <location filename="../mibview.cpp" line="501" />
+        <location filename="../mibview.cpp" line="764" />
         <source>Get Next</source>
         <translation>获取下一个</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="472" />
+        <location filename="../mibview.cpp" line="521" />
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="474" />
+        <location filename="../mibview.cpp" line="523" />
         <source>Table View</source>
         <translation>表格视图</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="697" />
+        <location filename="../mibview.cpp" line="746" />
         <source>Operations</source>
         <translation>操作</translation>
     </message>
@@ -3755,7 +3884,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibViewLoader</name>
     <message>
-        <location filename="../mibview.cpp" line="843" />
+        <location filename="../mibview.cpp" line="892" />
         <source>Tree view rebuilt in %1 ms (%2 modules compiled in %3 ms).</source>
         <translation>树视图已在 %1 ms 内重建（%2 个模块在 %3 ms 内编译完成）。</translation>
     </message>
@@ -4259,129 +4388,129 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>启用 Internet 协议版本 6 (IPv6)</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="165" />
+        <location filename="../preferences.ui" line="172" />
         <source>Automatic MIB loading on walk</source>
         <translation>遍历时自动加载 MIB</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="186" />
+        <location filename="../preferences.ui" line="193" />
         <source>Enable</source>
         <translation>启用</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="193" />
+        <location filename="../preferences.ui" line="200" />
         <source>Enable and prompt for loading</source>
         <translation>启用并在加载时提示</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="200" />
+        <location filename="../preferences.ui" line="207" />
         <source>Disable</source>
         <translation>禁用</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="223" />
+        <location filename="../preferences.ui" line="230" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;MIB Tree Properties&lt;/span&gt;</source>
         <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;MIB 树属性&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="275" />
+        <location filename="../preferences.ui" line="282" />
         <source>Reset to defaults</source>
         <translation>重置为默认值</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="286" />
+        <location filename="../preferences.ui" line="293" />
         <source>MIB Module Search Paths</source>
         <translation>MIB 模块搜索路径</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="297" />
+        <location filename="../preferences.ui" line="304" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Modules Properties&lt;/span&gt;</source>
         <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;模块属性&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="304" />
+        <location filename="../preferences.ui" line="311" />
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="315" />
+        <location filename="../preferences.ui" line="322" />
         <source>Add</source>
         <translation>添加</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="330" />
+        <location filename="../preferences.ui" line="344" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Traps Properties&lt;/span&gt;</source>
         <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Trap 属性&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="353" />
+        <location filename="../preferences.ui" line="367" />
         <source>Trap listening ports</source>
         <translation>Trap 监听端口</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="387" />
+        <location filename="../preferences.ui" line="401" />
         <source>IPv4 port number</source>
         <translation>IPv4 端口号</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="411" />
+        <location filename="../preferences.ui" line="425" />
         <source>IPv6 port number</source>
         <translation>IPv6 端口号</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="425" />
+        <location filename="../preferences.ui" line="439" />
         <source>Display</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="446" />
+        <location filename="../preferences.ui" line="460" />
         <source>Show agent hostname (DNS resolve)</source>
         <translation>显示代理主机名（DNS 解析）</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="453" />
+        <location filename="../preferences.ui" line="467" />
         <source>Always expand trap content bindings</source>
         <translation>始终展开 Trap 内容绑定</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="88" />
+        <location filename="../preferences.cpp" line="90" />
         <source>Transport</source>
         <translation>传输</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="90" />
+        <location filename="../preferences.cpp" line="92" />
         <source>MIB Tree</source>
         <translation>MIB 树</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="92" />
+        <location filename="../preferences.cpp" line="94" />
         <source>Modules</source>
         <translation>模块</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="94" />
+        <location filename="../preferences.cpp" line="96" />
         <source>Traps</source>
         <translation>Trap</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="210" />
+        <location filename="../preferences.cpp" line="228" />
         <source>Restart needed</source>
         <translation>需要重启</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="211" />
+        <location filename="../preferences.cpp" line="229" />
         <source>SnmpB transport protocol has changed.
 Please restart SnmpB for the changes to take effect.</source>
         <translation>SnmpB 传输协议已更改。
 请重启 SnmpB 以使更改生效。</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="258" />
+        <location filename="../preferences.cpp" line="276" />
         <source>MIB Paths</source>
         <translation>MIB 路径</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="259" />
+        <location filename="../preferences.cpp" line="277" />
         <source>These MIB directories are not full paths:
 
 %1
@@ -4394,70 +4523,70 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 使用“添加”选择目录，或写入完整路径（例如 /usr/share/snmp/mibs）。</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="376" />
+        <location filename="../preferences.cpp" line="418" />
         <source>Add MIB Directory</source>
         <translation>添加 MIB 目录</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="409" />
+        <location filename="../preferences.cpp" line="451" />
         <source>At least one MIB directory must remain on the search path. Delete failed.</source>
         <translation>搜索路径中必须至少保留一个 MIB 目录。删除失败。</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="443" />
+        <location filename="../preferences.cpp" line="485" />
         <source>Your MIB collection. Imports and editor saves go here, and it always comes first.</source>
         <translation>您的 MIB 集合。导入内容和编辑器保存的内容都放在这里，并且它始终排在最前。</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="408" />
+        <location filename="../preferences.cpp" line="450" />
         <source>SnmpB warning</source>
         <translation>SnmpB 警告</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="518" />
-        <location filename="../preferences.cpp" line="532" />
+        <location filename="../preferences.cpp" line="560" />
+        <location filename="../preferences.cpp" line="574" />
         <source>SnmpB error</source>
         <translation>SnmpB 错误</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="519" />
-        <location filename="../preferences.cpp" line="533" />
+        <location filename="../preferences.cpp" line="561" />
+        <location filename="../preferences.cpp" line="575" />
         <source>Must enable at least one transport protocol.</source>
         <translation>必须启用至少一个传输协议。</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.cpp" line="297" />
+        <location filename="../preferences.cpp" line="290" />
         <source>Enable a command to run on notifications or clear the checkbox.</source>
         <translation>启用通知时运行的命令，或清除该复选框。</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="505" />
+        <location filename="../preferences.ui" line="505" />
         <source>For example: /path/to/notify.sh</source>
         <translation>例如：/path/to/notify.sh</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="333" />
+        <location filename="../preferences.ui" line="333" />
         <source>Include subfolders in each search path</source>
         <translation>在每个搜索路径中包含子文件夹</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="477" />
-        <location filename="../src/app/preferences.cpp" line="296" />
+        <location filename="../preferences.ui" line="477" />
+        <location filename="../preferences.cpp" line="289" />
         <source>Notification command</source>
         <translation>通知命令</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="498" />
+        <location filename="../preferences.ui" line="498" />
         <source>Run a command when a notification arrives</source>
         <translation>收到通知时运行命令</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="165" />
+        <location filename="../preferences.ui" line="165" />
         <source>Show OID arc number before each node name</source>
         <translation>在每个节点名称前显示 OID 弧编号</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="512" />
+        <location filename="../preferences.ui" line="512" />
         <source>The command is executed directly, not through a shell. The notification is written as JSON to standard input.</source>
         <translation>命令直接执行，不通过 shell。通知以 JSON 形式写入标准输入。</translation>
     </message>
@@ -4523,6 +4652,14 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     </message>
 </context>
 <context>
+    <name>QCommandLineParser</name>
+    <message>
+        <location filename="../main.cpp" line="135" />
+        <source>Displays version information.</source>
+        <translation>显示版本信息。</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../main.cpp" line="129" />
@@ -4530,22 +4667,22 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation>SNMP MIB 浏览器、编辑器和 Trap 接收器</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="133" />
+        <location filename="../main.cpp" line="138" />
         <source>MIB module file to open in the editor</source>
         <translation>要在编辑器中打开的 MIB 模块文件</translation>
     </message>
     <message>
-        <location filename="../mibindex.cpp" line="109" />
+        <location filename="../mibindex.cpp" line="111" />
         <source>cannot read file: %1</source>
         <translation>无法读取文件：%1</translation>
     </message>
     <message>
-        <location filename="../mibindex.cpp" line="124" />
+        <location filename="../mibindex.cpp" line="126" />
         <source>not a MIB: file is too short</source>
         <translation>不是 MIB：文件太短</translation>
     </message>
     <message>
-        <location filename="../mibindex.cpp" line="125" />
+        <location filename="../mibindex.cpp" line="127" />
         <source>not a MIB: no "DEFINITIONS ::= BEGIN"</source>
         <translation>不是 MIB：没有“DEFINITIONS ::= BEGIN”</translation>
     </message>
@@ -5731,66 +5868,66 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="96" />
-        <location filename="../snmpb.cpp" line="106" />
+        <location filename="../snmpb.cpp" line="100" />
+        <location filename="../snmpb.cpp" line="110" />
         <source>Unable to drop root privileges: %1</source>
         <translation>无法放弃 root 权限：%1</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="119" />
-        <location filename="../snmpb.cpp" line="139" />
-        <location filename="../snmpb.cpp" line="650" />
-        <location filename="../snmpb.cpp" line="713" />
+        <location filename="../snmpb.cpp" line="123" />
+        <location filename="../snmpb.cpp" line="143" />
+        <location filename="../snmpb.cpp" line="666" />
+        <location filename="../snmpb.cpp" line="729" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="451" />
+        <location filename="../snmpb.cpp" line="467" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>MIB 启动加载已完成，用时 %1 ms。日志选项卡会报告每次加载的时间花在何处（编译还是树构建）。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="485" />
+        <location filename="../snmpb.cpp" line="501" />
         <source>MIB Explorer</source>
         <translation>MIB 浏览器</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="532" />
+        <location filename="../snmpb.cpp" line="548" />
         <source>Query Results</source>
         <translation>查询结果</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="533" />
+        <location filename="../snmpb.cpp" line="549" />
         <source>Watches</source>
         <translation>监视项</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="534" />
+        <location filename="../snmpb.cpp" line="550" />
         <source>Polls</source>
         <translation>轮询</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="535" />
+        <location filename="../snmpb.cpp" line="551" />
         <source>Trap Receiver</source>
         <translation>Trap 接收器</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="536" />
+        <location filename="../snmpb.cpp" line="552" />
         <source>Log</source>
         <translation>日志</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="537" />
+        <location filename="../snmpb.cpp" line="553" />
         <source>Discovery</source>
         <translation>发现</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="538" />
+        <location filename="../snmpb.cpp" line="554" />
         <source>MIB Library</source>
         <translation>MIB 库</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="644" />
+        <location filename="../snmpb.cpp" line="660" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5799,46 +5936,56 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复该目录的权限，或将 XDG_CONFIG_HOME 指向你有权使用的目录。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="714" />
+        <location filename="../snmpb.cpp" line="730" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>要将界面语言切换为 %1 吗？应用程序将重新启动。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="768" />
+        <location filename="../snmpb.cpp" line="791" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>书签关联的代理 “%1” 已不存在；当前选定的代理仍会继续使用。请重新添加配置文件或编辑书签。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="784" />
+        <location filename="../snmpb.cpp" line="807" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>书签中的 OID %1 无法解析为已加载 MIB 模块中的对象。请加载其模块，或检查书签。</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1028" />
+        <location filename="../snmpb.cpp" line="1081" />
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74-labs/snmpb"&gt;github.com/nt74-labs/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 (SNMP engine and MIB compiler) &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;Qt %4 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74-labs/snmpb&lt;/p&gt;</source>
         <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB 浏览器、MIB 编辑器和 Trap 接收器。&lt;/p&gt;&lt;p&gt;&lt;b&gt;版权&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt;（原作者）&lt;br&gt;项目主页：&lt;a href="https://github.com/nt74-labs/snmpb"&gt;github.com/nt74-labs/snmpb&lt;/a&gt;。原项目：&lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;，2004–2017。&lt;/p&gt;&lt;p&gt;&lt;b&gt;实现的标准&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901、RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414、RFC 3416–3418&lt;br&gt;USM 隐私 — AES，RFC 3826&lt;br&gt;USM 认证 — HMAC-SHA-2，RFC 7860&lt;br&gt;基于 TCP 的 SNMP — RFC 3430&lt;br&gt;基于 TLS 的 SNMP — RFC 6353（TSM，RFC 5591）&lt;br&gt;Engine ID 发现 — RFC 5343&lt;br&gt;SMIv1 — RFC 1155、RFC 1212、RFC 1215&lt;br&gt;SMIv2 — RFC 2578、RFC 2579、RFC 2580&lt;br&gt;&lt;small&gt;VACM（RFC 3415）是代理端的访问控制模型，管理应用程序不实现该模型。&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;使用以下组件构建&lt;/b&gt;&lt;br&gt;net-snmp %2（SNMP 引擎和 MIB 编译器）— &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;Qt %4 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;许可证&lt;/b&gt;&lt;br&gt;本程序是自由软件：您可以依据自由软件基金会发布的 GNU 通用公共许可证（第 2 版或您选择的任何更高版本）的条款重新分发和/或修改本程序。&lt;br&gt;本程序的发布是希望它有用，但不提供任何担保；甚至不提供适销性或特定用途适用性的默示担保。有关更多详细信息，请参阅 GNU 通用公共许可证：&lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;。&lt;/p&gt;&lt;p&gt;&lt;b&gt;源代码&lt;/b&gt;&lt;br&gt;github.com/nt74-labs/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1086" />
+        <location filename="../snmpb.cpp" line="1147" />
+        <source>Build %1</source>
+        <translation>构建 %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpb.cpp" line="1149" />
         <source>About SnmpB</source>
         <translation>关于 SnmpB</translation>
     </message>
     <message>
-        <location filename="../src/app/snmpb.cpp" line="865" />
-        <location filename="../src/app/snmpb.cpp" line="875" />
-        <location filename="../src/app/snmpb.cpp" line="884" />
+        <location filename="../snmpb.cpp" line="865" />
+        <location filename="../snmpb.cpp" line="875" />
+        <location filename="../snmpb.cpp" line="884" />
         <source>Go to OID</source>
         <translation>转到 OID</translation>
     </message>
     <message>
-        <location filename="../src/app/snmpb.cpp" line="885" />
+        <location filename="../snmpb.cpp" line="885" />
         <source>No loaded MIB node matches OID %1. Load the module that defines it in Tools -&gt; MIB Library.</source>
         <translation>没有已加载的 MIB 节点与 OID %1 匹配。请在“工具”-&gt;“MIB 库”中加载定义该节点的模块。</translation>
     </message>
     <message>
-        <location filename="../src/app/snmpb.cpp" line="866" />
+        <location filename="../snmpb.cpp" line="866" />
         <source>OID (dotted numeric, for example 1.3.6.1.2.1.1.5.0):</source>
         <translation>OID（点分数字，例如 1.3.6.1.2.1.1.5.0）：</translation>
+    </message>
+    <message>
+        <location filename="../main.cpp" line="149" />
+        <source>build %1</source>
+        <translation>构建 %1</translation>
     </message>
 </context>
 <context>
@@ -5945,111 +6092,144 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
 <context>
     <name>Trap</name>
     <message>
-        <location filename="../trap.cpp" line="262" />
+        <location filename="../trap.cpp" line="268" />
         <source>Trap log (%1)</source>
         <translation>Trap 日志（%1）</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="529" />
+        <location filename="../trap.cpp" line="552" />
         <source>Export All Traps…</source>
         <translation>导出所有 Trap…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="530" />
+        <location filename="../trap.cpp" line="553" />
         <source>Export Selected Traps…</source>
         <translation>导出选中的 Trap…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="533" />
+        <location filename="../trap.cpp" line="556" />
         <source>Clear Log</source>
         <translation>清除日志</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="559" />
-        <location filename="../trap.cpp" line="572" />
-        <location filename="../trap.cpp" line="592" />
-        <location filename="../trap.cpp" line="641" />
+        <location filename="../trap.cpp" line="582" />
+        <location filename="../trap.cpp" line="595" />
+        <location filename="../trap.cpp" line="615" />
+        <location filename="../trap.cpp" line="664" />
         <source>Export traps</source>
         <translation>导出陷阱</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="560" />
+        <location filename="../trap.cpp" line="583" />
         <source>There is no trap to export.</source>
         <translation>没有可导出的陷阱。</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="564" />
+        <location filename="../trap.cpp" line="587" />
         <source>CSV file (*.csv)</source>
         <translation>CSV 文件 (*.csv)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="565" />
+        <location filename="../trap.cpp" line="588" />
         <source>JSON file (*.json)</source>
         <translation>JSON 文件 (*.json)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="593" />
-        <location filename="../trap.cpp" line="642" />
+        <location filename="../trap.cpp" line="616" />
+        <location filename="../trap.cpp" line="665" />
         <source>Cannot write %1: %2</source>
         <translation>无法写入 %1：%2</translation>
     </message>
 </context>
 <context>
+    <name>TrapHook</name>
+    <message>
+        <location filename="../traphook.cpp" line="166" />
+        <source>Could not start notification command: %1</source>
+        <translation>无法启动通知命令：%1</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="149" />
+        <source>Notification command crashed.</source>
+        <translation>通知命令已崩溃。</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="152" />
+        <source>Notification command exited with status %1.</source>
+        <translation>通知命令已退出，状态为 %1。</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="91" />
+        <source>Notification command is empty or invalid.</source>
+        <translation>通知命令为空或无效。</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="71" />
+        <source>Notification command queue is full; further notifications are dropped.</source>
+        <translation>通知命令队列已满；后续通知将被丢弃。</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="123" />
+        <source>Notification command timed out after %1 ms.</source>
+        <translation>通知命令在 %1 毫秒后超时。</translation>
+    </message>
+</context>
+<context>
     <name>TrapItem</name>
     <message>
-        <location filename="../trap.cpp" line="92" />
+        <location filename="../trap.cpp" line="93" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;名称：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="96" />
-        <location filename="../trap.cpp" line="126" />
+        <location filename="../trap.cpp" line="97" />
+        <location filename="../trap.cpp" line="127" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="101" />
+        <location filename="../trap.cpp" line="102" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;单位：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="106" />
+        <location filename="../trap.cpp" line="107" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Module:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;模块：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="112" />
+        <location filename="../trap.cpp" line="113" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Reference:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;参考：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="114" />
-        <location filename="../trap.cpp" line="120" />
+        <location filename="../trap.cpp" line="115" />
+        <location filename="../trap.cpp" line="121" />
         <source>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="118" />
+        <location filename="../trap.cpp" line="119" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Description:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;描述：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="134" />
+        <location filename="../trap.cpp" line="135" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;企业：&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="136" />
+        <location filename="../trap.cpp" line="137" />
         <source>&lt;/table&gt;</source>
         <translation>&lt;/table&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="143" />
+        <location filename="../trap.cpp" line="144" />
         <source>Community: %1</source>
         <translation>团体名：%1</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="155" />
+        <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>绑定 (%1)</translation>
     </message>
@@ -6418,39 +6598,6 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>已移除 %1 的监视项。</translation>
-    </message>
-</context>
-<context>
-    <name>TrapHook</name>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="162" />
-        <source>Could not start notification command: %1</source>
-        <translation>无法启动通知命令：%1</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="145" />
-        <source>Notification command crashed.</source>
-        <translation>通知命令已崩溃。</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="148" />
-        <source>Notification command exited with status %1.</source>
-        <translation>通知命令已退出，状态为 %1。</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="87" />
-        <source>Notification command is empty or invalid.</source>
-        <translation>通知命令为空或无效。</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="67" />
-        <source>Notification command queue is full; further notifications are dropped.</source>
-        <translation>通知命令队列已满；后续通知将被丢弃。</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="119" />
-        <source>Notification command timed out after %1 ms.</source>
-        <translation>通知命令在 %1 毫秒后超时。</translation>
     </message>
 </context>
 </TS>

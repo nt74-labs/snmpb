@@ -5,6 +5,7 @@
 
 #include <QCheckBox>
 #include <QDesktopServices>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -648,9 +649,11 @@ void MibLibrary::DeleteSelected()
     if (selected.isEmpty())
         return;
 
-    const QString collection =
-        QFileInfo(AppPaths::MibCollectionDir()).absoluteFilePath();
-
+    const QString cleanCollection =
+        QDir::cleanPath(QFileInfo(AppPaths::MibCollectionDir()).absoluteFilePath());
+    const QString collectionPrefix =
+        cleanCollection.endsWith(QLatin1Char('/'))
+            ? cleanCollection : cleanCollection + QLatin1Char('/');
     QStringList paths;
     QStringList names;
     QStringList modulesToUnload;
@@ -667,7 +670,10 @@ void MibLibrary::DeleteSelected()
         // every user of that copy. Unload is the operation that says "stop
         // using this module"; Import brings a modified copy in, and a copy in
         // the collection shadows the original by module name.
-        if (QFileInfo(path).absolutePath() != collection)
+        const QString cleanPath =
+            QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+        if (cleanPath != cleanCollection &&
+            !cleanPath.startsWith(collectionPrefix))
         {
             foreign << item->text(ModuleColumn);
             continue;

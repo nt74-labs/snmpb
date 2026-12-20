@@ -6,55 +6,72 @@
 </head>
 <body>
 <h1>Découverte</h1>
-<p class="purpose">Recherchez des agents SNMP sur un réseau — par diffusion locale ou
-sur un sous-réseau — et voyez à quelles versions de protocole ils répondent, puis ajoutez-les
-à la liste des profils d’agent.</p>
+<p class="purpose">Trouvez des agents SNMP sur le réseau local ou dans une plage
+d’adresses, voyez à quelles versions de protocole ils répondent, puis ajoutez-les à la liste
+des profils d’agents.</p>
 <p><img src="images/DiscoveryTab.png" alt="L’onglet Découverte avec une analyse configurée"></p>
 
 <h2>Prérequis</h2>
-<p>Accessibilité du réseau que vous souhaitez analyser, et communautés que les
-agents acceptent (pour le sondage v1/v2c). La découverte SNMPv3 envoie une
-requête de découverte non authentifiée à laquelle les agents répondent avec l’identité de leur
-moteur.</p>
+<p>Joignabilité du réseau à analyser, et communautés acceptées par les
+agents (pour le sondage v1/v2c). La découverte SNMPv3 envoie la requête de découverte standard
+du modèle de sécurité basé sur l’utilisateur (USM), non authentifiée (RFC 3414) :
+une identité de moteur et un nom d’utilisateur vides, avec une liste de liaisons de variables vide.
+L’agent répond par un Report contenant son identité de moteur.</p>
 
 <h2>Procédure</h2>
 <ol>
-    <li>Ouvrez l’onglet Découverte (<em>Affichage → Découverte</em>)</li>
-    <li>Choisissez les versions à interroger : SNMPv1, SNMPv2c, SNMPv3 — le résultat
+    <li>Ouvrez l’onglet Découverte (<em>Affichage - Découverte</em>).</li>
+    <li>Choisissez ce qu’il faut sonder : SNMPv1, SNMPv2c, SNMPv3. Le résultat
     enregistre chaque version à laquelle un agent a répondu.</li>
-    <li>Choisissez <em>Sous-réseau(x) local / locaux</em> pour interroger uniquement le segment local
-    (un seul datagramme de diffusion et de multidiffusion, chaque agent du segment répond),
-    ou <em>Réseaux IP</em> pour analyser une plage d'adresses. Le délai d'attente indique
-    combien de temps chaque requête attend une réponse ; les liens lents nécessitent
-    davantage.</li>
-    <li>Lancez l'analyse. Les agents trouvés apparaissent dans la liste de sortie avec
-    leur adresse, les versions ayant répondu et sysName lorsque l'agent l'a
-    fourni.</li>
-    <li>Sélectionnez des entrées et choisissez <em>Ajouter le(s) agent(s) à la liste de profils</em>
-    depuis le menu Actions — un profil par agent, créé et écrit
-    en une fois (nommé d'après son adresse, cloné à partir des paramètres
-    du profil de découverte sélectionné).</li>
+    <li>Choisissez <em>Sous-réseau(x) local(aux)</em> pour analyser les réseaux directement connectés :
+    pour IPv4, une requête est envoyée à chaque adresse d’hôte des sous-réseaux
+    IPv4 propres de l’ordinateur ; pour IPv6, une requête à tous les nœuds (ff02::1) est envoyée sur chaque
+    interface éligible, avec le nom de cette interface. Si les sous-réseaux IPv4 locaux
+    contiennent plus de 4096 adresses d’hôte, ou si aucun sous-réseau IPv4 local n’est trouvé,
+    l’adresse de diffusion locale est utilisée et l’onglet Journal le signale. Choisissez
+    <em>Réseaux IP</em> pour analyser une plage d’adresses explicite (jusqu’à 4096
+    adresses) ; utilisez une plage manuelle pour les sous-réseaux routés. Le délai d’attente correspond à la durée
+    pendant laquelle chaque passe de protocole attend les réponses ; les liaisons lentes en nécessitent davantage.</li>
+    <li>Laissez <em>Utiliser le paquet de sonde pour SNMPv3</em> coché pour la
+    sonde de découverte non authentifiée, ou décochez-le pour construire la requête SNMPv3
+    à partir des paramètres USM du profil sélectionné.</li>
+    <li>Lancez l’analyse. La barre de progression indique la passe qu’elle est en train de compter
+    (famille d’adresses et version SNMP). Les agents trouvés apparaissent dans la liste
+    de sortie avec l’adresse, les versions ayant répondu et sysName lorsque l’agent
+    en a fourni un. L’onglet Journal signale la fin de chaque analyse, y compris
+    les passes dont les requêtes n’ont pas pu être envoyées et les requêtes vers des adresses
+    injoignables ; la ligne sous la barre indique le résultat et toute passe non
+    envoyée. <em>Abandonner</em> arrête l'analyse et indique combien de passes
+    ont été terminées.</li>
+    <li>Sélectionnez des entrées et choisissez <em>Ajouter le(s) agent(s) à la liste des profils</em>
+    dans le menu Actions. Un profil par agent est créé et écrit
+    immédiatement, nommé d'après son adresse et cloné à partir des paramètres
+    du profil de découverte sélectionné.</li>
 </ol>
 
 <h2>Résultat</h2>
-<p>Profils des agents que vous avez choisis, prêts dans la zone de profils du MIB
-Explorer. La découverte ne contacte jamais un agent avec plus de requêtes
-de sonde ; rien n'est écrit sur les agents.</p>
+<p>Profils pour les agents choisis, prêts dans la zone des profils de l'Explorateur MIB.
+La découverte ne contacte les agents qu'avec des requêtes de sonde en lecture seule ;
+aucune écriture n'est effectuée sur les agents.</p>
 
 <h2>Dépannage</h2>
 <ul>
-    <li>Aucun agent trouvé : la découverte par diffusion ne couvre que le segment
-    local — pour les autres sous-réseaux, analysez la plage ; vérifiez que les agents
-    répondent à la communauté utilisée pour la sonde, car une mauvaise communauté est
-    indiscernable du silence (voir
+    <li>Aucun agent trouvé : <em>Sous-réseaux locaux</em> couvre uniquement les sous-réseaux
+    directement connectés ; pour les sous-réseaux routés, analysez une plage d'adresses. Vérifiez que
+    les agents répondent à la communauté utilisée pour le sondage, car une mauvaise
+    communauté est indiscernable du silence (voir
     <a href="troubleshooting.html">Dépannage</a>).</li>
-    <li>Réponses partielles : le temps d'attente détermine la durée d'attente de chaque sonde ;
-    augmentez-le pour les segments lents ou distants.</li>
+    <li>Requêtes échouées ou passes non envoyées : l'onglet Journal indique la raison
+    de chaque passe, par exemple une requête impossible à construire, une adresse
+    non prise en charge ou l'absence de réponse d'un appareil à la requête d'adresse. Augmentez le temps d'attente
+    pour les segments lents ou distants.</li>
+    <li>Réponses partielles : le temps d'attente définit la durée d'attente de chaque passe
+    du protocole ; augmentez-le pour les segments lents ou distants.</li>
 </ul>
 
 <h2>Voir aussi</h2>
 <ul>
-    <li><a href="profiles.html">Profils d'agents et transports</a></li>
+    <li><a href="profiles.html">Profils d'agent et transports</a></li>
     <li><a href="first-get.html">Votre premier GET</a></li>
 </ul>
 </body>

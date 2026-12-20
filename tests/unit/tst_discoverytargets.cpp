@@ -18,6 +18,7 @@
 
 namespace
 {
+using DiscoveryTargets::FallbackReason;
 using DiscoveryTargets::Link;
 
 QNetworkAddressEntry Entry(const QString &ip, int prefix)
@@ -62,11 +63,13 @@ private slots:
     void subnetSkipsNetworkAndBroadcast();
     void subnetKeepsEveryAddressOfSmallSubnets();
     void subnetRejectsWhatIsTooLargeOrNotIPv4();
+    void subnetFallsBackToNetmaskWhenPrefixIsMissing();
     void localIPv4SweepsTheOwnSubnets();
     void localIPv4FallsBackToBroadcastWhenTooLarge();
+    void localIPv4FallsBackWhenOneSubnetIsTooLarge();
     void localIPv4FallsBackToBroadcastWithoutEligibleInterface();
     void localIPv6NamesEachInterface();
-    void localIPv6WithoutInterfaceLeavesTheScopeEmpty();
+    void localIPv6WithoutInterfaceSendsNothing();
     void tunnelsAndLoopbackAreSkipped();
     void readLinksSeesThisComputer();
     void linkLocalAddressesAreToldApart();
@@ -96,10 +99,23 @@ void TestDiscoveryTargets::subnetKeepsEveryAddressOfSmallSubnets()
 void TestDiscoveryTargets::subnetRejectsWhatIsTooLargeOrNotIPv4()
 {
     // 65 534 host addresses: above the 4 096 limit of a typed-in range.
+    bool tooLarge = false;
     QVERIFY(DiscoveryTargets::SubnetHosts(
-                Entry(QStringLiteral("10.1.2.3"), 16)).isEmpty());
+                Entry(QStringLiteral("10.1.2.3"), 16), &tooLarge).isEmpty());
+    QVERIFY(tooLarge);
     QVERIFY(DiscoveryTargets::SubnetHosts(
                 Entry(QStringLiteral("2001:db8::1"), 64)).isEmpty());
+}
+
+void TestDiscoveryTargets::subnetFallsBackToNetmaskWhenPrefixIsMissing()
+{
+    QNetworkAddressEntry entry;
+    entry.setIp(QHostAddress(QStringLiteral("192.0.2.77")));
+    entry.setPrefixLength(-1);
+    entry.setNetmask(QHostAddress(QStringLiteral("255.255.255.0")));
+    const QVector<QHostAddress> hosts = DiscoveryTargets::SubnetHosts(entry);
+    QCOMPARE(hosts.size(), 254);
+    QCOMPARE(hosts.first().toString(), QStringLiteral("192.0.2.1"));
 }
 
 void TestDiscoveryTargets::localIPv4SweepsTheOwnSubnets()
@@ -107,12 +123,12 @@ void TestDiscoveryTargets::localIPv4SweepsTheOwnSubnets()
     QList<Link> links;
     links << Ethernet(5, Entry(QStringLiteral("192.0.2.10"), 24))
           << Ethernet(6, Entry(QStringLiteral("198.51.100.1"), 30));
-    bool fell_back = false;
+    FallbackReason fallback = FallbackReason::TooLarge;
 
     const QVector<DiscoveryTargets::Target> targets =
-        DiscoveryTargets::LocalTargets(links, true, &fell_back);
+        DiscoveryTargets::LocalTargets(links, true, &fallback);
 
-    QVERIFY(!fell_back);
+    QCOMPARE(fallback, FallbackReason::None);
     QCOMPARE(targets.size(), 256);
     QCOMPARE(targets.first().address.toString(), QStringLiteral("192.0.2.1"));
     QCOMPARE(targets.last().address.toString(),
@@ -125,12 +141,28 @@ void TestDiscoveryTargets::localIPv4FallsBackToBroadcastWhenTooLarge()
     QList<Link> links;
     links << Ethernet(5, Entry(QStringLiteral("10.1.2.3"), 20))
           << Ethernet(6, Entry(QStringLiteral("192.0.2.10"), 24));
-    bool fell_back = false;
+    FallbackReason fallback = FallbackReason::None;
 
     const QVector<DiscoveryTargets::Target> targets =
-        DiscoveryTargets::LocalTargets(links, true, &fell_back);
+        DiscoveryTargets::LocalTargets(links, true, &fallback);
 
-    QVERIFY(fell_back);
+    QCOMPARE(fallback, FallbackReason::TooLarge);
+    QCOMPARE(Text(targets), QStringList{QStringLiteral("255.255.255.255%0")});
+}
+
+void TestDiscoveryTargets::localIPv4FallsBackWhenOneSubnetIsTooLarge()
+{
+    // A /16 cannot be swept host by host, but its presence must still force
+    // the broadcast fallback even when another interface has a small subnet.
+    QList<Link> links;
+    links << Ethernet(5, Entry(QStringLiteral("10.1.2.3"), 16))
+          << Ethernet(6, Entry(QStringLiteral("192.0.2.10"), 24));
+    FallbackReason fallback = FallbackReason::None;
+
+    const QVector<DiscoveryTargets::Target> targets =
+        DiscoveryTargets::LocalTargets(links, true, &fallback);
+
+    QCOMPARE(fallback, FallbackReason::TooLarge);
     QCOMPARE(Text(targets), QStringList{QStringLiteral("255.255.255.255%0")});
 }
 
@@ -141,12 +173,12 @@ void TestDiscoveryTargets::localIPv4FallsBackToBroadcastWithoutEligibleInterface
     loopback.index = 1;
     loopback.flags = Up() | QNetworkInterface::IsLoopBack;
     loopback.entries << Entry(QStringLiteral("127.0.0.1"), 8);
-    bool fell_back = false;
+    FallbackReason fallback = FallbackReason::None;
 
     const QVector<DiscoveryTargets::Target> targets =
-        DiscoveryTargets::LocalTargets(QList<Link>{loopback}, true, &fell_back);
+        DiscoveryTargets::LocalTargets(QList<Link>{loopback}, true, &fallback);
 
-    QVERIFY(fell_back);
+    QCOMPARE(fallback, FallbackReason::NoInterface);
     QCOMPARE(targets.size(), 1);
     QCOMPARE(targets.first().address.toString(),
              QStringLiteral("255.255.255.255"));
@@ -157,24 +189,25 @@ void TestDiscoveryTargets::localIPv6NamesEachInterface()
     QList<Link> links;
     links << Ethernet(5, Entry(QStringLiteral("192.0.2.10"), 24))
           << Ethernet(7, Entry(QStringLiteral("198.51.100.1"), 24));
-    bool fell_back = false;
+    FallbackReason fallback = FallbackReason::TooLarge;
 
     const QVector<DiscoveryTargets::Target> targets =
-        DiscoveryTargets::LocalTargets(links, false, &fell_back);
+        DiscoveryTargets::LocalTargets(links, false, &fallback);
 
-    QVERIFY(!fell_back);
+    QCOMPARE(fallback, FallbackReason::None);
     QCOMPARE(Text(targets), QStringList({QStringLiteral("ff02::1%5"),
                                          QStringLiteral("ff02::1%7")}));
 }
 
-void TestDiscoveryTargets::localIPv6WithoutInterfaceLeavesTheScopeEmpty()
+void TestDiscoveryTargets::localIPv6WithoutInterfaceSendsNothing()
 {
     QList<Link> links;
     links << Ethernet(5, Entry(QStringLiteral("192.0.2.10"), 24));
     links.last().has_ipv6 = false;
+    FallbackReason fallback = FallbackReason::None;
 
-    QCOMPARE(Text(DiscoveryTargets::LocalTargets(links, false)),
-             QStringList{QStringLiteral("ff02::1%0")});
+    QVERIFY(DiscoveryTargets::LocalTargets(links, false, &fallback).isEmpty());
+    QCOMPARE(fallback, FallbackReason::NoInterface);
 }
 
 void TestDiscoveryTargets::tunnelsAndLoopbackAreSkipped()
@@ -199,15 +232,17 @@ void TestDiscoveryTargets::tunnelsAndLoopbackAreSkipped()
     const QList<Link> links{tunnel, loopback, down};
 
     // IPv4: nothing eligible, so the broadcast is used.
-    bool fell_back = false;
+    FallbackReason fallback = FallbackReason::None;
     const QVector<DiscoveryTargets::Target> v4 =
-        DiscoveryTargets::LocalTargets(links, true, &fell_back);
-    QVERIFY(fell_back);
+        DiscoveryTargets::LocalTargets(links, true, &fallback);
+    QCOMPARE(fallback, FallbackReason::NoInterface);
     QCOMPARE(v4.size(), 1);
 
-    // IPv6: no interface is named, as before the change.
-    QCOMPARE(Text(DiscoveryTargets::LocalTargets(links, false)),
-             QStringList{QStringLiteral("ff02::1%0")});
+    // IPv6: no interface is named, so nothing is sent rather than an
+    // unscoped link-local multicast destination.
+    fallback = FallbackReason::None;
+    QVERIFY(DiscoveryTargets::LocalTargets(links, false, &fallback).isEmpty());
+    QCOMPARE(fallback, FallbackReason::NoInterface);
 }
 
 void TestDiscoveryTargets::readLinksSeesThisComputer()
@@ -245,6 +280,5 @@ void TestDiscoveryTargets::defaultInterfaceIsTheFirstWithIPv6()
     QCOMPARE(DiscoveryTargets::DefaultInterface(QList<Link>{ipv4Only}), 0);
     QCOMPARE(DiscoveryTargets::DefaultInterface(QList<Link>{}), 0);
 }
-
 QTEST_GUILESS_MAIN(TestDiscoveryTargets)
 #include "tst_discoverytargets.moc"

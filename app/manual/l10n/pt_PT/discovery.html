@@ -6,48 +6,67 @@
 </head>
 <body>
 <h1>Descoberta</h1>
-<p class="purpose">Encontre agentes SNMP numa rede — por broadcast local ou
-através de uma sub-rede — e veja que versões de protocolo respondem, depois
-adicione-os à lista de perfis de agentes.</p>
+<p class="purpose">Localize agentes SNMP na rede local ou num intervalo de
+endereços, veja que versões de protocolo respondem e adicione-os à lista de
+perfis de agentes.</p>
 <p><img src="images/DiscoveryTab.png" alt="O separador Descoberta com um varrimento configurado"></p>
 
 <h2>Pré-requisitos</h2>
-<p>Acessibilidade da rede que pretende varrer e as communities que os
-agentes aceitam (para sondagem v1/v2c). A descoberta SNMPv3 envia um
-pedido de descoberta não autenticado a que os agentes respondem com a sua
-identidade de engine.</p>
+<p>Alcançabilidade da rede que pretende varrer e das comunidades que os
+agentes aceitam (para sondagem v1/v2c). A descoberta SNMPv3 envia o pedido de descoberta padrão
+não autenticado do User-based Security Model (RFC 3414):
+identidade de engine e nome de utilizador vazios, com uma lista de variable-bind vazia.
+O agente responde com um Report que contém a sua identidade de engine.</p>
 
 <h2>Procedimento</h2>
 <ol>
-    <li>Abra o separador Descoberta (<em>Ver → Descoberta</em>).</li>
-    <li>Escolha o que sondar: SNMPv1, SNMPv2c, SNMPv3 — o resultado
-    regista todas as versões a que um agente respondeu.</li>
-    <li>Escolha <em>Sub-rede(s) local(ais)</em> para sondar apenas o segmento local
-    (um datagrama de broadcast e multicast, todos os agentes nele respondem),
-    ou <em>Redes IP</em> para analisar um intervalo de endereços. O tempo de espera é
-    quanto cada pedido aguarda por uma resposta; ligações lentas precisam
-    de mais.</li>
-    <li>Inicie a análise. Os agentes encontrados aparecem na lista de saída com
-    endereço, versões que responderam e sysName quando o agente o forneceu.</li>
-    <li>Selecione as entradas e escolha <em>Adicionar agente(s) à lista de perfis</em>
-    no menu de ações — um perfil por agente, criado e gravado
-    de uma só vez (com o nome do respetivo endereço, clonado a partir das definições
-    do perfil de descoberta selecionado).</li>
+    <li>Abra o separador Descoberta (<em>Ver - Descoberta</em>).</li>
+    <li>Escolha o que sondar: SNMPv1, SNMPv2c, SNMPv3. O resultado
+    regista todas as versões às quais um agente respondeu.</li>
+    <li>Escolha <em>Sub-rede(s) locais</em> para varrer redes ligadas diretamente:
+    para IPv4, é enviado um pedido a cada endereço de anfitrião das próprias
+    sub-redes IPv4 do computador; para IPv6, é enviado um pedido a todos os nós (ff02::1) em cada
+    interface elegível, indicando o nome dessa interface. Se as sub-redes IPv4 locais
+    tiverem mais de 4096 endereços de anfitrião, ou não for encontrada nenhuma sub-rede IPv4 local,
+    é utilizado o endereço de broadcast local e o separador Registo indica-o. Escolha
+    <em>Redes IP</em> para varrer um intervalo de endereços explícito (até 4096
+    endereços); utilize um intervalo manual para sub-redes encaminhadas. O tempo de espera é o tempo
+    que cada passagem de protocolo aguarda respostas; as ligações lentas precisam de mais.</li>
+    <li>Mantenha <em>Utilizar pacote de sondagem para SNMPv3</em> marcada para a
+    sondagem de descoberta não autenticada, ou desmarque-a para criar o pedido SNMPv3
+    a partir das definições USM do perfil selecionado.</li>
+    <li>Inicie o varrimento. A barra de progresso indica a passagem que está a contar
+    (família de endereços e versão SNMP). Os agentes encontrados aparecem na lista
+    de saída com o endereço, as versões que responderam e sysName, nos casos em que
+    o agente o forneceu. O separador Registo comunica o fim de cada varrimento, incluindo
+    passagens cujos pedidos não puderam ser enviados e pedidos para endereços
+    inalcançáveis; a linha por baixo da barra indica o resultado e eventuais passagens não
+    enviadas. <em>Abortar</em> interrompe a análise e indica quantas passagens
+    foram concluídas.</li>
+    <li>Selecione entradas e escolha <em>Adicionar agente(s) à lista de perfis</em>
+    no menu de ações. É criado e escrito de uma só vez um perfil por agente,
+    com o nome do respetivo endereço e clonado a partir das definições do
+    perfil de descoberta selecionado.</li>
 </ol>
 
 <h2>Resultado</h2>
 <p>Perfis para os agentes que escolheu, prontos na caixa de perfis do MIB
-Explorer. A deteção nunca contacta um agente com mais do que os pedidos de sonda; nada é escrito nos agentes.</p>
+Explorer. A descoberta contacta os agentes apenas com pedidos de sonda
+apenas de leitura; nada é escrito nos agentes.</p>
 
 <h2>Resolução de problemas</h2>
 <ul>
-    <li>Nenhum agente encontrado: a deteção por broadcast só abrange o
-    segmento local — para outras sub-redes, analise o intervalo; verifique se os agentes
-    respondem à comunidade usada para sondagem, pois uma comunidade errada é
-    indistinguível de silêncio (ver
+    <li>Nenhum agente encontrado: <em>Sub-rede(s) locais</em> abrange apenas sub-redes
+    ligadas diretamente; para sub-redes alcançadas por encaminhamento, analise um intervalo de endereços. Verifique se
+    os agentes respondem à comunidade usada para sondagem, pois uma
+    comunidade errada é indistinguível do silêncio (ver
     <a href="troubleshooting.html">Resolução de problemas</a>).</li>
-    <li>Respostas parciais: o tempo de espera determina quanto tempo cada sonda espera;
-    aumente-o para segmentos lentos ou distantes.</li>
+    <li>Pedidos falhados ou passagens não enviadas: o separador Log indica o motivo
+    de cada passagem, como um pedido que não foi possível construir, um endereço
+    não suportado ou nenhum dispositivo a responder ao pedido de endereço. Aumente o tempo de espera
+    para segmentos lentos ou distantes.</li>
+    <li>Respostas parciais: o tempo de espera determina quanto tempo cada passagem do protocolo
+    aguarda; aumente-o para segmentos lentos ou distantes.</li>
 </ul>
 
 <h2>Ver também</h2>

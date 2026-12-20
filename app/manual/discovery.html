@@ -6,50 +6,67 @@
 </head>
 <body>
 <h1>Discovery</h1>
-<p class="purpose">Find SNMP agents on a network — by local broadcast or
-across a subnet — and see which protocol versions they answer, then add
-them to the agent profile list.</p>
+<p class="purpose">Find SNMP agents on the local network or in an address
+range, see which protocol versions they answer, then add them to the agent
+profile list.</p>
 <p><img src="images/DiscoveryTab.png" alt="The discovery tab with a scan set up"></p>
 
 <h2>Prerequisites</h2>
 <p>Reachability of the network you want to scan, and communities the
-agents accept (for v1/v2c probing). SNMPv3 discovery sends an
-unauthenticated discovery request that agents answer with their engine
-identity.</p>
+agents accept (for v1/v2c probing). SNMPv3 discovery sends the standard
+unauthenticated User-based Security Model discovery request (RFC 3414):
+an empty engine identity and user name, with an empty variable-bind list.
+The agent answers with a Report carrying its engine identity.</p>
 
 <h2>Procedure</h2>
 <ol>
-    <li>Open the Discovery tab (<em>View → Discovery</em>).</li>
-    <li>Choose what to probe for: SNMPv1, SNMPv2c, SNMPv3 — the result
+    <li>Open the Discovery tab (<em>View - Discovery</em>).</li>
+    <li>Choose what to probe for: SNMPv1, SNMPv2c, SNMPv3. The result
     records every version an agent answered.</li>
-    <li>Choose <em>Local subnet(s)</em> to probe the local segment only
-    (one broadcast and multicast datagram, every agent on it answers),
-    or <em>IP networks</em> to scan an address range. The wait time is
-    how long each request waits for an answer; slow links need
-    more.</li>
-    <li>Start the scan. Found agents appear in the output list with
-    address, answered versions and sysName where the agent supplied
-    one.</li>
+    <li>Choose <em>Local subnet(s)</em> to scan directly connected networks:
+    for IPv4, one request goes to every host address of the computer's own
+    IPv4 subnets; for IPv6, one all-nodes request (ff02::1) goes out on each
+    eligible interface with that interface named. If the local IPv4 subnets
+    hold more than 4096 host addresses, or no local IPv4 subnet is found,
+    the local broadcast address is used and the Log tab says so. Choose
+    <em>IP networks</em> to scan an explicit address range (up to 4096
+    addresses); use a manual range for routed subnets. The wait time is how
+    long each protocol pass waits for answers; slow links need more.</li>
+    <li>Keep <em>Use probe packet for SNMPv3</em> checked for the
+    unauthenticated discovery probe, or clear it to build the SNMPv3 request
+    from the selected profile's USM settings.</li>
+    <li>Start the scan. The progress bar names the pass it is counting
+    (address family and SNMP version). Found agents appear in the output
+    list with address, answered versions and sysName where the agent
+    supplied one. The Log tab reports the end of every scan, including
+    passes whose requests could not be sent and requests to unreachable
+    addresses; the line under the bar states the result and any passes not
+    sent. <em>Abort</em> stops the scan and reports how many passes
+    completed.</li>
     <li>Select entries and choose <em>Add agent(s) to profile list</em>
-    from the actions menu — one profile per agent, created and written
-    at once (named after its address, cloned from the selected discovery
-    profile's settings).</li>
+    from the actions menu. One profile per agent is created and written at
+    once, named after its address and cloned from the selected discovery
+    profile's settings.</li>
 </ol>
 
 <h2>Result</h2>
 <p>Profiles for the agents you chose, ready in the profile box of the MIB
-Explorer. Discovery never contacts an agent with more than the probe
+Explorer. Discovery contacts agents only with the read-only probe
 requests; nothing is written to the agents.</p>
 
 <h2>Troubleshooting</h2>
 <ul>
-    <li>No agents found: broadcast discovery only covers the local
-    segment — for other subnets scan the range; check that the agents
-    answer the community used for probing, since a wrong community is
-    indistinguishable from silence (see
+    <li>No agents found: <em>Local subnet(s)</em> covers only directly
+    connected subnets; for routed subnets scan an address range. Check that
+    the agents answer the community used for probing, since a wrong
+    community is indistinguishable from silence (see
     <a href="troubleshooting.html">Troubleshooting</a>).</li>
-    <li>Partial answers: the wait time governs how long each probe waits;
-    raise it for slow or distant segments.</li>
+    <li>Failed requests or passes not sent: the Log tab names the reason
+    for each pass, such as a request that could not be built, an unsupported
+    address, or no device answering the address request. Raise the wait time
+    for slow or distant segments.</li>
+    <li>Partial answers: the wait time governs how long each protocol pass
+    waits; raise it for slow or distant segments.</li>
 </ul>
 
 <h2>See also</h2>

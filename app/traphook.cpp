@@ -35,6 +35,10 @@ TrapHook::~TrapHook()
 void TrapHook::SetEnabled(bool enabled)
 {
     Enabled = enabled;
+    if (!Enabled) {
+        Pending.clear();
+        Throttle->stop();
+    }
 }
 
 void TrapHook::SetCommand(const QString &command)
@@ -73,12 +77,12 @@ void TrapHook::Notify(const QJsonObject &notification)
 
     Pending.append(notification);
     if (!Running && !Throttle->isActive())
-        StartNext();
+        Throttle->start();
 }
 
 void TrapHook::StartNext()
 {
-    if (Running || Pending.isEmpty())
+    if (!Enabled || Running || Pending.isEmpty())
         return;
 
     const QJsonObject notification = Pending.takeFirst();
@@ -176,7 +180,7 @@ void TrapHook::FinishCurrent()
 
 void TrapHook::ScheduleNext()
 {
-    if (!Pending.isEmpty())
+    if (Enabled && !Pending.isEmpty())
         Throttle->start();
 }
 

@@ -6,7 +6,7 @@
 - [ ] `project(SnmpB VERSION ...)` bumped and matching `vcpkg.json`,
       AppStream `<release version=... date=...>`, `man/snmpb.1` and the cask
 - [ ] `reuse lint` passes
-- [ ] `ci-*` preset green where the gates run: the private GitLab pipeline
+- [ ] `ci-*` preset green where the gates run: the internal GitLab pipeline
       builds linux/linux-asan/windows and runs the static audits; GitHub pull
       requests get no CI. `ci-macos` is for local warnings-as-errors checks on
       a Mac; the release workflow's macOS job builds from the tag.

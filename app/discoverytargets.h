@@ -26,6 +26,15 @@ struct Target
     int scopeId = 0;    // IPv6 link-local destination: the interface
 };
 
+// Why LocalTargets could not return a normal IPv4 sweep (or an IPv6
+// interface target list). None means the returned targets are the sweep.
+enum class FallbackReason
+{
+    None,
+    NoInterface,
+    TooLarge
+};
+
 // One network interface, reduced to what the choice needs.
 struct Link
 {
@@ -38,9 +47,12 @@ struct Link
 // Every host address of one IPv4 subnet. The network and the broadcast
 // address of a subnet with a prefix of 30 bits or more are left out. Empty
 // when the entry is not IPv4, has no usable prefix, or the subnet holds
-// more than kMaxAddresses host addresses.
-inline QVector<QHostAddress> SubnetHosts(const QNetworkAddressEntry &entry)
+// more than kMaxAddresses host addresses; tooLarge reports the last case.
+inline QVector<QHostAddress> SubnetHosts(const QNetworkAddressEntry &entry,
+                                          bool *tooLarge = nullptr)
 {
+    if (tooLarge)
+        *tooLarge = false;
     QVector<QHostAddress> hosts;
 
     const QHostAddress ip = entry.ip();
@@ -64,8 +76,14 @@ inline QVector<QHostAddress> SubnetHosts(const QNetworkAddressEntry &entry)
 
     const quint64 count = 1ULL << (32 - prefix);
     const quint64 keep = prefix <= 30 ? count - 2 : count;
-    if (keep == 0 || keep > kMaxAddresses)
+    if (keep == 0)
         return hosts;
+    if (keep > kMaxAddresses)
+    {
+        if (tooLarge)
+            *tooLarge = true;
+        return hosts;
+    }
 
     const quint64 mask = prefix == 0 ? 0 : ~0ULL << (32 - prefix);
     const quint64 base = quint64(ip.toIPv4Address()) & mask;
@@ -135,20 +153,26 @@ inline QList<Link> ReadLinks()
 //
 // IPv4: every host address of the computer's own IPv4 subnets, one request
 // per address, the way network management systems scan. When those hold
-// more than kMaxAddresses addresses, or none was found, the local
-// broadcast address is used and fell_back is set.
+// more than kMaxAddresses addresses, or no local IPv4 subnet was found, the
+// local broadcast address is used and fallback says which case happened.
 //
 // IPv6: a subnet holds 2^64 addresses, so the all-nodes multicast address
-// (RFC 4291, section 2.7.1) is used, once per interface. A link-local
-// address belongs to one link, so each request names its interface.
+// (RFC 4291, section 2.7.1) is used, once per eligible interface. A
+// link-local multicast address belongs to one link, so each request names
+// its interface; when no eligible interface with IPv6 exists, no IPv6 target
+// is returned rather than an unscoped link-local multicast that the kernel
+// would reject.
 inline QVector<Target> LocalTargets(const QList<Link> &links, bool ipv4,
-                                    bool *fell_back = nullptr)
+                                    FallbackReason *fallback = nullptr)
 {
+    if (fallback)
+        *fallback = FallbackReason::None;
     QVector<Target> targets;
 
     if (ipv4)
     {
         QVector<QHostAddress> known;
+        bool too_large = false;
         const auto append = [&targets, &known](const Target &target) {
             // Two interfaces can share a subnet: each address once.
             if (!known.contains(target.address))
@@ -162,15 +186,26 @@ inline QVector<Target> LocalTargets(const QList<Link> &links, bool ipv4,
             if (!IsEligible(link.flags))
                 continue;
             for (const QNetworkAddressEntry &entry : link.entries)
-                for (const QHostAddress &host : SubnetHosts(entry))
+            {
+                bool entry_too_large = false;
+                const QVector<QHostAddress> hosts =
+                    SubnetHosts(entry, &entry_too_large);
+                if (entry_too_large)
+                    too_large = true;
+                for (const QHostAddress &host : hosts)
                     append(Target{host, 0});
+            }
         }
-        if (targets.isEmpty() || quint64(targets.size()) > kMaxAddresses)
+        const bool size_fallback =
+            too_large || quint64(targets.size()) > kMaxAddresses;
+        if (size_fallback || targets.isEmpty())
         {
             targets.clear();
-            targets.append(Target{QHostAddress(QStringLiteral("255.255.255.255")), 0});
-            if (fell_back)
-                *fell_back = true;
+            targets.append(
+                Target{QHostAddress(QStringLiteral("255.255.255.255")), 0});
+            if (fallback)
+                *fallback = size_fallback ? FallbackReason::TooLarge
+                                          : FallbackReason::NoInterface;
         }
         return targets;
     }
@@ -179,8 +214,8 @@ inline QVector<Target> LocalTargets(const QList<Link> &links, bool ipv4,
     for (const Link &link : links)
         if (link.has_ipv6 && IsEligible(link.flags))
             targets.append(Target{allNodes, link.index});
-    if (targets.isEmpty())
-        targets.append(Target{allNodes, 0});
+    if (targets.isEmpty() && fallback)
+        *fallback = FallbackReason::NoInterface;
     return targets;
 }
 } // namespace DiscoveryTargets

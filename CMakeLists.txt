@@ -5,7 +5,7 @@
 cmake_minimum_required(VERSION 3.21...3.31)
 
 project(SnmpB
-    VERSION 2.0.3
+    VERSION 2.0.4
     DESCRIPTION "SNMP MIB browser, editor and trap receiver"
     HOMEPAGE_URL "https://github.com/nt74-labs/snmpb"
     LANGUAGES CXX)

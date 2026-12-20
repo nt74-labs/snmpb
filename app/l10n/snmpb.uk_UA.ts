@@ -3,38 +3,39 @@
 <context>
     <name>Agent</name>
     <message>
-        <location filename="../agent.cpp" line="191" />
+        <location filename="../agent.cpp" line="213" />
+        <location filename="../agent.cpp" line="214" />
         <source>not listening</source>
         <translation>не прослуховується</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="192" />
+        <location filename="../agent.cpp" line="215" />
         <source>reception disabled: %1</source>
         <translation>приймання вимкнено: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="194" />
+        <location filename="../agent.cpp" line="217" />
         <source>listening on %1</source>
         <translation>прослуховування на %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="215" />
-        <location filename="../agent.cpp" line="216" />
+        <location filename="../agent.cpp" line="238" />
+        <location filename="../agent.cpp" line="239" />
         <source>Rejected</source>
         <translation>Відхилено</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="217" />
+        <location filename="../agent.cpp" line="240" />
         <source>Unknown</source>
         <translation>Невідомо</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="228" />
+        <location filename="../agent.cpp" line="251" />
         <source>Notification rejected: %1</source>
         <translation>Сповіщення відхилено: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="326" />
+        <location filename="../agent.cpp" line="350" />
         <source>The SNMPv3 engine boot counter could not be read from %1:
 %2.
 
@@ -45,16 +46,16 @@ SNMPv3 requests still work; the counter starts from zero, so an agent that remem
 Запити SNMPv3 усе ще працюють; лічильник починається з нуля, тому агент, який пам’ятає цей клієнт, може відповідати NotInTimeWindow, доки агент не оновить дані про цей клієнт.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="335" />
-        <location filename="../agent.cpp" line="353" />
-        <location filename="../agent.cpp" line="364" />
-        <location filename="../agent.cpp" line="721" />
-        <location filename="../agent.cpp" line="1917" />
+        <location filename="../agent.cpp" line="359" />
+        <location filename="../agent.cpp" line="377" />
+        <location filename="../agent.cpp" line="388" />
+        <location filename="../agent.cpp" line="745" />
+        <location filename="../agent.cpp" line="1942" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="345" />
+        <location filename="../agent.cpp" line="369" />
         <source>The SNMPv3 engine boot counter could not be written to %1:
 %2.
 
@@ -65,7 +66,7 @@ Fix the permissions of that directory. Without the counter, an agent may reject 
 Виправте дозволи цього каталогу. Без лічильника агент може відхиляти запити цього клієнта як повторні після перезапуску.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="358" />
+        <location filename="../agent.cpp" line="382" />
         <source>The SNMPv3 message processing model could not be created: %1.
 
 SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</source>
@@ -74,285 +75,285 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
 На SNMPv1 і v2c це не впливає; запити SNMPv3 не працюватимуть, доки це не буде виправлено.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="383" />
-        <location filename="../agent.cpp" line="397" />
+        <location filename="../agent.cpp" line="407" />
+        <location filename="../agent.cpp" line="421" />
         <source>The USM user file %1 could not be loaded (%2). SNMPv3 requests will fail with Unknown SecurityName until the users are re-entered.</source>
         <translation>Не вдалося завантажити файл користувачів USM %1 (%2). Запити SNMPv3 завершуватимуться помилкою Unknown SecurityName, доки користувачів не буде введено повторно.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="741" />
-        <location filename="../agent.cpp" line="1918" />
+        <location filename="../agent.cpp" line="765" />
+        <location filename="../agent.cpp" line="1943" />
         <source>The OID of this request is not valid: %1</source>
         <translation>OID цього запиту недійсний: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="751" />
+        <location filename="../agent.cpp" line="775" />
         <source>The TLS profile "%1" requires SNMPv3 (TSM). Select SNMPv3 for this agent.</source>
         <translation>Профіль TLS "%1" потребує SNMPv3 (TSM). Виберіть SNMPv3 для цього агента.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="785" />
+        <location filename="../agent.cpp" line="809" />
         <source>The TLS settings of profile "%1" cannot be used: %2</source>
         <translation>Параметри TLS профілю "%1" неможливо використати: %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="902" />
+        <location filename="../agent.cpp" line="926" />
         <source>Could not send the %1 request: %2</source>
         <translation>Не вдалося надіслати запит %1: %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1709" />
-        <location filename="../agent.cpp" line="1943" />
+        <location filename="../agent.cpp" line="1734" />
+        <location filename="../agent.cpp" line="1968" />
         <source>Query started</source>
         <translation>Запит розпочато</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1743" />
+        <location filename="../agent.cpp" line="1768" />
         <source>Finished: 1 request(s), 1 object(s) — a single object with nothing below it, so GET was used.</source>
         <translation>Завершено: 1 запит, 1 об’єкт — єдиний об’єкт без вкладених, тому використано GET.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1331" />
+        <location filename="../agent.cpp" line="1356" />
         <source>The response contained no variable bindings</source>
         <translation>Відповідь не містила прив’язок змінних</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1528" />
+        <location filename="../agent.cpp" line="1553" />
         <source>OID not increasing: the walk stopped at %1</source>
         <translation>OID не зростає: обхід зупинено на %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1568" />
+        <location filename="../agent.cpp" line="1593" />
         <source>Stopped after %1 request(s), %2 object(s)</source>
         <translation>Зупинено після %1 запит(ів), %2 об’єкт(ів)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1570" />
+        <location filename="../agent.cpp" line="1595" />
         <source>Finished: %1 request(s), %2 object(s)</source>
         <translation>Завершено: %1 запит(ів), %2 об’єкт(ів)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="648" />
+        <location filename="../agent.cpp" line="672" />
         <source>The request was not built: the current agent profile cannot be used (see the message just shown).</source>
         <translation>Запит не було сформовано: поточний профіль агента не вдається використати (див. щойно показане повідомлення).</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="670" />
+        <location filename="../agent.cpp" line="694" />
         <source>The agent profile "%1" no longer exists. Re-add it or remove this series from the poll.</source>
         <translation>Профіль агента "%1" більше не існує. Додайте його знову або вилучіть цю серію з опитування.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="815" />
+        <location filename="../agent.cpp" line="839" />
         <source>The agent did not answer: %1</source>
         <translation>Агент не відповів: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="829" />
+        <location filename="../agent.cpp" line="853" />
         <source>The agent refused the request: %1</source>
         <translation>Агент відхилив запит: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="852" />
+        <location filename="../agent.cpp" line="876" />
         <source>End of MIB View</source>
         <translation>End of MIB View</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1037" />
+        <location filename="../agent.cpp" line="1061" />
         <source>INFORM not answered: %1</source>
         <translation>INFORM не отримав відповіді: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1653" />
+        <location filename="../agent.cpp" line="1678" />
         <source>%1: %2 %3, %4/s, %5 s</source>
         <translation>%1: %2 %3, %4/с, %5 с</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1660" />
+        <location filename="../agent.cpp" line="1685" />
         <source> - large result, Esc stops it</source>
         <translation> - великий результат, Esc — зупинити</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2222" />
+        <location filename="../agent.cpp" line="2247" />
         <source>Could not read the table: could not send %1</source>
         <translation>Не вдалося прочитати таблицю: не вдалося надіслати %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2486" />
+        <location filename="../agent.cpp" line="2511" />
         <source>Collecting</source>
         <translation>Збирання</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2487" />
+        <location filename="../agent.cpp" line="2512" />
         <source>rows</source>
         <translation>рядків</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2518" />
+        <location filename="../agent.cpp" line="2543" />
         <source>Stopped after %1 request(s), %2 row(s)</source>
         <translation>Зупинено після %1 запит(ів), %2 рядк(ів)</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1138" />
-        <location filename="../agent.cpp" line="1150" />
-        <location filename="../agent.cpp" line="1173" />
+        <location filename="../agent.cpp" line="1163" />
+        <location filename="../agent.cpp" line="1175" />
+        <location filename="../agent.cpp" line="1198" />
         <source>Loading %1…</source>
         <translation>Завантаження %1…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1286" />
-        <location filename="../agent.cpp" line="2191" />
+        <location filename="../agent.cpp" line="1311" />
+        <location filename="../agent.cpp" line="2216" />
         <source>Transport error: %1</source>
         <translation>Помилка транспорту: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1461" />
+        <location filename="../agent.cpp" line="1486" />
         <source>nothing at or below %1; the agent's next object is %2</source>
         <translation>немає нічого на рівні %1 або нижче; наступний об'єкт агента — %2</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1491" />
+        <location filename="../agent.cpp" line="1516" />
         <source> — %1 is the node of a scalar; its instance is %1.0</source>
         <translation> — %1 — це вузол скаляра; його екземпляр — %1.0</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1495" />
+        <location filename="../agent.cpp" line="1520" />
         <source> — %1 is a %2 node, not an instance; use Get Next, Bulk or Walk to reach the instances below it</source>
         <translation> — %1 — це вузол типу %2, а не екземпляр; використовуйте Get Next, Bulk або Walk, щоб дістатися до екземплярів під ним</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1500" />
+        <location filename="../agent.cpp" line="1525" />
         <source>table</source>
         <translation>таблиця</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1502" />
+        <location filename="../agent.cpp" line="1527" />
         <source>table column</source>
         <translation>стовпець таблиці</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1503" />
+        <location filename="../agent.cpp" line="1528" />
         <source>group</source>
         <translation>група</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1538" />
+        <location filename="../agent.cpp" line="1563" />
         <source>Walking</source>
         <translation>Обхід</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1539" />
+        <location filename="../agent.cpp" line="1564" />
         <source>objects</source>
         <translation>об’єктів</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1561" />
+        <location filename="../agent.cpp" line="1586" />
         <source>Finished: 0 object(s): the agent returned nothing at or below %1.</source>
         <translation>Завершено: 0 об'єктів: агент не повернув нічого на рівні %1 або нижче.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1563" />
+        <location filename="../agent.cpp" line="1588" />
         <source>Finished: 0 object(s): %1.</source>
         <translation>Завершено: 0 об'єктів: %1.</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1577" />
+        <location filename="../agent.cpp" line="1602" />
         <source>, %1 duplicate OID(s) collapsed</source>
         <translation>, %1 дубльованих OID згорнуто</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1397" />
+        <location filename="../agent.cpp" line="1422" />
         <source>Set finished: %1 object(s)</source>
         <translation>Завершено Set: %1 об'єктів</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1399" />
+        <location filename="../agent.cpp" line="1424" />
         <source>Set failed: %1</source>
         <translation>Помилка Set: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2078" />
+        <location filename="../agent.cpp" line="2103" />
         <source>Aborting: the selection is not a table or a row</source>
         <translation>Скасування: вибране не є таблицею або рядком</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2089" />
+        <location filename="../agent.cpp" line="2114" />
         <source>Aborting: the table has no row</source>
         <translation>Скасування: у таблиці немає жодного рядка</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2113" />
+        <location filename="../agent.cpp" line="2138" />
         <source>Instance</source>
         <translation>Екземпляр</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2114" />
+        <location filename="../agent.cpp" line="2139" />
         <source>Collecting table objects…</source>
         <translation>Збирання об'єктів таблиці…</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2331" />
+        <location filename="../agent.cpp" line="2356" />
         <source>OID not increasing: the agent returned %1 again</source>
         <translation>OID не зростає: агент знову повернув %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2425" />
-        <location filename="../agent.cpp" line="2453" />
+        <location filename="../agent.cpp" line="2450" />
+        <location filename="../agent.cpp" line="2478" />
         <source>not available</source>
         <translation>недоступно</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2410" />
+        <location filename="../agent.cpp" line="2435" />
         <source>Could not read the table: %1</source>
         <translation>Не вдалося прочитати таблицю: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1271" />
-        <location filename="../agent.cpp" line="2182" />
+        <location filename="../agent.cpp" line="1296" />
+        <location filename="../agent.cpp" line="2207" />
         <source>Timeout: no response from %1 after %2s x %3 retries</source>
         <translation>Тайм-аут: немає відповіді від %1 після %2 с x %3 повторів</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="1290" />
-        <location filename="../agent.cpp" line="2193" />
+        <location filename="../agent.cpp" line="1315" />
+        <location filename="../agent.cpp" line="2218" />
         <source>No response received: %1</source>
         <translation>Відповіді не отримано: %1</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2512" />
+        <location filename="../agent.cpp" line="2537" />
         <source>Finished: %1 row(s)</source>
         <translation>Завершено: %1 рядків</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2579" />
+        <location filename="../agent.cpp" line="2604" />
         <source>Select the table instance to query</source>
         <translation>Виберіть екземпляр таблиці для запиту</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2702" />
+        <location filename="../agent.cpp" line="2727" />
         <source>Type the table instance to query</source>
         <translation>Введіть екземпляр таблиці для запиту</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2709" />
+        <location filename="../agent.cpp" line="2734" />
         <source>Type an Instance</source>
         <translation>Введіть екземпляр</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="846" />
-        <location filename="../agent.cpp" line="1386" />
-        <location filename="../agent.cpp" line="1473" />
+        <location filename="../agent.cpp" line="870" />
+        <location filename="../agent.cpp" line="1411" />
+        <location filename="../agent.cpp" line="1498" />
         <source>No Such Object</source>
         <translation>Немає такого об'єкта</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="849" />
-        <location filename="../agent.cpp" line="1388" />
-        <location filename="../agent.cpp" line="1475" />
+        <location filename="../agent.cpp" line="873" />
+        <location filename="../agent.cpp" line="1413" />
+        <location filename="../agent.cpp" line="1500" />
         <source>No Such Instance</source>
         <translation>Немає такого екземпляра</translation>
     </message>
     <message>
-        <location filename="../agent.cpp" line="2586" />
+        <location filename="../agent.cpp" line="2611" />
         <source>Select Instance</source>
         <translation>Виберіть екземпляр</translation>
     </message>
@@ -1411,22 +1412,22 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>BasicMibView</name>
     <message>
-        <location filename="../mibview.cpp" line="105" />
+        <location filename="../mibview.cpp" line="107" />
         <source>Expand</source>
         <translation>Розгорнути</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="108" />
+        <location filename="../mibview.cpp" line="110" />
         <source>Collapse</source>
         <translation>Згорнути</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="111" />
+        <location filename="../mibview.cpp" line="113" />
         <source>Find</source>
         <translation>Знайти</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="420" />
+        <location filename="../mibview.cpp" line="469" />
         <source>Operations</source>
         <translation>Операції</translation>
     </message>
@@ -1434,92 +1435,214 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../discovery.cpp" line="378" />
+        <location filename="../discovery.cpp" line="503" />
         <source>&amp;Add agent(s) to profile list</source>
         <translation>&amp;Додати агент(и) до списку профілів</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../discovery.cpp" line="1312" />
+        <source>Aborted: %n device(s) found</source>
+        <translation><numerusform>Перервано: знайдено %n пристрій</numerusform><numerusform>Перервано: знайдено %n пристрої</numerusform><numerusform>Перервано: знайдено %n пристроїв</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../discovery.cpp" line="1313" />
+        <source>Finished: %n device(s) found</source>
+        <translation><numerusform>Завершено: знайдено %n пристрій</numerusform><numerusform>Завершено: знайдено %n пристрої</numerusform><numerusform>Завершено: знайдено %n пристроїв</numerusform></translation>
+    </message>
     <message>
-        <location filename="../discovery.cpp" line="795" />
+        <location filename="../discovery.cpp" line="1315" />
+        <source>; %1 of %2 passes not sent (see Log)</source>
+        <translation>; не надіслано %1 з %2 проходів (див. журнал)</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1329" />
         <source>Actions</source>
         <translation>Дії</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="876" />
+        <location filename="../discovery.cpp" line="1410" />
         <source>Agent profile</source>
         <translation>Профіль агента</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="877" />
+        <location filename="../discovery.cpp" line="1411" />
         <source>Select a valid agent profile before starting a discovery</source>
         <translation>Виберіть дійсний профіль агента перед початком виявлення</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="925" />
+        <location filename="../discovery.cpp" line="1460" />
         <source>"From" address</source>
         <translation>Адреса «Від»</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="926" />
-        <location filename="../discovery.cpp" line="939" />
+        <location filename="../discovery.cpp" line="1461" />
+        <location filename="../discovery.cpp" line="1474" />
         <source>Invalid Address: %1</source>
         <translation>Недійсна адреса: %1</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="938" />
+        <location filename="../discovery.cpp" line="1473" />
         <source>"To" address</source>
         <translation>Адреса «До»</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="953" />
+        <location filename="../discovery.cpp" line="1488" />
         <source>IP version mismatch</source>
         <translation>Невідповідність версії IP</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="954" />
+        <location filename="../discovery.cpp" line="1489" />
         <source>IP address version mismatch: %1 -&gt; %2</source>
         <translation>Невідповідність версії IP-адреси: %1 -&gt; %2</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="967" />
-        <location filename="../discovery.cpp" line="993" />
+        <location filename="../discovery.cpp" line="1502" />
+        <location filename="../discovery.cpp" line="1528" />
         <source>IP transport</source>
         <translation>IP-транспорт</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="968" />
+        <location filename="../discovery.cpp" line="1503" />
         <source>IPv4 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>Вказано IPv4-адресу, але транспорт недоступний (див. меню Параметри-&gt;Налаштування-&gt;Транспорт)</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="982" />
-        <location filename="../discovery.cpp" line="1020" />
+        <location filename="../discovery.cpp" line="1517" />
+        <location filename="../discovery.cpp" line="1555" />
         <source>Invalid address range</source>
         <translation>Недійсний діапазон адрес</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="983" />
+        <location filename="../discovery.cpp" line="1518" />
         <source>'To address' must be greater than 'From address'</source>
         <translation>«Адреса До» повинна бути більшою за «Адресу Від»</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="994" />
+        <location filename="../discovery.cpp" line="1529" />
         <source>IPv6 address specified but transport is unavailable (see Options menu-&gt;Preferences-&gt;Transport)</source>
         <translation>Вказано адресу IPv6, але транспорт недоступний (див. меню Параметри-&gt;Налаштування-&gt;Транспорт)</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="1021" />
+        <location filename="../discovery.cpp" line="1556" />
         <source>'To address' must be greater than 'From address' with a range no larger than 2^64 addresses</source>
         <translation>«Кінцева адреса» має бути більшою за «Початкову адресу», а діапазон не повинен перевищувати 2^64 адрес</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="1036" />
+        <location filename="../discovery.cpp" line="1571" />
         <source>Discovery range too large</source>
         <translation>Діапазон виявлення занадто великий</translation>
     </message>
     <message>
-        <location filename="../discovery.cpp" line="1037" />
+        <location filename="../discovery.cpp" line="1572" />
         <source>The selected range covers %1 addresses; the limit is %2. Narrow the range and try again.</source>
         <translation>Вибраний діапазон охоплює %1 адрес; межа — %2. Звузьте діапазон і спробуйте ще раз.</translation>
+    </message>
+</context>
+<context>
+    <name>DiscoveryThread</name>
+    <message>
+        <location filename="../discovery.cpp" line="644" />
+        <source>Discovery: no network socket could be opened (%1).</source>
+        <translation>Виявлення: не вдалося відкрити мережевий сокет (%1).</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="647" />
+        <source>Discovery could not start: no network socket could be opened.</source>
+        <translation>Не вдалося запустити виявлення: не вдалося відкрити мережевий сокет.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="659" />
+        <source>Discovery: pass not sent: %1</source>
+        <translation>Виявлення: прохід не надіслано: %1</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="661" />
+        <source>Discovery: %1 of %2 requests could not be sent.</source>
+        <translation>Виявлення: не вдалося надіслати %1 з %2 запитів.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="666" />
+        <source>Discovery: %1 requests went to addresses at which no device answered the address request.</source>
+        <translation>Виявлення: %1 запитів надіслано на адреси, з яких жоден пристрій не відповів на запит адреси.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="671" />
+        <source>Discovery aborted: %1 of %2 passes completed.</source>
+        <translation>Виявлення перервано: виконано %1 з %2 проходів.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="675" />
+        <source>Discovery finished: %1 addresses per pass; %2 of %3 passes sent.</source>
+        <translation>Виявлення завершено: %1 адрес на прохід; надіслано %2 з %3 проходів.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="740" />
+        <source>the SNMPv3 engine identity is not known</source>
+        <translation>ідентичність рушія SNMPv3 невідома</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="763" />
+        <source>the request could not be built</source>
+        <translation>не вдалося сформувати запит</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="774" />
+        <source>unsupported address</source>
+        <translation>непідтримувана адреса</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="952" />
+        <source>no device answered the address request</source>
+        <translation>жоден пристрій не відповів на запит адреси</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="953" />
+        <source>nothing to send</source>
+        <translation>нічого надсилати</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="960" />
+        <source>Discovery: %1: %2 of %3 requests could not be sent (%4).</source>
+        <translation>Виявлення: %1: не вдалося надіслати %2 з %3 запитів (%4).</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="997" />
+        <source>Discovery: no %1 socket could be opened; that address family is skipped.</source>
+        <translation>Виявлення: не вдалося відкрити сокет %1; це сімейство адрес пропущено.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="999" />
+        <location filename="../discovery.cpp" line="1055" />
+        <location filename="../discovery.cpp" line="1084" />
+        <source>IPv4</source>
+        <translation>IPv4</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="999" />
+        <location filename="../discovery.cpp" line="1055" />
+        <location filename="../discovery.cpp" line="1084" />
+        <source>IPv6</source>
+        <translation>IPv6</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1020" />
+        <source>Discovery: the local IPv4 subnets hold more than %1 host addresses; the local broadcast address is used instead.</source>
+        <translation>Виявлення: локальні підмережі IPv4 містять понад %1 адрес хостів; натомість використовується локальна широкомовна адреса.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1027" />
+        <source>Discovery: no eligible local IPv4 subnet was found; the local broadcast address is used instead.</source>
+        <translation>Виявлення: не знайдено придатної локальної підмережі IPv4; натомість використовується локальна широкомовна адреса.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1032" />
+        <source>Discovery: no eligible IPv6 interface was found; IPv6 is skipped.</source>
+        <translation>Виявлення: не знайдено придатного інтерфейсу IPv6; IPv6 пропущено.</translation>
+    </message>
+    <message>
+        <location filename="../discovery.cpp" line="1202" />
+        <source>Discovery: %1: no SNMPv3 agent answered the discovery probe.</source>
+        <translation>Виявлення: %1: жоден агент SNMPv3 не відповів на пробний запит виявлення.</translation>
     </message>
 </context>
 <context>
@@ -1609,24 +1732,25 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <location filename="../manualhelp.cpp" line="46" />
         <location filename="../manualhelp.cpp" line="47" />
         <location filename="../manualhelp.cpp" line="48" />
+        <location filename="../manualhelp.cpp" line="49" />
         <source>How to</source>
         <translation>Як це зробити</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="49" />
         <location filename="../manualhelp.cpp" line="50" />
         <location filename="../manualhelp.cpp" line="51" />
         <location filename="../manualhelp.cpp" line="52" />
+        <location filename="../manualhelp.cpp" line="53" />
         <source>Reference</source>
         <translation>Довідник</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="53" />
+        <location filename="../manualhelp.cpp" line="54" />
         <source>Troubleshooting</source>
         <translation>Усунення несправностей</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="54" />
+        <location filename="../manualhelp.cpp" line="55" />
         <source>Terminology</source>
         <translation>Термінологія</translation>
     </message>
@@ -1719,47 +1843,47 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>Локальні підмережі</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="800" />
+        <location filename="../mainw.ui" line="803" />
         <source>IP networks</source>
         <translation>IP-мережі</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="823" />
+        <location filename="../mainw.ui" line="826" />
         <source>Name</source>
         <translation>Назва</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="828" />
+        <location filename="../mainw.ui" line="831" />
         <source>Address/Port</source>
         <translation>Адреса/Порт</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="833" />
+        <location filename="../mainw.ui" line="836" />
         <source>Protocol</source>
         <translation>Протокол</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="843" />
+        <location filename="../mainw.ui" line="846" />
         <source>Contact Person</source>
         <translation>Контактна особа</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="848" />
+        <location filename="../mainw.ui" line="851" />
         <source>System Location</source>
         <translation>Розташування системи</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="853" />
+        <location filename="../mainw.ui" line="856" />
         <source>System Description</source>
         <translation>Опис системи</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="870" />
+        <location filename="../mainw.ui" line="873" />
         <source>Abort</source>
         <translation>Перервати</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="887" />
+        <location filename="../mainw.ui" line="890" />
         <source>Scan</source>
         <translation>Сканувати</translation>
     </message>
@@ -1812,528 +1936,533 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <translation>Налаштування агента виявлення</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="838" />
+        <location filename="../mainw.ui" line="793" />
+        <source>-&gt; own IPv4 subnets / FF02::1</source>
+        <translation>-&gt; власні підмережі IPv4 / FF02::1</translation>
+    </message>
+    <message>
+        <location filename="../mainw.ui" line="841" />
         <source>Uptime</source>
         <translation>Час роботи</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="912" />
+        <location filename="../mainw.ui" line="915" />
         <source>Trap Receiver</source>
         <translation>Приймач пасток</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="955" />
+        <location filename="../mainw.ui" line="958" />
         <source>Trap log</source>
         <translation>Журнал пасток</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="976" />
+        <location filename="../mainw.ui" line="979" />
         <source>#</source>
         <translation>#</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="981" />
+        <location filename="../mainw.ui" line="984" />
         <source>Date</source>
         <translation>Дата</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="986" />
+        <location filename="../mainw.ui" line="989" />
         <source>Time</source>
         <translation>Час</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="991" />
+        <location filename="../mainw.ui" line="994" />
         <source>Timestamp</source>
         <translation>Позначка часу</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="996" />
+        <location filename="../mainw.ui" line="999" />
         <source>Notification Type</source>
         <translation>Тип сповіщення</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1001" />
+        <location filename="../mainw.ui" line="1004" />
         <source>Message Type</source>
         <translation>Тип повідомлення</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1006" />
+        <location filename="../mainw.ui" line="1009" />
         <source>Version</source>
         <translation>Версія</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1011" />
+        <location filename="../mainw.ui" line="1014" />
         <source>Agent Address</source>
         <translation>Адреса агента</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1016" />
+        <location filename="../mainw.ui" line="1019" />
         <source>Agent Port</source>
         <translation>Порт агента</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1346" />
+        <location filename="../mainw.ui" line="1350" />
         <source>&amp;Settings</source>
         <translation>&amp;Налаштування</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1353" />
+        <location filename="../mainw.ui" line="1357" />
         <source>&amp;Language</source>
         <translation>&amp;Мова</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1358" />
+        <location filename="../mainw.ui" line="1362" />
         <source>&amp;Bookmarks</source>
         <translation>&amp;Закладки</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1365" />
+        <location filename="../mainw.ui" line="1369" />
         <source>Po&amp;lls</source>
         <translation>О&amp;питування</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1396" />
+        <location filename="../mainw.ui" line="1400" />
         <source>&amp;New MIB Module…</source>
         <translation>&amp;Новий модуль MIB…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1411" />
+        <location filename="../mainw.ui" line="1415" />
         <source>&amp;Open MIB Module…</source>
         <translation>&amp;Відкрити модуль MIB…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1426" />
+        <location filename="../mainw.ui" line="1430" />
         <source>&amp;Save</source>
         <translation>&amp;Зберегти</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1441" />
+        <location filename="../mainw.ui" line="1445" />
         <source>Save &amp;As…</source>
         <translation>Зберегти &amp;як…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1456" />
+        <location filename="../mainw.ui" line="1460" />
         <source>Export &amp;Traps…</source>
         <translation>Експорт &amp;пасток…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1501" />
+        <location filename="../mainw.ui" line="1505" />
         <source>&amp;About SnmpB</source>
         <translation>&amp;Про SnmpB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1512" />
+        <location filename="../mainw.ui" line="1516" />
         <source>&amp;Reload MIB Index</source>
         <translation>&amp;Перезавантажити індекс MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1515" />
+        <location filename="../mainw.ui" line="1519" />
         <source>F5</source>
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1518" />
+        <location filename="../mainw.ui" line="1522" />
         <source>Re-read the MIB search paths and rebuild the MIB tree</source>
         <translation>Повторно прочитати шляхи пошуку MIB і перебудувати дерево MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1523" />
+        <location filename="../mainw.ui" line="1527" />
         <source>&amp;Import MIBs…</source>
         <translation>&amp;Імпорт MIB…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1526" />
+        <location filename="../mainw.ui" line="1530" />
         <source>Ctrl+I</source>
         <translation>Ctrl+I</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1529" />
+        <location filename="../mainw.ui" line="1533" />
         <source>Copy vendor MIB files into the library and load them</source>
         <translation>Скопіювати файли MIB постачальника до бібліотеки та завантажити їх</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1534" />
+        <location filename="../mainw.ui" line="1538" />
         <source>MIB &amp;Library</source>
         <translation>&amp;Бібліотека MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1537" />
+        <location filename="../mainw.ui" line="1541" />
         <source>List every indexed MIB module</source>
         <translation>Показати всі проіндексовані модулі MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1542" />
+        <location filename="../mainw.ui" line="1546" />
         <source>&amp;Check Syntax</source>
         <translation>&amp;Перевірити синтаксис</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1545" />
+        <location filename="../mainw.ui" line="1549" />
         <source>Run the structural checks and list every finding</source>
         <translation>Виконати структурні перевірки та перелічити всі виявлені проблеми</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1550" />
+        <location filename="../mainw.ui" line="1554" />
         <source>&amp;Format Document</source>
         <translation>&amp;Форматувати документ</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1553" />
+        <location filename="../mainw.ui" line="1557" />
         <source>Re-indent the module the way the RFCs lay it out</source>
         <translation>Переформатувати відступи модуля відповідно до RFC</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1562" />
+        <location filename="../mainw.ui" line="1566" />
         <source>&amp;Verify MIB Syntax</source>
         <translation>&amp;Перевірити синтаксис MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1565" />
+        <location filename="../mainw.ui" line="1569" />
         <source>Ctrl+Shift+V</source>
         <translation>Ctrl+Shift+V</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1570" />
+        <location filename="../mainw.ui" line="1574" />
         <source>&amp;Extract MIB Module from RFC…</source>
         <translation>&amp;Видобути модуль MIB з RFC…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1575" />
+        <location filename="../mainw.ui" line="1579" />
         <source>&amp;Agent Profiles…</source>
         <translation>&amp;Профілі агентів…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1580" />
+        <location filename="../mainw.ui" line="1584" />
         <source>&amp;MIB Tree</source>
         <translation>&amp;Дерево MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1585" />
+        <location filename="../mainw.ui" line="1589" />
         <source>MIB M&amp;odules</source>
         <translation>&amp;Модулі MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1590" />
+        <location filename="../mainw.ui" line="1594" />
         <source>MIB &amp;Editor</source>
         <translation>&amp;Редактор MIB</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1595" />
+        <location filename="../mainw.ui" line="1599" />
         <source>&amp;Discovery</source>
         <translation>&amp;Виявлення</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1600" />
+        <location filename="../mainw.ui" line="1604" />
         <source>Trap &amp;Receiver</source>
         <translation>&amp;Приймач Trap</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1605" />
+        <location filename="../mainw.ui" line="1609" />
         <source>&amp;Log</source>
         <translation>&amp;Журнал</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1625" />
+        <location filename="../mainw.ui" line="1629" />
         <source>&amp;Polls</source>
         <translation>&amp;Опитування</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1640" />
+        <location filename="../mainw.ui" line="1644" />
         <source>E&amp;xpand All</source>
         <translation>&amp;Розгорнути все</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1645" />
+        <location filename="../mainw.ui" line="1649" />
         <source>&amp;Collapse All</source>
         <translation>&amp;Згорнути все</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1650" />
+        <location filename="../mainw.ui" line="1654" />
         <source>&amp;Keyboard Shortcuts</source>
         <translation>Комбінації &amp;клавіш</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1660" />
+        <location filename="../mainw.ui" line="1664" />
         <source>About &amp;Qt</source>
         <translation>Про &amp;Qt</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1665" />
+        <location filename="../mainw.ui" line="1669" />
         <source>SNMPv3 &amp;USM Profiles…</source>
         <extracomment>"USM Profiles" are just accounts, username-password pairs</extracomment>
         <translation>Профілі &amp;USM SNMPv3…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1683" />
+        <location filename="../mainw.ui" line="1687" />
         <source>&amp;Preferences…</source>
         <translation>&amp;Параметри…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1688" />
+        <location filename="../mainw.ui" line="1692" />
         <source>&amp;Go to Line…</source>
         <translation>&amp;Перейти до рядка…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1703" />
+        <location filename="../mainw.ui" line="1707" />
         <source>Find in Results</source>
         <translation>Пошук у результатах</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1706" />
+        <location filename="../mainw.ui" line="1710" />
         <source>Ctrl+Shift+F</source>
         <translation>Ctrl+Shift+F</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1715" />
+        <location filename="../mainw.ui" line="1719" />
         <source>&amp;Find…</source>
         <translation>&amp;Знайти…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1727" />
+        <location filename="../mainw.ui" line="1731" />
         <source>&amp;Replace…</source>
         <translation>&amp;Замінити…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1735" />
+        <location filename="../mainw.ui" line="1739" />
         <source>Find &amp;Next</source>
         <translation>Знайти &amp;далі</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1738" />
+        <location filename="../mainw.ui" line="1742" />
         <source>Find Next</source>
         <translation>Знайти далі</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1749" />
+        <location filename="../mainw.ui" line="1758" />
         <source>&amp;Multiple Variable Bindings…</source>
         <translation>&amp;Кілька прив’язок змінних…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1757" />
+        <location filename="../mainw.ui" line="1766" />
         <source>&amp;Stop Walk</source>
         <translation>&amp;Зупинити обхід</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1047" />
+        <location filename="../mainw.ui" line="1050" />
         <source>Trap content</source>
         <translation>Вміст Trap</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1093" />
+        <location filename="../mainw.ui" line="1096" />
         <source>Trap info</source>
         <translation>Інформація Trap</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1129" />
+        <location filename="../mainw.ui" line="1132" />
         <source>Log</source>
         <translation>Журнал</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1167" />
+        <location filename="../mainw.ui" line="1170" />
         <source>Enable SNMP stack logging</source>
         <translation>Увімкнути журналювання стека SNMP</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1180" />
+        <location filename="../mainw.ui" line="1183" />
         <source>Logging levels</source>
         <translation>Рівні журналювання</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1201" />
+        <location filename="../mainw.ui" line="1204" />
         <source>Error</source>
         <translation>Помилка</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1214" />
+        <location filename="../mainw.ui" line="1217" />
         <source>Warning</source>
         <translation>Попередження</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1227" />
+        <location filename="../mainw.ui" line="1230" />
         <source>Event</source>
         <translation>Подія</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1240" />
+        <location filename="../mainw.ui" line="1243" />
         <source>Info</source>
         <translation>Інформація</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1253" />
+        <location filename="../mainw.ui" line="1256" />
         <source>Debug</source>
         <translation>Налагодження</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1303" />
+        <location filename="../mainw.ui" line="1306" />
         <source>&amp;Edit</source>
         <translation>&amp;Редагувати</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1315" />
+        <location filename="../mainw.ui" line="1318" />
         <source>&amp;View</source>
         <translation>&amp;Перегляд</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1329" />
+        <location filename="../mainw.ui" line="1333" />
         <source>&amp;Operations</source>
         <translation>&amp;Операції</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1372" />
+        <location filename="../mainw.ui" line="1376" />
         <source>&amp;Help</source>
         <translation>&amp;Довідка</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1334" />
+        <location filename="../mainw.ui" line="1338" />
         <source>&amp;Tools</source>
         <translation>&amp;Інструменти</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1292" />
+        <location filename="../mainw.ui" line="1295" />
         <source>&amp;File</source>
         <translation>&amp;Файл</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1399" />
+        <location filename="../mainw.ui" line="1403" />
         <source>New</source>
         <translation>Створити</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1402" />
+        <location filename="../mainw.ui" line="1406" />
         <source>Ctrl+N</source>
         <translation>Ctrl+N</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1414" />
+        <location filename="../mainw.ui" line="1418" />
         <source>Open</source>
         <translation>Відкрити</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1417" />
+        <location filename="../mainw.ui" line="1421" />
         <source>Ctrl+O</source>
         <translation>Ctrl+O</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1429" />
+        <location filename="../mainw.ui" line="1433" />
         <source>Save</source>
         <translation>Зберегти</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1432" />
+        <location filename="../mainw.ui" line="1436" />
         <source>Ctrl+S</source>
         <translation>Ctrl+S</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1444" />
+        <location filename="../mainw.ui" line="1448" />
         <source>Save As</source>
         <translation>Зберегти як</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1459" />
+        <location filename="../mainw.ui" line="1463" />
         <source>Export Traps</source>
         <translation>Експорт пасток</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1471" />
+        <location filename="../mainw.ui" line="1475" />
         <source>Export &amp;Query Results…</source>
         <translation>Експорт &amp;результатів запиту…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1474" />
+        <location filename="../mainw.ui" line="1478" />
         <source>Export Query Results</source>
         <translation>Експорт результатів запиту</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1486" />
+        <location filename="../mainw.ui" line="1490" />
         <source>E&amp;xit</source>
         <translation>В&amp;ихід</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1489" />
+        <location filename="../mainw.ui" line="1493" />
         <source>Exit</source>
         <translation>Вихід</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1504" />
+        <location filename="../mainw.ui" line="1508" />
         <source>About</source>
         <translation>Про програму</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1610" />
+        <location filename="../mainw.ui" line="1614" />
         <source>&amp;Watches</source>
         <translation>&amp;Спостереження</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1615" />
+        <location filename="../mainw.ui" line="1619" />
         <source>&amp;Bookmark This OID…</source>
         <translation>&amp;Додати цей OID до закладок…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1620" />
+        <location filename="../mainw.ui" line="1624" />
         <source>&amp;Manage Bookmarks…</source>
         <translation>&amp;Керувати закладками…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1630" />
+        <location filename="../mainw.ui" line="1634" />
         <source>&amp;Create Poll…</source>
         <translation>&amp;Створити опитування…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1635" />
+        <location filename="../mainw.ui" line="1639" />
         <source>&amp;Manage Polls…</source>
         <translation>&amp;Керувати опитуваннями…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1655" />
+        <location filename="../mainw.ui" line="1659" />
         <source>&amp;Manual</source>
         <translation>&amp;Посібник</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1670" />
+        <location filename="../mainw.ui" line="1674" />
         <source>SnmpB Agent &amp;Simulator…</source>
         <translation>&amp;Симулятор агента SnmpB…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1678" />
+        <location filename="../mainw.ui" line="1682" />
         <source>Listen for &amp;Traps</source>
         <translation>Прослуховувати &amp;пастки</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1700" />
+        <location filename="../mainw.ui" line="1704" />
         <source>Find in Res&amp;ults…</source>
         <translation>Знайти в &amp;результатах…</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1730" />
+        <location filename="../mainw.ui" line="1734" />
         <source>Ctrl+R</source>
         <translation>Ctrl+R</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1691" />
+        <location filename="../mainw.ui" line="1695" />
         <source>Ctrl+G</source>
         <translation>Ctrl+G</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1718" />
+        <location filename="../mainw.ui" line="1722" />
         <source>Ctrl+F</source>
         <translation>Ctrl+F</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1741" />
+        <location filename="../mainw.ui" line="1745" />
         <source>Find next</source>
         <translation>Знайти далі</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1744" />
+        <location filename="../mainw.ui" line="1748" />
         <source>F3</source>
         <translation>F3</translation>
     </message>
     <message>
-        <location filename="../mainw.ui" line="1760" />
+        <location filename="../mainw.ui" line="1769" />
         <source>Esc</source>
         <translation>Esc</translation>
     </message>
     <message>
-        <location filename="../src/app/mainw.ui" line="1750" />
+        <location filename="../mainw.ui" line="1753" />
         <source>Go to &amp;OID…</source>
         <translation>Перейти до &amp;OID…</translation>
     </message>
@@ -2341,32 +2470,32 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 <context>
     <name>ManualBrowser</name>
     <message>
-        <location filename="../manualhelp.cpp" line="216" />
+        <location filename="../manualhelp.cpp" line="218" />
         <source>SnmpB Manual</source>
         <translation>Посібник SnmpB</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="233" />
+        <location filename="../manualhelp.cpp" line="235" />
         <source>Back</source>
         <translation>Назад</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="240" />
+        <location filename="../manualhelp.cpp" line="242" />
         <source>Go back one page</source>
         <translation>Повернутися на одну сторінку</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="246" />
+        <location filename="../manualhelp.cpp" line="248" />
         <source>Forward</source>
         <translation>Уперед</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="250" />
+        <location filename="../manualhelp.cpp" line="252" />
         <source>Go forward one page</source>
         <translation>Перейти на одну сторінку вперед</translation>
     </message>
     <message>
-        <location filename="../manualhelp.cpp" line="310" />
+        <location filename="../manualhelp.cpp" line="312" />
         <source>Contents</source>
         <translation>Зміст</translation>
     </message>
@@ -3215,239 +3344,239 @@ Replace it?</source>
 <context>
     <name>MibLibrary</name>
     <message>
-        <location filename="../miblibrary.cpp" line="65" />
+        <location filename="../miblibrary.cpp" line="99" />
         <source>Filter by module, file or path…</source>
         <translation>Фільтр за модулем, файлом або шляхом…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="68" />
+        <location filename="../miblibrary.cpp" line="102" />
         <source>Loaded only</source>
         <translation>Лише завантажені</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="86" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Module</source>
         <translation>Модуль</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="86" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>State</source>
         <translation>Стан</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="86" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Language</source>
         <translation>Мова</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="86" />
+        <location filename="../miblibrary.cpp" line="120" />
         <source>Revision</source>
         <translation>Редакція</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="87" />
+        <location filename="../miblibrary.cpp" line="121" />
         <source>File</source>
         <translation>Файл</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="112" />
+        <location filename="../miblibrary.cpp" line="146" />
         <source>New…</source>
         <translation>Створити…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="113" />
+        <location filename="../miblibrary.cpp" line="147" />
         <source>Create a new MIB module in the MIB editor</source>
         <translation>Створити новий модуль MIB у редакторі MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="114" />
+        <location filename="../miblibrary.cpp" line="148" />
         <source>Import…</source>
         <translation>Імпортувати…</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="115" />
+        <location filename="../miblibrary.cpp" line="149" />
         <source>Add MIB files to the library</source>
         <translation>Додати файли MIB до бібліотеки</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="116" />
+        <location filename="../miblibrary.cpp" line="150" />
         <source>Load</source>
         <translation>Завантажити</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="117" />
+        <location filename="../miblibrary.cpp" line="151" />
         <source>Compile the module and load it again at every start</source>
         <translation>Скомпілювати модуль і завантажувати його знову під час кожного запуску</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="118" />
+        <location filename="../miblibrary.cpp" line="152" />
         <source>Unload</source>
         <translation>Вивантажити</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="119" />
+        <location filename="../miblibrary.cpp" line="153" />
         <source>Remove the module from the loaded set</source>
         <translation>Вилучити модуль із завантаженого набору</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="120" />
+        <location filename="../miblibrary.cpp" line="154" />
         <source>Edit</source>
         <translation>Редагувати</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="121" />
+        <location filename="../miblibrary.cpp" line="155" />
         <source>Open the module's file in the MIB editor</source>
         <translation>Відкрити файл модуля в редакторі MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="125" />
+        <location filename="../miblibrary.cpp" line="159" />
         <source>Show in Folder</source>
         <translation>Показати у теці</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="126" />
+        <location filename="../miblibrary.cpp" line="160" />
         <source>Open the folder that contains the file in the system file manager</source>
         <translation>Відкрити теку, що містить файл, у системному файловому менеджері</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="128" />
+        <location filename="../miblibrary.cpp" line="162" />
         <source>Delete</source>
         <translation>Видалити</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="129" />
+        <location filename="../miblibrary.cpp" line="163" />
         <source>Move the file to the trash and unload the module</source>
         <translation>Перемістити файл до кошика та вивантажити модуль</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="198" />
+        <location filename="../miblibrary.cpp" line="235" />
         <source>Error</source>
         <translation>Помилка</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="207" />
+        <location filename="../miblibrary.cpp" line="244" />
         <source>Shadowed</source>
         <translation>Перекрито</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="212" />
+        <location filename="../miblibrary.cpp" line="249" />
         <source>Not loaded</source>
         <translation>Не завантажено</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="217" />
+        <location filename="../miblibrary.cpp" line="254" />
         <source>Loaded</source>
         <translation>Завантажено</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="222" />
+        <location filename="../miblibrary.cpp" line="259" />
         <source>Loaded (dependency)</source>
         <translation>Завантажено (залежність)</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="227" />
+        <location filename="../miblibrary.cpp" line="264" />
         <source>Pending</source>
         <translation>Очікує</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="231" />
+        <location filename="../miblibrary.cpp" line="268" />
         <source>Not a MIB</source>
         <translation>Не є MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="235" />
+        <location filename="../miblibrary.cpp" line="272" />
         <source>Available</source>
         <translation>Доступно</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="274" />
+        <location filename="../miblibrary.cpp" line="327" />
         <source>Not in use: the module is already defined by %1, which comes earlier on the MIB search path.</source>
         <translation>Не використовується: модуль уже визначено в %1, який стоїть раніше на шляху пошуку MIB.</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="308" />
+        <location filename="../miblibrary.cpp" line="364" />
         <source>%1 modules indexed, %2 loaded, %3 with errors</source>
         <translation>%1 модулів проіндексовано, %2 завантажено, %3 з помилками</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="313" />
+        <location filename="../miblibrary.cpp" line="369" />
         <source> · %1 shadowed</source>
         <translation> · %1 перекрито</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="315" />
+        <location filename="../miblibrary.cpp" line="371" />
         <source> · %1 MIB paths</source>
         <translation> · MIB-шляхів: %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="317" />
+        <location filename="../miblibrary.cpp" line="373" />
         <source> · collection: %1</source>
         <translation> · колекція: %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="320" />
+        <location filename="../miblibrary.cpp" line="378" />
         <source>MIB collection: %1</source>
         <translation>Колекція MIB: %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="323" />
+        <location filename="../miblibrary.cpp" line="381" />
         <source>%1 MIB search paths:</source>
         <translation>Шляхи пошуку MIB: %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="406" />
+        <location filename="../miblibrary.cpp" line="475" />
         <source>&lt;b&gt;Language:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;Мова:&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="408" />
+        <location filename="../miblibrary.cpp" line="477" />
         <source>&lt;b&gt;Last revision:&lt;/b&gt; %1</source>
         <translation>&lt;b&gt;Остання редакція:&lt;/b&gt; %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="409" />
+        <location filename="../miblibrary.cpp" line="478" />
         <source>&lt;b&gt;Size:&lt;/b&gt; %1 bytes</source>
         <translation>&lt;b&gt;Розмір:&lt;/b&gt; %1 байтів</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="411" />
+        <location filename="../miblibrary.cpp" line="480" />
         <source>&lt;b&gt;Shadowed by:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(not in use)&lt;/span&gt;</source>
         <translation>&lt;b&gt;Перекрито модулем:&lt;/b&gt; %1 &lt;span style='color:%2;'&gt;(не використовується)&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="414" />
+        <location filename="../miblibrary.cpp" line="483" />
         <source>&lt;b style='color:%1;'&gt;Error:&lt;/b&gt; %2</source>
         <translation>&lt;b style='color:%1;'&gt;Помилка:&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="416" />
+        <location filename="../miblibrary.cpp" line="485" />
         <source>&lt;b style='color:%1;'&gt;Not loaded:&lt;/b&gt; %2</source>
         <translation>&lt;b style='color:%1;'&gt;Не завантажено:&lt;/b&gt; %2</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="436" />
+        <location filename="../miblibrary.cpp" line="505" />
         <source>Missing imports: %1. The module cannot compile until they are in the library; use Import to add them.</source>
         <translation>Відсутні імпорти: %1. Модуль не вдасться скомпілювати, доки їх немає в бібліотеці; скористайтеся «Імпорт», щоб їх додати.</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="457" />
+        <location filename="../miblibrary.cpp" line="526" />
         <source>Load the module to read its DESCRIPTION.</source>
         <translation>Завантажте модуль, щоб прочитати його DESCRIPTION.</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="496" />
+        <location filename="../miblibrary.cpp" line="565" />
         <source>Edit MIB</source>
         <translation>Редагувати MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="497" />
+        <location filename="../miblibrary.cpp" line="566" />
         <source>The file does not exist any more:
 %1</source>
         <translation>Файл більше не існує:
 %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../miblibrary.cpp" line="530" />
+        <location filename="../miblibrary.cpp" line="599" />
         <source>%n module(s) are already loaded at every start.</source>
         <translation>
             <numerusform>Уже завантажено %n модуль під час кожного запуску.</numerusform>
@@ -3456,17 +3585,17 @@ Replace it?</source>
         </translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="562" />
+        <location filename="../miblibrary.cpp" line="631" />
         <source>%1 (required by %2)</source>
         <translation>%1 (потрібен для %2)</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="568" />
+        <location filename="../miblibrary.cpp" line="637" />
         <source>Unload MIB</source>
         <translation>Вивантажити MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="569" />
+        <location filename="../miblibrary.cpp" line="638" />
         <source>%1
 
 Unload the modules that import it first.</source>
@@ -3475,14 +3604,14 @@ Unload the modules that import it first.</source>
 Спершу вивантажте модулі, які його імпортують.</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="618" />
-        <location filename="../miblibrary.cpp" line="647" />
-        <location filename="../miblibrary.cpp" line="669" />
+        <location filename="../miblibrary.cpp" line="692" />
+        <location filename="../miblibrary.cpp" line="721" />
+        <location filename="../miblibrary.cpp" line="743" />
         <source>Delete MIB</source>
         <translation>Видалити MIB</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="619" />
+        <location filename="../miblibrary.cpp" line="693" />
         <source>These modules are not in your MIB collection, so their files are left alone:
 
 %1
@@ -3495,7 +3624,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 Скористайтеся «Вивантажити», щоб припинити компіляцію модуля, або «Імпорт», щоб додати копію -- файл у вашій колекції перекриває вбудований файл із такою самою назвою модуля.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../miblibrary.cpp" line="637" />
+        <location filename="../miblibrary.cpp" line="711" />
         <source>Move %n module file(s) to the trash?</source>
         <translation>
             <numerusform>Перемістити %n файл модуля у кошик?</numerusform>
@@ -3504,21 +3633,21 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         </translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="643" />
+        <location filename="../miblibrary.cpp" line="717" />
         <source>These modules import what you are deleting:
 %1</source>
         <translation>Ці модулі імпортують те, що ви видаляєте:
 %1</translation>
     </message>
     <message>
-        <location filename="../miblibrary.cpp" line="670" />
+        <location filename="../miblibrary.cpp" line="744" />
         <source>These files could not be moved to the trash:
 %1</source>
         <translation>Ці файли не вдалося перемістити до кошика:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/app/miblibrary.cpp" line="374" />
+        <location filename="../miblibrary.cpp" line="375" />
         <source> · including subfolders</source>
         <translation> · включно з підпапками</translation>
     </message>
@@ -3526,17 +3655,17 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 <context>
     <name>MibModule</name>
     <message>
-        <location filename="../mibmodule.cpp" line="60" />
+        <location filename="../mibmodule.cpp" line="61" />
         <source>line %1: %2</source>
         <translation>рядок %1: %2</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="64" />
+        <location filename="../mibmodule.cpp" line="65" />
         <source>ERROR(%1) loading %2: %3</source>
         <translation>ПОМИЛКА(%1) під час завантаження %2: %3</translation>
     </message>
     <message numerus="yes">
-        <location filename="../mibmodule.cpp" line="478" />
+        <location filename="../mibmodule.cpp" line="495" />
         <source>Retrying %n module(s) before the rest: the compiler only reads them on a fresh tree.</source>
         <translation>
             <numerusform>Повторюю %n модуль перед рештою: компілятор читає його лише на новому дереві.</numerusform>
@@ -3545,34 +3674,34 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         </translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="554" />
+        <location filename="../mibmodule.cpp" line="571" />
         <source>No file on the MIB search paths declares %1.</source>
         <translation>Жоден файл у шляхах пошуку MIB не визначає %1.</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="556" />
+        <location filename="../mibmodule.cpp" line="573" />
         <source>The MIB compiler read %1 but produced no module for it. This MIB may need a different net-snmp version.</source>
         <translation>Компілятор MIB прочитав %1, але не створив для нього модуль. Цей MIB може потребувати іншої версії net-snmp.</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="560" />
+        <location filename="../mibmodule.cpp" line="577" />
         <source>%1 is no longer on disk. Remove the module, or import the file again.</source>
         <translation>%1 більше немає на диску. Видаліть модуль або імпортуйте файл знову.</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="564" />
+        <location filename="../mibmodule.cpp" line="581" />
         <source>Error: `%1` cannot be loaded: %2</source>
         <translation>Помилка: `%1` не вдалося завантажити: %2</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="703" />
+        <location filename="../mibmodule.cpp" line="720" />
         <source>Unknown OID %1
 Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>Невідомий OID %1
 Спробувати завантажити модуль MIB %2, у якому визначено цей OID?</translation>
     </message>
     <message>
-        <location filename="../mibmodule.cpp" line="702" />
+        <location filename="../mibmodule.cpp" line="719" />
         <source>SnmpB automatic MIB loading</source>
         <translation>Автоматичне завантаження MIB у SnmpB</translation>
     </message>
@@ -3694,84 +3823,84 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibView</name>
     <message>
-        <location filename="../mibview.cpp" line="438" />
+        <location filename="../mibview.cpp" line="487" />
         <source>Walk</source>
         <translation>Обхід</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="443" />
-        <location filename="../mibview.cpp" line="711" />
+        <location filename="../mibview.cpp" line="492" />
+        <location filename="../mibview.cpp" line="760" />
         <source>Get</source>
         <translation>Отримати</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="445" />
-        <location filename="../mibview.cpp" line="454" />
-        <location filename="../mibview.cpp" line="463" />
+        <location filename="../mibview.cpp" line="494" />
+        <location filename="../mibview.cpp" line="503" />
+        <location filename="../mibview.cpp" line="512" />
         <source>Prompt for Instance…</source>
         <translation>Запитати екземпляр…</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="461" />
-        <location filename="../mibview.cpp" line="720" />
+        <location filename="../mibview.cpp" line="510" />
+        <location filename="../mibview.cpp" line="769" />
         <source>GETBULK</source>
         <translation>GETBULK</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="470" />
+        <location filename="../mibview.cpp" line="519" />
         <source>Set…</source>
         <translation>Встановити…</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="477" />
+        <location filename="../mibview.cpp" line="526" />
         <source>Multiple Varbinds…</source>
         <translation>Кілька varbind…</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="479" />
+        <location filename="../mibview.cpp" line="528" />
         <source>Add to Watches</source>
         <translation>Додати до спостережень</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="484" />
+        <location filename="../mibview.cpp" line="533" />
         <source>Pin this object's instance in the watch list (a scalar is read in one GET)</source>
         <translation>Закріпити екземпляр цього об’єкта у списку спостереження (скаляр читається одним GET)</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="752" />
+        <location filename="../mibview.cpp" line="801" />
         <source>Edit MIB File</source>
         <translation>Редагувати файл MIB</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="753" />
+        <location filename="../mibview.cpp" line="802" />
         <source>Show MIB File in Folder</source>
         <translation>Показати файл MIB у теці</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="448" />
-        <location filename="../mibview.cpp" line="457" />
-        <location filename="../mibview.cpp" line="466" />
+        <location filename="../mibview.cpp" line="497" />
+        <location filename="../mibview.cpp" line="506" />
+        <location filename="../mibview.cpp" line="515" />
         <source>Select Instance</source>
         <translation>Вибір екземпляра</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="452" />
-        <location filename="../mibview.cpp" line="715" />
+        <location filename="../mibview.cpp" line="501" />
+        <location filename="../mibview.cpp" line="764" />
         <source>Get Next</source>
         <translation>Отримати наступний</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="472" />
+        <location filename="../mibview.cpp" line="521" />
         <source>Stop</source>
         <translation>Зупинити</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="474" />
+        <location filename="../mibview.cpp" line="523" />
         <source>Table View</source>
         <translation>Табличний вигляд</translation>
     </message>
     <message>
-        <location filename="../mibview.cpp" line="697" />
+        <location filename="../mibview.cpp" line="746" />
         <source>Operations</source>
         <translation>Операції</translation>
     </message>
@@ -3779,7 +3908,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
 <context>
     <name>MibViewLoader</name>
     <message>
-        <location filename="../mibview.cpp" line="843" />
+        <location filename="../mibview.cpp" line="892" />
         <source>Tree view rebuilt in %1 ms (%2 modules compiled in %3 ms).</source>
         <translation>Дерево перебудовано за %1 мс (%2 модулів скомпільовано за %3 мс).</translation>
     </message>
@@ -4283,129 +4412,129 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>Увімкнути Internet Protocol v6 (IPv6)</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="165" />
+        <location filename="../preferences.ui" line="172" />
         <source>Automatic MIB loading on walk</source>
         <translation>Автоматичне завантаження MIB під час обходу</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="186" />
+        <location filename="../preferences.ui" line="193" />
         <source>Enable</source>
         <translation>Увімкнути</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="193" />
+        <location filename="../preferences.ui" line="200" />
         <source>Enable and prompt for loading</source>
         <translation>Увімкнути та запитувати завантаження</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="200" />
+        <location filename="../preferences.ui" line="207" />
         <source>Disable</source>
         <translation>Вимкнути</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="223" />
+        <location filename="../preferences.ui" line="230" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;MIB Tree Properties&lt;/span&gt;</source>
         <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Властивості дерева MIB&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="275" />
+        <location filename="../preferences.ui" line="282" />
         <source>Reset to defaults</source>
         <translation>Скинути до типових</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="286" />
+        <location filename="../preferences.ui" line="293" />
         <source>MIB Module Search Paths</source>
         <translation>Шляхи пошуку модулів MIB</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="297" />
+        <location filename="../preferences.ui" line="304" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Modules Properties&lt;/span&gt;</source>
         <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Властивості модулів&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="304" />
+        <location filename="../preferences.ui" line="311" />
         <source>Delete</source>
         <translation>Видалити</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="315" />
+        <location filename="../preferences.ui" line="322" />
         <source>Add</source>
         <translation>Додати</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="330" />
+        <location filename="../preferences.ui" line="344" />
         <source>&lt;span style="font-size:11pt; font-weight:600;"&gt;Traps Properties&lt;/span&gt;</source>
         <translation>&lt;span style="font-size:11pt; font-weight:600;"&gt;Властивості пасток&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="353" />
+        <location filename="../preferences.ui" line="367" />
         <source>Trap listening ports</source>
         <translation>Порти прослуховування пасток</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="387" />
+        <location filename="../preferences.ui" line="401" />
         <source>IPv4 port number</source>
         <translation>Номер порту IPv4</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="411" />
+        <location filename="../preferences.ui" line="425" />
         <source>IPv6 port number</source>
         <translation>Номер порту IPv6</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="425" />
+        <location filename="../preferences.ui" line="439" />
         <source>Display</source>
         <translation>Відображення</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="446" />
+        <location filename="../preferences.ui" line="460" />
         <source>Show agent hostname (DNS resolve)</source>
         <translation>Показувати ім’я хоста агента (розв’язання через DNS)</translation>
     </message>
     <message>
-        <location filename="../preferences.ui" line="453" />
+        <location filename="../preferences.ui" line="467" />
         <source>Always expand trap content bindings</source>
         <translation>Завжди розгортати прив’язки вмісту пастки</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="88" />
+        <location filename="../preferences.cpp" line="90" />
         <source>Transport</source>
         <translation>Транспорт</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="90" />
+        <location filename="../preferences.cpp" line="92" />
         <source>MIB Tree</source>
         <translation>Дерево MIB</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="92" />
+        <location filename="../preferences.cpp" line="94" />
         <source>Modules</source>
         <translation>Модулі</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="94" />
+        <location filename="../preferences.cpp" line="96" />
         <source>Traps</source>
         <translation>Пастки</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="210" />
+        <location filename="../preferences.cpp" line="228" />
         <source>Restart needed</source>
         <translation>Потрібен перезапуск</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="211" />
+        <location filename="../preferences.cpp" line="229" />
         <source>SnmpB transport protocol has changed.
 Please restart SnmpB for the changes to take effect.</source>
         <translation>Транспортний протокол SnmpB змінено.
 Перезапустіть SnmpB, щоб зміни набули чинності.</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="258" />
+        <location filename="../preferences.cpp" line="276" />
         <source>MIB Paths</source>
         <translation>Шляхи MIB</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="259" />
+        <location filename="../preferences.cpp" line="277" />
         <source>These MIB directories are not full paths:
 
 %1
@@ -4418,70 +4547,70 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 Скористайтеся «Додати», щоб вибрати каталог, або вкажіть повний шлях (наприклад, /usr/share/snmp/mibs).</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="376" />
+        <location filename="../preferences.cpp" line="418" />
         <source>Add MIB Directory</source>
         <translation>Додати каталог MIB</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="409" />
+        <location filename="../preferences.cpp" line="451" />
         <source>At least one MIB directory must remain on the search path. Delete failed.</source>
         <translation>На шляху пошуку має залишитися принаймні один каталог MIB. Не вдалося видалити.</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="443" />
+        <location filename="../preferences.cpp" line="485" />
         <source>Your MIB collection. Imports and editor saves go here, and it always comes first.</source>
         <translation>Ваша колекція MIB. Сюди надходять імпортовані файли та збереження з редактора; вона завжди йде першою.</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="408" />
+        <location filename="../preferences.cpp" line="450" />
         <source>SnmpB warning</source>
         <translation>Попередження SnmpB</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="518" />
-        <location filename="../preferences.cpp" line="532" />
+        <location filename="../preferences.cpp" line="560" />
+        <location filename="../preferences.cpp" line="574" />
         <source>SnmpB error</source>
         <translation>Помилка SnmpB</translation>
     </message>
     <message>
-        <location filename="../preferences.cpp" line="519" />
-        <location filename="../preferences.cpp" line="533" />
+        <location filename="../preferences.cpp" line="561" />
+        <location filename="../preferences.cpp" line="575" />
         <source>Must enable at least one transport protocol.</source>
         <translation>Потрібно ввімкнути принаймні один транспортний протокол.</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.cpp" line="297" />
+        <location filename="../preferences.cpp" line="290" />
         <source>Enable a command to run on notifications or clear the checkbox.</source>
         <translation>Увімкніть команду для запуску під час сповіщень або зніміть прапорець.</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="505" />
+        <location filename="../preferences.ui" line="505" />
         <source>For example: /path/to/notify.sh</source>
         <translation>Наприклад: /path/to/notify.sh</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="333" />
+        <location filename="../preferences.ui" line="333" />
         <source>Include subfolders in each search path</source>
         <translation>Включати підпапки в кожний шлях пошуку</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="477" />
-        <location filename="../src/app/preferences.cpp" line="296" />
+        <location filename="../preferences.ui" line="477" />
+        <location filename="../preferences.cpp" line="289" />
         <source>Notification command</source>
         <translation>Команда сповіщень</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="498" />
+        <location filename="../preferences.ui" line="498" />
         <source>Run a command when a notification arrives</source>
         <translation>Виконувати команду при надходженні сповіщення</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="165" />
+        <location filename="../preferences.ui" line="165" />
         <source>Show OID arc number before each node name</source>
         <translation>Показувати номер дуги OID перед кожною назвою вузла</translation>
     </message>
     <message>
-        <location filename="../src/app/preferences.ui" line="512" />
+        <location filename="../preferences.ui" line="512" />
         <source>The command is executed directly, not through a shell. The notification is written as JSON to standard input.</source>
         <translation>Команда виконується безпосередньо, не через оболонку. Сповіщення записується як JSON у стандартний ввід.</translation>
     </message>
@@ -4547,6 +4676,14 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     </message>
 </context>
 <context>
+    <name>QCommandLineParser</name>
+    <message>
+        <location filename="../main.cpp" line="135" />
+        <source>Displays version information.</source>
+        <translation>Показує відомості про версію.</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../main.cpp" line="129" />
@@ -4554,22 +4691,22 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <translation>Браузер MIB, редактор і приймач пасток SNMP</translation>
     </message>
     <message>
-        <location filename="../main.cpp" line="133" />
+        <location filename="../main.cpp" line="138" />
         <source>MIB module file to open in the editor</source>
         <translation>Файл модуля MIB для відкриття в редакторі</translation>
     </message>
     <message>
-        <location filename="../mibindex.cpp" line="109" />
+        <location filename="../mibindex.cpp" line="111" />
         <source>cannot read file: %1</source>
         <translation>не вдалося прочитати файл: %1</translation>
     </message>
     <message>
-        <location filename="../mibindex.cpp" line="124" />
+        <location filename="../mibindex.cpp" line="126" />
         <source>not a MIB: file is too short</source>
         <translation>не є MIB: файл закороткий</translation>
     </message>
     <message>
-        <location filename="../mibindex.cpp" line="125" />
+        <location filename="../mibindex.cpp" line="127" />
         <source>not a MIB: no "DEFINITIONS ::= BEGIN"</source>
         <translation>не є MIB: немає "DEFINITIONS ::= BEGIN"</translation>
     </message>
@@ -5755,66 +5892,66 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 <context>
     <name>Snmpb</name>
     <message>
-        <location filename="../snmpb.cpp" line="96" />
-        <location filename="../snmpb.cpp" line="106" />
+        <location filename="../snmpb.cpp" line="100" />
+        <location filename="../snmpb.cpp" line="110" />
         <source>Unable to drop root privileges: %1</source>
         <translation>Не вдалося скинути привілеї root: %1</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="119" />
-        <location filename="../snmpb.cpp" line="139" />
-        <location filename="../snmpb.cpp" line="650" />
-        <location filename="../snmpb.cpp" line="713" />
+        <location filename="../snmpb.cpp" line="123" />
+        <location filename="../snmpb.cpp" line="143" />
+        <location filename="../snmpb.cpp" line="666" />
+        <location filename="../snmpb.cpp" line="729" />
         <source>SnmpB</source>
         <translation>SnmpB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="451" />
+        <location filename="../snmpb.cpp" line="467" />
         <source>Startup MIB load finished in %1 ms. The Log tab reports where each load spent its time (compilation vs tree build).</source>
         <translation>Початкове завантаження MIB завершено за %1 мс. Вкладка «Журнал» повідомляє, на що витрачався час під час кожного завантаження (компіляція чи побудова дерева).</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="485" />
+        <location filename="../snmpb.cpp" line="501" />
         <source>MIB Explorer</source>
         <translation>Провідник MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="532" />
+        <location filename="../snmpb.cpp" line="548" />
         <source>Query Results</source>
         <translation>Результати запитів</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="533" />
+        <location filename="../snmpb.cpp" line="549" />
         <source>Watches</source>
         <translation>Спостереження</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="534" />
+        <location filename="../snmpb.cpp" line="550" />
         <source>Polls</source>
         <translation>Опитування</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="535" />
+        <location filename="../snmpb.cpp" line="551" />
         <source>Trap Receiver</source>
         <translation>Приймач пасток</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="536" />
+        <location filename="../snmpb.cpp" line="552" />
         <source>Log</source>
         <translation>Журнал</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="537" />
+        <location filename="../snmpb.cpp" line="553" />
         <source>Discovery</source>
         <translation>Виявлення</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="538" />
+        <location filename="../snmpb.cpp" line="554" />
         <source>MIB Library</source>
         <translation>Бібліотека MIB</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="644" />
+        <location filename="../snmpb.cpp" line="660" />
         <source>Settings cannot be saved: %1 is not writable.
 
 Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the permissions of that directory, or point XDG_CONFIG_HOME at a directory you own.</source>
@@ -5823,46 +5960,56 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 Профілі, шляхи MIB і розкладку вікон буде втрачено після виходу SnmpB. Виправте дозволи цього каталогу або спрямуйте XDG_CONFIG_HOME на каталог, який належить вам.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="714" />
+        <location filename="../snmpb.cpp" line="730" />
         <source>Switch the interface language to %1? The application will restart.</source>
         <translation>Перемкнути мову інтерфейсу на %1? Програма перезапуститься.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="768" />
+        <location filename="../snmpb.cpp" line="791" />
         <source>The bookmark's agent "%1" no longer exists; the currently selected agent stays in use. Re-add the profile or edit the bookmark.</source>
         <translation>Агент закладки "%1" більше не існує; наразі вибраний агент залишиться активним. Додайте профіль повторно або відредагуйте закладку.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="784" />
+        <location filename="../snmpb.cpp" line="807" />
         <source>The bookmarked OID %1 does not resolve to an object in the loaded MIB modules. Load its module, or check the bookmark.</source>
         <translation>OID %1 із закладки не вказує на об’єкт у завантажених модулях MIB. Завантажте його модуль або перевірте закладку.</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1028" />
+        <location filename="../snmpb.cpp" line="1081" />
         <source>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;SNMP MIB browser, MIB editor and trap receiver.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Copyright&lt;/b&gt;&lt;br&gt;&amp;copy; 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;&amp;copy; 2004&amp;ndash;2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (original author)&lt;br&gt;Project home: &lt;a href="https://github.com/nt74-labs/snmpb"&gt;github.com/nt74-labs/snmpb&lt;/a&gt;. Original project: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004&amp;ndash;2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Standards implemented&lt;/b&gt;&lt;br&gt;SNMPv1 &amp;mdash; RFC 1157&lt;br&gt;SNMPv2c &amp;mdash; RFC 1901, RFC 3416&lt;br&gt;SNMPv3 &amp;mdash; RFC 3411&amp;ndash;3414, RFC 3416&amp;ndash;3418&lt;br&gt;USM privacy &amp;mdash; AES, RFC 3826&lt;br&gt;USM authentication &amp;mdash; HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP over TCP &amp;mdash; RFC 3430&lt;br&gt;SNMP over TLS &amp;mdash; RFC 6353 (TSM, RFC 5591)&lt;br&gt;Engine ID discovery &amp;mdash; RFC 5343&lt;br&gt;SMIv1 &amp;mdash; RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 &amp;mdash; RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) is an agent-side access-control model and is not implemented by a management application.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Built with&lt;/b&gt;&lt;br&gt;net-snmp %2 (SNMP engine and MIB compiler) &amp;mdash; &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 &amp;mdash; &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;Qt %4 &amp;mdash; &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Licence&lt;/b&gt;&lt;br&gt;This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 2 of the Licence, or (at your option) any later version.&lt;br&gt;This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;github.com/nt74-labs/snmpb&lt;/p&gt;</source>
         <translation>&lt;h2&gt;SnmpB %1&lt;/h2&gt;&lt;p&gt;Переглядач SNMP MIB, редактор MIB і приймач пасток.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Авторські права&lt;/b&gt;&lt;br&gt;© 2026 Nikos Toutountzoglou &amp;lt;&lt;a href="mailto:nikos.toutou@protonmail.com"&gt;nikos.toutou@protonmail.com&lt;/a&gt;&amp;gt;&lt;br&gt;© 2004–2017 Martin Jolicoeur &amp;lt;&lt;a href="mailto:snmpb1@gmail.com"&gt;snmpb1@gmail.com&lt;/a&gt;&amp;gt; (оригінальний автор)&lt;br&gt;Домашня сторінка проєкту: &lt;a href="https://github.com/nt74-labs/snmpb"&gt;github.com/nt74-labs/snmpb&lt;/a&gt;. Оригінальний проєкт: &lt;a href="https://sourceforge.net/projects/snmpb/"&gt;SourceForge&lt;/a&gt;, 2004–2017.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Реалізовані стандарти&lt;/b&gt;&lt;br&gt;SNMPv1 — RFC 1157&lt;br&gt;SNMPv2c — RFC 1901, RFC 3416&lt;br&gt;SNMPv3 — RFC 3411–3414, RFC 3416–3418&lt;br&gt;Конфіденційність USM — AES, RFC 3826&lt;br&gt;Автентифікація USM — HMAC-SHA-2, RFC 7860&lt;br&gt;SNMP через TCP — RFC 3430&lt;br&gt;SNMP через TLS — RFC 6353 (TSM, RFC 5591)&lt;br&gt;Виявлення engine ID — RFC 5343&lt;br&gt;SMIv1 — RFC 1155, RFC 1212, RFC 1215&lt;br&gt;SMIv2 — RFC 2578, RFC 2579, RFC 2580&lt;br&gt;&lt;small&gt;VACM (RFC 3415) — це модель контролю доступу на боці агента, і її не реалізує програма керування.&lt;/small&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Зібрано з&lt;/b&gt;&lt;br&gt;net-snmp %2 (SNMP-рушій і компілятор MIB) — &lt;a href="https://www.net-snmp.org"&gt;net-snmp.org&lt;/a&gt;&lt;br&gt;OpenSSL %3 — &lt;a href="https://www.openssl.org"&gt;openssl.org&lt;/a&gt;&lt;br&gt;Qt %4 — &lt;a href="https://www.qt.io"&gt;qt.io&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ліцензія&lt;/b&gt;&lt;br&gt;Ця програма є вільним програмним забезпеченням: ви можете поширювати її та/або змінювати її на умовах GNU General Public License, опублікованої Фондом вільного програмного забезпечення, версії 2 цієї Ліцензії або (за вашим вибором) будь-якої пізнішої версії.&lt;br&gt;Ця програма поширюється з надією, що вона буде корисною, але БЕЗ БУДЬ-ЯКИХ ГАРАНТІЙ; навіть без неявної гарантії КОМЕРЦІЙНОЇ ПРИДАТНОСТІ чи ПРИДАТНОСТІ ДЛЯ ПЕВНОЇ МЕТИ. Див. GNU General Public License для докладнішої інформації: &lt;a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"&gt;gnu.org/licenses/gpl-2.0&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Джерело&lt;/b&gt;&lt;br&gt;github.com/nt74-labs/snmpb&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../snmpb.cpp" line="1086" />
+        <location filename="../snmpb.cpp" line="1147" />
+        <source>Build %1</source>
+        <translation>Збірка %1</translation>
+    </message>
+    <message>
+        <location filename="../snmpb.cpp" line="1149" />
         <source>About SnmpB</source>
         <translation>Про SnmpB</translation>
     </message>
     <message>
-        <location filename="../src/app/snmpb.cpp" line="865" />
-        <location filename="../src/app/snmpb.cpp" line="875" />
-        <location filename="../src/app/snmpb.cpp" line="884" />
+        <location filename="../snmpb.cpp" line="865" />
+        <location filename="../snmpb.cpp" line="875" />
+        <location filename="../snmpb.cpp" line="884" />
         <source>Go to OID</source>
         <translation>Перейти до OID</translation>
     </message>
     <message>
-        <location filename="../src/app/snmpb.cpp" line="885" />
+        <location filename="../snmpb.cpp" line="885" />
         <source>No loaded MIB node matches OID %1. Load the module that defines it in Tools -&gt; MIB Library.</source>
         <translation>Жоден завантажений вузол MIB не відповідає OID %1. Завантажте модуль, що його визначає, у меню Інструменти -&gt; Бібліотека MIB.</translation>
     </message>
     <message>
-        <location filename="../src/app/snmpb.cpp" line="866" />
+        <location filename="../snmpb.cpp" line="866" />
         <source>OID (dotted numeric, for example 1.3.6.1.2.1.1.5.0):</source>
         <translation>OID (числовий із крапками, наприклад 1.3.6.1.2.1.1.5.0):</translation>
+    </message>
+    <message>
+        <location filename="../main.cpp" line="149" />
+        <source>build %1</source>
+        <translation>збірка %1</translation>
     </message>
 </context>
 <context>
@@ -5969,111 +6116,144 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
 <context>
     <name>Trap</name>
     <message>
-        <location filename="../trap.cpp" line="262" />
+        <location filename="../trap.cpp" line="268" />
         <source>Trap log (%1)</source>
         <translation>Журнал пасток (%1)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="529" />
+        <location filename="../trap.cpp" line="552" />
         <source>Export All Traps…</source>
         <translation>Експортувати всі пастки…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="530" />
+        <location filename="../trap.cpp" line="553" />
         <source>Export Selected Traps…</source>
         <translation>Експортувати вибрані пастки…</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="533" />
+        <location filename="../trap.cpp" line="556" />
         <source>Clear Log</source>
         <translation>Очистити журнал</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="559" />
-        <location filename="../trap.cpp" line="572" />
-        <location filename="../trap.cpp" line="592" />
-        <location filename="../trap.cpp" line="641" />
+        <location filename="../trap.cpp" line="582" />
+        <location filename="../trap.cpp" line="595" />
+        <location filename="../trap.cpp" line="615" />
+        <location filename="../trap.cpp" line="664" />
         <source>Export traps</source>
         <translation>Експорт пасток</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="560" />
+        <location filename="../trap.cpp" line="583" />
         <source>There is no trap to export.</source>
         <translation>Немає пасток для експорту.</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="564" />
+        <location filename="../trap.cpp" line="587" />
         <source>CSV file (*.csv)</source>
         <translation>Файл CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="565" />
+        <location filename="../trap.cpp" line="588" />
         <source>JSON file (*.json)</source>
         <translation>Файл JSON (*.json)</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="593" />
-        <location filename="../trap.cpp" line="642" />
+        <location filename="../trap.cpp" line="616" />
+        <location filename="../trap.cpp" line="665" />
         <source>Cannot write %1: %2</source>
         <translation>Не вдалося записати %1: %2</translation>
     </message>
 </context>
 <context>
+    <name>TrapHook</name>
+    <message>
+        <location filename="../traphook.cpp" line="166" />
+        <source>Could not start notification command: %1</source>
+        <translation>Не вдалося запустити команду сповіщення: %1</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="149" />
+        <source>Notification command crashed.</source>
+        <translation>Команда сповіщення аварійно завершилася.</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="152" />
+        <source>Notification command exited with status %1.</source>
+        <translation>Команда сповіщення завершилася зі статусом %1.</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="91" />
+        <source>Notification command is empty or invalid.</source>
+        <translation>Команда сповіщення порожня або недійсна.</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="71" />
+        <source>Notification command queue is full; further notifications are dropped.</source>
+        <translation>Черга команд сповіщення переповнена; подальші сповіщення відкидаються.</translation>
+    </message>
+    <message>
+        <location filename="../traphook.cpp" line="123" />
+        <source>Notification command timed out after %1 ms.</source>
+        <translation>Час очікування команди сповіщення вичерпано через %1 мс.</translation>
+    </message>
+</context>
+<context>
     <name>TrapItem</name>
     <message>
-        <location filename="../trap.cpp" line="92" />
+        <location filename="../trap.cpp" line="93" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Name:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Ім’я:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font color=#009000&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/font&gt;&lt;/td&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="96" />
-        <location filename="../trap.cpp" line="126" />
+        <location filename="../trap.cpp" line="97" />
+        <location filename="../trap.cpp" line="127" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Oid:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;OID:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="101" />
+        <location filename="../trap.cpp" line="102" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Units:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Одиниці:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="106" />
+        <location filename="../trap.cpp" line="107" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Module:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Модуль:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="112" />
+        <location filename="../trap.cpp" line="113" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Reference:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Посилання:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="114" />
-        <location filename="../trap.cpp" line="120" />
+        <location filename="../trap.cpp" line="115" />
+        <location filename="../trap.cpp" line="121" />
         <source>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;/font&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="118" />
+        <location filename="../trap.cpp" line="119" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Description:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Опис:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;&lt;font face=fixed color=blue&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="134" />
+        <location filename="../trap.cpp" line="135" />
         <source>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Enterprise:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</source>
         <translation>&lt;tr&gt;&lt;td&gt;&lt;b&gt;Підприємство:&lt;/b&gt;&lt;/td&gt;&lt;td&gt;%1&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="136" />
+        <location filename="../trap.cpp" line="137" />
         <source>&lt;/table&gt;</source>
         <translation>&lt;/table&gt;</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="143" />
+        <location filename="../trap.cpp" line="144" />
         <source>Community: %1</source>
         <translation>Спільнота: %1</translation>
     </message>
     <message>
-        <location filename="../trap.cpp" line="155" />
+        <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>Прив'язки (%1)</translation>
     </message>
@@ -6442,39 +6622,6 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>Видалено спостереження для %1.</translation>
-    </message>
-</context>
-<context>
-    <name>TrapHook</name>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="162" />
-        <source>Could not start notification command: %1</source>
-        <translation>Не вдалося запустити команду сповіщення: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="145" />
-        <source>Notification command crashed.</source>
-        <translation>Команда сповіщення аварійно завершилася.</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="148" />
-        <source>Notification command exited with status %1.</source>
-        <translation>Команда сповіщення завершилася зі статусом %1.</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="87" />
-        <source>Notification command is empty or invalid.</source>
-        <translation>Команда сповіщення порожня або недійсна.</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="67" />
-        <source>Notification command queue is full; further notifications are dropped.</source>
-        <translation>Черга команд сповіщення переповнена; подальші сповіщення відкидаються.</translation>
-    </message>
-    <message>
-        <location filename="../src/app/traphook.cpp" line="119" />
-        <source>Notification command timed out after %1 ms.</source>
-        <translation>Час очікування команди сповіщення вичерпано через %1 мс.</translation>
     </message>
 </context>
 </TS>
