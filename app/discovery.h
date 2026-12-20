@@ -37,7 +37,10 @@ struct DiscoveryScan
     bool ipv4_enabled = true;
     bool ipv6_enabled = false;
     int wait_time = 1;
-    unsigned long long num_addresses = 1;
+    unsigned long long num_addresses = 1;   // a typed-in range; a
+                                            // "Local subnet(s)" scan takes
+                                            // its addresses from
+                                            // DiscoveryTargets instead
     QVector<SnmpB::EngineUsmUser> users;   // the profile store's v3 rows,
                                           // copied on the GUI thread for
                                            // the v3 real probes
@@ -76,6 +79,15 @@ signals:
     void SendAgent(QStringList agent_info);
     void SignalStartStop(int isstart);
     void SignalProgress(int value);
+    // The pass the worker is in, shown next to the percentage.
+    void SignalPhase(const QString &text);
+    // A line for the Log tab (the scan has no message box of its own).
+    void SignalLog(const QString &text);
+    // The end of every scan, however it ended: the passes that ran, the
+    // passes whose requests could not be sent, whether Abort ended it, and
+    // an error text when the scan could not run at all.
+    void SignalFinished(int passes_total, int passes_not_sent, bool aborted,
+                        const QString &error);
 
 protected:
     void run() override;
@@ -101,6 +113,10 @@ protected slots:
     void DisplayAgent(QStringList agent_info);
     void StartStop(int isstart);
     void DisplayProgress(int value);
+    void DisplayPhase(const QString &text);
+    void LogMessage(const QString &text);
+    void ScanFinished(int passes_total, int passes_not_sent, bool aborted,
+                      const QString &error);
     void ShowAgentSettings();
     void AgentProfileListChange();
     void ContextMenu ( const QPoint &pos );

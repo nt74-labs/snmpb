@@ -56,7 +56,7 @@ not used — see `adr/0002-no-agentpp.md`.
 | Poll store, panel and time-series chart | `app/pollstore.cpp`, `app/pollpanel.cpp`, `app/timeserieschart.cpp` |
 | Bounded plain-text log (`maximumBlockCount`, tail-follow only at the bottom, per-load timing report) | `app/logsnmpb.cpp`, `app/logsnmpb.h` |
 | CSV/JSON writers (dependency-free, unit tested) | `app/export.cpp` |
-| Discovery (broadcast/multicast probe) | `app/discovery.cpp` |
+| Discovery (sweep of the own IPv4 subnets; all-nodes multicast per interface for IPv6) | `app/discovery.cpp`, `app/discoverytargets.h` |
 
 ## Dialog transactions
 

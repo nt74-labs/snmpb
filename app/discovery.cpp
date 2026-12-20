@@ -7,6 +7,7 @@
 
 #include "discovery.h"
 #include "discoverywire.h"
+#include "discoverytargets.h"
 #include "detailstyle.h"
 #include "preferences.h"
 #include "agent.h"
@@ -14,6 +15,8 @@
 #include "usmprofile.h"
 
 #include <QDeadlineTimer>
+#include <QProgressBar>
+#include <cerrno>
 #include <QCoreApplication>
 #include <QMetaObject>
 #include <QMutex>
@@ -79,6 +82,43 @@ static int ReceiveDatagram(NativeSocket s, char *buffer, int length,
 }
 #endif
 
+/* No send may hold the scan. macOS can block a send to an address of
+ * the local subnet for an unbounded time while it resolves the address
+ * (measured on macOS 27.3: one send stayed inside the kernel for more
+ * than twenty minutes, the same address went through at once later), so
+ * every scan socket gives up on a send after this time; the caller
+ * tries such a send once more. */
+constexpr int kSendTimeoutMs = 200;
+
+static void SetSendTimeout(NativeSocket s)
+{
+#ifdef _WIN32
+    const DWORD ms = DWORD(kSendTimeoutMs);
+    setsockopt(s, SOL_SOCKET, SO_SNDTIMEO,
+               reinterpret_cast<const char *>(&ms), sizeof(ms));
+#else
+    struct timeval limit;
+    limit.tv_sec = kSendTimeoutMs / 1000;
+    limit.tv_usec = suseconds_t((kSendTimeoutMs % 1000) * 1000);
+    setsockopt(s, SOL_SOCKET, SO_SNDTIMEO,
+               reinterpret_cast<const char *>(&limit), sizeof(limit));
+#endif
+}
+
+/* "No device at this address" as the socket reports it: the address
+ * request went unanswered, or there is no route to it. Expected for most
+ * addresses of a sweep, so these are counted apart from failed sends. */
+static bool IsUnreachableError(int error)
+{
+#ifdef _WIN32
+    return error == WSAEADDRNOTAVAIL || error == WSAENETUNREACH ||
+           error == WSAEHOSTDOWN || error == WSAEHOSTUNREACH;
+#else
+    return error == EADDRNOTAVAIL || error == ENETUNREACH ||
+           error == EHOSTDOWN || error == EHOSTUNREACH;
+#endif
+}
+
 /* Both scan sockets: one per enabled family, existing only while a scan
  * is in flight. Plain POSIX datagram sockets - the wire stays in the
  * discovery wire unit; this file owns addresses, sending and the
@@ -100,6 +140,7 @@ struct ScanSockets
             }
             else
             {
+                SetSendTimeout(v4);
                 // The 255.255.255.255 range scan needs the socket to allow
                 // broadcast destinations.
                 const int one = 1;
@@ -113,6 +154,8 @@ struct ScanSockets
             v6 = OpenDatagramSocket(AF_INET6);
             if (v6 == SNMPB_BAD_SOCKET && v4 == SNMPB_BAD_SOCKET)
                 return false;
+            if (v6 != SNMPB_BAD_SOCKET)
+                SetSendTimeout(v6);
         }
         return v4 != SNMPB_BAD_SOCKET || v6 != SNMPB_BAD_SOCKET;
     }
@@ -154,9 +197,10 @@ QString InfoText(const SnmpB::EngineVb &vb)
     return QString::fromUtf8(vb.bytes);
 }
 
-/* One family's target as a sockaddr, from the scan address and port.
+/* One family's target as a sockaddr, from the scan address, the port and
+ * (IPv6) the interface a link-local address belongs to.
  * False when the family does not match the address. */
-bool FillSockaddr(QHostAddress address, quint16 port,
+bool FillSockaddr(QHostAddress address, quint16 port, int scope_id,
                   sockaddr_storage *out, socklen_t *outLen)
 {
     if (address.protocol() == QAbstractSocket::IPv4Protocol)
@@ -178,6 +222,7 @@ bool FillSockaddr(QHostAddress address, quint16 port,
         // in6_addr and Q_IPV6ADDR are both plain 16-byte arrays, but
         // neither converts to the other: copy the bytes.
         memcpy(&out6->sin6_addr, address.toIPv6Address().c, 16);
+        out6->sin6_scope_id = uint32_t(scope_id);
         *outLen = sizeof(*out6);
         return true;
     }
@@ -360,6 +405,12 @@ Discovery::Discovery(Snmpb *snmpb)
              this, &Discovery::StartStop );
     connect( dt, &DiscoveryThread::SignalProgress,
              this, &Discovery::DisplayProgress );
+    connect( dt, &DiscoveryThread::SignalPhase,
+             this, &Discovery::DisplayPhase );
+    connect( dt, &DiscoveryThread::SignalLog,
+             this, &Discovery::LogMessage );
+    connect( dt, &DiscoveryThread::SignalFinished,
+             this, &Discovery::ScanFinished );
 
     // Create context menu actions
     s->MainUI()->DiscoveryOutput->setContextMenuPolicy (Qt::CustomContextMenu);
@@ -493,13 +544,58 @@ void DiscoveryThread::run()
     // is undefined behaviour under Qt's threading rules.
     const DiscoveryScan &sp = params;
 
+    // What the scan did, for the Log tab and for the line under the bar.
+    int passes_total = 0;
+    int passes_not_sent = 0;
+    QStringList address_counts;   // per address family, for the last line
+    quint64 requests_sent = 0;
+    quint64 requests_failed = 0;
+    quint64 requests_unreachable = 0;
+    QStringList notes;       // one line per pass whose requests went nowhere
+
     ScanSockets sockets;
     if (!sockets.open(sp.ipv4_enabled, sp.ipv6_enabled))
     {
         sockets.close();
+        emit SignalLog(tr("Discovery: no network socket could be opened (%1).")
+                           .arg(QString::fromLocal8Bit(strerror(errno))));
+        emit SignalFinished(0, 0, false,
+                            tr("Discovery could not start: no network "
+                               "socket could be opened."));
         emit SignalStartStop(0);
         return;
     }
+
+    // Every way out of the scan, planned or not, ends here, so a scan can
+    // no longer stop without saying what it did.
+    const auto stop = [&](bool aborted) {
+        sockets.close();
+        ForgetSeededUsersOnGuiThread();
+        for (const QString &note : notes)
+            emit SignalLog(tr("Discovery: pass not sent: %1").arg(note));
+        if (requests_failed > 0)
+            emit SignalLog(tr("Discovery: %1 of %2 requests could not be sent.")
+                               .arg(requests_failed)
+                               .arg(requests_sent + requests_failed));
+        if (requests_unreachable > 0)
+            emit SignalLog(tr("Discovery: %1 requests went to addresses at "
+                              "which no device answered the address "
+                              "request.")
+                               .arg(requests_unreachable));
+        if (aborted)
+            emit SignalLog(tr("Discovery aborted: %1 of %2 passes sent.")
+                               .arg(passes_total - passes_not_sent)
+                               .arg(passes_total));
+        else
+            emit SignalLog(tr("Discovery finished: %1 addresses per pass; "
+                              "%2 of %3 passes sent.")
+                               .arg(address_counts.join(QStringLiteral(", ")))
+                               .arg(passes_total - passes_not_sent)
+                               .arg(passes_total));
+        emit SignalFinished(passes_total, passes_not_sent, aborted,
+                            QString());
+        emit SignalStartStop(0);
+    };
 
     // The engine identities answers have named, keyed by address (the
     // same table shape the old scanner's engine kept per address). Only
@@ -546,7 +642,46 @@ void DiscoveryThread::run()
         const QHostAddress start_address(address_str.section('/', 0, 0));
         const bool is_v4 =
             start_address.protocol() == QAbstractSocket::IPv4Protocol;
-        const NativeSocket sock = is_v4 ? sockets.v4 : sockets.v6;
+        // Requests go out from the socket the replies come back to.
+        const NativeSocket sender = is_v4 ? sockets.v4 : sockets.v6;
+
+        // The addresses of this transport, the same for every protocol
+        // pass. "Local subnet(s)": one request per host of the computer's
+        // own IPv4 subnets, and for IPv6 the all-nodes address of each
+        // interface, named by interface. A typed-in range keeps its
+        // addresses, and the address stepping restarts at the range head.
+        QVector<DiscoveryTargets::Target> targets;
+        if (sp.local_broadcast)
+        {
+            bool fell_back = false;
+            targets = DiscoveryTargets::LocalTargets(
+                DiscoveryTargets::ReadLinks(), is_v4, &fell_back);
+            if (fell_back)
+                emit SignalLog(
+                    tr("Discovery: the local subnets hold more than %1 "
+                       "addresses; the local broadcast address is used "
+                       "instead.").arg(DiscoveryTargets::kMaxAddresses));
+        }
+        else
+        {
+            // An address typed by hand names no interface; a link-local
+            // one needs it (the first interface with IPv6).
+            const int default_scope = DiscoveryTargets::DefaultInterface(
+                DiscoveryTargets::ReadLinks());
+            AddressCursor cursor;
+            cursor.begin(start_address);
+            for (unsigned long long j = 0; j < sp.num_addresses; j++)
+            {
+                const QHostAddress current = cursor.current();
+                const int scope = DiscoveryTargets::IsLinkLocal(current)
+                                      ? default_scope : 0;
+                targets.append(DiscoveryTargets::Target{current, scope});
+                cursor.advance();
+            }
+        }
+        address_counts << (is_v4 ? tr("IPv4") : tr("IPv6")) +
+                              QStringLiteral(": ") +
+                              QString::number(targets.size());
 
         for (int i = 0; i < 3; i++) // For all SNMP protocols
         {
@@ -573,16 +708,24 @@ void DiscoveryThread::run()
                     continue;
             }
 
-            // Address stepping: every pass restarts from the range head.
-            AddressCursor cursor;
-            cursor.begin(start_address);
+            const QString pass_name =
+                (is_v4 ? tr("IPv4") : tr("IPv6")) + QStringLiteral(", ") +
+                QString::fromLatin1(cur_version == 1 ? DISC_SNMP_V1
+                                    : cur_version == 2 ? DISC_SNMP_V2C
+                                                       : DISC_SNMP_V3);
+            emit SignalPhase(pass_name);
+
+            quint64 sent = 0;
+            quint64 failed = 0;
+            quint64 unreachable = 0;
+            QString first_error;
 
             // One probe datagram per address: the v3 real form carries
             // the engine identity remembered for exactly that address,
             // and the other forms are cheap to rebuild.
-            for (unsigned long long j = 0; j < sp.num_addresses; j++)
+            for (const DiscoveryTargets::Target &target : targets)
             {
-                const QHostAddress target = cursor.current();
+                const QString target_text = target.address.toString();
 
                 DiscoveryWire::Probe probe;
                 probe.version = cur_version;
@@ -592,7 +735,7 @@ void DiscoveryThread::run()
                 probe.contextName = sp.context_name;
                 probe.contextEngineIdText = sp.context_engine_id;
                 probe.probeOnly = sp.use_v3_probe;
-                probe.engineId = engineIds.value(target.toString());
+                probe.engineId = engineIds.value(target_text);
                 probe.users = sp.users;
 
                 QByteArray message;
@@ -606,59 +749,92 @@ void DiscoveryThread::run()
                 {
                     if (aborting)
                     {
-                        sockets.close();
-                        ForgetSeededUsersOnGuiThread();
-                        emit SignalStartStop(0);
+                        stop(true);
                         return;
                     }
-                    // A address that cannot be probed is skipped, not a
-                    // scan failure (the old scanner's next_addr rule).
-                    cursor.advance();
+                    // An address that cannot be probed is not a scan
+                    // failure (the old scanner's next_addr rule); it is
+                    // counted, so the end of the scan can say so.
+                    ++failed;
+                    if (first_error.isEmpty())
+                        first_error = tr("the request could not be built");
                     continue;
                 }
 
                 sockaddr_storage sa;
                 socklen_t sa_len = 0;
-                if (FillSockaddr(target, port, &sa, &sa_len) &&
-                    SendDatagram(sock, message.constData(),
-                                 int(message.size()),
-                                 reinterpret_cast<sockaddr *>(&sa),
-                                 sa_len) < 0)
+                if (!FillSockaddr(target.address, port, target.scopeId,
+                                  &sa, &sa_len))
                 {
-                    if (errno != EADDRNOTAVAIL && errno != ENETUNREACH &&
-                        errno != EINVAL)
-                    {
-                        // A real failure on the socket itself: nothing
-                        // further can be sent on it.
-                        sockets.close();
-                        ForgetSeededUsersOnGuiThread();
-                        emit SignalStartStop(0);
-                        return;
-                    }
-                    // One unreachable address in a range is not a scan
-                    // failure; the neighbours may answer.
+                    ++failed;
+                    if (first_error.isEmpty())
+                        first_error = tr("unsupported address");
                 }
+                else
+                {
+                    const auto send = [&](NativeSocket s) {
+                        return SendDatagram(
+                            s, message.constData(), int(message.size()),
+                            reinterpret_cast<sockaddr *>(&sa), sa_len);
+                    };
+                    if (send(sender) >= 0)
+                        ++sent;
+                    else
+                    {
+                        const int err = errno;
+                        // One more attempt on the same socket. A send can
+                        // fail because of what an earlier request left
+                        // behind on the socket (measured on macOS 27.3:
+                        // the first send of a pass fails with "Host is
+                        // down" although the address takes the request at
+                        // once), or because the address is being resolved
+                        // and the send ran out of its time (SetSendTimeout).
+                        // The second attempt shows which it is.
+                        if (send(sender) >= 0)
+                        {
+                            ++sent;
+                            if (aborting)
+                            {
+                                stop(true);
+                                return;
+                            }
+                            continue;
+                        }
 
-                cursor.advance();
+                        // Not sent: counted, and named in the report. The
+                        // other addresses and passes still run. An
+                        // address without a device is not a failed send.
+                        if (IsUnreachableError(err))
+                            ++unreachable;
+                        else
+                        {
+                            ++failed;
+                            if (first_error.isEmpty())
+                                first_error =
+                                    QString::fromLocal8Bit(strerror(err));
+                        }
+                    }
+                }
 
                 if (aborting == true)
                 {
-                    sockets.close();
-                    ForgetSeededUsersOnGuiThread();
-                    emit SignalStartStop(0);
+                    stop(true);
                     return;
                 }
             }
 
             // Now wait for the responses, one-second slices with a
-            // progress tick each (the old scanner's msec ladder).
+            // progress tick each (the old scanner's msec ladder). The
+            // slice is measured from the tick before it, not from the
+            // last reply, so a stream of replies cannot hold the pass
+            // open (and the bar) beyond its time.
+            QDeadlineTimer slice(1000);
             for (int num_sec = 1;;)
             {
                 fd_set readfds;
                 FD_ZERO(&readfds);
-                FD_SET(sock, &readfds);
+                FD_SET(sender, &readfds);
 
-                QDeadlineTimer slice(1000);
                 struct timeval fd_timeout;
                 if (!slice.hasExpired())
                 {
@@ -684,17 +860,17 @@ void DiscoveryThread::run()
                 const int nfound = select(0, &readfds, nullptr,
                                           nullptr, &fd_timeout);
 #else
-                const int nfound = select(int(sock) + 1, &readfds, nullptr,
-                                          nullptr, &fd_timeout);
+                const int nfound = select(int(sender) + 1, &readfds,
+                                          nullptr, nullptr, &fd_timeout);
 #endif
 
-                if ((nfound > 0) && (FD_ISSET(sock, &readfds)))
+                if ((nfound > 0) && (FD_ISSET(sender, &readfds)))
                 {
                     char buffer[65536];
                     sockaddr_storage from;
                     socklen_t from_len = sizeof(from);
                     const int got = ReceiveDatagram(
-                        sock, buffer, int(sizeof(buffer)),
+                        sender, buffer, int(sizeof(buffer)),
                         reinterpret_cast<sockaddr *>(&from), &from_len);
                     if (got > 0)
                     {
@@ -717,9 +893,7 @@ void DiscoveryThread::run()
 
                 if (aborting == true)
                 {
-                    sockets.close();
-                    ForgetSeededUsersOnGuiThread();
-                    emit SignalStartStop(0);
+                    stop(true);
                     return;
                 }
 
@@ -729,14 +903,36 @@ void DiscoveryThread::run()
                     if (num_sec >= sp.wait_time)
                         break;
                     num_sec++;
+                    slice.setDeadline(1000, Qt::CoarseTimer);
                 }
             }
+
+            ++passes_total;
+            requests_sent += sent;
+            requests_failed += failed;
+            requests_unreachable += unreachable;
+            if (sent == 0)
+            {
+                ++passes_not_sent;
+                notes << pass_name + QStringLiteral(": ") +
+                             (first_error.isEmpty()
+                                  ? (unreachable > 0
+                                         ? tr("no device answered the "
+                                              "address request")
+                                         : tr("nothing to send"))
+                                  : first_error);
+            }
+            else if (failed > 0)
+                emit SignalLog(tr("Discovery: %1: %2 of %3 requests could "
+                                  "not be sent (%4).")
+                                   .arg(pass_name)
+                                   .arg(failed)
+                                   .arg(targets.size())
+                                   .arg(first_error));
         }
     }
 
-    sockets.close();
-    ForgetSeededUsersOnGuiThread();
-    emit SignalStartStop(0);
+    stop(false);
 }
 
 void Discovery::DisplayAgent(QStringList agent_info)
@@ -783,6 +979,44 @@ void Discovery::StartStop(int isstart)
 void Discovery::DisplayProgress(int value)
 {
     s->MainUI()->DiscoveryProgress->setValue(value);
+}
+
+// The bar shows the pass it is counting, so a slow scan says what it is
+// doing instead of only how far it is.
+void Discovery::DisplayPhase(const QString &text)
+{
+    s->MainUI()->DiscoveryProgress->setFormat(
+        QStringLiteral("%p%  ") + text);
+}
+
+void Discovery::LogMessage(const QString &text)
+{
+    s->MainUI()->LogOutput->appendPlainText(text);
+}
+
+// The end of every scan is stated under the bar: a scan that ends early
+// used to leave the bar where it stopped and say nothing.
+void Discovery::ScanFinished(int passes_total, int passes_not_sent,
+                             bool aborted, const QString &error)
+{
+    QProgressBar *bar = s->MainUI()->DiscoveryProgress;
+    QString text;
+
+    if (!error.isEmpty())
+        text = error;
+    else
+    {
+        const int found =
+            int(s->MainUI()->DiscoveryOutput->topLevelItemCount());
+        text = aborted
+            ? tr("Aborted: %n device(s) found", "", found)
+            : tr("Finished: %n device(s) found", "", found);
+        if (passes_not_sent > 0)
+            text += tr("; %1 of %2 passes not sent (see Log)")
+                        .arg(passes_not_sent)
+                        .arg(passes_total);
+    }
+    bar->setFormat(text);
 }
 
 void Discovery::Abort()
@@ -903,6 +1137,7 @@ void Discovery::Discover()
     }
 
     s->MainUI()->DiscoveryProgress->reset();
+    s->MainUI()->DiscoveryProgress->setFormat(QStringLiteral("%p%"));
     s->MainUI()->DiscoveryOutput->clear();
 
     if (scan.local_broadcast)
@@ -1029,7 +1264,7 @@ void Discovery::Discover()
     }
 
 
-    constexpr quint64 kMaxDiscoveryAddresses = 4096;
+    const quint64 kMaxDiscoveryAddresses = DiscoveryTargets::kMaxAddresses;
     if (scan.num_addresses > kMaxDiscoveryAddresses)
     {
         QMessageBox::critical(
@@ -1043,7 +1278,9 @@ void Discovery::Discover()
     }
     // Progress ticks arrive once per second of the wait phase, for every
     // enabled protocol on every enabled transport: the range counts those
-    // protocol passes, not the number of addresses probed.
+    // protocol passes, not the number of addresses probed. A "Local
+    // subnet(s)" scan is one address from here; the worker takes its
+    // addresses from DiscoveryTargets.
     const int num_proto = (scan.use_v1?1:0)+(scan.use_v2c?1:0)+(scan.use_v3?1:0);
 
     s->MainUI()->DiscoveryProgress->setRange(0, 

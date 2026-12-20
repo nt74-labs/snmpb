@@ -421,6 +421,20 @@ target_link_libraries(tst_paths PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-paths COMMAND tst_paths)
 
+# Discovery scan targets: the host addresses of the computer's own IPv4
+# subnets, and ff02::1 with its interface named (a link-local address
+# belongs to one link; without the interface macOS refuses the second
+# send). The choice is header-only over QtCore and QtNetwork, so the test
+# compiles it directly instead of linking the GUI library.
+add_executable(tst_discoverytargets unit/tst_discoverytargets.cpp)
+target_include_directories(tst_discoverytargets PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/../app)
+target_link_libraries(tst_discoverytargets PRIVATE
+    Qt6::Test
+    Qt6::Network
+    SnmpB::warnings)
+add_test(NAME unit-discoverytargets COMMAND tst_discoverytargets)
+
 # The shipped tree has to be self-consistent: everything reachable from
 # mibs/CORE.list must be present and parseable.  A mangled or partially
 # installed tree is then a build failure rather than a user's unresolved node.
