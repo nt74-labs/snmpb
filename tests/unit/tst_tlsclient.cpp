@@ -110,12 +110,19 @@ void TestTlsClient::stageVerifiesProfilePolicy()
 
     QProcess server;
     server.setWorkingDirectory(dir.path());
+    // -www keeps s_server out of its stdin command loop: on Windows the
+    // loop blocks on a redirected stdin pipe before serving the first
+    // connection. The test only needs the TLS handshake. Discard the
+    // server's console output so its pipes cannot fill up either.
+    server.setStandardOutputFile(QProcess::nullDevice());
+    server.setStandardErrorFile(QProcess::nullDevice());
     server.start(QStringLiteral("openssl"),
                  {QStringLiteral("s_server"),
                   QStringLiteral("-accept"), QString::number(port),
                   QStringLiteral("-cert"), serverCert,
                   QStringLiteral("-key"), serverKey,
-                  QStringLiteral("-tls1_2"), QStringLiteral("-quiet")});
+                  QStringLiteral("-tls1_2"), QStringLiteral("-quiet"),
+                  QStringLiteral("-www")});
     QVERIFY(server.waitForStarted(3000));
     auto stopServer = qScopeGuard([&server]() {
         server.kill();

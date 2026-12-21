@@ -76,7 +76,7 @@ jobs:
         run: |
           cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT"
           cmake --build --preset ci-linux --parallel "$(nproc)"
-          ctest --preset ci-linux --output-on-failure
+          ctest --preset ci-linux --timeout 180 --output-on-failure
 
       - name: Keyboard audit
         env:
@@ -135,7 +135,7 @@ jobs:
         run: |
           cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT"
           cmake --build --preset ci-linux-asan --parallel "$(nproc)"
-          ctest --preset ci-linux-asan --output-on-failure
+          ctest --preset ci-linux-asan --timeout 180 --output-on-failure
 
   audits:
     name: audits (UI, manuals, translations, reuse)
@@ -158,9 +158,7 @@ jobs:
   windows:
     name: windows (MSVC 2022, Qt 6.12, warnings-as-errors)
     runs-on: windows-2022
-    # A cold hosted Windows build takes about 55 minutes here; leave room
-    # for the tests and MSI packaging after it.
-    timeout-minutes: 120
+    timeout-minutes: 60
     env:
       SNMPB_DEPS_PREFIX: C:/snmpb-deps
       SNMPB_QT_ROOT: C:/Qt/6.12.1/msvc2022_64
@@ -263,7 +261,7 @@ jobs:
           if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
           copy "%SNMPB_QT_ROOT%\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
           set "PATH=%SNMPB_QT_ROOT%\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
-          ctest --preset ci-windows --output-on-failure
+          ctest --preset ci-windows --timeout 180 --output-on-failure
 
       - name: WiX 3.14 (installer toolset)
         shell: pwsh
@@ -356,4 +354,4 @@ jobs:
         run: |
           cmake --preset ci-macos
           cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
-          ctest --preset ci-macos --output-on-failure
+          ctest --preset ci-macos --timeout 180 --output-on-failure
