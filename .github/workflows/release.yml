@@ -131,6 +131,14 @@ jobs:
       QT_PREFIX: /opt/qt-6.12.1
       LD_LIBRARY_PATH: /opt/qt-6.12.1/lib:/opt/snmpb-deps/lib
     steps:
+      - name: Install git for checkout
+        run: |
+          # actions/checkout falls back to a REST tarball when the container
+          # has no git, which drops .git and breaks the build revision and
+          # SOURCE_DATE_EPOCH lookups later in the job.
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: System dependencies
