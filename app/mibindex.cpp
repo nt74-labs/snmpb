@@ -238,7 +238,8 @@ static void FillLocation(MibIndexEntry &entry, const QStringList &dirs,
     }
 }
 
-void MibIndex::Scan(const QStringList &directories, bool recursive)
+void MibIndex::Scan(const QStringList &directories, bool recursive,
+                    const QString &alwaysRecursive)
 {
     QHash<QString, MibIndexEntry> cached;
     const bool haveCache = CacheLoad();
@@ -261,9 +262,15 @@ void MibIndex::Scan(const QStringList &directories, bool recursive)
         const QDir dir(dirPath);
         if (!dir.exists())
             continue;
+        const bool descend =
+            recursive ||
+            (!alwaysRecursive.isEmpty() &&
+             QString::compare(QDir::cleanPath(dirPath),
+                              QDir::cleanPath(alwaysRecursive),
+                              Qt::CaseInsensitive) == 0);
 
         QList<QFileInfo> files;
-        if (recursive)
+        if (descend)
         {
             QDirIterator it(dirPath, QDir::Files | QDir::Readable,
                             QDirIterator::Subdirectories);

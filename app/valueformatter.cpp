@@ -541,6 +541,192 @@ View Address(const QByteArray &bytes, const Options &opts)
     return view;
 }
 
+namespace
+{
+
+QString Ipv6Text(const QByteArray &bytes)
+{
+    quint16 groups[8] = {};
+    for (int i = 0; i < 8; ++i)
+    {
+        groups[i] = static_cast<quint16>((static_cast<quint8>(bytes.at(i * 2)) << 8) |
+                                         static_cast<quint8>(bytes.at(i * 2 + 1)));
+    }
+
+    // RFC 5952 section 4.2: the IPv4-mapped prefix uses a dotted-quad tail.
+    if (groups[0] == 0 && groups[1] == 0 && groups[2] == 0 &&
+        groups[3] == 0 && groups[4] == 0 && groups[5] == 0xffff)
+    {
+        return QStringLiteral("::ffff:%1.%2.%3.%4")
+            .arg(static_cast<quint8>(bytes.at(12)))
+            .arg(static_cast<quint8>(bytes.at(13)))
+            .arg(static_cast<quint8>(bytes.at(14)))
+            .arg(static_cast<quint8>(bytes.at(15)));
+    }
+
+    // Longest run of zero groups, first on a tie, compressed only when it is
+    // at least two groups long (RFC 5952 section 4.2.2).
+    int bestStart = -1;
+    int bestLen = 0;
+    for (int i = 0; i < 8;)
+    {
+        if (groups[i] != 0)
+        {
+            ++i;
+            continue;
+        }
+        int end = i;
+        while (end < 8 && groups[end] == 0)
+            ++end;
+        if (end - i > bestLen)
+        {
+            bestStart = i;
+            bestLen = end - i;
+        }
+        i = end;
+    }
+    if (bestLen < 2)
+        bestStart = -1;
+
+    QString out;
+    for (int i = 0; i < 8;)
+    {
+        if (i == bestStart)
+        {
+            out += QLatin1String("::");
+            i += bestLen;
+            continue;
+        }
+        if (!out.isEmpty() && !out.endsWith(QLatin1String("::")))
+            out += QLatin1Char(':');
+        out += QString::number(groups[i], 16);
+        ++i;
+    }
+    return out;
+}
+
+QString ZoneSuffix(const QByteArray &bytes, int offset)
+{
+    const quint32 zone =
+        (static_cast<quint32>(static_cast<quint8>(bytes.at(offset))) << 24) |
+        (static_cast<quint32>(static_cast<quint8>(bytes.at(offset + 1))) << 16) |
+        (static_cast<quint32>(static_cast<quint8>(bytes.at(offset + 2))) << 8) |
+        static_cast<quint8>(bytes.at(offset + 3));
+    return QLatin1Char('%') + QString::number(zone);
+}
+
+View Ipv6View(const QByteArray &addressBytes, const QByteArray &allBytes,
+              int zoneOffset, const Options &opts)
+{
+    View view;
+    view.kind = Kind::Address;
+    view.raw = HexOf(allBytes);
+
+    QString text = Ipv6Text(addressBytes);
+    if (zoneOffset >= 0)
+        text += ZoneSuffix(allBytes, zoneOffset);
+
+    view.full = text;
+    view.pretty = Elide(text, opts.maxPretty);
+    view.detail = HexDump(allBytes);
+    return view;
+}
+
+View Ipv4zView(const QByteArray &bytes, const Options &opts)
+{
+    View view;
+    view.kind = Kind::Address;
+    view.raw = HexOf(bytes);
+
+    QString text;
+    for (int i = 0; i < 4; ++i)
+    {
+        if (i)
+            text += QLatin1Char('.');
+        text += QString::number(static_cast<quint8>(bytes.at(i)));
+    }
+    text += ZoneSuffix(bytes, 4);
+    view.full = text;
+    view.pretty = Elide(text, opts.maxPretty);
+    view.detail = HexDump(bytes);
+    return view;
+}
+
+QByteArray PaddedTo(const QByteArray &bytes, int size, bool rightAlign)
+{
+    QByteArray out(size, '\0');
+    if (rightAlign)
+        out.replace(size - bytes.size(), bytes.size(), bytes);
+    else
+        out.replace(0, bytes.size(), bytes);
+    return out;
+}
+
+}  // namespace
+
+View AddressForType(const QByteArray &bytes, const QString &typeName,
+                    const Options &opts)
+{
+    if (typeName == QLatin1String("InetAddressIPv6") ||
+        typeName == QLatin1String("Ipv6Address"))
+    {
+        if (bytes.size() != 16)
+            return View();
+        return Ipv6View(bytes, bytes, -1, opts);
+    }
+
+    if (typeName == QLatin1String("InetAddressIPv6z"))
+    {
+        if (bytes.size() != 20)
+            return View();
+        return Ipv6View(bytes.left(16), bytes, 16, opts);
+    }
+
+    if (typeName == QLatin1String("InetAddressIPv4"))
+    {
+        if (bytes.size() != 4)
+            return View();
+        return Address(bytes, opts);
+    }
+
+    if (typeName == QLatin1String("InetAddressIPv4z"))
+    {
+        if (bytes.size() != 8)
+            return View();
+        return Ipv4zView(bytes, opts);
+    }
+
+    if (typeName == QLatin1String("InetAddress"))
+    {
+        switch (bytes.size())
+        {
+        case 4:  return Address(bytes, opts);
+        case 8:  return Ipv4zView(bytes, opts);
+        case 16: return Ipv6View(bytes, bytes, -1, opts);
+        case 20: return Ipv6View(bytes.left(16), bytes, 16, opts);
+        default: return View();
+        }
+    }
+
+    if (typeName == QLatin1String("Ipv6AddressPrefix"))
+    {
+        if (bytes.isEmpty() || bytes.size() > 16)
+            return View();
+        const QByteArray padded = PaddedTo(bytes, 16, false);
+        return Ipv6View(padded, bytes, -1, opts);
+    }
+
+    if (typeName == QLatin1String("Ipv6AddressIfIdentifier") ||
+        typeName == QLatin1String("Ipv6AddressIfIdentifierTC"))
+    {
+        if (bytes.isEmpty() || bytes.size() > 8)
+            return View();
+        const QByteArray padded = PaddedTo(bytes, 16, true);
+        return Ipv6View(padded, bytes, -1, opts);
+    }
+
+    return View();
+}
 View Bits(const QByteArray &bytes, const MibTypeInfo *type, const Options &opts)
 {
     View view;

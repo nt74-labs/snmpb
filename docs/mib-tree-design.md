@@ -19,20 +19,21 @@ A row's icon is made of two independent signals:
 
 | Kind | Glyph | Notes |
 |---|---|---|
-| namespace node (`iso`, `mgmt`, `enterprises`) | none | the expander already says there is something below; a folder there is ink without information |
-| scalar | circle | one instance of one value |
-| column | upright bar | a column of a table |
-| row | bar | a row entry |
-| table | 2×2 grid | a table is its columns |
+| namespace node (`iso`, `mgmt`, `enterprises`) | folder with tab | the folder says there is structure under here without claiming the node has clauses |
+| scalar | larger ringed dot | one instance of one value |
+| column | header cell with band | a column of a table |
+| row | document with folded corner | a row entry |
+| table | grid with shaded header band | a table is its columns |
 | notification | bell | not a value, an event |
 | group / notification group | three stacked bars | a group holds members |
 | compliance | checked box | a statement of what must be implemented |
 | capabilities | chip | an AGENT-CAPABILITIES record |
+| module identity | tag with hole | a module's identity record |
 
 Access is encoded in the glyph, not in a separate icon:
 
-- **filled + accent** = writable (`read-write`, `read-create`, `install*`)
-- **hollow + neutral** = read-only (`read-only`, `accessible-for-notify`)
+- **filled + accent** = writable (`read-write`, `read-create`, `install*`), with a corner badge: pencil for read-write, plus for read-create/install
+- **hollow + light wash** = read-only (`read-only`, `accessible-for-notify`)
 - **faint** = not accessible at all (an index column, for example)
 - tables and rows are structural and always neutral: tinting them "not
   accessible" would wash out a whole level of every MIB for saying nothing
@@ -55,7 +56,7 @@ SVG, because the tint has to follow the palette on light and dark themes and a
 | decorative root | none | `iso` is the root; the pane header says "MIB tree" |
 | selection | rounded tint, 30 % accent (44 % focused; 35/27 % in a dark theme, text chosen for contrast) | a full blue bar forces white text and loses the row's own colour; the tint is stronger on a dark background or it disappears |
 | expander | chevron in a circular badge, on every row that has a subtree; fills with the hover tint | a bare chevron is too quiet to say "there is a subtree here"; the badge is the modern form of the classic +/- |
-| glyphs | every kind has one: folder (namespace), tag (module identity), sheet (table), bar (row/column), dot (scalar), bell (notification), lines (group), check box (compliance), chip (capabilities) | a private-MIB subtree used to render as bare text; shape says what the object is, fill+colour says whether it is writable |
+| glyphs | every kind has one: folder (namespace), tag (module identity), grid with header (table), document (row), header cell (column), dot (scalar), bell (notification), lines (group), check box (compliance), chip (capabilities) | a private-MIB subtree used to render as bare text; shape says what the object is, fill+colour+badge says whether it is writable |
 | icon memory | glyphs are rendered once per (kind, access, palette, size) and shared | 25 000 tree items each owning a private pixmap cost ~100 MB of heap |
 | frame | none | the dock already provides the boundary |
 | horizontal scrollbar | on demand | always-on cost a row of height for a bar nobody used |

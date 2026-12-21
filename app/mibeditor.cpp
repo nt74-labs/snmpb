@@ -63,7 +63,7 @@ MibEditor::MibEditor(Snmpb *snmpb)
     connect(s->MainUI()->MIBFile->document(), &QTextDocument::modificationChanged,
             this, &MibEditor::MibFileModified);
     connect(s->MainUI()->MIBFile, &MibTextEdit::FileLoaded,
-            this, &MibEditor::SetCurrentFileName);
+            this, [this](const QString &fileName) { MibFileOpen(fileName); });
     connect(s->MainUI()->actionGotoLine, &QAction::triggered,
             this, &MibEditor::GotoLine);
     // Find and Find-next are routed by Snmpb::Find()/FindNext(), which decide

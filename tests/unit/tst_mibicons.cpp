@@ -93,6 +93,7 @@ private slots:
     void namespaceNodesHaveAFolderGlyph();
     void inkFollowsThePalette();
     void writableIsFilledInTheAccentColour();
+    void writableAccessBadgesDiffer();
 };
 
 void TestMibIcons::everyKindRenders()
@@ -187,6 +188,19 @@ void TestMibIcons::writableIsFilledInTheAccentColour()
 
     QVERIFY2(teal > 20, qPrintable(QStringLiteral("teal body pixels %1")
                                        .arg(teal)));
+}
+
+void TestMibIcons::writableAccessBadgesDiffer()
+{
+    // Read-write and read-create are both solid, but the badge says which:
+    // pencil for read-write, plus for read-create.
+    const QPalette palette = LightPalette();
+    const QImage readWrite = MibIcons::ForNode(
+        MibKind::Scalar, MibAccess::ReadWrite, palette).pixmap(16, 16).toImage();
+    const QImage readCreate = MibIcons::ForNode(
+        MibKind::Scalar, MibAccess::ReadCreate, palette).pixmap(16, 16).toImage();
+
+    QVERIFY(readWrite != readCreate);
 }
 
 QTEST_MAIN(TestMibIcons)

@@ -73,6 +73,7 @@ private slots:
     void ticksAtEveryScale();
     void oidKeepsBothForms();
     void addressIsDotted();
+    void inetAddressValuesRenderNatively();
     void bitsAreNamed();
     void suspiciousCharactersAreDetected();
     void hexDumpIsAddressable();
@@ -301,6 +302,48 @@ void TestValue::addressIsDotted()
     QCOMPARE(view.kind, ValueFormatting::Kind::Address);
     QCOMPARE(view.pretty, QStringLiteral("192.0.2.10"));
     QCOMPARE(view.raw, QStringLiteral("192.0.2.10"));
+}
+
+void TestValue::inetAddressValuesRenderNatively()
+{
+    const QByteArray v6 =
+        QByteArray::fromHex("20010db8000000000000000000000001");
+    const auto v6View = ValueFormatting::AddressForType(
+        v6, QStringLiteral("InetAddressIPv6"));
+    QCOMPARE(v6View.kind, ValueFormatting::Kind::Address);
+    QCOMPARE(v6View.pretty, QStringLiteral("2001:db8::1"));
+    QCOMPARE(v6View.raw, QString::fromLatin1(v6.toHex()));
+
+    const auto longest = ValueFormatting::AddressForType(
+        QByteArray::fromHex("20010db8000000000001000000000001"),
+        QStringLiteral("Ipv6Address"));
+    QCOMPARE(longest.pretty, QStringLiteral("2001:db8::1:0:0:1"));
+
+    const auto zoned = ValueFormatting::AddressForType(
+        QByteArray::fromHex("fe80000000000000000000000000000100000003"),
+        QStringLiteral("InetAddressIPv6z"));
+    QCOMPARE(zoned.pretty, QStringLiteral("fe80::1%3"));
+    QCOMPARE(zoned.raw,
+             QStringLiteral("fe80000000000000000000000000000100000003"));
+
+    const auto prefix = ValueFormatting::AddressForType(
+        QByteArray::fromHex("20010db8"), QStringLiteral("Ipv6AddressPrefix"));
+    QCOMPARE(prefix.pretty, QStringLiteral("2001:db8::"));
+
+    const auto v4z = ValueFormatting::AddressForType(
+        QByteArray::fromHex("c0a8480b00000002"),
+        QStringLiteral("InetAddressIPv4z"));
+    QCOMPARE(v4z.pretty, QStringLiteral("192.168.72.11%2"));
+
+    const auto genericV4 = ValueFormatting::AddressForType(
+        QByteArray::fromHex("c0a8480b"), QStringLiteral("InetAddress"));
+    QCOMPARE(genericV4.pretty, QStringLiteral("192.168.72.11"));
+
+    QVERIFY(ValueFormatting::AddressForType(
+                v6, QStringLiteral("DisplayString")).pretty.isEmpty());
+    QVERIFY(ValueFormatting::AddressForType(
+                QByteArray(15, '\0'), QStringLiteral("InetAddressIPv6"))
+                .pretty.isEmpty());
 }
 
 void TestValue::bitsAreNamed()

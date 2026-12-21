@@ -9,8 +9,9 @@
 - [ ] `ci-*` preset green where the gates run: GitHub Actions CI runs
       linux/linux-asan/windows/macos and the static audits on push, pull
       request and dispatch; the internal GitLab pipeline keeps the same
-      gates. `ci-macos` is also available for local warnings-as-errors
-      checks on a Mac; the release workflow's macOS job builds from the tag.
+      gates except macOS. `ci-macos` is also available for local
+      warnings-as-errors checks on a Mac; the release workflow's macOS job
+      builds from the tag.
 - [ ] `ctest` green, including the integration suite
 - [ ] no new compiler warnings with `SNMPB_WARNINGS_AS_ERRORS=ON`
 - [ ] manual smoke test: launch, load IF-MIB, walk `system`, open a table,

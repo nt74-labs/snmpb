@@ -8,9 +8,8 @@ Checks, per file:
   * form without <tabstops>              (keyboard operation, ISO 9241-171)
   * button without default/autoDefault   (Enter must do the obvious thing)
   * icon-only button without accessibleName or toolTip (WCAG 4.1.2)
-  * text without & mnemonic in menus/labels (keyboard operation)
   * duplicate mnemonic in one file       (ISO 9241-110 consistency)
-  * fixed height/width that fights the metrics layer
+  * fixed square size that fights the metrics layer
 
 Also, across files:
   * a dialog whose top-level widget has no topic in the manual map

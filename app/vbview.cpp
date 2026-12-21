@@ -18,7 +18,16 @@ ValueFormatting::View VbValueView(const MibNodeInfo *node,
     if (type && type->IsImplicit() &&
         (type->BaseType() != MibBaseType::Enum) &&
         (type->BaseType() != MibBaseType::Bits))
-        type = Mib()->ParentType(type);
+    {
+        // Anonymous OCTET STRING has no named parent on the net-snmp
+        // backend; keep the node's own type instead of dropping it.
+        if (const MibTypeInfo *parent = Mib()->ParentType(type))
+            type = parent;
+    }
+    // IpAddress arrives as four raw octets. Render the dotted quad from the
+    // bytes rather than the adapter's printable form, which is hex.
+    if (vb.syntax == SyntaxTags::IpAddress && !vb.bytes.isEmpty())
+        return ValueFormatting::Address(vb.bytes);
 
     if (type)
     {
@@ -74,16 +83,11 @@ ValueFormatting::View VbValueView(const MibNodeInfo *node,
                 return mib->RenderValue(value, type);
             }
             case SyntaxTags::Opaque:
-            case SyntaxTags::IpAddress:
             {
-                // Both print as text; an IpAddress deserves the
-                // address kind so a caller can treat it as one.
                 const QString printable = vb.printable;
 
                 ValueFormatting::View view;
-                view.kind = (vb.syntax == SyntaxTags::IpAddress)
-                                ? ValueFormatting::Kind::Address
-                                : ValueFormatting::Kind::Text;
+                view.kind = ValueFormatting::Kind::Text;
                 view.pretty = printable;
                 view.full = printable;
                 view.raw = printable;

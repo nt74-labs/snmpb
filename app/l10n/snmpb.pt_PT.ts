@@ -3129,6 +3129,11 @@ Em vez disso, guarde uma cópia na sua coleção de MIB.</translation>
 <context>
     <name>MibImportDialog</name>
     <message>
+        <location filename="../mibimport.cpp" line="98"/>
+        <source>Group name:</source>
+        <translation>Nome do grupo:</translation>
+    </message>
+    <message>
         <location filename="../mibimport.cpp" line="46" />
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)</source>
         <translation>Ficheiros MIB (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;Todos os ficheiros (*)</translation>
@@ -4594,8 +4599,8 @@ Utilize Adicionar para escolher um diretório ou escreva o caminho completo (por
     </message>
     <message>
         <location filename="../preferences.ui" line="165" />
-        <source>Show OID arc number before each node name</source>
-        <translation>Mostrar o número do arco OID antes de cada nome de nó</translation>
+        <source>Show OID arc number beside each node name</source>
+        <translation>Mostrar o número do arco OID ao lado de cada nome de nó</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="512" />
@@ -5746,6 +5751,11 @@ Utilize Adicionar para escolher um diretório ou escreva o caminho completo (por
 </context>
 <context>
     <name>SnmpBValueParser</name>
+    <message>
+        <location filename="../valueparser.cpp" line="164"/>
+        <source>%1 is the display text of this type's DISPLAY-HINT (%2), not the octets to send. Type the value as hex with a 0x prefix (for example 0x00a1ff).</source>
+        <translation>%1 é o texto apresentado do DISPLAY-HINT deste tipo (%2), não os octetos a enviar. Introduza o valor em hexadecimal com o prefixo 0x (por exemplo 0x00a1ff).</translation>
+    </message>
     <message>
         <location filename="../valueparser.cpp" line="99" />
         <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>

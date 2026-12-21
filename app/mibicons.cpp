@@ -58,6 +58,7 @@ struct KindInk
     QColor stroke;
     QColor fill;
     bool solid = false;
+    QColor mark;
 };
 
 KindInk Inks(const QPalette &palette, MibKind kind, MibAccess access)
@@ -65,6 +66,7 @@ KindInk Inks(const QPalette &palette, MibKind kind, MibAccess access)
     const bool dark =
         palette.color(QPalette::Active, QPalette::Base).lightnessF() < 0.5;
     const QColor hue = KindHue(kind);
+    const QColor base = palette.color(QPalette::Active, QPalette::Base);
 
     // Access is a property of variables. Containers -- a table, a row, a
     // folder, a module's tag -- are never writable, so tinting a whole level
@@ -77,6 +79,7 @@ KindInk Inks(const QPalette &palette, MibKind kind, MibAccess access)
     const MibAccess effective = structural ? MibAccess::ReadOnly : access;
 
     KindInk ink;
+    ink.mark = base;
     ink.stroke = dark ? hue.lighter(115) : hue.darker(115);
     ink.solid = IsWritable(effective);
     ink.fill = hue;
@@ -97,101 +100,173 @@ KindInk Inks(const QPalette &palette, MibKind kind, MibAccess access)
 
 void DrawScalar(QPainter &p, const QRectF &g, const KindInk &ink)
 {
-    // One value, one dot: solid when writable, a two-tone disc otherwise.
-    const QRectF circle(g.center().x() - 4.6, g.center().y() - 4.6, 9.2, 9.2);
+    // One value, one dot: larger and ringed, solid when writable.
+    const QPointF center = g.center();
 
-    p.setPen(QPen(ink.stroke, 1.5));
-    p.setBrush(ink.solid ? QBrush(ink.fill) : QBrush(ink.fill));
-    p.drawEllipse(circle);
+    p.setPen(QPen(ink.stroke, 1.8));
+    p.setBrush(QBrush(ink.fill));
+    p.drawEllipse(center, 5.0, 5.0);
+
+    if (!ink.solid)
+    {
+        p.setBrush(Qt::NoBrush);
+        p.setPen(QPen(ink.stroke, 1.0));
+        p.drawEllipse(center, 2.4, 2.4);
+    }
 }
 
-void DrawBar(QPainter &p, const QRectF &g, const KindInk &ink, bool vertical)
+void DrawRow(QPainter &p, const QRectF &g, const KindInk &ink)
 {
-    // A row is a horizontal bar, a column the same bar stood on end: the pair
-    // is legible together and neither can be mistaken for a scalar.
-    QRectF body(vertical ? g.center().x() - 4.2 : g.center().x() - 6.2,
-                vertical ? g.center().y() - 6.2 : g.center().y() - 4.2,
-                vertical ? 8.4 : 12.4,
-                vertical ? 12.4 : 8.4);
+    // A table entry: a small document with a folded corner and two text
+    // rules. It reads as "one row of content" rather than a bare bar.
+    const QPointF center = g.center();
+    const qreal left = center.x() - 4.4;
+    const qreal right = center.x() + 4.4;
+    const qreal top = center.y() - 5.4;
+    const qreal bottom = center.y() + 5.4;
+    const qreal fold = 2.6;
+
+    QPainterPath sheet;
+    sheet.moveTo(left, top);
+    sheet.lineTo(right - fold, top);
+    sheet.lineTo(right, top + fold);
+    sheet.lineTo(right, bottom);
+    sheet.lineTo(left, bottom);
+    sheet.closeSubpath();
+
+    p.setPen(QPen(ink.stroke, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setBrush(QBrush(ink.fill));
+    p.drawPath(sheet);
+
+    p.setPen(QPen(ink.stroke, 1.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.drawLine(QPointF(right - fold, top), QPointF(right - fold, top + fold));
+    p.drawLine(QPointF(right - fold, top + fold), QPointF(right, top + fold));
+    p.drawLine(QPointF(left + 1.7, center.y() + 0.8),
+               QPointF(right - 1.7, center.y() + 0.8));
+    p.drawLine(QPointF(left + 1.7, center.y() + 2.8),
+               QPointF(right - 2.6, center.y() + 2.8));
+}
+
+void DrawColumn(QPainter &p, const QRectF &g, const KindInk &ink)
+{
+    // One column cell with a header band: the pair of rules says "column",
+    // not "vertical bar".
+    const QPointF center = g.center();
+    const QRectF body(center.x() - 4.2, center.y() - 5.4, 8.4, 10.8);
+
+    QPainterPath cell;
+    cell.addRoundedRect(body, 1.8, 1.8);
 
     p.setPen(QPen(ink.stroke, 1.5));
     p.setBrush(QBrush(ink.fill));
-    p.drawRoundedRect(body, 3.0, 3.0);
+    p.drawPath(cell);
 
-    // One tick inside, so a filled bar is still a bar and not a lozenge. It is
-    // punched out of the fill rather than painted over it, which keeps the gap
-    // correct on both light and dark themes.
     p.save();
-    p.setCompositionMode(QPainter::CompositionMode_Clear);
-    p.setPen(QPen(Qt::black, 1.6));
-
-    if (vertical)
-    {
-        p.drawLine(QPointF(body.center().x(), body.top() + 3.2),
-                   QPointF(body.center().x(), body.bottom() - 3.2));
-    }
-    else
-    {
-        p.drawLine(QPointF(body.left() + 3.2, body.center().y()),
-                   QPointF(body.right() - 3.2, body.center().y()));
-    }
-
+    p.setClipPath(cell);
+    QColor band = ink.stroke;
+    band.setAlpha(ink.solid ? 255 : 120);
+    p.fillRect(QRectF(body.left(), body.top(), body.width(), 3.4), band);
     p.restore();
+
+    p.setPen(QPen(ink.stroke, 1.2));
+    p.drawLine(QPointF(body.left(), body.top() + 3.4),
+               QPointF(body.right(), body.top() + 3.4));
+    p.drawLine(QPointF(body.left() + 1.4, body.top() + 7.2),
+               QPointF(body.right() - 1.4, body.top() + 7.2));
 }
 
 void DrawTable(QPainter &p, const QRectF &g, const KindInk &ink)
 {
-    // One sheet with ruled cells: the reading a user does on a table browser
-    // is "spreadsheet of instances". The sheet carries the family's light
-    // wash under the rules -- a table is never writable, so it always shows
-    // the two-tone.
-    const QRectF sheet(g.center().x() - 5.4, g.center().y() - 5.0, 10.8, 10.0);
+    // A wide grid with a shaded header band and two body rows.
+    const QPointF center = g.center();
+    const QRectF sheet(center.x() - 5.8, center.y() - 5.4, 11.6, 10.8);
 
-    p.setPen(QPen(ink.stroke, 1.4));
+    QPainterPath grid;
+    grid.addRoundedRect(sheet, 1.8, 1.8);
+
+    p.setPen(QPen(ink.stroke, 1.5));
     p.setBrush(QBrush(ink.fill));
-    p.drawRoundedRect(sheet, 1.8, 1.8);
+    p.drawPath(grid);
+
+    p.save();
+    p.setClipPath(grid);
+    QColor band = ink.stroke;
+    band.setAlpha(120);
+    p.fillRect(QRectF(sheet.left(), sheet.top(), sheet.width(), 3.4), band);
+    p.restore();
 
     p.setPen(QPen(ink.stroke, 1.2));
-    // Header rule: two instance rows below it.
-    p.drawLine(QPointF(sheet.left(), sheet.top() + 3.6),
-               QPointF(sheet.right(), sheet.top() + 3.6));
-    // One column rule: the sheet is a grid, not a document.
-    p.drawLine(QPointF(sheet.center().x(), sheet.top() + 3.6),
+    p.drawLine(QPointF(sheet.left(), sheet.top() + 3.4),
+               QPointF(sheet.right(), sheet.top() + 3.4));
+    p.drawLine(QPointF(sheet.left(), sheet.top() + 7.0),
+               QPointF(sheet.right(), sheet.top() + 7.0));
+    p.drawLine(QPointF(sheet.center().x(), sheet.top()),
                QPointF(sheet.center().x(), sheet.bottom()));
 }
 
 void DrawFolder(QPainter &p, const QRectF &g, const KindInk &ink)
 {
-    // A folder, in one outline stroke with the family's light wash behind it:
-    // the tab slants into the body the way the file-manager glyphs every
-    // modern desktop uses. A namespace node holds objects the way a folder
-    // holds files.
+    // A proper folder silhouette: a tab on the left, a sloped shoulder into
+    // the body, and a clear outline with the family's light wash.
+    const QPointF center = g.center();
+    const qreal left = center.x() - 5.6;
+    const qreal right = center.x() + 5.6;
+    const qreal top = center.y() - 5.0;
+    const qreal bottom = center.y() + 4.8;
+    const qreal bodyTop = top + 3.0;
+    const qreal tabEnd = center.x() - 1.4;
+
     QPainterPath folder;
+    folder.moveTo(left + 1.0, top);
+    folder.lineTo(tabEnd, top);
+    folder.quadTo(tabEnd + 0.6, top, tabEnd + 0.9, top + 0.7);
+    folder.lineTo(tabEnd + 1.8, bodyTop - 0.3);
+    folder.quadTo(tabEnd + 2.2, bodyTop, tabEnd + 3.0, bodyTop);
+    folder.lineTo(right - 1.0, bodyTop);
+    folder.quadTo(right, bodyTop, right, bodyTop + 1.0);
+    folder.lineTo(right, bottom - 1.0);
+    folder.quadTo(right, bottom, right - 1.0, bottom);
+    folder.lineTo(left + 1.0, bottom);
+    folder.quadTo(left, bottom, left, bottom - 1.0);
+    folder.lineTo(left, top + 1.0);
+    folder.quadTo(left, top, left + 1.0, top);
+    folder.closeSubpath();
 
-    const qreal left = g.center().x() - 5.3;
-    const qreal right = g.center().x() + 5.3;
-    const qreal bottom = g.center().y() + 4.6;
-    const qreal tabTop = g.center().y() - 4.6;
-    const qreal bodyTop = g.center().y() - 2.6;
-    const qreal tabEnd = g.center().x() - 1.6;
-
-    // Up the left side, across the tab, slanting down into the body, then
-    // round the three visible corners.
-    folder.moveTo(left + 1.2, tabTop);
-    folder.lineTo(tabEnd, tabTop);
-    folder.lineTo(tabEnd + 1.9, bodyTop);
-    folder.lineTo(right - 1.2, bodyTop);
-    folder.quadTo(right, bodyTop, right, bodyTop + 1.2);
-    folder.lineTo(right, bottom - 1.2);
-    folder.quadTo(right, bottom, right - 1.2, bottom);
-    folder.lineTo(left + 1.2, bottom);
-    folder.quadTo(left, bottom, left, bottom - 1.2);
-    folder.lineTo(left, tabTop + 1.2);
-    folder.quadTo(left, tabTop, left + 1.2, tabTop);
-
-    p.setPen(QPen(ink.stroke, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setPen(QPen(ink.stroke, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p.setBrush(QBrush(ink.fill));
     p.drawPath(folder);
+}
+
+void DrawAccessBadge(QPainter &p, const QRectF &g, const KindInk &ink,
+                     bool readCreate)
+{
+    // A writable object's badge sits in the lower-right corner: plus for
+    // read-create (this value can be created), pencil for read-write.
+    const QPointF center(g.right() - 3.0, g.bottom() - 3.0);
+
+    p.save();
+    p.setPen(Qt::NoPen);
+    p.setBrush(QBrush(ink.stroke));
+    p.drawEllipse(center, 3.0, 3.0);
+
+    p.setPen(QPen(ink.mark, 1.5, Qt::SolidLine, Qt::RoundCap));
+    if (readCreate)
+    {
+        p.drawLine(QPointF(center.x() - 1.6, center.y()),
+                   QPointF(center.x() + 1.6, center.y()));
+        p.drawLine(QPointF(center.x(), center.y() - 1.6),
+                   QPointF(center.x(), center.y() + 1.6));
+    }
+    else
+    {
+        p.drawLine(QPointF(center.x() - 1.5, center.y() + 1.5),
+                   QPointF(center.x() + 1.3, center.y() - 1.3));
+        p.drawLine(QPointF(center.x() + 1.3, center.y() - 1.3),
+                   QPointF(center.x() + 1.9, center.y() - 0.7));
+        p.drawLine(QPointF(center.x() - 1.5, center.y() + 1.5),
+                   QPointF(center.x() - 1.9, center.y() + 1.1));
+    }
+    p.restore();
 }
 
 void DrawTag(QPainter &p, const QRectF &g, const KindInk &ink)
@@ -330,9 +405,9 @@ QPixmap Render(MibKind kind, MibAccess access, const QPalette &palette, int size
     p.setRenderHint(QPainter::Antialiasing, true);
 
     const QRectF grid(0, 0, kGrid, kGrid);
-    // The 16x16 grid stretched across the pixmap's device pixels: the
-    // glyph fills the whole image at every size and ratio.
-    const qreal scale = static_cast<qreal>(size) * kRatio / kGrid;
+    // QPainter already scales the logical canvas by the pixmap device pixel
+    // ratio; the 16x16 grid only needs the logical size mapped onto it.
+    const qreal scale = static_cast<qreal>(size) / kGrid;
     p.scale(scale, scale);
 
     const KindInk ink = Inks(palette, kind, access);
@@ -343,10 +418,10 @@ QPixmap Render(MibKind kind, MibAccess access, const QPalette &palette, int size
         DrawScalar(p, grid, ink);
         break;
     case MibKind::Column:
-        DrawBar(p, grid, ink, /*vertical=*/true);
+        DrawColumn(p, grid, ink);
         break;
     case MibKind::Row:
-        DrawBar(p, grid, ink, /*vertical=*/false);
+        DrawRow(p, grid, ink);
         break;
     case MibKind::Table:
         DrawTable(p, grid, ink);
@@ -375,6 +450,14 @@ QPixmap Render(MibKind kind, MibAccess access, const QPalette &palette, int size
         break;
     default:
         break;
+    }
+    if (ink.solid)
+    {
+        const bool readCreate =
+            access == MibAccess::ReadCreate ||
+            access == MibAccess::Install ||
+            access == MibAccess::InstallNotify;
+        DrawAccessBadge(p, grid, ink, readCreate);
     }
 
     p.end();

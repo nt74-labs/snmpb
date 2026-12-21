@@ -19,6 +19,7 @@
 
 class QLabel;
 class QListWidget;
+class QLineEdit;
 class QRadioButton;
 
 class Snmpb;
@@ -60,6 +61,7 @@ private:
     QListWidget *files;
     QRadioButton *copyIn;
     QRadioButton *inPlace;
+    QLineEdit *group;
     QLabel *summary;
 };
 

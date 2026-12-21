@@ -99,6 +99,7 @@ private slots:
     void renderCounter64();
     void renderInteger();
     void renderHostileDisplayHint();
+    void renderInetAddressTypes();
     void secondModuleKeepsItsNodes();
 
     void moduleMetadata();
@@ -746,6 +747,48 @@ void TestMibBackend::renderHostileDisplayHint()
     QVERIFY2(shortView.pretty.contains(QStringLiteral("abcd"),
                                        Qt::CaseInsensitive),
              qPrintable(shortView.pretty));
+}
+
+void TestMibBackend::renderInetAddressTypes()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("snmpb-v6.mib"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write(
+        "SNMPB-V6-TEST-MIB DEFINITIONS ::= BEGIN\n"
+        "IMPORTS enterprises, OBJECT-TYPE FROM SNMPv2-SMI\n"
+        "        TEXTUAL-CONVENTION FROM SNMPv2-TC;\n"
+        "InetAddressIPv6 ::= TEXTUAL-CONVENTION\n"
+        "    DISPLAY-HINT \"2x:2x:2x:2x:2x:2x:2x:2x\"\n"
+        "    STATUS current\n"
+        "    DESCRIPTION \"v6\"\n"
+        "    SYNTAX OCTET STRING (SIZE (16))\n"
+        "snmpbV6 OBJECT-TYPE\n"
+        "    SYNTAX InetAddressIPv6\n"
+        "    MAX-ACCESS read-only\n"
+        "    STATUS current\n"
+        "    DESCRIPTION \"v6 object\"\n"
+        "    ::= { enterprises 99905 }\n"
+        "END\n");
+    file.close();
+
+    const QString loaded = mib->LoadModule(path);
+    QCOMPARE(loaded, QStringLiteral("SNMPB-V6-TEST-MIB"));
+
+    const MibNodeInfo *node =
+        mib->NodeByName(QStringLiteral("snmpbV6"), loaded);
+    QVERIFY(node);
+    QCOMPARE(node->Type()->Name(), QStringLiteral("InetAddressIPv6"));
+
+    MibValue value;
+    value.type = MibBaseType::OctetString;
+    value.bytes = QByteArray::fromHex("20010db8000000000000000000000001");
+    const auto view = mib->RenderValue(value, node->Type());
+    QCOMPARE(view.pretty, QStringLiteral("2001:db8::1"));
+    QCOMPARE(view.raw, QStringLiteral("20010db8000000000000000000000001"));
+    QCOMPARE(view.kind, ValueFormatting::Kind::Address);
 }
 
 void TestMibBackend::secondModuleKeepsItsNodes()

@@ -3104,6 +3104,11 @@ Save a copy into your MIB collection instead.</source>
 <context>
     <name>MibImportDialog</name>
     <message>
+        <location filename="../mibimport.cpp" line="98"/>
+        <source>Group name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../mibimport.cpp" line="46"/>
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)</source>
         <translation type="unfinished"></translation>
@@ -4357,7 +4362,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     </message>
     <message>
         <location filename="../preferences.ui" line="165"/>
-        <source>Show OID arc number before each node name</source>
+        <source>Show OID arc number beside each node name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5697,6 +5702,11 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 </context>
 <context>
     <name>SnmpBValueParser</name>
+    <message>
+        <location filename="../valueparser.cpp" line="164"/>
+        <source>%1 is the display text of this type's DISPLAY-HINT (%2), not the octets to send. Type the value as hex with a 0x prefix (for example 0x00a1ff).</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <location filename="../valueparser.cpp" line="99"/>
         <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>

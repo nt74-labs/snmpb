@@ -670,7 +670,9 @@ void AgentSimulatorDialog::hideEvent(QHideEvent *)
     udp_->close();
     tcp_->close();
     tls_->close();
-    // QTcpServer::close() releases the listening socket but leaves
+    udp6_->close();
+    tcp6_->close();
+    tls6_->close();
     // already-accepted connections alive; close those too (their
     // disconnected -> deleteLater wiring cleans them up), and drop the
     // per-peer buffers the reads keyed by socket.

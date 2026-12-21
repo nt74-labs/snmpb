@@ -41,12 +41,14 @@ void TestMibOidUtil::displayLabel()
              QStringLiteral("org"));
     QCOMPARE(MibOidUtil::DisplayLabel(QStringLiteral("org"),
                                       QStringLiteral("1.3"), true),
-             QStringLiteral("3- org"));
+             QStringLiteral("org(3)"));
     QCOMPARE(MibOidUtil::DisplayLabel(QStringLiteral("iso"),
                                       QStringLiteral("1"), true),
-             QStringLiteral("1- iso"));
+             QStringLiteral("iso(1)"));
     QCOMPARE(MibOidUtil::DisplayLabel(QStringLiteral("label"), QString(), true),
              QStringLiteral("label"));
+    QCOMPARE(MibOidUtil::DisplayLabel(QString(), QStringLiteral("1.3"), true),
+             QStringLiteral("3"));
 }
 
 void TestMibOidUtil::bestNodeMatchesExactAndInstance()

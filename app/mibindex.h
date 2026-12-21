@@ -67,7 +67,8 @@ public:
     // earlier in the list win when two files declare the same module.
     // Unchanged files come from the cache, so a rescan after adding one file
     // is cheap.
-    void Scan(const QStringList &directories, bool recursive = false);
+    void Scan(const QStringList &directories, bool recursive = false,
+              const QString &alwaysRecursive = QString());
 
     // Add or replace a single file without rescanning the directories. Used by
     // the importer and after an editor save.

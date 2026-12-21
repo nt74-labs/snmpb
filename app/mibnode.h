@@ -42,7 +42,7 @@ public:
     // menu offers "edit the file this node came from".
     const MibNodeInfo *NodeInfo() const { return Node; }
     QString GetOid();
-    // The plain node name, independent of the optional arc prefix shown in
+    // The plain node name, independent of the optional arc shown in
     // the tree; Find searches this, never the displayed label.
     QString SearchName() const { return Label; }
     MibType GetKind() const { return Type; }

@@ -3129,6 +3129,11 @@ Spara en kopia i din MIB-samling i stället.</translation>
 <context>
     <name>MibImportDialog</name>
     <message>
+        <location filename="../mibimport.cpp" line="98"/>
+        <source>Group name:</source>
+        <translation>Gruppnamn:</translation>
+    </message>
+    <message>
         <location filename="../mibimport.cpp" line="46" />
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)</source>
         <translation>MIB-filer (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;Alla filer (*)</translation>
@@ -4594,8 +4599,8 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
     </message>
     <message>
         <location filename="../preferences.ui" line="165" />
-        <source>Show OID arc number before each node name</source>
-        <translation>Visa OID-bågnummer före varje nodnamn</translation>
+        <source>Show OID arc number beside each node name</source>
+        <translation>Visa OID-bågnummer bredvid varje nodnamn</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="512" />
@@ -5746,6 +5751,11 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
 </context>
 <context>
     <name>SnmpBValueParser</name>
+    <message>
+        <location filename="../valueparser.cpp" line="164"/>
+        <source>%1 is the display text of this type's DISPLAY-HINT (%2), not the octets to send. Type the value as hex with a 0x prefix (for example 0x00a1ff).</source>
+        <translation>%1 är visningstexten för den här typens DISPLAY-HINT (%2), inte oktetterna som ska skickas. Ange värdet som hexadecimalt med prefixet 0x (till exempel 0x00a1ff).</translation>
+    </message>
     <message>
         <location filename="../valueparser.cpp" line="99" />
         <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>

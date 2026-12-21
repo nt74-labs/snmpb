@@ -4,6 +4,34 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.5] - 2026-12-21
+
+Feature and hardening update to the 2.0.x line.
+
+### Added
+
+- MIB Library: copy-in imports can be placed in a named group folder under the MIB collection. The import dialog has a `Group name:` field prefilled with `enterprise`; custom names are sanitized as single path components. The collection root is always searched recursively so group folders remain visible. Use-in-place imports keep source-folder grouping.
+- MIB tree: redesigned vector glyphs for tables, rows, columns, folders, scalars and addressable objects, with a corner badge for writable access (pencil for read-write, plus for read-create/install).
+- INET-ADDRESS-MIB and IPV6-TC values (`InetAddress`, `InetAddressIPv4`, `InetAddressIPv6`, `InetAddressIPv4z`, `InetAddressIPv6z`, `Ipv6Address`, `Ipv6AddressPrefix`, and interface identifiers) render as native RFC 5952 IPv6 text, including zone suffixes, while keeping the raw octets.
+- SET dialog prefills binary and DISPLAY-HINT values as raw hex.
+
+### Changed
+
+- OID arc labels use the `name(arc)` form (`org(3)`); the preference label and all localized manuals and catalogs were updated.
+- MIB import dialogs (Add Files, Add Folder, Locate Missing MIB Modules) start in the MIB collection folder.
+- The SET parser rejects typed DISPLAY-HINT display text for binary/numeric hints unless it is valid `0x` hex, and names the accepted form in the error.
+
+### Fixed
+
+- IpAddress varbinds render as dotted quads, including values from unknown OIDs and traps.
+- Unknown-node varbind fallbacks preserve the wire type instead of dropping anonymous OCTET STRINGs.
+- Trap log Clear Log is enabled only when traps exist.
+- Agent Simulator closes IPv6 listeners on hide; MIB backend clears child/sibling caches after a module load.
+- MIB import duplicate detection compares stored paths; table instance picker uses numeric OID order and cancels without querying.
+- Bracket-wrapped IPv6 profile addresses are normalized; discovery IPv6 wrap calculation and blocking v3 REPORT diagnostics are corrected.
+- Dropped MIB files open through the safe editor path; SET result prefill preserves raw bytes for binary values.
+- CI and documentation corrections for the GitHub/GitLab matrix, keyboard audit and UI audit rules.
+
 
 ## [2.0.4] - 2026-12-20
 

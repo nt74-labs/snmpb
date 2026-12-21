@@ -3135,6 +3135,11 @@ Save a copy into your MIB collection instead.</source>
 <context>
     <name>MibImportDialog</name>
     <message>
+        <location filename="../mibimport.cpp" line="98"/>
+        <source>Group name:</source>
+        <translation>Имя группы:</translation>
+    </message>
+    <message>
         <location filename="../mibimport.cpp" line="46" />
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)</source>
         <translation>Файлы MIB (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;Все файлы (*)</translation>
@@ -4606,8 +4611,8 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     </message>
     <message>
         <location filename="../preferences.ui" line="165" />
-        <source>Show OID arc number before each node name</source>
-        <translation>Показывать номер дуги OID перед именем каждого узла</translation>
+        <source>Show OID arc number beside each node name</source>
+        <translation>Показывать номер дуги OID рядом с именем каждого узла</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="512" />
@@ -5758,6 +5763,11 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
 </context>
 <context>
     <name>SnmpBValueParser</name>
+    <message>
+        <location filename="../valueparser.cpp" line="164"/>
+        <source>%1 is the display text of this type's DISPLAY-HINT (%2), not the octets to send. Type the value as hex with a 0x prefix (for example 0x00a1ff).</source>
+        <translation>%1 — это отображаемый текст DISPLAY-HINT этого типа (%2), а не байты для отправки. Введите значение в шестнадцатеричном виде с префиксом 0x (например, 0x00a1ff).</translation>
+    </message>
     <message>
         <location filename="../valueparser.cpp" line="99" />
         <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>

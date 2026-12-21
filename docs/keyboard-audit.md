@@ -31,9 +31,9 @@ DISPLAY=:99 SNMPB_BIN=build/linux-release/app/snmpb tools/keyboard-audit.py
 For each dialog it asserts:
 
 1. the dialog opened from the keyboard at all (mnemonic or shortcut);
-2. Escape closed it — checked by the window title after Escape, not by which
-   window got the focus back, because Find/Replace/Goto Line belong to the
-   editor and correctly return the focus there;
+2. Escape closed it — judged by the visible-window count after Escape,
+   which works with and without a window manager; editor dialogs also use
+   the focus trace to confirm focus returned to another top-level window;
 3. at least one `QPushButton` is reachable, so the default/OK path is not
    click-only;
 4. every enabled, focusable widget named in the `.ui` (outside a stacked page)
@@ -77,9 +77,8 @@ direction as the code is worse than no audit.
    then sent the next shortcut to a modal it believed was still open, which is
    why the Varbinds shortcut "did not open" it as well. The three failures were one
    bug. Fixed by giving each case its dialog object name and judging "closed"
-   on two signals: the window title after Escape, and a focus stop in some
-   *other* top-level window. The editor's windows are the correct destination
-   and the script now knows that.
+   by the dialog window disappearing (visible-window count), with the focus
+   trace confirming focus landed in the application again.
 2. **A dialog with unnamed widgets.** `MibImportDialog` is built in code and not
    from a `.ui`, and none of its widgets had an object name: the first honest
    run reported "21 stops, 0 named widgets", which proves only that something

@@ -6,6 +6,7 @@
 #include "detailstyle.h"
 #include "hexview.h"
 #include "export.h"
+#include "syntaxnames.h"
 #include "valueformatter.h"
 
 #include <QCheckBox>
@@ -317,8 +318,15 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
         const QString oid = m_entry.oid;
         const int syntax = m_entry.syntax;
         const QString value = m_entry.value;
+        const bool rawBytes =
+            (syntax == SyntaxTags::Octets || syntax == SyntaxTags::Opaque) &&
+            !m_entry.raw.isEmpty() && m_entry.raw != value.toUtf8();
+        const QString initial =
+            rawBytes ? QStringLiteral("0x") +
+                           QString::fromLatin1(m_entry.raw.toHex())
+                     : value;
         QDialog::close();
-        emit setValueRequested(oid, syntax, value);
+        emit setValueRequested(oid, syntax, initial);
     });
 
     Q_UNUSED(muted);

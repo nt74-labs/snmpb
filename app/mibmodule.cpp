@@ -35,7 +35,7 @@ MibModule::MibModule(Snmpb *snmpb)
     // load itself is deferred (Snmpb::BindToGUI) so the window comes up
     // immediately and the tree fills right after the first paint.
     ReadMibPaths();
-    index.Scan(Mib()->SearchPaths(), Recursive);
+    index.Scan(Mib()->SearchPaths(), Recursive, AppPaths::MibCollectionDir());
     index.CacheSave();
 }
 
@@ -603,7 +603,7 @@ void MibModule::RescanPath()
 {
     ReadMibPaths();
 
-    index.Scan(Mib()->SearchPaths(), Recursive);
+    index.Scan(Mib()->SearchPaths(), Recursive, AppPaths::MibCollectionDir());
     index.CacheSave();
 
     Refresh();

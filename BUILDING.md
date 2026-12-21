@@ -171,10 +171,12 @@ makes every icon vanish without an error.
 
 ## Continuous integration
 
-The gates run on the maintainer's internal GitLab repository
-(`.gitlab-ci.yml`), on every push to `main` there; GitHub pull requests get
-no CI. The release workflow on GitHub is started by hand (see
-`docs/release.md`).
+CI runs on every push to `main` and pull request. GitHub Actions
+(`.github/workflows/ci.yml`) runs linux, linux-asan, windows, macos and
+the static audits; the internal GitLab pipeline (`.gitlab-ci.yml`) keeps
+the same gates except macOS. The release workflow
+(`.github/workflows/release.yml`) runs on `v*` tags (and manual dispatch)
+and opens a draft release.
 
 | Job | Runner | What it proves |
 |---|---|---|
@@ -182,9 +184,10 @@ no CI. The release workflow on GitHub is started by hand (see
 | `linux-asan` | `ubuntu:24.04` on k8s | `ci-linux-asan` preset with `tests/lsan.supp` |
 | `audits` | `python:3.12-slim` on k8s | `tools/manual-parity.py`, `tools/ts-audit.py`, `tools/audit-ui.py`, `reuse lint` |
 | `windows` | a self-hosted Windows host tagged `windows` | `ci-windows` preset: MSVC, no install step (MSVC 2022, Qt 6.12.1, net-snmp under `C:\netsnmp` and OpenSSL from vcpkg are preinstalled), offscreen CTest |
-GitHub holds a mirror of `main` and carries exactly one workflow,
-`.github/workflows/release.yml`, which is dispatched by hand from the
-Actions tab. It builds the three release artefacts and the
+| `macos` | GitHub-hosted macOS runner | `ci-macos` preset: warnings-as-errors, CTest |
+GitHub holds a mirror of `main`. Its `.github/workflows/release.yml`
+runs on `v*` tag pushes (and manual dispatch). It builds the three release
+artefacts and the
 corresponding-source archive from the selected commit and opens a draft
 release:
 

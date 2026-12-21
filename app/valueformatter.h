@@ -126,6 +126,11 @@ View Oid(const QVector<quint32> &subids, const QString &symbolic,
 
 // IpAddress: dotted quad, or hex when the length is not four.
 View Address(const QByteArray &bytes, const Options &opts = Options());
+// INET-ADDRESS-MIB and IPV6-TC address conventions. Returns an empty View
+// when the type is not one of those conventions or its byte length does not
+// fit, so the caller can fall back to Octets().
+View AddressForType(const QByteArray &bytes, const QString &typeName,
+                    const Options &opts = Options());
 
 // BITS: named bits in declaration order, plus the octets behind them.
 View Bits(const QByteArray &bytes, const MibTypeInfo *type,

@@ -176,7 +176,7 @@ void TrapItem::PrintContent(QTreeWidget* TrapContent)
         {
             /* Unknown OID */
             bd_val += QString("#%1 %2: %3").arg(i).arg(vb.oid)
-                                           .arg(vb.printable);
+                                           .arg(VbValueView(nullptr, vb).pretty);
         }
 
         new QTreeWidgetItem(bd, QStringList(bd_val));
@@ -554,7 +554,7 @@ void Trap::TrapContextMenu(const QPoint &pos)
     selected->setEnabled(!s->MainUI()->TrapLog->selectedItems().isEmpty());
     menu.addSeparator();
     QAction *clear = menu.addAction(tr("Clear Log"));
-    clear->setEnabled(!s->MainUI()->TrapLog->topLevelItemCount());
+    clear->setEnabled(s->MainUI()->TrapLog->topLevelItemCount() > 0);
 
     QAction *chosen = menu.exec(s->MainUI()->TrapLog->viewport()->mapToGlobal(pos));
 

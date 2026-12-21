@@ -6,15 +6,16 @@ Qt Toolkit (qtbase, qtsvg)
     Licence: GNU LGPL-3.0 (see Qt-LGPLv3.txt). The application links the
     shared Qt libraries; they are distributed unmodified. The Windows
     installer and the AppImage use the Qt project's 6.12.1 desktop
-    archives; the macOS bundle uses Homebrew's Qt 6.12.1 build. The LGPL
+    archives; the macOS bundle uses Homebrew's Qt 6 build. The LGPL
     requires the GNU GPL text alongside this notice; GPL-3.0.txt is that
     copy.
     Homepage: https://www.qt.io
     Source availability: the complete source of the Qt 6.12.1 modules
-    shipped here is published by the Qt project at
-    https://download.qt.io/archive/qt/6.12/6.12.1/ ; a written offer to
-    provide it on medium customarily used for software interchange is
-    valid for three years from the date of this distribution.
+    used by the Linux and Windows builds is published by the Qt project at
+    https://download.qt.io/archive/qt/6.12/6.12.1/ ; the macOS bundle uses
+    Homebrew's Qt 6 source. A written offer to provide the Qt source on
+    medium customarily used for software interchange is valid for three
+    years from the date of this distribution.
 
 International Components for Unicode (ICU)
     Licence: Unicode License V3 (see ICU.txt). Bundled with Qt's desktop

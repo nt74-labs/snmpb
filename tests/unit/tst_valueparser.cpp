@@ -24,13 +24,14 @@ public:
     QVector<MibNamedNumber> named;
     QVector<MibRange> ranges;
     QString name;
+    QString format;
 
     MibBaseType BaseType() const override { return MibBaseType::Integer32; }
     QString Name() const override { return name; }
     bool IsImplicit() const override { return false; }
     QVector<MibRange> Ranges() const override { return ranges; }
     QVector<MibNamedNumber> NamedNumbers() const override { return named; }
-    QString Format() const override { return QString(); }
+    QString Format() const override { return format; }
     QString Units() const override { return QString(); }
 };
 
@@ -75,6 +76,7 @@ private slots:
     void octetsTakeTextAsUtf8();
     void octetsTakeHex();
     void octetsRejectOddHex();
+    void octetsRejectDisplayHintText();
     void bitsAcceptTheirNames();
     void bitsAcceptBitNumbers();
     void bitsRejectUnknownNames();
@@ -335,6 +337,37 @@ void TestValueParser::octetsRejectOddHex()
     const Result result = Parse(Wire::Octets, QStringLiteral("0xa1f"), nullptr);
     QVERIFY(!result.error.isEmpty());
     QVERIFY(result.error.contains(QStringLiteral("even-length")));
+}
+
+void TestValueParser::octetsRejectDisplayHintText()
+{
+    FakeType mac;
+    mac.format = QStringLiteral("1x:");
+    const Result typed = Parse(Wire::Octets,
+                               QStringLiteral("02:19:23:23:01:61"), &mac);
+    QVERIFY(!typed.error.isEmpty());
+    QVERIFY(typed.error.contains(QStringLiteral("DISPLAY-HINT")));
+    QVERIFY(typed.error.contains(QStringLiteral("0x")));
+
+    const Result hex = Parse(Wire::Octets,
+                             QStringLiteral("0x021923230161"), &mac);
+    QVERIFY(hex.error.isEmpty());
+    QCOMPARE(hex.form, Result::Form::Bytes);
+    QCOMPARE(hex.bytes, QByteArray::fromHex("021923230161"));
+
+    FakeType ipv6;
+    ipv6.format = QStringLiteral("2x:2x:2x:2x:2x:2x:2x:2x");
+    const Result typedV6 = Parse(Wire::Octets,
+                                 QStringLiteral("2001:db8::1"), &ipv6);
+    QVERIFY(!typedV6.error.isEmpty());
+    QVERIFY(typedV6.error.contains(QStringLiteral("DISPLAY-HINT")));
+
+    // String hints already describe their bytes; plain text stays valid.
+    FakeType text;
+    text.format = QStringLiteral("255a");
+    const Result plain = Parse(Wire::Octets, QStringLiteral("hello"), &text);
+    QVERIFY(plain.error.isEmpty());
+    QCOMPARE(plain.bytes, QByteArray("hello"));
 }
 
 void TestValueParser::bitsAcceptTheirNames()

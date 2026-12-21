@@ -25,7 +25,9 @@ and similar), from an agent vendor or a standards body.</p>
     the collection folder.</li>
     <li>Press <em>Import…</em> (Ctrl/Cmd+I) to add files. Choose to
     copy them into the collection — the library's own folder, so they
-    survive outside changes — or to use them in place. The import report
+    survive outside changes — or to use them in place. Copied files go
+    into a group folder named by the Group name field (default enterprise);
+    a custom name keeps each vendor pack separate. The import report
     lists, per file, what compiled and what failed.</li>
     <li>Select a module and press <em>Load</em> to compile it into the
     tree and have it reloaded at every start; <em>Unload</em> removes it
@@ -67,9 +69,10 @@ leave it.</p>
 <h2>Folders and recursive search</h2>
 <p>Modules are grouped under the folder that contains them relative to the
 search root; files directly in a root appear under the root folder's
-name. Enable <em>Include subfolders in each search path</em> in
-<a href="preferences.html">Preferences</a> under Modules to index files
-in subfolders too.</p>
+name. The collection root is always searched with its subfolders so imported
+group folders remain visible; enable <em>Include subfolders in each search
+path</em> in <a href="preferences.html">Preferences</a> under Modules to
+index subfolders of the other search paths too.</p>
 <p>Search paths are scanned in order. When two files declare the same
 module, the first path wins and the other is marked <em>Shadowed</em> in
 the list. The footer reports the module, loaded, error and shadowed

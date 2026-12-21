@@ -3129,6 +3129,11 @@ Salva invece una copia nella raccolta MIB.</translation>
 <context>
     <name>MibImportDialog</name>
     <message>
+        <location filename="../mibimport.cpp" line="98"/>
+        <source>Group name:</source>
+        <translation>Nome del gruppo:</translation>
+    </message>
+    <message>
         <location filename="../mibimport.cpp" line="46" />
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)</source>
         <translation>File MIB (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;Tutti i file (*)</translation>
@@ -4594,8 +4599,8 @@ Usa Aggiungi per scegliere una directory, oppure scrivi il percorso completo (ad
     </message>
     <message>
         <location filename="../preferences.ui" line="165" />
-        <source>Show OID arc number before each node name</source>
-        <translation>Mostra il numero di arco OID prima di ogni nome di nodo</translation>
+        <source>Show OID arc number beside each node name</source>
+        <translation>Mostra il numero di arco OID accanto a ogni nome di nodo</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="512" />
@@ -5746,6 +5751,11 @@ Usa Aggiungi per scegliere una directory, oppure scrivi il percorso completo (ad
 </context>
 <context>
     <name>SnmpBValueParser</name>
+    <message>
+        <location filename="../valueparser.cpp" line="164"/>
+        <source>%1 is the display text of this type's DISPLAY-HINT (%2), not the octets to send. Type the value as hex with a 0x prefix (for example 0x00a1ff).</source>
+        <translation>%1 è il testo visualizzato della DISPLAY-HINT di questo tipo (%2), non gli ottetti da inviare. Digitare il valore in esadecimale con il prefisso 0x (ad esempio 0x00a1ff).</translation>
+    </message>
     <message>
         <location filename="../valueparser.cpp" line="99" />
         <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>

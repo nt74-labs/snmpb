@@ -88,39 +88,18 @@ void MibTextEdit::insertFromMimeData( const QMimeData *source )
         return;
     }
 
-    // Else, this is a dragged & dropped file (or a list of),
-    // loop through all dropped files and open them in editor
+    // A dropped file is opened through the editor so the unsaved-document
+    // prompt and the Latin-1 fallback run; this widget only requests it.
+    const QList<QUrl> url_list = source->urls();
 
-    // Note: right now, only one opened file at a time is
-    // supported so the loop below will overwrite each file in the
-    // list with the previous one, leaving only the last one opened.
-    QList<QUrl> url_list = source->urls();
-
-    for (int i = 0; i < url_list.size(); i++)
+    for (const QUrl &url : url_list)
     {
-        QString fileName = url_list[i].toLocalFile();
-
-        // Accept only .smi, mib, .pib, or no extension files
-        QString ext = QFileInfo(fileName).suffix();
-        if (!fileName.isEmpty() && 
+        const QString fileName = url.toLocalFile();
+        const QString ext = QFileInfo(fileName).suffix();
+        if (!fileName.isEmpty() &&
             (ext.isEmpty() || (ext == "smi") || (ext == "mib") || (ext == "pib")))
         {
-            QFile file(fileName);
-
-            if (file.open(QIODevice::ReadOnly | QFile::Text))
-            {
-                setPlainText(file.readAll());
-                emit FileLoaded(fileName);
-            }
-            else
-            {
-                QMessageBox::critical(nullptr, tr("SnmpB: Open MIB File"),
-                        tr("Cannot open file %1: %2.\n")
-                        .arg(file.fileName())
-                        .arg(file.errorString()));
-            }
-
-            file.close();
+            emit FileLoaded(fileName);
         }
     }
 }

@@ -1382,7 +1382,7 @@ void AgentProfile::SetProfileName()
 
 void AgentProfile::SetAddress()
 {
-    address = ap->Address->text();
+    address = NetAddress::Normalized(ap->Address->text());
 }
 
 QString AgentProfile::GetAddress()
@@ -1402,7 +1402,7 @@ QString AgentProfile::GetPort()
 
 void AgentProfile::SetTarget(QString a, QString p)
 {
-    address = a;
+    address = NetAddress::Normalized(a);
     port = p; 
 }
 

@@ -34,9 +34,9 @@ inline QString LastArc(const QString &oid)
     return dot < 0 ? clean : clean.mid(dot + 1);
 }
 
-// Tree row text. The arc is shown as a prefix ("3- org"), the form the
-// SourceForge request asked for; the full OID stays in the tooltip and the
-// object details pane.
+// Tree row text. With showArc the last numeric arc follows the node name in
+// parentheses ("org(3)"), the notation other SNMP tools use; the full OID
+// stays in the tooltip and the object details pane.
 inline QString DisplayLabel(const QString &name, const QString &oid,
                             bool showArc)
 {
@@ -45,7 +45,9 @@ inline QString DisplayLabel(const QString &name, const QString &oid,
     const QString arc = LastArc(oid);
     if (arc.isEmpty())
         return name;
-    return QStringLiteral("%1- %2").arg(arc, name);
+    if (name.isEmpty())
+        return arc;
+    return QStringLiteral("%1(%2)").arg(name, arc);
 }
 
 // Longest candidate OID that equals the input or is a complete arc prefix of

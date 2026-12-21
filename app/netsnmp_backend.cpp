@@ -953,6 +953,9 @@ public:
         // first one get no nodes, identity or description.
         module_nodes_.clear();
         module_nodes_built_ = false;
+        children_.clear();
+        siblings_.clear();
+        siblings_built_.clear();
         const QFileInfo info(nameOrFile);
         const bool looks_like_file =
             nameOrFile.contains(QLatin1Char('/')) ||
@@ -1210,6 +1213,15 @@ public:
         // text. That question is answered in one place, from the bytes
         // themselves, instead of borrowing the compiler's "printable or hex"
         // fallback and losing the difference.
+        const QString typeName = type ? type->Name() : QString();
+        if (!typeName.isEmpty())
+        {
+            const ValueFormatting::View addressed =
+                ValueFormatting::AddressForType(value.bytes, typeName);
+            if (!addressed.pretty.isEmpty())
+                return addressed;
+        }
+
         const QString hint = FromChar(raw ? raw->hint : nullptr);
         const QString hinted = hint.isEmpty() ? QString() : HintedOctets(value.bytes, raw);
 

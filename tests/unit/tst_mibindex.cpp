@@ -14,6 +14,7 @@
 #include <QDir>
 #include <QFile>
 
+#include "mibgroup.h"
 #include "mibindex.h"
 
 namespace
@@ -103,6 +104,8 @@ private slots:
     void oldRegexWouldHaveBoundTheWrongOid();
     void recursiveScanAndFolderMetadataAndShadowing();
     void nestedSearchRootsDoNotDuplicateFiles();
+    void groupNamesAreSafePathComponents();
+    void collectionRootAlwaysRecurses();
 };
 
 void TestMibIndex::bindsTheModuleRootOid()
@@ -230,6 +233,60 @@ void TestMibIndex::nestedSearchRootsDoNotDuplicateFiles()
     QCOMPARE(index.Entries().size(), 1);
     QCOMPARE(index.Entries().first().path, subPath);
     QVERIFY(index.Entries().first().shadowedBy.isEmpty());
+}
+
+void TestMibIndex::groupNamesAreSafePathComponents()
+{
+    QCOMPARE(MibGroup::DefaultName(), QStringLiteral("enterprise"));
+    QCOMPARE(MibGroup::Sanitize(QStringLiteral("  MediaKind  ")),
+             QStringLiteral("MediaKind"));
+    QCOMPARE(MibGroup::Sanitize(QStringLiteral("vendor/one")),
+             QStringLiteral("vendor-one"));
+    QCOMPARE(MibGroup::Sanitize(QStringLiteral("../evil")),
+             QStringLiteral("-evil"));
+    QCOMPARE(MibGroup::Sanitize(QStringLiteral("..")),
+             MibGroup::DefaultName());
+    QCOMPARE(MibGroup::Sanitize(QStringLiteral("CON")),
+             MibGroup::DefaultName());
+    QCOMPARE(MibGroup::Sanitize(QStringLiteral("CON.txt")),
+             MibGroup::DefaultName());
+    QCOMPARE(MibGroup::Sanitize(QStringLiteral("name. ")),
+             QStringLiteral("name"));
+    QCOMPARE(MibGroup::Sanitize(QString()), MibGroup::DefaultName());
+
+    const QString collection = QStringLiteral("/tmp/collection");
+    const QString expectedDir = QDir(collection).filePath(QStringLiteral("Vendor X"));
+    QCOMPARE(MibGroup::DirectoryFor(collection, QStringLiteral("Vendor X")),
+             expectedDir);
+    QCOMPARE(MibGroup::TargetFor(collection, QStringLiteral("Vendor X"),
+                                 QStringLiteral("A-MIB.mib")),
+             QDir(expectedDir).filePath(QStringLiteral("A-MIB.mib")));
+}
+
+void TestMibIndex::collectionRootAlwaysRecurses()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString root = dir.path();
+    const QString collection = root + QStringLiteral("/mibs");
+    QVERIFY(QDir(root).mkpath(QStringLiteral("mibs/enterprise")));
+    const QString path = collection + QStringLiteral("/enterprise/ENT-MIB.my");
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write(simpleModule) > 0);
+    file.close();
+
+    MibIndex index;
+    index.Scan({collection}, false, collection);
+    QCOMPARE(index.Entries().size(), 1);
+    QCOMPARE(index.Entries().first().folder, QStringLiteral("enterprise"));
+    QCOMPARE(index.Entries().first().root, collection);
+
+    // Collection recursion is explicit; a plain non-recursive scan still
+    // ignores the folder, so the global preference keeps its meaning for
+    // every other search path.
+    index.Scan({collection}, false);
+    QVERIFY(index.Entries().isEmpty());
 }
 
 QTEST_MAIN(TestMibIndex)

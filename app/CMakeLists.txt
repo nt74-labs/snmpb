@@ -37,6 +37,7 @@ set(GUI_SOURCES
     mibeditor.h
     mibimport.cpp
     mibimport.h
+    mibgroup.h
     mibindex.cpp
     mibindex.h
     miblint.cpp

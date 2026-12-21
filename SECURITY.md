@@ -40,7 +40,7 @@ ports to be able to query it.
 
 | Component | State |
 |---|---|
-| Qt 6 | bundled Qt 6.12.1 (LGPLv3); source builds may use a distro Qt 6.8+ |
+| Qt 6 | bundled Qt 6.12.1 on Linux and Windows (Homebrew Qt 6 on macOS) (LGPLv3); source builds may use a distro Qt 6.8+ |
 | OpenSSL 3 | sole crypto backend (USM key derivation, TLS, the credential envelopes) |
 | net-snmp 5.9 | the single SNMP engine since ADR 0010: protocol (v1/v2c/v3, UDP/TCP/TLS), MIB compiler and value renderer; actively maintained, distro-packaged, built from upstream source; Windows builds apply this project's win32 patches (`patches/net-snmp/`, each described in that directory's README) |
 | snmp++ 4.0.2 | **removed** in 2.0.0 (ADR 0010). The single net-snmp engine replaces it; the engine swap keeps snmp++'s file formats and user-visible error wordings as compatibility contracts; no code path links it any more |

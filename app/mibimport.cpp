@@ -26,10 +26,12 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QVBoxLayout>
+#include <QLineEdit>
 
 #include "apppaths.h"
 #include "mibindex.h"
 #include "mibmodule.h"
+#include "mibgroup.h"
 #include "snmpb.h"
 
 namespace
@@ -102,6 +104,20 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
     outer->addWidget(copyIn);
     outer->addWidget(inPlace);
 
+    QLabel *groupLabel = new QLabel(tr("Group name:"), this);
+    group = new QLineEdit(MibGroup::DefaultName(), this);
+    group->setObjectName(QLatin1String("ImportGroupName"));
+    groupLabel->setBuddy(group);
+    group->setEnabled(copyIn->isChecked());
+    groupLabel->setEnabled(copyIn->isChecked());
+    connect(copyIn, &QRadioButton::toggled, group, &QWidget::setEnabled);
+    connect(copyIn, &QRadioButton::toggled, groupLabel, &QWidget::setEnabled);
+
+    QHBoxLayout *groupRow = new QHBoxLayout();
+    groupRow->addWidget(groupLabel);
+    groupRow->addWidget(group, 1);
+    outer->addLayout(groupRow);
+
     summary = new QLabel(this);
     summary->setWordWrap(true);
     summary->setStyleSheet(DetailStyle::MutedSheet(palette()));
@@ -127,10 +143,14 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
     RefreshSummary();
 }
 
+// Start the pickers in the MIB collection rather than the process working
+// directory: a desktop/shortcut launch leaves that at the program folder,
+// the launcher directory, or / on macOS.
 void MibImportDialog::AddFiles()
 {
     const QStringList chosen = QFileDialog::getOpenFileNames(
-        this, tr("Add MIB Files"), QString(), MibFileFilter());
+        this, tr("Add MIB Files"), AppPaths::MibCollectionDir(),
+        MibFileFilter());
 
     AddPaths(chosen);
 }
@@ -138,7 +158,7 @@ void MibImportDialog::AddFiles()
 void MibImportDialog::AddFolder()
 {
     const QString dir = QFileDialog::getExistingDirectory(
-        this, tr("Add MIB Folder"), QString(),
+        this, tr("Add MIB Folder"), AppPaths::MibCollectionDir(),
         QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
 
     if (dir.isEmpty())
@@ -166,9 +186,16 @@ void MibImportDialog::AddPaths(const QStringList &paths)
     {
         const QString absolute = QFileInfo(path).absoluteFilePath();
 
-        const QList<QListWidgetItem *> existing =
-            files->findItems(absolute, Qt::MatchExactly);
-        if (!existing.isEmpty())
+        bool duplicate = false;
+        for (int i = 0; i < files->count(); ++i)
+        {
+            if (files->item(i)->data(Qt::UserRole).toString() == absolute)
+            {
+                duplicate = true;
+                break;
+            }
+        }
+        if (duplicate)
             continue;
 
         QListWidgetItem *item = new QListWidgetItem(files);
@@ -241,7 +268,11 @@ int MibImportDialog::ImportOne(const QString &path, QStringList &imported,
     if (copyIn->isChecked())
     {
         const QDir collection(AppPaths::MibCollectionDir());
-        target = collection.filePath(source.file);
+        const QString groupDir = MibGroup::DirectoryFor(
+            collection.absolutePath(),
+            group ? group->text() : MibGroup::DefaultName());
+        QDir().mkpath(groupDir);
+        target = QDir(groupDir).filePath(source.file);
 
         if (QFileInfo::exists(target) &&
             QFileInfo(target).absoluteFilePath() != QFileInfo(path).absoluteFilePath())
@@ -467,7 +498,8 @@ void MibImportDialog::ResolveMissingImports(QStringList modules)
             return;
 
         const QStringList chosen = QFileDialog::getOpenFileNames(
-            this, tr("Locate Missing MIB Modules"), QString(), MibFileFilter());
+            this, tr("Locate Missing MIB Modules"),
+            AppPaths::MibCollectionDir(), MibFileFilter());
 
         if (chosen.isEmpty())
             return;

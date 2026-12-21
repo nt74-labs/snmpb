@@ -162,7 +162,7 @@
        <item row="2" column="0">
         <widget class="QCheckBox" name="ShowNodeArcs">
          <property name="text">
-          <string>Show OID arc number before each node name</string>
+          <string>Show OID arc number beside each node name</string>
          </property>
         </widget>
        </item>

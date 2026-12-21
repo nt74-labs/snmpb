@@ -1561,7 +1561,7 @@ void Discovery::Discover()
             if (((hito - hifrom) == 0) && (lofrom <= loto))
                 scan.num_addresses = loto - lofrom + 1;
             else if (((hito - hifrom) == 1) && (lofrom > loto))
-                scan.num_addresses = ~lofrom + loto + 1;
+                scan.num_addresses = ~lofrom + loto + 2;
             else
             {
                 QMessageBox::critical(nullptr,

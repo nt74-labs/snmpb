@@ -28,6 +28,7 @@ private slots:
     void duplicateOidIsRefused();
     void firstFetchIsNeverChanged();
     void changeIsDetectedOnTheScalar();
+    void changedTooltipEscapesMarkup();
     void renderingFallbackWhenThereIsNoRaw();
     void failedRefreshKeepsTheLastValue();
     void rolesServeCopyAndDelegates();
@@ -111,6 +112,24 @@ void TestWatchBookmarks::changeIsDetectedOnTheScalar()
     QCOMPARE(model.index(0, WatchModel::ValueColumn)
                  .data(Qt::ToolTipRole).toString(),
              QStringLiteral("16566030\nprevious: 16566029"));
+}
+
+void TestWatchBookmarks::changedTooltipEscapesMarkup()
+{
+    WatchModel model;
+    model.addWatch(QStringLiteral("1.3.6.1.2.1.1.5.0"));
+    model.setWatchResult(0, view(QStringLiteral("plain"), QString()),
+                         QStringLiteral("sysName.0"), QString(), QString());
+    model.setWatchResult(0, view(QStringLiteral("<i>old</i>"), QString()),
+                         QStringLiteral("sysName.0"), QString(),
+                         model.entryAt(0).comparable());
+    QVERIFY(model.entryAt(0).changed);
+
+    const QString tip = model.index(0, WatchModel::ValueColumn)
+                            .data(Qt::ToolTipRole).toString();
+    QVERIFY2(!tip.contains(QStringLiteral("<i>")),
+             "agent text must not reach QToolTip as HTML");
+    QVERIFY(tip.contains(QStringLiteral("&lt;i&gt;old&lt;/i&gt;")));
 }
 
 void TestWatchBookmarks::renderingFallbackWhenThereIsNoRaw()

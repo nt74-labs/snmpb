@@ -140,6 +140,33 @@ QString HexError()
                           " for example 0x00a1ff. Plain text is also"
                           " accepted and is sent as its UTF-8 bytes.");
 }
+// A DISPLAY-HINT whose format codes turn bytes into numbers or hex (x, d,
+// o) renders text that is not the byte string itself. Sending that text as
+// UTF-8 would set the wrong value, so the parser only accepts the raw hex.
+// String hints (a, t) are already the bytes and stay allowed as plain text.
+bool HintNeedsBinary(const QString &hint)
+{
+    for (const QChar c : hint)
+    {
+        if (c.isDigit() || c == QLatin1Char('*'))
+            continue;
+        if (c == QLatin1Char('a') || c == QLatin1Char('t'))
+            continue;
+        if (c == QLatin1Char('x') || c == QLatin1Char('d') ||
+            c == QLatin1Char('o'))
+            return true;
+    }
+    return false;
+}
+
+QString HintedTextError(const QString &text, const QString &hint)
+{
+    return QCoreApplication::translate("SnmpBValueParser", "%1 is the display text of this type's"
+                          " DISPLAY-HINT (%2), not the octets to"
+                          " send. Type the value as hex with a 0x prefix"
+                          " (for example 0x00a1ff).")
+        .arg(text.trimmed(), hint.trimmed());
+}
 
 // The fractional part. The formatter always prints two digits (hundredths);
 // a single digit typed by hand reads as tenths, the way a person means it:
@@ -455,6 +482,12 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
         if (hexIntended && syntax != Wire::Bits)
         {
             result.error = HexError();
+            return result;
+        }
+        if (syntax != Wire::Bits && type &&
+            HintNeedsBinary(type->Format()))
+        {
+            result.error = HintedTextError(text, type->Format());
             return result;
         }
 

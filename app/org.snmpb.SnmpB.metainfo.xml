@@ -62,6 +62,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.0.5" date="2026-12-21">
+      <description>
+        <p>Feature update. MIB imports can be grouped into named subfolders of the collection, MIB tree glyphs were redesigned with clearer shapes and writable-access badges, and INET-ADDRESS-MIB and IPV6-TC values render as RFC 5952 IPv6 text. IpAddress values render as dotted quads, SET rejects DISPLAY-HINT display text in favour of raw hex, and engine, UI and MIB fixes from the audit are included.</p>
+      </description>
+    </release>
     <release version="2.0.4" date="2026-12-20">
       <description>
         <p>Hardening update. Discovery follows RFC 3414 for SNMPv3 engine discovery and time synchronization, reports complete scan accounting, and handles socket and IPv6 failures cleanly. Notification hooks, preferences validation, MIB indexing, MIB Library deletion and Go to OID are fixed.</p>

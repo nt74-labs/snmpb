@@ -7,6 +7,7 @@
 #include "detailstyle.h"
 #include "export.h"
 #include "uimetrics.h"
+#include "syntaxnames.h"
 #include "viewdelegate.h"
 
 #include <QApplication>
@@ -763,7 +764,17 @@ void QueryView::tableContextMenu(const QPoint &position)
     else if (chosen == table_oid)
         emit tableRequested(entry.tableOid);
     else if (chosen == set_oid)
-        emit setValueRequested(entry.oid, entry.syntax, entry.value);
+    {
+        const bool rawBytes =
+            (entry.syntax == SyntaxTags::Octets ||
+             entry.syntax == SyntaxTags::Opaque) &&
+            !entry.raw.isEmpty() && entry.raw != entry.value.toUtf8();
+        const QString initial =
+            rawBytes ? QStringLiteral("0x") +
+                           QString::fromLatin1(entry.raw.toHex())
+                     : entry.value;
+        emit setValueRequested(entry.oid, entry.syntax, initial);
+    }
     else if (chosen == watch_oid)
         emit watchRequested(entry.oid);
     else if (chosen == copy_cell)

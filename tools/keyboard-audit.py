@@ -16,9 +16,8 @@ shortcut, walks it with Tab, closes it with Escape, and then checks:
   * every focusable widget of its .ui that is not on a hidden stacked page
     received focus;
   * at least one button (the default/OK path) received focus;
-  * Escape closed it -- judged by the window title afterwards, because the
-    editor's own dialogs (Find, Replace, Go to Line) hand focus back to the
-    editor, not to the main window;
+  * Escape closed it -- judged by the dialog window disappearing (visible
+    window count), which works with and without a window manager;
   * at least one focus stop could be identified by name, so "operable" is
     proven rather than counted.
 
@@ -63,7 +62,7 @@ CASES = [
     ("ReplaceDialog", "replace.ui", ["ctrl+r"], 25, "ReplaceDialog"),
     ("GotoLineDialog", "gotoline.ui", ["ctrl+g"], 15, "GotoLineDialog"),
     ("Varbinds", "varbinds.ui", ["alt+o", "m"], 25, "Varbinds"),
-    ("MibImportDialog", None, ["ctrl+i"], 20, "MibImportDialog"),
+    ("MibImportDialog", None, ["ctrl+i"], 21, "MibImportDialog"),
 ]
 
 

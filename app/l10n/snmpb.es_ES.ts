@@ -3129,6 +3129,11 @@ En su lugar, guarde una copia en su colección de MIB.</translation>
 <context>
     <name>MibImportDialog</name>
     <message>
+        <location filename="../mibimport.cpp" line="98"/>
+        <source>Group name:</source>
+        <translation>Nombre del grupo:</translation>
+    </message>
+    <message>
         <location filename="../mibimport.cpp" line="46" />
         <source>MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)</source>
         <translation>Archivos MIB (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;Todos los archivos (*)</translation>
@@ -4594,8 +4599,8 @@ Use Añadir para elegir un directorio o escriba la ruta completa (por ejemplo, /
     </message>
     <message>
         <location filename="../preferences.ui" line="165" />
-        <source>Show OID arc number before each node name</source>
-        <translation>Mostrar el número de arco del OID antes de cada nombre de nodo</translation>
+        <source>Show OID arc number beside each node name</source>
+        <translation>Mostrar el número de arco del OID junto a cada nombre de nodo</translation>
     </message>
     <message>
         <location filename="../preferences.ui" line="512" />
@@ -5746,6 +5751,11 @@ Use Añadir para elegir un directorio o escriba la ruta completa (por ejemplo, /
 </context>
 <context>
     <name>SnmpBValueParser</name>
+    <message>
+        <location filename="../valueparser.cpp" line="164"/>
+        <source>%1 is the display text of this type's DISPLAY-HINT (%2), not the octets to send. Type the value as hex with a 0x prefix (for example 0x00a1ff).</source>
+        <translation>%1 es el texto mostrado de la DISPLAY-HINT de este tipo (%2), no los octetos que se envían. Escriba el valor en hexadecimal con el prefijo 0x (por ejemplo 0x00a1ff).</translation>
+    </message>
     <message>
         <location filename="../valueparser.cpp" line="99" />
         <source>%1 is outside the range this type allows (%2). Type a value between them, or a named value.%3</source>

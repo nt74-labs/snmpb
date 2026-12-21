@@ -169,8 +169,11 @@ namespace {
  * 5.9. */
 QString PeerName(const EngineTarget &target)
 {
-    const QString host = target.addressText.section('/', 0, 0);
-    const QString port = target.addressText.section('/', 1);
+    QString host = target.addressText.section('/', 0, 0).trimmed();
+    if (host.size() >= 2 && host.startsWith(QLatin1Char('[')) &&
+        host.endsWith(QLatin1Char(']')))
+        host = host.mid(1, host.size() - 2);
+    const QString port = target.addressText.section('/', 1).trimmed();
     const bool ipv6 = host.contains(QLatin1Char(':'));
     const QString prefix =
         target.transport == EngineTarget::Transport::Tcp
@@ -585,16 +588,16 @@ EngineStatus NetSnmpEngine::SendBlocking(const EnginePdu &request,
         return EngineStatus::Answered;
     }
     // A report PDU answers a v3 failure (an unknown engine, a time
-    // window, an unknown user): the seam carries it as the engine's
-    // own wording, the caller classifies from the status.
+    // window, an unknown user): the caller gets the PDU and names the
+    // counter from its varbind.
     if (status == STAT_SUCCESS && reply && reply->command == SNMP_MSG_REPORT)
     {
+        // A REPORT carries the failure in its varbind, not in error-status
+        // (which is zero by RFC 3416 s4.1). Hand the PDU back as an answer so
+        // the caller can name the counter through VbReportReason().
         ToEnginePdu(*reply, response);
-        *statusText = QObject::tr("the agent reported: %1")
-                          .arg(QString::fromLatin1(
-                              snmp_errstring(int(reply->errstat))));
         snmp_free_pdu(reply);
-        return EngineStatus::Failure;
+        return EngineStatus::Answered;
     }
 
     if (status == STAT_TIMEOUT)

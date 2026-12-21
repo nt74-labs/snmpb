@@ -27,6 +27,7 @@
 #include "engineid.h"
 #include "querymodels.h"
 #include "preferences.h"
+#include "netaddress.h"
 #include "privilegedports.h"
 #include "tablewalk.h"
 #include "mibselection.h"
@@ -779,7 +780,8 @@ bool Agent::SetupSingle(AgentProfile *ap, int proto, const QString &oid,
 
     // The profile mapped onto the engine-neutral target: the wire fields
     // only, the adapter builds its own objects from them.
-    target->addressText = ap->GetAddress() + "/" + ap->GetPort();
+    target->addressText = NetAddress::Normalized(ap->GetAddress()) +
+                          QLatin1Char('/') + ap->GetPort().trimmed();
     target->version = (proto == kProtoV3) ? SnmpB::EngineVersion::V3
                       : ((proto == kProtoV2c) ? SnmpB::EngineVersion::V2c
                                               : SnmpB::EngineVersion::V1);
@@ -1205,7 +1207,11 @@ QueryResultEntry Agent::MakeResultEntry(const SnmpB::EngineVb &evb,
 
     if (!node)
     {
-        entry.value = evb.printable;
+        const ValueFormatting::View view = VbValueView(nullptr, evb);
+        entry.value = view.pretty;
+        entry.valueFull = view.full;
+        entry.valueRaw = view.raw;
+        entry.valueKind = static_cast<int>(view.kind);
         return entry;
     }
 
@@ -2650,7 +2656,7 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
            with the OID it was given repeats the same request forever on
            the GUI thread. Silence is the only report this walk can make:
            the dialog keeps the rows already collected. */
-        if (!(col_seed < toid))
+        if (!OidLessThan(col_seed, toid))
             break;
         col_seed = toid;
         walking = false;   // replaced at the loop's tail
@@ -2690,11 +2696,9 @@ void Agent::GetFromSelectInstance(const QString& oid, int op)
 {
     int res = 0;
     QString inst;
-
-    // Pop-up the selection dialog
     res = SelectTableInstance(oid, inst);
-
-    // Then query the proper instance
+    if (!res)
+        return;
     switch(op)
     {
     case 0:

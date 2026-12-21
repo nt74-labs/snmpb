@@ -54,8 +54,9 @@ compatible with GPL-2.0-or-later (see `docs/adr/0003`).
 - [ ] architectural change has an ADR
 - [ ] no vendored third-party source added
 
-GitHub pull requests get no CI; the build gates run on the maintainer's
-internal GitLab pipeline and the release workflow is dispatched by hand.
+GitHub Actions runs the CI gates on pushes and pull requests; the internal
+GitLab pipeline keeps the same gates except macOS. The release workflow runs
+on `v*` tags and can also be dispatched by hand.
 
 ## Review
 
