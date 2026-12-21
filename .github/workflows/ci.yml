@@ -158,7 +158,9 @@ jobs:
   windows:
     name: windows (MSVC 2022, Qt 6.12, warnings-as-errors)
     runs-on: windows-2022
-    timeout-minutes: 60
+    # A cold hosted Windows build takes about 55 minutes here; leave room
+    # for the tests and MSI packaging after it.
+    timeout-minutes: 120
     env:
       SNMPB_DEPS_PREFIX: C:/snmpb-deps
       SNMPB_QT_ROOT: C:/Qt/6.12.1/msvc2022_64
