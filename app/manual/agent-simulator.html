@@ -102,8 +102,9 @@ port (the standard trap port is 162), pick the SNMP version, and press
 </ul>
 <h2>Notes</h2>
 <ul>
-    <li>The agent is read-only: SET requests get no answer, exactly as
-    a read-only community on a real agent would behave.</li>
+    <li>The agent answers SET only for the writable system objects
+    sysContact.0 and sysLocation.0; other SET requests answer notWritable,
+    as a read-only community on a real agent would behave.</li>
     <li>It serves SNMPv1 and v2c. TLS here encrypts the transport; the
     certificate-based security model of RFC 6353 (TSM) is a client-side
     feature — see <a href="credentials.html">How credentials are

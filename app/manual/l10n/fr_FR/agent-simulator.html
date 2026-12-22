@@ -107,8 +107,10 @@ choisissez la version SNMP et appuyez sur
     refus apparaît dans le journal des événements.</li>
 </ul><h2>Notes</h2>
 <ul>
-    <li>L'agent est en lecture seule : les requêtes SET ne reçoivent aucune réponse, exactement comme
-    se comporterait une communauté en lecture seule sur un agent réel.</li>
+    <li>L'agent répond aux SET uniquement pour les objets système
+    inscriptibles sysContact.0 et sysLocation.0 ; les autres requêtes SET
+    répondent notWritable, comme le ferait une communauté en lecture seule
+    sur un agent réel.</li>
     <li>Il prend en charge SNMPv1 et v2c. Ici, TLS chiffre le transport ; le
     modèle de sécurité basé sur certificat de la RFC 6353 (TSM) est une fonctionnalité
     côté client — voir <a href="credentials.html">Comment les identifiants sont

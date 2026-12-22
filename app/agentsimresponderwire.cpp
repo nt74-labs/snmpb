@@ -106,7 +106,7 @@ void SeedV3Users(const V3Context &v3)
 }  // namespace
 
 void HandleRequest(const QByteArray &datagram,
-                   const QVector<AgentSim::ViewEntry> &view,
+                   QVector<AgentSim::ViewEntry> &view,
                    quint64 now, int bulk_cap, const QString &community,
                    int dropEvery, bool truncate, int requestNumber,
                    QByteArray *answer, QString *log, bool *answered,
@@ -236,7 +236,7 @@ void HandleRequest(const QByteArray &datagram,
          vp = vp->next_variable)
     {
         SnmpB::EngineVb vb;
-        vb.oid = NetSnmpRuntime::DottedOid(vp->name, vp->name_length);
+        SnmpB::ToEngineVb(vp, &vb);
         neutral.vbs.push_back(std::move(vb));
     }
 
@@ -244,7 +244,7 @@ void HandleRequest(const QByteArray &datagram,
         request->version == SNMP_VERSION_1 ? SnmpB::EngineVersion::V1
                                            : SnmpB::EngineVersion::V2c;
     const SnmpB::EnginePdu answerPdu =
-        AgentSim::Respond(neutral, view, now, bulk_cap, version);
+        AgentSim::RespondWritable(neutral, view, now, bulk_cap, version);
 
     // The net-snmp answer: the response PDU carries the request's id,
     // error fields and varbinds, and encodes with the arriving message's

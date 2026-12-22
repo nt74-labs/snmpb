@@ -57,6 +57,7 @@ constexpr int kSyntaxEndOfMibView = 0x82;
 // The RFC error statuses (SNMPv2/v1 PDU fields).
 constexpr int kErrorNoSuchName = 2;
 constexpr int kErrorNotWritable = 6;
+constexpr int kErrorWrongType = 7;
 
 // A view entry whose answer names `name` (GET names the requested OID,
 // GETNEXT names the successor's own OID). sysUpTime.0 is substituted
@@ -117,7 +118,8 @@ QVector<ViewEntry> BuildView(int tableRows)
     // The standard system group, so the tool answers what a profile's
     // first Get/Walk is likely to ask. sysUpTime.0 is answered live
     // (AnswerVb).
-    auto octet = [&view](const char *oid, const char *s)
+    auto octet = [&view](const char *oid, const char *s,
+                         bool writable = false)
     {
         ViewEntry e;
         e.oid = oid;
@@ -125,9 +127,10 @@ QVector<ViewEntry> BuildView(int tableRows)
         e.value.oid = e.oid;
         e.value.syntax = kSyntaxOctets;
         e.value.bytes = s;
+        e.writable = writable;
         view.append(e);
     };
-    octet("1.3.6.1.2.1.1.1.0", "SnmpB agent simulator (read-only, v2c)");
+    octet("1.3.6.1.2.1.1.1.0", "SnmpB agent simulator (v2c)");
     {
         // sysObjectID.0 is an OID, not a string.
         ViewEntry e;
@@ -148,9 +151,9 @@ QVector<ViewEntry> BuildView(int tableRows)
         e.value.unsignedValue = 0;
         view.append(e);
     }
-    octet("1.3.6.1.2.1.1.4.0", "snmpb-test@example.net");
+    octet("1.3.6.1.2.1.1.4.0", "snmpb-test@example.net", true);
     octet("1.3.6.1.2.1.1.5.0", "snmpb-test-agent");
-    octet("1.3.6.1.2.1.1.6.0", "the lab");
+    octet("1.3.6.1.2.1.1.6.0", "the lab", true);
     {
         ViewEntry e;
         e.oid = "1.3.6.1.2.1.1.7.0";
@@ -282,8 +285,10 @@ Frame NextTcpMessage(QByteArray &buf, QByteArray *message,
     return Frame::NeedMore;
 }
 
-SnmpB::EnginePdu Respond(const SnmpB::EnginePdu &request, const QVector<ViewEntry> &view,
-                  quint64 now, int bulk_cap, SnmpB::EngineVersion version)
+SnmpB::EnginePdu RespondCore(const SnmpB::EnginePdu &request,
+                             QVector<ViewEntry> &view,
+                             quint64 now, int bulk_cap,
+                             SnmpB::EngineVersion version)
 {
     const bool v1 = (version == SnmpB::EngineVersion::V1);
 
@@ -292,13 +297,61 @@ SnmpB::EnginePdu Respond(const SnmpB::EnginePdu &request, const QVector<ViewEntr
 
     if (type == SnmpB::EnginePduType::Set)
     {
-        // A read-only agent answers SET with notWritable (RFC 3416 s3;
-        // net-snmp's read_only helper does the same): a drop would leave
-        // the client timing out on what is a normal, answerable refusal.
         response.type = SnmpB::EnginePduType::Response;
         response.requestId = request.requestId;
-        response.errorStatus = kErrorNotWritable;
-        response.errorIndex = request.vbs.empty() ? 0 : 1;
+
+        // Validate every binding before changing any value: a SET that fails
+        // on its second binding must leave the first one untouched.
+        for (size_t z = 0; z < request.vbs.size(); z++)
+        {
+            const SnmpB::EngineVb &req_vb = request.vbs[z];
+            const QVector<quint32> key = ParseOid(req_vb.oid);
+            const int i = key.isEmpty() ? -1 : Exact(view, key);
+            if (i < 0)
+            {
+                response.errorStatus = kErrorNoSuchName;
+                response.errorIndex = int(z) + 1;
+                return response;
+            }
+            if (!view[i].writable)
+            {
+                response.errorStatus = kErrorNotWritable;
+                response.errorIndex = int(z) + 1;
+                return response;
+            }
+            if (req_vb.syntax != view[i].value.syntax)
+            {
+                response.errorStatus = kErrorWrongType;
+                response.errorIndex = int(z) + 1;
+                return response;
+            }
+        }
+
+        for (const SnmpB::EngineVb &req_vb : request.vbs)
+        {
+            const int i = Exact(view, ParseOid(req_vb.oid));
+            SnmpB::EngineVb &stored = view[i].value;
+            switch (req_vb.syntax)
+            {
+            case 0x02:
+                stored.signedValue = req_vb.signedValue;
+                stored.printable = QString::number(req_vb.signedValue);
+                break;
+            case 0x04:
+                stored.bytes = req_vb.bytes;
+                stored.printable = QString::fromLatin1(req_vb.bytes);
+                break;
+            case 0x06:
+                stored.oidValue = req_vb.oidValue;
+                stored.printable = req_vb.printable;
+                break;
+            default:
+                stored.unsignedValue = req_vb.unsignedValue;
+                stored.printable = QString::number(req_vb.unsignedValue);
+                break;
+            }
+            response.vbs.push_back(AnswerVb(view[i], req_vb.oid, now));
+        }
         return response;
     }
 
@@ -447,6 +500,23 @@ SnmpB::EnginePdu Respond(const SnmpB::EnginePdu &request, const QVector<ViewEntr
     }
 
     return response;
+}
+
+SnmpB::EnginePdu Respond(const SnmpB::EnginePdu &request,
+                         const QVector<ViewEntry> &view,
+                         quint64 now, int bulk_cap,
+                         SnmpB::EngineVersion version)
+{
+    QVector<ViewEntry> copy = view;
+    return RespondCore(request, copy, now, bulk_cap, version);
+}
+
+SnmpB::EnginePdu RespondWritable(const SnmpB::EnginePdu &request,
+                                 QVector<ViewEntry> &view,
+                                 quint64 now, int bulk_cap,
+                                 SnmpB::EngineVersion version)
+{
+    return RespondCore(request, view, now, bulk_cap, version);
 }
 
 }  // namespace AgentSim

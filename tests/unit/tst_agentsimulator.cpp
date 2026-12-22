@@ -56,6 +56,8 @@ private slots:
     void v1GetMissingIsAPduLevelNoSuchName();
     void v1getNextPastEndIsNoSuchName();
     void setGetsNotWritable();
+    void setUpdatesWritableObject();
+    void setRejectsWrongType();
 };
 
 void TestAgentSimulator::getAnswersTheExactInstance()
@@ -249,6 +251,49 @@ void TestAgentSimulator::setGetsNotWritable()
     QCOMPARE(response.type, SnmpB::EnginePduType::Response);
     QCOMPARE(response.errorStatus, 6);      // notWritable (RFC 3416)
     QCOMPARE(response.errorIndex, 1);
+}
+
+void TestAgentSimulator::setUpdatesWritableObject()
+{
+    QVector<sta::ViewEntry> view = sta::BuildView(10);
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::Set;
+    SnmpB::EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.6.0");
+    vb.syntax = 0x04;
+    vb.bytes = QByteArray("rack 7");
+    request.vbs.push_back(vb);
+
+    const auto response = sta::RespondWritable(request, view, 7);
+    QCOMPARE(response.type, SnmpB::EnginePduType::Response);
+    QCOMPARE(response.errorStatus, 0);
+    QCOMPARE(response.errorIndex, 0);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QCOMPARE(response.vbs.at(0).bytes, QByteArray("rack 7"));
+
+    const auto get = sta::Respond(
+        Request(SnmpB::EnginePduType::Get, "1.3.6.1.2.1.1.6.0"), view, 7);
+    QCOMPARE(get.vbs.at(0).bytes, QByteArray("rack 7"));
+}
+
+void TestAgentSimulator::setRejectsWrongType()
+{
+    QVector<sta::ViewEntry> view = sta::BuildView(10);
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::Set;
+    SnmpB::EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.6.0");
+    vb.syntax = 0x02;
+    vb.signedValue = 5;
+    request.vbs.push_back(vb);
+
+    const auto response = sta::RespondWritable(request, view, 7);
+    QCOMPARE(response.errorStatus, 7);     // wrongType
+    QCOMPARE(response.errorIndex, 1);
+
+    const auto get = sta::Respond(
+        Request(SnmpB::EnginePduType::Get, "1.3.6.1.2.1.1.6.0"), view, 7);
+    QCOMPARE(get.vbs.at(0).bytes, QByteArray("the lab"));
 }
 
 

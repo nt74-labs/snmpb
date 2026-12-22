@@ -92,8 +92,9 @@ receptor (a porta padrão de traps é 162), escolha a versão SNMP e pressione
     eventos.</li>
 </ul><h2>Notas</h2>
 <ul>
-    <li>O agente é apenas de leitura: os pedidos SET não obtêm resposta, exatamente como
-    uma comunidade apenas de leitura num agente real se comportaria.</li>
+    <li>O agente responde a SET apenas para os objetos de sistema graváveis
+    sysContact.0 e sysLocation.0; os restantes pedidos SET respondem
+    notWritable, como uma comunidade só de leitura faria num agente real.</li>
     <li>Serve SNMPv1 e v2c. Aqui o TLS cifra o transporte; o
     modelo de segurança baseado em certificados da RFC 6353 (TSM) é uma funcionalidade
     do lado do cliente — ver <a href="credentials.html">Como as credenciais são

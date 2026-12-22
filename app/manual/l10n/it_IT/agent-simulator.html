@@ -106,8 +106,10 @@ scegli la versione SNMP e premi <em>Invia</em>.</p>
     risposta e rifiuto compare nel registro eventi.</li>
 </ul><h2>Note</h2>
 <ul>
-    <li>L'agente è in sola lettura: le richieste SET non ricevono risposta, esattamente come
-    si comporterebbe una community di sola lettura su un agente reale.</li>
+    <li>L'agente risponde a SET solo per gli oggetti di sistema scrivibili
+    sysContact.0 e sysLocation.0; le altre richieste SET rispondono
+    notWritable, come si comporterebbe una community di sola lettura su un
+    agente reale.</li>
     <li>Supporta SNMPv1 e v2c. Qui TLS cifra il trasporto; il
     modello di sicurezza basato su certificati di RFC 6353 (TSM) è una funzionalità
     lato client — vedi <a href="credentials.html">Come vengono

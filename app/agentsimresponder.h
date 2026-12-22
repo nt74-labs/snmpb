@@ -27,6 +27,7 @@ struct ViewEntry
     QString oid;
     QVector<quint32> key;
     SnmpB::EngineVb value;      // syntax and value set; the answer's payload
+    bool writable = false;      // SET updates this entry when true
 };
 
 // The served view, sorted lexicographically by OID (the order GETNEXT and
@@ -81,6 +82,15 @@ SnmpB::EnginePdu Respond(const SnmpB::EnginePdu &request,
                   // index, not a per-varbind exception, and there is no
                   // endOfMibView.
                   SnmpB::EngineVersion version = SnmpB::EngineVersion::V2c);
+
+// Same answers, but against the caller's live view: SET requests for the
+// entries BuildView marks writable are type-checked, applied atomically and
+// answered with the assigned values. The other entries still refuse with
+// notWritable.
+SnmpB::EnginePdu RespondWritable(const SnmpB::EnginePdu &request,
+                                 QVector<ViewEntry> &view,
+                                 quint64 now, int bulk_cap = 100,
+                                 SnmpB::EngineVersion version = SnmpB::EngineVersion::V2c);
 
 }  // namespace AgentSim
 

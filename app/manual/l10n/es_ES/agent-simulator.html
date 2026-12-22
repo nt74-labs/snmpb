@@ -105,8 +105,10 @@ versión SNMP y pulse <em>Send</em>.</p>
     rechazo aparece en el registro de eventos.</li>
 </ul><h2>Notas</h2>
 <ul>
-    <li>El agente es de solo lectura: las solicitudes SET no obtienen respuesta, exactamente como
-    se comportaría una comunidad de solo lectura en un agente real.</li>
+    <li>El agente responde a SET solo para los objetos de sistema grabables
+    sysContact.0 y sysLocation.0; las demás solicitudes SET responden
+    notWritable, como se comportaría una comunidad de solo lectura en un
+    agente real.</li>
     <li>Atiende SNMPv1 y v2c. Aquí TLS cifra el transporte; el
     modelo de seguridad basado en certificados de la RFC 6353 (TSM) es una función
     del lado del cliente — véase <a href="credentials.html">Cómo se

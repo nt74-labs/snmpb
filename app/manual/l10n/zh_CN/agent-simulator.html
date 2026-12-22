@@ -82,8 +82,8 @@ UDP、TCP 和 TLS 应答 SNMPv1 和 SNMPv2c 的 GET、GETNEXT 和 GETBULK 请求
     <em>停止</em>;每条通知、应答和拒绝都会显示在事件日志中。</li>
 </ul><h2>备注</h2>
 <ul>
-    <li>该代理为只读：SET 请求不会得到应答，与
-    真实代理上的只读团体行为完全一致。</li>
+    <li>代理仅对可写系统对象 sysContact.0 和 sysLocation.0 响应 SET；其他 SET
+    请求返回 notWritable，就像真实代理上的只读 community 一样。</li>
     <li>它支持 SNMPv1 和 v2c。此处的 TLS 用于加密传输；RFC 6353 (TSM) 的
     基于证书的安全模型是客户端
     功能 — 参见 <a href="credentials.html">凭据的

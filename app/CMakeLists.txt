@@ -241,7 +241,7 @@ add_library(snmpb_agentsimresponderwire STATIC
     agentsimresponderwire.h)
 target_link_libraries(snmpb_agentsimresponderwire
     PUBLIC Qt6::Core snmpb_agentsimresponder snmpb_netsnmpruntime
-           SnmpB::netsnmp SnmpB::warnings)
+           snmpb_netsnmpconv SnmpB::netsnmp SnmpB::warnings)
 target_include_directories(snmpb_agentsimresponderwire
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

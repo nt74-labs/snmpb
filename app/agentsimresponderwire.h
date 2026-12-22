@@ -50,7 +50,7 @@ struct V3Context
 // request number the caller passes; *answered ticks only when a real
 // answer was produced (a dropped or refused request does not count).
 void HandleRequest(const QByteArray &datagram,
-                   const QVector<AgentSim::ViewEntry> &view,
+                   QVector<AgentSim::ViewEntry> &view,
                    quint64 now, int bulk_cap, const QString &community,
                    int dropEvery, bool truncate, int requestNumber,
                    QByteArray *answer, QString *log, bool *answered,

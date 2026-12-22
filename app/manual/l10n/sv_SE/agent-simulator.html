@@ -101,8 +101,10 @@ port (standardtrappporten är 162), välj SNMP-versionen och tryck på
     och vägran visas i händelseloggen.</li>
 </ul><h2>Anteckningar</h2>
 <ul>
-    <li>Agenten är skrivskyddad: SET-förfrågningar får inget svar, precis som
-    en skrivskyddad community på en riktig agent skulle bete sig.</li>
+    <li>Agenten svarar på SET endast för de skrivbara systemobjekten
+    sysContact.0 och sysLocation.0; övriga SET-förfrågningar svarar
+    notWritable, som en skrivskyddad community på en riktig agent skulle
+    göra.</li>
     <li>Den har stöd för SNMPv1 och v2c. TLS här krypterar transporten; den
     certifikatbaserade säkerhetsmodellen i RFC 6353 (TSM) är en funktion på klientsidan
     — se <a href="credentials.html">Hur autentiseringsuppgifter

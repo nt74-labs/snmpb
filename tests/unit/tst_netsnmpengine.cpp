@@ -286,6 +286,7 @@ private slots:
     void v3SecurityLevelReachesTheWire();
     void v3Aes192And256RoundTrip();
     void asyncSetUsesWriteCommunity();
+    void setWritesWritableObject();
     void ipv6AgentRoundTrip();
     void deadlineResumesAfterRearm();
     void v3ContextNameReachesTheWire();
@@ -794,6 +795,57 @@ void TestNetSnmpEngine::asyncSetUsesWriteCommunity()
              qPrintable(error));
     QCOMPARE(event, EngineEvent::Response);
     QCOMPARE(response.errorStatus, 6);   // notWritable from the read-only agent
+
+    engine.Close();
+}
+
+void TestNetSnmpEngine::setWritesWritableObject()
+{
+    FakeAgent agent;
+    QString error;
+    QVERIFY2(agent.Start(10, &error), qPrintable(error));
+
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
+    target.version = EngineVersion::V2c;
+    target.readCommunity = QStringLiteral("public");
+    target.writeCommunity = QStringLiteral("public");
+    target.timeout = 1;
+    target.retries = 0;
+    QVERIFY2(engine.Open(target, &error), qPrintable(error));
+
+    EnginePdu request;
+    request.type = EnginePduType::Set;
+    EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.6.0");
+    vb.syntax = 0x04;
+    vb.bytes = QByteArray("rack 7");
+    request.vbs.push_back(vb);
+
+    EnginePdu response;
+    EngineEvent event = EngineEvent::Failure;
+    QVERIFY2(RoundTrip(&engine, request, &response, &event, &error),
+             qPrintable(error));
+    QCOMPARE(event, EngineEvent::Response);
+    QCOMPARE(response.errorStatus, 0);
+    QCOMPARE(response.errorIndex, 0);
+    QCOMPARE(int(response.vbs.size()), 1);
+    QCOMPARE(response.vbs.at(0).syntax, 0x04);
+    QCOMPARE(response.vbs.at(0).bytes, QByteArray("rack 7"));
+
+    EnginePdu get;
+    get.type = EnginePduType::Get;
+    EngineVb getVb;
+    getVb.oid = QStringLiteral("1.3.6.1.2.1.1.6.0");
+    get.vbs.push_back(getVb);
+    EnginePdu getResponse;
+    event = EngineEvent::Failure;
+    QVERIFY2(RoundTrip(&engine, get, &getResponse, &event, &error),
+             qPrintable(error));
+    QCOMPARE(event, EngineEvent::Response);
+    QCOMPARE(int(getResponse.vbs.size()), 1);
+    QCOMPARE(getResponse.vbs.at(0).bytes, QByteArray("rack 7"));
 
     engine.Close();
 }
