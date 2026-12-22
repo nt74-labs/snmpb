@@ -942,6 +942,31 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="264" />
+        <source>Trap hooks</source>
+        <translation>Παγίδες συμβάντων</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="265" />
+        <source>Trap on GET</source>
+        <translation>Trap σε GET</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="266" />
+        <source>Trap on SET</source>
+        <translation>Trap σε SET</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1160" />
+        <source>Hook: trap on %1 sent</source>
+        <translation>Hook: το trap για %1 στάλθηκε</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1168" />
+        <source>Hook: trap on %1 failed: %2</source>
+        <translation>Hook: το trap για %1 απέτυχε: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="264" />
         <source>Faults</source>
         <translation>Σφάλματα</translation>
     </message>

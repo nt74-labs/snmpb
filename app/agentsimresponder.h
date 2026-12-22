@@ -83,14 +83,21 @@ SnmpB::EnginePdu Respond(const SnmpB::EnginePdu &request,
                   // endOfMibView.
                   SnmpB::EngineVersion version = SnmpB::EngineVersion::V2c);
 
+// What the responder reports to the simulator's notification hooks:
+// an answered GET or a successful SET, otherwise None.
+enum class HookEvent { None, Get, Set };
+
 // Same answers, but against the caller's live view: SET requests for the
 // entries BuildView marks writable are type-checked, applied atomically and
 // answered with the assigned values. The other entries still refuse with
-// notWritable.
+// notWritable. When `hook` is non-null it receives the hook event for the
+// answered request (None when the request was not an answered GET or a
+// successful SET, including a SET refused by validation).
 SnmpB::EnginePdu RespondWritable(const SnmpB::EnginePdu &request,
                                  QVector<ViewEntry> &view,
                                  quint64 now, int bulk_cap = 100,
-                                 SnmpB::EngineVersion version = SnmpB::EngineVersion::V2c);
+                                 SnmpB::EngineVersion version = SnmpB::EngineVersion::V2c,
+                                 HookEvent *hook = nullptr);
 
 }  // namespace AgentSim
 

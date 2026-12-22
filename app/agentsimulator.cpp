@@ -262,6 +262,14 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     form->addRow(tr("Drop every Nth request"), dropEvery_);
     truncate_ = new QCheckBox(tr("Send only half of each answer"), this);
     form->addRow(tr("Faults"), truncate_);
+    hook_get_ = new QCheckBox(tr("Trap on GET"), this);
+    hook_set_ = new QCheckBox(tr("Trap on SET"), this);
+    auto *hooks_row = new QWidget(this);
+    auto *hooks_lay = new QHBoxLayout(hooks_row);
+    hooks_lay->setContentsMargins(0, 0, 0, 0);
+    hooks_lay->addWidget(hook_get_);
+    hooks_lay->addWidget(hook_set_);
+    form->addRow(tr("Trap hooks"), hooks_row);
 
     status_ = new QLabel(this);
     // Per-transport colouring: a rich-text label lets the working
@@ -680,6 +688,7 @@ void AgentSimulatorDialog::hideEvent(QHideEvent *)
     for (QTcpSocket *socket : sockets)
         socket->close();
     tcp_buf_.clear();
+    CloseHookSession();
     status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
     status_->setText(tr("Not listening: the dialog is closed; the "
                         "ports are released."));
@@ -917,16 +926,25 @@ void AgentSimulatorDialog::Handle(const QByteArray &datagram,
     QByteArray answer;
     QString log;
     bool answered = false;
+    AgentSim::HookEvent hook = AgentSim::HookEvent::None;
     AgentSimResponderWire::HandleRequest(
         datagram, view_, quint64(uptime_.elapsed() / 10),
         bulk_cap_->value(), community_->text(), dropEvery_->value(),
-        truncate_->isChecked(), requests_, &answer, &log, &answered);
+        truncate_->isChecked(), requests_, &answer, &log, &answered,
+        AgentSimResponderWire::V3Context(), &hook);
     if (!log.isEmpty())
         Count(log);
     if (answer.isEmpty())
         return;
 
     answers_ += answered ? 1 : 0;
+    if (answered && hook != AgentSim::HookEvent::None)
+    {
+        const bool enabled = hook == AgentSim::HookEvent::Get
+            ? hook_get_->isChecked() : hook_set_->isChecked();
+        if (enabled)
+            SendHookTrap(hook);
+    }
 
     int ms = delay_min_->value();
     if (delay_max_->value() > ms)
@@ -937,6 +955,72 @@ void AgentSimulatorDialog::Handle(const QByteArray &datagram,
         return;
     }
     send(answer);
+}
+
+AgentSimulatorDialog::~AgentSimulatorDialog()
+{
+    CloseSendSession();
+    CloseHookSession();
+}
+
+bool AgentSimulatorDialog::EnsureHookSession(
+    const AgentSim::NotificationSpec &spec, QString *error)
+{
+    if (hook_session_ok_ && hook_spec_ == spec)
+        return true;
+    CloseHookSession();
+    hook_session_ = AgentSimWire::OpenSendSession(spec, nullptr, nullptr,
+                                                   error);
+    if (!hook_session_)
+        return false;
+    hook_spec_ = spec;
+    hook_session_ok_ = true;
+    return true;
+}
+
+void AgentSimulatorDialog::CloseHookSession()
+{
+    if (hook_session_)
+        AgentSimWire::CloseSendSession(hook_session_);
+    hook_session_ = nullptr;
+    hook_session_ok_ = false;
+}
+
+bool AgentSimulatorDialog::SendHookTrap(AgentSim::HookEvent event)
+{
+    const QString kind = event == AgentSim::HookEvent::Get
+        ? QStringLiteral("GET") : QStringLiteral("SET");
+    AgentSim::NotificationSpec spec;
+    QString error;
+    if (!BuildSendSpec(&spec, &error))
+    {
+        Count(tr("Hook: trap on %1 failed: %2").arg(kind, error));
+        return false;
+    }
+    // A hook always emits a trap; an inform would wait for an
+    // acknowledgement the responder path does not carry.
+    spec.inform = false;
+    spec.uptimeCs = uptime_.elapsed() / 10;
+    if (!EnsureHookSession(spec, &error))
+    {
+        Count(tr("Hook: trap on %1 failed: %2").arg(kind, error));
+        return false;
+    }
+    QString build_error;
+    struct snmp_pdu *pdu = AgentSim::BuildPdu(spec, &build_error);
+    if (!pdu)
+    {
+        Count(tr("Hook: trap on %1 failed: %2").arg(kind, build_error));
+        return false;
+    }
+    QString send_error;
+    if (!AgentSimWire::SendPdu(hook_session_, pdu, &send_error))
+    {
+        Count(tr("Hook: trap on %1 failed: %2").arg(kind, send_error));
+        return false;
+    }
+    Count(tr("Hook: trap on %1 sent").arg(kind));
+    return true;
 }
 
 // --- The "Sends traps" section (ADR 0010 stage 2) --------------------

@@ -56,6 +56,7 @@ class AgentSimulatorDialog : public QDialog
 
 public:
     explicit AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent = nullptr);
+    ~AgentSimulatorDialog() override;
     // Automated-verification hook: enable TLS with a certificate pair
     // before the dialog shows. Regular users configure the same fields
     // in the UI.
@@ -109,6 +110,12 @@ private:
     bool EnsureSendSession(const AgentSim::NotificationSpec &spec,
                            QString *error);
     void CloseSendSession();
+    // The responder's notification hooks reuse the Sends traps
+    // configuration on their own session so a burst stays untouched.
+    bool SendHookTrap(AgentSim::HookEvent event);
+    bool EnsureHookSession(const AgentSim::NotificationSpec &spec,
+                           QString *error);
+    void CloseHookSession();
     void FillUsmUsers();
     void FinishSending(const QString &summary);
     // The app's USM table entries as net-snmp protocol OIDs; empty
@@ -164,6 +171,8 @@ private:
     QLineEdit *community_ = nullptr;
     QSpinBox *dropEvery_ = nullptr;
     QCheckBox *truncate_ = nullptr;
+    QCheckBox *hook_get_ = nullptr;
+    QCheckBox *hook_set_ = nullptr;
     // The three zones that answer "is it active" at a glance: a persistent
     // status row (green when listening, red when a bind failed), a counter
     // row, and a scrollable event log.
@@ -198,6 +207,9 @@ private:
     int send_seq_ = 0;
     int send_sent_ = 0;
     int send_dropped_ = 0;
+    struct snmp_session *hook_session_ = nullptr;
+    AgentSim::NotificationSpec hook_spec_;
+    bool hook_session_ok_ = false;
     long requests_ = 0;
     long answers_ = 0;
 };

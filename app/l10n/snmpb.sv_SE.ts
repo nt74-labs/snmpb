@@ -942,6 +942,31 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="264" />
+        <source>Trap hooks</source>
+        <translation>Trap-krokar</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="265" />
+        <source>Trap on GET</source>
+        <translation>Trap vid GET</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="266" />
+        <source>Trap on SET</source>
+        <translation>Trap vid SET</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1160" />
+        <source>Hook: trap on %1 sent</source>
+        <translation>Krok: trap vid %1 skickad</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1168" />
+        <source>Hook: trap on %1 failed: %2</source>
+        <translation>Krok: trap vid %1 misslyckades: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="264" />
         <source>Faults</source>
         <translation>Fel</translation>
     </message>

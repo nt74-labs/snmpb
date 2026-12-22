@@ -942,6 +942,31 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="264" />
+        <source>Trap hooks</source>
+        <translation>Hook dei trap</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="265" />
+        <source>Trap on GET</source>
+        <translation>Trap su GET</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="266" />
+        <source>Trap on SET</source>
+        <translation>Trap su SET</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1160" />
+        <source>Hook: trap on %1 sent</source>
+        <translation>Hook: trap su %1 inviato</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="1168" />
+        <source>Hook: trap on %1 failed: %2</source>
+        <translation>Hook: trap su %1 non riuscito: %2</translation>
+    </message>
+    <message>
+        <location filename="../agentsimulator.cpp" line="264" />
         <source>Faults</source>
         <translation>Guasti</translation>
     </message>

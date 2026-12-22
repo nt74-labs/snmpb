@@ -49,12 +49,15 @@ struct V3Context
 // counter line (undecodable / refused / answered / dropped), %1 is the
 // request number the caller passes; *answered ticks only when a real
 // answer was produced (a dropped or refused request does not count).
+// `hook` reports the answered GET or successful SET, for the simulator's
+// notification hooks; None for every other outcome.
 void HandleRequest(const QByteArray &datagram,
                    QVector<AgentSim::ViewEntry> &view,
                    quint64 now, int bulk_cap, const QString &community,
                    int dropEvery, bool truncate, int requestNumber,
                    QByteArray *answer, QString *log, bool *answered,
-                   const V3Context &v3 = V3Context());
+                   const V3Context &v3 = V3Context(),
+                   AgentSim::HookEvent *hook = nullptr);
 
 }  // namespace AgentSimResponderWire
 

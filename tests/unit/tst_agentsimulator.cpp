@@ -57,6 +57,7 @@ private slots:
     void v1getNextPastEndIsNoSuchName();
     void setGetsNotWritable();
     void setUpdatesWritableObject();
+    void responderReportsHookEvents();
     void setRejectsWrongType();
 };
 
@@ -294,6 +295,46 @@ void TestAgentSimulator::setRejectsWrongType()
     const auto get = sta::Respond(
         Request(SnmpB::EnginePduType::Get, "1.3.6.1.2.1.1.6.0"), view, 7);
     QCOMPARE(get.vbs.at(0).bytes, QByteArray("the lab"));
+}
+
+void TestAgentSimulator::responderReportsHookEvents()
+{
+    QVector<sta::ViewEntry> view = sta::BuildView(10);
+    sta::HookEvent hook = sta::HookEvent::None;
+
+    sta::RespondWritable(Request(SnmpB::EnginePduType::Get, kRow1Col1),
+                         view, 7, 100, SnmpB::EngineVersion::V2c, &hook);
+    QCOMPARE(int(hook), int(sta::HookEvent::Get));
+
+    hook = sta::HookEvent::Get;
+    sta::RespondWritable(
+        Request(SnmpB::EnginePduType::Get,
+                "1.3.6.1.4.1.4711.1.1.1.99"),
+        view, 7, 100, SnmpB::EngineVersion::V2c, &hook);
+    QCOMPARE(int(hook), int(sta::HookEvent::None));
+
+    hook = sta::HookEvent::Get;
+    sta::RespondWritable(Request(SnmpB::EnginePduType::GetNext, kRow1Col1),
+                         view, 7, 100, SnmpB::EngineVersion::V2c, &hook);
+    QCOMPARE(int(hook), int(sta::HookEvent::None));
+
+    hook = sta::HookEvent::None;
+    SnmpB::EnginePdu set;
+    set.type = SnmpB::EnginePduType::Set;
+    SnmpB::EngineVb vb;
+    vb.oid = QStringLiteral("1.3.6.1.2.1.1.6.0");
+    vb.syntax = 0x04;
+    vb.bytes = QByteArray("rack 7");
+    set.vbs.push_back(vb);
+    sta::RespondWritable(set, view, 7, 100, SnmpB::EngineVersion::V2c,
+                         &hook);
+    QCOMPARE(int(hook), int(sta::HookEvent::Set));
+
+    hook = sta::HookEvent::Set;
+    SnmpB::EnginePdu bad = Request(SnmpB::EnginePduType::Set, kRow1Col1);
+    sta::RespondWritable(bad, view, 7, 100, SnmpB::EngineVersion::V2c,
+                         &hook);
+    QCOMPARE(int(hook), int(sta::HookEvent::None));
 }
 
 

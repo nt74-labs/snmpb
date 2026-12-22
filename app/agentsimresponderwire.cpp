@@ -110,12 +110,13 @@ void HandleRequest(const QByteArray &datagram,
                    quint64 now, int bulk_cap, const QString &community,
                    int dropEvery, bool truncate, int requestNumber,
                    QByteArray *answer, QString *log, bool *answered,
-                   const V3Context &v3)
+                   const V3Context &v3, AgentSim::HookEvent *hook)
 {
     *answer = QByteArray();
     *log = QString();
     *answered = false;
-
+    if (hook)
+        *hook = AgentSim::HookEvent::None;
     // The users land in the library's table before ANY parse when the v3
     // surface is on: an authenticated request's USM check runs inside
     // snmp_parse, and a seeded-per-identity user is what it needs - the
@@ -243,8 +244,10 @@ void HandleRequest(const QByteArray &datagram,
     const SnmpB::EngineVersion version =
         request->version == SNMP_VERSION_1 ? SnmpB::EngineVersion::V1
                                            : SnmpB::EngineVersion::V2c;
+    AgentSim::HookEvent responderHook = AgentSim::HookEvent::None;
     const SnmpB::EnginePdu answerPdu =
-        AgentSim::RespondWritable(neutral, view, now, bulk_cap, version);
+        AgentSim::RespondWritable(neutral, view, now, bulk_cap, version,
+                                  &responderHook);
 
     // The net-snmp answer: the response PDU carries the request's id,
     // error fields and varbinds, and encodes with the arriving message's
@@ -382,6 +385,8 @@ void HandleRequest(const QByteArray &datagram,
 
     if (truncate && wire.size() > 2)
         wire.truncate(wire.size() / 2);
+    if (hook)
+        *hook = responderHook;
     *answer = wire;
 }
 

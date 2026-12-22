@@ -288,8 +288,11 @@ Frame NextTcpMessage(QByteArray &buf, QByteArray *message,
 SnmpB::EnginePdu RespondCore(const SnmpB::EnginePdu &request,
                              QVector<ViewEntry> &view,
                              quint64 now, int bulk_cap,
-                             SnmpB::EngineVersion version)
+                             SnmpB::EngineVersion version,
+                             HookEvent *hook)
 {
+    if (hook)
+        *hook = HookEvent::None;
     const bool v1 = (version == SnmpB::EngineVersion::V1);
 
     SnmpB::EnginePdu response;
@@ -352,6 +355,8 @@ SnmpB::EnginePdu RespondCore(const SnmpB::EnginePdu &request,
             }
             response.vbs.push_back(AnswerVb(view[i], req_vb.oid, now));
         }
+        if (hook && !request.vbs.empty())
+            *hook = HookEvent::Set;
         return response;
     }
 
@@ -499,6 +504,15 @@ SnmpB::EnginePdu RespondCore(const SnmpB::EnginePdu &request,
         }
     }
 
+    if (hook && type == SnmpB::EnginePduType::Get)
+    {
+        for (const SnmpB::EngineVb &vb : response.vbs)
+            if (vb.syntax != kSyntaxNoSuchInstance)
+            {
+                *hook = HookEvent::Get;
+                break;
+            }
+    }
     return response;
 }
 
@@ -508,15 +522,16 @@ SnmpB::EnginePdu Respond(const SnmpB::EnginePdu &request,
                          SnmpB::EngineVersion version)
 {
     QVector<ViewEntry> copy = view;
-    return RespondCore(request, copy, now, bulk_cap, version);
+    return RespondCore(request, copy, now, bulk_cap, version, nullptr);
 }
 
 SnmpB::EnginePdu RespondWritable(const SnmpB::EnginePdu &request,
                                  QVector<ViewEntry> &view,
                                  quint64 now, int bulk_cap,
-                                 SnmpB::EngineVersion version)
+                                 SnmpB::EngineVersion version,
+                                 HookEvent *hook)
 {
-    return RespondCore(request, view, now, bulk_cap, version);
+    return RespondCore(request, view, now, bulk_cap, version, hook);
 }
 
 }  // namespace AgentSim

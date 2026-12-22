@@ -67,7 +67,10 @@ which is this application's own trap console, so a trap lands in the
 partial-read paths: <em>Drop every Nth request</em> skips an answer,
 <em>Send only half of each answer</em> truncates a response mid-message
 (what a TCP or TLS stream split looks like), and the delay knobs spread
-answer times between a minimum and a maximum.</p>
+answer times between a minimum and a maximum. Trap hooks make Trap on
+GET and Trap on SET send the notification configured in Sends traps (as a
+trap, not an inform) to that destination whenever a GET is answered or a
+SET succeeds.</p>
 
 <h2>Sending traps and informs</h2>
 <p>The <em>Sends traps</em> group is the mirror image of
