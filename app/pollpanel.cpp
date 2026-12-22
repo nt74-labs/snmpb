@@ -30,6 +30,7 @@
 #include "agentprofile.h"
 #include "detailstyle.h"
 #include "apppaths.h"
+#include "mibbackend.h"
 #include "export.h"
 #include "snmpb.h"
 #include "uimetrics.h"
@@ -69,6 +70,38 @@ QString SeriesLegend(const PollSeries &series, int series_count)
     if (series_count > 1 && !series.profile.isEmpty())
         label += QStringLiteral(" — ") + series.profile;
     return label;
+}
+
+bool NumericBaseType(MibBaseType type)
+{
+    switch (type) {
+    case MibBaseType::Integer32:
+    case MibBaseType::Enum:
+    case MibBaseType::Unsigned32:
+    case MibBaseType::Unsigned64:
+        return true;
+    default:
+        return false;
+    }
+}
+
+QString TypeLabel(const MibTypeInfo *type)
+{
+    if (!type)
+        return QString();
+    if (!type->Name().isEmpty())
+        return type->Name();
+
+    switch (type->BaseType()) {
+    case MibBaseType::OctetString:
+        return QStringLiteral("OCTET STRING");
+    case MibBaseType::ObjectIdentifier:
+        return QStringLiteral("OBJECT IDENTIFIER");
+    case MibBaseType::Bits:
+        return QStringLiteral("BITS");
+    default:
+        return QString();
+    }
 }
 
 class PollDialog : public QDialog
@@ -238,11 +271,34 @@ public:
 protected:
     void accept() override
     {
-        const QString error = PollStore::validate(poll(), m_existing);
+        const Poll candidate = poll();
+        const QString error = PollStore::validate(candidate, m_existing);
         if (!error.isEmpty())
         {
             // Inline, in place: the user keeps typing, nothing is lost.
             m_status->setText(error);
+            m_status->show();
+            return;
+        }
+
+        // A MIB that is loaded tells us the syntax before the first tick;
+        // unknown/unloaded OIDs still get the runtime message in refreshPoll().
+        for (const PollSeries &series : candidate.series)
+        {
+            const MibNodeInfo *node = MibNodeForOid(series.oid);
+            const MibTypeInfo *type = node ? node->Type() : nullptr;
+            if (!type)
+                continue;
+
+            const MibBaseType base = type->BaseType();
+            if (base == MibBaseType::Unknown || NumericBaseType(base))
+                continue;
+
+            const QString label = MibLabelForOid(series.oid);
+            m_status->setText(QObject::tr(
+                "%1 is not numeric (%2). Polls can chart counters, gauges, "
+                "integers and time ticks.")
+                .arg(label.isEmpty() ? series.oid : label, TypeLabel(type)));
             m_status->show();
             return;
         }

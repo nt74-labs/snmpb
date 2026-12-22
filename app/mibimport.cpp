@@ -27,6 +27,7 @@
 #include <QRadioButton>
 #include <QVBoxLayout>
 #include <QLineEdit>
+#include <QSettings>
 
 #include "apppaths.h"
 #include "mibindex.h"
@@ -48,6 +49,28 @@ QString MibFileFilter()
     return QCoreApplication::translate("MibImportDialog",
         "MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)");
 }
+
+QString LastImportDir()
+{
+    QSettings settings;
+    const QString stored =
+        settings.value(QStringLiteral("mibimport/lastdir")).toString();
+    if (!stored.isEmpty() && QFileInfo(stored).isDir())
+        return stored;
+    return AppPaths::MibCollectionDir();
+}
+
+void RememberImportDir(const QString &path)
+{
+    const QFileInfo info(path);
+    const QString dir = info.isDir() ? info.absoluteFilePath()
+                                     : info.absolutePath();
+    if (dir.isEmpty())
+        return;
+    QSettings settings;
+    settings.setValue(QStringLiteral("mibimport/lastdir"), dir);
+}
+
 } // namespace
 
 MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
@@ -149,20 +172,24 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
 void MibImportDialog::AddFiles()
 {
     const QStringList chosen = QFileDialog::getOpenFileNames(
-        this, tr("Add MIB Files"), AppPaths::MibCollectionDir(),
+        this, tr("Add MIB Files"), LastImportDir(),
         MibFileFilter());
 
+    if (!chosen.isEmpty())
+        RememberImportDir(chosen.first());
     AddPaths(chosen);
 }
 
 void MibImportDialog::AddFolder()
 {
     const QString dir = QFileDialog::getExistingDirectory(
-        this, tr("Add MIB Folder"), AppPaths::MibCollectionDir(),
+        this, tr("Add MIB Folder"), LastImportDir(),
         QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks);
 
     if (dir.isEmpty())
         return;
+
+    RememberImportDir(dir);
 
     // Recursive: vendor packs arrive as a directory tree with one folder per
     // product line, and picking through them by hand is what makes people stop

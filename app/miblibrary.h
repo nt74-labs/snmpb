@@ -40,6 +40,7 @@ public slots:
     void EditSelected();
     void LoadSelected();
     void UnloadSelected();
+    void UnloadModule(const QString &module);
     void DeleteSelected();
     void RevealSelected();
 
@@ -59,6 +60,7 @@ private:
     QString SelectedModule() const;
     QString SelectedPath() const;
     void SetStatus(const QString &text, const QString &detailText = QString());
+    void UnloadModules(const QStringList &chosen);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;

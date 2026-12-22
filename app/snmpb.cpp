@@ -426,6 +426,8 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             editor, &MibEditor::MibFileNew);
     connect(w.MIBTree, &MibView::EditMibFile,
             editor, qOverload<QString>(&MibEditor::MibFileOpen));
+    connect(w.MIBTree, &MibView::UnloadMibFile,
+            library, &MibLibrary::UnloadModule);
 
     connect(w.actionExpandAll, &QAction::triggered,
             w.MIBTree, &QTreeWidget::expandAll);

@@ -617,6 +617,25 @@ void MibLibrary::UnloadSelected()
 
     if (chosen.isEmpty())
         return;
+    if (chosen.isEmpty())
+        return;
+
+    UnloadModules(chosen);
+}
+
+void MibLibrary::UnloadModule(const QString &module)
+{
+    if (module.isEmpty())
+        return;
+    QStringList chosen;
+    chosen << module;
+    UnloadModules(chosen);
+}
+
+void MibLibrary::UnloadModules(const QStringList &chosen)
+{
+    if (chosen.isEmpty())
+        return;
 
     // A module that another loaded module imports cannot be unloaded on its
     // own: net-snmp keeps it in the tree because the importer still needs it.

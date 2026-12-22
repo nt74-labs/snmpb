@@ -3854,6 +3854,11 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="804"/>
+        <source>Unload MIB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../mibview.cpp" line="802"/>
         <source>Show MIB File in Folder</source>
         <translation type="unfinished"></translation>
@@ -5068,6 +5073,11 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <location filename="../pollpanel.cpp" line="258"/>
         <source>The OID field is empty. Type an OID or select an object in the MIB tree first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../pollpanel.cpp" line="299"/>
+        <source>%1 is not numeric (%2). Polls can chart counters, gauges, integers and time ticks.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -106,6 +106,10 @@ signals:
     // path keeps the two from having to know about each other.
     void EditMibFile(const QString &path);
 
+    // The node belongs to a module the user can remove from the loaded set;
+    // the library owns the unload guard for dependencies.
+    void UnloadMibFile(const QString &module);
+
     // The OID as an operation should address it: a scalar gets its ".0"
     // instance appended, because that is what a GET can read. The plain
     // SelectedOid() above is what the object details pane shows.

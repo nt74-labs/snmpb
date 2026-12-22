@@ -798,10 +798,13 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
     const MibModuleInfo *module = info ? info->Module() : nullptr;
     const QString modulePath = module ? module->Path() : QString();
 
+    const QString moduleName = module ? module->Name() : QString();
     QAction *editMibAct = menu.addAction(tr("Edit MIB File"));
     QAction *revealMibAct = menu.addAction(tr("Show MIB File in Folder"));
+    QAction *unloadMibAct = menu.addAction(tr("Unload MIB"));
     editMibAct->setEnabled(!modulePath.isEmpty());
     revealMibAct->setEnabled(!modulePath.isEmpty());
+    unloadMibAct->setEnabled(!moduleName.isEmpty());
 
     QAction *chosen = menu.exec(event->globalPos());
 
@@ -809,6 +812,8 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
         emit EditMibFile(modulePath);
     else if (chosen == revealMibAct)
         QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(modulePath).absolutePath()));
+    else if (chosen == unloadMibAct)
+        emit UnloadMibFile(moduleName);
 }
 
 //

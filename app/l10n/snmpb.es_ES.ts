@@ -3870,6 +3870,11 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>Editar archivo MIB</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="804" />
+        <source>Unload MIB</source>
+        <translation>Descargar MIB</translation>
+    </message>
+    <message>
         <location filename="../mibview.cpp" line="802" />
         <source>Show MIB File in Folder</source>
         <translation>Mostrar el archivo MIB en la carpeta</translation>
@@ -5017,6 +5022,11 @@ Use Añadir para elegir un directorio o escriba la ruta completa (por ejemplo, /
         <location filename="../pollpanel.cpp" line="258" />
         <source>The OID field is empty. Type an OID or select an object in the MIB tree first.</source>
         <translation>El campo OID está vacío. Escribe un OID o selecciona primero un objeto del árbol MIB.</translation>
+    </message>
+    <message>
+        <location filename="../pollpanel.cpp" line="299" />
+        <source>%1 is not numeric (%2). Polls can chart counters, gauges, integers and time ticks.</source>
+        <translation>%1 no es numérico (%2). Solo se pueden representar contadores, medidores, enteros y TimeTicks.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="266" />

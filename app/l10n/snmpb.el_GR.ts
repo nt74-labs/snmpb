@@ -3870,6 +3870,11 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>Επεξεργασία αρχείου MIB</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="804" />
+        <source>Unload MIB</source>
+        <translation>Εκφόρτωση MIB</translation>
+    </message>
+    <message>
         <location filename="../mibview.cpp" line="802" />
         <source>Show MIB File in Folder</source>
         <translation>Εμφάνιση του αρχείου MIB στον φάκελο</translation>
@@ -5017,6 +5022,11 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <location filename="../pollpanel.cpp" line="258" />
         <source>The OID field is empty. Type an OID or select an object in the MIB tree first.</source>
         <translation>Το πεδίο OID είναι κενό. Πληκτρολογήστε ένα OID ή επιλέξτε πρώτα ένα αντικείμενο στο δέντρο MIB.</translation>
+    </message>
+    <message>
+        <location filename="../pollpanel.cpp" line="299" />
+        <source>%1 is not numeric (%2). Polls can chart counters, gauges, integers and time ticks.</source>
+        <translation>%1 δεν είναι αριθμητικό (%2). Μόνο counters, gauges, integers και time ticks μπορούν να απεικονιστούν σε γράφημα.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="266" />

@@ -3870,6 +3870,11 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
         <translation>Redigera MIB-fil</translation>
     </message>
     <message>
+        <location filename="../mibview.cpp" line="804" />
+        <source>Unload MIB</source>
+        <translation>Ladda ur MIB</translation>
+    </message>
+    <message>
         <location filename="../mibview.cpp" line="802" />
         <source>Show MIB File in Folder</source>
         <translation>Visa MIB-filen i mappen</translation>
@@ -5017,6 +5022,11 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
         <location filename="../pollpanel.cpp" line="258" />
         <source>The OID field is empty. Type an OID or select an object in the MIB tree first.</source>
         <translation>OID-fältet är tomt. Ange en OID eller välj ett objekt i MIB-trädet först.</translation>
+    </message>
+    <message>
+        <location filename="../pollpanel.cpp" line="299" />
+        <source>%1 is not numeric (%2). Polls can chart counters, gauges, integers and time ticks.</source>
+        <translation>%1 är inte numeriskt (%2). Endast Counter, Gauge, Integer och TimeTicks kan visas i diagram.</translation>
     </message>
     <message>
         <location filename="../pollpanel.cpp" line="266" />
