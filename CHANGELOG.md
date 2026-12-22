@@ -4,6 +4,34 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [2.0.6] - 2026-12-22
+
+Feature and hardening update to the 2.0.x line.
+
+### Added
+
+- MIB Library: MIB imports resolve dependencies and compile modules in dependency order; the import report lists modules that imported successfully but failed to compile.
+- Agent Simulator: writable `sysContact.0` and `sysLocation.0` objects accept SET requests with type checking and atomic multi-binding validation; read-only objects still return notWritable.
+- Agent Simulator: optional `Trap on GET` and `Trap on SET` hooks send traps using the Sends traps configuration.
+- Agent Simulator ports accept 1-65535 for UDP, TCP and TLS (privileged ports still need OS permission).
+- Preferences: trap receiver listen address selector (all interfaces or one interface address); separate IPv4 and IPv6 ports still apply.
+- MIB tree context menu: `Unload MIB`, using the same dependency-checked unload as the MIB Library.
+- MIB import dialogs remember the last import folder.
+- Poll dialog: rejects non-numeric objects when the OID resolves through loaded MIBs, before a poll can be saved.
+
+### Changed
+
+- Export file dialogs choose a writable starting directory (Documents, home, or temporary) instead of assuming one exists.
+- TCP connect and TLS handshake probes are bounded by the profile timeout, so an unreachable TLS target does not block the UI indefinitely.
+
+### Fixed
+
+- TLS profiles now work in Unix release builds: `tools/netsnmp-build.sh` builds net-snmp with both USM and TSM security modules (the default was USM only), matching the Windows build.
+- Windows startup no longer scans the bundled MIB collection twice: the wire runtime leaves all MIB loading to the MIB backend, and module path lookup no longer resolves every module through the filesystem.
+- SMIv1 `write-only` objects are mapped to writable access in the MIB backend, tree icons and selection handling.
+- Trap export appends `.csv` or `.json` only when the chosen filename has no extension.
+- macOS CI builds with warnings-as-errors: QSKIP calls retain the variadic argument required by Qt 6.12 and Clang.
+
 ## [2.0.5] - 2026-12-21
 
 Feature and hardening update to the 2.0.x line.
