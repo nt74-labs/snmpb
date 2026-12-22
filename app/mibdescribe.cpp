@@ -157,6 +157,8 @@ QString AccessWord(MibAccess access)
         return QStringLiteral("accessible-for-notify");
     case MibAccess::ReadOnly:
         return QStringLiteral("read-only");
+    case MibAccess::WriteOnly:
+        return QStringLiteral("write-only");
     case MibAccess::ReadWrite:
         return QStringLiteral("read-write");
     case MibAccess::ReadCreate:
@@ -447,6 +449,7 @@ MibObjectDetails DescribeNode(const MibNodeInfo *node, const MibBackend *mib)
 
     details.writable = details.access == QLatin1String("read-write") ||
                        details.access == QLatin1String("read-create") ||
+                       details.access == QLatin1String("write-only") ||
                        details.access == QLatin1String("install") ||
                        details.access == QLatin1String("install-notify");
 

@@ -83,6 +83,7 @@ private slots:
     // details pane shows. These are the answers a comparison with another
     // browser turns on.
     void syntaxOfObjectTypes();
+    void writeOnlyAccessIsMapped();
     void tablesAndRowsCarryTheirSequenceType();
     void moduleNamesItsDocument();
     void duplicateDefinitionsAreReported();
@@ -405,6 +406,37 @@ void TestMibBackend::syntaxOfObjectTypes()
     QCOMPARE(adminDetails.syntax, QStringLiteral("INTEGER"));
     QCOMPARE(adminDetails.values,
              QStringLiteral("up(1), down(2), testing(3)"));
+}
+
+void TestMibBackend::writeOnlyAccessIsMapped()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("snmpb-writeonly.mib"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write(
+        "SNMPB-WRITEONLY-TEST-MIB DEFINITIONS ::= BEGIN\n"
+        "IMPORTS enterprises, OBJECT-TYPE FROM RFC1155-SMI;\n"
+        "snmpbWriteOnly OBJECT-TYPE\n"
+        "    SYNTAX INTEGER\n"
+        "    ACCESS write-only\n"
+        "    STATUS mandatory\n"
+        "    DESCRIPTION \"write-only probe\"\n"
+        "    ::= { enterprises 99906 }\n"
+        "END\n");
+    file.close();
+
+    const QString loaded = mib->LoadModule(path);
+    QCOMPARE(loaded, QStringLiteral("SNMPB-WRITEONLY-TEST-MIB"));
+    const MibNodeInfo *node =
+        mib->NodeByName(QStringLiteral("snmpbWriteOnly"), loaded);
+    QVERIFY(node);
+    QCOMPARE(node->Access(), MibAccess::WriteOnly);
+
+    const MibObjectDetails details = DescribeNode(node, mib);
+    QCOMPARE(details.access, QStringLiteral("write-only"));
+    QVERIFY(details.writable);
 }
 
 void TestMibBackend::tablesAndRowsCarryTheirSequenceType()

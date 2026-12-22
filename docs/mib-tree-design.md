@@ -156,7 +156,7 @@ as derived, with a tooltip saying where it came from.
 
 Words used everywhere, matching the SMI:
 
-`read-only`, `read-write`, `read-create`, `not-accessible`,
+`read-only`, `write-only`, `read-write`, `read-create`, `not-accessible`,
 `accessible-for-notify`, `install`, `install-notify`, `report-only`;
 `current`, `deprecated`, `obsolete`, `mandatory`, `optional`.
 

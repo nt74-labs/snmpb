@@ -427,8 +427,9 @@ void MibSelection::SetOidInfoType(const QString& oid)
             }
 
             const MibAccess access = thenode->Access();
-            if ((access != MibAccess::ReadWrite) && 
-                (access != MibAccess::ReadCreate) && (flags & MibSelectionFlag::Set))
+            if ((access != MibAccess::ReadWrite) &&
+                (access != MibAccess::ReadCreate) &&
+                (access != MibAccess::WriteOnly) && (flags & MibSelectionFlag::Set))
                 outinfo += tr("<br><b><font color=red>WARNING: object is not writable!</font></b>");
 
             type = thetype;

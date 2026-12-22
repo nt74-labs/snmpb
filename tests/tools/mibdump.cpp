@@ -78,6 +78,7 @@ QString AccessName(MibAccess access)
     case MibAccess::NotAccessible: return QStringLiteral("not-accessible");
     case MibAccess::Notify: return QStringLiteral("accessible-for-notify");
     case MibAccess::ReadOnly: return QStringLiteral("read-only");
+    case MibAccess::WriteOnly: return QStringLiteral("write-only");
     case MibAccess::ReadWrite: return QStringLiteral("read-write");
     case MibAccess::ReadCreate: return QStringLiteral("read-create");
     case MibAccess::Install: return QStringLiteral("install");

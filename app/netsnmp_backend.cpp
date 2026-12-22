@@ -111,6 +111,7 @@ MibAccess ToAccess(int a)
     {
     case MIB_ACCESS_READONLY:  return MibAccess::ReadOnly;
     case MIB_ACCESS_READWRITE: return MibAccess::ReadWrite;
+    case MIB_ACCESS_WRITEONLY: return MibAccess::WriteOnly;
     case MIB_ACCESS_NOTIFY:    return MibAccess::Notify;
     case MIB_ACCESS_CREATE:    return MibAccess::ReadCreate;
     case MIB_ACCESS_NOACCESS:  return MibAccess::NotAccessible;

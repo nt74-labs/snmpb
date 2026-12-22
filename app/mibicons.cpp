@@ -22,7 +22,8 @@ constexpr qreal kGrid = 16.0;
 bool IsWritable(MibAccess access)
 {
     return access == MibAccess::ReadWrite || access == MibAccess::ReadCreate ||
-           access == MibAccess::Install || access == MibAccess::InstallNotify;
+           access == MibAccess::WriteOnly || access == MibAccess::Install ||
+           access == MibAccess::InstallNotify;
 }
 
 // The 2026 hue table: one duotone hue per object family, so a column of
