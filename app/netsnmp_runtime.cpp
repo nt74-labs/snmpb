@@ -36,21 +36,9 @@ static OSSL_PROVIDER *legacy_provider_ = nullptr;
 namespace {
 bool initialized = false;
 
-// The net-snmp side's skeleton MIB set: the standard plumbing the wire
-// side names objects with (the v2 SMI/TC/CONF trio, the v2 MIB behind
-// sysUpTime and the standard traps, RFC 1213 for the v1-era tables,
-// IF-MIB behind linkDown/linkUp, and the SNMPv3 framework family) --
-// the same starter set a stock MIB tool like iReasoning's browser
-// carries. The application's own MIB set stays the MIB backend's: this
-// list only fills the net-snmp registry the wire code reads.
-const char *const kSkeletonMibs =
-    "SNMPv2-SMI:SNMPv2-TC:SNMPv2-CONF:SNMPv2-MIB:RFC1213-MIB:IF-MIB:"
-    "SNMP-FRAMEWORK-MIB:SNMP-MPD-MIB:SNMP-USER-BASED-SM-MIB:"
-    "SNMP-VIEW-BASED-ACM-MIB:SNMP-TARGET-MIB:SNMP-NOTIFICATION-MIB:"
-    "NOTIFICATION-LOG-MIB:DISMAN-EVENT-MIB";
 }
 
-void Init(const QStringList &mibDirs)
+void Init()
 {
     if (initialized)
         return;
@@ -62,14 +50,18 @@ void Init(const QStringList &mibDirs)
     SOCK_STARTUP;
 
     // The application obeys its profiles, not a config file. The MIB
-    // set: the skeleton above from the application's own directories
-    // when the caller provides them (the backend's search paths), the
-    // library's defaults otherwise.
+    // backend owns the MIB collection and fills net-snmp's tree itself;
+    // init_snmp()'s own MIB scan would read the bundled directories first
+    // only for the backend to reset that tree on its first refresh. Keep
+    // its MIB list tokenless and point its search path away from the pack.
     netsnmp_ds_set_boolean(NETSNMP_DS_LIBRARY_ID,
                            NETSNMP_DS_LIB_DONT_READ_CONFIGS, 1);
-    qputenv("MIBS", kSkeletonMibs);
-    if (!mibDirs.isEmpty())
-        qputenv("MIBDIRS", mibDirs.join(QDir::listSeparator()).toUtf8());
+    // qputenv with an empty string removes the variable, which would make
+    // init_snmp fall back to its default MIB list; a lone list separator
+    // tokenizes to zero modules instead.
+    qputenv("MIBS", QString(QDir::listSeparator()).toUtf8());
+    qputenv("MIBDIRS", (SnmpB::TlsClient::StagingRoot() +
+                       QStringLiteral("/no-mibs")).toUtf8());
     // The alarm machinery must not use signals inside a Qt GUI.
     // net-snmp loads TLS certificates only from its SNMPCONFPATH tree;
     // point it at the private per-process staging directory before

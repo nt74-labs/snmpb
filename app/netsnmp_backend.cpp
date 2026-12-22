@@ -1584,15 +1584,6 @@ private:
             }
         }
 
-        for (auto it = module_nodes_.begin(); it != module_nodes_.end(); ++it)
-        {
-            std::sort(it.value().begin(), it.value().end(),
-                      [](const struct tree *a, const struct tree *b)
-                      {
-                          return OidOf(a) < OidOf(b);
-                      });
-        }
-
         return module_nodes_;
     }
 
@@ -1626,9 +1617,32 @@ private:
 
     QString ModuleNameForFile(const QString &path) const
     {
-        const QString absolute = QFileInfo(path).canonicalFilePath();
+        const QString cleaned =
+            QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+        const QList<int> ids = AllModuleIds();
 
-        for (int modid : AllModuleIds())
+        // The file path the caller handed to read_mib() is what net-snmp
+        // stores in the module record, so a string compare resolves it
+        // without a canonicalFilePath() syscall per module (on Windows that
+        // was tens of milliseconds per loaded module).
+        for (int modid : ids)
+        {
+            const struct module *raw = find_module(modid);
+            if (!raw || !raw->file)
+                continue;
+
+            const QString file = QDir::cleanPath(FromChar(raw->file));
+            if (file.compare(cleaned, Qt::CaseInsensitive) == 0)
+                return FromChar(raw->name);
+        }
+
+        // Fall back to canonical paths for symlinks, short names and mixed
+        // separators net-snmp may have stored instead.
+        const QString absolute = QFileInfo(path).canonicalFilePath();
+        if (absolute.isEmpty())
+            return QString();
+
+        for (int modid : ids)
         {
             const struct module *raw = find_module(modid);
             if (!raw || !raw->file)

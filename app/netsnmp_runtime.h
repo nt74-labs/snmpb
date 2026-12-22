@@ -22,10 +22,9 @@
 namespace NetSnmpRuntime {
 
 // Idempotent; the first call owns Winsock startup on Windows (the S1
-// spike's finding), the library knobs and init_snmp(). @p mibDirs, when
-// given, becomes the net-snmp side's MIB search path, so its registry
-// carries the standard skeleton the same way a stock MIB tool's does.
-void Init(const QStringList &mibDirs = QStringList());
+// spike's finding), the library knobs and init_snmp(). The MIB tree is
+// the MIB backend's: no MIB directory is loaded here.
+void Init();
 
 /* The library's own version string, for the about box. */
 QString LibraryVersion();

@@ -368,8 +368,9 @@ public:
     virtual QList<const MibNodeInfo *> IndexColumns(const MibNodeInfo *row) const = 0;
     virtual bool IndexImplied(const MibNodeInfo *row) const = 0;
 
-    // Every node read from a module, in definition order, filtered by the
-    // caller (the module loader wants the OBJECT-IDENTIFIER assignments).
+    // Every node read from a module, filtered by the caller (the module
+    // loader wants the OBJECT-IDENTIFIER assignments). The order is the
+    // backend's tree traversal order, not a defined sequence.
     virtual QList<const MibNodeInfo *> ModuleNodes(const MibModuleInfo *module) const = 0;
 
     // Render a value the way the MIB says it should look: enum labels,
