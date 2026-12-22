@@ -82,6 +82,10 @@ echo "configuring net-snmp ${version} for ${prefix}"
 # --enable-blumenthal-aes: AES-192/256 are a draft extension, off in the
 # upstream default build; the USM profile dialog offers them, so every
 # release package must carry them.
+# --with-security-modules="usm tsm": the default list is usm only; the
+# TLSTCP transport alone still leaves a TLS profile without its TSM
+# (RFC 5591) security model, so the session opens and the handshake works
+# but every request fails before it is sent.
 # --without-perl-modules: the Perl bindings are not used, and on macOS their
 # install step writes into the system Perl tree (/Library/Perl), which fails.
 ./configure --prefix="$prefix" --with-defaults \
@@ -89,7 +93,8 @@ echo "configuring net-snmp ${version} for ${prefix}"
     --without-perl-modules \
     --disable-agent --disable-applications --disable-static --enable-shared \
     --disable-mibs --enable-blumenthal-aes --with-openssl="$openssl_prefix" \
-    --with-transports="TLSTCP DTLSUDP"
+    --with-transports="TLSTCP DTLSUDP" \
+    --with-security-modules="usm tsm"
 
 echo "building net-snmp ${version}"
 jobs=$(nproc 2>/dev/null || sysctl -n hw.ncpu)
