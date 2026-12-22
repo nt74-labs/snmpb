@@ -52,7 +52,7 @@ static bool WritePermissive(const QString &path)
 void TestSecureConfig::restrictsAPermissiveFile()
 {
 #if defined(Q_OS_WIN)
-    QSKIP("Windows restricts by inherited ACL, not by this call", );
+    QSKIP("Windows restricts by inherited ACL, not by this call");
 #else
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -70,7 +70,7 @@ void TestSecureConfig::restrictsAPermissiveFile()
 void TestSecureConfig::keepsAnAlreadyRestrictedFile()
 {
 #if defined(Q_OS_WIN)
-    QSKIP("Windows restricts by inherited ACL, not by this call", );
+    QSKIP("Windows restricts by inherited ACL, not by this call");
 #else
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -91,7 +91,7 @@ void TestSecureConfig::reportsAMissingFile()
 #if defined(Q_OS_WIN)
     // On Windows the call is a no-op: there is nothing to restrict, so it
     // reports success for any path and the POSIX contract does not apply.
-    QSKIP("Windows restricts by inherited ACL, not by this call", );
+    QSKIP("Windows restricts by inherited ACL, not by this call");
 #else
     QTemporaryDir dir;
     QVERIFY(dir.isValid());

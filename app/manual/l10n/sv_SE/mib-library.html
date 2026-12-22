@@ -25,7 +25,9 @@ och liknande), från en agentleverantör eller ett standardiseringsorgan.</p>
     samlingsmappen.</li>
     <li>Tryck <em>Importera…</em> (Ctrl/Cmd+I) för att lägga till filer. Välj att
     kopiera dem till samlingen — bibliotekets egen mapp, så att de
-    överlever externa ändringar — eller att använda dem på plats. Importrapporten
+    överlever externa ändringar — eller att använda dem på plats. Kopierade filer
+    hamnar i en gruppmapp med namnet från fältet Gruppnamn (standard enterprise);
+    ett eget namn håller varje leverantörspaket separat. Importrapporten
     listar, per fil, vad som kompilerades och vad som misslyckades.</li>
     <li>Välj en modul och tryck <em>Läs in</em> för att kompilera in den i
     trädet och låta den läsas in på nytt vid varje start; <em>Läs ut</em> tar bort den
@@ -67,9 +69,10 @@ lämnar det.</p>
 <h2>Mappar och rekursiv sökning</h2>
 <p>Moduler grupperas under mappen som innehåller dem i förhållande till
 sökroten; filer direkt i en rot visas under rotmappens
-namn. Aktivera <em>Inkludera undermappar i varje sökväg</em> i
-<a href="preferences.html">Inställningar</a> under Moduler för att indexera filer
-i undermappar också.</p>
+namn. Samlingsroten genomsöks alltid med sina undermappar så att importerade
+gruppmappar förblir synliga; aktivera <em>Inkludera undermappar i varje sökväg</em> i
+<a href="preferences.html">Inställningar</a> under Moduler för att indexera
+undermappar i de andra sökvägarna också.</p>
 <p>Sökvägar genomsöks i ordning. När två filer deklarerar samma
 modul vinner den första sökvägen och den andra markeras <em>Skuggad</em> i
 listan. Sidfoten redovisar antal moduler, laddade, fel och skuggade,

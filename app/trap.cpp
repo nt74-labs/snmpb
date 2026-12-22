@@ -18,6 +18,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QSaveFile>
 #include <QJsonArray>
 #include <QSettings>
@@ -603,7 +604,7 @@ void Trap::Export(const QList<TrapItem *> &traps)
                         || filename.endsWith(QLatin1String(".json"),
                                              Qt::CaseInsensitive);
 
-    if (!filename.contains(QLatin1Char('.')))
+    if (QFileInfo(filename).suffix().isEmpty())
         filename += asJson ? QStringLiteral(".json") : QStringLiteral(".csv");
 
     // QSaveFile stages to a temporary file and renames it over the

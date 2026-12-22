@@ -25,7 +25,10 @@ e semelhantes), de um fornecedor de agente ou de um organismo de normalização.
     pasta da coleção.</li>
     <li>Prima <em>Importar…</em> (Ctrl/Cmd+I) para adicionar ficheiros. Escolha
     copiá-los para a coleção — a própria pasta da biblioteca, para que
-    sobrevivam a alterações externas — ou utilizá-los no local. O relatório de importação
+    sobrevivam a alterações externas — ou utilizá-los no local. Os ficheiros copiados
+    vão para uma pasta de grupo com o nome do campo «Nome do grupo» (predefinição
+    enterprise); um nome personalizado mantém cada pacote de fornecedor separado.
+    O relatório de importação
     indica, por ficheiro, o que foi compilado e o que falhou.</li>
     <li>Selecione um módulo e prima <em>Carregar</em>para o compilar na
     árvore e o recarregar em cada arranque; <em>Descarregar</em> remove-o
@@ -67,9 +70,11 @@ deixar.</p>
 <h2>Pastas e pesquisa recursiva</h2>
 <p>Os módulos são agrupados na pasta que os contém relativamente à
 raiz de pesquisa; os ficheiros diretamente numa raiz aparecem sob o nome
-da pasta raiz. Ative <em>Incluir subpastas em cada caminho de pesquisa</em> na janela
-<a href="preferences.html">Preferências</a>, na secção Módulos para indexar também ficheiros
-em subpastas.</p>
+da pasta raiz. A raiz da coleção é sempre analisada com as suas
+subpastas, para que as pastas de grupo importadas continuem visíveis; ative
+<em>Incluir subpastas em cada caminho de pesquisa</em> na janela
+<a href="preferences.html">Preferências</a>, na secção Módulos, para indexar também as
+subpastas dos outros caminhos de pesquisa.</p>
 <p>Os caminhos de pesquisa são analisados por ordem. Quando dois ficheiros declaram o mesmo
 módulo, prevalece o primeiro caminho e o outro é marcado como <em>Sobreposto</em> na
 lista. O rodapé indica as contagens de módulos, carregados, com erros e sobrepostos,

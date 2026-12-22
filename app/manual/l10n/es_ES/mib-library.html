@@ -25,7 +25,10 @@ y similares), de un proveedor de agentes o de un organismo de normalización.</p
     la carpeta de la colección.</li>
     <li>Pulse <em>Importar…</em> (Ctrl/Cmd+I) para añadir archivos. Elija
     copiarlos a la colección —la carpeta propia de la biblioteca, para que
-    sobrevivan a cambios externos— o usarlos en su ubicación. El informe de importación
+    sobrevivan a cambios externos— o usarlos en su ubicación. Los archivos copiados van
+    a una carpeta de grupo nombrada por el campo «Nombre del grupo» (por defecto
+    enterprise); un nombre personalizado mantiene separado cada paquete de proveedor.
+    El informe de importación
     indica, por archivo, qué se compiló y qué falló.</li>
     <li>Seleccione un módulo y pulse <em>Cargar</em> para compilarlo en el
     árbol y hacer que se recargue en cada inicio; <em>Descargar</em> lo elimina
@@ -65,9 +68,8 @@ deje.</p>
 
 <h2>Carpetas y búsqueda recursiva</h2>
 <p>Los módulos se agrupan en la carpeta que los contiene en relación con la
-raíz de búsqueda; los archivos directamente en una raíz aparecen bajo el nombre de la carpeta raíz. Active <em>Incluir subcarpetas en cada ruta de búsqueda</em> en
-<a href="preferences.html">Preferencias</a> en Módulos para indexar también archivos
-en subcarpetas.</p>
+raíz de búsqueda; los archivos directamente en una raíz aparecen bajo el nombre de la carpeta raíz. La raíz de la colección siempre se busca con sus subcarpetas, para que las carpetas de grupo importadas sigan visibles; active <em>Incluir subcarpetas en cada ruta de búsqueda</em> en
+<a href="preferences.html">Preferencias</a> en Módulos para indexar también las subcarpetas de las demás rutas de búsqueda.</p>
 <p>Las rutas de búsqueda se exploran en orden. Cuando dos archivos declaran el mismo
 módulo, prevalece la primera ruta y la otra se marca como <em>Oculto</em> en
 la lista. El pie muestra los recuentos de módulos, cargados, errores y ocultos, e indica cuándo se incluyen subcarpetas.</p>

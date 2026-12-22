@@ -130,10 +130,10 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     // a shared field that silently moves two listeners, and the same
     // port number stays legal for UDP and TCP (different IP protocols).
     udp_port_ = new QSpinBox(this);
-    udp_port_->setRange(1024, 65535);
+    udp_port_->setRange(1, 65535);
     udp_port_->setValue(kPort);
     tcp_port_ = new QSpinBox(this);
-    tcp_port_->setRange(1024, 65535);
+    tcp_port_->setRange(1, 65535);
     tcp_port_->setValue(kPort);
     // UDP and TCP in one row (three transport rows doubled the dialog's
     // height without adding knobs); one port per listener stays true -
@@ -170,7 +170,7 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     // the same port number, and two TCP-based listeners cannot share it.
     // Move TLS to 10161 when TCP is off.
     tls_port_ = new QSpinBox(this);
-    tls_port_->setRange(1024, 65535);
+    tls_port_->setRange(1, 65535);
     tls_port_->setValue(10162);
     form->addRow(tr("TLS port"), tls_port_);
     // The server identity: clients validate this certificate against

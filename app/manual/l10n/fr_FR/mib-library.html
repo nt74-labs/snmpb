@@ -25,7 +25,10 @@ et similaires), provenant d'un fournisseur d'agent ou d'un organisme de normalis
     le dossier de la collection.</li>
     <li>Appuyez sur <em>Importer…</em> (Ctrl/Cmd+I) pour ajouter des fichiers. Choisissez de
     les copier dans la collection — le dossier propre à la bibliothèque, afin qu’ils
-    résistent aux modifications externes — ou de les utiliser sur place. Le rapport d’importation
+    résistent aux modifications externes — ou de les utiliser sur place. Les fichiers
+    copiés vont dans un dossier de groupe nommé par le champ « Nom du groupe »
+    (par défaut enterprise) ; un nom personnalisé garde chaque paquet de
+    fournisseur séparé. Le rapport d’importation
     indique, fichier par fichier, ce qui a été compilé et ce qui a échoué.</li>
     <li>Sélectionnez un module et appuyez sur <em>Charger</em> pour le compiler dans
     l’arbre et le faire recharger à chaque démarrage ; <em>Décharger</em> le retire
@@ -67,9 +70,11 @@ le laissez.</p>
 <h2>Dossiers et recherche récursive</h2>
 <p>Les modules sont regroupés sous le dossier qui les contient par rapport à la
 racine de recherche ; les fichiers directement dans une racine apparaissent sous le nom
-du dossier racine. Activez <em>Inclure les sous-dossiers dans chaque chemin de recherche</em> dans
-<a href="preferences.html">Préférences</a> sous Modules pour indexer les fichiers
-des sous-dossiers aussi.</p>
+du dossier racine. La racine de la collection est toujours analysée avec ses
+sous-dossiers afin que les dossiers de groupe importés restent visibles ; activez
+<em>Inclure les sous-dossiers dans chaque chemin de recherche</em> dans
+<a href="preferences.html">Préférences</a> sous Modules pour indexer aussi les
+sous-dossiers des autres chemins de recherche.</p>
 <p>Les chemins de recherche sont analysés dans l’ordre. Lorsque deux fichiers déclarent le même
 module, le premier chemin l’emporte et l’autre est marqué <em>Masqué</em> dans
 la liste. Le pied de page indique les compteurs de modules, chargés, erreurs et masqués,

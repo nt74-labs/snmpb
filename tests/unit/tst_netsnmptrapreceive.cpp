@@ -238,7 +238,7 @@ void TestNetSnmpTrapReceive::adoptedPreboundSocketCatchesTrap()
     QCOMPARE(delivered.community, QStringLiteral("public"));
     sender.Close();
 #else
-    QSKIP("the privileged socket handoff is a Linux AppImage path", );
+    QSKIP("the privileged socket handoff is a Linux AppImage path");
 #endif
 }
 

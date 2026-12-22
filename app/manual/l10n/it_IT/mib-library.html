@@ -25,7 +25,10 @@ e simili), forniti da un fornitore di agent o da un ente di standardizzazione.</
     nella cartella della raccolta.</li>
     <li>Premi <em>Importa…</em> (Ctrl/Cmd+I) per aggiungere file. Scegli di
     copiarli nella raccolta — la cartella della libreria, così
-    sopravvivono a modifiche esterne — oppure di usarli sul posto. Il report di importazione
+    sopravvivono a modifiche esterne — oppure di usarli sul posto. I file copiati
+    vanno in una cartella di gruppo denominata dal campo «Nome del gruppo»
+    (predefinito enterprise); un nome personalizzato tiene separato ogni
+    pacchetto del fornitore. Il report di importazione
     elenca, per ogni file, cosa è stato compilato e cosa è fallito.</li>
     <li>Seleziona un modulo e premi <em>Carica</em> per compilarlo nell'albero
     e farlo ricaricare a ogni avvio; <em>Scarica</em> lo rimuove
@@ -67,9 +70,11 @@ esattamente come lo lasci.</p>
 <h2>Cartelle e ricerca ricorsiva</h2>
 <p>I moduli sono raggruppati sotto la cartella che li contiene rispetto alla
 radice di ricerca; i file direttamente in una radice compaiono sotto il nome
-della cartella radice. Abilitare <em>Includi le sottocartelle in ogni percorso di ricerca</em> in
-<a href="preferences.html">Preferenze</a> in Moduli per indicizzare anche i file
-nelle sottocartelle.</p>
+della cartella radice. La radice della raccolta viene sempre analizzata con le sue
+sottocartelle, così le cartelle di gruppo importate restano visibili; abilitare
+<em>Includi le sottocartelle in ogni percorso di ricerca</em> in
+<a href="preferences.html">Preferenze</a> in Moduli per indicizzare anche le
+sottocartelle degli altri percorsi di ricerca.</p>
 <p>I percorsi di ricerca vengono analizzati in ordine. Quando due file dichiarano lo stesso
 modulo, vince il primo percorso e l'altro viene contrassegnato come <em>Mascherato</em> nell'
 elenco. Il piè di pagina riporta i conteggi di moduli, caricati, errori e mascherati

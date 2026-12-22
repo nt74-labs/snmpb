@@ -115,7 +115,7 @@ void TestPrivilegedPorts::helperRejectsInvalidArguments()
     QVERIFY(bad_proto.waitForFinished(5000));
     QCOMPARE(bad_proto.exitCode(), 2);
 #else
-    QSKIP("the privileged-port helper is a Linux AppImage component", );
+    QSKIP("the privileged-port helper is a Linux AppImage component");
 #endif
 }
 
@@ -135,7 +135,7 @@ void TestPrivilegedPorts::helperRejectsAnUnidentifiedInvokingUser()
     QVERIFY(process.waitForFinished(5000));
     QCOMPARE(process.exitCode(), 2);
 #else
-    QSKIP("the privileged-port helper is a Linux AppImage component", );
+    QSKIP("the privileged-port helper is a Linux AppImage component");
 #endif
 }
 
@@ -160,7 +160,7 @@ void TestPrivilegedPorts::helperAcceptsSudoUid()
     QVERIFY(process.waitForFinished(5000));
     QCOMPARE(process.exitCode(), 3);
 #else
-    QSKIP("the privileged-port helper is a Linux AppImage component", );
+    QSKIP("the privileged-port helper is a Linux AppImage component");
 #endif
 }
 
