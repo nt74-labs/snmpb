@@ -101,6 +101,11 @@ Snmpb::Snmpb()
                 .arg(QString::fromLatin1(std::strerror(errno)));
     }
 #endif
+    // Point the wire runtime at the bundled MIB pack before the Agent's
+    // trap listener initializes net-snmp. Its skeleton MIB set gives trap
+    // and session code names; the build-time MIBDIRS does not exist on a
+    // user machine (AppImage/installed packages).
+    NetSnmpRuntime::Init(AppPaths::BundledMibDirs());
     agent = new Agent(this);
     start_issuccess = agent->GetStartupResult(start_msg);    
 #ifndef WIN32 

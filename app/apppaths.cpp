@@ -152,8 +152,15 @@ QStringList AppPaths::BundledMibDirs()
     const QDir bundled(NormalizeDir(appdir.absolutePath() +
                                     QStringLiteral("/../mibs")));
 #else
-    const QDir bundled(NormalizeDir(appdir.absolutePath() +
-                                    QStringLiteral("/../share/snmpb/mibs")));
+    // Installed Linux uses <prefix>/share/snmpb/mibs; a raw build tree
+    // stages the collection at <build>/mibs, one level up from the
+    // binary (app/CMakeLists.txt). Prefer the installed layout and fall
+    // back to the build-tree one.
+    QDir bundled(NormalizeDir(appdir.absolutePath() +
+                              QStringLiteral("/../share/snmpb/mibs")));
+    if (!bundled.exists())
+        bundled = QDir(NormalizeDir(appdir.absolutePath() +
+                                    QStringLiteral("/../mibs")));
 #endif
 
     QStringList paths;
