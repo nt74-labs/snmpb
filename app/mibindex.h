@@ -87,6 +87,10 @@ public:
     // Imports of `entry` that no indexed module satisfies.
     QStringList MissingImports(const MibIndexEntry &entry) const;
 
+    // Module names in dependency-first load order, including indexed
+    // dependencies not listed in `modules`. Built-ins need no file and are
+    // skipped as dependencies; cycles keep the caller's deterministic order.
+    QStringList LoadOrder(const QStringList &modules) const;
     // Modules that import `module`, i.e. what breaks if it is deleted.
     QStringList Dependents(const QString &module) const;
 

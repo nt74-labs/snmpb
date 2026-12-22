@@ -370,8 +370,9 @@ void MibImportDialog::DoImport()
 
     // One rebuild for the whole batch: LoadModules compiles once.
     imported.removeDuplicates();
-    if (!imported.isEmpty())
-        s->MibModuleObj()->LoadModules(imported);
+    const QStringList toLoad = ResolveMissingImports(imported);
+    if (!toLoad.isEmpty())
+        s->MibModuleObj()->LoadModules(toLoad);
 
     // Group the outcome by source folder. A vendor drop is usually one folder,
     // but an import can mix several, and then "what came from where" is the
@@ -412,13 +413,33 @@ void MibImportDialog::DoImport()
         report << QStringLiteral("    ") + shadowed.join(QStringLiteral(", "));
     }
 
+    QStringList compileFailed;
+    for (const QString &module : toLoad)
+    {
+        const QString error = s->MibModuleObj()->LastLoadError(module);
+        if (!error.isEmpty()) {
+            compileFailed << tr("%1 — %2").arg(module, error);
+            continue;
+        }
+        const QString problem = s->MibModuleObj()->LastLoadProblem(module);
+        if (!problem.isEmpty())
+            compileFailed << tr("%1 — %2").arg(module, problem);
+    }
+
+    if (!compileFailed.isEmpty())
+    {
+        report << QString();
+        report << tr("Imported but failed to compile:");
+        for (const QString &line : compileFailed)
+            report << QStringLiteral("    ") + line;
+    }
+
     // Quiet happy path: one folder, nothing skipped, nothing shadowed. Anything
     // worth reading gets the scrollable report instead of a message box that
     // truncates at twenty lines.
-    if (!failed.isEmpty() || !shadowed.isEmpty() || perDir.size() > 1)
+    if (!failed.isEmpty() || !shadowed.isEmpty() || perDir.size() > 1 ||
+        !compileFailed.isEmpty())
         ShowReport(report.join(QLatin1Char('\n')));
-
-    ResolveMissingImports(imported);
 
     accept();
 }
@@ -456,15 +477,16 @@ void MibImportDialog::ShowReport(const QString &text)
     report.exec();
 }
 
-void MibImportDialog::ResolveMissingImports(QStringList modules)
+QStringList MibImportDialog::ResolveMissingImports(const QStringList &modules)
 {
     MibIndex *index = s->MibModuleObj()->Index();
+    QStringList resolved = modules;
 
     for (;;)
     {
         QStringList missing;
 
-        for (const QString &module : modules)
+        for (const QString &module : resolved)
         {
             const MibIndexEntry *entry = index->Entry(module);
             if (!entry)
@@ -478,7 +500,7 @@ void MibImportDialog::ResolveMissingImports(QStringList modules)
         }
 
         if (missing.isEmpty())
-            return;
+            return resolved;
 
         QMessageBox box(this);
         box.setWindowTitle(tr("Missing Imports"));
@@ -495,14 +517,14 @@ void MibImportDialog::ResolveMissingImports(QStringList modules)
         box.exec();
 
         if (box.clickedButton() != locate)
-            return;
+            return resolved;
 
         const QStringList chosen = QFileDialog::getOpenFileNames(
             this, tr("Locate Missing MIB Modules"),
             AppPaths::MibCollectionDir(), MibFileFilter());
 
         if (chosen.isEmpty())
-            return;
+            return resolved;
 
         QStringList failed;
         QStringList shadowed;
@@ -511,21 +533,15 @@ void MibImportDialog::ResolveMissingImports(QStringList modules)
 
         for (const QString &path : chosen)
         {
-            if (ImportOne(path, modules, failed, shadowed, outcomes) > 0)
+            if (ImportOne(path, resolved, failed, shadowed, outcomes) > 0)
                 ++added;
         }
 
-        if (added > 0)
-        {
-            modules.removeDuplicates();
-            s->MibModuleObj()->LoadModules(modules);
-        }
-        else
-        {
-            return;
-        }
+        if (added == 0)
+            return resolved;
 
-        // Loop: the newly added files may import something else.
+        resolved.removeDuplicates();
         Q_UNUSED(ignore);
+        // Loop: the newly added files may import something else.
     }
 }

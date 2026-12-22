@@ -51,6 +51,11 @@ QString MibCollectionDir();
 // preference row.
 QString NormalizeDir(const QString &path);
 
+// Absolute suggested path for a file dialog export. Prefers Documents,
+// falls back to Home and then Temp, and never returns a path relative to the
+// process working directory (which can be an unwritable install directory).
+QString ExportFilePath(const QString &fileName);
+
 // MIB packs shipped next to the binary (share/snmpb/mibs/<pack> on Linux,
 // Resources/mibs/<pack> in a .app, mibs/<pack> in the Windows install).
 // Empty when the application is running from a build tree with no packs,

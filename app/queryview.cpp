@@ -5,6 +5,7 @@
 #include "querymodels.h"
 #include "querydetail.h"
 #include "detailstyle.h"
+#include "apppaths.h"
 #include "export.h"
 #include "uimetrics.h"
 #include "syntaxnames.h"
@@ -32,7 +33,6 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QStackedWidget>
-#include <QStandardPaths>
 #include <QStyledItemDelegate>
 #include <QStyleOption>
 #include <QStyleOptionViewItem>
@@ -655,11 +655,9 @@ void QueryView::exportCsv()
     if (!model || (model->rowCount() == 0))
         return;
 
-    QString start = QStandardPaths::writableLocation(
-        QStandardPaths::DocumentsLocation);
-    start += QStringLiteral("/snmpb-results-%1.csv")
-                 .arg(QDate::currentDate().toString(Qt::ISODate));
-
+    const QString start = AppPaths::ExportFilePath(
+        QStringLiteral("snmpb-results-%1.csv")
+            .arg(QDate::currentDate().toString(Qt::ISODate)));
     const QString path = QFileDialog::getSaveFileName(
         this, tr("Export Query Results"), start, tr("CSV files (*.csv)"));
 

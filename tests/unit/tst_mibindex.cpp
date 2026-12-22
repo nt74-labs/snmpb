@@ -106,6 +106,7 @@ private slots:
     void nestedSearchRootsDoNotDuplicateFiles();
     void groupNamesAreSafePathComponents();
     void collectionRootAlwaysRecurses();
+    void loadOrderPutsDependenciesFirst();
 };
 
 void TestMibIndex::bindsTheModuleRootOid()
@@ -287,6 +288,55 @@ void TestMibIndex::collectionRootAlwaysRecurses()
     // every other search path.
     index.Scan({collection}, false);
     QVERIFY(index.Entries().isEmpty());
+}
+
+void TestMibIndex::loadOrderPutsDependenciesFirst()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString root = dir.path();
+
+    const QByteArray base =
+        "BASE-MIB DEFINITIONS ::= BEGIN\n"
+        "\n"
+        "IMPORTS\n"
+        "    MODULE-IDENTITY\n"
+        "        FROM SNMPv2-SMI;\n"
+        "\n"
+        "baseRoot OBJECT IDENTIFIER ::= { enterprises 999 }\n"
+        "\n"
+        "END\n";
+    const QByteArray alarm =
+        "ALARM-MIB DEFINITIONS ::= BEGIN\n"
+        "\n"
+        "IMPORTS\n"
+        "    MODULE-IDENTITY\n"
+        "        FROM SNMPv2-SMI\n"
+        "    baseRoot\n"
+        "        FROM BASE-MIB;\n"
+        "\n"
+        "alarmRoot OBJECT IDENTIFIER ::= { baseRoot 1 }\n"
+        "\n"
+        "END\n";
+
+    QFile baseFile(root + QStringLiteral("/Base.mib"));
+    QVERIFY(baseFile.open(QIODevice::WriteOnly));
+    QVERIFY(baseFile.write(base) == base.size());
+    baseFile.close();
+
+    QFile alarmFile(root + QStringLiteral("/Alarm.mib"));
+    QVERIFY(alarmFile.open(QIODevice::WriteOnly));
+    QVERIFY(alarmFile.write(alarm) == alarm.size());
+    alarmFile.close();
+
+    MibIndex index;
+    index.Scan({root}, true);
+
+    const QStringList expected = {QStringLiteral("BASE-MIB"),
+                                  QStringLiteral("ALARM-MIB")};
+    QCOMPARE(index.LoadOrder({QStringLiteral("ALARM-MIB")}), expected);
+    QCOMPARE(index.LoadOrder({QStringLiteral("ALARM-MIB"),
+                              QStringLiteral("BASE-MIB")}), expected);
 }
 
 QTEST_MAIN(TestMibIndex)

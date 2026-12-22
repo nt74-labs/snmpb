@@ -7,6 +7,7 @@
 #include "detailstyle.h"
 #include "syntaxnames.h"
 #include "preferences.h"
+#include "apppaths.h"
 #include "export.h"
 #include "traphook.h"
 #include "uimetrics.h"
@@ -592,7 +593,7 @@ void Trap::Export(const QList<TrapItem *> &traps)
         .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
 
     QString filename = QFileDialog::getSaveFileName(
-        s->MainWindow(), tr("Export traps"), suggested,
+        s->MainWindow(), tr("Export traps"), AppPaths::ExportFilePath(suggested),
         csvFilter + QStringLiteral(";;") + jsonFilter, &chosenFilter);
 
     if (filename.isEmpty())

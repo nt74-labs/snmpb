@@ -53,8 +53,8 @@ private:
     void ShowReport(const QString &text);
 
     // Walks the imported modules' IMPORTS clauses and offers to add whatever
-    // is missing. Returns when nothing is missing or the user gives up.
-    void ResolveMissingImports(QStringList modules);
+    // is missing. Returns the modules to load, including any located files.
+    QStringList ResolveMissingImports(const QStringList &modules);
 
     Snmpb *s;
 

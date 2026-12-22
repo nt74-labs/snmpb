@@ -3345,6 +3345,11 @@ Replace it?</source>
         <source>Locate Missing MIB Modules</source>
         <translation>Пошук відсутніх модулів MIB</translation>
     </message>
+    <message>
+        <location filename="../mibimport.cpp" line="431" />
+        <source>Imported but failed to compile:</source>
+        <translation>Імпортовано, але не скомпільовано:</translation>
+    </message>
 </context>
 <context>
     <name>MibLibrary</name>

@@ -20,6 +20,7 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <functional>
 
 namespace
 {
@@ -451,6 +452,41 @@ QStringList MibIndex::MissingImports(const MibIndexEntry &entry) const
     }
 
     return missing;
+}
+
+QStringList MibIndex::LoadOrder(const QStringList &modules) const
+{
+    QStringList order;
+    QSet<QString> visiting;
+    QSet<QString> done;
+
+    std::function<void(const QString &)> visit =
+        [&](const QString &name) {
+            if (done.contains(name) || visiting.contains(name))
+                return;
+            visiting.insert(name);
+
+            if (!MibLint::IsBuiltinModule(name)) {
+                if (const MibIndexEntry *entry = Entry(name)) {
+                    for (const QString &dependency : entry->imports) {
+                        if (MibLint::IsBuiltinModule(dependency))
+                            continue;
+                        if (!Entry(dependency))
+                            continue;
+                        visit(dependency);
+                    }
+                }
+            }
+
+            visiting.remove(name);
+            done.insert(name);
+            order << name;
+        };
+
+    for (const QString &module : modules)
+        visit(module);
+
+    return order;
 }
 
 QStringList MibIndex::Dependents(const QString &module) const

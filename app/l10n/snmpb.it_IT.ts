@@ -3336,6 +3336,11 @@ Sostituirlo?</translation>
         <source>Locate Missing MIB Modules</source>
         <translation>Trova i moduli MIB mancanti</translation>
     </message>
+    <message>
+        <location filename="../mibimport.cpp" line="431" />
+        <source>Imported but failed to compile:</source>
+        <translation>Importati ma compilazione non riuscita:</translation>
+    </message>
 </context>
 <context>
     <name>MibLibrary</name>

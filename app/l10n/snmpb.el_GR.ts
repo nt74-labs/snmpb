@@ -3336,6 +3336,11 @@ Replace it?</source>
         <source>Locate Missing MIB Modules</source>
         <translation>Εντοπισμός ενοτήτων MIB που λείπουν</translation>
     </message>
+    <message>
+        <location filename="../mibimport.cpp" line="431" />
+        <source>Imported but failed to compile:</source>
+        <translation>Εισήχθησαν αλλά απέτυχαν να μεταγλωττιστούν:</translation>
+    </message>
 </context>
 <context>
     <name>MibLibrary</name>

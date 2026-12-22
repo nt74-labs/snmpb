@@ -29,6 +29,7 @@
 #include "agent.h"
 #include "agentprofile.h"
 #include "detailstyle.h"
+#include "apppaths.h"
 #include "export.h"
 #include "snmpb.h"
 #include "uimetrics.h"
@@ -904,7 +905,7 @@ void PollPanel::exportSelected()
                      QStringLiteral("-"))
             .remove(QRegularExpression(QStringLiteral("^-+|-+$"))));
     const QString path = QFileDialog::getSaveFileName(
-        this, tr("Export poll samples"), suggested,
+        this, tr("Export poll samples"), AppPaths::ExportFilePath(suggested),
         tr("CSV files (*.csv);;All files (*)"));
     if (path.isEmpty())
         return;

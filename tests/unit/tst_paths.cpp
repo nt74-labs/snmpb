@@ -12,6 +12,7 @@
 #include <QtTest>
 
 #include <QDir>
+#include <QFileInfo>
 #include <QSettings>
 #include <QTemporaryDir>
 
@@ -32,6 +33,7 @@ private slots:
     void expandsHome();
     void treatsBlankAsEmpty();
     void neverLeavesAParentSegment();
+    void exportPathIsAbsoluteAndWritable();
     void mibPathsRestoreBundledAfterStalePath();
     void mibPathsKeepIntentionalBundledRemoval();
     void mibPathsWritePreservesRecursive();
@@ -191,6 +193,19 @@ void TestPaths::mibPathsWritePreservesRecursive()
     QVERIFY(!settings.value("mibpaths/recursive", true).toBool());
 }
 
+
+void TestPaths::exportPathIsAbsoluteAndWritable()
+{
+    const QString path = AppPaths::ExportFilePath(
+        QStringLiteral("snmpb-results-2026-12-21.csv"));
+    QVERIFY(QDir::isAbsolutePath(path));
+    QCOMPARE(QFileInfo(path).fileName(),
+             QStringLiteral("snmpb-results-2026-12-21.csv"));
+
+    const QFileInfo parent(QFileInfo(path).absolutePath());
+    QVERIFY(parent.isDir());
+    QVERIFY(parent.isWritable());
+}
 
 QTEST_GUILESS_MAIN(TestPaths)
 #include "tst_paths.moc"

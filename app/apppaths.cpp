@@ -111,6 +111,27 @@ QString AppPaths::NormalizeDir(const QString &path)
     return QDir::cleanPath(QDir(cleaned).absolutePath());
 }
 
+QString AppPaths::ExportFilePath(const QString &fileName)
+{
+    const QString name = QFileInfo(fileName).fileName();
+    const QStringList candidates = {
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
+        QStandardPaths::writableLocation(QStandardPaths::HomeLocation),
+        QDir::homePath(),
+        QDir::tempPath(),
+    };
+
+    for (const QString &candidate : candidates) {
+        if (candidate.isEmpty())
+            continue;
+        const QFileInfo info(candidate);
+        if (info.isDir() && info.isWritable())
+            return QDir(candidate).filePath(name);
+    }
+
+    return QDir(QDir::tempPath()).filePath(name);
+}
+
 QStringList AppPaths::BundledMibDirs()
 {
     // The packs sit next to the binary in every layout: ../share/snmpb/mibs on

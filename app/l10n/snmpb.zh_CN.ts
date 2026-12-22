@@ -3327,6 +3327,11 @@ Replace it?</source>
         <source>Locate Missing MIB Modules</source>
         <translation>定位缺失的 MIB 模块</translation>
     </message>
+    <message>
+        <location filename="../mibimport.cpp" line="431" />
+        <source>Imported but failed to compile:</source>
+        <translation>已导入但编译失败：</translation>
+    </message>
 </context>
 <context>
     <name>MibLibrary</name>

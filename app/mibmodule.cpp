@@ -442,7 +442,8 @@ void MibModule::Refresh()
     // once, not on every start.
     QStringList files;
     QStringList deferred;
-    for (const QString &module : Wanted) {
+    const QStringList ordered = index.LoadOrder(Wanted);
+    for (const QString &module : ordered) {
         const MibIndexEntry *entry = index.Entry(module);
         const QString file = entry ? entry->path : module;  // type-only / built-in
         if (FirstLoad.contains(module))
