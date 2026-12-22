@@ -857,7 +857,7 @@ void TestNetSnmpEngine::ipv6AgentRoundTrip()
     // host:port and refuse the open.
     QUdpSocket probe;
     if (!probe.bind(QHostAddress::LocalHostIPv6, 0))
-        QSKIP("the IPv6 loopback interface is not available");
+        QSKIP("the IPv6 loopback interface is not available", );
     probe.close();
 
     FakeAgent agent;

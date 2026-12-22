@@ -49,7 +49,7 @@ void TestTrapHook::commandPartsKeepDirectArguments()
 void TestTrapHook::runsCommandWithJsonOnStdinAndEnvironment()
 {
 #ifdef Q_OS_WIN
-    QSKIP("shell script fixture is POSIX-only");
+    QSKIP("shell script fixture is POSIX-only", );
 #else
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -109,7 +109,7 @@ void TestTrapHook::runsCommandWithJsonOnStdinAndEnvironment()
 void TestTrapHook::disabledHookRunsNothing()
 {
 #ifdef Q_OS_WIN
-    QSKIP("shell script fixture is POSIX-only");
+    QSKIP("shell script fixture is POSIX-only", );
 #else
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -126,7 +126,7 @@ void TestTrapHook::disabledHookRunsNothing()
 void TestTrapHook::disablingHookDropsQueuedNotifications()
 {
 #ifdef Q_OS_WIN
-    QSKIP("shell script fixture is POSIX-only");
+    QSKIP("shell script fixture is POSIX-only", );
 #else
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
