@@ -6,6 +6,7 @@
 #  include <ws2tcpip.h>
 #else
 #  include <arpa/inet.h>
+#  include <fcntl.h>
 #  include <netdb.h>
 #  include <sys/socket.h>
 #  include <unistd.h>
@@ -15,6 +16,7 @@
 #include "tlssupport.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -109,8 +111,134 @@ bool IsIpLiteral(const QString &host)
            inet_pton(AF_INET6, bytes.constData(), &v6) == 1;
 }
 
+bool SetNonBlocking(SocketHandle fd, bool enabled)
+{
+#ifdef _WIN32
+    u_long mode = enabled ? 1 : 0;
+    return ::ioctlsocket(fd, FIONBIO, &mode) == 0;
+#else
+    int flags = ::fcntl(fd, F_GETFL, 0);
+    if (flags < 0)
+        return false;
+    if (enabled)
+        flags |= O_NONBLOCK;
+    else
+        flags &= ~O_NONBLOCK;
+    return ::fcntl(fd, F_SETFL, flags) == 0;
+#endif
+}
+
+QString SocketErrorText(int code)
+{
+#ifdef _WIN32
+    return QStringLiteral("Winsock error %1").arg(code);
+#else
+    return QString::fromLocal8Bit(std::strerror(code));
+#endif
+}
+
+bool ConnectInProgress(int code)
+{
+#ifdef _WIN32
+    return code == WSAEWOULDBLOCK || code == WSAEINPROGRESS;
+#else
+    return code == EINPROGRESS || code == EWOULDBLOCK;
+#endif
+}
+
+bool WaitForSocket(SocketHandle fd, bool forWrite, const QElapsedTimer &timer,
+                   int timeoutMs, bool *timedOut)
+{
+    if (timedOut)
+        *timedOut = false;
+    for (;;)
+    {
+        const qint64 remaining = qint64(timeoutMs) - timer.elapsed();
+        if (remaining <= 0)
+        {
+            if (timedOut)
+                *timedOut = true;
+            return false;
+        }
+
+        fd_set readfds;
+        fd_set writefds;
+        fd_set exceptfds;
+        FD_ZERO(&readfds);
+        FD_ZERO(&writefds);
+        FD_ZERO(&exceptfds);
+        if (forWrite)
+            FD_SET(fd, &writefds);
+        else
+            FD_SET(fd, &readfds);
+        FD_SET(fd, &exceptfds);
+
+        struct timeval tv;
+        tv.tv_sec = static_cast<long>(remaining / 1000);
+        tv.tv_usec = static_cast<long>((remaining % 1000) * 1000);
+#ifdef _WIN32
+        const int nfds = 0;
+#else
+        if (fd >= FD_SETSIZE)
+            return false;
+        const int nfds = fd + 1;
+#endif
+        const int rc = ::select(nfds, forWrite ? nullptr : &readfds,
+                                forWrite ? &writefds : nullptr,
+                                &exceptfds, &tv);
+        if (rc > 0)
+            return true;
+        if (rc == 0)
+        {
+            if (timedOut)
+                *timedOut = true;
+            return false;
+        }
+#ifdef _WIN32
+        if (WSAGetLastError() == WSAEINTR)
+            continue;
+#else
+        if (errno == EINTR)
+            continue;
+#endif
+        return false;
+    }
+}
+
+bool SslConnectWithTimeout(SSL *ssl, SocketHandle fd,
+                           const QElapsedTimer &timer, int timeoutMs,
+                           bool *timedOut)
+{
+    if (timedOut)
+        *timedOut = false;
+    for (;;)
+    {
+        ERR_clear_error();
+        const int rc = SSL_connect(ssl);
+        if (rc == 1)
+            return true;
+
+        const int sslError = SSL_get_error(ssl, rc);
+        if (sslError == SSL_ERROR_WANT_READ ||
+            sslError == SSL_ERROR_WANT_WRITE)
+        {
+            bool waitTimedOut = false;
+            if (!WaitForSocket(fd, sslError == SSL_ERROR_WANT_WRITE,
+                               timer, timeoutMs, &waitTimedOut))
+            {
+                if (waitTimedOut && timedOut)
+                    *timedOut = true;
+                return false;
+            }
+            continue;
+        }
+
+        return false;
+    }
+}
+
 bool ConnectTcp(const QString &host, quint16 port, SocketHandle *out,
-                QString *error)
+                const QElapsedTimer &timer, int timeoutMs, QString *error)
 {
     const QByteArray node = host.toLatin1();
     const QByteArray service = QByteArray::number(port);
@@ -128,6 +256,7 @@ bool ConnectTcp(const QString &host, quint16 port, SocketHandle *out,
                             .arg(rc));
         return false;
     }
+
     bool connected = false;
     QString lastError;
     for (struct addrinfo *ai = results; ai; ai = ai->ai_next)
@@ -136,18 +265,74 @@ bool ConnectTcp(const QString &host, quint16 port, SocketHandle *out,
             ::socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
         if (fd == kInvalidSocket)
             continue;
-        if (::connect(fd, ai->ai_addr, static_cast<int>(ai->ai_addrlen)) == 0)
+
+        if (!SetNonBlocking(fd, true))
         {
+            lastError = QStringLiteral("cannot make the socket non-blocking");
+            CloseSocket(fd);
+            continue;
+        }
+
+        bool attemptOk = false;
+        const int connectRc =
+            ::connect(fd, ai->ai_addr, static_cast<int>(ai->ai_addrlen));
+        if (connectRc == 0)
+        {
+            attemptOk = true;
+        }
+        else
+        {
+#ifdef _WIN32
+            const int code = WSAGetLastError();
+#else
+            const int code = errno;
+#endif
+            if (ConnectInProgress(code))
+            {
+                bool timedOut = false;
+                if (WaitForSocket(fd, true, timer, timeoutMs, &timedOut))
+                {
+                    int soError = 0;
+#ifdef _WIN32
+                    int len = sizeof(soError);
+#else
+                    socklen_t len = sizeof(soError);
+#endif
+                    if (::getsockopt(fd, SOL_SOCKET, SO_ERROR,
+                                     reinterpret_cast<char *>(&soError),
+                                     &len) == 0 &&
+                        soError == 0)
+                    {
+                        attemptOk = true;
+                    }
+                    else
+                    {
+                        lastError = SocketErrorText(soError);
+                    }
+                }
+                else if (timedOut)
+                {
+                    lastError = QStringLiteral("timed out");
+                }
+                else
+                {
+                    lastError = QStringLiteral("connect wait failed");
+                }
+            }
+            else
+            {
+                lastError = SocketErrorText(code);
+            }
+        }
+
+        if (attemptOk)
+        {
+            SetNonBlocking(fd, false);
             *out = fd;
             connected = true;
             break;
         }
-#ifdef _WIN32
-        lastError = QStringLiteral("Winsock error %1")
-                        .arg(int(WSAGetLastError()));
-#else
-        lastError = QString::fromLocal8Bit(std::strerror(errno));
-#endif
+
         CloseSocket(fd);
     }
     ::freeaddrinfo(results);
@@ -350,7 +535,7 @@ void Cleanup(const Staged &staged)
 }
 
 bool Stage(const TlsSettings &settings, const QString &host, quint16 port,
-           Staged *staged, QString *error)
+           Staged *staged, QString *error, int timeoutMs)
 {
     if (!staged)
         return false;
@@ -456,7 +641,10 @@ bool Stage(const TlsSettings &settings, const QString &host, quint16 port,
             }
         }
 
-        if (!ConnectTcp(safeHost, port, &fd, error))
+        QElapsedTimer timer;
+        timer.start();
+        const int effectiveTimeout = timeoutMs > 0 ? timeoutMs : 5000;
+        if (!ConnectTcp(safeHost, port, &fd, timer, effectiveTimeout, error))
             break;
 
         ssl = SSL_new(ctx);
@@ -467,15 +655,27 @@ bool Stage(const TlsSettings &settings, const QString &host, quint16 port,
             break;
         }
         SSL_set_fd(ssl, static_cast<int>(fd));
+        if (!SetNonBlocking(fd, true))
+        {
+            SetError(error, QStringLiteral("cannot make the TLS socket non-blocking"));
+            break;
+        }
         if (!IsIpLiteral(safeHost))
             SSL_set_tlsext_host_name(ssl, safeHost.toUtf8().constData());
-        if (SSL_connect(ssl) != 1)
+        bool handshakeTimedOut = false;
+        if (!SslConnectWithTimeout(ssl, fd, timer, effectiveTimeout,
+                                   &handshakeTimedOut))
         {
-            SetError(error, QStringLiteral("TLS handshake with %1:%2 "
-                                           "failed: %3")
-                                .arg(safeHost)
-                                .arg(port)
-                                .arg(OpenSslLastError()));
+            SetError(error,
+                     handshakeTimedOut
+                         ? QStringLiteral("TLS handshake with %1:%2 timed out")
+                               .arg(safeHost)
+                               .arg(port)
+                         : QStringLiteral("TLS handshake with %1:%2 "
+                                          "failed: %3")
+                               .arg(safeHost)
+                               .arg(port)
+                               .arg(OpenSslLastError()));
             break;
         }
 

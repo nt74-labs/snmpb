@@ -11,6 +11,7 @@
 #include <QtTest>
 #include <QCryptographicHash>
 #include <QFile>
+#include <QElapsedTimer>
 #include <QProcess>
 #include <QScopeGuard>
 #include <QStandardPaths>
@@ -197,6 +198,21 @@ void TestTlsClient::stageVerifiesProfilePolicy()
                                &discarded, &error),
              "a wrong key passphrase must be rejected");
     QVERIFY(!error.isEmpty());
+    QVERIFY(discarded.files.isEmpty());
+
+    // A server that accepts TCP but never starts the TLS handshake must not
+    // block Stage past its timeout.
+    QTcpServer silent;
+    QVERIFY(silent.listen(QHostAddress::LocalHost, 0));
+    QElapsedTimer timeoutTimer;
+    timeoutTimer.start();
+    TlsSettings silentSettings = base;
+    error.clear();
+    QVERIFY2(!TlsClient::Stage(silentSettings, QStringLiteral("127.0.0.1"),
+                               silent.serverPort(), &discarded, &error, 250),
+             "a silent peer must fail the handshake");
+    QVERIFY2(error.contains(QStringLiteral("timed out")), qPrintable(error));
+    QVERIFY(timeoutTimer.elapsed() < 3000);
     QVERIFY(discarded.files.isEmpty());
 }
 

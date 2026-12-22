@@ -46,7 +46,7 @@ struct Staged
 // peer certificate and trust anchor, and refreshes the net-snmp cert
 // store. On failure nothing is left on disk and *error explains why.
 bool Stage(const TlsSettings &settings, const QString &host, quint16 port,
-           Staged *staged, QString *error);
+           Staged *staged, QString *error, int timeoutMs = 5000);
 
 void Cleanup(const Staged &staged);
 

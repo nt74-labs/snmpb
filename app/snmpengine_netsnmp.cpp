@@ -333,7 +333,8 @@ bool NetSnmpEngine::Open(const EngineTarget &target, QString *error)
             target.addressText.section(QLatin1Char('/'), 1).toUShort(&tlsPortOk);
         if (!TlsClient::Stage(target.tls, tlsHost,
                               tlsPortOk ? tlsPort : quint16(10161),
-                              &staged_tls, error))
+                              &staged_tls, error,
+                              qMax(1, target.timeout) * 1000))
             return false;
         staged_guard.active = true;
         netsnmp_container_init_list();
