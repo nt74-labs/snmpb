@@ -4485,6 +4485,16 @@ Tentar carregar o módulo MIB %2 onde este OID está definido?</translation>
         <translation>Número de porta IPv6</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="435" />
+        <source>Listen address</source>
+        <translation>Endereço de escuta</translation>
+    </message>
+    <message>
+        <location filename="../preferences.ui" line="443" />
+        <source>All interfaces</source>
+        <translation>Todas as interfaces</translation>
+    </message>
+    <message>
         <location filename="../preferences.ui" line="439" />
         <source>Display</source>
         <translation>Visualização</translation>

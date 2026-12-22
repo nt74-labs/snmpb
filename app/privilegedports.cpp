@@ -38,19 +38,46 @@ QHash<QString, int> acquired;
 bool ParseSpec(const QString &spec, bool *ipv6, unsigned short *port)
 {
     bool isV6 = false;
-    QString number;
+    QString rest;
     if (spec.startsWith(QStringLiteral("udp6:")))
     {
         isV6 = true;
-        number = spec.mid(5);
+        rest = spec.mid(5);
     }
     else if (spec.startsWith(QStringLiteral("udp:")))
     {
-        number = spec.mid(4);
+        rest = spec.mid(4);
     }
     else
     {
         return false;
+    }
+
+    QString number = rest;
+    const int colon = rest.lastIndexOf(QLatin1Char(':'));
+    if (colon >= 0)
+    {
+        QString host = rest.left(colon);
+        number = rest.mid(colon + 1);
+        if (isV6)
+        {
+            if (host.size() < 3 || !host.startsWith(QLatin1Char('[')) ||
+                !host.endsWith(QLatin1Char(']')))
+                return false;
+            host = host.mid(1, host.size() - 2);
+        }
+        else if (host.contains(QLatin1Char('[')) ||
+                 host.contains(QLatin1Char(']')))
+        {
+            return false;
+        }
+        if (host.isEmpty())
+            return false;
+        for (const QChar c : host)
+        {
+            if (c.isSpace())
+                return false;
+        }
     }
 
     if (number.isEmpty() || number.size() > 5)

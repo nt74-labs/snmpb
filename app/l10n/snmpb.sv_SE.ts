@@ -4485,6 +4485,16 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
         <translation>IPv6-portnummer</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="435" />
+        <source>Listen address</source>
+        <translation>Lyssningsadress</translation>
+    </message>
+    <message>
+        <location filename="../preferences.ui" line="443" />
+        <source>All interfaces</source>
+        <translation>Alla gränssnitt</translation>
+    </message>
+    <message>
         <location filename="../preferences.ui" line="439" />
         <source>Display</source>
         <translation>Visning</translation>

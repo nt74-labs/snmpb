@@ -16,6 +16,7 @@ struct PreferencesState
 {
     int trapport4 = 162;
     int trapport6 = 162;
+    QString trapbindaddress;
     bool enableipv4 = true;
     bool enableipv6 = true;
     bool expandtrapbinding = false;
@@ -39,6 +40,7 @@ public:
     bool Save();
     int GetTrapPort4();
     int GetTrapPort6();
+    QString GetTrapBindAddress();
     bool GetEnableIPv4();
     bool GetEnableIPv6();
     bool ShouldListenStdTrapPort4();
@@ -95,6 +97,7 @@ private:
 
     int trapport4;
     int trapport6;
+    QString trapbindaddress;
     bool enableipv4;
     bool enableipv6;
     bool expandtrapbinding;

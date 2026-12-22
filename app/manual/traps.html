@@ -19,9 +19,9 @@ same security code the request engine uses.</p>
     <li>For SNMPv3 notifications: a USM user matching the one the agent
     sends with — see <a href="usm.html">SNMPv3 users and
     security</a>.</li>
-    <li>The trap port is set in <a href="preferences.html">Preferences</a>
-    (separate IPv4 and IPv6 ports). Ports below 1024 need a privilege on
-    some operating systems.</li>
+    <li>The trap port and listen address are set in <a href="preferences.html">Preferences</a>
+    (separate IPv4 and IPv6 ports; all interfaces by default, or one interface
+    address). Ports below 1024 need a privilege on some operating systems.</li>
     <li>For SNMPv3 INFORMs: the sending agent must know this
     application's engine ID. The receiver does not answer RFC 5343
     engine-discovery probes — configure the sender with this
@@ -46,7 +46,14 @@ same security code the request engine uses.</p>
 <p>Traps are logged as they arrive. INFORMs are additionally acknowledged
 to the sender, as the protocol requires — a retry that arrives in between
 is answered again. A v3 notification that fails authentication is dropped
-with the reason logged; the log line names the counter.</p>
+with the reason logged; the log line names the counter. The receiver
+binds all interfaces by default: udp port 162 and, when IPv6 is enabled,
+udp6 port 162. Preferences -> Traps -> Listen address can select one
+local interface address instead; the receiver then binds only that
+address and uses the IPv4 or IPv6 port of its address family. The Trap
+tab title and status line show the full listener specification, for
+example udp:127.0.0.1:162 or udp6:[::1]:162.</p>
+
 
 <h2>Notes</h2>
 <ul>

@@ -35,7 +35,8 @@ public:
     explicit NetSnmpTrapReceiver(QObject *parent = nullptr);
     ~NetSnmpTrapReceiver() override;
 
-    /* Bind one listener per spec ("udp:162", "udp6:162", ...; the same
+    /* Bind one listener per spec ("udp:162", "udp6:162",
+     * "udp:ADDR:162", "udp6:[ADDR]:162", ...; the same
      * wording the trap panel's status line shows) and route every decoded
      * notification - and every rejected message - through `callback`.
      * The USM users are seeded into the engine's user table bound to this

@@ -33,6 +33,7 @@
 #include "mibselection.h"
 #include <QSet>
 #include <QHostInfo>
+#include <QHostAddress>
 #include <QSocketNotifier>
 #include <climits>
 
@@ -90,15 +91,48 @@ bool Agent::GetStartupResult(QString &err)
 bool Agent::StartTrapReceiver(QString *error, bool allowElevation)
 {
     Q_UNUSED(allowElevation)
-    // "udp:162" binds all IPv4 interfaces, "udp6:162" all IPv6 - the
-    // ports from the preferences, both stacks when both are enabled.
+    // "udp:162" binds all IPv4 interfaces, "udp6:162" all IPv6; a specific
+    // interface address becomes "udp:ADDR:PORT" (or "udp6:[ADDR]:PORT") and
+    // uses only that address family's port. The preferences disable the
+    // stack as before.
+    const auto specFor = [](const QString &protocol, const QString &address,
+                            int port) {
+        if (address.isEmpty())
+            return QStringLiteral("%1:%2").arg(protocol).arg(port);
+        if (protocol == QLatin1String("udp6"))
+            return QStringLiteral("udp6:[%1]:%2").arg(address).arg(port);
+        return QStringLiteral("udp:%1:%2").arg(address).arg(port);
+    };
+    const QString bindAddress = s->PreferencesObj()->GetTrapBindAddress();
     QStringList specs;
-    if (s->PreferencesObj()->GetEnableIPv4())
-        specs << QStringLiteral("udp:%1")
-                      .arg(s->PreferencesObj()->GetTrapPort4());
-    if (s->PreferencesObj()->GetEnableIPv6())
-        specs << QStringLiteral("udp6:%1")
-                      .arg(s->PreferencesObj()->GetTrapPort6());
+    if (bindAddress.isEmpty())
+    {
+        if (s->PreferencesObj()->GetEnableIPv4())
+            specs << specFor(QStringLiteral("udp"), QString(),
+                             s->PreferencesObj()->GetTrapPort4());
+        if (s->PreferencesObj()->GetEnableIPv6())
+            specs << specFor(QStringLiteral("udp6"), QString(),
+                             s->PreferencesObj()->GetTrapPort6());
+    }
+    else
+    {
+        QHostAddress address;
+        const bool parsed = address.setAddress(bindAddress);
+        const bool isV6 =
+            (parsed && address.protocol() == QAbstractSocket::IPv6Protocol) ||
+            (!parsed && bindAddress.contains(QLatin1Char(':')));
+        if (isV6)
+        {
+            if (s->PreferencesObj()->GetEnableIPv6())
+                specs << specFor(QStringLiteral("udp6"), bindAddress,
+                                 s->PreferencesObj()->GetTrapPort6());
+        }
+        else if (s->PreferencesObj()->GetEnableIPv4())
+        {
+            specs << specFor(QStringLiteral("udp"), bindAddress,
+                             s->PreferencesObj()->GetTrapPort4());
+        }
+    }
     if (specs.isEmpty())
         return true;
 

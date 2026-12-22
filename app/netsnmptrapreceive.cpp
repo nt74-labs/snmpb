@@ -91,8 +91,14 @@ netsnmp_transport *OpenAdoptedTransport(const QString &spec, int fd)
         ::close(fd);
         return nullptr;
     }
-    const QByteArray tmpl = (ipv6 ? QStringLiteral("udp6:0")
-                                 : QStringLiteral("udp:0")).toLatin1();
+    const int colon = spec.lastIndexOf(QLatin1Char(':'));
+    if (colon < 0)
+    {
+        ::close(fd);
+        return nullptr;
+    }
+    const QByteArray tmpl =
+        (spec.left(colon + 1) + QStringLiteral("0")).toLatin1();
     netsnmp_transport *transport =
         netsnmp_transport_open_server("snmptrap", tmpl.constData());
     if (!transport)

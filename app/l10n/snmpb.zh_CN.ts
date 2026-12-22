@@ -4473,6 +4473,16 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>IPv6 端口号</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="435" />
+        <source>Listen address</source>
+        <translation>监听地址</translation>
+    </message>
+    <message>
+        <location filename="../preferences.ui" line="443" />
+        <source>All interfaces</source>
+        <translation>所有接口</translation>
+    </message>
+    <message>
         <location filename="../preferences.ui" line="439" />
         <source>Display</source>
         <translation>显示</translation>

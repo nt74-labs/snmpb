@@ -109,6 +109,7 @@ class TestNetSnmpTrapReceive : public QObject
 private slots:
     void initTestCase();
     void adoptedPreboundSocketCatchesTrap();
+    void bindSpecificAddressCatchesTrap();
     void v1TrapArrivesWithItsHeaderFields();
     void v2cTrapArrivesWithItsNotificationIdentity();
     void informIsAnsweredOnTheReceivedSession();
@@ -187,6 +188,37 @@ bool TestNetSnmpTrapReceive::PumpUntil(std::function<bool()> done,
         QThread::msleep(5);
     }
     return done();
+}
+
+void TestNetSnmpTrapReceive::bindSpecificAddressCatchesTrap()
+{
+    NetSnmpTrapReceiver receiver;
+    int notifications = 0;
+    const QString spec = QStringLiteral("udp:127.0.0.1:0");
+    QVERIFY(receiver.Listen({spec}, {},
+                            [&](const EngineNotification &, void *)
+                            {
+                                notifications++;
+                            },
+                            nullptr, nullptr));
+    QCOMPARE(receiver.Describe(), spec);
+    const auto ports = receiver.BoundPorts();
+    QCOMPARE(ports.size(), 1);
+    QVERIFY(ports.first() > 0);
+
+    NotificationSpec send;
+    send.version = NotificationVersion::V2c;
+    send.host = QStringLiteral("127.0.0.1");
+    send.port = ports.first();
+    send.community = QStringLiteral("public");
+
+    Sender sender;
+    QVERIFY(sender.Open(send));
+    QVERIFY(sender.Send(send));
+    QVERIFY2(PumpUntil([&] { return notifications > 0; }, 3000),
+             "the trap on the bound interface address never arrived");
+    QCOMPARE(notifications, 1);
+    sender.Close();
 }
 
 void TestNetSnmpTrapReceive::adoptedPreboundSocketCatchesTrap()

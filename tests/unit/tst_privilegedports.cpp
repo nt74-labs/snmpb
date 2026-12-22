@@ -48,6 +48,20 @@ void TestPrivilegedPorts::parseAcceptsListenerSpecs()
     QVERIFY(PrivilegedPorts::ParseSpec(QStringLiteral("udp:65535"), nullptr,
                                        &port));
     QCOMPARE(port, static_cast<unsigned short>(65535));
+
+    ipv6 = true;
+    port = 0;
+    QVERIFY(PrivilegedPorts::ParseSpec(
+        QStringLiteral("udp:127.0.0.1:162"), &ipv6, &port));
+    QCOMPARE(ipv6, false);
+    QCOMPARE(port, static_cast<unsigned short>(162));
+
+    ipv6 = false;
+    port = 0;
+    QVERIFY(PrivilegedPorts::ParseSpec(
+        QStringLiteral("udp6:[::1]:1023"), &ipv6, &port));
+    QCOMPARE(ipv6, true);
+    QCOMPARE(port, static_cast<unsigned short>(1023));
 }
 
 void TestPrivilegedPorts::parseRejectsMalformedSpecs()
@@ -64,6 +78,15 @@ void TestPrivilegedPorts::parseRejectsMalformedSpecs()
                                         nullptr));
     QVERIFY(!PrivilegedPorts::ParseSpec(QStringLiteral("udp: 162"), nullptr,
                                         nullptr));
+
+    QVERIFY(!PrivilegedPorts::ParseSpec(
+        QStringLiteral("udp:127.0.0.1:0"), nullptr, nullptr));
+    QVERIFY(!PrivilegedPorts::ParseSpec(
+        QStringLiteral("udp:127.0.0.1"), nullptr, nullptr));
+    QVERIFY(!PrivilegedPorts::ParseSpec(
+        QStringLiteral("udp6:[]:162"), nullptr, nullptr));
+    QVERIFY(!PrivilegedPorts::ParseSpec(
+        QStringLiteral("udp6:::1:162"), nullptr, nullptr));
 }
 
 void TestPrivilegedPorts::privilegedRangeIsBelow1024()
@@ -73,6 +96,11 @@ void TestPrivilegedPorts::privilegedRangeIsBelow1024()
     QVERIFY(!PrivilegedPorts::SpecIsPrivileged(QStringLiteral("udp:1024")));
     QVERIFY(!PrivilegedPorts::SpecIsPrivileged(QStringLiteral("udp6:10162")));
     QVERIFY(!PrivilegedPorts::SpecIsPrivileged(QStringLiteral("bogus")));
+
+    QVERIFY(PrivilegedPorts::SpecIsPrivileged(
+        QStringLiteral("udp:127.0.0.1:162")));
+    QVERIFY(PrivilegedPorts::SpecIsPrivileged(
+        QStringLiteral("udp6:[::1]:1023")));
 }
 
 void TestPrivilegedPorts::nonPrivilegedSpecsNeedNoHelper()

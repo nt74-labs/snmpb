@@ -22,7 +22,8 @@ namespace SnmpB
 {
 namespace PrivilegedPorts
 {
-/* Parse a trap listener spec ("udp:162" or "udp6:162").  True when the
+/* Parse a trap listener spec ("udp:162", "udp:ADDR:162", "udp6:162" or
+ * "udp6:[ADDR]:162").  True when the
  * spelling is one the trap receiver accepts and the port is 1..65535. */
 bool ParseSpec(const QString &spec, bool *ipv6, unsigned short *port);
 

@@ -4485,6 +4485,16 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <translation>Αριθμός θύρας IPv6</translation>
     </message>
     <message>
+        <location filename="../preferences.ui" line="435" />
+        <source>Listen address</source>
+        <translation>Διεύθυνση ακρόασης</translation>
+    </message>
+    <message>
+        <location filename="../preferences.ui" line="443" />
+        <source>All interfaces</source>
+        <translation>Όλες οι διεπαφές</translation>
+    </message>
+    <message>
         <location filename="../preferences.ui" line="439" />
         <source>Display</source>
         <translation>Εμφάνιση</translation>

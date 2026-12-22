@@ -10,6 +10,9 @@
 #include <QFileDialog>
 #include <QGuiApplication>
 #include <QScreen>
+#include <QNetworkInterface>
+#include <QHostAddress>
+#include <QComboBox>
 
 #include "agent.h"
 #include "apppaths.h"
@@ -39,6 +42,27 @@
 
 #define STANDARD_TRAP_PORT       162
 
+namespace
+{
+QStringList TrapBindAddresses()
+{
+    QStringList addresses;
+    const QList<QNetworkInterface> interfaces = QNetworkInterface::allInterfaces();
+    for (const QNetworkInterface &iface : interfaces) {
+        if (!(iface.flags() & QNetworkInterface::IsUp))
+            continue;
+        const QList<QNetworkAddressEntry> entries = iface.addressEntries();
+        for (const QNetworkAddressEntry &entry : entries) {
+            const QString address = entry.ip().toString();
+            if (!address.isEmpty() && !addresses.contains(address))
+                addresses << address;
+        }
+    }
+    addresses.sort();
+    return addresses;
+}
+}
+
 
 Preferences::Preferences(Snmpb *snmpb)
 {
@@ -59,6 +83,7 @@ Preferences::Preferences(Snmpb *snmpb)
     // boxes' 1..65535 so a bad value cannot disable the receiver silently.
     trapport4 = qBound(1, settings.value("trapport4", 162).toInt(), 65535);
     trapport6 = qBound(1, settings.value("trapport6", 162).toInt(), 65535);
+    trapbindaddress = settings.value("trapbindaddress").toString();
     trapcommandenabled = settings.value("trapcommandenabled", false).toBool();
     trapcommand = settings.value("trapcommand").toString();
 }
@@ -75,6 +100,16 @@ void Preferences::Init()
     p = new Ui_Preferences();
     pw = new QDialog(s->MainWindow());
     p->setupUi(pw);
+    p->TrapBindAddress->addItem(tr("All interfaces"), QString());
+    for (const QString &address : TrapBindAddresses())
+        p->TrapBindAddress->addItem(address, address);
+    const int bindIndex = p->TrapBindAddress->findData(trapbindaddress);
+    if (bindIndex < 0 && !trapbindaddress.isEmpty()) {
+        p->TrapBindAddress->addItem(trapbindaddress, trapbindaddress);
+        p->TrapBindAddress->setCurrentIndex(p->TrapBindAddress->count() - 1);
+    } else {
+        p->TrapBindAddress->setCurrentIndex(bindIndex < 0 ? 0 : bindIndex);
+    }
 
     // Set some properties for the Preferences TreeView
     p->PreferencesTree->header()->hide();
@@ -101,6 +136,11 @@ void Preferences::Init()
             this, &Preferences::SetTrapPort);
     connect(p->TrapPort6, &QSpinBox::valueChanged,
             this, &Preferences::SetTrapPort6);
+    connect(p->TrapBindAddress, &QComboBox::currentIndexChanged,
+            this, [this](int index) {
+                trapbindaddress =
+                    p->TrapBindAddress->itemData(index).toString();
+            });
     connect(p->EnableIPv4, &QCheckBox::toggled,
             this, &Preferences::SetEnableIPv4);
     connect(p->EnableIPv6, &QCheckBox::toggled,
@@ -212,7 +252,9 @@ void Preferences::Execute ()
         // The keys are read with the same names Save() writes.
         const bool portsChanged =
             trapport4 != settings.value("network/trapport4", 162).toInt() ||
-            trapport6 != settings.value("network/trapport6", 162).toInt();
+            trapport6 != settings.value("network/trapport6", 162).toInt() ||
+            trapbindaddress !=
+                settings.value("network/trapbindaddress").toString();
         const bool transportChanged =
             enableipv4 != settings.value("network/enableipv4", true).toBool() ||
             enableipv6 != settings.value("network/enableipv6", true).toBool();
@@ -297,6 +339,7 @@ bool Preferences::Save()
     // Save preferences
     settings.setValue("network/trapport4", trapport4);
     settings.setValue("network/trapport6", trapport6);
+    settings.setValue("network/trapbindaddress", trapbindaddress);
     settings.setValue("network/enableipv4", enableipv4);
     settings.setValue("network/enableipv6", enableipv6);
 
@@ -648,14 +691,31 @@ int Preferences::GetTrapPort6()
     return trapport6;
 }
 
+QString Preferences::GetTrapBindAddress()
+{
+    return trapbindaddress;
+}
+
 bool Preferences::ShouldListenStdTrapPort4()
 {
-    return enableipv4 && trapport4 == STANDARD_TRAP_PORT;
+    if (!enableipv4 || trapport4 != STANDARD_TRAP_PORT)
+        return false;
+    if (trapbindaddress.isEmpty())
+        return true;
+    QHostAddress address;
+    return address.setAddress(trapbindaddress) &&
+           address.protocol() == QAbstractSocket::IPv4Protocol;
 }
 
 bool Preferences::ShouldListenStdTrapPort6()
 {
-    return enableipv6 && trapport6 == STANDARD_TRAP_PORT;
+    if (!enableipv6 || trapport6 != STANDARD_TRAP_PORT)
+        return false;
+    if (trapbindaddress.isEmpty())
+        return true;
+    QHostAddress address;
+    return address.setAddress(trapbindaddress) &&
+           address.protocol() == QAbstractSocket::IPv6Protocol;
 }
 
 void Preferences::SaveCurrentProfile(QString &name, int proto)
@@ -678,6 +738,7 @@ PreferencesState Preferences::Snapshot() const
     PreferencesState state;
     state.trapport4 = trapport4;
     state.trapport6 = trapport6;
+    state.trapbindaddress = trapbindaddress;
     state.enableipv4 = enableipv4;
     state.enableipv6 = enableipv6;
     state.expandtrapbinding = expandtrapbinding;
@@ -694,6 +755,7 @@ void Preferences::Restore(const PreferencesState &state)
 {
     trapport4 = state.trapport4;
     trapport6 = state.trapport6;
+    trapbindaddress = state.trapbindaddress;
     enableipv4 = state.enableipv4;
     enableipv6 = state.enableipv6;
     expandtrapbinding = state.expandtrapbinding;
@@ -738,6 +800,9 @@ void Preferences::SelectedPreferences(QTreeWidgetItem * item, QTreeWidgetItem *)
 
         p->TrapPort->setValue(trapport4);
         p->TrapPort6->setValue(trapport6);
+        const int bindIndex =
+            p->TrapBindAddress->findData(trapbindaddress);
+        p->TrapBindAddress->setCurrentIndex(bindIndex < 0 ? 0 : bindIndex);
         p->ExpandTrapBinding->setCheckState(expandtrapbinding==true?Qt::Checked:Qt::Unchecked);
         p->ShowAgentName->setCheckState(showagentname==true?Qt::Checked:Qt::Unchecked);
         p->TrapCommandEnabled->setChecked(trapcommandenabled);
