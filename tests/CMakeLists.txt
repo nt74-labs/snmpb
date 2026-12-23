@@ -393,6 +393,15 @@ target_link_libraries(tst_devicesnapshot PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-devicesnapshot COMMAND tst_devicesnapshot)
 
+# Recording import: SnmpB CSV export and snapshot/result JSON.
+add_executable(tst_recordingimport unit/tst_recordingimport.cpp)
+target_link_libraries(tst_recordingimport PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+target_sources(tst_recordingimport PRIVATE ../app/recordingimport.cpp)
+target_include_directories(tst_recordingimport PRIVATE ../app)
+add_test(NAME unit-recordingimport COMMAND tst_recordingimport)
+
 # Varbind rendering: the engine's value/name layer against hand-built
 # varbinds and the shipped MIB tree (vbview.cpp).
 add_executable(tst_vbview unit/tst_vbview.cpp)

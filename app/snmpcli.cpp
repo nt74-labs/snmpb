@@ -16,6 +16,7 @@
 #include "agentsimresponderwire.h"
 #include "agentsimscenario.h"
 #include "devicesnapshot.h"
+#include "recordingimport.h"
 
 #include <algorithm>
 #include <QDateTime>
@@ -83,6 +84,7 @@ struct CliOptions
     QString after;
     QString csv;
     QString html;
+    QString recording;
 };
 
 struct Value
@@ -163,6 +165,7 @@ void Usage(FILE *out)
         "  --after <path>            compare: second snapshot JSON\n"
         "  --csv <path>              compare: write CSV report\n"
         "  --html <path>             compare: write HTML report\n"
+        "  --recording <path>        simulate: import CSV or JSON walk/table export\n"
         "  --strict                  verify-mib: warnings fail the parse\n"
         "  --lenient                 verify-mib: only errors fail (default)\n"
         "  --syntax                  verify-mib: include syntax/info diagnostics\n"
@@ -945,6 +948,23 @@ int RunScenarioCli(const CliOptions &opts)
     QString error;
     if (!AgentScenario::Parse(doc.object(), &scenario, &error))
         return ErrorResult(opts, error, QStringLiteral("scenario"), 2);
+    if (!opts.recording.isEmpty())
+    {
+        QVector<RecordingImport::Value> recorded;
+        if (!RecordingImport::LoadFile(opts.recording, &recorded, &error))
+            return ErrorResult(opts, error, QStringLiteral("recording"), 2);
+        QVector<AgentScenario::Override> combined;
+        for (const RecordingImport::Value &value : recorded)
+        {
+            AgentScenario::Override override;
+            override.oid = value.oid;
+            override.type = value.type;
+            override.value = value.value;
+            combined.append(override);
+        }
+        combined += scenario.overrides;
+        scenario.overrides = combined;
+    }
     QVector<AgentSim::ViewEntry> view;
     if (!BuildScenarioView(scenario, &view, &error))
         return ErrorResult(opts, error, QStringLiteral("scenario"), 2);
@@ -1520,6 +1540,12 @@ int RunSnmpCli(const QStringList &args)
         if (token == QLatin1String("--file"))
         {
             if (!need(&opts.file))
+                return UsageError(parseError);
+            continue;
+        }
+        if (token == QLatin1String("--recording"))
+        {
+            if (!need(&opts.recording))
                 return UsageError(parseError);
             continue;
         }

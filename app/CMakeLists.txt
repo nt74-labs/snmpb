@@ -124,6 +124,8 @@ set(GUI_SOURCES
     agentsimscenario.h
     devicesnapshot.cpp
     devicesnapshot.h
+    recordingimport.cpp
+    recordingimport.h
     varbinds.ui
     )
 

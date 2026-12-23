@@ -66,6 +66,8 @@ delay, outage, error status, reboot), sends scheduled \fBnotifications\fR
 (trap or inform), and evaluates \fBchecks\fR.  \fB\-\-report\fR writes a JSON
 report, \fB\-\-junit\fR writes JUnit XML, and the exit code is 0 when all
 checks pass, 1 when a check fails, and 2 for usage or file errors.
+\fB\-\-recording\fR imports a CSV walk export or snapshot/result JSON as the
+simulator's served values before applying scenario overrides.
 .PP
 \fBsnapshot\fR walks the standard system, interface, IP, TCP, UDP and host
 resource groups (or the OIDs given with \fB\-\-oid\fR) and writes a JSON
