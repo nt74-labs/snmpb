@@ -44,7 +44,7 @@ set_tests_properties(unit-mibdescribe PROPERTIES
 # mibindex.cpp and miblint.cpp are compiled in directly: neither is in
 # snmpb_mib (the backend library), and both are Qt-Core-only.
 add_executable(tst_mibindex unit/tst_mibindex.cpp
-    ../app/mibindex.cpp ../app/miblint.cpp)
+    ../app/mibindex.cpp ../app/miblint.cpp ../app/mibencoding.cpp)
 target_include_directories(tst_mibindex PRIVATE ../app)
 target_link_libraries(tst_mibindex PRIVATE
     Qt6::Test
@@ -371,6 +371,17 @@ target_compile_definitions(tst_mibbackend PRIVATE
     SNMPB_TEST_APPLICATION="$<TARGET_FILE:snmpb>"
     SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
 add_test(NAME unit-mibbackend COMMAND tst_mibbackend)
+
+# MIB source encodings: UTF-8, UTF-8 BOM, UTF-16 LE/BE and ISO-8859-1,
+# through the decoder and the real backend.
+add_executable(tst_mibencoding unit/tst_mibencoding.cpp)
+target_link_libraries(tst_mibencoding PRIVATE
+    Qt6::Test
+    snmpb_mib
+    SnmpB::warnings)
+target_compile_definitions(tst_mibencoding PRIVATE
+    SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
+add_test(NAME unit-mibencoding COMMAND tst_mibencoding)
 
 # Varbind rendering: the engine's value/name layer against hand-built
 # varbinds and the shipped MIB tree (vbview.cpp).

@@ -4,6 +4,7 @@
 #include "mibindex.h"
 
 #include "miblint.h"
+#include "mibencoding.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -117,8 +118,9 @@ MibIndexEntry MibIndex::Probe(const QString &path)
     file.close();
 
     // MIB files are ASCII or Latin-1 in practice; anything else in the header
-    // (UTF-8 descriptions) still decodes well enough for the regexes below.
-    const QString text = WithoutComments(QString::fromLatin1(raw));
+    // MIB files are ASCII, Latin-1, UTF-8 or UTF-16; decode the header
+    // before matching declarations.
+    const QString text = WithoutComments(MibEncoding::DecodeText(raw));
 
     const QRegularExpressionMatch defsMatch = MibDefinitionsRegex().match(text);
     if (!defsMatch.hasMatch())

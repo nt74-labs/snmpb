@@ -68,6 +68,7 @@
 //    touch the MIB at all; keeping it that way is a requirement, not a detail.
 
 #include "mibbackend.h"
+#include "mibencoding.h"
 #include "valueformatter.h"
 
 #include <net-snmp/net-snmp-config.h>
@@ -85,6 +86,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
+#include <QTemporaryFile>
 #include <QRegularExpression>
 #include <QSet>
 
@@ -701,10 +703,10 @@ private:
     void ReadHeader()
     {
         QFile file(path_);
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        if (!file.open(QIODevice::ReadOnly))
             return;
 
-        const QString text = QString::fromUtf8(file.read(1024 * 1024));
+        const QString text = MibEncoding::DecodeText(file.read(1024 * 1024));
 
         static const QRegularExpression org(
             QStringLiteral("ORGANIZATION\\s*\"([\\s\\S]*?)\""));
@@ -904,6 +906,8 @@ public:
         siblings_.clear();
         module_nodes_.clear();
         paths_.clear();
+        path_aliases_.clear();
+        loadingParsePath_.clear();
 
         // The "already built" markers must go with the data they describe.
         // They are keyed by `struct tree` pointers, and net-snmp reuses those
@@ -968,35 +972,93 @@ public:
         loading_ = true;
         reportedError_ = false;
 
-        QString loaded;
+        auto loadFile = [&](const QString &originalPath) -> QString {
+            QByteArray raw;
+            {
+                QFile file(originalPath);
+                if (file.open(QIODevice::ReadOnly))
+                    raw = file.readAll();
+            }
 
-        if (looks_like_file)
-        {
-            const QByteArray path = nameOrFile.toLocal8Bit();
-            loadingPath_ = nameOrFile;
+            QString parsePath = originalPath;
+            QTemporaryFile temp(QDir::tempPath() +
+                                QStringLiteral("/snmpb-mib-XXXXXX.mib"));
+            if (!raw.isEmpty())
+            {
+                const QByteArray utf8 = MibEncoding::ToUtf8(raw);
+                if (utf8 != raw && temp.open())
+                {
+                    temp.write(utf8);
+                    temp.flush();
+                    temp.close();
+                    parsePath = temp.fileName();
+                    path_aliases_.insert(QDir::cleanPath(parsePath),
+                                         originalPath);
+                }
+            }
+
+            loadingPath_ = originalPath;
+            loadingParsePath_ = parsePath == originalPath ? QString() : parsePath;
             const int before = get_mib_parse_error_count();
-            const bool ok = read_mib(path.constData()) != nullptr;
+            const bool ok = read_mib(
+                QFile::encodeName(parsePath).constData()) != nullptr;
             const int errors = get_mib_parse_error_count() - before;
             if (handler_ && !reportedError_ && errors > 0)
             {
                 MibError error;
-                error.path = nameOrFile;
+                error.path = originalPath;
                 error.message =
                     QStringLiteral("The MIB compiler reported %1 parse "
                                    "error(s) reading this file.").arg(errors);
                 Deliver(error);
             }
             loadingPath_.clear();
-            if (ok)
-                loaded = ModuleNameForFile(nameOrFile);
+            loadingParsePath_.clear();
+            if (!ok)
+                return QString();
+            return ModuleNameForFile(parsePath);
+        };
+
+        QString loaded;
+
+        if (looks_like_file)
+        {
+            loaded = loadFile(nameOrFile);
         }
         else
         {
-            const QByteArray name = nameOrFile.toLocal8Bit();
-            netsnmp_read_module(name.constData());
+            // A module name is resolved against the configured directories
+            // first, so a non-UTF-8 vendor file can be normalised before the
+            // compiler sees it. The library's own search stays as a fallback
+            // for files whose name differs from their module declaration.
+            QString candidate;
+            for (const QString &path : paths_)
+            {
+                for (const QString &suffix : {QString(), QStringLiteral(".mib"),
+                                              QStringLiteral(".txt"),
+                                              QStringLiteral(".my")})
+                {
+                    const QFileInfo file(QDir(path).filePath(nameOrFile + suffix));
+                    if (file.exists() && file.isFile())
+                    {
+                        candidate = file.absoluteFilePath();
+                        break;
+                    }
+                }
+                if (!candidate.isEmpty())
+                    break;
+            }
+            if (!candidate.isEmpty())
+                loaded = loadFile(candidate);
 
-            if (which_module(name.constData()) >= 0)
-                loaded = nameOrFile;
+            if (loaded.isEmpty())
+            {
+                const QByteArray name = nameOrFile.toLocal8Bit();
+                netsnmp_read_module(name.constData());
+
+                if (which_module(name.constData()) >= 0)
+                    loaded = nameOrFile;
+            }
         }
 
         loading_ = false;
@@ -1336,7 +1398,11 @@ private:
             severity = 4;
 
         error.severity = severity;
-        error.message = QString::fromUtf8(message).trimmed();
+        QString messageText = QString::fromUtf8(message).trimmed();
+        if (!loadingParsePath_.isEmpty() &&
+            loadingParsePath_ != loadingPath_)
+            messageText.replace(loadingParsePath_, loadingPath_);
+        error.message = messageText;
         Deliver(error);
     }
 
@@ -1476,8 +1542,13 @@ private:
         if (!raw)
             return nullptr;
 
+        QString modulePath = FromChar(raw->file);
+        const auto alias =
+            path_aliases_.constFind(QDir::cleanPath(modulePath));
+        if (alias != path_aliases_.constEnd())
+            modulePath = alias.value();
         auto *module = new NetSnmpModuleInfo(
-            modid, FromChar(raw->name), FromChar(raw->file));
+            modid, FromChar(raw->name), modulePath);
         modules_.insert(modid, module);
 
         QStringList imports;
@@ -1662,6 +1733,8 @@ private:
 
     bool reportedError_ = false;
     QString loadingPath_;
+    QString loadingParsePath_;
+    QHash<QString, QString> path_aliases_;
     QList<netsnmp_log_handler *> logHandlers_;
     QStringList paths_;
 

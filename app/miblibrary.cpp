@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "miblibrary.h"
-
+#include "mibencoding.h"
 #include <QCheckBox>
 #include <QCoreApplication>
 #include <QDesktopServices>
@@ -706,7 +706,7 @@ void MibLibrary::RepairSelected()
                                  .arg(path, file.errorString()));
         return;
     }
-    const QString input = QString::fromUtf8(file.readAll());
+    const QString input = MibEncoding::DecodeText(file.readAll());
     file.close();
 
     const MibRepair::Result result = MibRepair::RepairText(input);

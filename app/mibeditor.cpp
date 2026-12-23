@@ -17,6 +17,7 @@
 #include "mibeditor.h"
 #include "apppaths.h"
 #include "detailstyle.h"
+#include "mibencoding.h"
 #include "mibverify.h"
 #include "mibindex.h"
 #include "miblint.h"
@@ -660,11 +661,7 @@ void MibEditor::MibFileOpen(QString fileName)
         if (file.open(QIODevice::ReadOnly))
         {
             const QByteArray bytes = file.readAll();
-            QString text = QString::fromUtf8(bytes);
-            // Latin-1 vendor MIBs are common; without a fallback the
-            // replacement characters would be saved back over the file.
-            if (text.contains(QChar::ReplacementCharacter))
-                text = QString::fromLatin1(bytes);
+            const QString text = MibEncoding::DecodeText(bytes);
             s->MainUI()->MIBFile->setPlainText(text);
             SetCurrentFileName(fileName);
             s->MainUI()->MIBFile->moveCursor(QTextCursor::Start);

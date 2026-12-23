@@ -172,6 +172,8 @@ set(SNMPB_MIB_SOURCES
     mibdescribe.cpp
     mibdescribe.h
     netsnmp_backend.cpp
+    mibencoding.cpp
+    mibencoding.h
     )
 
 add_library(snmpb_mib STATIC ${SNMPB_MIB_SOURCES})
