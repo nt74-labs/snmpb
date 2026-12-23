@@ -14,6 +14,7 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QPixmap>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QSettings>
@@ -364,6 +365,9 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
     m_export = new QPushButton(tr("&Export…"), this);
     m_export->setToolTip(tr("Write the selected poll's samples to a CSV "
                             "file"));
+    m_export_graph = new QPushButton(tr("Export PNG…"), this);
+    m_export_graph->setToolTip(tr("Write the selected poll's graph to a PNG "
+                                  "image"));
 
     m_list = new QTreeWidget(this);
     m_list->setColumnCount(4);
@@ -424,6 +428,7 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
     buttons->addWidget(m_startstop);
     buttons->addWidget(m_remove);
     buttons->addWidget(m_export);
+    buttons->addWidget(m_export_graph);
     buttons->addStretch(1);
 
     auto *detail = new QSplitter(Qt::Vertical, this);
@@ -459,6 +464,8 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
             &PollPanel::toggleRunning);
     connect(m_remove, &QPushButton::clicked, this, &PollPanel::removeSelected);
     connect(m_export, &QPushButton::clicked, this, &PollPanel::exportSelected);
+    connect(m_export_graph, &QPushButton::clicked, this,
+            &PollPanel::exportGraph);
 
     connect(m_list, &QTreeWidget::itemSelectionChanged, this,
             &PollPanel::selectionChanged);
@@ -537,6 +544,7 @@ void PollPanel::updateButtons()
     m_startstop->setEnabled(selected);
     m_remove->setEnabled(selected);
     m_export->setEnabled(selected);
+    m_export_graph->setEnabled(selected);
 
     if (selected)
     {
@@ -983,6 +991,53 @@ void PollPanel::exportSelected()
     }
 
     setStatus(tr("Exported %1 samples to %2.").arg(rows.size()).arg(path));
+}
+
+void PollPanel::exportGraph()
+{
+    const int row = selectedRow();
+    if (row < 0)
+        return;
+
+    const Poll &poll = m_store.polls().at(row);
+    bool any = false;
+    for (const PollSeries &series : poll.series)
+    {
+        if (!series.samples.isEmpty())
+        {
+            any = true;
+            break;
+        }
+    }
+    if (!any)
+    {
+        setStatus(tr("%1 has no samples yet. Start the poll and export "
+                     "after it has run.").arg(poll.name), true);
+        return;
+    }
+
+    const QString suggested =
+        QStringLiteral("snmpb-poll-%1.png").arg(poll.name.toLower()
+            .replace(QRegularExpression(QStringLiteral("[^a-z0-9]+")),
+                     QStringLiteral("-"))
+            .remove(QRegularExpression(QStringLiteral("^-+|-+$"))));
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Export poll graph"), AppPaths::ExportFilePath(suggested),
+        tr("PNG images (*.png);;All files (*)"));
+    if (path.isEmpty())
+        return;
+
+    QString target = path;
+    if (QFileInfo(target).suffix().isEmpty())
+        target += QStringLiteral(".png");
+
+    const QPixmap pixmap = m_chart->grab();
+    if (pixmap.isNull() || !pixmap.save(target, "PNG"))
+    {
+        setStatus(tr("Could not write %1.").arg(target), true);
+        return;
+    }
+    setStatus(tr("Exported graph to %1.").arg(target));
 }
 
 void PollPanel::setStatus(const QString &text, bool error)

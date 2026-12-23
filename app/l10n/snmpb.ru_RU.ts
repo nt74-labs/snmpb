@@ -4459,6 +4459,30 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported %1 samples to %2.</source>
         <translation>Экспортировано выборок: %1 в %2.</translation>
     </message>
+    <message>
+        <source>Export PNG…</source>
+        <translation>Экспорт PNG…</translation>
+    </message>
+    <message>
+        <source>Write the selected poll's graph to a PNG image</source>
+        <translation>Сохранить график выбранного опроса как PNG-изображение</translation>
+    </message>
+    <message>
+        <source>Export poll graph</source>
+        <translation>Экспорт графика опроса</translation>
+    </message>
+    <message>
+        <source>PNG images (*.png);;All files (*)</source>
+        <translation>Изображения PNG (*.png);;Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>Could not write %1.</source>
+        <translation>Не удалось записать %1.</translation>
+    </message>
+    <message>
+        <source>Exported graph to %1.</source>
+        <translation>График экспортирован в %1.</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

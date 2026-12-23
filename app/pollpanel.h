@@ -54,6 +54,7 @@ public slots:
     void removeSelected();
     void toggleRunning();
     void exportSelected();
+    void exportGraph();
 
     // Re-renders the chart and the statistics for the selected poll. Called
     // after every refresh tick, on selection changes, and when the MIB
@@ -85,6 +86,7 @@ private:
     QPushButton *m_startstop;
     QPushButton *m_remove;
     QPushButton *m_export;
+    QPushButton *m_export_graph;
     TimeSeriesChart *m_chart;
     QTableWidget *m_stats;
     QLabel *m_status;

@@ -4435,6 +4435,30 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported %1 samples to %2.</source>
         <translation>已将 %1 个样本导出到 %2。</translation>
     </message>
+    <message>
+        <source>Export PNG…</source>
+        <translation>导出 PNG…</translation>
+    </message>
+    <message>
+        <source>Write the selected poll's graph to a PNG image</source>
+        <translation>将所选轮询的图表保存为 PNG 图像</translation>
+    </message>
+    <message>
+        <source>Export poll graph</source>
+        <translation>导出轮询图表</translation>
+    </message>
+    <message>
+        <source>PNG images (*.png);;All files (*)</source>
+        <translation>PNG 图像 (*.png);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Could not write %1.</source>
+        <translation>无法写入 %1。</translation>
+    </message>
+    <message>
+        <source>Exported graph to %1.</source>
+        <translation>图表已导出到 %1。</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

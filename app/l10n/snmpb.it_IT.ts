@@ -4447,6 +4447,30 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
         <source>Exported %1 samples to %2.</source>
         <translation>Esportati %1 campioni in %2.</translation>
     </message>
+    <message>
+        <source>Export PNG…</source>
+        <translation>Esporta PNG…</translation>
+    </message>
+    <message>
+        <source>Write the selected poll's graph to a PNG image</source>
+        <translation>Salva il grafico del sondaggio selezionato come immagine PNG</translation>
+    </message>
+    <message>
+        <source>Export poll graph</source>
+        <translation>Esporta grafico sondaggio</translation>
+    </message>
+    <message>
+        <source>PNG images (*.png);;All files (*)</source>
+        <translation>Immagini PNG (*.png);;Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>Could not write %1.</source>
+        <translation>Impossibile scrivere %1.</translation>
+    </message>
+    <message>
+        <source>Exported graph to %1.</source>
+        <translation>Grafico esportato in %1.</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

@@ -4447,6 +4447,30 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported %1 samples to %2.</source>
         <translation>Εξήχθησαν %1 δείγματα στο %2.</translation>
     </message>
+    <message>
+        <source>Export PNG…</source>
+        <translation>Εξαγωγή PNG…</translation>
+    </message>
+    <message>
+        <source>Write the selected poll's graph to a PNG image</source>
+        <translation>Αποθήκευση του γραφήματος της επιλεγμένης δημοσκόπησης ως εικόνα PNG</translation>
+    </message>
+    <message>
+        <source>Export poll graph</source>
+        <translation>Εξαγωγή γραφήματος δημοσκόπησης</translation>
+    </message>
+    <message>
+        <source>PNG images (*.png);;All files (*)</source>
+        <translation>Εικόνες PNG (*.png);;Όλα τα αρχεία (*)</translation>
+    </message>
+    <message>
+        <source>Could not write %1.</source>
+        <translation>Δεν ήταν δυνατή η εγγραφή του %1.</translation>
+    </message>
+    <message>
+        <source>Exported graph to %1.</source>
+        <translation>Το γράφημα εξήχθη στο %1.</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

@@ -4447,6 +4447,30 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported %1 samples to %2.</source>
         <translation>Se han exportado %1 muestras a %2.</translation>
     </message>
+    <message>
+        <source>Export PNG…</source>
+        <translation>Exportar PNG…</translation>
+    </message>
+    <message>
+        <source>Write the selected poll's graph to a PNG image</source>
+        <translation>Guardar el gráfico de la encuesta seleccionada como imagen PNG</translation>
+    </message>
+    <message>
+        <source>Export poll graph</source>
+        <translation>Exportar gráfico de encuesta</translation>
+    </message>
+    <message>
+        <source>PNG images (*.png);;All files (*)</source>
+        <translation>Imágenes PNG (*.png);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Could not write %1.</source>
+        <translation>No se pudo escribir %1.</translation>
+    </message>
+    <message>
+        <source>Exported graph to %1.</source>
+        <translation>Gráfico exportado a %1.</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

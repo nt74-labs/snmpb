@@ -4447,6 +4447,30 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
         <source>Exported %1 samples to %2.</source>
         <translation>Exporterade %1 mätvärden till %2.</translation>
     </message>
+    <message>
+        <source>Export PNG…</source>
+        <translation>Exportera PNG…</translation>
+    </message>
+    <message>
+        <source>Write the selected poll's graph to a PNG image</source>
+        <translation>Skriv den valda polleningsgrafen till en PNG-bild</translation>
+    </message>
+    <message>
+        <source>Export poll graph</source>
+        <translation>Exportera pollgraf</translation>
+    </message>
+    <message>
+        <source>PNG images (*.png);;All files (*)</source>
+        <translation>PNG-bilder (*.png);;Alla filer (*)</translation>
+    </message>
+    <message>
+        <source>Could not write %1.</source>
+        <translation>Kunde inte skriva %1.</translation>
+    </message>
+    <message>
+        <source>Exported graph to %1.</source>
+        <translation>Exporterade grafen till %1.</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>
