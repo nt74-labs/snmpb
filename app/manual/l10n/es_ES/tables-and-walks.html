@@ -90,5 +90,7 @@ instancia.</p>
 <p>La página Vista de tabla tiene los botones Actualizar y Rotar. Actualizar vuelve a leer la tabla actual del agente; Rotar gira la tabla 90 grados, mostrando cada columna como una fila y cada instancia como una columna, con los nombres de columna en el encabezado de fila. Pulse Rotar de nuevo para restaurar el diseño normal.</p>
 
 <p>Haga clic con el botón derecho en una celda de Vista de tabla y elija Establecer… para cambiar el valor de esa celda mediante el diálogo SNMP SET normal. El OID y la sintaxis de la celda proceden de la lectura de la tabla, y el diálogo usa el mismo analizador que una fila de resultados.</p>
+
+<p>Si la tabla tiene una columna RowStatus o EntryStatus, haga clic con el botón derecho para abrir Crear fila… o Eliminar fila…. Crear fila pide el sufijo numérico de instancia (por ejemplo 7 o 1.2), lo valida y establece la columna RowStatus en createAndGo(4); Eliminar fila confirma y establece la columna RowStatus de esa fila en destroy(6). Actualice la tabla después para ver las nuevas filas del agente.</p>
 </body>
 </html>

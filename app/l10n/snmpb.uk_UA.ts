@@ -5796,6 +5796,38 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Rotate the table by 90 degrees</source>
         <translation>Повернути таблицю на 90 градусів</translation>
     </message>
+    <message>
+        <source>Create Row…</source>
+        <translation>Створити рядок…</translation>
+    </message>
+    <message>
+        <source>Delete Row…</source>
+        <translation>Видалити рядок…</translation>
+    </message>
+    <message>
+        <source>Create Row</source>
+        <translation>Створити рядок</translation>
+    </message>
+    <message>
+        <source>Delete Row</source>
+        <translation>Видалити рядок</translation>
+    </message>
+    <message>
+        <source>Row index instance (dotted numeric):</source>
+        <translation>Індекс екземпляра рядка (числовий з крапками):</translation>
+    </message>
+    <message>
+        <source>Invalid row index instance. Use dotted numeric arcs such as 7 or 1.2.</source>
+        <translation>Неприпустимий індекс екземпляра рядка. Використовуйте числові дуги з крапками, наприклад 7 або 1.2.</translation>
+    </message>
+    <message>
+        <source>Set %1 to createAndGo(4) for instance %2?</source>
+        <translation>Встановити %1 у createAndGo(4) для екземпляра %2?</translation>
+    </message>
+    <message>
+        <source>Set %1 to destroy(6) for instance %2?</source>
+        <translation>Встановити %1 у destroy(6) для екземпляра %2?</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

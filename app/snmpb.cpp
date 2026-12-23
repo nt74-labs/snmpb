@@ -335,6 +335,8 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             agent, &Agent::SetFrom);
     connect(w.Query, &QueryView::setValueRequested,
             agent, &Agent::SetFromValue);
+    connect(w.Query, &QueryView::rowStatusRequested,
+            agent, &Agent::SetRowStatus);
 
     // Selecting a node fills the OID field with the address a GET can use: a
     // scalar gets its .0 instance. iReasoning does the same, and it is what

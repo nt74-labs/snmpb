@@ -2116,6 +2116,15 @@ void Agent::SetFromValue(const QString& oid, int syntax, const QString& value)
     }
 }
 
+void Agent::SetRowStatus(const QString& oid, int value)
+{
+    SnmpB::EngineVb vb;
+    vb.oid = oid;
+    vb.syntax = SyntaxTags::Int32;
+    vb.signedValue = value;
+    Set(QVector<SnmpB::EngineVb>{vb});
+}
+
 void Agent::Stop()
 {
     stop = true;
@@ -2174,14 +2183,31 @@ void Agent::TableViewFrom(const QString& oid)
        rebuild freed. */
     QStringList columns;
     QStringList column_oids;
+    QString row_status_oid;
     for (const MibNodeInfo *node = mib->Child(pnode); node != nullptr;
          node = mib->Sibling(node))
     {
         columns << node->Name();
         column_oids << node->OidString();
+        const MibTypeInfo *type = node->Type();
+        if (type && type->IsImplicit())
+        {
+            if (const MibTypeInfo *parent = mib->ParentType(type))
+                type = parent;
+        }
+        if (type)
+        {
+            const QString type_name = type->Name();
+            if (type_name.compare(QLatin1String("RowStatus"),
+                                  Qt::CaseInsensitive) == 0 ||
+                type_name.compare(QLatin1String("EntryStatus"),
+                                  Qt::CaseInsensitive) == 0)
+                row_status_oid = node->OidString();
+        }
     }
 
     table->setTableOid(oid);
+    table->setRowStatusOid(row_status_oid);
     table->beginTable(tr("Instance"), columns);
     table->setStatus(tr("Collecting table objects…"));
 

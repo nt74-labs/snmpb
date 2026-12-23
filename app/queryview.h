@@ -87,6 +87,7 @@ signals:
     void setValueRequested(const QString &oid, int syntax,
                            const QString &value);
     void tableRequested(const QString &oid);
+    void rowStatusRequested(const QString &oid, int value);
     void stopRequested();
 
     // The selected result row carries an OID. The operation bar follows it, so

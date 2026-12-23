@@ -361,6 +361,7 @@ public slots:
     // SET with the value editor prefilled. Used by the result row inspector:
     // the value on screen is the one the user is about to change.
     void SetFromValue(const QString& oid, int syntax, const QString& value);
+    void SetRowStatus(const QString& oid, int value);
     void Stop();
     void TableViewFrom(const QString& oid);
     // The varbinds dialog is owned here; the MIB tree and the Tools menu

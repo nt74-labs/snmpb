@@ -5784,6 +5784,38 @@ Utilisez Ajouter pour choisir un répertoire ou saisissez le chemin complet (par
         <source>Rotate the table by 90 degrees</source>
         <translation>Pivoter le tableau de 90 degrés</translation>
     </message>
+    <message>
+        <source>Create Row…</source>
+        <translation>Créer une ligne…</translation>
+    </message>
+    <message>
+        <source>Delete Row…</source>
+        <translation>Supprimer la ligne…</translation>
+    </message>
+    <message>
+        <source>Create Row</source>
+        <translation>Créer une ligne</translation>
+    </message>
+    <message>
+        <source>Delete Row</source>
+        <translation>Supprimer la ligne</translation>
+    </message>
+    <message>
+        <source>Row index instance (dotted numeric):</source>
+        <translation>Instance d'index de ligne (numérique pointée) :</translation>
+    </message>
+    <message>
+        <source>Invalid row index instance. Use dotted numeric arcs such as 7 or 1.2.</source>
+        <translation>Instance d'index de ligne non valide. Utilisez des arcs numériques pointés, par exemple 7 ou 1.2.</translation>
+    </message>
+    <message>
+        <source>Set %1 to createAndGo(4) for instance %2?</source>
+        <translation>Définir %1 sur createAndGo(4) pour l'instance %2 ?</translation>
+    </message>
+    <message>
+        <source>Set %1 to destroy(6) for instance %2?</source>
+        <translation>Définir %1 sur destroy(6) pour l'instance %2 ?</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

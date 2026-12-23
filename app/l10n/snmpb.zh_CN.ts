@@ -5772,6 +5772,38 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Rotate the table by 90 degrees</source>
         <translation>将表格旋转 90 度</translation>
     </message>
+    <message>
+        <source>Create Row…</source>
+        <translation>创建行…</translation>
+    </message>
+    <message>
+        <source>Delete Row…</source>
+        <translation>删除行…</translation>
+    </message>
+    <message>
+        <source>Create Row</source>
+        <translation>创建行</translation>
+    </message>
+    <message>
+        <source>Delete Row</source>
+        <translation>删除行</translation>
+    </message>
+    <message>
+        <source>Row index instance (dotted numeric):</source>
+        <translation>行索引实例（点分数字）：</translation>
+    </message>
+    <message>
+        <source>Invalid row index instance. Use dotted numeric arcs such as 7 or 1.2.</source>
+        <translation>无效的行索引实例。请使用点分数字弧段，例如 7 或 1.2。</translation>
+    </message>
+    <message>
+        <source>Set %1 to createAndGo(4) for instance %2?</source>
+        <translation>将 %1 设置为 createAndGo(4) 用于实例 %2？</translation>
+    </message>
+    <message>
+        <source>Set %1 to destroy(6) for instance %2?</source>
+        <translation>将 %1 设置为 destroy(6) 用于实例 %2？</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

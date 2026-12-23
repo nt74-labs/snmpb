@@ -24,6 +24,8 @@
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
+#include <QInputDialog>
+#include <QMessageBox>
 #include <QMenu>
 #include <QPainter>
 #include <QPushButton>
@@ -41,6 +43,26 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+
+namespace
+{
+bool ValidInstanceSuffix(const QString &text)
+{
+    if (text.isEmpty())
+        return false;
+    const QStringList parts = text.split(QLatin1Char('.'));
+    for (const QString &part : parts)
+    {
+        bool ok = false;
+        if (part.isEmpty())
+            return false;
+        part.toUInt(&ok, 10);
+        if (!ok)
+            return false;
+    }
+    return true;
+}
+}
 
 // Painter-side formatting lives in viewdelegate.h, shared with the watch
 // panel so the two grids cannot drift into two fonts, two error reds and two
@@ -759,6 +781,7 @@ void QueryView::tableContextMenu(const QPoint &position)
     int cell_syntax = 0;
     QByteArray cell_raw;
     QString cell_value;
+    QString cell_instance;
     if (view == m_table_view)
     {
         const QModelIndex source = m_table_proxy->mapToSource(index);
@@ -768,6 +791,8 @@ void QueryView::tableContextMenu(const QPoint &position)
             cell_syntax = m_table->cellSyntax(source.row(), source.column());
             cell_raw = m_table->cellRaw(source.row(), source.column());
             cell_value = source.data(Qt::DisplayRole).toString();
+            cell_instance = m_table->rowInstance(source.row(),
+                                                 source.column());
         }
     }
     const bool has_table_cell = !cell_oid.isEmpty() && cell_syntax != 0;
@@ -786,6 +811,8 @@ void QueryView::tableContextMenu(const QPoint &position)
     QAction *set_oid = nullptr;
     QAction *watch_oid = nullptr;
     QAction *table_set = nullptr;
+    QAction *create_row = nullptr;
+    QAction *delete_row = nullptr;
 
     if (operational)
     {
@@ -803,6 +830,13 @@ void QueryView::tableContextMenu(const QPoint &position)
     else if (has_table_cell)
     {
         table_set = menu.addAction(tr("Set…"));
+        menu.addSeparator();
+    }
+    if (view == m_table_view && !m_table->rowStatusOid().isEmpty())
+    {
+        create_row = menu.addAction(tr("Create Row…"));
+        delete_row = menu.addAction(tr("Delete Row…"));
+        delete_row->setEnabled(!cell_instance.isEmpty());
         menu.addSeparator();
     }
 
@@ -852,6 +886,41 @@ void QueryView::tableContextMenu(const QPoint &position)
                            QString::fromLatin1(cell_raw.toHex())
                      : cell_value;
         emit setValueRequested(cell_oid, cell_syntax, initial);
+    }
+    else if (chosen == create_row)
+    {
+        bool ok = false;
+        const QString suffix = QInputDialog::getText(
+            this, tr("Create Row"),
+            tr("Row index instance (dotted numeric):"),
+            QLineEdit::Normal, QString(), &ok).trimmed();
+        if (!ok)
+            return;
+        if (!ValidInstanceSuffix(suffix))
+        {
+            QMessageBox::warning(
+                this, tr("Create Row"),
+                tr("Invalid row index instance. Use dotted numeric arcs "
+                   "such as 7 or 1.2."));
+            return;
+        }
+        if (QMessageBox::question(
+                this, tr("Create Row"),
+                tr("Set %1 to createAndGo(4) for instance %2?")
+                    .arg(m_table->rowStatusOid(), suffix)) == QMessageBox::Yes)
+            emit rowStatusRequested(
+                m_table->rowStatusOid() + QLatin1Char('.') + suffix, 4);
+    }
+    else if (chosen == delete_row)
+    {
+        if (cell_instance.isEmpty())
+            return;
+        if (QMessageBox::question(
+                this, tr("Delete Row"),
+                tr("Set %1 to destroy(6) for instance %2?")
+                    .arg(m_table->rowStatusOid(), cell_instance)) == QMessageBox::Yes)
+            emit rowStatusRequested(
+                m_table->rowStatusOid() + QLatin1Char('.') + cell_instance, 6);
     }
     else if (chosen == watch_oid)
         emit watchRequested(entry.oid);

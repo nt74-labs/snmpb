@@ -90,5 +90,7 @@ instância.</p>
 <p>A página Vista de tabela tem os botões Atualizar e Rodar. Atualizar relê a tabela atual do agente; Rodar roda a tabela 90 graus, mostrando cada coluna como uma linha e cada instância como uma coluna, com os nomes das colunas no cabeçalho de linha. Rode novamente para restaurar o esquema normal.</p>
 
 <p>Clique com o botão direito numa célula em Vista de tabela e escolha Definir… para alterar o valor dessa célula através da janela SNMP SET normal. O OID e a sintaxe da célula vêm da leitura da tabela, e a janela usa o mesmo analisador de uma linha de resultado.</p>
+
+<p>Se a tabela tiver uma coluna RowStatus ou EntryStatus, clique com o botão direito para abrir Criar linha… ou Eliminar linha…. Criar linha pede o sufixo numérico da instância (por exemplo 7 ou 1.2), valida-o e define a coluna RowStatus como createAndGo(4); Eliminar linha confirma e define a coluna RowStatus dessa linha como destroy(6). Atualize a tabela depois para ver as novas linhas do agente.</p>
 </body>
 </html>

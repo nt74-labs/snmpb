@@ -5784,6 +5784,38 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
         <source>Rotate the table by 90 degrees</source>
         <translation>Rotera tabellen 90 grader</translation>
     </message>
+    <message>
+        <source>Create Row…</source>
+        <translation>Skapa rad…</translation>
+    </message>
+    <message>
+        <source>Delete Row…</source>
+        <translation>Ta bort rad…</translation>
+    </message>
+    <message>
+        <source>Create Row</source>
+        <translation>Skapa rad</translation>
+    </message>
+    <message>
+        <source>Delete Row</source>
+        <translation>Ta bort rad</translation>
+    </message>
+    <message>
+        <source>Row index instance (dotted numeric):</source>
+        <translation>Radindexinstans (punkseparerad numerisk):</translation>
+    </message>
+    <message>
+        <source>Invalid row index instance. Use dotted numeric arcs such as 7 or 1.2.</source>
+        <translation>Ogiltig radindexinstans. Använd numeriska delar med punkt, till exempel 7 eller 1.2.</translation>
+    </message>
+    <message>
+        <source>Set %1 to createAndGo(4) for instance %2?</source>
+        <translation>Ange %1 till createAndGo(4) för instans %2?</translation>
+    </message>
+    <message>
+        <source>Set %1 to destroy(6) for instance %2?</source>
+        <translation>Ange %1 till destroy(6) för instans %2?</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

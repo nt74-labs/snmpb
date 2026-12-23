@@ -196,6 +196,8 @@ public:
     void beginTable(const QString &instanceHeader, const QStringList &columns);
     void setTableOid(const QString &oid) { m_tableOid = oid; }
     QString tableOid() const { return m_tableOid; }
+    void setRowStatusOid(const QString &oid) { m_rowStatusOid = oid; }
+    QString rowStatusOid() const { return m_rowStatusOid; }
     void setRotated(bool rotated);
     bool isRotated() const { return m_rotated; }
 
@@ -214,6 +216,12 @@ public:
     QString cellOid(int row, int column) const;
     int cellSyntax(int row, int column) const;
     QByteArray cellRaw(int row, int column) const;
+    QString rowInstance(int row, int column) const
+    {
+        const int instance = m_rotated ? column : row;
+        return (instance >= 0 && instance < m_instances.size())
+                   ? m_instances.at(instance) : QString();
+    }
 
 signals:
     void tableStarted();
@@ -221,6 +229,7 @@ signals:
 private:
     QString m_instanceHeader;
     QString m_tableOid;
+    QString m_rowStatusOid;
     bool m_rotated = false;
     QStringList m_columns;
     QVector<QString> m_instances;

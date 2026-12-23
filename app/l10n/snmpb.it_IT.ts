@@ -5784,6 +5784,38 @@ Usa Aggiungi per scegliere una directory, oppure scrivi il percorso completo (ad
         <source>Rotate the table by 90 degrees</source>
         <translation>Ruota la tabella di 90 gradi</translation>
     </message>
+    <message>
+        <source>Create Row…</source>
+        <translation>Crea riga…</translation>
+    </message>
+    <message>
+        <source>Delete Row…</source>
+        <translation>Elimina riga…</translation>
+    </message>
+    <message>
+        <source>Create Row</source>
+        <translation>Crea riga</translation>
+    </message>
+    <message>
+        <source>Delete Row</source>
+        <translation>Elimina riga</translation>
+    </message>
+    <message>
+        <source>Row index instance (dotted numeric):</source>
+        <translation>Istanza di indice di riga (numerica puntata):</translation>
+    </message>
+    <message>
+        <source>Invalid row index instance. Use dotted numeric arcs such as 7 or 1.2.</source>
+        <translation>Istanza di indice di riga non valida. Usare archi numerici puntati, ad esempio 7 o 1.2.</translation>
+    </message>
+    <message>
+        <source>Set %1 to createAndGo(4) for instance %2?</source>
+        <translation>Impostare %1 su createAndGo(4) per l'istanza %2?</translation>
+    </message>
+    <message>
+        <source>Set %1 to destroy(6) for instance %2?</source>
+        <translation>Impostare %1 su destroy(6) per l'istanza %2?</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

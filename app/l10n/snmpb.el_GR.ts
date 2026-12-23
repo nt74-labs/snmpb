@@ -5784,6 +5784,38 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Rotate the table by 90 degrees</source>
         <translation>Περιστροφή του πίνακα κατά 90 μοίρες</translation>
     </message>
+    <message>
+        <source>Create Row…</source>
+        <translation>Δημιουργία γραμμής…</translation>
+    </message>
+    <message>
+        <source>Delete Row…</source>
+        <translation>Διαγραφή γραμμής…</translation>
+    </message>
+    <message>
+        <source>Create Row</source>
+        <translation>Δημιουργία γραμμής</translation>
+    </message>
+    <message>
+        <source>Delete Row</source>
+        <translation>Διαγραφή γραμμής</translation>
+    </message>
+    <message>
+        <source>Row index instance (dotted numeric):</source>
+        <translation>Παρουσία ευρετηρίου γραμμής (αριθμητική με τελείες):</translation>
+    </message>
+    <message>
+        <source>Invalid row index instance. Use dotted numeric arcs such as 7 or 1.2.</source>
+        <translation>Μη έγκυρη παρουσία ευρετηρίου γραμμής. Χρησιμοποιήστε αριθμητικά τόξα με τελείες, για παράδειγμα 7 ή 1.2.</translation>
+    </message>
+    <message>
+        <source>Set %1 to createAndGo(4) for instance %2?</source>
+        <translation>Ορισμός %1 σε createAndGo(4) για την παρουσία %2;</translation>
+    </message>
+    <message>
+        <source>Set %1 to destroy(6) for instance %2?</source>
+        <translation>Ορισμός %1 σε destroy(6) για την παρουσία %2;</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

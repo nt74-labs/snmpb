@@ -5784,6 +5784,38 @@ Use Añadir para elegir un directorio o escriba la ruta completa (por ejemplo, /
         <source>Rotate the table by 90 degrees</source>
         <translation>Rotar la tabla 90 grados</translation>
     </message>
+    <message>
+        <source>Create Row…</source>
+        <translation>Crear fila…</translation>
+    </message>
+    <message>
+        <source>Delete Row…</source>
+        <translation>Eliminar fila…</translation>
+    </message>
+    <message>
+        <source>Create Row</source>
+        <translation>Crear fila</translation>
+    </message>
+    <message>
+        <source>Delete Row</source>
+        <translation>Eliminar fila</translation>
+    </message>
+    <message>
+        <source>Row index instance (dotted numeric):</source>
+        <translation>Instancia de índice de fila (numérica con puntos):</translation>
+    </message>
+    <message>
+        <source>Invalid row index instance. Use dotted numeric arcs such as 7 or 1.2.</source>
+        <translation>Instancia de índice de fila no válida. Use arcos numéricos con puntos, por ejemplo 7 o 1.2.</translation>
+    </message>
+    <message>
+        <source>Set %1 to createAndGo(4) for instance %2?</source>
+        <translation>¿Establecer %1 en createAndGo(4) para la instancia %2?</translation>
+    </message>
+    <message>
+        <source>Set %1 to destroy(6) for instance %2?</source>
+        <translation>¿Establecer %1 en destroy(6) para la instancia %2?</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>
