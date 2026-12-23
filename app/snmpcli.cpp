@@ -562,9 +562,14 @@ int RunNotificationCli(const CliOptions &opts, SnmpB::EngineVersion version,
         spec.privProto = PrivProtoForCli(privId);
         spec.authPassphrase = opts.authPass;
         spec.privPassphrase = opts.privPass;
-        spec.engineId = SnmpBEngineId::LoadOrCreate();
-        spec.boots = 1;
-        spec.seconds = 0;
+        if (!spec.inform)
+        {
+            // Traps are sender-authoritative; an INFORM is receiver-
+            // authoritative and must run RFC 5343 discovery instead.
+            spec.engineId = SnmpBEngineId::LoadOrCreate();
+            spec.boots = 1;
+            spec.seconds = 0;
+        }
     }
     else
         spec.community = opts.community;
@@ -1132,9 +1137,14 @@ int RunScenarioCli(const CliOptions &opts)
             spec.privProto = PrivProtoForCli(privId);
             spec.authPassphrase = item.authPass;
             spec.privPassphrase = item.privPass;
-            spec.engineId = SnmpBEngineId::LoadOrCreate();
-            spec.boots = 1;
-            spec.seconds = 0;
+            if (!spec.inform)
+            {
+                // Traps are sender-authoritative; an INFORM is receiver-
+                // authoritative and must run RFC 5343 discovery instead.
+                spec.engineId = SnmpBEngineId::LoadOrCreate();
+                spec.boots = 1;
+                spec.seconds = 0;
+            }
         }
 
         ScenarioPendingInform *pending = nullptr;
@@ -2069,7 +2079,8 @@ int RunSnmpCli(const QStringList &args)
     int authId = 0;
     int privId = 0;
     int securityLevel = 0;
-    if (version == SnmpB::EngineVersion::V3)
+    const bool tlsTransport = opts.transport == QLatin1String("tls");
+    if (version == SnmpB::EngineVersion::V3 && !tlsTransport)
     {
         if (opts.user.isEmpty())
             return UsageError(QStringLiteral("--user is required for SNMPv3"));
@@ -2166,7 +2177,7 @@ int RunSnmpCli(const QStringList &args)
     NetSnmpRuntime::Init();
 
     std::unique_ptr<QTemporaryFile> usersFile;
-    if (version == SnmpB::EngineVersion::V3)
+    if (version == SnmpB::EngineVersion::V3 && !tlsTransport)
     {
         static const char *const authIds[] = {
             "none", "HMAC-MD5", "HMAC-SHA", "HMAC-128-SHA-224",

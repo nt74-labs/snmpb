@@ -1243,12 +1243,17 @@ bool AgentSimulatorDialog::BuildSendSpec(AgentSim::NotificationSpec *spec,
         // The engine identity is the application's own (RFC 3411: an
         // engine retains it; the boot counter keys to it). The engine
         // seam owns the counter file's format.
-        spec->engineId = SnmpBEngineId::LoadOrCreate();
-        QString boots_error;
-        spec->boots = qMax(1u, s_->AgentObj()->GetEngine()->BootCounterLoad(
-                                   s_->GetBootCounterConfigFile(),
-                                   spec->engineId, &boots_error));
-        spec->seconds = uptime_.elapsed() / 1000;
+        if (!spec->inform)
+        {
+            // Traps are sender-authoritative; an INFORM is receiver-
+            // authoritative and must run RFC 5343 discovery instead.
+            spec->engineId = SnmpBEngineId::LoadOrCreate();
+            QString boots_error;
+            spec->boots = qMax(1u, s_->AgentObj()->GetEngine()->BootCounterLoad(
+                                       s_->GetBootCounterConfigFile(),
+                                       spec->engineId, &boots_error));
+            spec->seconds = uptime_.elapsed() / 1000;
+        }
     }
     else
         spec->community = send_community_->text();

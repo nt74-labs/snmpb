@@ -86,6 +86,7 @@ struct snmp_session *OpenSendSession(
     auto *scratch = new struct snmp_session;
     AgentSim::FillSession(spec, scratch);
     if (spec.version == AgentSim::NotificationVersion::V3 &&
+        !spec.engineId.isEmpty() &&
         AgentSim::SeedUsmUser(scratch) != SNMPERR_SUCCESS)
     {
         *error = QObject::tr("The USM user %1 could not be seeded into "

@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SnmpB test agent configuration. Rendered by entrypoint.sh.
+
+sysDescr SnmpB protocol test agent on stomcrdev02
+sysObjectID .1.3.6.1.4.1.8072.3.2.10
+sysServices 72
+
+# UDP and TCP share 1161; plain TCP and TLS cannot share a port, so TLS is 1163.
+agentaddress udp:1161
+agentaddress tcp:1161
+agentaddress tlstcp:1163
+
+rocommunity public
+rwcommunity private
+
+@USM_USERS@
+
+rwuser u_noauth noauth
+rwuser u_md5_auth auth
+rwuser u_sha1_auth auth
+rwuser u_sha224_auth auth
+rwuser u_sha256_auth auth
+rwuser u_sha384_auth auth
+rwuser u_sha512_auth auth
+rwuser u_md5_des priv
+rwuser u_md5_aes128 priv
+rwuser u_md5_aes192 priv
+rwuser u_md5_aes256 priv
+rwuser u_sha1_des priv
+rwuser u_sha1_aes128 priv
+rwuser u_sha1_aes192 priv
+rwuser u_sha1_aes256 priv
+rwuser u_sha224_des priv
+rwuser u_sha224_aes128 priv
+rwuser u_sha224_aes192 priv
+rwuser u_sha224_aes256 priv
+rwuser u_sha256_des priv
+rwuser u_sha256_aes128 priv
+rwuser u_sha256_aes192 priv
+rwuser u_sha256_aes256 priv
+rwuser u_sha384_des priv
+rwuser u_sha384_aes128 priv
+rwuser u_sha384_aes192 priv
+rwuser u_sha384_aes256 priv
+rwuser u_sha512_des priv
+rwuser u_sha512_aes128 priv
+rwuser u_sha512_aes192 priv
+rwuser u_sha512_aes256 priv
+
+# TLS/TSM: certificate identity snmpb-client is granted full access.
+[snmp] localCert snmpd
+[snmp] trustCert ca
+certSecName 100 @CLIENT_SHA1_FP@ --sn snmpb-client
+rwuser -s tsm snmpb-client authpriv

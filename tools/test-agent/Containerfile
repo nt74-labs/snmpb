@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+FROM debian:12
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Debian 12 ships OpenSSL 3, which net-snmp 5.9.5.2 builds against; the
+# distribution net-snmp package disables DES, so build the same 5.9.5.2
+# release that SnmpB uses with DES, Blumenthal AES-192/256, TLS/DTLS and TSM.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates curl build-essential libssl-dev openssl file \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG NETSNMP_VERSION=5.9.5.2
+ARG NETSNMP_SHA256=16707719f833184a4b72835dac359ae188123b06b5e42817c00790d7dc1384bf
+
+RUN curl -fsSL --retry 3 \
+        -o /tmp/net-snmp.tar.gz \
+        "https://downloads.sourceforge.net/project/net-snmp/net-snmp/${NETSNMP_VERSION}/net-snmp-${NETSNMP_VERSION}.tar.gz" \
+    && echo "${NETSNMP_SHA256}  /tmp/net-snmp.tar.gz" | sha256sum -c - \
+    && mkdir /tmp/net-snmp-src \
+    && tar xzf /tmp/net-snmp.tar.gz -C /tmp/net-snmp-src --strip-components=1 \
+    && cd /tmp/net-snmp-src \
+    && ./configure \
+        --prefix=/usr \
+        --sysconfdir=/etc \
+        --with-defaults \
+        --disable-manuals \
+        --disable-scripts \
+        --disable-embedded-perl \
+        --without-perl-modules \
+        --disable-static \
+        --enable-shared \
+        --enable-blumenthal-aes \
+        --with-openssl=/usr \
+        --with-transports="TLSTCP DTLSUDP" \
+        --with-security-modules="usm tsm" \
+        --with-persistent-directory=/var/lib/net-snmp \
+        --without-libwrap \
+        --disable-selinux \
+    && make -j"$(nproc)" \
+    && make install \
+    && rm -rf /tmp/net-snmp-src /tmp/net-snmp.tar.gz \
+    && mkdir -p /etc/snmp/tls/certs /etc/snmp/tls/ca-certs /etc/snmp/tls/private /pki /var/lib/net-snmp /run/net-snmp
+
+COPY usm-users.conf /etc/snmp/usm-users.conf
+COPY snmpd.conf.in /etc/snmp/snmpd.conf.in
+COPY snmptrapd.conf.in /etc/snmp/snmptrapd.conf.in
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 0755 /usr/local/bin/entrypoint.sh
+
+EXPOSE 1161/udp 1161/tcp 1162/udp 1163/tcp
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

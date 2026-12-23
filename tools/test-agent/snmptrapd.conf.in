@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SnmpB test trap/INFORM receiver configuration. Rendered by entrypoint.sh.
+
+disableAuthorization no
+authCommunity log,execute,net public
+
+@USM_USERS@
+
+
+# SNMPv3 INFORM authorization for the trap receiver.
+authUser log,execute,net u_noauth noauth
+authUser log,execute,net u_md5_auth auth
+authUser log,execute,net u_sha1_auth auth
+authUser log,execute,net u_sha224_auth auth
+authUser log,execute,net u_sha256_auth auth
+authUser log,execute,net u_sha384_auth auth
+authUser log,execute,net u_sha512_auth auth
+authUser log,execute,net u_md5_des priv
+authUser log,execute,net u_md5_aes128 priv
+authUser log,execute,net u_md5_aes192 priv
+authUser log,execute,net u_md5_aes256 priv
+authUser log,execute,net u_sha1_des priv
+authUser log,execute,net u_sha1_aes128 priv
+authUser log,execute,net u_sha1_aes192 priv
+authUser log,execute,net u_sha1_aes256 priv
+authUser log,execute,net u_sha224_des priv
+authUser log,execute,net u_sha224_aes128 priv
+authUser log,execute,net u_sha224_aes192 priv
+authUser log,execute,net u_sha224_aes256 priv
+authUser log,execute,net u_sha256_des priv
+authUser log,execute,net u_sha256_aes128 priv
+authUser log,execute,net u_sha256_aes192 priv
+authUser log,execute,net u_sha256_aes256 priv
+authUser log,execute,net u_sha384_des priv
+authUser log,execute,net u_sha384_aes128 priv
+authUser log,execute,net u_sha384_aes192 priv
+authUser log,execute,net u_sha384_aes256 priv
+authUser log,execute,net u_sha512_des priv
+authUser log,execute,net u_sha512_aes128 priv
+authUser log,execute,net u_sha512_aes192 priv
+authUser log,execute,net u_sha512_aes256 priv
+
+# v3 INFORM uses this receiver as the authoritative engine and discovers its
+# engine ID automatically. v3 traps (not INFORM) use the sender's engine ID
+# and need a sender-specific createUser -e 0x... entry.
