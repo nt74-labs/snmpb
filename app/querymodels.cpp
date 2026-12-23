@@ -378,13 +378,19 @@ void QueryTableModel::beginTable(const QString &instanceHeader,
     m_instances.clear();
     m_rows.clear();
     m_raws.clear();
+    m_cellOids.clear();
+    m_cellSyntaxes.clear();
+    m_cellRaw.clear();
     endResetModel();
 
     emit tableStarted();
 }
 
 void QueryTableModel::appendRow(const QString &instance, const QStringList &cells,
-                                const QStringList &raws)
+                                const QStringList &raws,
+                                const QStringList &oids,
+                                const QVector<int> &syntaxes,
+                                const QVector<QByteArray> &rawBytes)
 {
     const int row = m_instances.size();
     if (m_rotated)
@@ -394,6 +400,9 @@ void QueryTableModel::appendRow(const QString &instance, const QStringList &cell
     m_instances.append(instance);
     m_rows.append(cells);
     m_raws.append(raws);
+    m_cellOids.append(oids);
+    m_cellSyntaxes.append(syntaxes);
+    m_cellRaw.append(rawBytes);
     if (m_rotated)
         endInsertColumns();
     else
@@ -407,6 +416,57 @@ void QueryTableModel::setRotated(bool rotated)
     beginResetModel();
     m_rotated = rotated;
     endResetModel();
+}
+
+QString QueryTableModel::cellOid(int row, int column) const
+{
+    int instance = row;
+    int cell = column - 1;
+    if (m_rotated)
+    {
+        instance = column;
+        cell = row;
+    }
+    else if (column == 0)
+        return QString();
+    if (instance < 0 || instance >= m_cellOids.size())
+        return QString();
+    const QStringList &oids = m_cellOids.at(instance);
+    return (cell >= 0 && cell < oids.size()) ? oids.at(cell) : QString();
+}
+
+int QueryTableModel::cellSyntax(int row, int column) const
+{
+    int instance = row;
+    int cell = column - 1;
+    if (m_rotated)
+    {
+        instance = column;
+        cell = row;
+    }
+    else if (column == 0)
+        return 0;
+    if (instance < 0 || instance >= m_cellSyntaxes.size())
+        return 0;
+    const QVector<int> &syntaxes = m_cellSyntaxes.at(instance);
+    return (cell >= 0 && cell < syntaxes.size()) ? syntaxes.at(cell) : 0;
+}
+
+QByteArray QueryTableModel::cellRaw(int row, int column) const
+{
+    int instance = row;
+    int cell = column - 1;
+    if (m_rotated)
+    {
+        instance = column;
+        cell = row;
+    }
+    else if (column == 0)
+        return QByteArray();
+    if (instance < 0 || instance >= m_cellRaw.size())
+        return QByteArray();
+    const QVector<QByteArray> &bytes = m_cellRaw.at(instance);
+    return (cell >= 0 && cell < bytes.size()) ? bytes.at(cell) : QByteArray();
 }
 
 // ---------------------------------------------------------------------------

@@ -740,8 +740,8 @@ void QueryView::tableContextMenu(const QPoint &position)
 
     view->setCurrentIndex(index);
 
-    // A result row carries an OID; a table-view cell does not, its instance is
-    // the row header. Only the first one can be the subject of an operation.
+    // A result row carries an OID; a table-view cell gets its OID and syntax
+    // from the table model, which keeps the per-cell metadata from the walk.
     QueryResultEntry entry;
     bool has_entry = false;
 
@@ -754,6 +754,23 @@ void QueryView::tableContextMenu(const QPoint &position)
             has_entry = true;
         }
     }
+
+    QString cell_oid;
+    int cell_syntax = 0;
+    QByteArray cell_raw;
+    QString cell_value;
+    if (view == m_table_view)
+    {
+        const QModelIndex source = m_table_proxy->mapToSource(index);
+        if (source.isValid())
+        {
+            cell_oid = m_table->cellOid(source.row(), source.column());
+            cell_syntax = m_table->cellSyntax(source.row(), source.column());
+            cell_raw = m_table->cellRaw(source.row(), source.column());
+            cell_value = source.data(Qt::DisplayRole).toString();
+        }
+    }
+    const bool has_table_cell = !cell_oid.isEmpty() && cell_syntax != 0;
 
     const bool operational = has_entry && !entry.oid.isEmpty();
     if (operational)
@@ -768,6 +785,7 @@ void QueryView::tableContextMenu(const QPoint &position)
     QAction *table_oid = nullptr;
     QAction *set_oid = nullptr;
     QAction *watch_oid = nullptr;
+    QAction *table_set = nullptr;
 
     if (operational)
     {
@@ -780,6 +798,11 @@ void QueryView::tableContextMenu(const QPoint &position)
         table_oid->setEnabled(!entry.tableOid.isEmpty());
         set_oid = menu.addAction(tr("Set…"));
         watch_oid = menu.addAction(tr("Add to Watches"));
+        menu.addSeparator();
+    }
+    else if (has_table_cell)
+    {
+        table_set = menu.addAction(tr("Set…"));
         menu.addSeparator();
     }
 
@@ -817,6 +840,18 @@ void QueryView::tableContextMenu(const QPoint &position)
                            QString::fromLatin1(entry.raw.toHex())
                      : entry.value;
         emit setValueRequested(entry.oid, entry.syntax, initial);
+    }
+    else if (chosen == table_set)
+    {
+        const bool rawBytes =
+            (cell_syntax == SyntaxTags::Octets ||
+             cell_syntax == SyntaxTags::Opaque) &&
+            !cell_raw.isEmpty() && cell_raw != cell_value.toUtf8();
+        const QString initial =
+            rawBytes ? QStringLiteral("0x") +
+                           QString::fromLatin1(cell_raw.toHex())
+                     : cell_value;
+        emit setValueRequested(cell_oid, cell_syntax, initial);
     }
     else if (chosen == watch_oid)
         emit watchRequested(entry.oid);

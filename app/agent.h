@@ -87,6 +87,9 @@ struct TableWalkContext : OperationContext
     QStringList row_oids;      // the row GET's per-column request OIDs
     QStringList cells;         // the row under assembly
     QStringList raws;
+    QStringList cell_oids;
+    QVector<int> cell_syntaxes;
+    QVector<QByteArray> cell_raw;
     int cell_i = 0;            // v1 per-cell fallback position
     int rows = 0;
     QString stop_reason;       // empty: the walk ended normally

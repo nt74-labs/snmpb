@@ -2496,6 +2496,9 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
             {
                 ctx->cells << tr("not available");
                 ctx->raws << QString();
+                ctx->cell_oids << ctx->row_oids.value(i);
+                ctx->cell_syntaxes << 0;
+                ctx->cell_raw << QByteArray();
             }
             else
             {
@@ -2504,6 +2507,9 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
                 const ValueFormatting::View view = VbValueView(node, svb);
                 ctx->cells << view.pretty;
                 ctx->raws << view.raw;
+                ctx->cell_oids << ctx->row_oids.value(i);
+                ctx->cell_syntaxes << svb.syntax;
+                ctx->cell_raw << svb.bytes;
             }
         }
         goto row_done;
@@ -2520,10 +2526,14 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
             (pdu.errorStatus == 2) ||   // noSuchName
             (pdu.vbs[0].syntax == 0x80) ||   // noSuchObject
             (pdu.vbs[0].syntax == 0x81);      // noSuchInstance
+        const int cell_i = ctx->cell_i;
+        ctx->cell_oids << ctx->row_oids.value(cell_i);
         if (unavailable)
         {
             ctx->cells << tr("not available");
             ctx->raws << QString();
+            ctx->cell_syntaxes << 0;
+            ctx->cell_raw << QByteArray();
         }
         else
         {
@@ -2532,6 +2542,8 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
             const ValueFormatting::View view = VbValueView(node, pdu.vbs[0]);
             ctx->cells << view.pretty;
             ctx->raws << view.raw;
+            ctx->cell_syntaxes << pdu.vbs[0].syntax;
+            ctx->cell_raw << pdu.vbs[0].bytes;
         }
 
         ctx->cell_i++;
@@ -2550,7 +2562,8 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
     }
 
 row_done:
-    table->appendRow(ctx->instance, ctx->cells, ctx->raws);
+    table->appendRow(ctx->instance, ctx->cells, ctx->raws,
+                     ctx->cell_oids, ctx->cell_syntaxes, ctx->cell_raw);
     ctx->rows++;
     /* Rows arrive one at a time here, so the count is the honest measure of
      * how far a large table has got. Same status line, same busy bar. */
@@ -2565,6 +2578,9 @@ row_done:
     }
     ctx->cells.clear();
     ctx->raws.clear();
+    ctx->cell_oids.clear();
+    ctx->cell_syntaxes.clear();
+    ctx->cell_raw.clear();
 
     // Next locator round, seeded with the row locator that produced this
     // row.

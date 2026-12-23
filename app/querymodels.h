@@ -203,7 +203,17 @@ public:
     // is the parallel list of exact scalars (empty where there is none); the
     // CSV export emits it as the column's raw twin.
     void appendRow(const QString &instance, const QStringList &cells,
-                   const QStringList &raws = QStringList());
+                   const QStringList &raws = QStringList(),
+                   const QStringList &oids = QStringList(),
+                   const QVector<int> &syntaxes = QVector<int>(),
+                   const QVector<QByteArray> &rawBytes = QVector<QByteArray>());
+
+    // Cell metadata for operations started from a table cell (SET). The
+    // row/column pair follows the model's current orientation, so the same
+    // call works before and after Rotate. Empty/0 means no OID/value there.
+    QString cellOid(int row, int column) const;
+    int cellSyntax(int row, int column) const;
+    QByteArray cellRaw(int row, int column) const;
 
 signals:
     void tableStarted();
@@ -216,6 +226,9 @@ private:
     QVector<QString> m_instances;
     QVector<QStringList> m_rows;
     QVector<QStringList> m_raws;
+    QVector<QStringList> m_cellOids;
+    QVector<QVector<int>> m_cellSyntaxes;
+    QVector<QVector<QByteArray>> m_cellRaw;
 };
 
 // Free-text filter over every visible column, plus an option to hide the rows

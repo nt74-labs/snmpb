@@ -44,6 +44,7 @@ private slots:
     void resultModelCarriesFullAndRawValues();
     void tableModelCarriesRawPerCell();
     void tableModelRotates();
+    void tableModelCarriesCellMetadata();
 
     void statusIsEmittedOnce();
 };
@@ -525,6 +526,34 @@ void TestQueryModels::tableModelRotates()
     QVERIFY(!model.isRotated());
     QCOMPARE(model.rowCount(), 3);
     QCOMPARE(model.columnCount(), 4);
+}
+
+void TestQueryModels::tableModelCarriesCellMetadata()
+{
+    QueryTableModel model;
+    model.beginTable(QStringLiteral("Instance"),
+                     QStringList() << "ifIndex" << "ifDescr" << "ifType");
+    model.appendRow(
+        QStringLiteral("7"),
+        QStringList() << "7" << "GigabitEthernet0/7" << "6",
+        QStringList() << "7" << "GigabitEthernet0/7" << "6",
+        QStringList() << "1.3.6.1.2.1.2.2.1.1.7"
+                      << "1.3.6.1.2.1.2.2.1.2.7"
+                      << "1.3.6.1.2.1.2.2.1.3.7",
+        QVector<int>() << 2 << 4 << 2,
+        QVector<QByteArray>() << QByteArray("7")
+                              << QByteArray("GigabitEthernet0/7")
+                              << QByteArray("6"));
+
+    QVERIFY(model.cellOid(0, 0).isEmpty());
+    QCOMPARE(model.cellOid(0, 2), QStringLiteral("1.3.6.1.2.1.2.2.1.2.7"));
+    QCOMPARE(model.cellSyntax(0, 2), 4);
+    QCOMPARE(model.cellRaw(0, 2), QByteArray("GigabitEthernet0/7"));
+
+    model.setRotated(true);
+    QCOMPARE(model.cellOid(1, 0), QStringLiteral("1.3.6.1.2.1.2.2.1.2.7"));
+    QCOMPARE(model.cellSyntax(1, 0), 4);
+    QCOMPARE(model.cellRaw(1, 0), QByteArray("GigabitEthernet0/7"));
 }
 
 void TestQueryModels::statusIsEmittedOnce()
