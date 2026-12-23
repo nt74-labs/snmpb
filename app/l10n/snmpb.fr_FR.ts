@@ -2511,6 +2511,18 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
         <source>Trap Sende&amp;r…</source>
         <translation>&amp;Émetteur de traps…</translation>
     </message>
+    <message>
+        <source>Severity</source>
+        <translation>Gravité</translation>
+    </message>
+    <message>
+        <source>Acknowledged</source>
+        <translation>Confirmé</translation>
+    </message>
+    <message>
+        <source>Filter traps by text, address, OID or varbind</source>
+        <translation>Filtrer les traps par texte, adresse, OID ou varbind</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -6236,6 +6248,14 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
         <source>Cannot write %1: %2</source>
         <translation>Impossible d’écrire %1 : %2</translation>
     </message>
+    <message>
+        <source>Acknowledge Selected</source>
+        <translation>Confirmer la sélection</translation>
+    </message>
+    <message>
+        <source>Unacknowledge Selected</source>
+        <translation>Annuler la confirmation de la sélection</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6328,6 +6348,26 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
         <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>Liaisons (%1)</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Erreur</translation>
+    </message>
+    <message>
+        <source>Major</source>
+        <translation>Grave</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Avertissement</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Information</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Oui</translation>
     </message>
 </context>
 <context>

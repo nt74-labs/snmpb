@@ -2511,6 +2511,18 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Trap Sende&amp;r…</source>
         <translation>&amp;Αποστολέας παγίδων…</translation>
     </message>
+    <message>
+        <source>Severity</source>
+        <translation>Σοβαρότητα</translation>
+    </message>
+    <message>
+        <source>Acknowledged</source>
+        <translation>Επιβεβαιωμένο</translation>
+    </message>
+    <message>
+        <source>Filter traps by text, address, OID or varbind</source>
+        <translation>Φιλτράρισμα παγίδων με κείμενο, διεύθυνση, OID ή varbind</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -6236,6 +6248,14 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Cannot write %1: %2</source>
         <translation>Δεν είναι δυνατή η εγγραφή στο %1: %2</translation>
     </message>
+    <message>
+        <source>Acknowledge Selected</source>
+        <translation>Επιβεβαίωση επιλεγμένων</translation>
+    </message>
+    <message>
+        <source>Unacknowledge Selected</source>
+        <translation>Ακύρωση επιβεβαίωσης επιλεγμένων</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6328,6 +6348,26 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>Δεσμεύσεις (%1)</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Σφάλμα</translation>
+    </message>
+    <message>
+        <source>Major</source>
+        <translation>Σοβαρή</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Προειδοποίηση</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Πληροφορία</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ναι</translation>
     </message>
 </context>
 <context>

@@ -2503,6 +2503,18 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Trap Sende&amp;r…</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Severity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Acknowledged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter traps by text, address, OID or varbind</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -6185,6 +6197,14 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Cannot write %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Acknowledge Selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unacknowledge Selected</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6276,6 +6296,26 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <location filename="../trap.cpp" line="156"/>
         <source>Bindings (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Major</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Yes</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

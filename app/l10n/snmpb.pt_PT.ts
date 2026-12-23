@@ -2511,6 +2511,18 @@ Uma porta é um número entre 1 e 65535: o SNMP usa 161 para consultas e 162 par
         <source>Trap Sende&amp;r…</source>
         <translation>&amp;Emissor de traps…</translation>
     </message>
+    <message>
+        <source>Severity</source>
+        <translation>Gravidade</translation>
+    </message>
+    <message>
+        <source>Acknowledged</source>
+        <translation>Confirmado</translation>
+    </message>
+    <message>
+        <source>Filter traps by text, address, OID or varbind</source>
+        <translation>Filtrar traps por texto, endereço, OID ou varbind</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -6236,6 +6248,14 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
         <source>Cannot write %1: %2</source>
         <translation>Não é possível escrever %1: %2</translation>
     </message>
+    <message>
+        <source>Acknowledge Selected</source>
+        <translation>Confirmar selecionados</translation>
+    </message>
+    <message>
+        <source>Unacknowledge Selected</source>
+        <translation>Cancelar confirmação dos selecionados</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6328,6 +6348,26 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
         <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>Ligações (%1)</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Erro</translation>
+    </message>
+    <message>
+        <source>Major</source>
+        <translation>Grave</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Aviso</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Informação</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Sim</translation>
     </message>
 </context>
 <context>

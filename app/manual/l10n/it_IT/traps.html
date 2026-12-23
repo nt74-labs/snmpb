@@ -95,5 +95,7 @@ effettua polling di nulla.</li>
 <p>Usa <em>Strumenti -&gt; Mittente di trap…</em> per inviare un trap o INFORM SNMPv1, v2c o v3. Fai clic destro su un nodo di notifica nell'albero MIB e scegli <em>Invia trap…</em> per aprire il mittente con il relativo OID precompilato. Le preimpostazioni salvate conservano destinazione, versione, utente USM, payload e tempi; la community e le passphrase non vengono memorizzate.</p>
 
 <p>Il registro delle trap viene salvato tra un'esecuzione e l'altra nella cartella dati dell'applicazione (le 10 000 notifiche più recenti); Cancella registro elimina il registro salvato.</p>
+
+<p>Ogni notifica ha una gravità derivata dal suo OID di notifica (linkDown, authenticationFailure ed egpNeighborLoss sono Grave; coldStart è Avviso; linkUp, warmStart e le notifiche specifiche dell'azienda sono Informazione; i messaggi rifiutati sono Errore). Seleziona le trap e usa il menu contestuale per confermarle o annullare la conferma; il campo filtro corrisponde al testo delle colonne, all'indirizzo di origine, all'OID di notifica e ai varbind. Conferma e gravità vengono conservate nel registro salvato.</p>
 </body>
 </html>

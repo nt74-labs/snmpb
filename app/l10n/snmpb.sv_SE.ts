@@ -2511,6 +2511,18 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
         <source>Trap Sende&amp;r…</source>
         <translation>Trap&amp;sändare…</translation>
     </message>
+    <message>
+        <source>Severity</source>
+        <translation>Allvarlighetsgrad</translation>
+    </message>
+    <message>
+        <source>Acknowledged</source>
+        <translation>Bekräftad</translation>
+    </message>
+    <message>
+        <source>Filter traps by text, address, OID or varbind</source>
+        <translation>Filtrera trappar efter text, adress, OID eller varbind</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -6236,6 +6248,14 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
         <source>Cannot write %1: %2</source>
         <translation>Kan inte skriva %1: %2</translation>
     </message>
+    <message>
+        <source>Acknowledge Selected</source>
+        <translation>Bekräfta markerade</translation>
+    </message>
+    <message>
+        <source>Unacknowledge Selected</source>
+        <translation>Ångra bekräftelse för markerade</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6328,6 +6348,26 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
         <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>Bindningar (%1)</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Fel</translation>
+    </message>
+    <message>
+        <source>Major</source>
+        <translation>Allvarlig</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Varning</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Information</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Ja</translation>
     </message>
 </context>
 <context>

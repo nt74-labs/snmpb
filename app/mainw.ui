@@ -964,6 +964,16 @@
   </widget>
             </item>
             <item>
+             <widget class="QLineEdit" name="TrapFilter">
+              <property name="placeholderText">
+               <string>Filter traps by text, address, OID or varbind</string>
+              </property>
+              <property name="clearButtonEnabled">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
              <widget class="QTreeWidget" name="TrapLog">
               <property name="frameShape">
                <enum>QFrame::NoFrame</enum>
@@ -1017,6 +1027,16 @@
               <column>
                <property name="text">
                 <string>Agent Port</string>
+               </property>
+              </column>
+              <column>
+               <property name="text">
+                <string>Severity</string>
+               </property>
+              </column>
+              <column>
+               <property name="text">
+                <string>Acknowledged</string>
                </property>
               </column>
              </widget>
@@ -1837,6 +1857,7 @@
   <tabstop>DiscoveryAbortButton</tabstop>
   <tabstop>DiscoveryButton</tabstop>
   <tabstop>DiscoveryOutput</tabstop>
+  <tabstop>TrapFilter</tabstop>
   <tabstop>TrapLog</tabstop>
   <tabstop>TrapContent</tabstop>
   <tabstop>TrapInfo</tabstop>

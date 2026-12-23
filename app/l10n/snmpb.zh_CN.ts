@@ -2511,6 +2511,18 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Trap Sende&amp;r…</source>
         <translation>Trap &amp;发送器…</translation>
     </message>
+    <message>
+        <source>Severity</source>
+        <translation>严重性</translation>
+    </message>
+    <message>
+        <source>Acknowledged</source>
+        <translation>已确认</translation>
+    </message>
+    <message>
+        <source>Filter traps by text, address, OID or varbind</source>
+        <translation>按文本、地址、OID 或 varbind 筛选 trap</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -6224,6 +6236,14 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <source>Cannot write %1: %2</source>
         <translation>无法写入 %1：%2</translation>
     </message>
+    <message>
+        <source>Acknowledge Selected</source>
+        <translation>确认所选</translation>
+    </message>
+    <message>
+        <source>Unacknowledge Selected</source>
+        <translation>取消确认所选</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6316,6 +6336,26 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>绑定 (%1)</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>错误</translation>
+    </message>
+    <message>
+        <source>Major</source>
+        <translation>严重</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>信息</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>是</translation>
     </message>
 </context>
 <context>

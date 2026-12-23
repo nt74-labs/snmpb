@@ -2511,6 +2511,18 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Trap Sende&amp;r…</source>
         <translation>&amp;Відправник пасток…</translation>
     </message>
+    <message>
+        <source>Severity</source>
+        <translation>Важливість</translation>
+    </message>
+    <message>
+        <source>Acknowledged</source>
+        <translation>Підтверджено</translation>
+    </message>
+    <message>
+        <source>Filter traps by text, address, OID or varbind</source>
+        <translation>Фільтр пасток за текстом, адресою, OID або varbind</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -6248,6 +6260,14 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Cannot write %1: %2</source>
         <translation>Не вдалося записати %1: %2</translation>
     </message>
+    <message>
+        <source>Acknowledge Selected</source>
+        <translation>Підтвердити вибрані</translation>
+    </message>
+    <message>
+        <source>Unacknowledge Selected</source>
+        <translation>Скасувати підтвердження вибраних</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6340,6 +6360,26 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>Прив'язки (%1)</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Помилка</translation>
+    </message>
+    <message>
+        <source>Major</source>
+        <translation>Серйозна</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Попередження</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Інформація</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Так</translation>
     </message>
 </context>
 <context>

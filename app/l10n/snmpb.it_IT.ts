@@ -2511,6 +2511,18 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
         <source>Trap Sende&amp;r…</source>
         <translation>&amp;Mittente di trap…</translation>
     </message>
+    <message>
+        <source>Severity</source>
+        <translation>Gravità</translation>
+    </message>
+    <message>
+        <source>Acknowledged</source>
+        <translation>Confermato</translation>
+    </message>
+    <message>
+        <source>Filter traps by text, address, OID or varbind</source>
+        <translation>Filtra trap per testo, indirizzo, OID o varbind</translation>
+    </message>
 </context>
 <context>
     <name>ManualBrowser</name>
@@ -6236,6 +6248,14 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
         <source>Cannot write %1: %2</source>
         <translation>Impossibile scrivere %1: %2</translation>
     </message>
+    <message>
+        <source>Acknowledge Selected</source>
+        <translation>Conferma selezionati</translation>
+    </message>
+    <message>
+        <source>Unacknowledge Selected</source>
+        <translation>Annulla conferma selezionati</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6328,6 +6348,26 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
         <location filename="../trap.cpp" line="156" />
         <source>Bindings (%1)</source>
         <translation>Binding (%1)</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Errore</translation>
+    </message>
+    <message>
+        <source>Major</source>
+        <translation>Grave</translation>
+    </message>
+    <message>
+        <source>Warning</source>
+        <translation>Avviso</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Informazione</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Sì</translation>
     </message>
 </context>
 <context>

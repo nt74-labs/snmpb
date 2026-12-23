@@ -28,10 +28,10 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QLineEdit>
 
 namespace
 {
-// The trap log keeps the newest 10 000 notifications; see Trap::Add.
 // The trap log keeps the newest 10 000 notifications; see Trap::Add.
 constexpr int kMaxTrapLog = 10000;
 
@@ -60,6 +60,8 @@ TrapItem::TrapItem(const QString &notifyId, QTreeWidget* parent,
     _error = error;
 
     _expand = expand;
+    setText(9, SeverityText());
+    setText(10, AckText());
 }
 
 // The bindings were copied as neutral varbinds at arrival time (the
@@ -68,6 +70,30 @@ TrapItem::TrapItem(const QString &notifyId, QTreeWidget* parent,
 TrapItem::~TrapItem()
 {
     content.clear();
+}
+
+QString TrapItem::SeverityText() const
+{
+    if (!_error.isEmpty())
+        return tr("Error");
+    if (oid == QLatin1String("1.3.6.1.6.3.1.1.5.3") ||   // linkDown
+        oid == QLatin1String("1.3.6.1.6.3.1.1.5.5") ||   // authenticationFailure
+        oid == QLatin1String("1.3.6.1.6.3.1.1.5.6"))     // egpNeighborLoss
+        return tr("Major");
+    if (oid == QLatin1String("1.3.6.1.6.3.1.1.5.1"))     // coldStart
+        return tr("Warning");
+    return tr("Info");
+}
+
+QString TrapItem::AckText() const
+{
+    return _acknowledged ? tr("Yes") : QString();
+}
+
+void TrapItem::SetAcknowledged(bool acknowledged)
+{
+    _acknowledged = acknowledged;
+    setText(10, AckText());
 }
 
 void TrapItem::PrintProperties(QString& text)
@@ -230,14 +256,16 @@ Trap::Trap(Snmpb *snmpb)
                 << QStringLiteral("Inform")
                 << QStringLiteral("SNMPv2c")
                 << QStringLiteral("fe80::5054:ff:fe12:3456")
-                << QStringLiteral("65535");
-    UiMetrics::SizeColumns(s->MainUI()->TrapLog->header(), trapsamples, 8);
+                << QStringLiteral("65535")
+                << QStringLiteral("Major")
+                << QStringLiteral("Yes");
+    UiMetrics::SizeColumns(s->MainUI()->TrapLog->header(), trapsamples, 10);
 
     // Remember the widths the user dragged, like any list view. The trap log is
     // not part of a document, so the state belongs to the application, not to a
     // session file; it is written while the widgets still exist.
     const QByteArray saved_header =
-        QSettings().value("ui/traplog/header-v1").toByteArray();
+        QSettings().value("ui/traplog/header-v2").toByteArray();
     if (!saved_header.isEmpty())
         s->MainUI()->TrapLog->header()->restoreState(saved_header);
 
@@ -254,7 +282,7 @@ Trap::Trap(Snmpb *snmpb)
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this,
             [this] {
                 QSettings().setValue(
-                    "ui/traplog/header-v1",
+                    "ui/traplog/header-v2",
                     s->MainUI()->TrapLog->header()->saveState());
             });
 
@@ -267,6 +295,8 @@ Trap::Trap(Snmpb *snmpb)
     s->MainUI()->TrapLog->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(s->MainUI()->TrapLog, &QTreeWidget::customContextMenuRequested,
             this, &Trap::TrapContextMenu);
+    connect(s->MainUI()->TrapFilter, &QLineEdit::textChanged, this,
+            [this](const QString &) { ApplyFilter(); });
 
     LoadStoredTraps();
     SetListenStatus();
@@ -291,8 +321,11 @@ TrapItem* Trap::Add(const QString &notifyId, const QStringList &values,
         delete s->MainUI()->TrapLog->takeTopLevelItem(0);
 
     // Create the trap item
+    QStringList padded = values;
+    while (padded.size() < 11)
+        padded << QString();
     TrapItem *ti = new TrapItem(notifyId, s->MainUI()->TrapLog,
-                                values, community, seclevel, 
+                                padded, community, seclevel,
                                 ctxname, ctxid, msgid, enterprise,
                                 s->PreferencesObj()->GetExpandTrapBinding(),
                                 error);
@@ -315,6 +348,7 @@ void Trap::NotificationComplete(TrapItem *item)
     if (hook)
         hook->Notify(item->ToJson());
     AppendStoredTrap(item);
+    ApplyFilter();
 }
 
 void Trap::SelectedTrap(QTreeWidgetItem * item, QTreeWidgetItem *)
@@ -431,7 +465,9 @@ QStringList trapColumns()
         << QStringLiteral("message_type")
         << QStringLiteral("version")
         << QStringLiteral("agent_address")
-        << QStringLiteral("agent_port");
+        << QStringLiteral("agent_port")
+        << QStringLiteral("severity")
+        << QStringLiteral("acknowledged");
 }
 
 // The numeric OID is identity, not presentation: the log shows the name, a
@@ -474,6 +510,30 @@ QString TrapItem::NotificationOid()
     return oid;
 }
 
+bool TrapItem::MatchesFilter(const QString &filter) const
+{
+    const QString needle = filter.trimmed();
+    if (needle.isEmpty())
+        return true;
+
+    QStringList fields;
+    for (int c = 0; c < columnCount(); c++)
+        fields << text(c);
+    fields << oid << _community << _seclevel << _ctxname << _ctxid
+           << _msgid << _enterprise << _error;
+    for (const SnmpB::EngineVb &vb : content)
+    {
+        fields << vb.oid << vb.printable << rawValue(vb)
+               << SyntaxNames::CsvField(vb.syntax);
+    }
+    for (const QString &field : fields)
+    {
+        if (field.contains(needle, Qt::CaseInsensitive))
+            return true;
+    }
+    return false;
+}
+
 void TrapItem::AppendCsvRows(QList<QStringList> &rows)
 {
     QStringList base;
@@ -510,6 +570,8 @@ QJsonObject TrapItem::ToJson()
     trap.insert(QStringLiteral("version"), text(6));
     trap.insert(QStringLiteral("agent_address"), text(7));
     trap.insert(QStringLiteral("agent_port"), text(8).toInt());
+    trap.insert(QStringLiteral("severity"), text(9));
+    trap.insert(QStringLiteral("acknowledged"), _acknowledged);
     trap.insert(QStringLiteral("community"), _community);
     trap.insert(QStringLiteral("security_level"), _seclevel);
     trap.insert(QStringLiteral("context_name"), _ctxname);
@@ -538,7 +600,7 @@ QJsonObject TrapItem::ToStorageJson() const
 {
     QJsonObject object;
     QJsonArray values;
-    for (int c = 0; c < 9; c++)
+    for (int c = 0; c < columnCount(); c++)
         values.append(text(c));
     object.insert(QStringLiteral("values"), values);
     object.insert(QStringLiteral("notification_oid"), oid);
@@ -548,6 +610,7 @@ QJsonObject TrapItem::ToStorageJson() const
     object.insert(QStringLiteral("context_engine_id"), _ctxid);
     object.insert(QStringLiteral("message_id"), _msgid);
     object.insert(QStringLiteral("enterprise"), _enterprise);
+    object.insert(QStringLiteral("acknowledged"), _acknowledged);
     if (!_error.isEmpty())
         object.insert(QStringLiteral("error"), _error);
 
@@ -579,8 +642,10 @@ TrapItem *TrapItem::FromStorageJson(const QJsonObject &object,
     if (valuesArray.size() < 9 || !parent)
         return nullptr;
     QStringList values;
-    for (int c = 0; c < 9; c++)
+    for (int c = 0; c < valuesArray.size() && c < 11; c++)
         values << valuesArray.at(c).toString();
+    while (values.size() < 11)
+        values << QString();
 
     auto *item = new TrapItem(
         object.value(QStringLiteral("notification_oid")).toString(), parent,
@@ -591,6 +656,8 @@ TrapItem *TrapItem::FromStorageJson(const QJsonObject &object,
         object.value(QStringLiteral("message_id")).toString(),
         object.value(QStringLiteral("enterprise")).toString(), expand,
         object.value(QStringLiteral("error")).toString());
+    item->SetAcknowledged(
+        object.value(QStringLiteral("acknowledged")).toBool(false));
 
     const QJsonArray bindings = object.value(QStringLiteral("bindings")).toArray();
     for (const QJsonValue &value : bindings)
@@ -643,7 +710,23 @@ void Trap::TrapContextMenu(const QPoint &pos)
 
     QAction *all = menu.addAction(tr("Export All Traps…"));
     QAction *selected = menu.addAction(tr("Export Selected Traps…"));
-    selected->setEnabled(!s->MainUI()->TrapLog->selectedItems().isEmpty());
+    const QList<QTreeWidgetItem *> selectedItems =
+        s->MainUI()->TrapLog->selectedItems();
+    selected->setEnabled(!selectedItems.isEmpty());
+    menu.addSeparator();
+    QAction *ack = menu.addAction(tr("Acknowledge Selected"));
+    QAction *unack = menu.addAction(tr("Unacknowledge Selected"));
+    bool anyAcked = false;
+    bool anyUnacked = false;
+    for (QTreeWidgetItem *item : selectedItems)
+    {
+        if (static_cast<TrapItem *>(item)->IsAcknowledged())
+            anyAcked = true;
+        else
+            anyUnacked = true;
+    }
+    ack->setEnabled(anyUnacked);
+    unack->setEnabled(anyAcked);
     menu.addSeparator();
     QAction *clear = menu.addAction(tr("Clear Log"));
     clear->setEnabled(s->MainUI()->TrapLog->topLevelItemCount() > 0);
@@ -654,6 +737,13 @@ void Trap::TrapContextMenu(const QPoint &pos)
         ExportAllTraps();
     else if (chosen == selected)
         ExportSelectedTraps();
+    else if (chosen == ack || chosen == unack)
+    {
+        const bool value = chosen == ack;
+        for (QTreeWidgetItem *item : selectedItems)
+            static_cast<TrapItem *>(item)->SetAcknowledged(value);
+        CompactStoredTraps();
+    }
     else if (chosen == clear)
         ClearLog();
 }
@@ -722,6 +812,7 @@ void Trap::LoadStoredTraps()
         CompactStoredTraps();
     if (maxSequence > 0 && s->AgentObj())
         s->AgentObj()->EnsureTrapCount(maxSequence + 1);
+    ApplyFilter();
 }
 
 void Trap::AppendStoredTrap(TrapItem *item)
@@ -774,6 +865,17 @@ void Trap::ClearStoredTraps()
 {
     QFile::remove(TrapLogPath());
     stored_count_ = 0;
+}
+
+void Trap::ApplyFilter()
+{
+    const QString filter = s->MainUI()->TrapFilter->text();
+    QTreeWidget *log = s->MainUI()->TrapLog;
+    for (int i = 0; i < log->topLevelItemCount(); i++)
+    {
+        auto *item = static_cast<TrapItem *>(log->topLevelItem(i));
+        item->setHidden(!item->MatchesFilter(filter));
+    }
 }
 
 void Trap::Export(const QList<TrapItem *> &traps)

@@ -43,6 +43,13 @@ public:
     // INFORM that could not be answered). Read by PrintContent().
     void SetError(const QString &error) { _error = error; }
 
+    // Severity follows the notification OID; a rejected message is an Error.
+    QString SeverityText() const;
+    // Acknowledgment lives in the saved log and in exports.
+    bool IsAcknowledged() const { return _acknowledged; }
+    void SetAcknowledged(bool acknowledged);
+    QString AckText() const;
+    bool MatchesFilter(const QString &filter) const;
     // Export support. One CSV row per binding (spreadsheet friendly); one JSON
     // object per notification with its bindings nested.
     QString NotificationOid();
@@ -67,6 +74,7 @@ private:
 
     QList<SnmpB::EngineVb> content;
     QString _error;
+    bool _acknowledged = false;
 };
 
 class Trap: public QObject
@@ -110,6 +118,7 @@ private:
     void AppendStoredTrap(TrapItem *item);
     void CompactStoredTraps();
     void ClearStoredTraps();
+    void ApplyFilter();
 
 private:
     Snmpb *s;
