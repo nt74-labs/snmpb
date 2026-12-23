@@ -18,6 +18,9 @@
 #include <QSplitter>
 #include <QTextBrowser>
 #include <QTreeWidget>
+#include <QSaveFile>
+#include <QSettings>
+#include <QSet>
 #include <QHash>
 
 #include <QFont>
@@ -27,6 +30,7 @@
 #include "apppaths.h"
 #include "detailstyle.h"
 #include "mibimport.h"
+#include "mibreparer.h"
 #include "mibmodule.h"
 #include "snmpb.h"
 #include "uimetrics.h"
@@ -153,6 +157,9 @@ void MibLibrary::BuildUi()
     unloadButton->setToolTip(tr("Remove the module from the loaded set"));
     editButton = new QPushButton(tr("Edit"), this);
     editButton->setToolTip(tr("Open the module's file in the MIB editor"));
+    repairButton = new QPushButton(tr("Repair…"), this);
+    repairButton->setToolTip(tr("Repair underscores and odd comment dash runs "
+                                "in a copy of the selected MIB"));
     // "Show in Folder" (the browser/industry wording): the action opens
     // the containing directory in the system file manager -- it does not
     // select the file, so "Reveal" would promise more than it does.
@@ -168,6 +175,7 @@ void MibLibrary::BuildUi()
     buttons->addWidget(loadButton);
     buttons->addWidget(unloadButton);
     buttons->addWidget(editButton);
+    buttons->addWidget(repairButton);
     buttons->addWidget(revealButton);
     buttons->addWidget(deleteButton);
 
@@ -194,6 +202,7 @@ void MibLibrary::BuildUi()
     connect(loadButton, &QPushButton::clicked, this, &MibLibrary::LoadSelected);
     connect(unloadButton, &QPushButton::clicked, this, &MibLibrary::UnloadSelected);
     connect(editButton, &QPushButton::clicked, this, &MibLibrary::EditSelected);
+    connect(repairButton, &QPushButton::clicked, this, &MibLibrary::RepairSelected);
     connect(newButton, &QPushButton::clicked, this,
             &MibLibrary::NewRequested);
     connect(revealButton, &QPushButton::clicked, this, &MibLibrary::RevealSelected);
@@ -219,6 +228,10 @@ void MibLibrary::Refresh()
     int loaded_count = 0;
     int error_count = 0;
     int shadowed_count = 0;
+    const QStringList repairedList =
+        QSettings().value(QStringLiteral("mib/repaired")).toStringList();
+    const QSet<QString> repairedPaths(repairedList.cbegin(),
+                                      repairedList.cend());
 
     QHash<QString, MibLibraryItem *> groups;
 
@@ -271,7 +284,16 @@ void MibLibrary::Refresh()
         {
             state = tr("Available");
         }
-
+        const QString cleanEntryPath =
+            QDir::cleanPath(QFileInfo(entry.path).absoluteFilePath());
+        if (repairedPaths.contains(cleanEntryPath))
+        {
+            if (loaded)
+                state = tr("Loaded (repaired)");
+            else if (entry.isValid() && problem.isEmpty() &&
+                     entry.shadowedBy.isEmpty())
+                state = tr("Repaired");
+        }
         QStringList columns;
         columns << (entry.module.isEmpty() ? entry.file : entry.module)
                 << state
@@ -429,6 +451,8 @@ void MibLibrary::SelectionChanged()
     const bool any = selected.size() > 0;
 
     editButton->setEnabled(one);
+    repairButton->setEnabled(one && QFileInfo::exists(
+        selected.first()->data(ModuleColumn, Qt::UserRole).toString()));
     revealButton->setEnabled(one);
     deleteButton->setEnabled(any);
     loadButton->setEnabled(any);
@@ -568,6 +592,109 @@ void MibLibrary::EditSelected()
     }
 
     emit EditRequested(path);
+}
+
+void MibLibrary::RepairSelected()
+{
+    const QString path = SelectedPath();
+    if (path.isEmpty())
+        return;
+    if (!QFileInfo::exists(path))
+    {
+        QMessageBox::warning(this, tr("Repair MIB"),
+                             tr("The file does not exist any more:\n%1").arg(path));
+        return;
+    }
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        QMessageBox::warning(this, tr("Repair MIB"),
+                             tr("Could not read %1: %2")
+                                 .arg(path, file.errorString()));
+        return;
+    }
+    const QString input = QString::fromUtf8(file.readAll());
+    file.close();
+
+    const MibRepair::Result result = MibRepair::RepairText(input);
+    if (result.changes.isEmpty())
+    {
+        SetStatus(tr("No repair was needed for %1.").arg(QFileInfo(path).fileName()));
+        return;
+    }
+
+    if (QMessageBox::question(
+            this, tr("Repair MIB"),
+            tr("Apply the following repairs to a copy of %1? The original "
+               "file is left untouched.\n\n%2")
+                .arg(QFileInfo(path).fileName(),
+                     result.changes.join(QLatin1Char('\n')))) != QMessageBox::Yes)
+        return;
+
+    const QString collection =
+        QDir::cleanPath(QFileInfo(AppPaths::MibCollectionDir()).absoluteFilePath());
+    const QString clean =
+        QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+    const QString fileName = QFileInfo(path).fileName();
+    QString target = QDir(collection).filePath(fileName);
+    if (QDir::cleanPath(QFileInfo(target).absoluteFilePath()) != clean &&
+        clean.startsWith(collection + QLatin1Char('/')))
+    {
+        // A file already in the collection's group folder: put the repaired
+        // copy at the collection root so it shadows the original.
+        target = QDir(collection).filePath(fileName);
+    }
+
+    QString backup;
+    if (QFileInfo::exists(target))
+    {
+        backup = target + QStringLiteral(".orig");
+        int suffix = 1;
+        while (QFileInfo::exists(backup))
+            backup = target + QStringLiteral(".orig.%1").arg(suffix++);
+        if (!QFile::copy(target, backup))
+        {
+            QMessageBox::warning(this, tr("Repair MIB"),
+                                 tr("Could not back up %1 to %2")
+                                     .arg(target, backup));
+            return;
+        }
+    }
+
+    QSaveFile out(target);
+    const QByteArray bytes = result.text.toUtf8();
+    if (!out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() ||
+        !out.commit())
+    {
+        QMessageBox::warning(this, tr("Repair MIB"),
+                             tr("Could not write %1: %2")
+                                 .arg(target, out.errorString()));
+        return;
+    }
+
+    const QString cleanTarget =
+        QDir::cleanPath(QFileInfo(target).absoluteFilePath());
+    QStringList repaired =
+        QSettings().value(QStringLiteral("mib/repaired")).toStringList();
+    if (!repaired.contains(cleanTarget))
+    {
+        repaired << cleanTarget;
+        QSettings().setValue(QStringLiteral("mib/repaired"), repaired);
+    }
+
+    s->MibModuleObj()->Index()->Refresh(cleanTarget);
+    const MibIndexEntry entry = MibIndex::Probe(cleanTarget);
+    if (!entry.module.isEmpty())
+        s->MibModuleObj()->LoadModules(QStringList() << entry.module);
+    Refresh();
+
+    QString report = tr("%1 repaired and saved as %2.")
+                         .arg(fileName, cleanTarget);
+    if (!backup.isEmpty())
+        report += QLatin1Char('\n') + tr("Original backup: %1").arg(backup);
+    report += QLatin1Char('\n') + result.changes.join(QLatin1Char('\n'));
+    QMessageBox::information(this, tr("Repair MIB"), report);
 }
 
 void MibLibrary::LoadSelected()

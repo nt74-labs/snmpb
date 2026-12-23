@@ -166,6 +166,14 @@ target_link_libraries(tst_trapfilter PRIVATE
     Qt6::Test
     SnmpB::warnings)
 add_test(NAME unit-trapfilter COMMAND tst_trapfilter)
+
+# Safe MIB repairs: odd comment dash runs and underscores in identifiers.
+add_executable(tst_mibreparer unit/tst_mibreparer.cpp ../app/mibreparer.cpp)
+target_include_directories(tst_mibreparer PRIVATE ../app)
+target_link_libraries(tst_mibreparer PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-mibreparer COMMAND tst_mibreparer)
 # The agent simulator's responder (agentsimulator.h): GET/GETNEXT/GETBULK semantics
 # without sockets, because every fault test built on the tool measures
 # against these.

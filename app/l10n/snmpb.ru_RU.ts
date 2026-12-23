@@ -3718,6 +3718,58 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source> · including subfolders</source>
         <translation> · включая вложенные папки</translation>
     </message>
+    <message>
+        <source>Repair…</source>
+        <translation>Исправить…</translation>
+    </message>
+    <message>
+        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
+        <translation>Исправить подчёркивания и нечётные последовательности дефисов в комментариях в копии выбранного MIB</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Загружен (исправлен)</translation>
+    </message>
+    <message>
+        <source>Repaired</source>
+        <translation>Исправлен</translation>
+    </message>
+    <message>
+        <source>No repair was needed for %1.</source>
+        <translation>Для %1 исправления не требовались.</translation>
+    </message>
+    <message>
+        <source>Repair MIB</source>
+        <translation>Исправить MIB</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Не удалось прочитать %1: %2</translation>
+    </message>
+    <message>
+        <source>Apply the following repairs to a copy of %1? The original file is left untouched.
+
+%2</source>
+        <translation>Применить следующие исправления к копии %1? Исходный файл не изменяется.
+
+%2</translation>
+    </message>
+    <message>
+        <source>Could not back up %1 to %2</source>
+        <translation>Не удалось создать резервную копию %1 в %2</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не удалось записать %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 repaired and saved as %2.</source>
+        <translation>%1 исправлен и сохранён как %2.</translation>
+    </message>
+    <message>
+        <source>Original backup: %1</source>
+        <translation>Резервная копия оригинала: %1</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6854,6 +6906,17 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>Наблюдение для %1 удалено.</translation>
+    </message>
+</context>
+<context>
+    <name>MibRepair</name>
+    <message>
+        <source>Line %1: underscores in identifiers replaced with hyphens</source>
+        <translation>Строка %1: подчёркивания в идентификаторах заменены дефисами</translation>
+    </message>
+    <message>
+        <source>Line %1: odd comment dash run made even</source>
+        <translation>Строка %1: нечётная последовательность дефисов в комментарии выровнена</translation>
     </message>
 </context>
 </TS>

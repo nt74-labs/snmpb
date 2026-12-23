@@ -3666,6 +3666,56 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
 %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Repair…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repaired</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No repair was needed for %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair MIB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply the following repairs to a copy of %1? The original file is left untouched.
+
+%2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not back up %1 to %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 repaired and saved as %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Original backup: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6790,6 +6840,17 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <location filename="../watchpanel.cpp" line="318"/>
         <source>Removed the watch for %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MibRepair</name>
+    <message>
+        <source>Line %1: underscores in identifiers replaced with hyphens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: odd comment dash run made even</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -38,6 +38,7 @@ public slots:
     void Import();
 
     void EditSelected();
+    void RepairSelected();
     void LoadSelected();
     void UnloadSelected();
     void UnloadModule(const QString &module);
@@ -80,6 +81,7 @@ private:
     QPushButton *loadButton;
     QPushButton *unloadButton;
     QPushButton *editButton;
+    QPushButton *repairButton;
     QPushButton *revealButton;
     QPushButton *deleteButton;
 };

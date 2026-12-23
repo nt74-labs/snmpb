@@ -3707,6 +3707,58 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia -- 
         <source> · including subfolders</source>
         <translation> · inklusive undermappar</translation>
     </message>
+    <message>
+        <source>Repair…</source>
+        <translation>Reparera…</translation>
+    </message>
+    <message>
+        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
+        <translation>Reparera understreck och udda strecksekvenser i kommentarer i en kopia av den valda MIB:en</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Laddad (reparerad)</translation>
+    </message>
+    <message>
+        <source>Repaired</source>
+        <translation>Reparerad</translation>
+    </message>
+    <message>
+        <source>No repair was needed for %1.</source>
+        <translation>Ingen reparation behövdes för %1.</translation>
+    </message>
+    <message>
+        <source>Repair MIB</source>
+        <translation>Reparera MIB</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Kunde inte läsa %1: %2</translation>
+    </message>
+    <message>
+        <source>Apply the following repairs to a copy of %1? The original file is left untouched.
+
+%2</source>
+        <translation>Tillämpa följande reparationer på en kopia av %1? Originalfilen lämnas orörd.
+
+%2</translation>
+    </message>
+    <message>
+        <source>Could not back up %1 to %2</source>
+        <translation>Kunde inte säkerhetskopiera %1 till %2</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Kunde inte skriva %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 repaired and saved as %2.</source>
+        <translation>%1 reparerad och sparad som %2.</translation>
+    </message>
+    <message>
+        <source>Original backup: %1</source>
+        <translation>Ursprunglig säkerhetskopia: %1</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6842,6 +6894,17 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>Tog bort bevakningen för %1.</translation>
+    </message>
+</context>
+<context>
+    <name>MibRepair</name>
+    <message>
+        <source>Line %1: underscores in identifiers replaced with hyphens</source>
+        <translation>Rad %1: understreck i identifierare ersatta med bindestreck</translation>
+    </message>
+    <message>
+        <source>Line %1: odd comment dash run made even</source>
+        <translation>Rad %1: udda strecksekvens i kommentar jämnad ut</translation>
     </message>
 </context>
 </TS>

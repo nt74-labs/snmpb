@@ -3696,6 +3696,58 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source> · including subfolders</source>
         <translation> · 包括子文件夹</translation>
     </message>
+    <message>
+        <source>Repair…</source>
+        <translation>修复…</translation>
+    </message>
+    <message>
+        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
+        <translation>在所选 MIB 的副本中修复标识符下划线和注释中的奇数连字符</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>已加载（已修复）</translation>
+    </message>
+    <message>
+        <source>Repaired</source>
+        <translation>已修复</translation>
+    </message>
+    <message>
+        <source>No repair was needed for %1.</source>
+        <translation>%1 无需修复。</translation>
+    </message>
+    <message>
+        <source>Repair MIB</source>
+        <translation>修复 MIB</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>无法读取 %1：%2</translation>
+    </message>
+    <message>
+        <source>Apply the following repairs to a copy of %1? The original file is left untouched.
+
+%2</source>
+        <translation>是否对 %1 的副本应用以下修复？原始文件保持不变。
+
+%2</translation>
+    </message>
+    <message>
+        <source>Could not back up %1 to %2</source>
+        <translation>无法将 %1 备份到 %2</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>%1 repaired and saved as %2.</source>
+        <translation>%1 已修复并保存为 %2。</translation>
+    </message>
+    <message>
+        <source>Original backup: %1</source>
+        <translation>原始文件备份：%1</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6830,6 +6882,17 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>已移除 %1 的监视项。</translation>
+    </message>
+</context>
+<context>
+    <name>MibRepair</name>
+    <message>
+        <source>Line %1: underscores in identifiers replaced with hyphens</source>
+        <translation>第 %1 行：标识符中的下划线已替换为连字符</translation>
+    </message>
+    <message>
+        <source>Line %1: odd comment dash run made even</source>
+        <translation>第 %1 行：注释中奇数个连续连字符已补齐为偶数</translation>
     </message>
 </context>
 </TS>

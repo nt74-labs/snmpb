@@ -3707,6 +3707,58 @@ Use Descargar para dejar de compilar un módulo, o Importar una copia: un archiv
         <source> · including subfolders</source>
         <translation> · incluidas subcarpetas</translation>
     </message>
+    <message>
+        <source>Repair…</source>
+        <translation>Reparar…</translation>
+    </message>
+    <message>
+        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
+        <translation>Reparar guiones bajos y secuencias impares de guiones en comentarios en una copia del MIB seleccionado</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Cargado (reparado)</translation>
+    </message>
+    <message>
+        <source>Repaired</source>
+        <translation>Reparado</translation>
+    </message>
+    <message>
+        <source>No repair was needed for %1.</source>
+        <translation>No fue necesaria ninguna reparación para %1.</translation>
+    </message>
+    <message>
+        <source>Repair MIB</source>
+        <translation>Reparar MIB</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>No se pudo leer %1: %2</translation>
+    </message>
+    <message>
+        <source>Apply the following repairs to a copy of %1? The original file is left untouched.
+
+%2</source>
+        <translation>¿Aplicar las siguientes reparaciones a una copia de %1? El archivo original no se modifica.
+
+%2</translation>
+    </message>
+    <message>
+        <source>Could not back up %1 to %2</source>
+        <translation>No se pudo hacer copia de seguridad de %1 en %2</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>No se pudo escribir %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 repaired and saved as %2.</source>
+        <translation>%1 reparado y guardado como %2.</translation>
+    </message>
+    <message>
+        <source>Original backup: %1</source>
+        <translation>Copia de seguridad original: %1</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6842,6 +6894,17 @@ Los perfiles, las rutas de MIB y la disposición de la ventana se perderán al s
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>Se ha eliminado la vigilancia de %1.</translation>
+    </message>
+</context>
+<context>
+    <name>MibRepair</name>
+    <message>
+        <source>Line %1: underscores in identifiers replaced with hyphens</source>
+        <translation>Línea %1: guiones bajos en identificadores reemplazados por guiones</translation>
+    </message>
+    <message>
+        <source>Line %1: odd comment dash run made even</source>
+        <translation>Línea %1: secuencia impar de guiones en comentario igualada</translation>
     </message>
 </context>
 </TS>

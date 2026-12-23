@@ -103,6 +103,8 @@ set(GUI_SOURCES
     trap.h
     trapfilter.cpp
     trapfilter.h
+    mibreparer.cpp
+    mibreparer.h
     traphook.cpp
     traphook.h
     miboidutil.h

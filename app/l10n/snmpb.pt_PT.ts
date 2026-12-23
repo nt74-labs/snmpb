@@ -3707,6 +3707,58 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
         <source> · including subfolders</source>
         <translation> · a incluir subpastas</translation>
     </message>
+    <message>
+        <source>Repair…</source>
+        <translation>Reparar…</translation>
+    </message>
+    <message>
+        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
+        <translation>Reparar sublinhados e sequências ímpares de hífenes em comentários numa cópia do MIB selecionado</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Carregado (reparado)</translation>
+    </message>
+    <message>
+        <source>Repaired</source>
+        <translation>Reparado</translation>
+    </message>
+    <message>
+        <source>No repair was needed for %1.</source>
+        <translation>Não foi necessária qualquer reparação para %1.</translation>
+    </message>
+    <message>
+        <source>Repair MIB</source>
+        <translation>Reparar MIB</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Não foi possível ler %1: %2</translation>
+    </message>
+    <message>
+        <source>Apply the following repairs to a copy of %1? The original file is left untouched.
+
+%2</source>
+        <translation>Aplicar as seguintes reparações a uma cópia de %1? O ficheiro original não é alterado.
+
+%2</translation>
+    </message>
+    <message>
+        <source>Could not back up %1 to %2</source>
+        <translation>Não foi possível copiar %1 para %2</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Não foi possível escrever %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 repaired and saved as %2.</source>
+        <translation>%1 reparado e guardado como %2.</translation>
+    </message>
+    <message>
+        <source>Original backup: %1</source>
+        <translation>Cópia de segurança original: %1</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6842,6 +6894,17 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>Removeu a monitorização de %1.</translation>
+    </message>
+</context>
+<context>
+    <name>MibRepair</name>
+    <message>
+        <source>Line %1: underscores in identifiers replaced with hyphens</source>
+        <translation>Linha %1: sublinhados em identificadores substituídos por hífenes</translation>
+    </message>
+    <message>
+        <source>Line %1: odd comment dash run made even</source>
+        <translation>Linha %1: sequência ímpar de hífenes em comentário tornada par</translation>
     </message>
 </context>
 </TS>

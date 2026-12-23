@@ -3707,6 +3707,58 @@ Usa Scarica per interrompere la compilazione di un modulo, oppure Importa una co
         <source> · including subfolders</source>
         <translation> · incluse le sottocartelle</translation>
     </message>
+    <message>
+        <source>Repair…</source>
+        <translation>Ripara…</translation>
+    </message>
+    <message>
+        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
+        <translation>Ripara underscore e sequenze dispari di trattini nei commenti su una copia del MIB selezionato</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Caricato (riparato)</translation>
+    </message>
+    <message>
+        <source>Repaired</source>
+        <translation>Riparato</translation>
+    </message>
+    <message>
+        <source>No repair was needed for %1.</source>
+        <translation>Nessuna riparazione necessaria per %1.</translation>
+    </message>
+    <message>
+        <source>Repair MIB</source>
+        <translation>Ripara MIB</translation>
+    </message>
+    <message>
+        <source>Could not read %1: %2</source>
+        <translation>Impossibile leggere %1: %2</translation>
+    </message>
+    <message>
+        <source>Apply the following repairs to a copy of %1? The original file is left untouched.
+
+%2</source>
+        <translation>Applicare le seguenti riparazioni a una copia di %1? Il file originale non viene modificato.
+
+%2</translation>
+    </message>
+    <message>
+        <source>Could not back up %1 to %2</source>
+        <translation>Impossibile eseguire il backup di %1 in %2</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Impossibile scrivere %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 repaired and saved as %2.</source>
+        <translation>%1 riparato e salvato come %2.</translation>
+    </message>
+    <message>
+        <source>Original backup: %1</source>
+        <translation>Backup originale: %1</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6842,6 +6894,17 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
         <location filename="../watchpanel.cpp" line="318" />
         <source>Removed the watch for %1.</source>
         <translation>Rimosso il monitoraggio per %1.</translation>
+    </message>
+</context>
+<context>
+    <name>MibRepair</name>
+    <message>
+        <source>Line %1: underscores in identifiers replaced with hyphens</source>
+        <translation>Riga %1: underscore negli identificatori sostituiti con trattini</translation>
+    </message>
+    <message>
+        <source>Line %1: odd comment dash run made even</source>
+        <translation>Riga %1: sequenza dispari di trattini nel commento resa pari</translation>
     </message>
 </context>
 </TS>
