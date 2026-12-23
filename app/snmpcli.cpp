@@ -4,6 +4,7 @@
 #include "snmpcli.h"
 
 #include "snmpengine.h"
+#include "valueparser.h"
 #include "netsnmp_runtime.h"
 #include "syntaxnames.h"
 
@@ -24,6 +25,8 @@ struct CliOptions
 {
     QString command;
     QStringList oids;
+    QStringList types;
+    QStringList values;
     QString host;
     int port = 0;
     QString version = QStringLiteral("2c");
@@ -62,6 +65,7 @@ void Usage(FILE *out)
         "  get      read one or more OIDs\n"
         "  getnext  read the next OID for each --oid\n"
         "  getbulk  read a GETBULK range\n"
+        "  set      change one or more object values\n"
         "  walk     bounded subtree walk (use --to-end for the full MIB)\n"
         "  help     show this text\n"
         "\n"
@@ -93,6 +97,9 @@ void Usage(FILE *out)
         "  --oid <oid>               repeatable for get/getnext/getbulk\n"
         "  --json                    JSON output (one object on stdout)\n"
         "  --to-end                  walk past the initial subtree\n"
+        "  --type <type>             SET value type (integer, string, oid, ipaddress,\n"
+        "                            counter32, gauge32, timeticks, counter64, bits)\n"
+        "  --value <value>           SET value (repeat with --oid/--type)\n"
         "  --non-repeaters <n>       GETBULK non-repeaters (default 0)\n"
         "  --max-repetitions <n>     GETBULK max-repetitions (default 10)\n"
         "\n"
@@ -142,6 +149,126 @@ Value ToValue(const SnmpB::EngineVb &vb)
 {
     return {vb.oid, SyntaxNames::CsvField(vb.syntax),
             DisplayValue(vb), RawValue(vb)};
+}
+
+bool BuildSetVb(const QString &oid, const QString &type,
+                const QString &value, SnmpB::EngineVb *vb,
+                QString *error)
+{
+    const QString t = type.trimmed().toLower();
+    SnmpBValueParser::Wire wire = SnmpBValueParser::Wire::Integer32;
+    int syntax = SyntaxTags::Int32;
+    if (t == QLatin1String("integer") || t == QLatin1String("int") ||
+        t == QLatin1String("integer32"))
+    {
+        wire = SnmpBValueParser::Wire::Integer32;
+        syntax = SyntaxTags::Int32;
+    }
+    else if (t == QLatin1String("string") || t == QLatin1String("octets") ||
+             t == QLatin1String("octet-string") ||
+             t == QLatin1String("octetstring"))
+    {
+        wire = SnmpBValueParser::Wire::Octets;
+        syntax = SyntaxTags::Octets;
+    }
+    else if (t == QLatin1String("oid") ||
+             t == QLatin1String("objectidentifier") ||
+             t == QLatin1String("object-identifier"))
+    {
+        wire = SnmpBValueParser::Wire::Oid;
+        syntax = SyntaxTags::Oid;
+    }
+    else if (t == QLatin1String("ip") || t == QLatin1String("ipaddress") ||
+             t == QLatin1String("ip-address"))
+    {
+        wire = SnmpBValueParser::Wire::IpAddress;
+        syntax = SyntaxTags::IpAddress;
+    }
+    else if (t == QLatin1String("counter32") || t == QLatin1String("counter"))
+    {
+        wire = SnmpBValueParser::Wire::Counter32;
+        syntax = SyntaxTags::Counter32;
+    }
+    else if (t == QLatin1String("gauge32") || t == QLatin1String("gauge") ||
+             t == QLatin1String("unsigned32"))
+    {
+        wire = SnmpBValueParser::Wire::Gauge32;
+        syntax = SyntaxTags::Gauge32;
+    }
+    else if (t == QLatin1String("timeticks"))
+    {
+        wire = SnmpBValueParser::Wire::TimeTicks;
+        syntax = SyntaxTags::TimeTicks;
+    }
+    else if (t == QLatin1String("counter64"))
+    {
+        wire = SnmpBValueParser::Wire::Counter64;
+        syntax = SyntaxTags::Counter64;
+    }
+    else if (t == QLatin1String("bits") || t == QLatin1String("bitstring"))
+    {
+        wire = SnmpBValueParser::Wire::Bits;
+        syntax = SyntaxTags::Octets;
+    }
+    else
+    {
+        *error = QStringLiteral("unknown SET value type: %1").arg(type);
+        return false;
+    }
+
+    const SnmpBValueParser::Result parsed =
+        SnmpBValueParser::Parse(wire, value, nullptr);
+    if (!parsed.error.isEmpty())
+    {
+        *error = parsed.error;
+        return false;
+    }
+
+    vb->oid = oid;
+    vb->syntax = syntax;
+    switch (parsed.form)
+    {
+    case SnmpBValueParser::Result::Form::Empty:
+        if (syntax == SyntaxTags::Oid || syntax == SyntaxTags::IpAddress)
+        {
+            *error = QStringLiteral("a value is required for type %1").arg(type);
+            return false;
+        }
+        break;
+    case SnmpBValueParser::Result::Form::Integer:
+        vb->signedValue = parsed.integer;
+        break;
+    case SnmpBValueParser::Result::Form::Unsigned:
+        vb->unsignedValue = parsed.unsigned_;
+        break;
+    case SnmpBValueParser::Result::Form::Bytes:
+        vb->bytes = parsed.bytes;
+        break;
+    case SnmpBValueParser::Result::Form::Text:
+        if (syntax == SyntaxTags::Oid)
+        {
+            vb->printable = parsed.text;
+        }
+        else if (syntax == SyntaxTags::IpAddress)
+        {
+            const QStringList parts = parsed.text.split(QLatin1Char('.'));
+            if (parts.size() != 4)
+            {
+                *error = QStringLiteral("invalid IPv4 address: %1").arg(value);
+                return false;
+            }
+            for (const QString &part : parts)
+                vb->bytes.append(char(part.toInt()));
+        }
+        else
+        {
+            *error = QStringLiteral("the value could not be converted for type %1")
+                         .arg(type);
+            return false;
+        }
+        break;
+    }
+    return true;
 }
 
 void PrintText(const QList<Value> &values)
@@ -358,6 +485,22 @@ int RunSnmpCli(const QStringList &args)
             opts.oids << text;
             continue;
         }
+        if (token == QLatin1String("--type"))
+        {
+            QString text;
+            if (!need(&text))
+                return UsageError(parseError);
+            opts.types << text;
+            continue;
+        }
+        if (token == QLatin1String("--value"))
+        {
+            QString text;
+            if (!need(&text))
+                return UsageError(parseError);
+            opts.values << text;
+            continue;
+        }
         if (token == QLatin1String("--transport"))
         {
             if (!need(&opts.transport))
@@ -497,7 +640,8 @@ int RunSnmpCli(const QStringList &args)
         opts.command != QLatin1String("getnext") &&
         opts.command != QLatin1String("getbulk") &&
         opts.command != QLatin1String("walk") &&
-        opts.command != QLatin1String("subtree"))
+        opts.command != QLatin1String("subtree") &&
+        opts.command != QLatin1String("set"))
         return UsageError(QStringLiteral("unknown command: %1").arg(opts.command));
 
     if (opts.host.isEmpty())
@@ -510,6 +654,17 @@ int RunSnmpCli(const QStringList &args)
         if (opts.oids.size() != 1)
             return UsageError(QStringLiteral("walk takes one --oid"));
     }
+    if (opts.command == QLatin1String("set"))
+    {
+        if (opts.types.isEmpty() || opts.values.isEmpty())
+            return UsageError(QStringLiteral("set requires --type and --value"));
+        if (opts.types.size() != opts.oids.size() ||
+            opts.values.size() != opts.oids.size())
+            return UsageError(QStringLiteral("set needs one --type and --value "
+                                            "per --oid"));
+    }
+    else if (!opts.types.isEmpty() || !opts.values.isEmpty())
+        return UsageError(QStringLiteral("--type and --value are only valid with set"));
 
     SnmpB::EngineVersion version;
     const QString versionText = opts.version.toLower();
@@ -652,7 +807,27 @@ int RunSnmpCli(const QStringList &args)
             values.append(ToValue(vb));
     };
 
-    if (opts.command == QLatin1String("get") ||
+    if (opts.command == QLatin1String("set"))
+    {
+        SnmpB::EnginePdu request;
+        request.type = SnmpB::EnginePduType::Set;
+        for (int i = 0; i < opts.oids.size(); i++)
+        {
+            SnmpB::EngineVb vb;
+            QString build_error;
+            if (!BuildSetVb(opts.oids.at(i), opts.types.at(i),
+                            opts.values.at(i), &vb, &build_error))
+                return ErrorResult(opts, build_error, QStringLiteral("usage"));
+            request.vbs.push_back(vb);
+        }
+        SnmpB::EnginePdu response;
+        QString error;
+        QString status;
+        if (!send(request, &response, &error, &status))
+            return ErrorResult(opts, error, status);
+        appendPdu(response);
+    }
+    else if (opts.command == QLatin1String("get") ||
         opts.command == QLatin1String("getnext") ||
         opts.command == QLatin1String("getbulk"))
     {

@@ -38,10 +38,13 @@ Run the headless SNMP client and exit without starting the graphical interface.
 .I command \-\-host host \-\-oid oid
 .RI [ options ]
 .PP
-Commands are \fBget\fR, \fBgetnext\fR, \fBgetbulk\fR and \fBwalk\fR.
-The GET commands accept one or more \fB\-\-oid\fR arguments.  A walk is a
-bounded subtree walk and stops when GETNEXT leaves the starting OID;
-\fB\-\-to-end\fR continues to the end of the MIB view.
+Commands are \fBget\fR, \fBgetnext\fR, \fBgetbulk\fR, \fBset\fR and
+\fBwalk\fR.  The GET commands accept one or more \fB\-\-oid\fR arguments.
+\fBset\fR requires a matching \fB\-\-type\fR and \fB\-\-value\fR for each
+\fB\-\-oid\fR; types are integer, string, oid, ipaddress, counter32,
+gauge32, timeticks, counter64 and bits.  A walk is a bounded subtree walk
+and stops when GETNEXT leaves the starting OID; \fB\-\-to-end\fR continues
+to the end of the MIB view.
 .PP
 Transport and security options include \fB\-\-port\fR, \fB\-\-version\fR
 (1, 2c or 3), \fB\-\-community\fR, \fB\-\-timeout\fR, \fB\-\-retries\fR,
