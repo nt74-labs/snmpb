@@ -5948,6 +5948,26 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Set %1 to destroy(6) for instance %2?</source>
         <translation>Ορισμός %1 σε destroy(6) για την παρουσία %2;</translation>
     </message>
+    <message>
+        <source>Auto-refresh</source>
+        <translation>Αυτόματη ανανέωση</translation>
+    </message>
+    <message>
+        <source>Refresh the table automatically while the Table View is open</source>
+        <translation>Ανανέωση του πίνακα αυτόματα όσο είναι ανοιχτή η Προβολή πίνακα</translation>
+    </message>
+    <message>
+        <source>Refresh interval</source>
+        <translation>Διάστημα ανανέωσης</translation>
+    </message>
+    <message>
+        <source>Seconds between automatic table refreshes</source>
+        <translation>Δευτερόλεπτα μεταξύ αυτόματων ανανεώσεων του πίνακα</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> δ</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

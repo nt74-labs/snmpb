@@ -5948,6 +5948,26 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
         <source>Set %1 to destroy(6) for instance %2?</source>
         <translation>Ange %1 till destroy(6) för instans %2?</translation>
     </message>
+    <message>
+        <source>Auto-refresh</source>
+        <translation>Automatisk uppdatering</translation>
+    </message>
+    <message>
+        <source>Refresh the table automatically while the Table View is open</source>
+        <translation>Uppdatera tabellen automatiskt medan tabellvyn är öppen</translation>
+    </message>
+    <message>
+        <source>Refresh interval</source>
+        <translation>Uppdateringsintervall</translation>
+    </message>
+    <message>
+        <source>Seconds between automatic table refreshes</source>
+        <translation>Sekunder mellan automatiska tabelluppdateringar</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

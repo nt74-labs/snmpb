@@ -30,6 +30,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QProgressBar>
+#include <QSpinBox>
 #include <QProxyStyle>
 #include <QSet>
 #include <QSettings>
@@ -171,6 +172,21 @@ QueryView::QueryView(QWidget *parent)
     m_rotate->setToolTip(tr("Rotate the table by 90 degrees"));
     m_rotate->hide();
 
+    m_refresh_auto = new QCheckBox(tr("Auto-refresh"), this);
+    m_refresh_auto->setToolTip(tr("Refresh the table automatically while the Table View is open"));
+    m_refresh_auto->setChecked(QSettings().value("table/autoRefresh", false).toBool());
+    m_refresh_auto->hide();
+
+    m_refresh_interval = new QSpinBox(this);
+    m_refresh_interval->setRange(1, 3600);
+    m_refresh_interval->setValue(qBound(1, QSettings().value("table/autoRefreshSeconds", 5).toInt(), 3600));
+    m_refresh_interval->setSuffix(tr(" s"));
+    m_refresh_interval->setAccessibleName(tr("Refresh interval"));
+    m_refresh_interval->setToolTip(tr("Seconds between automatic table refreshes"));
+    m_refresh_interval->hide();
+
+    m_refresh_timer = new QTimer(this);
+
     // The status line repeats what the text log said, minus the markup.
     QFont small = font();
     if (small.pointSizeF() > 0)
@@ -196,6 +212,8 @@ QueryView::QueryView(QWidget *parent)
     toolbar->addWidget(m_export);
     toolbar->addWidget(m_refresh);
     toolbar->addWidget(m_rotate);
+    toolbar->addWidget(m_refresh_auto);
+    toolbar->addWidget(m_refresh_interval);
 
     /* Busy indicator for a running walk or table walk. Range 0..0 animates a
      * bar with no end: an agent never says how large a subtree is, so a
@@ -242,6 +260,17 @@ QueryView::QueryView(QWidget *parent)
             this, &QueryView::refreshTable);
     connect(m_rotate, &QPushButton::clicked,
             this, &QueryView::rotateTable);
+    connect(m_refresh_auto, &QCheckBox::toggled, this, [this](bool on) {
+        QSettings().setValue("table/autoRefresh", on);
+        updateTableControls();
+    });
+    connect(m_refresh_interval, qOverload<int>(&QSpinBox::valueChanged),
+            this, [this](int seconds) {
+        QSettings().setValue("table/autoRefreshSeconds", seconds);
+        updateTableControls();
+    });
+    connect(m_refresh_timer, &QTimer::timeout,
+            this, &QueryView::autoRefreshTick);
 
     // A double click inspects the row; it does not edit it in place, because a
     // walk can contain an exception or a 4 kB octet string and neither fits in
@@ -435,17 +464,39 @@ void QueryView::rotateTable()
     updateTableControls();
 }
 
+void QueryView::autoRefreshTick()
+{
+    if (m_stack->currentWidget() != m_table_view ||
+        m_table->tableOid().isEmpty() || m_busy->isVisible())
+        return;
+    refreshTable();
+}
+
 void QueryView::updateTableControls()
 {
     const bool tablePage = m_stack->currentWidget() == m_table_view;
     m_refresh->setVisible(tablePage);
     m_rotate->setVisible(tablePage);
-    m_refresh->setEnabled(tablePage && !m_table->tableOid().isEmpty());
+    m_refresh_auto->setVisible(tablePage);
+    m_refresh_interval->setVisible(tablePage);
+    const bool canTable = tablePage && !m_table->tableOid().isEmpty();
+    m_refresh->setEnabled(canTable);
+    m_refresh_auto->setEnabled(canTable);
+    m_refresh_interval->setEnabled(canTable && m_refresh_auto->isChecked());
     m_rotate->setEnabled(tablePage &&
                          (m_table->rowCount() > 0 ||
                           m_table->columnCount() > 1));
     m_table_view->verticalHeader()->setVisible(tablePage &&
                                                m_table->isRotated());
+    if (canTable && m_refresh_auto->isChecked())
+    {
+        const int intervalMs = m_refresh_interval->value() * 1000;
+        if (!m_refresh_timer->isActive() ||
+            m_refresh_timer->interval() != intervalMs)
+            m_refresh_timer->start(intervalMs);
+    }
+    else if (m_refresh_timer->isActive())
+        m_refresh_timer->stop();
 }
 
 void QueryView::focusResults()

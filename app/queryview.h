@@ -21,6 +21,7 @@ class QLineEdit;
 class QModelIndex;
 class QPoint;
 class QProgressBar;
+class QSpinBox;
 class QPushButton;
 class QStackedWidget;
 class QTableView;
@@ -104,6 +105,7 @@ private slots:
     void statusChanged(const QString &text, bool error);
     void showBusy();
     void updateCounts();
+    void autoRefreshTick();
 
     void copySelection();
     void copyAll();
@@ -139,6 +141,9 @@ private:
     QPushButton *m_export;
     QPushButton *m_refresh;
     QPushButton *m_rotate;
+    QCheckBox *m_refresh_auto;
+    QSpinBox *m_refresh_interval;
+    QTimer *m_refresh_timer;
     QStackedWidget *m_stack;
     QTableView *m_results_view;
     QTableView *m_table_view;

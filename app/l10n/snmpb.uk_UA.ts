@@ -5960,6 +5960,26 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Set %1 to destroy(6) for instance %2?</source>
         <translation>Встановити %1 у destroy(6) для екземпляра %2?</translation>
     </message>
+    <message>
+        <source>Auto-refresh</source>
+        <translation>Автооновлення</translation>
+    </message>
+    <message>
+        <source>Refresh the table automatically while the Table View is open</source>
+        <translation>Автоматично оновлювати таблицю, поки відкрита таблиця</translation>
+    </message>
+    <message>
+        <source>Refresh interval</source>
+        <translation>Інтервал оновлення</translation>
+    </message>
+    <message>
+        <source>Seconds between automatic table refreshes</source>
+        <translation>Секунди між автоматичними оновленнями таблиці</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> с</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

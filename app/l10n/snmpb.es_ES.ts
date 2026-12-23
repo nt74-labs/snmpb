@@ -5948,6 +5948,26 @@ Use Añadir para elegir un directorio o escriba la ruta completa (por ejemplo, /
         <source>Set %1 to destroy(6) for instance %2?</source>
         <translation>¿Establecer %1 en destroy(6) para la instancia %2?</translation>
     </message>
+    <message>
+        <source>Auto-refresh</source>
+        <translation>Actualización automática</translation>
+    </message>
+    <message>
+        <source>Refresh the table automatically while the Table View is open</source>
+        <translation>Actualizar la tabla automáticamente mientras la vista de tabla está abierta</translation>
+    </message>
+    <message>
+        <source>Refresh interval</source>
+        <translation>Intervalo de actualización</translation>
+    </message>
+    <message>
+        <source>Seconds between automatic table refreshes</source>
+        <translation>Segundos entre actualizaciones automáticas de la tabla</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

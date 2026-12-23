@@ -5936,6 +5936,26 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Set %1 to destroy(6) for instance %2?</source>
         <translation>将 %1 设置为 destroy(6) 用于实例 %2？</translation>
     </message>
+    <message>
+        <source>Auto-refresh</source>
+        <translation>自动刷新</translation>
+    </message>
+    <message>
+        <source>Refresh the table automatically while the Table View is open</source>
+        <translation>表格视图打开时自动刷新表格</translation>
+    </message>
+    <message>
+        <source>Refresh interval</source>
+        <translation>刷新间隔</translation>
+    </message>
+    <message>
+        <source>Seconds between automatic table refreshes</source>
+        <translation>自动刷新表格之间的秒数</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> 秒</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>
