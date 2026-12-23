@@ -168,7 +168,8 @@ QVector<ViewEntry> BuildView(int tableRows)
     // row index so a walk can verify order and completeness.
     for (int i = 1; i <= tableRows; i++)
     {
-        auto cell = [&view, i](int column, SnmpB::EngineVb value)
+        auto cell = [&view, i](int column, SnmpB::EngineVb value,
+                               bool writable = false)
         {
             ViewEntry e;
             e.oid = QStringLiteral("%1.%2.%3").arg(kTableBase).arg(column)
@@ -176,6 +177,7 @@ QVector<ViewEntry> BuildView(int tableRows)
             e.key = ParseOid(e.oid);
             value.oid = e.oid;
             e.value = value;
+            e.writable = writable;
             view.append(e);
         };
         {
@@ -188,7 +190,7 @@ QVector<ViewEntry> BuildView(int tableRows)
             SnmpB::EngineVb v;
             v.syntax = kSyntaxOctets;
             v.bytes = QStringLiteral("row %1 of table").arg(i).toLatin1();
-            cell(2, v);
+            cell(2, v, true);
         }
         {
             SnmpB::EngineVb v;

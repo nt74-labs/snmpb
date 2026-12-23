@@ -59,6 +59,7 @@ private slots:
     void setUpdatesWritableObject();
     void responderReportsHookEvents();
     void setRejectsWrongType();
+    void setUpdatesWritableTableCell();
 };
 
 void TestAgentSimulator::getAnswersTheExactInstance()
@@ -398,6 +399,42 @@ void TestAgentSimulator::framingRejectsGarbage()
     QCOMPARE(int(sta::NextTcpMessage(buf, &message, &error)),
              int(sta::Frame::Fatal));
     QCOMPARE(int(error), int(sta::FrameError::NotSnmp));
+}
+
+void TestAgentSimulator::setUpdatesWritableTableCell()
+{
+    QVector<sta::ViewEntry> view = sta::BuildView(3);
+    const QString cellOid = QStringLiteral("1.3.6.1.4.1.4711.1.2.1");
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::Set;
+    SnmpB::EngineVb vb;
+    vb.oid = cellOid;
+    vb.syntax = 0x04;
+    vb.bytes = QByteArray("edited cell");
+    request.vbs.push_back(vb);
+
+    sta::HookEvent hook = sta::HookEvent::None;
+    const auto response = sta::RespondWritable(
+        request, view, 7, 100, SnmpB::EngineVersion::V2c, &hook);
+    QCOMPARE(response.errorStatus, 0);
+    QCOMPARE(response.errorIndex, 0);
+    QCOMPARE(int(hook), int(sta::HookEvent::Set));
+    QCOMPARE(response.vbs.at(0).bytes, QByteArray("edited cell"));
+
+    const auto get = sta::Respond(
+        Request(SnmpB::EnginePduType::Get, cellOid.toLatin1().constData()),
+        view, 7);
+    QCOMPARE(get.vbs.at(0).bytes, QByteArray("edited cell"));
+
+    SnmpB::EnginePdu readonly;
+    readonly.type = SnmpB::EnginePduType::Set;
+    SnmpB::EngineVb ro;
+    ro.oid = QStringLiteral("1.3.6.1.4.1.4711.1.4.1");
+    ro.syntax = 0x46;
+    ro.unsignedValue = 5;
+    readonly.vbs.push_back(ro);
+    const auto refused = sta::RespondWritable(readonly, view, 7);
+    QCOMPARE(refused.errorStatus, 6);
 }
 
 QTEST_MAIN(TestAgentSimulator)
