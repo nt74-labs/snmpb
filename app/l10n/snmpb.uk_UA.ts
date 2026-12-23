@@ -3778,6 +3778,34 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Show the MIB Modules summary</source>
         <translation>Показати підсумок модулів MIB</translation>
     </message>
+    <message>
+        <source>Load MIBs…</source>
+        <translation>Завантажити MIB…</translation>
+    </message>
+    <message>
+        <source>Open MIB files and load them; files outside the collection are copied into it first</source>
+        <translation>Відкрити файли MIB і завантажити їх; файли поза колекцією спочатку копіюються до неї</translation>
+    </message>
+    <message>
+        <source>Load MIB Files</source>
+        <translation>Завантажити файли MIB</translation>
+    </message>
+    <message>
+        <source>%1 already exists in your MIB collection.
+
+Replace it?</source>
+        <translation>%1 уже існує у вашій колекції MIB.
+
+Замінити?</translation>
+    </message>
+    <message>
+        <source>Could not copy %1</source>
+        <translation>Не вдалося скопіювати %1</translation>
+    </message>
+    <message>
+        <source>Loaded %1 module(s).</source>
+        <translation>Завантажено модулів: %1.</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>

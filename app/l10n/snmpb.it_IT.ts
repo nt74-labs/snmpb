@@ -3767,6 +3767,34 @@ Usa Scarica per interrompere la compilazione di un modulo, oppure Importa una co
         <source>Show the MIB Modules summary</source>
         <translation>Mostra il riepilogo dei moduli MIB</translation>
     </message>
+    <message>
+        <source>Load MIBs…</source>
+        <translation>Carica MIB…</translation>
+    </message>
+    <message>
+        <source>Open MIB files and load them; files outside the collection are copied into it first</source>
+        <translation>Apri file MIB e caricali; i file fuori dalla raccolta vengono prima copiati al suo interno</translation>
+    </message>
+    <message>
+        <source>Load MIB Files</source>
+        <translation>Carica file MIB</translation>
+    </message>
+    <message>
+        <source>%1 already exists in your MIB collection.
+
+Replace it?</source>
+        <translation>%1 esiste già nella raccolta MIB.
+
+Sostituirlo?</translation>
+    </message>
+    <message>
+        <source>Could not copy %1</source>
+        <translation>Impossibile copiare %1</translation>
+    </message>
+    <message>
+        <source>Loaded %1 module(s).</source>
+        <translation>Caricati %1 modulo/i.</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>

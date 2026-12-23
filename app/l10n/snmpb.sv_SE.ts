@@ -3767,6 +3767,34 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia -- 
         <source>Show the MIB Modules summary</source>
         <translation>Visa sammanfattning av MIB-moduler</translation>
     </message>
+    <message>
+        <source>Load MIBs…</source>
+        <translation>Läs in MIB:er…</translation>
+    </message>
+    <message>
+        <source>Open MIB files and load them; files outside the collection are copied into it first</source>
+        <translation>Öppna MIB-filer och läs in dem; filer utanför samlingen kopieras in dit först</translation>
+    </message>
+    <message>
+        <source>Load MIB Files</source>
+        <translation>Läs in MIB-filer</translation>
+    </message>
+    <message>
+        <source>%1 already exists in your MIB collection.
+
+Replace it?</source>
+        <translation>%1 finns redan i din MIB-samling.
+
+Ersätta?</translation>
+    </message>
+    <message>
+        <source>Could not copy %1</source>
+        <translation>Kunde inte kopiera %1</translation>
+    </message>
+    <message>
+        <source>Loaded %1 module(s).</source>
+        <translation>Laddade %1 modul(er).</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>

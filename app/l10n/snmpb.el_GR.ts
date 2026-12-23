@@ -3767,6 +3767,34 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Show the MIB Modules summary</source>
         <translation>Εμφάνιση σύνοψης μονάδων MIB</translation>
     </message>
+    <message>
+        <source>Load MIBs…</source>
+        <translation>Φόρτωση MIB…</translation>
+    </message>
+    <message>
+        <source>Open MIB files and load them; files outside the collection are copied into it first</source>
+        <translation>Άνοιγμα αρχείων MIB και φόρτωσή τους· τα αρχεία εκτός συλλογής αντιγράφονται πρώτα σε αυτήν</translation>
+    </message>
+    <message>
+        <source>Load MIB Files</source>
+        <translation>Φόρτωση αρχείων MIB</translation>
+    </message>
+    <message>
+        <source>%1 already exists in your MIB collection.
+
+Replace it?</source>
+        <translation>Το %1 υπάρχει ήδη στη συλλογή MIB.
+
+Να αντικατασταθεί;</translation>
+    </message>
+    <message>
+        <source>Could not copy %1</source>
+        <translation>Δεν ήταν δυνατή η αντιγραφή του %1</translation>
+    </message>
+    <message>
+        <source>Loaded %1 module(s).</source>
+        <translation>Φορτώθηκαν %1 μονάδα(ες).</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>

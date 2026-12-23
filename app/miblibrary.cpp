@@ -4,10 +4,12 @@
 #include "miblibrary.h"
 
 #include <QCheckBox>
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QFileDialog>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -152,6 +154,9 @@ void MibLibrary::BuildUi()
     newButton->setToolTip(tr("Create a new MIB module in the MIB editor"));
     importButton = new QPushButton(tr("Import…"), this);
     importButton->setToolTip(tr("Add MIB files to the library"));
+    loadFilesButton = new QPushButton(tr("Load MIBs…"), this);
+    loadFilesButton->setToolTip(tr("Open MIB files and load them; files outside "
+                                   "the collection are copied into it first"));
     summaryButton = new QPushButton(tr("Summary…"), this);
     summaryButton->setToolTip(tr("Show the MIB Modules summary"));
     loadButton = new QPushButton(tr("Load"), this);
@@ -175,6 +180,7 @@ void MibLibrary::BuildUi()
     buttons->addWidget(newButton);
     buttons->addWidget(importButton);
     buttons->addWidget(summaryButton);
+    buttons->addWidget(loadFilesButton);
     buttons->addStretch(1);
     buttons->addWidget(loadButton);
     buttons->addWidget(unloadButton);
@@ -208,6 +214,7 @@ void MibLibrary::BuildUi()
         dialog.exec();
     });
     connect(loadButton, &QPushButton::clicked, this, &MibLibrary::LoadSelected);
+    connect(loadFilesButton, &QPushButton::clicked, this, &MibLibrary::LoadMibs);
     connect(unloadButton, &QPushButton::clicked, this, &MibLibrary::UnloadSelected);
     connect(editButton, &QPushButton::clicked, this, &MibLibrary::EditSelected);
     connect(repairButton, &QPushButton::clicked, this, &MibLibrary::RepairSelected);
@@ -583,6 +590,83 @@ void MibLibrary::Import()
 
     if (dialog.exec() == QDialog::Accepted)
         Refresh();
+}
+
+void MibLibrary::LoadMibs()
+{
+    const QString filter = QCoreApplication::translate(
+        "MibImportDialog",
+        "MIB Files (*-MIB *-PIB *-SMI *-TC *-TYPES *.mib *.txt *.my *.smi *.pib);;All Files (*)");
+    const QStringList files = QFileDialog::getOpenFileNames(
+        this, tr("Load MIB Files"), AppPaths::MibCollectionDir(), filter);
+    if (files.isEmpty())
+        return;
+
+    const QString collection = QDir::cleanPath(
+        QFileInfo(AppPaths::MibCollectionDir()).absoluteFilePath());
+    const QString collectionPrefix =
+        collection.endsWith(QLatin1Char('/'))
+            ? collection : collection + QLatin1Char('/');
+    QStringList modules;
+    QStringList failures;
+
+    for (const QString &path : files)
+    {
+        const MibIndexEntry probed = MibIndex::Probe(path);
+        if (!probed.isValid())
+        {
+            failures << QStringLiteral("%1: %2")
+                            .arg(QFileInfo(path).fileName(), probed.problem);
+            continue;
+        }
+
+        const QString clean =
+            QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+        const bool inside = clean == collection ||
+                            clean.startsWith(collectionPrefix);
+        QString target = clean;
+        if (!inside)
+        {
+            target = QDir(collection).filePath(QFileInfo(path).fileName());
+            if (QFileInfo::exists(target))
+            {
+                const int answer = QMessageBox::question(
+                    this, tr("Load MIB Files"),
+                    tr("%1 already exists in your MIB collection.\n\nReplace it?")
+                        .arg(QFileInfo(path).fileName()));
+                if (answer != QMessageBox::Yes)
+                {
+                    const MibIndexEntry existing = MibIndex::Probe(target);
+                    if (existing.isValid())
+                        modules << existing.module;
+                    continue;
+                }
+            }
+            QFile source(path);
+            QSaveFile out(target);
+            if (!source.open(QIODevice::ReadOnly) ||
+                !out.open(QIODevice::WriteOnly) ||
+                out.write(source.readAll()) == -1 || !out.commit())
+            {
+                failures << tr("Could not copy %1").arg(path);
+                continue;
+            }
+        }
+
+        s->MibModuleObj()->Index()->Refresh(target);
+        modules << probed.module;
+    }
+
+    modules.removeDuplicates();
+    if (!modules.isEmpty())
+        s->MibModuleObj()->LoadModules(modules);
+    Refresh();
+
+    if (!failures.isEmpty())
+        QMessageBox::warning(this, tr("Load MIB Files"),
+                             failures.join(QLatin1Char('\n')));
+    else
+        SetStatus(tr("Loaded %1 module(s).").arg(modules.size()));
 }
 
 void MibLibrary::EditSelected()

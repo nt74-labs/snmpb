@@ -3767,6 +3767,34 @@ Utilisez Décharger pour cesser de compiler un module, ou importez-en une copie 
         <source>Show the MIB Modules summary</source>
         <translation>Afficher le résumé des modules MIB</translation>
     </message>
+    <message>
+        <source>Load MIBs…</source>
+        <translation>Charger des MIB…</translation>
+    </message>
+    <message>
+        <source>Open MIB files and load them; files outside the collection are copied into it first</source>
+        <translation>Ouvrir des fichiers MIB et les charger ; les fichiers hors de la collection y sont d’abord copiés</translation>
+    </message>
+    <message>
+        <source>Load MIB Files</source>
+        <translation>Charger des fichiers MIB</translation>
+    </message>
+    <message>
+        <source>%1 already exists in your MIB collection.
+
+Replace it?</source>
+        <translation>%1 existe déjà dans votre collection MIB.
+
+Le remplacer ?</translation>
+    </message>
+    <message>
+        <source>Could not copy %1</source>
+        <translation>Impossible de copier %1</translation>
+    </message>
+    <message>
+        <source>Loaded %1 module(s).</source>
+        <translation>%1 module(s) chargé(s).</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>

@@ -36,6 +36,7 @@ public:
 public slots:
     void Refresh();
     void Import();
+    void LoadMibs();
 
     void EditSelected();
     void RepairSelected();
@@ -79,6 +80,7 @@ private:
     QPushButton *newButton;
     QPushButton *importButton;
     QPushButton *summaryButton;
+    QPushButton *loadFilesButton;
     QPushButton *loadButton;
     QPushButton *unloadButton;
     QPushButton *editButton;

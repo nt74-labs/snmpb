@@ -3724,6 +3724,32 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Show the MIB Modules summary</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Load MIBs…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open MIB files and load them; files outside the collection are copied into it first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Load MIB Files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 already exists in your MIB collection.
+
+Replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not copy %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loaded %1 module(s).</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>

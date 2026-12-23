@@ -3767,6 +3767,34 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
         <source>Show the MIB Modules summary</source>
         <translation>Mostrar o resumo dos módulos MIB</translation>
     </message>
+    <message>
+        <source>Load MIBs…</source>
+        <translation>Carregar MIB…</translation>
+    </message>
+    <message>
+        <source>Open MIB files and load them; files outside the collection are copied into it first</source>
+        <translation>Abrir ficheiros MIB e carregá-los; os ficheiros fora da coleção são primeiro copiados para ela</translation>
+    </message>
+    <message>
+        <source>Load MIB Files</source>
+        <translation>Carregar ficheiros MIB</translation>
+    </message>
+    <message>
+        <source>%1 already exists in your MIB collection.
+
+Replace it?</source>
+        <translation>%1 já existe na sua coleção MIB.
+
+Substituir?</translation>
+    </message>
+    <message>
+        <source>Could not copy %1</source>
+        <translation>Não foi possível copiar %1</translation>
+    </message>
+    <message>
+        <source>Loaded %1 module(s).</source>
+        <translation>%1 módulo(s) carregado(s).</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>

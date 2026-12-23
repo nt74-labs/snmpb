@@ -3756,6 +3756,34 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Show the MIB Modules summary</source>
         <translation>显示 MIB 模块摘要</translation>
     </message>
+    <message>
+        <source>Load MIBs…</source>
+        <translation>加载 MIB…</translation>
+    </message>
+    <message>
+        <source>Open MIB files and load them; files outside the collection are copied into it first</source>
+        <translation>打开 MIB 文件并加载；集合外的文件会先复制到集合中</translation>
+    </message>
+    <message>
+        <source>Load MIB Files</source>
+        <translation>加载 MIB 文件</translation>
+    </message>
+    <message>
+        <source>%1 already exists in your MIB collection.
+
+Replace it?</source>
+        <translation>%1 已存在于 MIB 集合中。
+
+是否替换？</translation>
+    </message>
+    <message>
+        <source>Could not copy %1</source>
+        <translation>无法复制 %1</translation>
+    </message>
+    <message>
+        <source>Loaded %1 module(s).</source>
+        <translation>已加载 %1 个模块。</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
