@@ -65,6 +65,12 @@ Agent::Agent(Snmpb *snmpb)
             trap_error = traperr;
     }
 }
+
+void Agent::EnsureTrapCount(unsigned int next)
+{
+    if (next > trapcount)
+        trapcount = next;
+}
 Agent::~Agent()
 {
     // The engine dies first (the snmp++ excision removed its session

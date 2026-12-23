@@ -11,6 +11,7 @@
 #include "export.h"
 #include "traphook.h"
 #include "uimetrics.h"
+#include "secureconfig.h"
 #include <QBrush>
 #include <QColor>
 #include <QHeaderView>
@@ -31,7 +32,13 @@
 namespace
 {
 // The trap log keeps the newest 10 000 notifications; see Trap::Add.
+// The trap log keeps the newest 10 000 notifications; see Trap::Add.
 constexpr int kMaxTrapLog = 10000;
+
+QString TrapLogPath()
+{
+    return AppPaths::DataDir() + QStringLiteral("/traps.jsonl");
+}
 }
 
 TrapItem::TrapItem(const QString &notifyId, QTreeWidget* parent,
@@ -261,6 +268,7 @@ Trap::Trap(Snmpb *snmpb)
     connect(s->MainUI()->TrapLog, &QTreeWidget::customContextMenuRequested,
             this, &Trap::TrapContextMenu);
 
+    LoadStoredTraps();
     SetListenStatus();
 }
 
@@ -302,9 +310,11 @@ void Trap::ReloadNotificationHook()
 
 void Trap::NotificationComplete(TrapItem *item)
 {
-    if (!hook || !item)
+    if (!item)
         return;
-    hook->Notify(item->ToJson());
+    if (hook)
+        hook->Notify(item->ToJson());
+    AppendStoredTrap(item);
 }
 
 void Trap::SelectedTrap(QTreeWidgetItem * item, QTreeWidgetItem *)
@@ -524,6 +534,86 @@ QJsonObject TrapItem::ToJson()
     return trap;
 }
 
+QJsonObject TrapItem::ToStorageJson() const
+{
+    QJsonObject object;
+    QJsonArray values;
+    for (int c = 0; c < 9; c++)
+        values.append(text(c));
+    object.insert(QStringLiteral("values"), values);
+    object.insert(QStringLiteral("notification_oid"), oid);
+    object.insert(QStringLiteral("community"), _community);
+    object.insert(QStringLiteral("security_level"), _seclevel);
+    object.insert(QStringLiteral("context_name"), _ctxname);
+    object.insert(QStringLiteral("context_engine_id"), _ctxid);
+    object.insert(QStringLiteral("message_id"), _msgid);
+    object.insert(QStringLiteral("enterprise"), _enterprise);
+    if (!_error.isEmpty())
+        object.insert(QStringLiteral("error"), _error);
+
+    QJsonArray bindings;
+    for (const SnmpB::EngineVb &vb : content)
+    {
+        QJsonObject binding;
+        binding.insert(QStringLiteral("oid"), vb.oid);
+        binding.insert(QStringLiteral("syntax"), vb.syntax);
+        binding.insert(QStringLiteral("signed"), QString::number(vb.signedValue));
+        binding.insert(QStringLiteral("unsigned"), QString::number(vb.unsignedValue));
+        binding.insert(QStringLiteral("bytes"),
+                       QString::fromLatin1(vb.bytes.toBase64()));
+        QJsonArray oidValue;
+        for (quint32 arc : vb.oidValue)
+            oidValue.append(static_cast<int>(arc));
+        binding.insert(QStringLiteral("oid_value"), oidValue);
+        binding.insert(QStringLiteral("printable"), vb.printable);
+        bindings.append(binding);
+    }
+    object.insert(QStringLiteral("bindings"), bindings);
+    return object;
+}
+
+TrapItem *TrapItem::FromStorageJson(const QJsonObject &object,
+                                    QTreeWidget *parent, bool expand)
+{
+    const QJsonArray valuesArray = object.value(QStringLiteral("values")).toArray();
+    if (valuesArray.size() < 9 || !parent)
+        return nullptr;
+    QStringList values;
+    for (int c = 0; c < 9; c++)
+        values << valuesArray.at(c).toString();
+
+    auto *item = new TrapItem(
+        object.value(QStringLiteral("notification_oid")).toString(), parent,
+        values, object.value(QStringLiteral("community")).toString(),
+        object.value(QStringLiteral("security_level")).toString(),
+        object.value(QStringLiteral("context_name")).toString(),
+        object.value(QStringLiteral("context_engine_id")).toString(),
+        object.value(QStringLiteral("message_id")).toString(),
+        object.value(QStringLiteral("enterprise")).toString(), expand,
+        object.value(QStringLiteral("error")).toString());
+
+    const QJsonArray bindings = object.value(QStringLiteral("bindings")).toArray();
+    for (const QJsonValue &value : bindings)
+    {
+        const QJsonObject binding = value.toObject();
+        SnmpB::EngineVb vb;
+        vb.oid = binding.value(QStringLiteral("oid")).toString();
+        vb.syntax = binding.value(QStringLiteral("syntax")).toInt();
+        vb.signedValue =
+            binding.value(QStringLiteral("signed")).toString().toLongLong();
+        vb.unsignedValue =
+            binding.value(QStringLiteral("unsigned")).toString().toULongLong();
+        vb.bytes = QByteArray::fromBase64(
+            binding.value(QStringLiteral("bytes")).toString().toLatin1());
+        for (const QJsonValue &arc :
+             binding.value(QStringLiteral("oid_value")).toArray())
+            vb.oidValue.append(static_cast<quint32>(arc.toInt()));
+        vb.printable = binding.value(QStringLiteral("printable")).toString();
+        item->AddVarBind(vb);
+    }
+    return item;
+}
+
 void Trap::ExportAllTraps()
 {
     QList<TrapItem *> traps;
@@ -575,6 +665,115 @@ void Trap::ClearLog()
     s->MainUI()->TrapLog->clear();
     s->MainUI()->TrapInfo->clear();
     s->MainUI()->TrapContent->clear();
+    ClearStoredTraps();
+}
+
+void Trap::LoadStoredTraps()
+{
+    QFile file(TrapLogPath());
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return;
+
+    QVector<QByteArray> lines;
+    int start = 0;
+    bool rewrite = false;
+    while (!file.atEnd())
+    {
+        const QByteArray line = file.readLine().trimmed();
+        if (line.isEmpty())
+            continue;
+        lines.append(line);
+        if (lines.size() - start > kMaxTrapLog)
+        {
+            start++;
+            rewrite = true;
+        }
+    }
+    file.close();
+
+    QTreeWidget *log = s->MainUI()->TrapLog;
+    unsigned int maxSequence = 0;
+    for (int i = start; i < lines.size(); i++)
+    {
+        const QJsonDocument document = QJsonDocument::fromJson(lines.at(i));
+        if (!document.isObject())
+        {
+            rewrite = true;
+            continue;
+        }
+        while (log->topLevelItemCount() >= kMaxTrapLog)
+            delete log->takeTopLevelItem(0);
+        TrapItem *item = TrapItem::FromStorageJson(
+            document.object(), log,
+            s->PreferencesObj()->GetExpandTrapBinding());
+        if (!item)
+        {
+            rewrite = true;
+            continue;
+        }
+        bool ok = false;
+        const unsigned int sequence = item->text(0).toUInt(&ok);
+        if (ok && sequence > maxSequence)
+            maxSequence = sequence;
+    }
+
+    stored_count_ = log->topLevelItemCount();
+    if (rewrite)
+        CompactStoredTraps();
+    if (maxSequence > 0 && s->AgentObj())
+        s->AgentObj()->EnsureTrapCount(maxSequence + 1);
+}
+
+void Trap::AppendStoredTrap(TrapItem *item)
+{
+    if (!item)
+        return;
+    QFile file(TrapLogPath());
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text))
+        return;
+    const QByteArray line =
+        QJsonDocument(item->ToStorageJson()).toJson(QJsonDocument::Compact);
+    const bool written = file.write(line) == line.size() &&
+                         file.write("\n") == 1;
+    file.close();
+    if (!written)
+        return;
+    RestrictToOwner(TrapLogPath());
+    stored_count_++;
+    if (stored_count_ > kMaxTrapLog * 2)
+        CompactStoredTraps();
+}
+
+void Trap::CompactStoredTraps()
+{
+    QTreeWidget *log = s->MainUI()->TrapLog;
+    QSaveFile file(TrapLogPath());
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return;
+    int count = 0;
+    for (int i = 0; i < log->topLevelItemCount(); i++)
+    {
+        auto *item = static_cast<TrapItem *>(log->topLevelItem(i));
+        const QByteArray line =
+            QJsonDocument(item->ToStorageJson()).toJson(QJsonDocument::Compact);
+        if (file.write(line) != line.size() || file.write("\n") != 1)
+        {
+            file.cancelWriting();
+            return;
+        }
+        count++;
+    }
+    if (file.commit())
+    {
+        stored_count_ = count;
+        RestrictToOwner(TrapLogPath());
+    }
+}
+
+void Trap::ClearStoredTraps()
+{
+    QFile::remove(TrapLogPath());
+    stored_count_ = 0;
 }
 
 void Trap::Export(const QList<TrapItem *> &traps)

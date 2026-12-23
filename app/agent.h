@@ -110,6 +110,8 @@ public:
     bool GetStartupResult(QString &Err);
     void StartTrapTimer();
     void Init();
+    // The persisted trap log keeps its sequence numbers across restarts.
+    void EnsureTrapCount(unsigned int next);
     // The engine-delivered events land here: the reply already
     // converted into the neutral shape, the failure wording the engine
     // chose in `detail` (stage 1b-ii-2). Returns true when a walk must

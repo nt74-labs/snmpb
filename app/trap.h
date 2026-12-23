@@ -48,6 +48,11 @@ public:
     QString NotificationOid();
     void AppendCsvRows(QList<QStringList> &rows);
     QJsonObject ToJson();
+    // Persistence uses the typed varbinds, not the export's rendered text:
+    // a restored row must still format the way a live one does.
+    QJsonObject ToStorageJson() const;
+    static TrapItem *FromStorageJson(const QJsonObject &object,
+                                     QTreeWidget *parent, bool expand);
     
 private:
     QString oid;    // the notification's trap OID, dotted-numeric
@@ -101,10 +106,15 @@ signals:
 private:
     void ClearLog();
     void Export(const QList<TrapItem *> &traps);
+    void LoadStoredTraps();
+    void AppendStoredTrap(TrapItem *item);
+    void CompactStoredTraps();
+    void ClearStoredTraps();
 
 private:
     Snmpb *s;
     TrapHook *hook = nullptr;
+    int stored_count_ = 0;
 };
 
 #endif /* TRAP_H */

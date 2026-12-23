@@ -38,7 +38,8 @@ manager/browser: it does not implement an agent.
   5343 engine-discovery probes with its engine ID and time). `Tools -> Listen
   for Traps` stops and restarts the listener, and a notification that cannot
   be decoded is shown with its reason rather than dropped
-- Trap log export to CSV or JSON
+- Persistent trap log (newest 10 000 notifications saved across runs), with CSV
+  and JSON export
 - Notification command hook: run a user command on each notification, with the
   notification JSON on standard input and no shell involved; one process at a
   time with a bounded queue and minimum interval; ready-to-adapt scripts in
