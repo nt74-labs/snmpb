@@ -74,6 +74,9 @@ public slots:
     // against (agentsim.h). Created on first open so its ports are held
     // only while the tool is in use.
     void ShowAgentSimulator();
+    // Tools -> Trap Sender: the sender section without the responder. A
+    // selected MIB notification prefills the OID.
+    void ShowTrapSender(const QString &oid = QString());
     // A bookmark's restore: selects its agent profile (when it still exists)
     // and reveals its object in the MIB tree, which fills the address bar.
     void RestoreBookmark(const QString &oid, const QString &profile);
@@ -155,6 +158,7 @@ private:
     LogSnmpb *logsnmpb;
     Discovery *discovery;
     AgentSimulatorDialog *agentsim = nullptr;
+    AgentSimulatorDialog *trapSender = nullptr;
 
     QString start_msg;
     // Set by CheckForConfigFiles() when the settings cannot be saved; shown as

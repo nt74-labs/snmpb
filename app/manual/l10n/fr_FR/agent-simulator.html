@@ -6,13 +6,7 @@
 </head>
 <body>
 <h1>Le simulateur d'agent</h1>
-<p class="purpose">Un petit agent SNMP en lecture seule intégré à
-l'application, afin de tester requêtes, transports et gestion des erreurs
-face à une cible sage mais espiègle, sans toucher à un vrai
-appareil. Il répond aux requêtes GET, GETNEXT et GETBULK pour SNMPv1 et SNMPv2c sur
-UDP, TCP et TLS, peut être configuré pour répondre lentement, ignorer des requêtes ou
-tronquer des réponses, et peut envoyer des notifications trap et inform à un
-récepteur de votre choix.</p>
+<p class="purpose">Un petit agent SNMPv1/v2c intégré à l'application, afin de tester requêtes, transports et gestion des erreurs face à une cible sage mais espiègle, sans toucher à un vrai appareil. Il répond aux requêtes GET, GETNEXT et GETBULK, accepte les SET pour sysContact.0 et sysLocation.0, fonctionne sur UDP, TCP et TLS, peut être configuré pour répondre lentement, ignorer des requêtes ou tronquer des réponses, et peut envoyer des notifications trap et inform à un récepteur de votre choix.</p>
 
 <p><img src="images/AgentSimulatorDialog.png" alt="La boîte de dialogue du simulateur d'agent à l'écoute sur ses transports"></p>
 

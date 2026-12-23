@@ -276,6 +276,10 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             this, &Snmpb::ManagePreferences);
     connect(w.actionTestAgent, &QAction::triggered,
             this, &Snmpb::ShowAgentSimulator);
+    connect(w.actionTrapSender, &QAction::triggered, this,
+            [this]() { ShowTrapSender(); });
+    connect(w.MIBTree, &MibView::SendTrapFromOid,
+            this, &Snmpb::ShowTrapSender);
     // Automated-verification hook (same family as SNMPB_AUTO_QUIT_MS):
     // open the agent simulator at startup so a scripted harness can reach it
     // without driving menus.
@@ -957,6 +961,25 @@ void Snmpb::ShowAgentSimulator()
     }
     agentsim->raise();
     agentsim->activateWindow();
+}
+
+void Snmpb::ShowTrapSender(const QString &oid)
+{
+    if (!trapSender)
+        trapSender = new AgentSimulatorDialog(this, mainwin, true);
+    if (!oid.isEmpty())
+        trapSender->PrefillNotification(oid);
+    if (trapSender->isMinimized())
+        trapSender->showNormal();
+    else if (!trapSender->isVisible())
+    {
+        trapSender->adjustSize();
+        trapSender->move(mainwin->geometry().center()
+                         - trapSender->rect().center());
+        trapSender->show();
+    }
+    trapSender->raise();
+    trapSender->activateWindow();
 }
 
 void Snmpb::FindNext()

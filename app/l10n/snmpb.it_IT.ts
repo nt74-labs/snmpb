@@ -1433,6 +1433,22 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation>Notifica %1 di %2: %3 inviata a %4:%5</translation>
     </message>
+    <message>
+        <source>SNMP Trap Sender</source>
+        <translation>Mittente di trap SNMP</translation>
+    </message>
+    <message>
+        <source>Saved presets</source>
+        <translation>Preimpostazioni salvate</translation>
+    </message>
+    <message>
+        <source>Saved presets do not store the community or passphrases.</source>
+        <translation>Le preimpostazioni salvate non memorizzano la community né le passphrase.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>Nome preimpostazione</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>
@@ -2490,6 +2506,10 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
         <location filename="../mainw.ui" line="1753" />
         <source>Go to &amp;OID…</source>
         <translation>Vai a &amp;OID…</translation>
+    </message>
+    <message>
+        <source>Trap Sende&amp;r…</source>
+        <translation>&amp;Mittente di trap…</translation>
     </message>
 </context>
 <context>
@@ -3931,6 +3951,10 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
         <location filename="../mibview.cpp" line="746" />
         <source>Operations</source>
         <translation>Operazioni</translation>
+    </message>
+    <message>
+        <source>Send Trap…</source>
+        <translation>Invia trap…</translation>
     </message>
 </context>
 <context>

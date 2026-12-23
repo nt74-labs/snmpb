@@ -1433,6 +1433,22 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation>通知 %1（共 %2）：%3 已发送到 %4:%5</translation>
     </message>
+    <message>
+        <source>SNMP Trap Sender</source>
+        <translation>SNMP Trap 发送器</translation>
+    </message>
+    <message>
+        <source>Saved presets</source>
+        <translation>已保存的预设</translation>
+    </message>
+    <message>
+        <source>Saved presets do not store the community or passphrases.</source>
+        <translation>已保存的预设不会保存 community 或密码短语。</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>预设名称</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>
@@ -2490,6 +2506,10 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <location filename="../mainw.ui" line="1753" />
         <source>Go to &amp;OID…</source>
         <translation>转到 &amp;OID…</translation>
+    </message>
+    <message>
+        <source>Trap Sende&amp;r…</source>
+        <translation>Trap &amp;发送器…</translation>
     </message>
 </context>
 <context>
@@ -3919,6 +3939,10 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location filename="../mibview.cpp" line="746" />
         <source>Operations</source>
         <translation>操作</translation>
+    </message>
+    <message>
+        <source>Send Trap…</source>
+        <translation>发送 Trap…</translation>
     </message>
 </context>
 <context>

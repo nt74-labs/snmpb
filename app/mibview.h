@@ -115,6 +115,10 @@ signals:
     // SelectedOid() above is what the object details pane shows.
     void SelectedQueryOid(const QString &oid);
 
+    // A notification node in the tree: the main window opens the Trap Sender
+    // prefilled with its notification OID.
+    void SendTrapFromOid(const QString &oid);
+
 protected slots:
     void SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void NodeActivated( QTreeWidgetItem * item);
@@ -130,6 +134,7 @@ protected slots:
     void TableViewFromNode();
     void VarbindsFromNode();
     void WatchFromNode();
+    void SendTrapFromNode();
 
 public slots:
     // Agent drives the walk-in-progress flag from outside this class: a
@@ -178,6 +183,7 @@ private:
     QAction *tableviewAct;
     QAction *varbindsAct;
     QAction *watchAct;
+    QAction *sendTrapAct;
 
     bool walkinprogress;
     bool agentisv1;

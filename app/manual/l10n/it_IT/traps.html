@@ -14,20 +14,7 @@ stesso codice di sicurezza usato dal motore delle richieste.</p>
 
 <h2>Prerequisiti</h2>
 <ul>
-    <li>Gli agenti devono essere configurati per inviare notifiche a questa
-    macchina (indirizzo di destinazione e porta 162).</li>
-    <li>Per le notifiche SNMPv3: un utente USM corrispondente a quello usato dall'agente per l'invio — vedere <a href="usm.html">Utenti e
-    sicurezza SNMPv3</a>.</li>
-    <li>La porta trap è impostata in <a href="preferences.html">Preferenze</a>
-    (porte IPv4 e IPv6 separate). Le porte inferiori a 1024 richiedono un privilegio su
-    alcuni sistemi operativi.</li>
-    <li>Per gli INFORM SNMPv3: l'agente mittente deve conoscere l'engine ID di
-    questa applicazione. Il ricevitore non risponde alle sonde di
-    engine-discovery RFC 5343 — configurare il mittente con l'engine ID di
-    questa applicazione (vedere le Note sotto per la sua posizione).
-    Le trap non richiedono
-    configurazione dell'engine ID: il mittente è l'engine autoritativo e
-    si identifica in ogni messaggio.</li>
+    <li>Per gli INFORM SNMPv3: il mittente apprende l'engine ID di questa applicazione dal REPORT di engine-discovery RFC 5343 del ricevitore; il ricevitore risponde automaticamente alla sonda, quindi non è necessaria alcuna preconfigurazione dell'engine ID. Anche le trap non richiedono configurazione dell'engine ID: il mittente è l'engine autoritativo e si identifica in ogni messaggio.</li>
 </ul>
 
 <h2>Procedura</h2>
@@ -45,7 +32,7 @@ stesso codice di sicurezza usato dal motore delle richieste.</p>
 <p>Le trap vengono registrate al loro arrivo. Gli INFORM vengono inoltre confermati
 al mittente, come richiede il protocollo — un nuovo tentativo che arriva nel frattempo
 riceve nuovamente risposta. Una notifica v3 che non supera l'autenticazione viene scartata
-con la registrazione del motivo; la riga di log indica il contatore.</p>
+con la registrazione del motivo; la riga di log indica il contatore. Una sonda di engine-discovery di INFORM v3 riceve un REPORT con l'engine ID e l'ora del ricevitore e non viene registrata come notifica.</p>
 
 <h2>Note</h2>
 <ul>
@@ -103,5 +90,8 @@ effettua polling di nulla.</li>
     <li><a href="notifications.html">Integrazioni notifiche</a></li>
     <li><a href="glossary.html">Terminologia</a></li>
 </ul>
+
+<h2>Mittente di trap</h2>
+<p>Usa <em>Strumenti -&gt; Mittente di trap…</em> per inviare un trap o INFORM SNMPv1, v2c o v3. Fai clic destro su un nodo di notifica nell'albero MIB e scegli <em>Invia trap…</em> per aprire il mittente con il relativo OID precompilato. Le preimpostazioni salvate conservano destinazione, versione, utente USM, payload e tempi; la community e le passphrase non vengono memorizzate.</p>
 </body>
 </html>

@@ -1433,6 +1433,22 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation>Сповіщення %1 з %2: %3 надіслано на %4:%5</translation>
     </message>
+    <message>
+        <source>SNMP Trap Sender</source>
+        <translation>Відправник SNMP-пасток</translation>
+    </message>
+    <message>
+        <source>Saved presets</source>
+        <translation>Збережені шаблони</translation>
+    </message>
+    <message>
+        <source>Saved presets do not store the community or passphrases.</source>
+        <translation>Збережені шаблони не зберігають community та парольні фрази.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>Назва шаблону</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>
@@ -2490,6 +2506,10 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <location filename="../mainw.ui" line="1753" />
         <source>Go to &amp;OID…</source>
         <translation>Перейти до &amp;OID…</translation>
+    </message>
+    <message>
+        <source>Trap Sende&amp;r…</source>
+        <translation>&amp;Відправник пасток…</translation>
     </message>
 </context>
 <context>
@@ -3943,6 +3963,10 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location filename="../mibview.cpp" line="746" />
         <source>Operations</source>
         <translation>Операції</translation>
+    </message>
+    <message>
+        <source>Send Trap…</source>
+        <translation>Надіслати пастку…</translation>
     </message>
 </context>
 <context>

@@ -14,21 +14,7 @@ même code de sécurité que celui utilisé par le moteur de requêtes.</p>
 
 <h2>Prérequis</h2>
 <ul>
-    <li>Les agents doivent être configurés pour envoyer des notifications à cette
-    machine (adresse de destination et port 162).</li>
-    <li>Pour les notifications SNMPv3 : un utilisateur USM correspondant à celui utilisé par l'agent
-    pour l'envoi — voir <a href="usm.html">Utilisateurs SNMPv3 et
-    sécurité</a>.</li>
-    <li>Le port des traps est défini dans <a href="preferences.html">Préférences</a>
-    (ports IPv4 et IPv6 distincts). Les ports inférieurs à 1024 nécessitent un privilège sur
-    certains systèmes d’exploitation.</li>
-    <li>Pour les INFORMs SNMPv3 : l’agent émetteur doit connaître l’engine ID de cette
-    application. Le récepteur ne répond pas aux sondes de découverte du moteur RFC 5343
-    — configurez l’émetteur avec l’engine ID de cette
-    application (voir Notes ci-dessous pour savoir où il se trouve).
-    Les Traps ne nécessitent aucune
-    configuration d’engine ID : l’émetteur est le moteur faisant autorité et
-    s’identifie dans chaque message.</li>
+    <li>Pour les INFORMs SNMPv3 : l’émetteur apprend l’engine ID de cette application à partir du REPORT de découverte RFC 5343 du récepteur ; le récepteur répond automatiquement à la sonde, aucune préconfiguration de l’engine ID n’est donc nécessaire. Les Traps ne nécessitent pas non plus de configuration d’engine ID : l’émetteur est le moteur faisant autorité et s’identifie dans chaque message.</li>
 </ul>
 
 <h2>Procédure</h2>
@@ -46,7 +32,7 @@ même code de sécurité que celui utilisé par le moteur de requêtes.</p>
 <p>Les traps sont consignés à leur arrivée. Les INFORMs sont en outre acquittés
 auprès de l’émetteur, comme l’exige le protocole — une nouvelle tentative qui arrive entre-temps
 reçoit une nouvelle réponse. Une notification v3 qui échoue à l’authentification est rejetée,
-la raison étant consignée ; la ligne de journal indique le compteur.</p>
+la raison étant consignée ; la ligne de journal indique le compteur. Une sonde de découverte INFORM v3 reçoit un REPORT contenant l’engine ID et l’heure du récepteur et n’est pas consignée comme notification.</p>
 
 <h2>Remarques</h2>
 <ul>
@@ -104,5 +90,8 @@ la raison étant consignée ; la ligne de journal indique le compteur.</p>
     <li><a href="notifications.html">Intégrations de notifications</a></li>
     <li><a href="glossary.html">Terminologie</a></li>
 </ul>
+
+<h2>Émetteur de traps</h2>
+<p>Utilisez <em>Outils -&gt; Émetteur de traps…</em> pour envoyer un trap ou un INFORM SNMPv1, v2c ou v3. Faites un clic droit sur un nœud de notification de l’arbre MIB et choisissez <em>Envoyer un trap…</em> pour ouvrir l’émetteur avec son OID prérempli. Les préréglages enregistrés conservent la destination, la version, l’utilisateur USM, la charge utile et les délais ; la communauté et les phrases de passe ne sont pas stockées.</p>
 </body>
 </html>

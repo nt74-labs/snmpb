@@ -1421,6 +1421,22 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>SNMP Trap Sender</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved presets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved presets do not store the community or passphrases.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>
@@ -2481,6 +2497,10 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1769"/>
         <source>Esc</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trap Sende&amp;r…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3886,6 +3906,10 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../mibview.cpp" line="802"/>
         <source>Show MIB File in Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send Trap…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

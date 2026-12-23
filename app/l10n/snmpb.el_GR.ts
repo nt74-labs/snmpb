@@ -1433,6 +1433,22 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation>Ειδοποίηση %1 από %2: %3 στάλθηκε στο %4:%5</translation>
     </message>
+    <message>
+        <source>SNMP Trap Sender</source>
+        <translation>Αποστολέας παγίδων SNMP</translation>
+    </message>
+    <message>
+        <source>Saved presets</source>
+        <translation>Αποθηκευμένα προεπιλεγμένα</translation>
+    </message>
+    <message>
+        <source>Saved presets do not store the community or passphrases.</source>
+        <translation>Τα αποθηκευμένα προεπιλεγμένα δεν αποθηκεύουν το community ούτε τις φράσεις πρόσβασης.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>Όνομα προεπιλεγμένου</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>
@@ -2490,6 +2506,10 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <location filename="../mainw.ui" line="1753" />
         <source>Go to &amp;OID…</source>
         <translation>Μετάβαση στο &amp;OID…</translation>
+    </message>
+    <message>
+        <source>Trap Sende&amp;r…</source>
+        <translation>&amp;Αποστολέας παγίδων…</translation>
     </message>
 </context>
 <context>
@@ -3931,6 +3951,10 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location filename="../mibview.cpp" line="746" />
         <source>Operations</source>
         <translation>Λειτουργίες</translation>
+    </message>
+    <message>
+        <source>Send Trap…</source>
+        <translation>Αποστολή παγίδας…</translation>
     </message>
 </context>
 <context>

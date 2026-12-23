@@ -14,21 +14,7 @@ samma säkerhetskod som förfrågningsmotorn använder.</p>
 
 <h2>Förutsättningar</h2>
 <ul>
-    <li>Agenterna måste konfigureras att skicka notifikationer till den här
-    maskinen (destinationsadress och port 162).</li>
-    <li>För SNMPv3-notifikationer: en USM-användare som matchar den som agenten
-    skickar med — se <a href="usm.html">SNMPv3-användare och
-    säkerhet</a>.</li>
-    <li>Trap-porten anges i <a href="preferences.html">Inställningar</a>
-    (separata IPv4- och IPv6-portar). Portar under 1024 kräver behörighet på
-    vissa operativsystem.</li>
-    <li>För SNMPv3-INFORMs: den sändande agenten måste känna till den här
-    applikationens engine ID. Mottagaren svarar inte på RFC 5343
-    engine-discovery-prober — konfigurera sändaren med den här
-    applikationens engine ID (se Anteckningar nedan för var den finns).
-    Traps kräver ingen
-    konfiguration av engine ID: sändaren är den auktoritativa engine och
-    identifierar sig i varje meddelande.</li>
+    <li>För SNMPv3-INFORMs: sändaren lär sig den här applikationens engine ID från mottagarens RFC 5343 discovery-REPORT; mottagaren svarar automatiskt på sonden, så ingen förkonfiguration av engine ID behövs. Traps behöver ingen engine-ID-konfiguration heller: sändaren är den auktoritativa engine och identifierar sig i varje meddelande.</li>
 </ul>
 
 <h2>Procedur</h2>
@@ -46,7 +32,7 @@ samma säkerhetskod som förfrågningsmotorn använder.</p>
 <p>Traps loggas när de anländer. INFORMs bekräftas dessutom
 till avsändaren, enligt protokollet – ett retry som anländer däremellan
 besvaras igen. En v3-notifikation som misslyckas med autentisering förkastas
-och orsaken loggas; loggraden anger räknaren.</p>
+och orsaken loggas; loggraden anger räknaren. En v3-INFORM discovery-probe besvaras med en REPORT som bär mottagarens engine ID och tid och loggas inte som en notifikation.</p>
 
 <h2>Anteckningar</h2>
 <ul>
@@ -104,5 +90,8 @@ och orsaken loggas; loggraden anger räknaren.</p>
     <li><a href="notifications.html">Aviseringsintegrationer</a></li>
     <li><a href="glossary.html">Terminologi</a></li>
 </ul>
+
+<h2>Trap-sändare</h2>
+<p>Använd <em>Verktyg -&gt; Trapsändare…</em> för att skicka en SNMPv1-, v2c- eller v3-trap eller INFORM. Högerklicka på en notifikationsnod i MIB-trädet och välj <em>Skicka trap…</em> för att öppna sändaren med dess OID förifylld. Sparade förval behåller mål, version, USM-användare, nyttolast och tidsinställningar; community och lösenfraser lagras inte.</p>
 </body>
 </html>

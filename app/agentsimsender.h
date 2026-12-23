@@ -115,7 +115,9 @@ struct NotificationSpec
                seconds == other.seconds && authProto == other.authProto &&
                authPassphrase == other.authPassphrase &&
                privProto == other.privProto &&
-               privPassphrase == other.privPassphrase;
+               privPassphrase == other.privPassphrase &&
+               timeoutSecs == other.timeoutSecs &&
+               retries == other.retries;
     }
 };
 

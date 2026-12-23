@@ -14,19 +14,7 @@ same security code the request engine uses.</p>
 
 <h2>Prerequisites</h2>
 <ul>
-    <li>The agents must be configured to send notifications to this
-    machine (destination address and port 162).</li>
-    <li>For SNMPv3 notifications: a USM user matching the one the agent
-    sends with — see <a href="usm.html">SNMPv3 users and
-    security</a>.</li>
-    <li>The trap port and listen address are set in <a href="preferences.html">Preferences</a>
-    (separate IPv4 and IPv6 ports; all interfaces by default, or one interface
-    address). Ports below 1024 need a privilege on some operating systems.</li>
-    <li>For SNMPv3 INFORMs: the sender learns this application's engine ID
-    from the receiver's RFC 5343 discovery REPORT; the receiver answers the
-    probe automatically, so no engine-ID preconfiguration is needed. Traps
-    need no engine-ID configuration either: the sender is the authoritative
-    engine and identifies itself in every message.</li>
+    <li>For SNMPv3 INFORMs: the sender learns this application's engine ID from the receiver's RFC 5343 discovery REPORT; the receiver answers the probe automatically, so no engine-ID preconfiguration is needed. Traps need no engine-ID configuration either: the sender is the authoritative engine and identifies itself in every message.</li>
 </ul>
 
 <h2>Procedure</h2>
@@ -52,7 +40,7 @@ address and uses the IPv4 or IPv6 port of its address family. The Trap
 tab title and status line show the full listener specification, for
 example udp:127.0.0.1:162 or udp6:[::1]:162. A v3 INFORM discovery probe
 is answered with a REPORT carrying the receiver's engine ID and time and is
-not logged as a notification.</p>
+not logged as a notification. A v3 INFORM discovery probe is answered with a REPORT carrying the receiver's engine ID and time and is not logged as a notification.</p>
 
 
 <h2>Notes</h2>
@@ -111,5 +99,8 @@ not logged as a notification.</p>
     <li><a href="notifications.html">Notification integrations</a></li>
     <li><a href="glossary.html">Terminology</a></li>
 </ul>
+
+<h2>Trap Sender</h2>
+<p>Use <em>Tools -&gt; Trap Sender…</em> to send an SNMPv1, v2c or v3 trap or INFORM. Right-click a notification node in the MIB tree and choose <em>Send Trap…</em> to open the sender with its OID filled in. Saved presets retain destination, version, USM user, payload and timing; the community and passphrases are not stored.</p>
 </body>
 </html>

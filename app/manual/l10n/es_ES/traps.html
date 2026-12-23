@@ -14,21 +14,7 @@ mismo código de seguridad que usa el motor de solicitudes.</p>
 
 <h2>Requisitos previos</h2>
 <ul>
-    <li>Los agentes deben estar configurados para enviar notificaciones a este
-    equipo (dirección de destino y puerto 162).</li>
-    <li>Para notificaciones SNMPv3: un usuario USM que coincida con el que usa el agente
-    para enviar — consulte <a href="usm.html">Usuarios de SNMPv3 y
-    seguridad</a>.</li>
-    <li>El puerto de trampas se configura en <a href="preferences.html">Preferencias</a>
-    (separe los puertos IPv4 e IPv6). Los puertos por debajo de 1024 requieren privilegios en
-    algunos sistemas operativos.</li>
-    <li>Para INFORMs de SNMPv3: el agente emisor debe conocer el
-    engine ID de esta aplicación. El receptor no responde a las sondas de descubrimiento de engine de RFC 5343
-    — configure el emisor con el
-    engine ID de esta aplicación (consulte las Notas a continuación para ver dónde se encuentra).
-    Los traps no necesitan
-    configuración de engine ID: el emisor es el engine autoritativo y
-    se identifica a sí mismo en cada mensaje.</li>
+    <li>Para INFORMs de SNMPv3: el emisor aprende el engine ID de esta aplicación a partir del REPORT de descubrimiento de RFC 5343 del receptor; el receptor responde automáticamente a la sonda, por lo que no hace falta preconfigurar el engine ID. Los traps tampoco necesitan configuración de engine ID: el emisor es el engine autoritativo y se identifica a sí mismo en cada mensaje.</li>
 </ul>
 
 <h2>Procedimiento</h2>
@@ -46,7 +32,7 @@ mismo código de seguridad que usa el motor de solicitudes.</p>
 <p>Las traps se registran a medida que llegan. Los INFORM se confirman
 además al remitente, como exige el protocolo: un reintento que llegue entretanto
 se vuelve a responder. Una notificación v3 que no supera la autenticación se descarta
-y se registra el motivo; la línea del registro indica el contador.</p>
+y se registra el motivo; la línea del registro indica el contador. Una sonda de descubrimiento de INFORM v3 se responde con un REPORT que lleva el engine ID y la hora del receptor y no se registra como notificación.</p>
 
 <h2>Notas</h2>
 <ul>
@@ -101,5 +87,8 @@ y se registra el motivo; la línea del registro indica el contador.</p>
     <li><a href="notifications.html">Integraciones de notificaciones</a></li>
     <li><a href="glossary.html">Terminología</a></li>
 </ul>
+
+<h2>Emisor de traps</h2>
+<p>Use <em>Herramientas -&gt; Emisor de traps…</em> para enviar un trap o INFORM de SNMPv1, v2c o v3. Haga clic derecho en un nodo de notificación del árbol MIB y elija <em>Enviar trap…</em> para abrir el emisor con su OID rellenado. Los preajustes guardados conservan destino, versión, usuario USM, carga útil y tiempos; la comunidad y las frases de contraseña no se almacenan.</p>
 </body>
 </html>

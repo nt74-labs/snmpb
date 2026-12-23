@@ -8,6 +8,10 @@
 #include "agentsimulator.h"
 
 #include <QCheckBox>
+#include <QCoreApplication>
+#include <QInputDialog>
+#include <QSettings>
+#include <QSignalBlocker>
 #include <QComboBox>
 #include <QGroupBox>
 #include <QElapsedTimer>
@@ -89,14 +93,20 @@ protected:
 // The dialog: sockets, knobs, counters.
 // ---------------------------------------------------------------------------
 
-AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
+AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent,
+                                           bool sender_only)
     : QDialog(parent),
-      s_(snmpb)
+      s_(snmpb),
+      sender_only_(sender_only)
 {
     // Named for the F1 focus map and the manual screenshot hook; a
-    // programmatic dialog has no .ui file to set it.
-    setObjectName(QStringLiteral("AgentSimulatorDialog"));
-    setWindowTitle(tr("SnmpB Agent Simulator"));
+    // programmatic dialog has no .ui file to set it. Sender-only mode is the
+    // Tools -> Trap Sender entry point: the same sender section, no responder
+    // ports.
+    setObjectName(sender_only_ ? QStringLiteral("TrapSenderDialog")
+                               : QStringLiteral("AgentSimulatorDialog"));
+    setWindowTitle(sender_only_ ? tr("SNMP Trap Sender")
+                                : tr("SnmpB Agent Simulator"));
     setModal(false);
 
     auto *form = new QFormLayout;
@@ -317,6 +327,28 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     send_version_->addItem(QStringLiteral("v3"));
     send_version_->setCurrentIndex(1);
     send_form->addRow(tr("Version"), send_version_);
+    send_saved_ = new QComboBox(this);
+    send_saved_->setToolTip(tr("Saved presets do not store the community "
+                               "or passphrases."));
+    auto *saved_row = new QWidget(this);
+    auto *saved_lay = new QHBoxLayout(saved_row);
+    saved_lay->setContentsMargins(0, 0, 0, 0);
+    saved_lay->addWidget(send_saved_, 1);
+    auto *save_saved = new QPushButton(
+        QCoreApplication::translate("QObject", "Save"), this);
+    auto *delete_saved = new QPushButton(
+        QCoreApplication::translate("MibLibrary", "Delete"), this);
+    save_saved->setAutoDefault(false);
+    delete_saved->setAutoDefault(false);
+    saved_lay->addWidget(save_saved);
+    saved_lay->addWidget(delete_saved);
+    send_form->addRow(tr("Saved presets"), saved_row);
+    connect(send_saved_, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, [this](int index) { ApplySavedPreset(index); });
+    connect(save_saved, &QPushButton::clicked, this,
+            &AgentSimulatorDialog::SaveSavedPreset);
+    connect(delete_saved, &QPushButton::clicked, this,
+            &AgentSimulatorDialog::DeleteSavedPreset);
     send_community_ = new QLineEdit(kCommunity, this);
     send_community_->setMaxLength(255);
     send_form->addRow(tr("Community"), send_community_);
@@ -350,6 +382,17 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     send_inform_ = new QCheckBox(tr("Request acknowledgement (inform)"),
                                  this);
     send_form->addRow(QString(), send_inform_);
+    send_timeout_ = new QSpinBox(this);
+    send_timeout_->setRange(1, 300);
+    send_timeout_->setValue(5);
+    send_form->addRow(QCoreApplication::translate("AgentProfile",
+                                                  "Timeout (sec)"),
+                      send_timeout_);
+    send_retries_ = new QSpinBox(this);
+    send_retries_->setRange(0, 100);
+    send_retries_->setValue(2);
+    send_form->addRow(QCoreApplication::translate("AgentProfile", "Retries"),
+                      send_retries_);
     send_payload_ = new QPlainTextEdit(this);
     send_payload_->setMaximumHeight(72);
     send_payload_->setPlaceholderText(
@@ -460,6 +503,13 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     layout->addWidget(counters_);
     layout->addWidget(events_);
     layout->addWidget(close, 0, Qt::AlignRight);
+    if (sender_only_)
+    {
+        answer_group->setVisible(false);
+        status_->setVisible(false);
+        counters_->setVisible(false);
+        close->setToolTip(QString());
+    }
 
     // Changing the row count rebuilds the view; the knobs apply live.
     connect(rows_, &QSpinBox::valueChanged, this, [this](int v)
@@ -487,7 +537,9 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent)
     tls6_ = new TlsListener(this);
     connect(tls6_, &QTcpServer::newConnection, this,
             &AgentSimulatorDialog::AcceptTls);
-    RestartListener();
+    if (!sender_only_)
+        RestartListener();
+    LoadSavedPresets();
 }
 
 void AgentSimulatorDialog::SetTlsFixture(bool on, const QString &cert,
@@ -675,6 +727,11 @@ void AgentSimulatorDialog::RestartListener()
 // re-showing rebinds through RestartListener below.
 void AgentSimulatorDialog::hideEvent(QHideEvent *)
 {
+    if (sender_only_)
+    {
+        CloseSendSession();
+        return;
+    }
     udp_->close();
     tcp_->close();
     tls_->close();
@@ -700,7 +757,8 @@ void AgentSimulatorDialog::hideEvent(QHideEvent *)
 // and rebinds, which is cheap and keeps one code path.
 void AgentSimulatorDialog::showEvent(QShowEvent *)
 {
-    RestartListener();
+    if (!sender_only_)
+        RestartListener();
 }
 
 // Loads the certificate material and binds the TLS listener. Returns an
@@ -1186,6 +1244,8 @@ bool AgentSimulatorDialog::BuildSendSpec(AgentSim::NotificationSpec *spec,
     }
 
     spec->dropEveryNth = send_drop_->value();
+    spec->timeoutSecs = send_timeout_->value();
+    spec->retries = send_retries_->value();
     return true;
 }
 
@@ -1340,4 +1400,161 @@ void AgentSimulatorDialog::FinishSending(const QString &summary)
     sending_ = false;
     send_button_->setText(tr("Send"));
     Count(summary);
+}
+
+void AgentSimulatorDialog::PrefillNotification(const QString &oid)
+{
+    if (oid.isEmpty())
+        return;
+    send_preset_->setCurrentIndex(static_cast<int>(AgentSim::Preset::Custom));
+    send_oid_->setText(oid);
+    send_oid_->setFocus();
+    send_oid_->selectAll();
+}
+
+void AgentSimulatorDialog::LoadSavedPresets()
+{
+    saved_presets_.clear();
+    QSettings settings;
+    const int count = settings.beginReadArray(QStringLiteral("trapSenderPresets"));
+    for (int i = 0; i < count; i++)
+    {
+        settings.setArrayIndex(i);
+        SenderPreset p;
+        p.name = settings.value(QStringLiteral("name")).toString();
+        p.host = settings.value(QStringLiteral("host")).toString();
+        p.port = settings.value(QStringLiteral("port"), 162).toInt();
+        p.version = settings.value(QStringLiteral("version"), 1).toInt();
+        p.usm = settings.value(QStringLiteral("usm")).toString();
+        p.level = settings.value(QStringLiteral("level")).toInt();
+        p.preset = settings.value(QStringLiteral("preset"), 6).toInt();
+        p.oid = settings.value(QStringLiteral("oid")).toString();
+        p.specific = settings.value(QStringLiteral("specific")).toInt();
+        p.enterprise = settings.value(QStringLiteral("enterprise")).toString();
+        p.inform = settings.value(QStringLiteral("inform"), false).toBool();
+        p.payload = settings.value(QStringLiteral("payload")).toString();
+        p.timeout = settings.value(QStringLiteral("timeout"), 5).toInt();
+        p.retries = settings.value(QStringLiteral("retries"), 2).toInt();
+        if (!p.name.isEmpty())
+            saved_presets_.append(p);
+    }
+    settings.endArray();
+    FillSavedPresets();
+}
+
+void AgentSimulatorDialog::FillSavedPresets()
+{
+    const QSignalBlocker block(send_saved_);
+    send_saved_->clear();
+    for (const SenderPreset &p : saved_presets_)
+        send_saved_->addItem(p.name);
+    send_saved_->setCurrentIndex(-1);
+}
+
+void AgentSimulatorDialog::PersistSavedPresets() const
+{
+    QSettings settings;
+    settings.remove(QStringLiteral("trapSenderPresets"));
+    settings.beginWriteArray(QStringLiteral("trapSenderPresets"),
+                             saved_presets_.size());
+    for (int i = 0; i < saved_presets_.size(); i++)
+    {
+        const SenderPreset &p = saved_presets_.at(i);
+        settings.setArrayIndex(i);
+        settings.setValue(QStringLiteral("name"), p.name);
+        settings.setValue(QStringLiteral("host"), p.host);
+        settings.setValue(QStringLiteral("port"), p.port);
+        settings.setValue(QStringLiteral("version"), p.version);
+        settings.setValue(QStringLiteral("usm"), p.usm);
+        settings.setValue(QStringLiteral("level"), p.level);
+        settings.setValue(QStringLiteral("preset"), p.preset);
+        settings.setValue(QStringLiteral("oid"), p.oid);
+        settings.setValue(QStringLiteral("specific"), p.specific);
+        settings.setValue(QStringLiteral("enterprise"), p.enterprise);
+        settings.setValue(QStringLiteral("inform"), p.inform);
+        settings.setValue(QStringLiteral("payload"), p.payload);
+        settings.setValue(QStringLiteral("timeout"), p.timeout);
+        settings.setValue(QStringLiteral("retries"), p.retries);
+    }
+    settings.endArray();
+}
+
+void AgentSimulatorDialog::ApplySavedPreset(int index)
+{
+    if (index < 0 || index >= saved_presets_.size())
+        return;
+    const SenderPreset &p = saved_presets_.at(index);
+    send_host_->setText(p.host);
+    send_port_->setValue(p.port);
+    send_version_->setCurrentIndex(p.version);
+    if (p.version == 2)
+    {
+        FillUsmUsers();
+        const int usm = send_usm_->findText(p.usm);
+        if (usm >= 0)
+            send_usm_->setCurrentIndex(usm);
+        send_level_->setCurrentIndex(p.level);
+    }
+    send_preset_->setCurrentIndex(p.preset);
+    send_oid_->setText(p.oid);
+    send_specific_->setValue(p.specific);
+    send_enterprise_->setText(p.enterprise);
+    send_inform_->setChecked(p.inform);
+    send_payload_->setPlainText(p.payload);
+    send_timeout_->setValue(p.timeout);
+    send_retries_->setValue(p.retries);
+}
+
+void AgentSimulatorDialog::SaveSavedPreset()
+{
+    bool ok = false;
+    const QString name = QInputDialog::getText(
+        this, tr("Saved presets"), tr("Preset name"), QLineEdit::Normal,
+        send_saved_->currentText(), &ok).trimmed();
+    if (!ok || name.isEmpty())
+        return;
+
+    SenderPreset p;
+    p.name = name;
+    p.host = send_host_->text().trimmed();
+    p.port = send_port_->value();
+    p.version = send_version_->currentIndex();
+    p.usm = send_usm_->currentText();
+    p.level = send_level_->currentIndex();
+    p.preset = send_preset_->currentIndex();
+    p.oid = send_oid_->text().trimmed();
+    p.specific = send_specific_->value();
+    p.enterprise = send_enterprise_->text().trimmed();
+    p.inform = send_inform_->isChecked();
+    p.payload = send_payload_->toPlainText();
+    p.timeout = send_timeout_->value();
+    p.retries = send_retries_->value();
+
+    bool replaced = false;
+    for (SenderPreset &existing : saved_presets_)
+    {
+        if (existing.name == name)
+        {
+            existing = p;
+            replaced = true;
+            break;
+        }
+    }
+    if (!replaced)
+        saved_presets_.append(p);
+    PersistSavedPresets();
+    FillSavedPresets();
+    const int index = send_saved_->findText(name);
+    if (index >= 0)
+        send_saved_->setCurrentIndex(index);
+}
+
+void AgentSimulatorDialog::DeleteSavedPreset()
+{
+    const int index = send_saved_->currentIndex();
+    if (index < 0 || index >= saved_presets_.size())
+        return;
+    saved_presets_.removeAt(index);
+    PersistSavedPresets();
+    FillSavedPresets();
 }

@@ -1433,6 +1433,22 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
         <source>Notification %1 of %2: %3 sent to %4:%5</source>
         <translation>Notifikation %1 av %2: %3 skickad till %4:%5</translation>
     </message>
+    <message>
+        <source>SNMP Trap Sender</source>
+        <translation>SNMP-trapsändare</translation>
+    </message>
+    <message>
+        <source>Saved presets</source>
+        <translation>Sparade förval</translation>
+    </message>
+    <message>
+        <source>Saved presets do not store the community or passphrases.</source>
+        <translation>Sparade förval lagrar inte community eller lösenfraser.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>Namn på förval</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>
@@ -2490,6 +2506,10 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
         <location filename="../mainw.ui" line="1753" />
         <source>Go to &amp;OID…</source>
         <translation>Gå till &amp;OID…</translation>
+    </message>
+    <message>
+        <source>Trap Sende&amp;r…</source>
+        <translation>Trap&amp;sändare…</translation>
     </message>
 </context>
 <context>
@@ -3931,6 +3951,10 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
         <location filename="../mibview.cpp" line="746" />
         <source>Operations</source>
         <translation>Operationer</translation>
+    </message>
+    <message>
+        <source>Send Trap…</source>
+        <translation>Skicka trap…</translation>
     </message>
 </context>
 <context>

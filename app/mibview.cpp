@@ -532,6 +532,11 @@ MibView::MibView (QWidget * parent) : BasicMibView(parent)
     // feature will walk on a timer. The tooltip says what the action pins.
     watchAct->setToolTip(tr("Pin this object's instance in the watch list "
                             "(a scalar is read in one GET)"));
+    // A notification node can be sent from the tree; the main window opens
+    // the Trap Sender with its notification OID prefilled.
+    sendTrapAct = new QAction(tr("Send Trap…"), this);
+    connect(sendTrapAct, &QAction::triggered, this,
+            &MibView::SendTrapFromNode);
 
     // Double-click queries the node, as it does in iReasoning and MG-SOFT: a
     // scalar is read, a table/row/column walks its subtree. Expansion moves to
@@ -657,6 +662,14 @@ void MibView::WatchFromNode()
     emit WatchFromOid(oid);
 }
 
+void MibView::SendTrapFromNode()
+{
+    QTreeWidgetItem *start = currentItem();
+    if (start == nullptr)
+        return;
+    emit SendTrapFromOid(static_cast<MibNode *>(start)->GetOid());
+}
+
 void MibView::VarbindsFromNode()
 {
     QTreeWidgetItem *start = nullptr;
@@ -721,6 +734,7 @@ void MibView::UpdateOperationStates()
     varbindsAct->setEnabled(selected && ((kind == MibType::Column) ||
                                          (kind == MibType::Scalar)));
     watchAct->setEnabled(selected && (kind == MibType::Scalar));
+    sendTrapAct->setEnabled(selected && (kind == MibType::Notification));
     stopAct->setEnabled(walkinprogress);
 }
 
@@ -736,6 +750,7 @@ void MibView::AddOperationsToMenu(QMenu *menu)
     menu->addAction(walkAct);
     menu->addAction(tableviewAct);
     menu->addAction(watchAct);
+    menu->addAction(sendTrapAct);
 }
 
 void MibView::contextMenuEvent ( QContextMenuEvent *event)
@@ -784,6 +799,7 @@ void MibView::contextMenuEvent ( QContextMenuEvent *event)
     menu.addAction(tableviewAct);
     menu.addAction(varbindsAct);
     menu.addAction(watchAct);
+    menu.addAction(sendTrapAct);
     menu.addSeparator();
 
     menu.addAction(findAct);

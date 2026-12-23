@@ -55,8 +55,12 @@ class AgentSimulatorDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent = nullptr);
+    explicit AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent = nullptr,
+                                  bool sender_only = false);
     ~AgentSimulatorDialog() override;
+    // The Tools -> Trap Sender entry point: the same sender section without
+    // the responder. Prefills the notification OID selected in the MIB tree.
+    void PrefillNotification(const QString &oid);
     // Automated-verification hook: enable TLS with a certificate pair
     // before the dialog shows. Regular users configure the same fields
     // in the UI.
@@ -118,6 +122,31 @@ private:
     void CloseHookSession();
     void FillUsmUsers();
     void FinishSending(const QString &summary);
+    // Saved sender presets: destination, version, USM user, OID, payload and
+    // timing; the community and passphrases are deliberately not stored.
+    struct SenderPreset
+    {
+        QString name;
+        QString host;
+        int port = 162;
+        int version = 1;
+        QString usm;
+        int level = 0;
+        int preset = 6;
+        QString oid;
+        int specific = 0;
+        QString enterprise;
+        bool inform = false;
+        QString payload;
+        int timeout = 5;
+        int retries = 2;
+    };
+    void LoadSavedPresets();
+    void FillSavedPresets();
+    void PersistSavedPresets() const;
+    void ApplySavedPreset(int index);
+    void SaveSavedPreset();
+    void DeleteSavedPreset();
     // The app's USM table entries as net-snmp protocol OIDs; empty
     // vectors mean "none" (noAuth / noPriv).
     // The app's USM table's protocol constants (the historical value
@@ -182,6 +211,7 @@ private:
 
     // The sender section's widgets and wire state.
     Snmpb *s_ = nullptr;
+    bool sender_only_ = false;
     QLineEdit *send_host_ = nullptr;
     QSpinBox *send_port_ = nullptr;
     QComboBox *send_version_ = nullptr;
@@ -195,6 +225,10 @@ private:
     QCheckBox *send_inform_ = nullptr;
     QPlainTextEdit *send_payload_ = nullptr;
     QSpinBox *send_count_ = nullptr;
+    QSpinBox *send_timeout_ = nullptr;
+    QSpinBox *send_retries_ = nullptr;
+    QComboBox *send_saved_ = nullptr;
+    QVector<SenderPreset> saved_presets_;
     QSpinBox *send_delay_min_ = nullptr;
     QSpinBox *send_delay_max_ = nullptr;
     QSpinBox *send_drop_ = nullptr;

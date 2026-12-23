@@ -14,19 +14,7 @@
 
 <h2>前提条件</h2>
 <ul>
-    <li>必须将代理配置为向本机发送通知
-    （目标地址和端口 162）。</li>
-    <li>对于 SNMPv3 通知：USM 用户必须与代理
-    发送时所用的用户匹配 — 请参见 <a href="usm.html">SNMPv3 用户和
-    安全</a>。</li>
-    <li>Trap 端口设置在 <a href="preferences.html">首选项</a>    （分别设置 IPv4 和 IPv6 端口）。低于 1024 的端口在某些操作系统上需要特殊权限。</li>
-    <li>对于 SNMPv3 INFORM：发送代理必须知道此
-    应用程序的 engine ID。接收方不回应 RFC 5343
-    引擎发现探测——请用此
-    应用程序的 engine ID 配置发送方（其位置见下方“说明”）。
-    Trap 无需
-    engine-ID 配置：发送方是权威引擎，并
-    在每条消息中标识自身。</li>
+    <li>对于 SNMPv3 INFORM：发送方通过接收方返回的 RFC 5343 发现 REPORT 获知此应用程序的 engine ID；接收方会自动回应探测，因此无需预先配置 engine ID。Trap 同样无需配置 engine ID：发送方是权威引擎，并在每条消息中标识自身。</li>
 </ul>
 
 <h2>步骤</h2>
@@ -43,7 +31,7 @@
 <h2>结果</h2>
 <p>Trap 到达时即记录。INFORM 还会按协议要求向发送方进行确认——
 其间到达的重试会再次得到应答。认证失败的 v3 通知会被丢弃，
-并记录原因；日志行会指明对应的计数器。</p>
+并记录原因；日志行会指明对应的计数器。 v3 INFORM 发现探测会收到携带接收方 engine ID 与时间的 REPORT 应答，且不会作为通知记录。</p>
 
 <h2>说明</h2>
 <ul>
@@ -92,5 +80,8 @@
     <li><a href="notifications.html">通知集成</a></li>
     <li><a href="glossary.html">术语</a></li>
 </ul>
+
+<h2>Trap 发送器</h2>
+<p>使用 <em>工具 -&gt; Trap 发送器…</em> 发送 SNMPv1、v2c 或 v3 的 Trap 或 INFORM。右键单击 MIB 树中的通知节点并选择 <em>发送 Trap…</em>，即可打开已填入其 OID 的发送器。已保存的预设会保留目标、版本、USM 用户、负载和时序；不会保存 community 或密码短语。</p>
 </body>
 </html>
