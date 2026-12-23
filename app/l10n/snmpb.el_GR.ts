@@ -6304,6 +6304,18 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Unacknowledge Selected</source>
         <translation>Ακύρωση επιβεβαίωσης επιλεγμένων</translation>
     </message>
+    <message>
+        <source>Suppress This Notification Type</source>
+        <translation>Απόκρυψη αυτού του τύπου ειδοποίησης</translation>
+    </message>
+    <message>
+        <source>Suppress This Source</source>
+        <translation>Απόκρυψη αυτής της πηγής</translation>
+    </message>
+    <message>
+        <source>Clear Suppression Rules</source>
+        <translation>Εκκαθάριση κανόνων απόκρυψης</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6416,6 +6428,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>Yes</source>
         <translation>Ναι</translation>
+    </message>
+    <message>
+        <source>Notification command suppressed by rule: %1</source>
+        <translation>Η εντολή ειδοποίησης καταργήθηκε από κανόνα: %1</translation>
     </message>
 </context>
 <context>

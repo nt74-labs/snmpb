@@ -97,5 +97,7 @@ effettua polling di nulla.</li>
 <p>Il registro delle trap viene salvato tra un'esecuzione e l'altra nella cartella dati dell'applicazione (le 10 000 notifiche più recenti); Cancella registro elimina il registro salvato.</p>
 
 <p>Ogni notifica ha una gravità derivata dal suo OID di notifica (linkDown, authenticationFailure ed egpNeighborLoss sono Grave; coldStart è Avviso; linkUp, warmStart e le notifiche specifiche dell'azienda sono Informazione; i messaggi rifiutati sono Errore). Seleziona le trap e usa il menu contestuale per confermarle o annullare la conferma; il campo filtro corrisponde al testo delle colonne, all'indirizzo di origine, all'OID di notifica e ai varbind. Conferma e gravità vengono conservate nel registro salvato.</p>
+
+<p>Il menu contestuale del registro trap può sopprimere futuri comandi di notifica per tipo di notifica (un sottoalbero OID) o indirizzo di origine e cancellare tutte le regole di soppressione. Una notifica soppressa viene comunque mostrata e salvata, con la regola corrispondente indicata nel riquadro del contenuto; il comando di notifica non viene eseguito. Le regole di soppressione sono salvate nelle impostazioni dell'applicazione.</p>
 </body>
 </html>

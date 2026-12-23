@@ -6304,6 +6304,18 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
         <source>Unacknowledge Selected</source>
         <translation>Cancelar confirmação dos selecionados</translation>
     </message>
+    <message>
+        <source>Suppress This Notification Type</source>
+        <translation>Suprimir este tipo de notificação</translation>
+    </message>
+    <message>
+        <source>Suppress This Source</source>
+        <translation>Suprimir esta origem</translation>
+    </message>
+    <message>
+        <source>Clear Suppression Rules</source>
+        <translation>Limpar regras de supressão</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6416,6 +6428,10 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
     <message>
         <source>Yes</source>
         <translation>Sim</translation>
+    </message>
+    <message>
+        <source>Notification command suppressed by rule: %1</source>
+        <translation>Comando de notificação suprimido pela regra: %1</translation>
     </message>
 </context>
 <context>

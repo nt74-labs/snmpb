@@ -6316,6 +6316,18 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Unacknowledge Selected</source>
         <translation>Скасувати підтвердження вибраних</translation>
     </message>
+    <message>
+        <source>Suppress This Notification Type</source>
+        <translation>Придушити цей тип сповіщення</translation>
+    </message>
+    <message>
+        <source>Suppress This Source</source>
+        <translation>Придушити це джерело</translation>
+    </message>
+    <message>
+        <source>Clear Suppression Rules</source>
+        <translation>Очистити правила придушення</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6428,6 +6440,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>Yes</source>
         <translation>Так</translation>
+    </message>
+    <message>
+        <source>Notification command suppressed by rule: %1</source>
+        <translation>Команду сповіщення придушено правилом: %1</translation>
     </message>
 </context>
 <context>

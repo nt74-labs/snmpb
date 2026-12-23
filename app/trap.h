@@ -50,6 +50,9 @@ public:
     void SetAcknowledged(bool acknowledged);
     QString AckText() const;
     bool MatchesFilter(const QString &filter) const;
+    void SetSuppressedBy(const QString &rule) { _suppressed_by = rule; }
+    QString SuppressedBy() const { return _suppressed_by; }
+    QStringList BindingTexts() const;
     // Export support. One CSV row per binding (spreadsheet friendly); one JSON
     // object per notification with its bindings nested.
     QString NotificationOid();
@@ -75,6 +78,7 @@ private:
     QList<SnmpB::EngineVb> content;
     QString _error;
     bool _acknowledged = false;
+    QString _suppressed_by;
 };
 
 class Trap: public QObject
@@ -119,11 +123,13 @@ private:
     void CompactStoredTraps();
     void ClearStoredTraps();
     void ApplyFilter();
+    void SaveSuppressionRules();
 
 private:
     Snmpb *s;
     TrapHook *hook = nullptr;
     int stored_count_ = 0;
+    QStringList suppression_rules_;
 };
 
 #endif /* TRAP_H */

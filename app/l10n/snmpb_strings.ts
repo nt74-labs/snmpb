@@ -6253,6 +6253,18 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Unacknowledge Selected</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Suppress This Notification Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suppress This Source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear Suppression Rules</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6364,6 +6376,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     </message>
     <message>
         <source>Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notification command suppressed by rule: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

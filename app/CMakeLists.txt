@@ -101,6 +101,8 @@ set(GUI_SOURCES
     watchpanel.h
     trap.cpp
     trap.h
+    trapfilter.cpp
+    trapfilter.h
     traphook.cpp
     traphook.h
     miboidutil.h

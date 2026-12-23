@@ -94,5 +94,7 @@ y se registra el motivo; la línea del registro indica el contador. Una sonda de
 <p>El registro de traps se guarda entre ejecuciones en la carpeta de datos de la aplicación (las 10 000 notificaciones más recientes); Borrar registro elimina el registro guardado.</p>
 
 <p>Cada notificación tiene una gravedad derivada de su OID de notificación (linkDown, authenticationFailure y egpNeighborLoss son Grave; coldStart es Advertencia; linkUp, warmStart y las notificaciones específicas de empresa son Información; los mensajes rechazados son Error). Seleccione traps y use el menú contextual para confirmarlos o anular su confirmación; el cuadro de filtro coincide con el texto de las columnas, la dirección de origen, el OID de notificación y los varbinds. La confirmación y la gravedad se guardan en el registro guardado.</p>
+
+<p>El menú contextual del registro de traps puede suprimir futuros comandos de notificación por tipo de notificación (un subárbol OID) o dirección de origen, y borrar todas las reglas de supresión. Una notificación suprimida se sigue mostrando y guardando, con la regla coincidente indicada en el panel de contenido; el comando de notificación no se ejecuta. Las reglas de supresión se guardan en la configuración de la aplicación.</p>
 </body>
 </html>

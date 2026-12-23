@@ -10,6 +10,7 @@
 #include "apppaths.h"
 #include "export.h"
 #include "traphook.h"
+#include "trapfilter.h"
 #include "uimetrics.h"
 #include "secureconfig.h"
 #include <QBrush>
@@ -187,6 +188,15 @@ void TrapItem::PrintContent(QTreeWidget* TrapContent)
         error->setForeground(0, QBrush(QColor(0xc0, 0x39, 0x2b)));
         TrapContent->setCurrentItem(error);
     }
+
+    if (!_suppressed_by.isEmpty())
+    {
+        QTreeWidgetItem *suppressed = new QTreeWidgetItem(
+            TrapContent,
+            QStringList(tr("Notification command suppressed by rule: %1")
+                            .arg(_suppressed_by)));
+        suppressed->setForeground(0, QBrush(QColor(0x80, 0x60, 0x00)));
+    }
      
     QString bd_title = tr("Bindings (%1)").arg(content.count());
     QTreeWidgetItem *bd = new QTreeWidgetItem(TrapContent, QStringList(bd_title));
@@ -221,6 +231,20 @@ void TrapItem::PrintContent(QTreeWidget* TrapContent)
 void TrapItem::AddVarBind(const SnmpB::EngineVb &vb)
 {
     content.append(vb);
+}
+
+QStringList TrapItem::BindingTexts() const
+{
+    QStringList texts;
+    for (const SnmpB::EngineVb &vb : content)
+    {
+        texts << vb.oid << vb.printable;
+        const MibNodeInfo *node = Agent::GetNodeFromOid(vb.oid);
+        if (node)
+            texts << MibNameWithInstance(node, vb.oid)
+                  << VbValueView(node, vb).pretty;
+    }
+    return texts;
 }
    
 Trap::Trap(Snmpb *snmpb)
@@ -298,6 +322,8 @@ Trap::Trap(Snmpb *snmpb)
     connect(s->MainUI()->TrapFilter, &QLineEdit::textChanged, this,
             [this](const QString &) { ApplyFilter(); });
 
+    suppression_rules_ =
+        QSettings().value("network/trapsuppress").toStringList();
     LoadStoredTraps();
     SetListenStatus();
 }
@@ -345,7 +371,12 @@ void Trap::NotificationComplete(TrapItem *item)
 {
     if (!item)
         return;
-    if (hook)
+    const QString suppressed = TrapFilter::Match(
+        suppression_rules_, item->NotificationOid(), item->text(7),
+        item->BindingTexts());
+    if (!suppressed.isEmpty())
+        item->SetSuppressedBy(suppressed);
+    else if (hook)
         hook->Notify(item->ToJson());
     AppendStoredTrap(item);
     ApplyFilter();
@@ -579,6 +610,8 @@ QJsonObject TrapItem::ToJson()
     trap.insert(QStringLiteral("message_id"), _msgid);
     if (!_error.isEmpty())
         trap.insert(QStringLiteral("error"), _error);
+    if (!_suppressed_by.isEmpty())
+        trap.insert(QStringLiteral("suppressed_by"), _suppressed_by);
 
     QJsonArray bindings;
     for (const QStringList &binding : extractBindings(content))
@@ -613,6 +646,8 @@ QJsonObject TrapItem::ToStorageJson() const
     object.insert(QStringLiteral("acknowledged"), _acknowledged);
     if (!_error.isEmpty())
         object.insert(QStringLiteral("error"), _error);
+    if (!_suppressed_by.isEmpty())
+        object.insert(QStringLiteral("suppressed_by"), _suppressed_by);
 
     QJsonArray bindings;
     for (const SnmpB::EngineVb &vb : content)
@@ -658,6 +693,8 @@ TrapItem *TrapItem::FromStorageJson(const QJsonObject &object,
         object.value(QStringLiteral("error")).toString());
     item->SetAcknowledged(
         object.value(QStringLiteral("acknowledged")).toBool(false));
+    item->SetSuppressedBy(
+        object.value(QStringLiteral("suppressed_by")).toString());
 
     const QJsonArray bindings = object.value(QStringLiteral("bindings")).toArray();
     for (const QJsonValue &value : bindings)
@@ -713,6 +750,8 @@ void Trap::TrapContextMenu(const QPoint &pos)
     const QList<QTreeWidgetItem *> selectedItems =
         s->MainUI()->TrapLog->selectedItems();
     selected->setEnabled(!selectedItems.isEmpty());
+    TrapItem *currentTrap = selectedItems.isEmpty()
+        ? nullptr : static_cast<TrapItem *>(selectedItems.first());
     menu.addSeparator();
     QAction *ack = menu.addAction(tr("Acknowledge Selected"));
     QAction *unack = menu.addAction(tr("Unacknowledge Selected"));
@@ -727,6 +766,16 @@ void Trap::TrapContextMenu(const QPoint &pos)
     }
     ack->setEnabled(anyUnacked);
     unack->setEnabled(anyAcked);
+    menu.addSeparator();
+    QAction *suppress_oid = menu.addAction(tr("Suppress This Notification Type"));
+    QAction *suppress_source = menu.addAction(tr("Suppress This Source"));
+    suppress_oid->setEnabled(currentTrap &&
+                             !currentTrap->NotificationOid().isEmpty());
+    suppress_source->setEnabled(currentTrap &&
+                                !currentTrap->text(7).isEmpty() &&
+                                currentTrap->text(7) != QLatin1String("-"));
+    QAction *clear_rules = menu.addAction(tr("Clear Suppression Rules"));
+    clear_rules->setEnabled(!suppression_rules_.isEmpty());
     menu.addSeparator();
     QAction *clear = menu.addAction(tr("Clear Log"));
     clear->setEnabled(s->MainUI()->TrapLog->topLevelItemCount() > 0);
@@ -743,6 +792,26 @@ void Trap::TrapContextMenu(const QPoint &pos)
         for (QTreeWidgetItem *item : selectedItems)
             static_cast<TrapItem *>(item)->SetAcknowledged(value);
         CompactStoredTraps();
+    }
+    else if (chosen == suppress_oid || chosen == suppress_source)
+    {
+        if (currentTrap)
+        {
+            const QString rule = chosen == suppress_oid
+                ? TrapFilter::OidRule(currentTrap->NotificationOid())
+                : TrapFilter::SourceRule(currentTrap->text(7));
+            if (!rule.endsWith(QLatin1Char(':')) &&
+                !suppression_rules_.contains(rule))
+            {
+                suppression_rules_ << rule;
+                SaveSuppressionRules();
+            }
+        }
+    }
+    else if (chosen == clear_rules)
+    {
+        suppression_rules_.clear();
+        SaveSuppressionRules();
     }
     else if (chosen == clear)
         ClearLog();
@@ -876,6 +945,13 @@ void Trap::ApplyFilter()
         auto *item = static_cast<TrapItem *>(log->topLevelItem(i));
         item->setHidden(!item->MatchesFilter(filter));
     }
+}
+
+void Trap::SaveSuppressionRules()
+{
+    QSettings settings;
+    settings.setValue("network/trapsuppress", suppression_rules_);
+    settings.sync();
 }
 
 void Trap::Export(const QList<TrapItem *> &traps)

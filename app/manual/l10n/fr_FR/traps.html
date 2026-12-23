@@ -97,5 +97,7 @@ la raison étant consignée ; la ligne de journal indique le compteur. Une sonde
 <p>Le journal des traps est conservé entre les exécutions dans le dossier de données de l’application (les 10 000 notifications les plus récentes) ; Effacer le journal supprime le journal enregistré.</p>
 
 <p>Chaque notification a une gravité dérivée de son OID de notification (linkDown, authenticationFailure et egpNeighborLoss sont Grave ; coldStart est Avertissement ; linkUp, warmStart et les notifications spécifiques à l'entreprise sont Information ; les messages rejetés sont Erreur). Sélectionnez des traps et utilisez le menu contextuel pour les confirmer ou annuler leur confirmation ; le champ de filtre correspond au texte des colonnes, à l'adresse source, à l'OID de notification et aux varbinds. La confirmation et la gravité sont conservées dans le journal enregistré.</p>
+
+<p>Le menu contextuel du journal des traps peut supprimer les futures commandes de notification par type de notification (un sous-arbre OID) ou adresse source, et effacer toutes les règles de suppression. Une notification supprimée reste affichée et enregistrée, avec la règle correspondante indiquée dans le panneau de contenu ; la commande de notification n'est pas appelée. Les règles de suppression sont stockées dans les paramètres de l'application.</p>
 </body>
 </html>

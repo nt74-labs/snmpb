@@ -6292,6 +6292,18 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <source>Unacknowledge Selected</source>
         <translation>取消确认所选</translation>
     </message>
+    <message>
+        <source>Suppress This Notification Type</source>
+        <translation>抑制此通知类型</translation>
+    </message>
+    <message>
+        <source>Suppress This Source</source>
+        <translation>抑制此来源</translation>
+    </message>
+    <message>
+        <source>Clear Suppression Rules</source>
+        <translation>清除抑制规则</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6404,6 +6416,10 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
     <message>
         <source>Yes</source>
         <translation>是</translation>
+    </message>
+    <message>
+        <source>Notification command suppressed by rule: %1</source>
+        <translation>通知命令已被规则抑制：%1</translation>
     </message>
 </context>
 <context>

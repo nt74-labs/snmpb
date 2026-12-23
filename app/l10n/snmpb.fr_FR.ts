@@ -6304,6 +6304,18 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
         <source>Unacknowledge Selected</source>
         <translation>Annuler la confirmation de la sélection</translation>
     </message>
+    <message>
+        <source>Suppress This Notification Type</source>
+        <translation>Supprimer ce type de notification</translation>
+    </message>
+    <message>
+        <source>Suppress This Source</source>
+        <translation>Supprimer cette source</translation>
+    </message>
+    <message>
+        <source>Clear Suppression Rules</source>
+        <translation>Effacer les règles de suppression</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6416,6 +6428,10 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
     <message>
         <source>Yes</source>
         <translation>Oui</translation>
+    </message>
+    <message>
+        <source>Notification command suppressed by rule: %1</source>
+        <translation>Commande de notification supprimée par règle : %1</translation>
     </message>
 </context>
 <context>

@@ -6304,6 +6304,18 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
         <source>Unacknowledge Selected</source>
         <translation>Ångra bekräftelse för markerade</translation>
     </message>
+    <message>
+        <source>Suppress This Notification Type</source>
+        <translation>Ignorera denna meddelandetyp</translation>
+    </message>
+    <message>
+        <source>Suppress This Source</source>
+        <translation>Ignorera denna källa</translation>
+    </message>
+    <message>
+        <source>Clear Suppression Rules</source>
+        <translation>Rensa undertryckningsregler</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6416,6 +6428,10 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
     <message>
         <source>Yes</source>
         <translation>Ja</translation>
+    </message>
+    <message>
+        <source>Notification command suppressed by rule: %1</source>
+        <translation>Aviseringskommandot undertrycktes av regel: %1</translation>
     </message>
 </context>
 <context>

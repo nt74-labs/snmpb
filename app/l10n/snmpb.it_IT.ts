@@ -6304,6 +6304,18 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
         <source>Unacknowledge Selected</source>
         <translation>Annulla conferma selezionati</translation>
     </message>
+    <message>
+        <source>Suppress This Notification Type</source>
+        <translation>Sopprimi questo tipo di notifica</translation>
+    </message>
+    <message>
+        <source>Suppress This Source</source>
+        <translation>Sopprimi questa origine</translation>
+    </message>
+    <message>
+        <source>Clear Suppression Rules</source>
+        <translation>Cancella regole di soppressione</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
@@ -6416,6 +6428,10 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
     <message>
         <source>Yes</source>
         <translation>Sì</translation>
+    </message>
+    <message>
+        <source>Notification command suppressed by rule: %1</source>
+        <translation>Comando di notifica soppresso dalla regola: %1</translation>
     </message>
 </context>
 <context>

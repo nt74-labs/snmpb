@@ -158,6 +158,14 @@ target_link_libraries(tst_traphook PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-traphook COMMAND tst_traphook)
 
+
+# Notification suppression rules: OID subtree, source and varbind matching.
+add_executable(tst_trapfilter unit/tst_trapfilter.cpp ../app/trapfilter.cpp)
+target_include_directories(tst_trapfilter PRIVATE ../app)
+target_link_libraries(tst_trapfilter PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-trapfilter COMMAND tst_trapfilter)
 # The agent simulator's responder (agentsimulator.h): GET/GETNEXT/GETBULK semantics
 # without sockets, because every fault test built on the tool measures
 # against these.

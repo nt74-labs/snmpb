@@ -97,5 +97,7 @@ och orsaken loggas; loggraden anger räknaren. En v3-INFORM discovery-probe besv
 <p>Trap-loggen sparas mellan körningar i programmets datamapp (de 10 000 nyaste notifikationerna); Rensa logg tar bort den sparade loggen.</p>
 
 <p>Varje notifiering har en allvarlighetsgrad som härleds från dess notifierings-OID (linkDown, authenticationFailure och egpNeighborLoss är Allvarlig; coldStart är Varning; linkUp, warmStart och företagsspecifika notifieringar är Information; avvisade meddelanden är Fel). Markera trappar och använd snabbmenyn för att bekräfta eller ångra bekräftelse; filterrutan matchar text i kolumnerna, källadressen, notifierings-OID och varbindar. Bekräftelse och allvarlighetsgrad sparas i den sparade loggen.</p>
+
+<p>Snabbmenyn i trapploggen kan undertrycka framtida aviseringskommandon efter meddelandetyp (ett OID-delträd) eller källadress och kan rensa alla undertryckningsregler. En undertryckt notifiering visas och sparas fortfarande, med den matchande regeln angiven i innehållsrutan; aviseringskommandot anropas inte. Undertryckningsreglerna lagras i programinställningarna.</p>
 </body>
 </html>
