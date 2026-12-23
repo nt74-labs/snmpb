@@ -62,6 +62,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.0.7" date="2026-12-23">
+      <description>
+        <p>Feature and operator update. Adds headless CLI notification, snapshot/compare, MIB verification and simulator scenario tools; a persistent trap log with filtering and delayed hooks; writable simulator table cells, in-dialog scenarios and Trap Sender; address groups, keyboard shortcuts, MIB Library repair and richer poll charts. The macOS DMG is Developer ID signed, notarized and stapled, and a protocol test agent covers the USM, TLS/TSM, trap and INFORM matrix including Windows clients.</p>
+      </description>
+    </release>
     <release version="2.0.6" date="2026-12-22">
       <description>
         <p>Feature and hardening update. MIB imports load dependencies in order and report compile failures; the Agent Simulator gains writable objects, GET/SET trap hooks and low ports; the trap receiver has a listen-address selector; and MIB tree Unload, poll validation, bounded TLS probes, SMIv1 write-only access and Windows startup are improved. Unix builds now include the TSM security module so TLS profiles work in the DMG and AppImage.</p>

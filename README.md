@@ -8,7 +8,7 @@ SnmpB loads standard and private MIB modules, browses the resulting object
 tree, queries and configures agents, and receives notifications. It is a
 manager/browser: it does not implement an agent.
 
-> **Status:** 2.0.6 - the Qt 6 modernization line. One SNMP engine: net-snmp
+> **Status:** 2.0.7 - the Qt 6 modernization line. One SNMP engine: net-snmp
 > carries both the MIB compiler and the whole wire (see `docs/adr/0010`),
 > with OpenSSL as the only crypto backend, and the build is a standard
 > CMake + presets project. The vendored, unmaintained libsmi copy is gone

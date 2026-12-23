@@ -4,9 +4,9 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.7] - 2026-12-23
 
-Feature and operator-parity update for the 2.0.x line (2.0.7).
+Feature and operator-parity update to the 2.0.x line.
 
 ### Added
 
@@ -19,6 +19,7 @@ Feature and operator-parity update for the 2.0.x line (2.0.7).
 - MIB Library: Load MIBs…, MIB Modules Summary, auditable repair (odd comment dashes, nested `-- --` openers, underscores), and UTF-8/UTF-16/ISO-8859-1 MIB decoding.
 - Keyboard shortcuts for operation-bar Get, Get Next, GETBULK, Walk, Set and Table View (`Alt+G/N/K/W/R/A`); OCTET STRING raw hex (`0x...`) documented for SET and varbind dialogs.
 - Poll charts: PNG export and Values/Delta/Rate-per-second modes; BITS brace-set input.
+- Protocol test agent container (`tools/test-agent/`): Debian 12 with source-built net-snmp 5.9.5.2 covering v1/v2c, all 31 USM users, TLS/TSM, traps and INFORMs, plus a Windows test matrix script.
 
 ### Changed
 
@@ -30,6 +31,7 @@ Feature and operator-parity update for the 2.0.x line (2.0.7).
 ### Fixed
 
 - SNMPv3 INFORM reports from non-authoritative senders now discover the receiver engine identity.
+- CLI TLS/TSM commands no longer require a USM `--user`; TLS uses the certificate security name.
 - MIB files encoded as UTF-16 or ISO-8859-1 load correctly, with original paths preserved in module metadata.
 - Nested `-- --` comment openers in vendor MIBs are flattened by the repair tool so the line remains a comment.
 - Trap suppression/cancellation and delayed hook queues cancel correctly on acknowledgment and matching clearing rules.
