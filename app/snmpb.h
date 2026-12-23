@@ -23,6 +23,7 @@ class WatchPanel;
 class PollPanel;
 class BookmarkManager;
 class AgentSimulatorDialog;
+class SnapshotCompareDialog;
 
 class QDockWidget;
 class QTabWidget;
@@ -77,6 +78,8 @@ public slots:
     // Tools -> Trap Sender: the sender section without the responder. A
     // selected MIB notification prefills the OID.
     void ShowTrapSender(const QString &oid = QString());
+    void TakeDeviceSnapshot();
+    void ShowSnapshotCompare();
     // A bookmark's restore: selects its agent profile (when it still exists)
     // and reveals its object in the MIB tree, which fills the address bar.
     void RestoreBookmark(const QString &oid, const QString &profile);
@@ -159,6 +162,7 @@ private:
     Discovery *discovery;
     AgentSimulatorDialog *agentsim = nullptr;
     AgentSimulatorDialog *trapSender = nullptr;
+    SnapshotCompareDialog *snapshotDialog = nullptr;
 
     QString start_msg;
     // Set by CheckForConfigFiles() when the settings cannot be saved; shown as

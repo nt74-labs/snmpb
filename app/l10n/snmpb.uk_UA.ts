@@ -357,7 +357,20 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
         <source>Select Instance</source>
         <translation>Виберіть екземпляр</translation>
     </message>
-</context>
+
+    <message>
+        <source>Another operation is already running.</source>
+        <translation>Уже виконується інша операція.</translation>
+    </message>
+    <message>
+        <source>Snapshot stopped.</source>
+        <translation>Створення знімка зупинено.</translation>
+    </message>
+    <message>
+        <source>Snapshot failed.</source>
+        <translation>Помилка створення знімка.</translation>
+    </message>
+    </context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -2523,7 +2536,16 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Filter traps by text, address, OID or varbind</source>
         <translation>Фільтр пасток за текстом, адресою, OID або varbind</translation>
     </message>
-</context>
+
+    <message>
+        <source>Take Device S&amp;napshot…</source>
+        <translation>Створити знімок пристрою…</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Snapshots…</source>
+        <translation>&amp;Порівняти знімки…</translation>
+    </message>
+    </context>
 <context>
     <name>ManualBrowser</name>
     <message>
@@ -6307,7 +6329,28 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>build %1</source>
         <translation>збірка %1</translation>
     </message>
-</context>
+
+    <message>
+        <source>Device Snapshot</source>
+        <translation>Знімок пристрою</translation>
+    </message>
+    <message>
+        <source>Save Device Snapshot</source>
+        <translation>Зберегти знімок пристрою</translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation>Файли JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
+    </message>
+    <message>
+        <source>Snapshot saved to %1</source>
+        <translation>Знімок збережено в %1</translation>
+    </message>
+    </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
@@ -6988,6 +7031,81 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>Loaded (repaired)</source>
         <translation>Завантажено (виправлено)</translation>
+    </message>
+</context>
+<context>
+    <name>SnapshotCompareDialog</name>
+    <message>
+        <source>Device Snapshot Compare</source>
+        <translation>Порівняння знімків пристроїв</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Зміна</translation>
+    </message>
+    <message>
+        <source>OID</source>
+        <translation>OID</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Значення</translation>
+    </message>
+    <message>
+        <source>Open two snapshot files to compare.</source>
+        <translation>Відкрийте два файли знімків для порівняння.</translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation>Відкрити…</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Експорт у CSV…</translation>
+    </message>
+    <message>
+        <source>Export HTML…</source>
+        <translation>Експорт у HTML…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрити</translation>
+    </message>
+    <message>
+        <source>Select Before Snapshot</source>
+        <translation>Вибрати попередній знімок</translation>
+    </message>
+    <message>
+        <source>Select After Snapshot</source>
+        <translation>Вибрати наступний знімок</translation>
+    </message>
+    <message>
+        <source>Snapshot JSON (*.json)</source>
+        <translation>Знімок JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>%1 added, %2 removed, %3 changed, %4 unchanged</source>
+        <translation>%1 додано, %2 видалено, %3 змінено, %4 без змін</translation>
+    </message>
+    <message>
+        <source>Save Comparison CSV</source>
+        <translation>Зберегти порівняння CSV</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Файли CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Save Comparison HTML</source>
+        <translation>Зберегти порівняння HTML</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>Файли HTML (*.html)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не вдалося записати %1: %2</translation>
     </message>
 </context>
 </TS>

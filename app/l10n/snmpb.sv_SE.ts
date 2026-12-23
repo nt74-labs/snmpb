@@ -357,7 +357,20 @@ SNMPv1 och v2c påverkas inte; SNMPv3-förfrågningar misslyckas tills detta har
         <source>Select Instance</source>
         <translation>Välj instans</translation>
     </message>
-</context>
+
+    <message>
+        <source>Another operation is already running.</source>
+        <translation>En annan åtgärd pågår redan.</translation>
+    </message>
+    <message>
+        <source>Snapshot stopped.</source>
+        <translation>Ögonblicksbilden stoppades.</translation>
+    </message>
+    <message>
+        <source>Snapshot failed.</source>
+        <translation>Ögonblicksbilden misslyckades.</translation>
+    </message>
+    </context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -2523,7 +2536,16 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
         <source>Filter traps by text, address, OID or varbind</source>
         <translation>Filtrera trappar efter text, adress, OID eller varbind</translation>
     </message>
-</context>
+
+    <message>
+        <source>Take Device S&amp;napshot…</source>
+        <translation>Ta enhetsögonblicksbild…</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Snapshots…</source>
+        <translation>&amp;Jämför ögonblicksbilder…</translation>
+    </message>
+    </context>
 <context>
     <name>ManualBrowser</name>
     <message>
@@ -6295,7 +6317,28 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
         <source>build %1</source>
         <translation>bygg %1</translation>
     </message>
-</context>
+
+    <message>
+        <source>Device Snapshot</source>
+        <translation>Enhetsögonblicksbild</translation>
+    </message>
+    <message>
+        <source>Save Device Snapshot</source>
+        <translation>Spara enhetsögonblicksbild</translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation>JSON-filer (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Kunde inte skriva %1: %2</translation>
+    </message>
+    <message>
+        <source>Snapshot saved to %1</source>
+        <translation>Ögonblicksbilden sparades till %1</translation>
+    </message>
+    </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
@@ -6976,6 +7019,81 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
     <message>
         <source>Loaded (repaired)</source>
         <translation>Laddad (reparerad)</translation>
+    </message>
+</context>
+<context>
+    <name>SnapshotCompareDialog</name>
+    <message>
+        <source>Device Snapshot Compare</source>
+        <translation>Jämför enhetsögonblicksbilder</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ändring</translation>
+    </message>
+    <message>
+        <source>OID</source>
+        <translation>OID</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Värde</translation>
+    </message>
+    <message>
+        <source>Open two snapshot files to compare.</source>
+        <translation>Öppna två ögonblicksbildfiler att jämföra.</translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation>Öppna…</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Exportera CSV…</translation>
+    </message>
+    <message>
+        <source>Export HTML…</source>
+        <translation>Exportera HTML…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Stäng</translation>
+    </message>
+    <message>
+        <source>Select Before Snapshot</source>
+        <translation>Välj ögonblicksbild före</translation>
+    </message>
+    <message>
+        <source>Select After Snapshot</source>
+        <translation>Välj ögonblicksbild efter</translation>
+    </message>
+    <message>
+        <source>Snapshot JSON (*.json)</source>
+        <translation>Ögonblicksbild JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>%1 added, %2 removed, %3 changed, %4 unchanged</source>
+        <translation>%1 tillagda, %2 borttagna, %3 ändrade, %4 oförändrade</translation>
+    </message>
+    <message>
+        <source>Save Comparison CSV</source>
+        <translation>Spara jämförelse CSV</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>CSV-filer (*.csv)</translation>
+    </message>
+    <message>
+        <source>Save Comparison HTML</source>
+        <translation>Spara jämförelse HTML</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>HTML-filer (*.html)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Kunde inte skriva %1: %2</translation>
     </message>
 </context>
 </TS>

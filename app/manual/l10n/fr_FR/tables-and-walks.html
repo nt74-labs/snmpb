@@ -92,5 +92,7 @@ instance.</p>
 <p>Cliquez avec le bouton droit sur une cellule de Vue tableau et choisissez Définir… pour modifier sa valeur via la boîte de dialogue SNMP SET habituelle. L'OID et la syntaxe de la cellule proviennent de la lecture du tableau, et la boîte de dialogue utilise le même analyseur qu'une ligne de résultat.</p>
 
 <p>Si le tableau possède une colonne RowStatus ou EntryStatus, faites un clic droit pour ouvrir Créer une ligne… ou Supprimer la ligne…. Créer une ligne demande le suffixe numérique d'instance (par exemple 7 ou 1.2), le valide et définit la colonne RowStatus sur createAndGo(4) ; Supprimer la ligne confirme et définit la colonne RowStatus de cette ligne sur destroy(6). Actualisez ensuite le tableau pour voir les nouvelles lignes de l'agent.</p>
+<h2>Instantanés d'appareil</h2>
+<p>Outils &gt; Prendre un instantané de l'appareil… parcourt les groupes standard système, interfaces, IP, TCP, UDP et ressources hôte et les enregistre dans un instantané JSON. Utilisez Outils &gt; Comparer les instantanés… pour ouvrir deux instantanés et voir en surbrillance les objets ajoutés, supprimés, modifiés et inchangés ; exportez la comparaison en CSV ou HTML.</p>
 </body>
 </html>

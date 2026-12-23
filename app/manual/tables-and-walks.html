@@ -96,5 +96,7 @@ instance.</p>
 <p>Right-click a cell in Table View and choose Set… to change that cell's value through the normal SNMP SET dialog. The cell's OID and syntax come from the table read, and the dialog uses the same parser as a result row.</p>
 
 <p>If the table has a RowStatus or EntryStatus column, right-click the table to open Create Row… or Delete Row…. Create Row asks for the numeric instance suffix (for example 7 or 1.2), validates it, and sets the RowStatus column to createAndGo(4); Delete Row confirms and sets that row's RowStatus column to destroy(6). Refresh the table afterwards to see the agent's new rows.</p>
+<h2>Device snapshots</h2>
+<p>Tools &gt; Take Device Snapshot… walks the standard system, interface, IP, TCP, UDP and host-resource groups and saves them as a JSON snapshot. Use Tools &gt; Compare Snapshots… to open two snapshots and see added, removed, changed and unchanged objects highlighted; export the comparison as CSV or HTML.</p>
 </body>
 </html>

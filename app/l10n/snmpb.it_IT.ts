@@ -357,7 +357,20 @@ SNMPv1 e v2c non sono interessati; le richieste SNMPv3 falliranno finché il pro
         <source>Select Instance</source>
         <translation>Seleziona istanza</translation>
     </message>
-</context>
+
+    <message>
+        <source>Another operation is already running.</source>
+        <translation>Un'altra operazione è già in corso.</translation>
+    </message>
+    <message>
+        <source>Snapshot stopped.</source>
+        <translation>Snapshot interrotto.</translation>
+    </message>
+    <message>
+        <source>Snapshot failed.</source>
+        <translation>Snapshot non riuscito.</translation>
+    </message>
+    </context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -2523,7 +2536,16 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
         <source>Filter traps by text, address, OID or varbind</source>
         <translation>Filtra trap per testo, indirizzo, OID o varbind</translation>
     </message>
-</context>
+
+    <message>
+        <source>Take Device S&amp;napshot…</source>
+        <translation>Crea snapshot del dispositivo…</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Snapshots…</source>
+        <translation>&amp;Confronta snapshot…</translation>
+    </message>
+    </context>
 <context>
     <name>ManualBrowser</name>
     <message>
@@ -6295,7 +6317,28 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
         <source>build %1</source>
         <translation>build %1</translation>
     </message>
-</context>
+
+    <message>
+        <source>Device Snapshot</source>
+        <translation>Snapshot del dispositivo</translation>
+    </message>
+    <message>
+        <source>Save Device Snapshot</source>
+        <translation>Salva snapshot del dispositivo</translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation>File JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Impossibile scrivere %1: %2</translation>
+    </message>
+    <message>
+        <source>Snapshot saved to %1</source>
+        <translation>Snapshot salvato in %1</translation>
+    </message>
+    </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
@@ -6976,6 +7019,81 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
     <message>
         <source>Loaded (repaired)</source>
         <translation>Caricato (riparato)</translation>
+    </message>
+</context>
+<context>
+    <name>SnapshotCompareDialog</name>
+    <message>
+        <source>Device Snapshot Compare</source>
+        <translation>Confronta snapshot di dispositivi</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Modifica</translation>
+    </message>
+    <message>
+        <source>OID</source>
+        <translation>OID</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valore</translation>
+    </message>
+    <message>
+        <source>Open two snapshot files to compare.</source>
+        <translation>Apri due file di snapshot da confrontare.</translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation>Apri…</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Esporta CSV…</translation>
+    </message>
+    <message>
+        <source>Export HTML…</source>
+        <translation>Esporta HTML…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Chiudi</translation>
+    </message>
+    <message>
+        <source>Select Before Snapshot</source>
+        <translation>Seleziona snapshot precedente</translation>
+    </message>
+    <message>
+        <source>Select After Snapshot</source>
+        <translation>Seleziona snapshot successivo</translation>
+    </message>
+    <message>
+        <source>Snapshot JSON (*.json)</source>
+        <translation>Snapshot JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>%1 added, %2 removed, %3 changed, %4 unchanged</source>
+        <translation>%1 aggiunti, %2 rimossi, %3 modificati, %4 invariati</translation>
+    </message>
+    <message>
+        <source>Save Comparison CSV</source>
+        <translation>Salva confronto CSV</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>File CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Save Comparison HTML</source>
+        <translation>Salva confronto HTML</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>File HTML (*.html)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Impossibile scrivere %1: %2</translation>
     </message>
 </context>
 </TS>

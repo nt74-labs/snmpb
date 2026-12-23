@@ -18,6 +18,9 @@
 #include "agentprofile.h"
 #include "varbindsdialog.h"
 #include "tlssupport.h"
+#include "devicesnapshot.h"
+
+#include <QMap>
 
 class QSocketNotifier;
 // One in-flight operation's own state. The async
@@ -97,6 +100,19 @@ struct TableWalkContext : OperationContext
     explicit TableWalkContext(Agent *a) : OperationContext(a) {}
 };
 
+struct SnapshotContext : OperationContext
+{
+    QStringList roots;
+    int rootIndex = 0;
+    QString current;
+    bool failed = false;
+    QString error;
+    QMap<QString, DeviceSnapshot::Entry> objects;
+    DeviceSnapshot::Snapshot snapshot;
+
+    explicit SnapshotContext(Agent *a) : OperationContext(a) {}
+};
+
 
 
 class Agent: public QObject
@@ -115,6 +131,13 @@ public:
     void Init();
     // The persisted trap log keeps its sequence numbers across restarts.
     void EnsureTrapCount(unsigned int next);
+    // Collects the curated standard groups (or the caller's roots) into a
+    // JSON-ready snapshot. Runs asynchronously on the engine; SnapshotFinished
+    // reports the result. Returns false when another operation is already
+    // running or the profile cannot be used.
+    bool TakeSnapshot(const QStringList &roots = QStringList());
+    const DeviceSnapshot::Snapshot &LastSnapshot() const { return lastSnapshot_; }
+    QString LastSnapshotError() const { return lastSnapshotError_; }
     // The engine-delivered events land here: the reply already
     // converted into the neutral shape, the failure wording the engine
     // chose in `detail` (stage 1b-ii-2). Returns true when a walk must
@@ -383,6 +406,7 @@ signals:
     // and the trap panel heading follow this, so they cannot disagree with the
     // sockets that are actually open.
     void TrapReceiverChanged();
+    void SnapshotFinished(bool ok);
 
 private:
     Snmpb *s;
@@ -412,6 +436,14 @@ private:
     // never resets what an older one still owns.
     std::vector<std::unique_ptr<OperationContext>> ops;
     OperationContext *NewOperation(int iswalk = 0);
+    void SnapshotResponseDelivered(SnmpB::EngineEvent event,
+                                   const SnmpB::EnginePdu &pdu,
+                                   const QString &detail, SnapshotContext *ctx);
+    void SendSnapshotNext(SnapshotContext *ctx);
+    void AdvanceSnapshotRoot(SnapshotContext *ctx);
+    void FinishSnapshot(SnapshotContext *ctx);
+    DeviceSnapshot::Snapshot lastSnapshot_;
+    QString lastSnapshotError_;
     void EndOperation(OperationContext *ctx);
 
     QLineEdit *le;

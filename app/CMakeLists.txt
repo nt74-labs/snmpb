@@ -126,6 +126,8 @@ set(GUI_SOURCES
     devicesnapshot.h
     recordingimport.cpp
     recordingimport.h
+    snapshotdialog.cpp
+    snapshotdialog.h
     varbinds.ui
     )
 

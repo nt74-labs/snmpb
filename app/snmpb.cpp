@@ -21,10 +21,15 @@
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QLineEdit>
+#include <QFileDialog>
+#include <QFile>
+#include <QJsonDocument>
 #include "snmpb.h"
 #include "apppaths.h"
 #include "manualhelp.h"
 #include "mibbackend.h"
+#include "devicesnapshot.h"
+#include "snapshotdialog.h"
 #include "mibmodule.h"
 #include "agent.h"
 #include "operationbar.h"
@@ -278,6 +283,38 @@ void Snmpb::BindToGUI(QMainWindow* mw)
             this, &Snmpb::ShowAgentSimulator);
     connect(w.actionTrapSender, &QAction::triggered, this,
             [this]() { ShowTrapSender(); });
+    connect(w.actionTakeSnapshot, &QAction::triggered, this,
+            &Snmpb::TakeDeviceSnapshot);
+    connect(w.actionCompareSnapshots, &QAction::triggered, this,
+            &Snmpb::ShowSnapshotCompare);
+    connect(agent, &Agent::SnapshotFinished, this, [this](bool ok) {
+        if (!ok)
+        {
+            if (!agent->LastSnapshotError().isEmpty())
+                QMessageBox::warning(mainwin, tr("Device Snapshot"),
+                                     agent->LastSnapshotError());
+            return;
+        }
+        const QString start = AppPaths::ExportFilePath(
+            QStringLiteral("snmpb-snapshot-%1.json")
+                .arg(QDate::currentDate().toString(Qt::ISODate)));
+        const QString path = QFileDialog::getSaveFileName(
+            mainwin, tr("Save Device Snapshot"), start,
+            tr("JSON files (*.json)"));
+        if (path.isEmpty())
+            return;
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
+            file.write(QJsonDocument(DeviceSnapshot::ToJson(agent->LastSnapshot()))
+                           .toJson(QJsonDocument::Indented)) < 0)
+        {
+            QMessageBox::warning(mainwin, tr("Device Snapshot"),
+                                 tr("Could not write %1: %2")
+                                     .arg(path, file.errorString()));
+            return;
+        }
+        w.LogOutput->appendPlainText(tr("Snapshot saved to %1").arg(path));
+    });
     connect(w.MIBTree, &MibView::SendTrapFromOid,
             this, &Snmpb::ShowTrapSender);
     // Automated-verification hook (same family as SNMPB_AUTO_QUIT_MS):
@@ -982,6 +1019,23 @@ void Snmpb::ShowTrapSender(const QString &oid)
     }
     trapSender->raise();
     trapSender->activateWindow();
+}
+
+void Snmpb::TakeDeviceSnapshot()
+{
+    agent->TakeSnapshot();
+}
+
+void Snmpb::ShowSnapshotCompare()
+{
+    if (!snapshotDialog)
+        snapshotDialog = new SnapshotCompareDialog(mainwin);
+    if (snapshotDialog->isMinimized())
+        snapshotDialog->showNormal();
+    else if (!snapshotDialog->isVisible())
+        snapshotDialog->show();
+    snapshotDialog->raise();
+    snapshotDialog->activateWindow();
 }
 
 void Snmpb::FindNext()

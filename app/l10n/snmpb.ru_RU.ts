@@ -357,7 +357,20 @@ SNMPv1 и v2c не затронуты; запросы SNMPv3 будут заве
         <source>Select Instance</source>
         <translation>Выберите экземпляр</translation>
     </message>
-</context>
+
+    <message>
+        <source>Another operation is already running.</source>
+        <translation>Уже выполняется другая операция.</translation>
+    </message>
+    <message>
+        <source>Snapshot stopped.</source>
+        <translation>Создание снимка остановлено.</translation>
+    </message>
+    <message>
+        <source>Snapshot failed.</source>
+        <translation>Ошибка создания снимка.</translation>
+    </message>
+    </context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -2523,7 +2536,16 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Filter traps by text, address, OID or varbind</source>
         <translation>Фильтр ловушек по тексту, адресу, OID или varbind</translation>
     </message>
-</context>
+
+    <message>
+        <source>Take Device S&amp;napshot…</source>
+        <translation>Создать снимок устройства…</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Snapshots…</source>
+        <translation>&amp;Сравнить снимки…</translation>
+    </message>
+    </context>
 <context>
     <name>ManualBrowser</name>
     <message>
@@ -6307,7 +6329,28 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>build %1</source>
         <translation>сборка %1</translation>
     </message>
-</context>
+
+    <message>
+        <source>Device Snapshot</source>
+        <translation>Снимок устройства</translation>
+    </message>
+    <message>
+        <source>Save Device Snapshot</source>
+        <translation>Сохранить снимок устройства</translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation>Файлы JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не удалось записать %1: %2</translation>
+    </message>
+    <message>
+        <source>Snapshot saved to %1</source>
+        <translation>Снимок сохранён в %1</translation>
+    </message>
+    </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
@@ -6988,6 +7031,81 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>Loaded (repaired)</source>
         <translation>Загружен (исправлен)</translation>
+    </message>
+</context>
+<context>
+    <name>SnapshotCompareDialog</name>
+    <message>
+        <source>Device Snapshot Compare</source>
+        <translation>Сравнение снимков устройств</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Изменение</translation>
+    </message>
+    <message>
+        <source>OID</source>
+        <translation>OID</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Значение</translation>
+    </message>
+    <message>
+        <source>Open two snapshot files to compare.</source>
+        <translation>Откройте два файла снимков для сравнения.</translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation>Открыть…</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Экспорт в CSV…</translation>
+    </message>
+    <message>
+        <source>Export HTML…</source>
+        <translation>Экспорт в HTML…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Select Before Snapshot</source>
+        <translation>Выбрать предыдущий снимок</translation>
+    </message>
+    <message>
+        <source>Select After Snapshot</source>
+        <translation>Выбрать следующий снимок</translation>
+    </message>
+    <message>
+        <source>Snapshot JSON (*.json)</source>
+        <translation>Снимок JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>%1 added, %2 removed, %3 changed, %4 unchanged</source>
+        <translation>%1 добавлено, %2 удалено, %3 изменено, %4 без изменений</translation>
+    </message>
+    <message>
+        <source>Save Comparison CSV</source>
+        <translation>Сохранить сравнение CSV</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Файлы CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Save Comparison HTML</source>
+        <translation>Сохранить сравнение HTML</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>Файлы HTML (*.html)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Не удалось записать %1: %2</translation>
     </message>
 </context>
 </TS>

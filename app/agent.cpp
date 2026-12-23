@@ -2130,6 +2130,239 @@ void Agent::Stop()
     stop = true;
 }
 
+
+static QString SnapshotRawValue(const SnmpB::EngineVb &vb)
+{
+    switch (vb.syntax)
+    {
+    case SyntaxTags::Int32:
+        return QString::number(vb.signedValue);
+    case SyntaxTags::Counter32:
+    case SyntaxTags::Gauge32:
+    case SyntaxTags::TimeTicks:
+    case SyntaxTags::Counter64:
+        return QString::number(vb.unsignedValue);
+    case SyntaxTags::Octets:
+    case SyntaxTags::Opaque:
+    case SyntaxTags::IpAddress:
+    case SyntaxTags::Bits:
+        return QString::fromLatin1(vb.bytes.toHex());
+    case SyntaxTags::Oid:
+    {
+        QString joined;
+        for (int i = 0; i < vb.oidValue.size(); i++)
+        {
+            if (i)
+                joined += QLatin1Char('.');
+            joined += QString::number(vb.oidValue.at(i));
+        }
+        return joined;
+    }
+    default:
+        return vb.printable;
+    }
+}
+
+bool Agent::TakeSnapshot(const QStringList &rootsIn)
+{
+    lastSnapshotError_.clear();
+    if (!ops.empty())
+    {
+        lastSnapshotError_ = tr("Another operation is already running.");
+        emit SnapshotFinished(false);
+        return false;
+    }
+
+    QStringList roots = rootsIn;
+    if (roots.isEmpty())
+    {
+        static const char *const defaults[] = {
+            "1.3.6.1.2.1.1",     // system
+            "1.3.6.1.2.1.2",     // interfaces
+            "1.3.6.1.2.1.4",     // IP
+            "1.3.6.1.2.1.6",     // TCP
+            "1.3.6.1.2.1.7",     // UDP
+            "1.3.6.1.2.1.25.1",  // host resources system
+            "1.3.6.1.2.1.25.2"   // host resources storage
+        };
+        for (const char *root : defaults)
+            roots << QString::fromLatin1(root);
+    }
+    for (const QString &root : roots)
+    {
+        const QString oidError = SnmpBValueParser::ValidateOid(root);
+        if (!oidError.isEmpty())
+        {
+            lastSnapshotError_ = tr("The OID of this request is not valid: %1")
+                                     .arg(oidError);
+            emit SnapshotFinished(false);
+            return false;
+        }
+    }
+
+    SnmpB::EngineTarget target;
+    QString error;
+    if (!SetupSingleUi(roots.first(), &target, &error))
+    {
+        lastSnapshotError_.clear();
+        return false;
+    }
+
+    ops.push_back(std::make_unique<SnapshotContext>(this));
+    SnapshotContext *ctx = static_cast<SnapshotContext *>(ops.back().get());
+    ctx->roots = roots;
+    ctx->rootIndex = 0;
+    ctx->current = roots.first();
+    ctx->timeout = qMax(1, target.timeout);
+    ctx->retries = qMax(0, target.retries);
+    ctx->policy = s->MibModuleObj()->LoadingPolicy();
+    s->MibModuleObj()->SetLoadingPolicy(
+        MibModule::AutomaticLoadingPolicy::None);
+    ctx->snapshot.agent = target.addressText;
+    ctx->snapshot.createdAt =
+        QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+
+    stop = false;
+    emit StartWalk(true);
+    s->MainUI()->actionStop->setEnabled(true);
+    SendSnapshotNext(ctx);
+    return true;
+}
+
+void Agent::SendSnapshotNext(SnapshotContext *ctx)
+{
+    if (stop)
+    {
+        ctx->failed = true;
+        ctx->error = tr("Snapshot stopped.");
+        FinishSnapshot(ctx);
+        return;
+    }
+
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::GetNext;
+    SnmpB::EngineVb seed;
+    seed.oid = ctx->current;
+    request.vbs.push_back(std::move(seed));
+
+    QString sendError;
+    const bool queued = engine->SendAsync(request,
+        [this](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
+               const QString &detail, void *cbdata)
+        {
+            SnapshotResponseDelivered(
+                event, pdu, detail, static_cast<SnapshotContext *>(cbdata));
+        },
+        ctx, &sendError);
+    if (!queued)
+    {
+        ctx->failed = true;
+        ctx->error = sendError;
+        FinishSnapshot(ctx);
+        return;
+    }
+    engine->RearmPump();
+}
+
+void Agent::SnapshotResponseDelivered(SnmpB::EngineEvent event,
+                                      const SnmpB::EnginePdu &pdu,
+                                      const QString &detail,
+                                      SnapshotContext *ctx)
+{
+    if (engine->ShuttingDown())
+        return;
+    if (stop)
+    {
+        ctx->failed = true;
+        ctx->error = tr("Snapshot stopped.");
+        FinishSnapshot(ctx);
+        return;
+    }
+    if (event != SnmpB::EngineEvent::Response)
+    {
+        ctx->failed = true;
+        ctx->error = detail.isEmpty() ? tr("Snapshot failed.") : detail;
+        FinishSnapshot(ctx);
+        return;
+    }
+    if (pdu.type == SnmpB::EnginePduType::Report)
+    {
+        ctx->failed = true;
+        ctx->error = VbReportReason(pdu);
+        FinishSnapshot(ctx);
+        return;
+    }
+    if (pdu.errorStatus != 0)
+    {
+        ctx->failed = true;
+        ctx->error = ErrorStatusText(pdu.errorStatus);
+        FinishSnapshot(ctx);
+        return;
+    }
+    if (pdu.vbs.empty())
+    {
+        AdvanceSnapshotRoot(ctx);
+        return;
+    }
+
+    const SnmpB::EngineVb &first = pdu.vbs.front();
+    const QString root = ctx->roots.at(ctx->rootIndex);
+    const bool exception =
+        first.syntax == 0x80 || first.syntax == 0x81 || first.syntax == 0x82;
+    if (exception || first.oid == ctx->current ||
+        (first.oid != root &&
+         !first.oid.startsWith(root + QLatin1Char('.'))))
+    {
+        AdvanceSnapshotRoot(ctx);
+        return;
+    }
+
+    const QString raw = SnapshotRawValue(first);
+    DeviceSnapshot::Entry entry;
+    entry.oid = first.oid;
+    entry.type = SyntaxNames::CsvField(first.syntax);
+    entry.value = first.printable.isEmpty() ? raw : first.printable;
+    entry.raw = raw;
+    ctx->objects.insert(entry.oid, entry);
+    ctx->current = first.oid;
+    SendSnapshotNext(ctx);
+}
+
+void Agent::AdvanceSnapshotRoot(SnapshotContext *ctx)
+{
+    ctx->rootIndex++;
+    if (ctx->rootIndex >= ctx->roots.size())
+    {
+        FinishSnapshot(ctx);
+        return;
+    }
+    ctx->current = ctx->roots.at(ctx->rootIndex);
+    SendSnapshotNext(ctx);
+}
+
+void Agent::FinishSnapshot(SnapshotContext *ctx)
+{
+    const bool ok = !ctx->failed;
+    if (ok)
+    {
+        ctx->snapshot.objects.clear();
+        for (auto it = ctx->objects.constBegin();
+             it != ctx->objects.constEnd(); ++it)
+            ctx->snapshot.objects.append(it.value());
+        lastSnapshot_ = ctx->snapshot;
+        lastSnapshotError_.clear();
+    }
+    else
+        lastSnapshotError_ = ctx->error;
+
+    s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
+    engine->RearmPump();
+    EndOperation(ctx);
+    emit StartWalk(false);
+    s->MainUI()->actionStop->setEnabled(false);
+    emit SnapshotFinished(ok);
+}
+
 // The table view is a staged asynchronous walk (12.4 step 4c): each round
 // is one request whose callback comes back through the pump, so the UI
 // repaints and Stop works while a large or slow table fills. The machine

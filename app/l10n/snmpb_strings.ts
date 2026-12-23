@@ -350,7 +350,20 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
         <source>Type an Instance</source>
         <translation type="unfinished"></translation>
     </message>
-</context>
+
+    <message>
+        <source>Another operation is already running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snapshot stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snapshot failed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    </context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -2515,7 +2528,16 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Filter traps by text, address, OID or varbind</source>
         <translation type="unfinished"></translation>
     </message>
-</context>
+
+    <message>
+        <source>Take Device S&amp;napshot…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Compare Snapshots…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    </context>
 <context>
     <name>ManualBrowser</name>
     <message>
@@ -6240,7 +6262,28 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>build %1</source>
         <translation type="unfinished"></translation>
     </message>
-</context>
+
+    <message>
+        <source>Device Snapshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save Device Snapshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snapshot saved to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
@@ -6920,6 +6963,81 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     </message>
     <message>
         <source>Loaded (repaired)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SnapshotCompareDialog</name>
+    <message>
+        <source>Device Snapshot Compare</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open two snapshot files to compare.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export HTML…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select Before Snapshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select After Snapshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snapshot JSON (*.json)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 added, %2 removed, %3 changed, %4 unchanged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save Comparison CSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save Comparison HTML</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

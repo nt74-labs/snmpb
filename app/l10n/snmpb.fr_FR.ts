@@ -357,7 +357,20 @@ SNMPv1 et v2c ne sont pas affectés ; les requêtes SNMPv3 échoueront tant que 
         <source>Select Instance</source>
         <translation>Sélectionner une instance</translation>
     </message>
-</context>
+
+    <message>
+        <source>Another operation is already running.</source>
+        <translation>Une autre opération est déjà en cours.</translation>
+    </message>
+    <message>
+        <source>Snapshot stopped.</source>
+        <translation>Instantané arrêté.</translation>
+    </message>
+    <message>
+        <source>Snapshot failed.</source>
+        <translation>Échec de l'instantané.</translation>
+    </message>
+    </context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -2523,7 +2536,16 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
         <source>Filter traps by text, address, OID or varbind</source>
         <translation>Filtrer les traps par texte, adresse, OID ou varbind</translation>
     </message>
-</context>
+
+    <message>
+        <source>Take Device S&amp;napshot…</source>
+        <translation>Prendre un instantané de l'appareil…</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Snapshots…</source>
+        <translation>&amp;Comparer les instantanés…</translation>
+    </message>
+    </context>
 <context>
     <name>ManualBrowser</name>
     <message>
@@ -6295,7 +6317,28 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
         <source>build %1</source>
         <translation>compilation %1</translation>
     </message>
-</context>
+
+    <message>
+        <source>Device Snapshot</source>
+        <translation>Instantané de l'appareil</translation>
+    </message>
+    <message>
+        <source>Save Device Snapshot</source>
+        <translation>Enregistrer l'instantané de l'appareil</translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation>Fichiers JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Impossible d’écrire %1 : %2</translation>
+    </message>
+    <message>
+        <source>Snapshot saved to %1</source>
+        <translation>Instantané enregistré dans %1</translation>
+    </message>
+    </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
@@ -6976,6 +7019,81 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
     <message>
         <source>Loaded (repaired)</source>
         <translation>Chargé (réparé)</translation>
+    </message>
+</context>
+<context>
+    <name>SnapshotCompareDialog</name>
+    <message>
+        <source>Device Snapshot Compare</source>
+        <translation>Comparer les instantanés d'appareils</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Modification</translation>
+    </message>
+    <message>
+        <source>OID</source>
+        <translation>OID</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valeur</translation>
+    </message>
+    <message>
+        <source>Open two snapshot files to compare.</source>
+        <translation>Ouvrez deux fichiers d'instantané à comparer.</translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation>Ouvrir…</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Exporter en CSV…</translation>
+    </message>
+    <message>
+        <source>Export HTML…</source>
+        <translation>Exporter en HTML…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Select Before Snapshot</source>
+        <translation>Sélectionner l'instantané avant</translation>
+    </message>
+    <message>
+        <source>Select After Snapshot</source>
+        <translation>Sélectionner l'instantané après</translation>
+    </message>
+    <message>
+        <source>Snapshot JSON (*.json)</source>
+        <translation>Instantané JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>%1 added, %2 removed, %3 changed, %4 unchanged</source>
+        <translation>%1 ajoutés, %2 supprimés, %3 modifiés, %4 inchangés</translation>
+    </message>
+    <message>
+        <source>Save Comparison CSV</source>
+        <translation>Enregistrer la comparaison CSV</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Fichiers CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Save Comparison HTML</source>
+        <translation>Enregistrer la comparaison HTML</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>Fichiers HTML (*.html)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Impossible d’écrire %1 : %2</translation>
     </message>
 </context>
 </TS>

@@ -357,7 +357,20 @@ SNMPv1 and v2c are unaffected; SNMPv3 requests will fail until this is fixed.</s
         <source>Select Instance</source>
         <translation>Επιλογή στιγμιότυπου</translation>
     </message>
-</context>
+
+    <message>
+        <source>Another operation is already running.</source>
+        <translation>Εκτελείται ήδη άλλη λειτουργία.</translation>
+    </message>
+    <message>
+        <source>Snapshot stopped.</source>
+        <translation>Το στιγμιότυπο διακόπηκε.</translation>
+    </message>
+    <message>
+        <source>Snapshot failed.</source>
+        <translation>Αποτυχία στιγμιότυπου.</translation>
+    </message>
+    </context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -2523,7 +2536,16 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Filter traps by text, address, OID or varbind</source>
         <translation>Φιλτράρισμα παγίδων με κείμενο, διεύθυνση, OID ή varbind</translation>
     </message>
-</context>
+
+    <message>
+        <source>Take Device S&amp;napshot…</source>
+        <translation>Λήψη στιγμιότυπου συσκευής…</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Snapshots…</source>
+        <translation>&amp;Σύγκριση στιγμιότυπων…</translation>
+    </message>
+    </context>
 <context>
     <name>ManualBrowser</name>
     <message>
@@ -6295,7 +6317,28 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>build %1</source>
         <translation>έκδοση (build) %1</translation>
     </message>
-</context>
+
+    <message>
+        <source>Device Snapshot</source>
+        <translation>Στιγμιότυπο συσκευής</translation>
+    </message>
+    <message>
+        <source>Save Device Snapshot</source>
+        <translation>Αποθήκευση στιγμιότυπου συσκευής</translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation>Αρχεία JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Δεν ήταν δυνατή η εγγραφή του %1: %2</translation>
+    </message>
+    <message>
+        <source>Snapshot saved to %1</source>
+        <translation>Το στιγμιότυπο αποθηκεύτηκε στο %1</translation>
+    </message>
+    </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
@@ -6976,6 +7019,81 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>Loaded (repaired)</source>
         <translation>Φορτωμένο (επισκευασμένο)</translation>
+    </message>
+</context>
+<context>
+    <name>SnapshotCompareDialog</name>
+    <message>
+        <source>Device Snapshot Compare</source>
+        <translation>Σύγκριση στιγμιότυπων συσκευής</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Αλλαγή</translation>
+    </message>
+    <message>
+        <source>OID</source>
+        <translation>OID</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Τιμή</translation>
+    </message>
+    <message>
+        <source>Open two snapshot files to compare.</source>
+        <translation>Ανοίξτε δύο αρχεία στιγμιότυπων για σύγκριση.</translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation>Άνοιγμα…</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Εξαγωγή CSV…</translation>
+    </message>
+    <message>
+        <source>Export HTML…</source>
+        <translation>Εξαγωγή HTML…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Κλείσιμο</translation>
+    </message>
+    <message>
+        <source>Select Before Snapshot</source>
+        <translation>Επιλογή στιγμιότυπου πριν</translation>
+    </message>
+    <message>
+        <source>Select After Snapshot</source>
+        <translation>Επιλογή στιγμιότυπου μετά</translation>
+    </message>
+    <message>
+        <source>Snapshot JSON (*.json)</source>
+        <translation>Στιγμιότυπο JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>%1 added, %2 removed, %3 changed, %4 unchanged</source>
+        <translation>%1 προστέθηκαν, %2 αφαιρέθηκαν, %3 άλλαξαν, %4 αμετάβλητα</translation>
+    </message>
+    <message>
+        <source>Save Comparison CSV</source>
+        <translation>Αποθήκευση σύγκρισης CSV</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Αρχεία CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Save Comparison HTML</source>
+        <translation>Αποθήκευση σύγκρισης HTML</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>Αρχεία HTML (*.html)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>Δεν ήταν δυνατή η εγγραφή του %1: %2</translation>
     </message>
 </context>
 </TS>

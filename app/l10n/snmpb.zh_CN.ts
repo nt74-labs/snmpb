@@ -357,7 +357,20 @@ SNMPv1 和 v2c 不受影响；在修复此问题之前，SNMPv3 请求将失败�
         <source>Select Instance</source>
         <translation>选择实例</translation>
     </message>
-</context>
+
+    <message>
+        <source>Another operation is already running.</source>
+        <translation>已有另一个操作正在运行。</translation>
+    </message>
+    <message>
+        <source>Snapshot stopped.</source>
+        <translation>快照已停止。</translation>
+    </message>
+    <message>
+        <source>Snapshot failed.</source>
+        <translation>快照失败。</translation>
+    </message>
+    </context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -2523,7 +2536,16 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Filter traps by text, address, OID or varbind</source>
         <translation>按文本、地址、OID 或 varbind 筛选 trap</translation>
     </message>
-</context>
+
+    <message>
+        <source>Take Device S&amp;napshot…</source>
+        <translation>创建设备快照…</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Snapshots…</source>
+        <translation>&amp;比较快照…</translation>
+    </message>
+    </context>
 <context>
     <name>ManualBrowser</name>
     <message>
@@ -6283,7 +6305,28 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <source>build %1</source>
         <translation>构建 %1</translation>
     </message>
-</context>
+
+    <message>
+        <source>Device Snapshot</source>
+        <translation>设备快照</translation>
+    </message>
+    <message>
+        <source>Save Device Snapshot</source>
+        <translation>保存设备快照</translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation>JSON 文件 (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <source>Snapshot saved to %1</source>
+        <translation>快照已保存到 %1</translation>
+    </message>
+    </context>
 <context>
     <name>TimeSeriesChart</name>
     <message>
@@ -6964,6 +7007,81 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
     <message>
         <source>Loaded (repaired)</source>
         <translation>已加载（已修复）</translation>
+    </message>
+</context>
+<context>
+    <name>SnapshotCompareDialog</name>
+    <message>
+        <source>Device Snapshot Compare</source>
+        <translation>比较设备快照</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>变更</translation>
+    </message>
+    <message>
+        <source>OID</source>
+        <translation>OID</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>值</translation>
+    </message>
+    <message>
+        <source>Open two snapshot files to compare.</source>
+        <translation>打开两个快照文件进行比较。</translation>
+    </message>
+    <message>
+        <source>Open…</source>
+        <translation>打开…</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>导出 CSV…</translation>
+    </message>
+    <message>
+        <source>Export HTML…</source>
+        <translation>导出 HTML…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <source>Select Before Snapshot</source>
+        <translation>选择之前的快照</translation>
+    </message>
+    <message>
+        <source>Select After Snapshot</source>
+        <translation>选择之后的快照</translation>
+    </message>
+    <message>
+        <source>Snapshot JSON (*.json)</source>
+        <translation>快照 JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>%1 added, %2 removed, %3 changed, %4 unchanged</source>
+        <translation>新增 %1，删除 %2，变更 %3，未变 %4</translation>
+    </message>
+    <message>
+        <source>Save Comparison CSV</source>
+        <translation>保存比较 CSV</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>CSV 文件 (*.csv)</translation>
+    </message>
+    <message>
+        <source>Save Comparison HTML</source>
+        <translation>保存比较 HTML</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>HTML 文件 (*.html)</translation>
+    </message>
+    <message>
+        <source>Could not write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
     </message>
 </context>
 </TS>

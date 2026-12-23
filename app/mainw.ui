@@ -1360,6 +1360,8 @@
     <addaction name="actionTestAgent"/>
     <addaction name="actionTrapReceiver"/>
     <addaction name="actionTrapSender"/>
+    <addaction name="actionTakeSnapshot"/>
+    <addaction name="actionCompareSnapshots"/>
     <addaction name="separator"/>
     <addaction name="actionManageAgentProfiles"/>
     <addaction name="actionManageUSMProfiles"/>
@@ -1698,6 +1700,16 @@
   <action name="actionTrapSender">
    <property name="text">
     <string>Trap Sende&amp;r…</string>
+   </property>
+  </action>
+  <action name="actionTakeSnapshot">
+   <property name="text">
+    <string>Take Device S&amp;napshot…</string>
+   </property>
+  </action>
+  <action name="actionCompareSnapshots">
+   <property name="text">
+    <string>&amp;Compare Snapshots…</string>
    </property>
   </action>
   <action name="actionTrapReceiver">
