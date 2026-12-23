@@ -17,9 +17,12 @@
 #include "agentsimscenario.h"
 #include "devicesnapshot.h"
 #include "recordingimport.h"
+#include "nettools.h"
+#include "netaddress.h"
 
 #include <algorithm>
 #include <QDateTime>
+#include <QProcess>
 #include <QDir>
 #include <QFile>
 #include <QMap>
@@ -85,6 +88,8 @@ struct CliOptions
     QString csv;
     QString html;
     QString recording;
+    int count = 4;
+    int maxHops = 30;
 };
 
 struct Value
@@ -117,6 +122,8 @@ void Usage(FILE *out)
         "  simulate    run a deterministic agent-simulator scenario\n"
         "  snapshot    collect the standard groups into a JSON snapshot\n"
         "  compare     compare two snapshot files with CSV/HTML output\n"
+        "  ping        run the system ping for --host\n"
+        "  traceroute  run the system traceroute for --host\n"
         "  walk     bounded subtree walk (use --to-end for the full MIB)\n"
         "  help     show this text\n"
         "\n"
@@ -166,6 +173,8 @@ void Usage(FILE *out)
         "  --csv <path>              compare: write CSV report\n"
         "  --html <path>             compare: write HTML report\n"
         "  --recording <path>        simulate: import CSV or JSON walk/table export\n"
+        "  --count <n>               ping: packet count (default 4)\n"
+        "  --max-hops <n>            traceroute: maximum hops (default 30)\n"
         "  --strict                  verify-mib: warnings fail the parse\n"
         "  --lenient                 verify-mib: only errors fail (default)\n"
         "  --syntax                  verify-mib: include syntax/info diagnostics\n"
@@ -1441,6 +1450,60 @@ int RunCompareCli(const CliOptions &opts)
     return 0;
 }
 
+int RunNetToolCli(const CliOptions &opts)
+{
+    const QString host = opts.host.trimmed();
+    const QString hostError = NetAddress::DescribeProblem(host, true);
+    if (!hostError.isEmpty())
+        return UsageError(hostError);
+
+    const NetTools::Command command =
+        opts.command == QLatin1String("ping")
+            ? NetTools::BuildPing(host, opts.count, opts.timeout)
+            : NetTools::BuildTraceroute(host, opts.maxHops, opts.timeout);
+
+    QProcess process;
+    process.setProcessChannelMode(QProcess::MergedChannels);
+    process.start(command.program, command.arguments);
+    if (!process.waitForStarted(5000))
+        return ErrorResult(opts, QStringLiteral("could not start %1: %2")
+                                    .arg(command.program, process.errorString()),
+                           QStringLiteral("nettools"), 1);
+
+    const int waitMs = qMax(10000, opts.timeout * 1000 *
+                                        (opts.command == QLatin1String("ping")
+                                             ? opts.count + 2
+                                             : opts.maxHops + 2));
+    const bool finished = process.waitForFinished(waitMs);
+    if (!finished)
+    {
+        process.kill();
+        process.waitForFinished(1000);
+    }
+    const QByteArray output = process.readAll();
+    if (opts.json)
+    {
+        QJsonObject root;
+        root.insert(QStringLiteral("command"), opts.command);
+        root.insert(QStringLiteral("host"), host);
+        root.insert(QStringLiteral("exitCode"), process.exitCode());
+        root.insert(QStringLiteral("timedOut"), !finished);
+        root.insert(QStringLiteral("output"),
+                    QString::fromLocal8Bit(output));
+        PrintJson(root);
+    }
+    else
+    {
+        std::fwrite(output.constData(), 1, size_t(output.size()), stdout);
+        std::fflush(stdout);
+    }
+    if (!finished)
+        return ErrorResult(opts, QStringLiteral("command timed out"),
+                           QStringLiteral("timeout"), 1);
+    return process.exitStatus() == QProcess::NormalExit &&
+           process.exitCode() == 0 ? 0 : 1;
+}
+
 } // namespace
 
 int RunSnmpCli(const QStringList &args)
@@ -1547,6 +1610,24 @@ int RunSnmpCli(const QStringList &args)
         {
             if (!need(&opts.recording))
                 return UsageError(parseError);
+            continue;
+        }
+        if (token == QLatin1String("--count"))
+        {
+            QString text;
+            if (!need(&text))
+                return UsageError(parseError);
+            if (!ParseInt(text, 1, 100, &opts.count))
+                return UsageError(QStringLiteral("invalid count: %1").arg(text));
+            continue;
+        }
+        if (token == QLatin1String("--max-hops"))
+        {
+            QString text;
+            if (!need(&text))
+                return UsageError(parseError);
+            if (!ParseInt(text, 1, 255, &opts.maxHops))
+                return UsageError(QStringLiteral("invalid max-hops: %1").arg(text));
             continue;
         }
         if (token == QLatin1String("--varbind"))
@@ -1801,7 +1882,9 @@ int RunSnmpCli(const QStringList &args)
         opts.command != QLatin1String("verify-mib") &&
         opts.command != QLatin1String("simulate") &&
         opts.command != QLatin1String("snapshot") &&
-        opts.command != QLatin1String("compare"))
+        opts.command != QLatin1String("compare") &&
+        opts.command != QLatin1String("ping") &&
+        opts.command != QLatin1String("traceroute"))
         return UsageError(QStringLiteral("unknown command: %1").arg(opts.command));
     if (opts.command == QLatin1String("verify-mib"))
         return RunVerifyMibCli(opts);
@@ -1809,6 +1892,9 @@ int RunSnmpCli(const QStringList &args)
         return RunScenarioCli(opts);
     if (opts.command == QLatin1String("compare"))
         return RunCompareCli(opts);
+    if (opts.command == QLatin1String("ping") ||
+        opts.command == QLatin1String("traceroute"))
+        return RunNetToolCli(opts);
 
     if (opts.host.isEmpty())
         return UsageError(QStringLiteral("--host is required"));

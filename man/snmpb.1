@@ -40,7 +40,7 @@ Run the headless SNMP client and exit without starting the graphical interface.
 .PP
 Commands are \fBget\fR, \fBgetnext\fR, \fBgetbulk\fR, \fBset\fR,
 \fBwalk\fR, \fBtrap\fR, \fBinform\fR, \fBverify-mib\fR, \fBsimulate\fR,
-\fBsnapshot\fR and \fBcompare\fR.
+\fBsnapshot\fR, \fBcompare\fR, \fBping\fR and \fBtraceroute\fR.
 The GET commands
 accept one or more \fB\-\-oid\fR arguments.  \fBset\fR requires a matching
 \fB\-\-type\fR and \fB\-\-value\fR for each \fB\-\-oid\fR; types are integer,
@@ -74,6 +74,8 @@ resource groups (or the OIDs given with \fB\-\-oid\fR) and writes a JSON
 snapshot with \fB\-\-file\fR.  \fBcompare\fR takes two snapshots with
 \fB\-\-file\fR and \fB\-\-after\fR and reports added, removed and changed
 objects; \fB\-\-csv\fR and \fB\-\-html\fR write those reports.
+\fBping\fR and \fBtraceroute\fR run the system tools for \fB\-\-host\fR;
+\fB\-\-count\fR and \fB\-\-max-hops\fR bound the run.
 Transport and security options include \fB\-\-port\fR, \fB\-\-version\fR
 (1, 2c or 3), \fB\-\-community\fR, \fB\-\-timeout\fR, \fB\-\-retries\fR,
 \fB\-\-transport\fR (udp, tcp or tls), the SNMPv3 USM options

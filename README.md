@@ -40,12 +40,13 @@ manager/browser: it does not implement an agent.
   be decoded is shown with its reason rather than dropped
 - Persistent trap log (newest 10 000 notifications saved across runs), with CSV
   and JSON export
-- Headless CLI (`snmpb --cli get|getnext|getbulk|set|trap|inform|walk|verify-mib|simulate|snapshot|compare`):
+- Headless CLI (`snmpb --cli get|getnext|getbulk|set|trap|inform|walk|verify-mib|simulate|snapshot|compare|ping|traceroute`):
   SNMPv1/v2c/v3, UDP/TCP/TLS, JSON output, MIB paths and `--numeric`,
   bounded subtree walk with `--to-end`, deterministic agent-simulator
   scenarios with JSON/JUnit reports, device snapshots with CSV/HTML compare
   scenarios with CSV/JSON recording import and JSON/JUnit reports,
-  device snapshots with CSV/HTML compare reports, and stable 0/1/2 exit codes
+  device snapshots with CSV/HTML compare reports, system ping/traceroute
+  wrappers, and stable 0/1/2 exit codes
 - Notification command hook: run a user command on each notification, with the
   notification JSON on standard input and no shell involved; one process at a
   time with a bounded queue and minimum interval; ready-to-adapt scripts in

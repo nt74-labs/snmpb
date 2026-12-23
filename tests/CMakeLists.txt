@@ -402,6 +402,15 @@ target_sources(tst_recordingimport PRIVATE ../app/recordingimport.cpp)
 target_include_directories(tst_recordingimport PRIVATE ../app)
 add_test(NAME unit-recordingimport COMMAND tst_recordingimport)
 
+# System ping/traceroute command builders.
+add_executable(tst_nettools unit/tst_nettools.cpp)
+target_link_libraries(tst_nettools PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+target_sources(tst_nettools PRIVATE ../app/nettools.cpp)
+target_include_directories(tst_nettools PRIVATE ../app)
+add_test(NAME unit-nettools COMMAND tst_nettools)
+
 # Varbind rendering: the engine's value/name layer against hand-built
 # varbinds and the shipped MIB tree (vbview.cpp).
 add_executable(tst_vbview unit/tst_vbview.cpp)
