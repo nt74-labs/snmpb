@@ -15,10 +15,13 @@
 #include "agentsimresponder.h"
 #include "agentsimresponderwire.h"
 #include "agentsimscenario.h"
+#include "devicesnapshot.h"
 
 #include <algorithm>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QMap>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -77,6 +80,9 @@ struct CliOptions
     int specific = 0;
     QString report;
     QString junit;
+    QString after;
+    QString csv;
+    QString html;
 };
 
 struct Value
@@ -107,6 +113,8 @@ void Usage(FILE *out)
         "  inform   send a confirmed notification and wait for its ACK\n"
         "  verify-mib  parse one MIB file and report diagnostics\n"
         "  simulate    run a deterministic agent-simulator scenario\n"
+        "  snapshot    collect the standard groups into a JSON snapshot\n"
+        "  compare     compare two snapshot files with CSV/HTML output\n"
         "  walk     bounded subtree walk (use --to-end for the full MIB)\n"
         "  help     show this text\n"
         "\n"
@@ -152,6 +160,9 @@ void Usage(FILE *out)
         "  --file <path>             MIB file (verify-mib) or scenario JSON (simulate)\n"
         "  --report <path>           simulate: write JSON report\n"
         "  --junit <path>            simulate: write JUnit XML report\n"
+        "  --after <path>            compare: second snapshot JSON\n"
+        "  --csv <path>              compare: write CSV report\n"
+        "  --html <path>             compare: write HTML report\n"
         "  --strict                  verify-mib: warnings fail the parse\n"
         "  --lenient                 verify-mib: only errors fail (default)\n"
         "  --syntax                  verify-mib: include syntax/info diagnostics\n"
@@ -1328,6 +1339,88 @@ int RunScenarioCli(const CliOptions &opts)
     return failures.isEmpty() ? 0 : 1;
 }
 
+bool ReadSnapshotFile(const QString &path, DeviceSnapshot::Snapshot *snapshot,
+                      QString *error)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+    {
+        if (error)
+            *error = QStringLiteral("could not read %1: %2")
+                         .arg(path, file.errorString());
+        return false;
+    }
+    QJsonParseError parseError;
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
+    if (doc.isNull() || !doc.isObject())
+    {
+        if (error)
+            *error = QStringLiteral("invalid snapshot JSON %1: %2")
+                         .arg(path, parseError.errorString());
+        return false;
+    }
+    return DeviceSnapshot::FromJson(doc.object(), snapshot, error);
+}
+
+int RunCompareCli(const CliOptions &opts)
+{
+    if (opts.file.isEmpty() || opts.after.isEmpty())
+        return UsageError(QStringLiteral("compare requires --file and --after"));
+    DeviceSnapshot::Snapshot before;
+    DeviceSnapshot::Snapshot after;
+    QString error;
+    if (!ReadSnapshotFile(opts.file, &before, &error))
+        return ErrorResult(opts, error, QStringLiteral("snapshot"), 2);
+    if (!ReadSnapshotFile(opts.after, &after, &error))
+        return ErrorResult(opts, error, QStringLiteral("snapshot"), 2);
+    const QVector<DeviceSnapshot::Diff> diff =
+        DeviceSnapshot::Compare(before, after);
+    const QJsonObject report =
+        DeviceSnapshot::DiffToJson(before, after, diff);
+    if (!opts.csv.isEmpty())
+    {
+        if (!WriteScenarioFile(opts.csv, DeviceSnapshot::ToCsv(diff), &error))
+            return ErrorResult(opts, error, QStringLiteral("csv"), 2);
+    }
+    if (!opts.html.isEmpty())
+    {
+        if (!WriteScenarioFile(opts.html,
+                               DeviceSnapshot::ToHtml(before, after, diff),
+                               &error))
+            return ErrorResult(opts, error, QStringLiteral("html"), 2);
+    }
+    if (opts.json)
+        PrintJson(report);
+    else
+    {
+        for (const DeviceSnapshot::Diff &item : diff)
+        {
+            const QString oid = item.change == DeviceSnapshot::Change::Added
+                ? item.after.oid : item.before.oid;
+            if (item.change == DeviceSnapshot::Change::Added)
+                std::fprintf(stdout, "+ %s = %s\n",
+                             oid.toUtf8().constData(),
+                             item.after.value.toUtf8().constData());
+            else if (item.change == DeviceSnapshot::Change::Removed)
+                std::fprintf(stdout, "- %s = %s\n",
+                             oid.toUtf8().constData(),
+                             item.before.value.toUtf8().constData());
+            else if (item.change == DeviceSnapshot::Change::Changed)
+                std::fprintf(stdout, "~ %s: %s -> %s\n",
+                             oid.toUtf8().constData(),
+                             item.before.value.toUtf8().constData(),
+                             item.after.value.toUtf8().constData());
+        }
+        std::fprintf(stdout, "added=%d removed=%d changed=%d unchanged=%d\n",
+                     report.value(QStringLiteral("added")).toInt(),
+                     report.value(QStringLiteral("removed")).toInt(),
+                     report.value(QStringLiteral("changed")).toInt(),
+                     report.value(QStringLiteral("unchanged")).toInt());
+        std::fflush(stdout);
+    }
+    return 0;
+}
+
 } // namespace
 
 int RunSnmpCli(const QStringList &args)
@@ -1403,6 +1496,24 @@ int RunSnmpCli(const QStringList &args)
         if (token == QLatin1String("--junit"))
         {
             if (!need(&opts.junit))
+                return UsageError(parseError);
+            continue;
+        }
+        if (token == QLatin1String("--after"))
+        {
+            if (!need(&opts.after))
+                return UsageError(parseError);
+            continue;
+        }
+        if (token == QLatin1String("--csv"))
+        {
+            if (!need(&opts.csv))
+                return UsageError(parseError);
+            continue;
+        }
+        if (token == QLatin1String("--html"))
+        {
+            if (!need(&opts.html))
                 return UsageError(parseError);
             continue;
         }
@@ -1662,16 +1773,20 @@ int RunSnmpCli(const QStringList &args)
         opts.command != QLatin1String("trap") &&
         opts.command != QLatin1String("inform") &&
         opts.command != QLatin1String("verify-mib") &&
-        opts.command != QLatin1String("simulate"))
+        opts.command != QLatin1String("simulate") &&
+        opts.command != QLatin1String("snapshot") &&
+        opts.command != QLatin1String("compare"))
         return UsageError(QStringLiteral("unknown command: %1").arg(opts.command));
     if (opts.command == QLatin1String("verify-mib"))
         return RunVerifyMibCli(opts);
     if (opts.command == QLatin1String("simulate"))
         return RunScenarioCli(opts);
+    if (opts.command == QLatin1String("compare"))
+        return RunCompareCli(opts);
 
     if (opts.host.isEmpty())
         return UsageError(QStringLiteral("--host is required"));
-    if (opts.oids.isEmpty())
+    if (opts.oids.isEmpty() && opts.command != QLatin1String("snapshot"))
         return UsageError(QStringLiteral("--oid is required"));
     if (opts.command == QLatin1String("walk") ||
         opts.command == QLatin1String("subtree"))
@@ -1922,6 +2037,92 @@ int RunSnmpCli(const QStringList &args)
         if (!send(request, &response, &error, &status))
             return ErrorResult(opts, error, status);
         appendPdu(response);
+    }
+    else if (opts.command == QLatin1String("snapshot"))
+    {
+        QStringList roots = opts.oids;
+        if (roots.isEmpty())
+        {
+            static const char *const defaults[] = {
+                "1.3.6.1.2.1.1",     // system
+                "1.3.6.1.2.1.2",     // interfaces
+                "1.3.6.1.2.1.4",     // IP
+                "1.3.6.1.2.1.6",     // TCP
+                "1.3.6.1.2.1.7",     // UDP
+                "1.3.6.1.2.1.25.1",  // host resources system
+                "1.3.6.1.2.1.25.2"   // host resources storage
+            };
+            for (const char *root : defaults)
+                roots << QString::fromLatin1(root);
+        }
+
+        QMap<QString, DeviceSnapshot::Entry> objects;
+        for (const QString &root : roots)
+        {
+            QString current = root;
+            for (int step = 0; step < 100000; step++)
+            {
+                SnmpB::EnginePdu request;
+                request.type = SnmpB::EnginePduType::GetNext;
+                SnmpB::EngineVb vb;
+                vb.oid = current;
+                request.vbs.push_back(vb);
+                SnmpB::EnginePdu response;
+                QString error;
+                QString status;
+                if (!send(request, &response, &error, &status))
+                    return ErrorResult(opts, error, status);
+                if (response.vbs.empty())
+                    break;
+                const SnmpB::EngineVb &first = response.vbs.front();
+                if (first.syntax == SyntaxTags::EndOfMibView ||
+                    first.syntax == SyntaxTags::NoSuchObject ||
+                    first.syntax == SyntaxTags::NoSuchInstance)
+                    break;
+                if (first.oid != root &&
+                    !first.oid.startsWith(root + QLatin1Char('.')))
+                    break;
+                if (first.oid == current)
+                    break;
+                const Value value = ToValue(first);
+                DeviceSnapshot::Entry entry;
+                entry.oid = value.oid;
+                entry.type = value.type;
+                entry.value = value.value;
+                entry.raw = value.raw;
+                objects.insert(entry.oid, entry);
+                current = first.oid;
+            }
+        }
+
+        engine->Close();
+        DeviceSnapshot::Snapshot snapshot;
+        snapshot.agent = opts.host + QLatin1Char('/') +
+                         QString::number(opts.port);
+        snapshot.createdAt =
+            QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+        for (auto it = objects.constBegin(); it != objects.constEnd(); ++it)
+            snapshot.objects.append(it.value());
+        QJsonObject rootObject = DeviceSnapshot::ToJson(snapshot);
+        rootObject.insert(QStringLiteral("command"), QStringLiteral("snapshot"));
+        if (!opts.file.isEmpty())
+        {
+            QString writeError;
+            if (!WriteScenarioFile(opts.file,
+                                   QJsonDocument(rootObject).toJson(QJsonDocument::Indented),
+                                   &writeError))
+                return ErrorResult(opts, writeError, QStringLiteral("snapshot"), 2);
+        }
+        if (opts.json || opts.file.isEmpty())
+            PrintJson(rootObject);
+        else
+        {
+            std::fprintf(stdout, "snapshot: %d object(s) written to %s\n",
+                         int(snapshot.objects.size()),
+                         opts.file.toUtf8().constData());
+            std::fflush(stdout);
+        }
+        return 0;
     }
     else
     {

@@ -122,6 +122,8 @@ set(GUI_SOURCES
     agentsimulator.h
     agentsimscenario.cpp
     agentsimscenario.h
+    devicesnapshot.cpp
+    devicesnapshot.h
     varbinds.ui
     )
 

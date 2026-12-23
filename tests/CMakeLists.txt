@@ -383,6 +383,16 @@ target_compile_definitions(tst_mibencoding PRIVATE
     SNMPB_TEST_MIB_DIR="${SNMPB_MIB_DIR}")
 add_test(NAME unit-mibencoding COMMAND tst_mibencoding)
 
+# Device snapshot compare: JSON round trip, diff, CSV and HTML reports.
+add_executable(tst_devicesnapshot unit/tst_devicesnapshot.cpp
+    ../app/devicesnapshot.cpp)
+target_include_directories(tst_devicesnapshot PRIVATE ../app)
+target_link_libraries(tst_devicesnapshot PRIVATE
+    Qt6::Test
+    snmpb_export
+    SnmpB::warnings)
+add_test(NAME unit-devicesnapshot COMMAND tst_devicesnapshot)
+
 # Varbind rendering: the engine's value/name layer against hand-built
 # varbinds and the shipped MIB tree (vbview.cpp).
 add_executable(tst_vbview unit/tst_vbview.cpp)
