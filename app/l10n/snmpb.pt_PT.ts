@@ -6511,6 +6511,30 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
         <source>Clear Suppression Rules</source>
         <translation>Limpar regras de supressão</translation>
     </message>
+    <message>
+        <source>Delay Hook for This Notification…</source>
+        <translation>Atrasar ação para esta notificação…</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Notification Type</source>
+        <translation>Cancelar ações atrasadas para este tipo de notificação</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Source</source>
+        <translation>Cancelar ações atrasadas para esta origem</translation>
+    </message>
+    <message>
+        <source>Clear Delay and Cancellation Rules</source>
+        <translation>Limpar regras de atraso e cancelamento</translation>
+    </message>
+    <message>
+        <source>Delay notification command</source>
+        <translation>Atrasar comando de notificação</translation>
+    </message>
+    <message>
+        <source>Delay in milliseconds:</source>
+        <translation>Atraso em milissegundos:</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>

@@ -6523,6 +6523,30 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
         <source>Clear Suppression Rules</source>
         <translation>Очистити правила придушення</translation>
     </message>
+    <message>
+        <source>Delay Hook for This Notification…</source>
+        <translation>Відкласти дію для цього сповіщення…</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Notification Type</source>
+        <translation>Скасувати відкладені дії для цього типу сповіщень</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Source</source>
+        <translation>Скасувати відкладені дії для цього джерела</translation>
+    </message>
+    <message>
+        <source>Clear Delay and Cancellation Rules</source>
+        <translation>Очистити правила затримки та скасування</translation>
+    </message>
+    <message>
+        <source>Delay notification command</source>
+        <translation>Відкласти команду сповіщення</translation>
+    </message>
+    <message>
+        <source>Delay in milliseconds:</source>
+        <translation>Затримка в мілісекундах:</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>

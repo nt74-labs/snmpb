@@ -6511,6 +6511,30 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
         <source>Clear Suppression Rules</source>
         <translation>Effacer les règles de suppression</translation>
     </message>
+    <message>
+        <source>Delay Hook for This Notification…</source>
+        <translation>Retarder l'action pour cette notification…</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Notification Type</source>
+        <translation>Annuler les actions retardées pour ce type de notification</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Source</source>
+        <translation>Annuler les actions retardées pour cette source</translation>
+    </message>
+    <message>
+        <source>Clear Delay and Cancellation Rules</source>
+        <translation>Effacer les règles de retard et d'annulation</translation>
+    </message>
+    <message>
+        <source>Delay notification command</source>
+        <translation>Retarder la commande de notification</translation>
+    </message>
+    <message>
+        <source>Delay in milliseconds:</source>
+        <translation>Délai en millisecondes :</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>

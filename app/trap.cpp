@@ -27,6 +27,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMenu>
+#include <QInputDialog>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QLineEdit>
@@ -324,6 +325,10 @@ Trap::Trap(Snmpb *snmpb)
 
     suppression_rules_ =
         QSettings().value("network/trapsuppress").toStringList();
+    delay_rules_ =
+        QSettings().value("network/trapdelay").toStringList();
+    cancel_rules_ =
+        QSettings().value("network/trapcancel").toStringList();
     LoadStoredTraps();
     SetListenStatus();
 }
@@ -371,13 +376,48 @@ void Trap::NotificationComplete(TrapItem *item)
 {
     if (!item)
         return;
+    const QString oid = item->NotificationOid();
+    const QString source = item->text(7);
+    const QStringList varbinds = item->BindingTexts();
     const QString suppressed = TrapFilter::Match(
-        suppression_rules_, item->NotificationOid(), item->text(7),
-        item->BindingTexts());
+        suppression_rules_, oid, source, varbinds);
     if (!suppressed.isEmpty())
         item->SetSuppressedBy(suppressed);
     else if (hook)
-        hook->Notify(item->ToJson());
+    {
+        if (!cancel_rules_.isEmpty())
+        {
+            hook->CancelMatching([&](const QJsonObject &pending) {
+                QStringList pendingBindings;
+                const QJsonArray array =
+                    pending.value(QStringLiteral("bindings")).toArray();
+                for (const QJsonValue &entry : array)
+                {
+                    const QJsonObject binding = entry.toObject();
+                    pendingBindings << binding.value(QStringLiteral("oid")).toString()
+                                    << binding.value(QStringLiteral("name")).toString()
+                                    << binding.value(QStringLiteral("value")).toString()
+                                    << binding.value(QStringLiteral("raw")).toString();
+                }
+                return !TrapFilter::MatchPair(
+                    cancel_rules_,
+                    pending.value(QStringLiteral("notification_oid")).toString(),
+                    pending.value(QStringLiteral("agent_address")).toString(),
+                    pendingBindings, oid, source, varbinds).isEmpty();
+            });
+        }
+        QString delayRule;
+        const int delayMs = TrapFilter::MatchDelay(
+            delay_rules_, oid, source, varbinds, &delayRule);
+        QJsonObject note = item->ToJson();
+        if (delayMs > 0)
+        {
+            note.insert(QStringLiteral("delayed_by"), delayRule);
+            hook->Notify(note, delayMs);
+        }
+        else
+            hook->Notify(note);
+    }
     AppendStoredTrap(item);
     ApplyFilter();
 }
@@ -776,6 +816,20 @@ void Trap::TrapContextMenu(const QPoint &pos)
                                 currentTrap->text(7) != QLatin1String("-"));
     QAction *clear_rules = menu.addAction(tr("Clear Suppression Rules"));
     clear_rules->setEnabled(!suppression_rules_.isEmpty());
+    QAction *delay_oid = menu.addAction(tr("Delay Hook for This Notification…"));
+    delay_oid->setEnabled(currentTrap &&
+                          !currentTrap->NotificationOid().isEmpty());
+    QAction *cancel_oid = menu.addAction(
+        tr("Cancel Delayed Hooks for This Notification Type"));
+    cancel_oid->setEnabled(currentTrap &&
+                           !currentTrap->NotificationOid().isEmpty());
+    QAction *cancel_source = menu.addAction(
+        tr("Cancel Delayed Hooks for This Source"));
+    cancel_source->setEnabled(currentTrap &&
+                              !currentTrap->text(7).isEmpty() &&
+                              currentTrap->text(7) != QLatin1String("-"));
+    QAction *clear_delay = menu.addAction(tr("Clear Delay and Cancellation Rules"));
+    clear_delay->setEnabled(!delay_rules_.isEmpty() || !cancel_rules_.isEmpty());
     menu.addSeparator();
     QAction *clear = menu.addAction(tr("Clear Log"));
     clear->setEnabled(s->MainUI()->TrapLog->topLevelItemCount() > 0);
@@ -790,7 +844,12 @@ void Trap::TrapContextMenu(const QPoint &pos)
     {
         const bool value = chosen == ack;
         for (QTreeWidgetItem *item : selectedItems)
-            static_cast<TrapItem *>(item)->SetAcknowledged(value);
+        {
+            TrapItem *trap = static_cast<TrapItem *>(item);
+            trap->SetAcknowledged(value);
+            if (value && hook)
+                hook->CancelSequence(trap->text(0).toInt());
+        }
         CompactStoredTraps();
     }
     else if (chosen == suppress_oid || chosen == suppress_source)
@@ -811,6 +870,47 @@ void Trap::TrapContextMenu(const QPoint &pos)
     else if (chosen == clear_rules)
     {
         suppression_rules_.clear();
+        SaveSuppressionRules();
+    }
+    else if (chosen == delay_oid)
+    {
+        if (currentTrap)
+        {
+            bool ok = false;
+            const int ms = QInputDialog::getInt(
+                s->MainUI()->TrapLog, tr("Delay notification command"),
+                tr("Delay in milliseconds:"), 5000, 1, 86400000, 100, &ok);
+            if (ok)
+            {
+                const QString rule = TrapFilter::DelayRule(
+                    ms, TrapFilter::OidRule(currentTrap->NotificationOid()));
+                if (!delay_rules_.contains(rule))
+                {
+                    delay_rules_ << rule;
+                    SaveSuppressionRules();
+                }
+            }
+        }
+    }
+    else if (chosen == cancel_oid || chosen == cancel_source)
+    {
+        if (currentTrap)
+        {
+            const QString rule = chosen == cancel_oid
+                ? TrapFilter::OidRule(currentTrap->NotificationOid())
+                : TrapFilter::SourceRule(currentTrap->text(7));
+            if (!rule.endsWith(QLatin1Char(':')) &&
+                !cancel_rules_.contains(rule))
+            {
+                cancel_rules_ << rule;
+                SaveSuppressionRules();
+            }
+        }
+    }
+    else if (chosen == clear_delay)
+    {
+        delay_rules_.clear();
+        cancel_rules_.clear();
         SaveSuppressionRules();
     }
     else if (chosen == clear)
@@ -951,6 +1051,8 @@ void Trap::SaveSuppressionRules()
 {
     QSettings settings;
     settings.setValue("network/trapsuppress", suppression_rules_);
+    settings.setValue("network/trapdelay", delay_rules_);
+    settings.setValue("network/trapcancel", cancel_rules_);
     settings.sync();
 }
 

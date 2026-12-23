@@ -108,5 +108,6 @@ not logged as a notification. A v3 INFORM discovery probe is answered with a REP
 <p>Each notification has a severity derived from its notification OID (linkDown, authenticationFailure and egpNeighborLoss are Major; coldStart is Warning; linkUp, warmStart and enterprise-specific notifications are Info; rejected messages are Error). Select traps and use the context menu to acknowledge or unacknowledge them; the filter box matches text in the columns, the source address, the notification OID and varbinds. Acknowledgment and severity are kept in the saved log.</p>
 
 <p>The trap log context menu can suppress future notification commands by notification type (an OID subtree) or source address, and can clear all suppression rules. A suppressed notification is still shown and saved, with the matching rule named in the content pane; the notification command is not called. Suppression rules are stored in the application settings.</p>
+<p>Right-click a notification to delay the notification command for that notification type or to cancel delayed hooks for that type or source; a delayed hook is cancelled when the notification is acknowledged or when a matching cancellation rule arrives.</p>
 </body>
 </html>

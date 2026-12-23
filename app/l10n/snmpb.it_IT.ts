@@ -6511,6 +6511,30 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
         <source>Clear Suppression Rules</source>
         <translation>Cancella regole di soppressione</translation>
     </message>
+    <message>
+        <source>Delay Hook for This Notification…</source>
+        <translation>Ritarda azione per questa notifica…</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Notification Type</source>
+        <translation>Annulla azioni ritardate per questo tipo di notifica</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Source</source>
+        <translation>Annulla azioni ritardate per questa origine</translation>
+    </message>
+    <message>
+        <source>Clear Delay and Cancellation Rules</source>
+        <translation>Cancella regole di ritardo e annullamento</translation>
+    </message>
+    <message>
+        <source>Delay notification command</source>
+        <translation>Ritarda comando di notifica</translation>
+    </message>
+    <message>
+        <source>Delay in milliseconds:</source>
+        <translation>Ritardo in millisecondi:</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>

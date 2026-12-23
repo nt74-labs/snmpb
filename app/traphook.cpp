@@ -3,9 +3,12 @@
 
 #include "traphook.h"
 
+#include <QDateTime>
 #include <QJsonDocument>
 #include <QProcessEnvironment>
 #include <QTimer>
+
+#include <climits>
 
 TrapHook::TrapHook(QObject *parent)
     : QObject(parent)
@@ -17,6 +20,10 @@ TrapHook::TrapHook(QObject *parent)
     Throttle->setSingleShot(true);
     Throttle->setInterval(kMinIntervalMs);
     connect(Throttle, &QTimer::timeout, this, &TrapHook::StartNext);
+
+    DelayTimer = new QTimer(this);
+    DelayTimer->setSingleShot(true);
+    connect(DelayTimer, &QTimer::timeout, this, &TrapHook::ScheduleNext);
 }
 
 TrapHook::~TrapHook()
@@ -38,6 +45,7 @@ void TrapHook::SetEnabled(bool enabled)
     if (!Enabled) {
         Pending.clear();
         Throttle->stop();
+        DelayTimer->stop();
     }
 }
 
@@ -57,27 +65,53 @@ QStringList TrapHook::CommandParts(const QString &command)
     return QProcess::splitCommand(command.trimmed());
 }
 
-void TrapHook::Notify(const QJsonObject &notification)
+void TrapHook::Notify(const QJsonObject &notification, int delayMs)
 {
     if (!Enabled || CommandLine.isEmpty())
         return;
 
-    if (Running || !Pending.isEmpty()) {
-        if (Pending.size() >= kMaxPending) {
-            ++Dropped;
-            if (!DropLogged) {
-                DropLogged = true;
-                emit Diagnostic(
-                    tr("Notification command queue is full; further "
-                       "notifications are dropped."));
-            }
-            return;
+    if (Pending.size() >= kMaxPending) {
+        ++Dropped;
+        if (!DropLogged) {
+            DropLogged = true;
+            emit Diagnostic(
+                tr("Notification command queue is full; further "
+                   "notifications are dropped."));
         }
+        return;
     }
 
-    Pending.append(notification);
-    if (!Running && !Throttle->isActive())
-        Throttle->start();
+    PendingItem item;
+    item.notification = notification;
+    item.dueMs = QDateTime::currentMSecsSinceEpoch() + qMax(0, delayMs);
+    Pending.append(item);
+    ScheduleNext();
+}
+
+void TrapHook::CancelSequence(int sequence)
+{
+    for (int i = Pending.size() - 1; i >= 0; --i) {
+        if (Pending.at(i).notification.value(QStringLiteral("sequence"))
+                .toInt() == sequence)
+            Pending.removeAt(i);
+    }
+    if (Pending.isEmpty())
+        DelayTimer->stop();
+}
+
+int TrapHook::CancelMatching(
+    const std::function<bool(const QJsonObject &)> &predicate)
+{
+    int cancelled = 0;
+    for (int i = Pending.size() - 1; i >= 0; --i) {
+        if (predicate(Pending.at(i).notification)) {
+            Pending.removeAt(i);
+            ++cancelled;
+        }
+    }
+    if (Pending.isEmpty())
+        DelayTimer->stop();
+    return cancelled;
 }
 
 void TrapHook::StartNext()
@@ -85,7 +119,23 @@ void TrapHook::StartNext()
     if (!Enabled || Running || Pending.isEmpty())
         return;
 
-    const QJsonObject notification = Pending.takeFirst();
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    int best = -1;
+    qint64 earliest = LLONG_MAX;
+    for (int i = 0; i < Pending.size(); ++i) {
+        if (Pending.at(i).dueMs < earliest) {
+            earliest = Pending.at(i).dueMs;
+            best = i;
+        }
+    }
+    if (best < 0)
+        return;
+    if (earliest > now) {
+        DelayTimer->start(int(qMin<qint64>(earliest - now, INT_MAX)));
+        return;
+    }
+
+    const QJsonObject notification = Pending.takeAt(best).notification;
     const QStringList parts = CommandParts(CommandLine);
     if (parts.isEmpty()) {
         emit Diagnostic(tr("Notification command is empty or invalid."));
@@ -180,7 +230,18 @@ void TrapHook::FinishCurrent()
 
 void TrapHook::ScheduleNext()
 {
-    if (Enabled && !Pending.isEmpty())
+    if (!Enabled || Running || Pending.isEmpty())
+        return;
+
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    qint64 earliest = LLONG_MAX;
+    for (const PendingItem &item : Pending)
+        earliest = qMin(earliest, item.dueMs);
+    if (earliest > now) {
+        DelayTimer->start(int(qMin<qint64>(earliest - now, INT_MAX)));
+        return;
+    }
+    if (!Throttle->isActive())
         Throttle->start();
 }
 

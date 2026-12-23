@@ -21,6 +21,8 @@ private slots:
     void runsCommandWithJsonOnStdinAndEnvironment();
     void disabledHookRunsNothing();
     void disablingHookDropsQueuedNotifications();
+    void delayedNotificationRunsAfterDelay();
+    void delayedNotificationCanBeCancelled();
 };
 
 void TestTrapHook::payloadIsCompactJsonWithNewline()
@@ -155,6 +157,73 @@ void TestTrapHook::disablingHookDropsQueuedNotifications()
     QFile runs(marker);
     QVERIFY(runs.open(QIODevice::ReadOnly));
     QCOMPARE(runs.readAll().count('\n'), 1);
+#endif
+}
+
+void TestTrapHook::delayedNotificationRunsAfterDelay()
+{
+#ifdef Q_OS_WIN
+    QSKIP("shell script fixture is POSIX-only", );
+#else
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString script = dir.filePath(QStringLiteral("delay.sh"));
+    const QString marker = dir.filePath(QStringLiteral("ran"));
+    QFile file(script);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write("#!/bin/sh\ntouch \"$1\"\n") > 0);
+    file.close();
+    QVERIFY(QFile::setPermissions(script, QFileDevice::ReadOwner |
+                                              QFileDevice::WriteOwner |
+                                              QFileDevice::ExeOwner));
+    TrapHook hook;
+    hook.SetEnabled(true);
+    hook.SetCommand(QStringLiteral("/bin/sh %1 %2").arg(script, marker));
+    QJsonObject note;
+    note.insert(QStringLiteral("sequence"), 3);
+    hook.Notify(note, 250);
+    QVERIFY(!QFileInfo::exists(marker));
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(marker), 2000);
+#endif
+}
+
+void TestTrapHook::delayedNotificationCanBeCancelled()
+{
+#ifdef Q_OS_WIN
+    QSKIP("shell script fixture is POSIX-only", );
+#else
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString script = dir.filePath(QStringLiteral("cancel.sh"));
+    const QString marker = dir.filePath(QStringLiteral("ran"));
+    QFile file(script);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QVERIFY(file.write("#!/bin/sh\ntouch \"$1\"\n") > 0);
+    file.close();
+    QVERIFY(QFile::setPermissions(script, QFileDevice::ReadOwner |
+                                              QFileDevice::WriteOwner |
+                                              QFileDevice::ExeOwner));
+    TrapHook hook;
+    hook.SetEnabled(true);
+    hook.SetCommand(QStringLiteral("/bin/sh %1 %2").arg(script, marker));
+    QJsonObject ack;
+    ack.insert(QStringLiteral("sequence"), 7);
+    ack.insert(QStringLiteral("agent_address"), QStringLiteral("192.0.2.10"));
+    hook.Notify(ack, 500);
+    QCOMPARE(hook.PendingCount(), 1);
+    hook.CancelSequence(7);
+    QCOMPARE(hook.PendingCount(), 0);
+    QJsonObject clearing;
+    clearing.insert(QStringLiteral("sequence"), 8);
+    clearing.insert(QStringLiteral("agent_address"), QStringLiteral("192.0.2.11"));
+    hook.Notify(clearing, 500);
+    QCOMPARE(hook.CancelMatching([](const QJsonObject &note) {
+        return note.value(QStringLiteral("agent_address")).toString() ==
+               QStringLiteral("192.0.2.11");
+    }), 1);
+    QCOMPARE(hook.PendingCount(), 0);
+    QTest::qWait(700);
+    QVERIFY(!QFileInfo::exists(marker));
 #endif
 }
 

@@ -130,6 +130,8 @@ private:
     TrapHook *hook = nullptr;
     int stored_count_ = 0;
     QStringList suppression_rules_;
+    QStringList delay_rules_;
+    QStringList cancel_rules_;
 };
 
 #endif /* TRAP_H */

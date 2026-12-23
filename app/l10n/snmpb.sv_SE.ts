@@ -6511,6 +6511,30 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
         <source>Clear Suppression Rules</source>
         <translation>Rensa undertryckningsregler</translation>
     </message>
+    <message>
+        <source>Delay Hook for This Notification…</source>
+        <translation>Fördröj åtgärd för denna notifiering…</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Notification Type</source>
+        <translation>Avbryt fördröjda åtgärder för denna notifieringstyp</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Source</source>
+        <translation>Avbryt fördröjda åtgärder för denna källa</translation>
+    </message>
+    <message>
+        <source>Clear Delay and Cancellation Rules</source>
+        <translation>Rensa regler för fördröjning och avbrytande</translation>
+    </message>
+    <message>
+        <source>Delay notification command</source>
+        <translation>Fördröj notifieringskommando</translation>
+    </message>
+    <message>
+        <source>Delay in milliseconds:</source>
+        <translation>Fördröjning i millisekunder:</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>

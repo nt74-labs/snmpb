@@ -8,6 +8,8 @@
 #ifndef TRAPHOOK_H
 #define TRAPHOOK_H
 
+#include <functional>
+
 #include <QByteArray>
 #include <QJsonObject>
 #include <QList>
@@ -31,7 +33,11 @@ public:
     bool IsEnabled() const { return Enabled; }
     QString Command() const { return CommandLine; }
 
-    void Notify(const QJsonObject &notification);
+    // delayMs defers the command; an acknowledged notification or a
+    // clearing arrival can cancel it before it runs.
+    void Notify(const QJsonObject &notification, int delayMs = 0);
+    void CancelSequence(int sequence);
+    int CancelMatching(const std::function<bool(const QJsonObject &)> &predicate);
 
     // Bounded queue: one process at a time and a minimum interval so a trap
     // storm cannot spawn a process per packet without bound.
@@ -50,6 +56,12 @@ private slots:
     void ProcessError(QProcess::ProcessError error);
 
 private:
+    struct PendingItem
+    {
+        QJsonObject notification;
+        qint64 dueMs = 0;
+    };
+
     void FinishCurrent();
     void ScheduleNext();
     void LogDiagnostic(const QString &message);
@@ -60,9 +72,10 @@ private:
 
     bool Enabled = false;
     QString CommandLine;
-    QList<QJsonObject> Pending;
+    QList<PendingItem> Pending;
     QProcess *Process = nullptr;
     QTimer *Throttle = nullptr;
+    QTimer *DelayTimer = nullptr;
     int Dropped = 0;
     bool DropLogged = false;
     bool Running = false;

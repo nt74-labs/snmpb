@@ -6499,6 +6499,30 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
         <source>Clear Suppression Rules</source>
         <translation>清除抑制规则</translation>
     </message>
+    <message>
+        <source>Delay Hook for This Notification…</source>
+        <translation>为此通知延迟操作…</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Notification Type</source>
+        <translation>取消此通知类型的延迟操作</translation>
+    </message>
+    <message>
+        <source>Cancel Delayed Hooks for This Source</source>
+        <translation>取消此来源的延迟操作</translation>
+    </message>
+    <message>
+        <source>Clear Delay and Cancellation Rules</source>
+        <translation>清除延迟和取消规则</translation>
+    </message>
+    <message>
+        <source>Delay notification command</source>
+        <translation>延迟通知命令</translation>
+    </message>
+    <message>
+        <source>Delay in milliseconds:</source>
+        <translation>延迟（毫秒）：</translation>
+    </message>
 </context>
 <context>
     <name>TrapHook</name>
