@@ -244,18 +244,56 @@ QueryTableModel::QueryTableModel(QObject *parent)
 
 int QueryTableModel::rowCount(const QModelIndex &parent) const
 {
-    return parent.isValid() ? 0 : m_instances.size();
+    return parent.isValid() ? 0
+                            : (m_rotated ? m_columns.size()
+                                         : m_instances.size());
 }
 
 int QueryTableModel::columnCount(const QModelIndex &parent) const
 {
-    // The instance column is always there, even before a table is known.
-    return parent.isValid() ? 0 : m_columns.size() + 1;
+    // The instance column is always there in the normal layout, even
+    // before a table is known.
+    if (parent.isValid())
+        return 0;
+    return m_rotated ? m_instances.size() : m_columns.size() + 1;
 }
 
 QVariant QueryTableModel::data(const QModelIndex &index, int role) const
 {
-    if (!index.isValid() || (index.row() >= m_instances.size()))
+    if (!index.isValid())
+        return QVariant();
+
+    if (m_rotated)
+    {
+        if (index.row() >= m_columns.size() ||
+            index.column() >= m_instances.size())
+            return QVariant();
+        const int cellRow = index.row();
+        const int instance = index.column();
+        switch (role)
+        {
+        case Qt::DisplayRole:
+            if (cellRow >= m_rows.at(instance).size())
+                return tr("not available");
+            return m_rows.at(instance).at(cellRow);
+        case FullRole:
+            return data(index, Qt::DisplayRole);
+        case RawRole:
+            if (cellRow >= m_raws.at(instance).size())
+                return QVariant();
+            return m_raws.at(instance).at(cellRow);
+        case Qt::ToolTipRole:
+            return tr("Column %1").arg(m_columns.at(cellRow));
+        case ErrorRole:
+            return false;
+        case MonospaceRole:
+            return true;
+        default:
+            return QVariant();
+        }
+    }
+
+    if (index.row() >= m_instances.size())
         return QVariant();
 
     const QString &instance = m_instances.at(index.row());
@@ -306,8 +344,22 @@ QVariant QueryTableModel::data(const QModelIndex &index, int role) const
 QVariant QueryTableModel::headerData(int section, Qt::Orientation orientation,
                                      int role) const
 {
-    if ((role != Qt::DisplayRole) || (orientation != Qt::Horizontal))
+    if (role != Qt::DisplayRole)
         return QVariant();
+
+    if (orientation == Qt::Vertical)
+    {
+        if (m_rotated && section >= 0 && section < m_columns.size())
+            return m_columns.at(section);
+        return QVariant();
+    }
+
+    if (m_rotated)
+    {
+        if (section >= 0 && section < m_instances.size())
+            return m_instances.at(section);
+        return QVariant();
+    }
 
     if (section == 0)
         return m_instanceHeader;
@@ -335,11 +387,26 @@ void QueryTableModel::appendRow(const QString &instance, const QStringList &cell
                                 const QStringList &raws)
 {
     const int row = m_instances.size();
-    beginInsertRows(QModelIndex(), row, row);
+    if (m_rotated)
+        beginInsertColumns(QModelIndex(), row, row);
+    else
+        beginInsertRows(QModelIndex(), row, row);
     m_instances.append(instance);
     m_rows.append(cells);
     m_raws.append(raws);
-    endInsertRows();
+    if (m_rotated)
+        endInsertColumns();
+    else
+        endInsertRows();
+}
+
+void QueryTableModel::setRotated(bool rotated)
+{
+    if (m_rotated == rotated)
+        return;
+    beginResetModel();
+    m_rotated = rotated;
+    endResetModel();
 }
 
 // ---------------------------------------------------------------------------

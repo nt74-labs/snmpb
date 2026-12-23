@@ -194,6 +194,10 @@ public:
     // Starts a new table: the first column holds the index instance, the rest
     // are the column objects in the order they will be read.
     void beginTable(const QString &instanceHeader, const QStringList &columns);
+    void setTableOid(const QString &oid) { m_tableOid = oid; }
+    QString tableOid() const { return m_tableOid; }
+    void setRotated(bool rotated);
+    bool isRotated() const { return m_rotated; }
 
     // Cells shorter than the column list are shown as "not available". `raws`
     // is the parallel list of exact scalars (empty where there is none); the
@@ -206,6 +210,8 @@ signals:
 
 private:
     QString m_instanceHeader;
+    QString m_tableOid;
+    bool m_rotated = false;
     QStringList m_columns;
     QVector<QString> m_instances;
     QVector<QStringList> m_rows;

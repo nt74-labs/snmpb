@@ -5719,6 +5719,22 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Copy All Rows</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh the current table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rotate the table by 90 degrees</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

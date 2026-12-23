@@ -5768,6 +5768,22 @@ Utilisez Ajouter pour choisir un répertoire ou saisissez le chemin complet (par
         <source>Copy All Rows</source>
         <translation>Copier toutes les lignes</translation>
     </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Pivoter</translation>
+    </message>
+    <message>
+        <source>Refresh the current table</source>
+        <translation>Actualiser le tableau actuel</translation>
+    </message>
+    <message>
+        <source>Rotate the table by 90 degrees</source>
+        <translation>Pivoter le tableau de 90 degrés</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

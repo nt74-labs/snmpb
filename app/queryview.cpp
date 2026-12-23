@@ -141,6 +141,14 @@ QueryView::QueryView(QWidget *parent)
     m_export = new QPushButton(tr("Export CSV"), this);
     m_export->setToolTip(tr("Write the visible rows to a CSV file (RFC 4180)"));
 
+    m_refresh = new QPushButton(tr("Refresh"), this);
+    m_refresh->setToolTip(tr("Refresh the current table"));
+    m_refresh->hide();
+
+    m_rotate = new QPushButton(tr("Rotate"), this);
+    m_rotate->setToolTip(tr("Rotate the table by 90 degrees"));
+    m_rotate->hide();
+
     // The status line repeats what the text log said, minus the markup.
     QFont small = font();
     if (small.pointSizeF() > 0)
@@ -164,6 +172,8 @@ QueryView::QueryView(QWidget *parent)
     toolbar->addWidget(m_copy);
     toolbar->addWidget(m_copy_all);
     toolbar->addWidget(m_export);
+    toolbar->addWidget(m_refresh);
+    toolbar->addWidget(m_rotate);
 
     /* Busy indicator for a running walk or table walk. Range 0..0 animates a
      * bar with no end: an agent never says how large a subtree is, so a
@@ -206,6 +216,10 @@ QueryView::QueryView(QWidget *parent)
             this, &QueryView::copyAll);
     connect(m_export, &QPushButton::clicked,
             this, &QueryView::exportCsv);
+    connect(m_refresh, &QPushButton::clicked,
+            this, &QueryView::refreshTable);
+    connect(m_rotate, &QPushButton::clicked,
+            this, &QueryView::rotateTable);
 
     // A double click inspects the row; it does not edit it in place, because a
     // walk can contain an exception or a 4 kB octet string and neither fits in
@@ -238,6 +252,10 @@ QueryView::QueryView(QWidget *parent)
             this, &QueryView::showResultsPage);
     connect(m_table, &QueryTableModel::tableStarted,
             this, &QueryView::showTablePage);
+    connect(m_table, &QueryTableModel::tableStarted,
+            this, &QueryView::updateTableControls);
+    connect(m_stack, &QStackedWidget::currentChanged,
+            this, [this](int) { updateTableControls(); });
 
     for (QueryFilterProxy *proxy : {m_results_proxy, m_table_proxy})
     {
@@ -277,6 +295,7 @@ QueryView::QueryView(QWidget *parent)
 
     m_results->setStatus(tr("No query has been run yet"));
     updateCounts();
+    updateTableControls();
 }
 
 void QueryView::setupView(QTableView *view, QueryFilterProxy *proxy)
@@ -379,6 +398,32 @@ void QueryView::showTablePage()
     m_stack->setCurrentWidget(m_table_view);
     updateCounts();
     emit resultsActivated();
+}
+
+void QueryView::refreshTable()
+{
+    if (m_table->tableOid().isEmpty())
+        return;
+    emit tableRequested(m_table->tableOid());
+}
+
+void QueryView::rotateTable()
+{
+    m_table->setRotated(!m_table->isRotated());
+    updateTableControls();
+}
+
+void QueryView::updateTableControls()
+{
+    const bool tablePage = m_stack->currentWidget() == m_table_view;
+    m_refresh->setVisible(tablePage);
+    m_rotate->setVisible(tablePage);
+    m_refresh->setEnabled(tablePage && !m_table->tableOid().isEmpty());
+    m_rotate->setEnabled(tablePage &&
+                         (m_table->rowCount() > 0 ||
+                          m_table->columnCount() > 1));
+    m_table_view->verticalHeader()->setVisible(tablePage &&
+                                               m_table->isRotated());
 }
 
 void QueryView::focusResults()

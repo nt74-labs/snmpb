@@ -5768,6 +5768,22 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
         <source>Copy All Rows</source>
         <translation>Kopiera alla rader</translation>
     </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Uppdatera</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Rotera</translation>
+    </message>
+    <message>
+        <source>Refresh the current table</source>
+        <translation>Uppdatera den aktuella tabellen</translation>
+    </message>
+    <message>
+        <source>Rotate the table by 90 degrees</source>
+        <translation>Rotera tabellen 90 grader</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

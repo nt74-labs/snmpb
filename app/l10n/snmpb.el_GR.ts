@@ -5768,6 +5768,22 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Copy All Rows</source>
         <translation>Αντιγραφή όλων των γραμμών</translation>
     </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Ανανέωση</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Περιστροφή</translation>
+    </message>
+    <message>
+        <source>Refresh the current table</source>
+        <translation>Ανανέωση του τρέχοντος πίνακα</translation>
+    </message>
+    <message>
+        <source>Rotate the table by 90 degrees</source>
+        <translation>Περιστροφή του πίνακα κατά 90 μοίρες</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

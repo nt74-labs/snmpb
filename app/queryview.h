@@ -48,6 +48,8 @@ public:
 public slots:
     void showResultsPage();
     void showTablePage();
+    void refreshTable();
+    void rotateTable();
 
     // Puts the keyboard in the filter field (Edit -> Find in Results).
     void focusFilter();
@@ -120,6 +122,7 @@ private:
     QString rowsAsText(const QList<int> &rows, bool withHeader) const;
 
     void setupView(QTableView *view, QueryFilterProxy *proxy);
+    void updateTableControls();
     void ensureDetailDialog();
 
     QueryResultModel *m_results;
@@ -133,6 +136,8 @@ private:
     QPushButton *m_copy;
     QPushButton *m_copy_all;
     QPushButton *m_export;
+    QPushButton *m_refresh;
+    QPushButton *m_rotate;
     QStackedWidget *m_stack;
     QTableView *m_results_view;
     QTableView *m_table_view;

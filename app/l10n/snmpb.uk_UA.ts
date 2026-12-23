@@ -5780,6 +5780,22 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Copy All Rows</source>
         <translation>Копіювати всі рядки</translation>
     </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Повернути</translation>
+    </message>
+    <message>
+        <source>Refresh the current table</source>
+        <translation>Оновити поточну таблицю</translation>
+    </message>
+    <message>
+        <source>Rotate the table by 90 degrees</source>
+        <translation>Повернути таблицю на 90 градусів</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

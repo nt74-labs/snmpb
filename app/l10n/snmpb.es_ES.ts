@@ -5768,6 +5768,22 @@ Use Añadir para elegir un directorio o escriba la ruta completa (por ejemplo, /
         <source>Copy All Rows</source>
         <translation>Copiar todas las filas</translation>
     </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Actualizar</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>Rotar</translation>
+    </message>
+    <message>
+        <source>Refresh the current table</source>
+        <translation>Actualizar la tabla actual</translation>
+    </message>
+    <message>
+        <source>Rotate the table by 90 degrees</source>
+        <translation>Rotar la tabla 90 grados</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

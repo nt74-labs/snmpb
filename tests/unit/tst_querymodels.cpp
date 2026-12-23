@@ -43,6 +43,7 @@ private slots:
     void tableModelFillsMissingCells();
     void resultModelCarriesFullAndRawValues();
     void tableModelCarriesRawPerCell();
+    void tableModelRotates();
 
     void statusIsEmittedOnce();
 };
@@ -484,6 +485,46 @@ void TestQueryModels::tableModelCarriesRawPerCell()
     // And the short-row padding still applies to the raw list.
     QCOMPARE(model.index(1, 1).data().toString(), QStringLiteral("8"));
     QCOMPARE(model.index(1, 2).data().toString(), QStringLiteral("not available"));
+}
+
+void TestQueryModels::tableModelRotates()
+{
+    QueryTableModel model;
+    model.setTableOid(QStringLiteral("1.3.6.1.2.1.2.2"));
+    model.beginTable(QStringLiteral("Instance"),
+                     QStringList() << "ifIndex" << "ifDescr" << "ifType");
+    model.appendRow(QStringLiteral("7"),
+                    QStringList() << "7" << "GigabitEthernet0/7" << "6",
+                    QStringList() << "7" << "GigabitEthernet0/7" << "6");
+    model.appendRow(QStringLiteral("8"),
+                    QStringList() << "8" << "eth0" << "6",
+                    QStringList() << "8" << "eth0" << "6");
+
+    model.setRotated(true);
+    QVERIFY(model.isRotated());
+    QCOMPARE(model.rowCount(), 3);
+    QCOMPARE(model.columnCount(), 2);
+    QCOMPARE(model.headerData(0, Qt::Horizontal).toString(), QStringLiteral("7"));
+    QCOMPARE(model.headerData(1, Qt::Horizontal).toString(), QStringLiteral("8"));
+    QCOMPARE(model.headerData(0, Qt::Vertical).toString(), QStringLiteral("ifIndex"));
+    QCOMPARE(model.headerData(1, Qt::Vertical).toString(), QStringLiteral("ifDescr"));
+    QCOMPARE(model.data(model.index(1, 0)).toString(),
+             QStringLiteral("GigabitEthernet0/7"));
+    QCOMPARE(model.data(model.index(1, 1)).toString(), QStringLiteral("eth0"));
+    QCOMPARE(model.data(model.index(1, 0), QueryModelBase::RawRole).toString(),
+             QStringLiteral("GigabitEthernet0/7"));
+    QCOMPARE(model.tableOid(), QStringLiteral("1.3.6.1.2.1.2.2"));
+
+    // A row arriving while the table is rotated adds an instance column.
+    model.appendRow(QStringLiteral("9"),
+                    QStringList() << "9" << "eth1" << "6");
+    QCOMPARE(model.columnCount(), 3);
+    QCOMPARE(model.data(model.index(1, 2)).toString(), QStringLiteral("eth1"));
+
+    model.setRotated(false);
+    QVERIFY(!model.isRotated());
+    QCOMPARE(model.rowCount(), 3);
+    QCOMPARE(model.columnCount(), 4);
 }
 
 void TestQueryModels::statusIsEmittedOnce()

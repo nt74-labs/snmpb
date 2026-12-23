@@ -5756,6 +5756,22 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>Copy All Rows</source>
         <translation>复制所有行</translation>
     </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Rotate</source>
+        <translation>旋转</translation>
+    </message>
+    <message>
+        <source>Refresh the current table</source>
+        <translation>刷新当前表格</translation>
+    </message>
+    <message>
+        <source>Rotate the table by 90 degrees</source>
+        <translation>将表格旋转 90 度</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceDialog</name>

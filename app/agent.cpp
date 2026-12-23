@@ -2181,6 +2181,7 @@ void Agent::TableViewFrom(const QString& oid)
         column_oids << node->OidString();
     }
 
+    table->setTableOid(oid);
     table->beginTable(tr("Instance"), columns);
     table->setStatus(tr("Collecting table objects…"));
 
