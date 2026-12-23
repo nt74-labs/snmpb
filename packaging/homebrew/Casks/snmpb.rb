@@ -12,8 +12,8 @@
 # Test install:                        brew install --cask nt74/tap/snmpb
 
 cask "snmpb" do
-  version "2.0.6"
-  sha256 "1714e9052dd5e223d97b85285b35edb6866f9a2dbabbe88c07abe385ecdf2780"
+  version "2.0.7"
+  sha256 "6b9d26361eb3d414042da46bb4027f25a144ea984ab4493f39fb52132de83466"
 
   # The CI macOS runner is Apple Silicon today, so only the arm64 DMG is
   # published (SnmpB-<version>-macos-<arch>.dmg, SnmpBPackaging.cmake).
@@ -24,9 +24,8 @@ cask "snmpb" do
   desc "SNMP browser and MIB editor"
   homepage "https://github.com/nt74-labs/snmpb"
 
-  # Ad-hoc signed on purpose (no signing certificate yet). Homebrew applies
-  # quarantine to cask downloads, so Gatekeeper will reject this unsigned
-  # build until it is notarized; distribute the DMG directly in the meantime.
+  # Signed with the SnmpB Developer ID certificate, notarized, and stapled
+  # since 2.0.7; Homebrew cask installs pass Gatekeeper quarantine checks.
   # See docs/release.md.
   depends_on macos: :monterey
 
