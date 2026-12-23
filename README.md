@@ -32,14 +32,19 @@ manager/browser: it does not implement an agent.
 - Get, Get Next, Get Bulk, Get Subtree, Walk, Set, multi-varbind operations
 - Query results as a sortable, filterable table with TSV copy and CSV export;
   duplicate OIDs from overlapping walks are collapsed into one row
-- Table view and agent discovery
+- Table view with Refresh/Rotate, automatic refresh, cell SET, RowStatus
+  create/delete, and writable simulator table cells
+- Device snapshots under Tools with JSON export, and snapshot comparison with
+  changed/added/removed highlighting plus CSV and HTML reports
 - Trap and inform reception on the standard ports, IPv4 and IPv6: v1, v2c, and
   v3 traps at any security level, plus v3 informs (the receiver answers RFC
   5343 engine-discovery probes with its engine ID and time). `Tools -> Listen
   for Traps` stops and restarts the listener, and a notification that cannot
   be decoded is shown with its reason rather than dropped
-- Persistent trap log (newest 10 000 notifications saved across runs), with CSV
-  and JSON export
+- Persistent trap log (newest 10 000 notifications saved across runs), with
+  severity, acknowledgment, filtering, CSV and JSON export
+- Delayed notification hooks with cancellation on acknowledgment or matching
+  clearing rules
 - Headless CLI (`snmpb --cli get|getnext|getbulk|set|trap|inform|walk|verify-mib|simulate|snapshot|compare|ping|traceroute`):
   SNMPv1/v2c/v3, UDP/TCP/TLS, JSON output, MIB paths and `--numeric`,
   bounded subtree walk with `--to-end`, deterministic agent-simulator
@@ -47,6 +52,12 @@ manager/browser: it does not implement an agent.
   device snapshots with CSV/HTML compare reports, repeatable `--host`
   address groups for bulk commands, system ping/traceroute wrappers,
   and stable 0/1/2 exit codes
+- Agent profiles can hold comma-separated address groups; bulk Get/GetNext/
+  GetBulk/Walk/Set/Table View runs against every address and shows the target
+  in the result's Agent column
+- Agent Simulator deterministic JSON scenarios (headless CLI and Tools dialog),
+  CSV/JSON recording import, MIB encoding support (UTF-8/UTF-16/Latin-1) and
+  auditable MIB repair
 - Notification command hook: run a user command on each notification, with the
   notification JSON on standard input and no shell involved; one process at a
   time with a bounded queue and minimum interval; ready-to-adapt scripts in
@@ -54,7 +65,7 @@ manager/browser: it does not implement an agent.
   and generic webhooks
 - MIB library groups modules by folder and can scan subfolders recursively
 - USM user management (VACM is agent-side and deliberately out of scope)
-- An agent simulator under <em>Tools</em>: an SNMPv1/v2c responder (Get,
+- An agent simulator under *Tools*: an SNMPv1/v2c responder (Get,
   GetNext, GetBulk and SET against a fixture table; sysContact.0 and
   sysLocation.0 are writable) with fault knobs - delayed, dropped or
   truncated answers - trap-on-GET/SET hooks, and per-transport UDP, TCP and
@@ -87,7 +98,7 @@ Release downloads and the issue tracker are on GitHub:
 - Releases: <https://github.com/nt74-labs/snmpb/releases>
 - Issues: <https://github.com/nt74-labs/snmpb/issues>
 
-The DMG and the MSI are not code-signed. On macOS, open the DMG with
+The 2.0.6 DMG and MSI are not code-signed. On macOS, open the DMG with
 right-click → Open the first time; on Windows, SmartScreen may ask for
 confirmation before the installer runs.
 

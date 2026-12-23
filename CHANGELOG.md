@@ -4,6 +4,35 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Feature and operator-parity update for the 2.0.x line (2.0.7).
+
+### Added
+
+- Headless CLI: trap/inform sending, `verify-mib` diagnostics with strict/lenient/syntax levels, deterministic simulator scenarios with CSV/JSON recording import and JSON/JUnit reports, device snapshot/compare with CSV/HTML output, system ping/traceroute wrappers, and repeatable `--host` address groups for bulk commands.
+- Agent Simulator: standalone Trap Sender, deterministic JSON scenarios and in-dialog Run Scenario, v3 INFORM discovery, writable table cells, and scenario schema documentation.
+- Trap log: persistent JSONL storage across restarts, severity and acknowledgment columns, filtering, delayed notification hooks and cancellation rules (OID/source/varbind OR matching).
+- Table View: Refresh/Rotate actions, persisted automatic refresh, cell SET, and RowStatus/EntryStatus Create Row/Delete Row.
+- Device snapshots: Tools menu snapshot and compare dialog with highlighting and CSV/HTML export; headless snapshot/compare commands use the same model.
+- Address groups: comma-separated profile addresses and bulk target handling in query/walk/table results, with the target shown in an Agent column.
+- MIB Library: Load MIBs…, MIB Modules Summary, auditable repair (odd comment dashes, nested `-- --` openers, underscores), and UTF-8/UTF-16/ISO-8859-1 MIB decoding.
+- Keyboard shortcuts for operation-bar Get, Get Next, GETBULK, Walk, Set and Table View (`Alt+G/N/K/W/R/A`); OCTET STRING raw hex (`0x...`) documented for SET and varbind dialogs.
+- Poll charts: PNG export and Values/Delta/Rate-per-second modes; BITS brace-set input.
+
+### Changed
+
+- All new user-visible strings and manual edits are propagated to the nine localized catalogs and manual trees.
+- CLI and manual documentation updated for the new commands, options, address groups, hotkeys and raw-hex values.
+- README feature list and release/packaging notes updated for the current 2.0.x state.
+
+### Fixed
+
+- SNMPv3 INFORM reports from non-authoritative senders now discover the receiver engine identity.
+- MIB files encoded as UTF-16 or ISO-8859-1 load correctly, with original paths preserved in module metadata.
+- Nested `-- --` comment openers in vendor MIBs are flattened by the repair tool so the line remains a comment.
+- Trap suppression/cancellation and delayed hook queues cancel correctly on acknowledgment and matching clearing rules.
+
 ## [2.0.6] - 2026-12-22
 
 Feature and hardening update to the 2.0.x line.

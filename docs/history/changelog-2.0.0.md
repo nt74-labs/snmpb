@@ -183,16 +183,16 @@ The migration notes and highlights stay in the main changelog.
   hand-edited. A new `unit-manual` suite keeps the set honest: every
   link resolves, every topic is on the contents page, every F1 mapping
   names a page that exists, and the browser navigates.
-- **The keyboard shortcut set is deliberately small** (13 keys, from 24).
+- **The 2.0.0 keyboard shortcut set was deliberately small** (13 keys, from 24).
   The platform-standard keys stay — Ctrl/Cmd+N/O/S, find and replace,
   F5, Esc, F1 — plus the two domain keys worth muscle memory (Import
   MIBs, Verify MIB Syntax). What went: the eight numbered pane keys
   (the View menu and the tabs do that job), and the one-off domain keys
   (Check Syntax, Format Document, MIB Library, Bookmark, Varbinds,
   Create Poll), which remain one menu click away with their mnemonics.
-  SNMP operations deliberately have no global keys: they belong to the
-  object you clicked, in the operations menu, the way comparable SNMP
-  clients do it. The shortcut audit table and the manual's shortcuts
+  In the 2.0.0 release SNMP operations had no global keys: they belonged
+  to the object you clicked, in the operations menu, the way comparable
+  SNMP clients do it. The shortcut audit table and the manual's shortcuts
   page are the same list.
 - **Windows 11 as a buildable platform.** `cmake --preset windows-release`
   configures, builds and links `snmpb.exe` with MSVC 19.44, passes
@@ -222,12 +222,11 @@ The migration notes and highlights stay in the main changelog.
   export functions the MIB backend calls (Unix exports every symbol by
   default, so only the MSVC link noticed: `LNK2019` ×3, exports 649 → 652
   after the patch).
-- **A code-audit remediation phase in the roadmap, ordered before the manual.**
+- **A code-audit remediation pass preceded the manual.**
   A full audit of the 2.0 codebase (strict rebuild, two automated sweeps, every
-  claim hand-verified) is written up as Phase 7A in `docs/roadmap.md`, between
-  the finished Phase 7 and the manual — the manual stays the last roadmap point,
-  because a troubleshooting page must not document behaviour the audit found
-  unsafe. The phase carries the six memory/threading defects the audit confirmed
+  claim hand-verified) was completed before the manual was finalized, because
+  a troubleshooting page must not document behaviour the audit found unsafe.
+  The pass carried the six memory/threading defects the audit confirmed
   (a stack buffer overflow and a null dereference in the discovery path, a
   `UTarget` leak on failed TLS setups, GUI access from the discovery worker
   thread, uninitialised target/PDU pointers, and signal connections that
@@ -238,15 +237,14 @@ The migration notes and highlights stay in the main changelog.
   green with them present, the polling request path that the trap receiver
   already replaces with `QSocketNotifier`, the dead code (38 of 44 resource
   entries, nine dead members, two flags gating five dead branches), and the
-  CI matrix that would have caught most of it. Full detail with reproduction
-  commands: the 2026-11-24 code-audit report.
+  CI matrix that would have caught most of it.
 - **The audit's acceptance rows are scripted and re-runnable
   (`tests/tools/`).** Four vision-free GUI drivers cover the defects that
-  need a running app to fire — A7 (dialog-close-then-reload),
-  A9 (an agent answering the table root as an instance, driven by a
-  stateful echo responder), A8 (a non-ASCII profile name round-tripped
-  through the settings and read back by render comparison + OCR), and
-  A10 (reload-then-Find-Next, pixel-hash determinism) — plus
+  need a running app to fire — dialog-close-then-reload, an agent answering
+  the table root as an instance (driven by a stateful echo responder), a
+  non-ASCII profile name round-tripped through the settings and read back by
+  render comparison + OCR, and reload-then-Find-Next (pixel-hash
+  determinism) — plus
   `acceptance-run-all.sh`, which drives each row against the audit
   baseline and HEAD and asserts the expected verdict pair: every defect
   fires under ASan on the baseline and is clean on HEAD (measured
@@ -255,8 +253,8 @@ The migration notes and highlights stay in the main changelog.
   context menus need one more Down than the item count, and pixel
   hashes are raw RGB because ImageMagick stamps PNG metadata with a
   creation time.
-- **An error catalogue and a keyboard-only audit, in `docs/`.** Phase 6's two
-  text deliverables are written down where the next person will find them:
+- **An error catalogue and a keyboard-only audit, in `docs/`.** Two text
+  deliverables are written down where the next person will find them:
   `docs/error-catalogue.md` lists every failure the application can show — exact
   string, surface, cause, remedy — and `docs/keyboard-audit.md` documents the
   harness, the eight dialogs it drives, and what it caught. Both are fed by
@@ -776,7 +774,7 @@ The migration notes and highlights stay in the main changelog.
 - **The SNMP request path is event-driven; the app is silent when idle.**
   `Agent` pumped snmp++'s event loop from a `QTimer` that never stopped:
   ten wake-ups a second forever, five times that during a request — the
-  measured 0.7–0.9 % idle CPU in the Phase 7 table and a 5 ms floor under
+  measured 0.7–0.9 % idle CPU in the baseline measurements and a 5 ms floor under
   every response. Now a `QSocketNotifier` per session socket wakes the
   pump when a response arrives, and a deadline `QTimer` armed from
   snmp++'s own `SNMPGetNextTimeout` fires only when a retry or timeout is
@@ -799,7 +797,7 @@ The migration notes and highlights stay in the main changelog.
   reported in the Log tab instead of `printf`. Verified: strict
   zero-warning builds on Qt 6.12 (macOS), Debian's 6.8 (ASan) and MSVC
   (Windows 11, Qt 6.12.1), 18/18 CTest on all three, all four acceptance
-  rows CLEAN with the A8 render hash unchanged, and v2c plus TLS/TLSTM
+  rows CLEAN with the non-ASCII profile-name render hash unchanged, and v2c plus TLS/TLSTM
   GETs answered through the notifier path on the wire.
 - **No string-based `SIGNAL()`/`SLOT()` connect remains: all 212 are
   pointer-to-member, plus the one string-based disconnect.** A mistyped
@@ -812,7 +810,7 @@ The migration notes and highlights stay in the main changelog.
   registers the slot's default-argument elisions while a pointer-to-member
   can only reference the full signature; `WireOperations` is a template
   now, since the operation bar and the query pane declare the same six
-  request signals without sharing a base class; the two audit-A6
+  request signals without sharing a base class; the two
   `Qt::UniqueConnection` connects (a string-based-only feature) are made
   once at widget construction instead; `Trap::ExportAllTraps` and
   `MibView::SetWalkInProgress` moved to public slots, which is what
@@ -859,8 +857,8 @@ The migration notes and highlights stay in the main changelog.
   `TlsSettings::operator!=` and `SnmpbSession::LastTlsMapping` are gone, plus
   the polls dialog's write-only `m_editMode` — the `-Wunused-private-field`
   row that had kept `cmake --build build/macos-werror` red; it now builds at
-  zero warnings. `SendLogError`'s hidden bug resolved differently than the
-  roadmap first sketched: `ErrorWhileLoading` has no reader anywhere (its
+  zero warnings. `SendLogError`'s hidden bug resolved differently than first
+  expected: `ErrorWhileLoading` has no reader anywhere (its
   2009 consumer vanished in the MIB library rework; the `LoadErrors` and
   `LoadProblems` maps answer the same question today), so the flag went with
   the wrapper instead of gaining new writers — dead state is deleted, not
@@ -868,7 +866,7 @@ The migration notes and highlights stay in the main changelog.
   `GetNodeFromOid()`'s null answer like every other call site. Verified:
   18/18 CTest on macOS and on the lab ASan build, and all four scripted
   acceptance rows re-run CLEAN against the patched binary
-  (the A9 row drives the same `SelectTableInstance`).
+  (the table-instance acceptance run drives the same `SelectTableInstance`).
 - **Query results are a table, not a log.** The `QTextEdit` that received
   pre-formatted HTML from `Agent::AsyncCallback()` is gone. Results are one row
   per varbind — number, object name with instance, numeric OID, type, status,
@@ -999,8 +997,7 @@ The migration notes and highlights stay in the main changelog.
   `shutting_down` flag and the response callbacks drop their work when it
   is set (a response at that point has no reader left).
 - **Seven memory-safety and lifetime defects the code audit confirmed**
-  (Phase 7A rows A1–A3, A5's pointer half, A6, A7 and A9, all fixed and
-  lab-verified the same day): a stack buffer overflow in the discovery
+  (all fixed and lab-verified the same day): a stack buffer overflow in the discovery
   "add agent to profiles" path (an agent-supplied `sysAddress` copied into a
   52-byte buffer with `strcpy`, plus a null-pointer crash on any row without
   a "/"); a null dereference in `DiscoveryThread::Abort()` when both IP
@@ -1018,7 +1015,7 @@ The migration notes and highlights stay in the main changelog.
   allocation; it now walks the numeric arcs). The new binary is deployed on
   the lab and its GETs verified on the wire.
 - **The discovery worker thread ran GUI code and shared unsynchronised
-  state (Phase 7A row A4).** `DiscoveryThread::run()` read profile-manager
+  state.** `DiscoveryThread::run()` read profile-manager
   and widget state from the worker thread — undefined behaviour under Qt's
   threading rules — the snmp++ session was constructed on the GUI thread
   and used on the worker, and the abort flag was an unguarded `bool`,
@@ -1034,8 +1031,8 @@ The migration notes and highlights stay in the main changelog.
   app-independent Qt-DBus teardown family that appears at plain exit. The
   fixed binary passes 18/18 suites on macOS, Linux and Windows 11, and its
   GET path is verified on the wire against the lab agent.
-- **A request that failed partway through setup leaked its target
-  (Phase 7A row A5, ownership half).** Every operation built its
+- **A request that failed partway through setup leaked its target.**
+  Every operation built its
   `SnmpTarget`/`Pdu` pair through raw out-parameters and freed them with
   ~20 paired manual `delete`s — one per exit path, so any early return
   added later was a leak waiting to happen (the TLS path had already had
@@ -1046,8 +1043,8 @@ The migration notes and highlights stay in the main changelog.
   from all ten owning sites. The request path is byte-for-byte the same
   protocol behaviour — re-proven on the wire against the lab agent after
   the change.
-- **A profile name with a non-ASCII character became mojibake (Phase 7A row
-  A8).** Four sites routed a `QString` through `toLatin1().data()` and back
+- **A profile name with a non-ASCII character became mojibake.**
+  Four sites routed a `QString` through `toLatin1().data()` and back
   into a `QString` constructor, which decodes UTF-8 — the agent and USM
   profile trees showed garbage for any name with an accent or umlaut, the
   profile lookup missed the saved name, and the varbind dialog's title
@@ -1055,8 +1052,8 @@ The migration notes and highlights stay in the main changelog.
   never translates anything either). The names are already `QString`s;
   they now pass through unchanged — including the agent-profile combobox
   lookup that carried the same bug.
-- **Find-Next in the MIB tree could resume from a dead row (Phase 7A row
-  A10).** The search kept a `QModelIndex` across MIB reloads, but a model
+- **Find-Next in the MIB tree could resume from a dead row.** The search
+  kept a `QModelIndex` across MIB reloads, but a model
   index is only valid until its model changes: after a module load rebuilt
   the tree, Find-Next resumed from a valid-looking index into the *new*
   tree — an arbitrary row — or silently restarted. The seed is now a
@@ -1122,7 +1119,7 @@ The migration notes and highlights stay in the main changelog.
   a mouse. Both options now carry mnemonics (`Alt+C` / `Alt+U`).
 - **A value renderer fell through its syntax chain silently, and a startup error
   message was glibc-only.** Building with `SNMPB_WARNINGS_AS_ERRORS=ON` for the
-  Phase 6 gate found both: `Agent::RenderValue()` relied on an undocumented
+  strict warnings-as-errors gate found both: `Agent::RenderValue()` relied on an undocumented
   fall-through from an OCTETS object whose varbind arrived with another syntax
   into the Counter64 attempt (now an explicit `[[fallthrough]]` with the reason
   written down), and the "Unable to drop root privileges" message used `%m`,

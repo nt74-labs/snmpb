@@ -46,8 +46,7 @@ the install rules into `_CPack_Packages/`, and *that* is where
 on a `dist/` copy first never reaches the dmg. For a signed release, sign
 and staple the *staged* bundle (`_CPack_Packages/DragNDrop/.../snmpb.app`)
 before the image is cut, or attach a bundle notarized outside cpack. CI
-ships the unsigned image (no signing certificates are configured as
-repository secrets); the bundle inside still carries `macdeployqt`'s
+ships the unsigned image; the bundle inside still carries `macdeployqt`'s
 ad-hoc signature.
 
 ```bash
@@ -98,11 +97,10 @@ interactively.
       by the release job before checksumming, so a draft can never be
       mistaken for the final.
 - [ ] review the draft, spot-check one line of `SHA256SUMS-<version>.txt`, publish
-- [ ] signing is a secrets-gated follow-up: with no certificates
-      configured the draft ships unsigned binaries (macOS keeps
-      macdeployqt's ad-hoc signature); when certificates exist, sign in
-      the release job between artifact download and checksums, against
-      the cpack staging copy on macOS
+- [ ] signing is a secrets-gated release step: the current workflow
+      ships unsigned binaries (macOS keeps macdeployqt's ad-hoc
+      signature); signed/notarized builds sign between artifact download
+      and checksums, against the cpack staging copy on macOS
 - [ ] confirm no third-party source is vendored (`git ls-files | grep -E
       '^(libsmi|libtomcrypt|snmp\+\+|qwt)/'` returns nothing)
 
@@ -135,11 +133,9 @@ SHA) - SLSA Build Level 2. It is not an OS trust signature:
   `packaging/homebrew/` is staged for the notarized build; until then
   distribute the DMG directly and document the first-launch step.
 - **Windows SmartScreen** accepts only an Authenticode certificate
-  (OV/EV). The free route for OSS is the
-  [SignPath Foundation](https://signpath.org/) sponsored certificate
-  (their publisher name on the cert, free, application review takes
-  weeks); otherwise users pick "More info -> Run anyway". A winget
-  manifest sidesteps the download-warning flow for winget users.
+  (OV/EV). Windows binaries are currently unsigned; users pick
+  "More info -> Run anyway". A winget manifest sidesteps the
+  download-warning flow for winget users.
 - **Linux** needs nothing: the release publishes one `SHA256SUMS-<version>.txt` and,
   once public, the Sigstore attestation. Flathub signs its repo
   independently if the app is ever packaged there.
