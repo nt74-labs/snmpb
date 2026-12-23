@@ -3759,6 +3759,14 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
         <source>Original backup: %1</source>
         <translation>Cópia de segurança original: %1</translation>
     </message>
+    <message>
+        <source>Summary…</source>
+        <translation>Resumo…</translation>
+    </message>
+    <message>
+        <source>Show the MIB Modules summary</source>
+        <translation>Mostrar o resumo dos módulos MIB</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6905,6 +6913,21 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Linha %1: sequência ímpar de hífenes em comentário tornada par</translation>
+    </message>
+</context>
+<context>
+    <name>MibSummaryDialog</name>
+    <message>
+        <source>MIB Modules Summary</source>
+        <translation>Resumo dos módulos MIB</translation>
+    </message>
+    <message>
+        <source>%1 loaded, %2 preloaded, %3 errors, %4 repaired</source>
+        <translation>%1 carregados, %2 pré-carregados, %3 erros, %4 reparados</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Carregado (reparado)</translation>
     </message>
 </context>
 </TS>

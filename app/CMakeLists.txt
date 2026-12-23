@@ -105,6 +105,8 @@ set(GUI_SOURCES
     trapfilter.h
     mibreparer.cpp
     mibreparer.h
+    mibsummary.cpp
+    mibsummary.h
     traphook.cpp
     traphook.h
     miboidutil.h

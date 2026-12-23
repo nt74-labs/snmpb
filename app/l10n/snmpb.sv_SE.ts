@@ -3759,6 +3759,14 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia -- 
         <source>Original backup: %1</source>
         <translation>Ursprunglig säkerhetskopia: %1</translation>
     </message>
+    <message>
+        <source>Summary…</source>
+        <translation>Sammanfattning…</translation>
+    </message>
+    <message>
+        <source>Show the MIB Modules summary</source>
+        <translation>Visa sammanfattning av MIB-moduler</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6905,6 +6913,21 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Rad %1: udda strecksekvens i kommentar jämnad ut</translation>
+    </message>
+</context>
+<context>
+    <name>MibSummaryDialog</name>
+    <message>
+        <source>MIB Modules Summary</source>
+        <translation>Sammanfattning av MIB-moduler</translation>
+    </message>
+    <message>
+        <source>%1 loaded, %2 preloaded, %3 errors, %4 repaired</source>
+        <translation>%1 laddade, %2 förladdade, %3 fel, %4 reparerade</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Laddad (reparerad)</translation>
     </message>
 </context>
 </TS>

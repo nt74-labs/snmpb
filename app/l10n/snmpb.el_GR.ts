@@ -3759,6 +3759,14 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Original backup: %1</source>
         <translation>Αρχικό αντίγραφο ασφαλείας: %1</translation>
     </message>
+    <message>
+        <source>Summary…</source>
+        <translation>Σύνοψη…</translation>
+    </message>
+    <message>
+        <source>Show the MIB Modules summary</source>
+        <translation>Εμφάνιση σύνοψης μονάδων MIB</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6905,6 +6913,21 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Γραμμή %1: περιττή ακολουθία παυλών σε σχόλιο έγινε άρτια</translation>
+    </message>
+</context>
+<context>
+    <name>MibSummaryDialog</name>
+    <message>
+        <source>MIB Modules Summary</source>
+        <translation>Σύνοψη μονάδων MIB</translation>
+    </message>
+    <message>
+        <source>%1 loaded, %2 preloaded, %3 errors, %4 repaired</source>
+        <translation>%1 φορτωμένα, %2 προφορτωμένα, %3 σφάλματα, %4 επισκευασμένα</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Φορτωμένο (επισκευασμένο)</translation>
     </message>
 </context>
 </TS>

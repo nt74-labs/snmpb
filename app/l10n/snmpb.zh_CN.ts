@@ -3748,6 +3748,14 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Original backup: %1</source>
         <translation>原始文件备份：%1</translation>
     </message>
+    <message>
+        <source>Summary…</source>
+        <translation>摘要…</translation>
+    </message>
+    <message>
+        <source>Show the MIB Modules summary</source>
+        <translation>显示 MIB 模块摘要</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6893,6 +6901,21 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>第 %1 行：注释中奇数个连续连字符已补齐为偶数</translation>
+    </message>
+</context>
+<context>
+    <name>MibSummaryDialog</name>
+    <message>
+        <source>MIB Modules Summary</source>
+        <translation>MIB 模块摘要</translation>
+    </message>
+    <message>
+        <source>%1 loaded, %2 preloaded, %3 errors, %4 repaired</source>
+        <translation>%1 个已加载，%2 个预加载，%3 个错误，%4 个已修复</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>已加载（已修复）</translation>
     </message>
 </context>
 </TS>

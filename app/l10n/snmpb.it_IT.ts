@@ -3759,6 +3759,14 @@ Usa Scarica per interrompere la compilazione di un modulo, oppure Importa una co
         <source>Original backup: %1</source>
         <translation>Backup originale: %1</translation>
     </message>
+    <message>
+        <source>Summary…</source>
+        <translation>Riepilogo…</translation>
+    </message>
+    <message>
+        <source>Show the MIB Modules summary</source>
+        <translation>Mostra il riepilogo dei moduli MIB</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6905,6 +6913,21 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Riga %1: sequenza dispari di trattini nel commento resa pari</translation>
+    </message>
+</context>
+<context>
+    <name>MibSummaryDialog</name>
+    <message>
+        <source>MIB Modules Summary</source>
+        <translation>Riepilogo moduli MIB</translation>
+    </message>
+    <message>
+        <source>%1 loaded, %2 preloaded, %3 errors, %4 repaired</source>
+        <translation>%1 caricati, %2 precaricati, %3 errori, %4 riparati</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Caricato (riparato)</translation>
     </message>
 </context>
 </TS>

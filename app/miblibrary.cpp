@@ -30,6 +30,7 @@
 #include "apppaths.h"
 #include "detailstyle.h"
 #include "mibimport.h"
+#include "mibsummary.h"
 #include "mibreparer.h"
 #include "mibmodule.h"
 #include "snmpb.h"
@@ -151,6 +152,8 @@ void MibLibrary::BuildUi()
     newButton->setToolTip(tr("Create a new MIB module in the MIB editor"));
     importButton = new QPushButton(tr("Import…"), this);
     importButton->setToolTip(tr("Add MIB files to the library"));
+    summaryButton = new QPushButton(tr("Summary…"), this);
+    summaryButton->setToolTip(tr("Show the MIB Modules summary"));
     loadButton = new QPushButton(tr("Load"), this);
     loadButton->setToolTip(tr("Compile the module and load it again at every start"));
     unloadButton = new QPushButton(tr("Unload"), this);
@@ -171,6 +174,7 @@ void MibLibrary::BuildUi()
 
     buttons->addWidget(newButton);
     buttons->addWidget(importButton);
+    buttons->addWidget(summaryButton);
     buttons->addStretch(1);
     buttons->addWidget(loadButton);
     buttons->addWidget(unloadButton);
@@ -199,6 +203,10 @@ void MibLibrary::BuildUi()
             this, &MibLibrary::EditSelected);
 
     connect(importButton, &QPushButton::clicked, this, &MibLibrary::Import);
+    connect(summaryButton, &QPushButton::clicked, this, [this] {
+        MibSummaryDialog dialog(s, this);
+        dialog.exec();
+    });
     connect(loadButton, &QPushButton::clicked, this, &MibLibrary::LoadSelected);
     connect(unloadButton, &QPushButton::clicked, this, &MibLibrary::UnloadSelected);
     connect(editButton, &QPushButton::clicked, this, &MibLibrary::EditSelected);

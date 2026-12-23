@@ -78,6 +78,7 @@ private:
     QString statusDetails;
     QPushButton *newButton;
     QPushButton *importButton;
+    QPushButton *summaryButton;
     QPushButton *loadButton;
     QPushButton *unloadButton;
     QPushButton *editButton;

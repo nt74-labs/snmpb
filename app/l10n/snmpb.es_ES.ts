@@ -3759,6 +3759,14 @@ Use Descargar para dejar de compilar un módulo, o Importar una copia: un archiv
         <source>Original backup: %1</source>
         <translation>Copia de seguridad original: %1</translation>
     </message>
+    <message>
+        <source>Summary…</source>
+        <translation>Resumen…</translation>
+    </message>
+    <message>
+        <source>Show the MIB Modules summary</source>
+        <translation>Mostrar el resumen de módulos MIB</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6905,6 +6913,21 @@ Los perfiles, las rutas de MIB y la disposición de la ventana se perderán al s
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Línea %1: secuencia impar de guiones en comentario igualada</translation>
+    </message>
+</context>
+<context>
+    <name>MibSummaryDialog</name>
+    <message>
+        <source>MIB Modules Summary</source>
+        <translation>Resumen de módulos MIB</translation>
+    </message>
+    <message>
+        <source>%1 loaded, %2 preloaded, %3 errors, %4 repaired</source>
+        <translation>%1 cargados, %2 precargados, %3 errores, %4 reparados</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Cargado (reparado)</translation>
     </message>
 </context>
 </TS>

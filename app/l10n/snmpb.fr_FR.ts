@@ -3759,6 +3759,14 @@ Utilisez Décharger pour cesser de compiler un module, ou importez-en une copie 
         <source>Original backup: %1</source>
         <translation>Sauvegarde de l’original : %1</translation>
     </message>
+    <message>
+        <source>Summary…</source>
+        <translation>Résumé…</translation>
+    </message>
+    <message>
+        <source>Show the MIB Modules summary</source>
+        <translation>Afficher le résumé des modules MIB</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6905,6 +6913,21 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Ligne %1 : suite impaire de tirets dans un commentaire rendue paire</translation>
+    </message>
+</context>
+<context>
+    <name>MibSummaryDialog</name>
+    <message>
+        <source>MIB Modules Summary</source>
+        <translation>Résumé des modules MIB</translation>
+    </message>
+    <message>
+        <source>%1 loaded, %2 preloaded, %3 errors, %4 repaired</source>
+        <translation>%1 chargés, %2 préchargés, %3 erreurs, %4 réparés</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Chargé (réparé)</translation>
     </message>
 </context>
 </TS>

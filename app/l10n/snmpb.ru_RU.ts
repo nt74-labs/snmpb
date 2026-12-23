@@ -3770,6 +3770,14 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <source>Original backup: %1</source>
         <translation>Резервная копия оригинала: %1</translation>
     </message>
+    <message>
+        <source>Summary…</source>
+        <translation>Сводка…</translation>
+    </message>
+    <message>
+        <source>Show the MIB Modules summary</source>
+        <translation>Показать сводку модулей MIB</translation>
+    </message>
 </context>
 <context>
     <name>MibModule</name>
@@ -6917,6 +6925,21 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Строка %1: нечётная последовательность дефисов в комментарии выровнена</translation>
+    </message>
+</context>
+<context>
+    <name>MibSummaryDialog</name>
+    <message>
+        <source>MIB Modules Summary</source>
+        <translation>Сводка модулей MIB</translation>
+    </message>
+    <message>
+        <source>%1 loaded, %2 preloaded, %3 errors, %4 repaired</source>
+        <translation>%1 загружено, %2 предзагружено, %3 ошибок, %4 исправлено</translation>
+    </message>
+    <message>
+        <source>Loaded (repaired)</source>
+        <translation>Загружен (исправлен)</translation>
     </message>
 </context>
 </TS>
