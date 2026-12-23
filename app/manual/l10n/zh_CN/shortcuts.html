@@ -43,6 +43,13 @@
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">键</th><th width="66%">动作</th></tr>
     <tr><td><code>Esc</code></td><td>停止 Walk</td></tr>
+    <tr><td><code>Alt+G</code></td><td>Get</td></tr>
+<tr><td><code>Alt+N</code></td><td>Get Next</td></tr>
+<tr><td><code>Alt+K</code></td><td>GETBULK</td></tr>
+<tr><td><code>Alt+W</code></td><td>Walk</td></tr>
+<tr><td><code>Alt+R</code></td><td>Set</td></tr>
+<tr><td><code>Alt+A</code></td><td>表格视图</td></tr>
+
 </table>
 
 <h2>说明</h2>
@@ -51,10 +58,7 @@
     树窗格和模块窗格或 MIB 编辑器窗口，中间的
     标签页可在查询结果、监视、轮询、Trap 接收器、
     日志、发现和 MIB 库之间切换。</li>
-    <li>SNMP 操作（Get、Walk、Set、表视图）按设计没有全局快捷键：
-    它们属于你单击的对象，位于操作菜单中，
-    其中可用的操作会按该对象的类型启用。
-    同类 SNMP 客户端也是如此。</li>
+    <li>当操作栏获得焦点时，<em>Alt+G</em> 执行 Get，<em>Alt+N</em> 执行 Get Next，<em>Alt+K</em> 执行 GETBULK，<em>Alt+W</em> 执行 Walk，<em>Alt+R</em> 执行 Set，<em>Alt+A</em> 执行表格视图。操作菜单仍会按所选对象类型提供相应节点的操作及可用状态。</li>
     <li>MIB 文档快捷键（<em>Ctrl/Cmd+N、O、S、Shift+V、I 和
     F5</em>）也会出现在 MIB 编辑器窗口自身的菜单栏中。在
     主窗口中，<em>文件 → 导入 MIB…</em> (Ctrl/Cmd+I) 将文件添加到

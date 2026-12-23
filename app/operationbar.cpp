@@ -8,6 +8,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRegularExpressionValidator>
+#include <QShortcut>
 
 OperationBar::OperationBar(QWidget *parent)
     : QWidget(parent)
@@ -95,6 +96,21 @@ OperationBar::OperationBar(QWidget *parent)
         emit tableRequested(targetOid());
     });
     connect(m_stop, &QPushButton::clicked, this, &OperationBar::stopRequested);
+
+    auto addShortcut = [this](const QKeySequence &key, QPushButton *button) {
+        auto *shortcut = new QShortcut(key, this);
+        shortcut->setContext(Qt::WindowShortcut);
+        connect(shortcut, &QShortcut::activated, this, [button]() {
+            if (button->isEnabled())
+                button->click();
+        });
+    };
+    addShortcut(QKeySequence(QStringLiteral("Alt+G")), m_get);
+    addShortcut(QKeySequence(QStringLiteral("Alt+N")), m_get_next);
+    addShortcut(QKeySequence(QStringLiteral("Alt+K")), m_get_bulk);
+    addShortcut(QKeySequence(QStringLiteral("Alt+W")), m_walk);
+    addShortcut(QKeySequence(QStringLiteral("Alt+R")), m_set);
+    addShortcut(QKeySequence(QStringLiteral("Alt+A")), m_table);
 
     oidChanged();
 }

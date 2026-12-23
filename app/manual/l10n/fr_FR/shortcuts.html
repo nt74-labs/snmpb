@@ -48,6 +48,13 @@ uniquement au clavier.
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Touche</th><th width="66%">Action</th></tr>
     <tr><td><code>Esc</code></td><td>Arrêter le walk</td></tr>
+    <tr><td><code>Alt+G</code></td><td>Get</td></tr>
+<tr><td><code>Alt+N</code></td><td>Get Next</td></tr>
+<tr><td><code>Alt+K</code></td><td>GETBULK</td></tr>
+<tr><td><code>Alt+W</code></td><td>Walk</td></tr>
+<tr><td><code>Alt+R</code></td><td>Set</td></tr>
+<tr><td><code>Alt+A</code></td><td>Vue tableau</td></tr>
+
 </table>
 
 <h2>Notes</h2>
@@ -56,10 +63,7 @@ uniquement au clavier.
     les volets arborescence et modules ou la fenêtre de l'éditeur de MIB, et les onglets
     centraux permettent de basculer entre Résultats de requête, Surveillances, Sondages,
     Réception de traps, Journal, Découverte et Bibliothèque de MIB.</li>
-    <li>Les opérations SNMP (Get, Walk, Set, Vue tableau) n'ont volontairement
-    pas de raccourci global : elles appartiennent à l'objet sur lequel vous avez cliqué, dans le menu
-    des opérations, où celles qui sont disponibles sont activées selon le type de cet objet.
-    C'est ce que font les clients SNMP comparables.</li>
+    <li>Lorsque la barre d'opérations a le focus, <em>Alt+G</em> exécute Get, <em>Alt+N</em> Get Next, <em>Alt+K</em> GETBULK, <em>Alt+W</em> Walk, <em>Alt+R</em> Set et <em>Alt+A</em> Vue tableau. Le menu des opérations propose toujours les actions du nœud sélectionné avec les états activés selon son type.</li>
     <li>Les raccourcis du document MIB (<em>Ctrl/Cmd+N, O, S, Maj+V, I et
     F5</em>) apparaissent aussi dans la barre de menus propre à la fenêtre de l'éditeur de MIB. Dans la
     fenêtre principale, <em>Fichier → Importer des MIB…</em> (Ctrl/Cmd+I) ajoute des fichiers à

@@ -48,6 +48,13 @@ solo con el teclado.
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Tecla</th><th width="66%">Acción</th></tr>
     <tr><td><code>Esc</code></td><td>Detener walk</td></tr>
+    <tr><td><code>Alt+G</code></td><td>Get</td></tr>
+<tr><td><code>Alt+N</code></td><td>Get Next</td></tr>
+<tr><td><code>Alt+K</code></td><td>GETBULK</td></tr>
+<tr><td><code>Alt+W</code></td><td>Walk</td></tr>
+<tr><td><code>Alt+R</code></td><td>Set</td></tr>
+<tr><td><code>Alt+A</code></td><td>Vista de tabla</td></tr>
+
 </table>
 
 <h2>Notas</h2>
@@ -56,10 +63,7 @@ solo con el teclado.
     el árbol y los paneles de módulos o la ventana del editor MIB, y las pestañas
     centrales cambian entre Resultados de consulta, Vigilancias, Sondeos, Receptor de traps,
     Registro, Descubrimiento y Biblioteca MIB.</li>
-    <li>Las operaciones SNMP (Get, Walk, Set, Vista de tabla) no tienen teclas globales
-    por diseño: pertenecen al objeto en el que has hecho clic, en el menú
-    de operaciones, donde se habilitan las disponibles para ese tipo de objeto.
-    Esto es lo que hacen los clientes SNMP comparables.</li>
+    <li>Cuando la barra de operaciones tiene el foco, <em>Alt+G</em> ejecuta Get, <em>Alt+N</em> Get Next, <em>Alt+K</em> GETBULK, <em>Alt+W</em> Walk, <em>Alt+R</em> Set y <em>Alt+A</em> Vista de tabla. El menú de operaciones sigue ofreciendo las acciones del nodo seleccionado con los estados habilitados según su tipo.</li>
     <li>Las teclas del documento MIB (<em>Ctrl/Cmd+N, O, S, Shift+V, I y
     F5</em>) también aparecen en la barra de menús de la propia ventana del editor MIB. En la
     ventana principal, <em>Archivo → Importar MIBs…</em> (Ctrl/Cmd+I) añade archivos a

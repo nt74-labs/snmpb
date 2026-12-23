@@ -48,6 +48,13 @@
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="34%">Клавіша</th><th width="66%">Дія</th></tr>
     <tr><td><code>Esc</code></td><td>Зупинити обхід</td></tr>
+    <tr><td><code>Alt+G</code></td><td>Get</td></tr>
+<tr><td><code>Alt+N</code></td><td>Get Next</td></tr>
+<tr><td><code>Alt+K</code></td><td>GETBULK</td></tr>
+<tr><td><code>Alt+W</code></td><td>Walk</td></tr>
+<tr><td><code>Alt+R</code></td><td>Set</td></tr>
+<tr><td><code>Alt+A</code></td><td>Таблиця</td></tr>
+
 </table>
 
 <h2>Примітки</h2>
@@ -56,10 +63,7 @@
     панелі дерева й модулів або вікно редактора MIB, а центральні
     вкладки перемикаються між Результатами запитів, Спостереженнями, Опитуваннями, Приймачем пасток,
     Журналом, Виявленням і Бібліотекою MIB.</li>
-    <li>Операції SNMP (Get, Walk, Set, Table View) не мають глобальних клавіш
-    за задумом: вони належать об'єкту, який ви клацнули, у меню операцій,
-    де для цього типу об'єкта ввімкнено доступні операції.
-    Саме так роблять подібні SNMP-клієнти.</li>
+    <li>Коли фокус на панелі операцій, <em>Alt+G</em> виконує Get, <em>Alt+N</em> — Get Next, <em>Alt+K</em> — GETBULK, <em>Alt+W</em> — Walk, <em>Alt+R</em> — Set, а <em>Alt+A</em> — Таблиця. Меню операцій і далі пропонує дії для вибраного вузла з доступністю за його типом.</li>
     <li>Клавіші для документа MIB (<em>Ctrl/Cmd+N, O, S, Shift+V, I та
     F5</em>) також з'являються у власному рядку меню вікна редактора MIB. У
     головному вікні, <em>Файл → Імпорт MIB…</em> (Ctrl/Cmd+I) додає файли до
