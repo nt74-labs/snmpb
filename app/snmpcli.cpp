@@ -126,6 +126,7 @@ void Usage(FILE *out)
         "  ping        run the system ping for --host\n"
         "  traceroute  run the system traceroute for --host\n"
         "  walk     bounded subtree walk (use --to-end for the full MIB)\n"
+        "  subtree  alias of walk (same bounded subtree walk)\n"
         "  help     show this text\n"
         "\n"
         "Transport and security:\n"
@@ -379,9 +380,29 @@ QString ResolveCliOid(const QString &text, bool mibsLoaded)
     if (SnmpBValueParser::ValidateOid(trimmed).isEmpty())
         return trimmed;
     if (mibsLoaded)
+    if (mibsLoaded)
     {
         if (const MibNodeInfo *node = Mib()->NodeByName(trimmed))
             return node->OidString();
+        // Accept the usual name.instance form (sysDescr.0, ifDescr.1) and
+        // append the numeric suffix to the resolved node OID.
+        const int dot = trimmed.indexOf(QLatin1Char('.'));
+        if (dot > 0)
+        {
+            const QString base = trimmed.left(dot);
+            const QString suffix = trimmed.mid(dot + 1);
+            bool numeric = !suffix.isEmpty() &&
+                           !suffix.startsWith(QLatin1Char('.')) &&
+                           !suffix.endsWith(QLatin1Char('.'));
+            for (const QChar c : suffix)
+                if (!c.isDigit() && c != QLatin1Char('.'))
+                    numeric = false;
+            if (numeric)
+            {
+                if (const MibNodeInfo *node = Mib()->NodeByName(base))
+                    return node->OidString() + QLatin1Char('.') + suffix;
+            }
+        }
     }
     return QString();
 }
@@ -2094,6 +2115,16 @@ int RunSnmpCli(const QStringList &args)
         if (resolved.isEmpty())
             return UsageError(QStringLiteral("unknown OID: %1").arg(oid));
         oid = resolved;
+    }
+    if (opts.command == QLatin1String("get") && mibsLoaded)
+    {
+        for (QString &oid : opts.oids)
+        {
+            const MibNodeInfo *node = MibNodeForOid(oid);
+            if (node && node->Kind() == MibKind::Scalar &&
+                MibInstanceSuffix(node, oid).isEmpty())
+                oid += QStringLiteral(".0");
+        }
     }
 
 

@@ -35,6 +35,7 @@
 #include <QHostInfo>
 #include <QHostAddress>
 #include <QSocketNotifier>
+#include <QTimer>
 #include <climits>
 
 
@@ -1640,11 +1641,13 @@ end:
         }
         else
         {
+            const int shownRequests = ctx->totalRequests + ctx->requests;
+            const int shownObjects = ctx->totalObjects + ctx->objects;
             summary = stop
                 ? tr("Stopped after %1 request(s), %2 object(s)")
-                      .arg(ctx->requests).arg(ctx->objects)
+                      .arg(shownRequests).arg(shownObjects)
                 : tr("Finished: %1 request(s), %2 object(s)")
-                      .arg(ctx->requests).arg(ctx->objects);
+                      .arg(shownRequests).arg(shownObjects);
         }
 
         // Duplicates are normal for a bulk walk and worth reporting: they are
@@ -2398,7 +2401,30 @@ bool Agent::ContinueGroup(OperationContext *ctx)
         ctx->groupIndex + 1 >= ctx->groupTargets.size() || stop)
         return false;
 
+    // Called from inside the net-snmp response callback. Opening the next
+    // target closes the current session, and snmp_sess_close() under
+    // snmp_sess_timeout() corrupts the library's request iteration; defer
+    // the target switch to the next event-loop turn, after the pump and
+    // callback have unwound.
     const int next = ctx->groupIndex + 1;
+    QTimer::singleShot(0, this, [this, ctx, next] {
+        StartGroupTarget(ctx, next);
+    });
+    return true;
+}
+
+void Agent::StartGroupTarget(OperationContext *ctx, int next)
+{
+    if (stop)
+    {
+        s->MainUI()->Query->results()->setStatus(
+            tr("Stopped after %1 request(s), %2 object(s)")
+                .arg(ctx->totalRequests + ctx->requests)
+                .arg(ctx->totalObjects + ctx->objects));
+        CleanupOperation(ctx);
+        return;
+    }
+
     SnmpB::EngineTarget target = ctx->groupTemplate;
     target.addressText = NetAddress::Normalized(ctx->groupTargets.at(next)) +
                          QLatin1Char('/') + ctx->groupPort;
@@ -2408,8 +2434,11 @@ bool Agent::ContinueGroup(OperationContext *ctx)
         s->MainUI()->Query->results()->setStatus(
             tr("Could not open %1: %2").arg(target.addressText, openError),
             true);
-        return false;
+        CleanupOperation(ctx);
+        return;
     }
+    ctx->totalRequests += ctx->requests;
+    ctx->totalObjects += ctx->objects;
     ctx->groupIndex = next;
     ctx->groupAgent = target.addressText;
     ctx->requests = 0;
@@ -2438,10 +2467,10 @@ bool Agent::ContinueGroup(OperationContext *ctx)
         s->MainUI()->Query->results()->setStatus(
             tr("Could not send to %1: %2").arg(target.addressText, sendError),
             true);
-        return false;
+        CleanupOperation(ctx);
+        return;
     }
     engine->RearmPump();
-    return true;
 }
 
 // The table view is a staged asynchronous walk (12.4 step 4c): each round
@@ -2966,37 +2995,10 @@ tail:
         ctx->groupIndex + 1 < ctx->groupTargets.size())
     {
         const int next = ctx->groupIndex + 1;
-        SnmpB::EngineTarget target = ctx->groupTemplate;
-        target.addressText = NetAddress::Normalized(ctx->groupTargets.at(next)) +
-                             QLatin1Char('/') + ctx->groupPort;
-        QString openError;
-        if (engine->Open(target, &openError))
-        {
-            ctx->groupIndex = next;
-            ctx->groupAgent = target.addressText;
-            ctx->state = TableWalkContext::State::Locator;
-            ctx->scope.clear();
-            ctx->row_seed = ctx->row_entry;
-            ctx->instance.clear();
-            ctx->cells.clear();
-            ctx->raws.clear();
-            ctx->cell_oids.clear();
-            ctx->cell_syntaxes.clear();
-            ctx->cell_raw.clear();
-            ctx->cell_i = 0;
-            ctx->requests = 0;
-            ctx->stop_reason.clear();
-            SnmpB::EnginePdu request;
-            request.type = SnmpB::EnginePduType::GetNext;
-            SnmpB::EngineVb seed;
-            seed.oid = ctx->row_entry;
-            request.vbs.push_back(std::move(seed));
-            if (ContinueTable(ctx, request, "the group locator request"))
-                return;
-        }
-        ctx->stop_reason = tr("Could not open %1: %2")
-                               .arg(target.addressText, openError);
-        table->setStatus(ctx->stop_reason, true);
+        QTimer::singleShot(0, this, [this, ctx, next] {
+            StartTableGroup(ctx, next);
+        });
+        return;
     }
     // The loading policy goes back whatever happened; the walk is over and
     // no callback will come for this context.
@@ -3005,6 +3007,67 @@ tail:
     engine->RearmPump();
     emit StartWalk(false);
     s->MainUI()->actionStop->setEnabled(false);
+}
+
+void Agent::StartTableGroup(TableWalkContext *ctx, int next)
+{
+    QueryTableModel *table = s->MainUI()->Query->table();
+    auto finishGroup = [&] {
+        s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
+        EndOperation(ctx);
+        engine->RearmPump();
+        emit StartWalk(false);
+        s->MainUI()->actionStop->setEnabled(false);
+    };
+
+    if (stop)
+    {
+        table->setStatus(tr("Stopped after %1 request(s), %2 row(s)")
+                             .arg(ctx->requests).arg(ctx->rows));
+        finishGroup();
+        return;
+    }
+
+    SnmpB::EngineTarget target = ctx->groupTemplate;
+    target.addressText = NetAddress::Normalized(ctx->groupTargets.at(next)) +
+                         QLatin1Char('/') + ctx->groupPort;
+    QString openError;
+    if (!engine->Open(target, &openError))
+    {
+        ctx->stop_reason = tr("Could not open %1: %2")
+                               .arg(target.addressText, openError);
+        table->setStatus(ctx->stop_reason, true);
+        finishGroup();
+        return;
+    }
+
+    ctx->groupIndex = next;
+    ctx->groupAgent = target.addressText;
+    ctx->state = TableWalkContext::State::Locator;
+    ctx->scope.clear();
+    ctx->row_seed = ctx->row_entry;
+    ctx->instance.clear();
+    ctx->cells.clear();
+    ctx->raws.clear();
+    ctx->cell_oids.clear();
+    ctx->cell_syntaxes.clear();
+    ctx->cell_raw.clear();
+    ctx->cell_i = 0;
+    ctx->requests = 0;
+    ctx->stop_reason.clear();
+
+    SnmpB::EnginePdu request;
+    request.type = SnmpB::EnginePduType::GetNext;
+    SnmpB::EngineVb seed;
+    seed.oid = ctx->row_entry;
+    request.vbs.push_back(std::move(seed));
+    if (ContinueTable(ctx, request, "the group locator request"))
+        return;
+
+    if (ctx->stop_reason.isEmpty())
+        ctx->stop_reason = tr("Could not send the group locator request");
+    table->setStatus(ctx->stop_reason, true);
+    finishGroup();
 }
 
 // The varbinds dialog is a class of its own (12.4 step 4); these two are

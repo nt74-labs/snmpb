@@ -50,6 +50,8 @@ struct OperationContext
         MibModule::AutomaticLoadingPolicy::Default;
     int requests = 0;
     int objects = 0;
+    int totalRequests = 0;   // completed group members, for the summary
+    int totalObjects = 0;
     // Progress readout: when the operation last refreshed the status line, in
     // milliseconds since the epoch (0 before the first page). See
     // Agent::WalkProgressText.
@@ -449,6 +451,8 @@ private:
     std::vector<std::unique_ptr<OperationContext>> ops;
     OperationContext *NewOperation(int iswalk = 0);
     bool ContinueGroup(OperationContext *ctx);
+    void StartGroupTarget(OperationContext *ctx, int next);
+    void StartTableGroup(TableWalkContext *ctx, int next);
     void SnapshotResponseDelivered(SnmpB::EngineEvent event,
                                    const SnmpB::EnginePdu &pdu,
                                    const QString &detail, SnapshotContext *ctx);

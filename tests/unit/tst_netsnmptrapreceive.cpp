@@ -31,11 +31,12 @@
 #include <net-snmp/library/snmp_alarm.h>
 #include <net-snmp/library/snmp_impl.h>
 #include <net-snmp/library/default_store.h>
-
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QThread>
 
+#include <cstdlib>
+#include <cstring>
 #include <functional>
 
 using namespace AgentSim;
@@ -43,6 +44,17 @@ using namespace SnmpB;
 
 namespace
 {
+
+// net-snmp owns and frees these C strings; create them portably instead
+// of calling the POSIX strdup that MSVC warns about under /W4 /WX.
+char *DupCString(const char *text)
+{
+    const size_t length = std::strlen(text);
+    char *copy = static_cast<char *>(std::malloc(length + 1));
+    if (copy)
+        std::memcpy(copy, text, length + 1);
+    return copy;
+}
 
 // The sender's wire callback carries a plain struct: the net-snmp
 // callback signature cannot capture.
@@ -538,12 +550,12 @@ void TestNetSnmpTrapReceive::v3InformDiscoversReceiverEngine()
     probe.version = SNMP_VERSION_3;
     const QByteArray peer =
         QStringLiteral("127.0.0.1:%1").arg(ports.first()).toUtf8();
-    probe.peername = strdup(peer.constData());
-    probe.securityName = strdup("");
+    probe.peername = DupCString(peer.constData());
+    probe.securityName = DupCString("");
     probe.securityNameLen = 0;
     probe.securityLevel = SNMP_SEC_LEVEL_NOAUTH;
     probe.securityModel = SNMP_SEC_MODEL_USM;
-    probe.contextName = strdup("");
+    probe.contextName = DupCString("");
     probe.contextNameLen = 0;
     probe.timeout = 1000000L;
     probe.retries = 0;
@@ -565,9 +577,9 @@ void TestNetSnmpTrapReceive::v3InformDiscoversReceiverEngine()
     pdu->version = SNMP_VERSION_3;
     pdu->securityModel = SNMP_SEC_MODEL_USM;
     pdu->securityLevel = SNMP_SEC_LEVEL_NOAUTH;
-    pdu->securityName = strdup("");
+    pdu->securityName = DupCString("");
     pdu->securityNameLen = 0;
-    pdu->contextName = strdup("");
+    pdu->contextName = DupCString("");
     pdu->contextNameLen = 0;
 
     if (snmp_send(session, pdu) == 0)
@@ -583,9 +595,11 @@ void TestNetSnmpTrapReceive::v3InformDiscoversReceiverEngine()
                  return event.type != 0 || session->securityEngineIDLen > 0;
              }, 3000),
              "the receiver did not answer the discovery probe with a REPORT");
-    // The report callback runs twice: RECEIVED_MESSAGE, then SEC_ERROR
-    // after net-snmp has classified the REPORT. The last write wins.
-    QCOMPARE(event.op, NETSNMP_CALLBACK_OP_SEC_ERROR);
+    // net-snmp 5.9.5 reports the probe through RECEIVED_MESSAGE then
+    // SEC_ERROR; Ubuntu 24.04's 5.9.3 stops after RECEIVED_MESSAGE.
+    // Both classify the answer as a REPORT with the engine ID.
+    QVERIFY(event.op == NETSNMP_CALLBACK_OP_RECEIVED_MESSAGE ||
+            event.op == NETSNMP_CALLBACK_OP_SEC_ERROR);
     QCOMPARE(event.type, SNMP_MSG_REPORT);
     QCOMPARE(notifications, 0);
     QCOMPARE(QByteArray(reinterpret_cast<const char *>(

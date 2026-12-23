@@ -679,6 +679,27 @@ endif()
 # Runtime deployment (Qt >= 6.3).  Replaces hand-written windeployqt and
 # macdeployqt invocations.  On Linux the AppImage recipe owns deployment.
 # ---------------------------------------------------------------------------
+# OpenSSL may resolve through a Config package that only populates the
+# imported targets and leaves OPENSSL_SSL_LIBRARY empty. Resolve the library
+# path from the target so the deployment rules below still find its DLLs and
+# provider modules.
+set(_snmpb_ssl_lib "${OPENSSL_SSL_LIBRARY}")
+if(NOT _snmpb_ssl_lib AND TARGET OpenSSL::SSL)
+    foreach(_snmpb_ssl_prop
+            IMPORTED_LOCATION_RELEASE
+            IMPORTED_LOCATION
+            IMPORTED_IMPLIB_RELEASE
+            IMPORTED_IMPLIB)
+        get_target_property(_snmpb_ssl_lib OpenSSL::SSL ${_snmpb_ssl_prop})
+        if(_snmpb_ssl_lib)
+            break()
+        endif()
+    endforeach()
+endif()
+if(NOT _snmpb_ssl_lib OR _snmpb_ssl_lib MATCHES "-NOTFOUND$")
+    set(_snmpb_ssl_lib "")
+endif()
+
 if(APPLE)
     # See cmake/macos_deploy.cmake.in: macdeployqt is called directly because
     # the search path for the framework kegs has to be explicit.
@@ -704,8 +725,8 @@ if(APPLE)
     # the MODULESDIR baked into the binary -- the developer's Homebrew prefix.
     # Ship the module and point OpenSSL at the copy (see app/main.cpp).
     set(SNMPB_OPENSSL_MODULES "")
-    if(OPENSSL_SSL_LIBRARY)
-        get_filename_component(_snmpb_ssl_dir "${OPENSSL_SSL_LIBRARY}" DIRECTORY)
+    if(_snmpb_ssl_lib)
+        get_filename_component(_snmpb_ssl_dir "${_snmpb_ssl_lib}" DIRECTORY)
         if(IS_DIRECTORY "${_snmpb_ssl_dir}/ossl-modules")
             set(SNMPB_OPENSSL_MODULES "${_snmpb_ssl_dir}/ossl-modules")
         endif()
@@ -777,8 +798,8 @@ elseif(WIN32)
     # a machine that has no OpenSSL of its own.  vcpkg's layout puts
     # legacy.dll beside libcrypto; other builds put it under ossl-modules --
     # both land in the install.
-    if(OPENSSL_SSL_LIBRARY)
-        get_filename_component(_snmpb_ssl_dir "${OPENSSL_SSL_LIBRARY}" DIRECTORY)
+    if(_snmpb_ssl_lib)
+        get_filename_component(_snmpb_ssl_dir "${_snmpb_ssl_lib}" DIRECTORY)
         get_filename_component(_snmpb_ssl_bin "${_snmpb_ssl_dir}/../bin" ABSOLUTE)
         file(GLOB _snmpb_ssl_dlls
             "${_snmpb_ssl_bin}/libssl*.dll"

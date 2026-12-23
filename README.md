@@ -45,7 +45,7 @@ manager/browser: it does not implement an agent.
   severity, acknowledgment, filtering, CSV and JSON export
 - Delayed notification hooks with cancellation on acknowledgment or matching
   clearing rules
-- Headless CLI (`snmpb --cli get|getnext|getbulk|set|trap|inform|walk|verify-mib|simulate|snapshot|compare|ping|traceroute`):
+- Headless CLI (`snmpb --cli get|getnext|getbulk|set|trap|inform|walk|subtree|verify-mib|simulate|snapshot|compare|ping|traceroute`):
   SNMPv1/v2c/v3, UDP/TCP/TLS, JSON output, MIB paths and `--numeric`,
   bounded subtree walk with `--to-end`, deterministic agent-simulator
   scenarios with CSV/JSON recording import and JSON/JUnit reports,

@@ -672,10 +672,10 @@ QJsonObject TrapItem::ToJson()
 QJsonObject TrapItem::ToStorageJson() const
 {
     QJsonObject object;
-    QJsonArray values;
+    QJsonArray columnValues;
     for (int c = 0; c < columnCount(); c++)
-        values.append(text(c));
-    object.insert(QStringLiteral("values"), values);
+        columnValues.append(text(c));
+    object.insert(QStringLiteral("values"), columnValues);
     object.insert(QStringLiteral("notification_oid"), oid);
     object.insert(QStringLiteral("community"), _community);
     object.insert(QStringLiteral("security_level"), _seclevel);
@@ -716,15 +716,15 @@ TrapItem *TrapItem::FromStorageJson(const QJsonObject &object,
     const QJsonArray valuesArray = object.value(QStringLiteral("values")).toArray();
     if (valuesArray.size() < 9 || !parent)
         return nullptr;
-    QStringList values;
+    QStringList columnValues;
     for (int c = 0; c < valuesArray.size() && c < 11; c++)
-        values << valuesArray.at(c).toString();
-    while (values.size() < 11)
-        values << QString();
+        columnValues << valuesArray.at(c).toString();
+    while (columnValues.size() < 11)
+        columnValues << QString();
 
     auto *item = new TrapItem(
         object.value(QStringLiteral("notification_oid")).toString(), parent,
-        values, object.value(QStringLiteral("community")).toString(),
+        columnValues, object.value(QStringLiteral("community")).toString(),
         object.value(QStringLiteral("security_level")).toString(),
         object.value(QStringLiteral("context_name")).toString(),
         object.value(QStringLiteral("context_engine_id")).toString(),

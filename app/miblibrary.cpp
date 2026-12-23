@@ -607,7 +607,7 @@ void MibLibrary::LoadMibs()
     const QString collectionPrefix =
         collection.endsWith(QLatin1Char('/'))
             ? collection : collection + QLatin1Char('/');
-    QStringList modules;
+    QStringList loadedModules;
     QStringList failures;
 
     for (const QString &path : files)
@@ -638,7 +638,7 @@ void MibLibrary::LoadMibs()
                 {
                     const MibIndexEntry existing = MibIndex::Probe(target);
                     if (existing.isValid())
-                        modules << existing.module;
+                        loadedModules << existing.module;
                     continue;
                 }
             }
@@ -654,19 +654,24 @@ void MibLibrary::LoadMibs()
         }
 
         s->MibModuleObj()->Index()->Refresh(target);
-        modules << probed.module;
+        loadedModules << probed.module;
     }
 
-    modules.removeDuplicates();
-    if (!modules.isEmpty())
-        s->MibModuleObj()->LoadModules(modules);
+    loadedModules.removeDuplicates();
+    if (!loadedModules.isEmpty())
+        s->MibModuleObj()->LoadModules(loadedModules);
+    int loadedCount = 0;
+    for (const QString &module : loadedModules)
+        if (s->MibModuleObj()->IsLoaded(module) &&
+            s->MibModuleObj()->LastLoadError(module).isEmpty())
+            ++loadedCount;
     Refresh();
 
     if (!failures.isEmpty())
         QMessageBox::warning(this, tr("Load MIB Files"),
                              failures.join(QLatin1Char('\n')));
     else
-        SetStatus(tr("Loaded %1 module(s).").arg(modules.size()));
+        SetStatus(tr("Loaded %1 module(s).").arg(loadedCount));
 }
 
 void MibLibrary::EditSelected()
@@ -778,7 +783,12 @@ void MibLibrary::RepairSelected()
     s->MibModuleObj()->Index()->Refresh(cleanTarget);
     const MibIndexEntry entry = MibIndex::Probe(cleanTarget);
     if (!entry.module.isEmpty())
-        s->MibModuleObj()->LoadModules(QStringList() << entry.module);
+    {
+        if (s->MibModuleObj()->GetWantedModules().contains(entry.module))
+            s->MibModuleObj()->ModuleFileChanged(cleanTarget);
+        else
+            s->MibModuleObj()->LoadModules(QStringList() << entry.module);
+    }
     Refresh();
 
     QString report = tr("%1 repaired and saved as %2.")
