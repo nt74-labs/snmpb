@@ -488,6 +488,10 @@ endif()
 # Headless CLI smoke: the --cli branch must run before QApplication and
 # print its usage without needing a display or an agent.
 add_test(NAME cli-help COMMAND $<TARGET_FILE:snmpb> --cli help)
+# CLI MIB verifier: parse a bundled module with its dependency directory.
+add_test(NAME cli-verify-mib COMMAND $<TARGET_FILE:snmpb> --cli verify-mib
+    --file ${PROJECT_SOURCE_DIR}/mibs/ietf/SNMPv2-MIB
+    --mib-path ${PROJECT_SOURCE_DIR}/mibs/ietf --json)
 # Why tests/tools has no CTest entry: mibdump is a manual instrument for
 # comparing whole-tree MIB dumps against tools/mib-golden-diff.py. It needs a
 # human reading the diff, so a CTest wiring would either flake on the runners

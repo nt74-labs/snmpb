@@ -38,13 +38,24 @@ Run the headless SNMP client and exit without starting the graphical interface.
 .I command \-\-host host \-\-oid oid
 .RI [ options ]
 .PP
-Commands are \fBget\fR, \fBgetnext\fR, \fBgetbulk\fR, \fBset\fR and
-\fBwalk\fR.  The GET commands accept one or more \fB\-\-oid\fR arguments.
-\fBset\fR requires a matching \fB\-\-type\fR and \fB\-\-value\fR for each
-\fB\-\-oid\fR; types are integer, string, oid, ipaddress, counter32,
-gauge32, timeticks, counter64 and bits.  A walk is a bounded subtree walk
-and stops when GETNEXT leaves the starting OID; \fB\-\-to-end\fR continues
-to the end of the MIB view.
+Commands are \fBget\fR, \fBgetnext\fR, \fBgetbulk\fR, \fBset\fR,
+\fBwalk\fR, \fBtrap\fR, \fBinform\fR and \fBverify-mib\fR.  The GET commands
+accept one or more \fB\-\-oid\fR arguments.  \fBset\fR requires a matching
+\fB\-\-type\fR and \fB\-\-value\fR for each \fB\-\-oid\fR; types are integer,
+string, oid, ipaddress, counter32, gauge32, timeticks, counter64 and bits.
+\fBtrap\fR and \fBinform\fR send one notification to \fB\-\-host\fR (default
+port 162) with optional \fB\-\-varbind oid=type:value\fR bindings; v1 also
+accepts \fB\-\-enterprise\fR, \fB\-\-generic\fR and \fB\-\-specific\fR.
+\fBinform\fR waits for the acknowledgement.  A walk is a bounded subtree walk
+and stops when GETNEXT leaves the starting OID; \fB\-\-to-end\fR continues to
+the end of the MIB view.
+.PP
+\fB\-\-mib-path\fR adds a MIB directory (repeatable), allowing OID names in
+\fB\-\-oid\fR and \fB\-\-varbind\fR and symbolic names in JSON output;
+\fB\-\-numeric\fR suppresses that name resolution.  \fBverify-mib\fR takes
+\fB\-\-file\fR plus optional \fB\-\-mib-path\fR and reports diagnostics;
+\fB\-\-strict\fR makes warnings fail, \fB\-\-lenient\fR is the default, and
+\fB\-\-syntax\fR includes informational syntax diagnostics.
 .PP
 Transport and security options include \fB\-\-port\fR, \fB\-\-version\fR
 (1, 2c or 3), \fB\-\-community\fR, \fB\-\-timeout\fR, \fB\-\-retries\fR,

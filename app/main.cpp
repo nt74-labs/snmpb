@@ -44,6 +44,10 @@ int main( int argc, char ** argv )
             return 1;
 #endif
         QCoreApplication worker(argc, argv);
+        worker.setApplicationName(QStringLiteral("SnmpB"));
+        worker.setApplicationVersion(QStringLiteral(SNMPB_VERSION_STRING));
+        worker.setOrganizationName(QStringLiteral("SnmpB"));
+        worker.setOrganizationDomain(QStringLiteral("snmpb.org"));
         return RunSnmpCli(worker.arguments().mid(2));
     }
 

@@ -4,6 +4,11 @@
 #include "snmpcli.h"
 
 #include "snmpengine.h"
+#include "agentsimsender.h"
+#include "agentsimsendwire.h"
+#include "engineid.h"
+#include "mibbackend.h"
+#include "mibindex.h"
 #include "valueparser.h"
 #include "netsnmp_runtime.h"
 #include "syntaxnames.h"
@@ -16,6 +21,11 @@
 #include <QStringList>
 #include <QTemporaryFile>
 #include <QTextStream>
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QFileInfo>
+#include <QThread>
+#include <QEventLoop>
 #include <cstdio>
 #include <memory>
 
@@ -46,6 +56,15 @@ struct CliOptions
     QString context;
     QString transport = QStringLiteral("udp");
     TlsSettings tls;
+    QStringList mibPaths;
+    bool numeric = false;
+    QString file;
+    bool strict = false;
+    bool syntax = false;
+    QStringList varbinds;
+    QString enterprise;
+    int generic = 6;
+    int specific = 0;
 };
 
 struct Value
@@ -54,7 +73,13 @@ struct Value
     QString type;
     QString value;
     QString raw;
+    QString name;
 };
+
+void PrintJson(const QJsonObject &object);
+int ErrorResult(const CliOptions &opts, const QString &message,
+                const QString &status = QString(), int code = 1);
+int UsageError(const QString &message);
 
 void Usage(FILE *out)
 {
@@ -66,12 +91,15 @@ void Usage(FILE *out)
         "  getnext  read the next OID for each --oid\n"
         "  getbulk  read a GETBULK range\n"
         "  set      change one or more object values\n"
+        "  trap     send an unconfirmed notification\n"
+        "  inform   send a confirmed notification and wait for its ACK\n"
+        "  verify-mib  parse one MIB file and report diagnostics\n"
         "  walk     bounded subtree walk (use --to-end for the full MIB)\n"
         "  help     show this text\n"
         "\n"
         "Transport and security:\n"
         "  --host <host>             agent address (required)\n"
-        "  --port <port>             UDP/TCP port (default 161, TLS 10161)\n"
+        "  --port <port>             UDP/TCP port (default 161; 162 for traps)\n"
         "  --version <1|2c|3>        SNMP version (default 2c)\n"
         "  --community <name>        v1/v2c community (default public)\n"
         "  --timeout <seconds>       request timeout (default 1)\n"
@@ -102,6 +130,16 @@ void Usage(FILE *out)
         "  --value <value>           SET value (repeat with --oid/--type)\n"
         "  --non-repeaters <n>       GETBULK non-repeaters (default 0)\n"
         "  --max-repetitions <n>     GETBULK max-repetitions (default 10)\n"
+        "  --numeric                 keep OIDs numeric (omit resolved names)\n"
+        "  --mib-path <dir>          load MIBs from a directory (repeatable)\n"
+        "  --varbind <oid=type:val>  notification payload binding (repeatable)\n"
+        "  --enterprise <oid>        v1 trap enterprise OID\n"
+        "  --generic <n>             v1 generic trap type (default 6)\n"
+        "  --specific <n>            v1 specific trap code (default 0)\n"
+        "  --file <path>             MIB file for verify-mib\n"
+        "  --strict                  verify-mib: warnings fail the parse\n"
+        "  --lenient                 verify-mib: only errors fail (default)\n"
+        "  --syntax                  verify-mib: include syntax/info diagnostics\n"
         "\n"
         "Exit codes: 0 success, 1 SNMP/transport error, 2 usage error.\n");
 }
@@ -148,7 +186,7 @@ QString DisplayValue(const SnmpB::EngineVb &vb)
 Value ToValue(const SnmpB::EngineVb &vb)
 {
     return {vb.oid, SyntaxNames::CsvField(vb.syntax),
-            DisplayValue(vb), RawValue(vb)};
+            DisplayValue(vb), RawValue(vb), QString()};
 }
 
 bool BuildSetVb(const QString &oid, const QString &type,
@@ -271,11 +309,310 @@ bool BuildSetVb(const QString &oid, const QString &type,
     return true;
 }
 
+bool LoadCliMibs(const QStringList &paths, QString *error)
+{
+    if (paths.isEmpty())
+        return true;
+    MibBackend *mib = Mib();
+    if (!mib->Init(paths))
+    {
+        *error = QStringLiteral("could not initialise the MIB compiler");
+        return false;
+    }
+    mib->SetErrorHandler({});
+    MibIndex index;
+    index.Scan(paths, true);
+    const QStringList modules = index.LoadOrder(index.ModuleNames());
+    for (const QString &module : modules)
+    {
+        const MibIndexEntry *entry = index.Entry(module);
+        if (entry && entry->isValid())
+            mib->LoadModule(module);
+    }
+    return true;
+}
+
+QString ResolveCliOid(const QString &text, bool mibsLoaded)
+{
+    const QString trimmed = text.trimmed();
+    if (trimmed.isEmpty())
+        return QString();
+    if (SnmpBValueParser::ValidateOid(trimmed).isEmpty())
+        return trimmed;
+    if (mibsLoaded)
+    {
+        if (const MibNodeInfo *node = Mib()->NodeByName(trimmed))
+            return node->OidString();
+    }
+    return QString();
+}
+
+QString CliNameForOid(const QString &oid, bool mibsLoaded, bool numeric)
+{
+    if (!mibsLoaded || numeric)
+        return QString();
+    return MibLabelForOid(oid);
+}
+
+bool ParseVarbind(const QString &spec, bool mibsLoaded,
+                  AgentSim::Varbind *out, QString *error)
+{
+    const int eq = spec.indexOf(QLatin1Char('='));
+    const int colon = spec.indexOf(QLatin1Char(':'), eq + 1);
+    if (eq <= 0 || colon <= eq + 1 || colon + 1 >= spec.size())
+    {
+        *error = QStringLiteral("varbind %1 is not OID=type:value").arg(spec);
+        return false;
+    }
+    const QString oid = ResolveCliOid(spec.left(eq), mibsLoaded);
+    if (oid.isEmpty())
+    {
+        *error = QStringLiteral("unknown varbind OID: %1").arg(spec.left(eq));
+        return false;
+    }
+    const QString type = spec.mid(eq + 1, colon - eq - 1).trimmed();
+    if (type.size() != 1)
+    {
+        *error = QStringLiteral("invalid varbind type in %1").arg(spec);
+        return false;
+    }
+    out->oid = oid;
+    out->type = type.at(0).toLatin1();
+    out->value = spec.mid(colon + 1);
+    return true;
+}
+
+struct InformWait
+{
+    bool done = false;
+    AgentSimWire::SendEvent event = AgentSimWire::SendEvent::Other;
+};
+
+void InformEvent(void *magic, AgentSimWire::SendEvent event, int)
+{
+    auto *wait = static_cast<InformWait *>(magic);
+    if (wait)
+    {
+        wait->done = true;
+        wait->event = event;
+    }
+}
+
+int RunVerifyMibCli(const CliOptions &opts)
+{
+    if (opts.file.isEmpty())
+        return UsageError(QStringLiteral("--file is required for verify-mib"));
+
+    QJsonArray diagnostics;
+    MibBackend *mib = Mib();
+    bool fatal = false;
+    mib->SetErrorHandler([&diagnostics, &fatal, &opts](const MibError &error) {
+        diagnostics.append(QJsonObject{
+            {"path", error.path}, {"line", error.line},
+            {"severity", error.severity}, {"message", error.message},
+            {"tag", error.tag}});
+        if (error.severity <= (opts.strict ? 5 : 3))
+            fatal = true;
+    });
+    mib->SetErrorLevel((opts.strict || opts.syntax) ? MibErrorLevel::All
+                                                    : MibErrorLevel::Errors);
+
+    QStringList paths = opts.mibPaths;
+    if (paths.isEmpty())
+        paths << QFileInfo(opts.file).absolutePath();
+    QString module;
+    if (mib->Init(paths))
+        module = mib->LoadModule(QFileInfo(opts.file).absoluteFilePath());
+    mib->SetErrorHandler({});
+
+    const bool ok = !module.isEmpty() && !fatal;
+    if (opts.json)
+    {
+        QJsonObject root;
+        root.insert(QStringLiteral("command"), QStringLiteral("verify-mib"));
+        root.insert(QStringLiteral("file"), opts.file);
+        root.insert(QStringLiteral("module"), module);
+        root.insert(QStringLiteral("ok"), ok);
+        root.insert(QStringLiteral("diagnostics"), diagnostics);
+        PrintJson(root);
+    }
+    else
+    {
+        for (const QJsonValue &entry : diagnostics)
+        {
+            const QJsonObject item = entry.toObject();
+            std::fprintf(stdout, "%s:%d: %s\n",
+                         item.value(QStringLiteral("path")).toString()
+                             .toUtf8().constData(),
+                         item.value(QStringLiteral("line")).toInt(),
+                         item.value(QStringLiteral("message")).toString()
+                             .toUtf8().constData());
+        }
+        std::fprintf(stdout, "%s\n", module.isEmpty()
+                         ? "module: (not parsed)"
+                         : module.toUtf8().constData());
+    }
+    return ok ? 0 : 1;
+}
+
+AgentSim::AuthProto AuthProtoForCli(int id)
+{
+    switch (id)
+    {
+    case 1: return AgentSim::AuthProto::Md5;
+    case 2: return AgentSim::AuthProto::Sha1;
+    case 3: return AgentSim::AuthProto::Sha224;
+    case 4: return AgentSim::AuthProto::Sha256;
+    case 5: return AgentSim::AuthProto::Sha384;
+    case 6: return AgentSim::AuthProto::Sha512;
+    default: return AgentSim::AuthProto::None;
+    }
+}
+
+AgentSim::PrivProto PrivProtoForCli(int id)
+{
+    switch (id)
+    {
+    case 1: return AgentSim::PrivProto::Des;
+    case 4: return AgentSim::PrivProto::Aes128;
+    case 5: return AgentSim::PrivProto::Aes192;
+    case 6: return AgentSim::PrivProto::Aes256;
+    default: return AgentSim::PrivProto::None;
+    }
+}
+
+int RunNotificationCli(const CliOptions &opts, SnmpB::EngineVersion version,
+                       int authId, int privId, int securityLevel,
+                       bool mibsLoaded)
+{
+    AgentSim::NotificationSpec spec;
+    spec.version = version == SnmpB::EngineVersion::V1
+                       ? AgentSim::NotificationVersion::V1
+                   : version == SnmpB::EngineVersion::V2c
+                       ? AgentSim::NotificationVersion::V2c
+                       : AgentSim::NotificationVersion::V3;
+    spec.inform = opts.command == QLatin1String("inform");
+    spec.host = opts.host;
+    spec.port = static_cast<unsigned short>(opts.port);
+    if (spec.version == AgentSim::NotificationVersion::V3)
+    {
+        spec.securityName = opts.user;
+        spec.securityLevel = securityLevel + 1;
+        spec.authProto = AuthProtoForCli(authId);
+        spec.privProto = PrivProtoForCli(privId);
+        spec.authPassphrase = opts.authPass;
+        spec.privPassphrase = opts.privPass;
+        spec.engineId = SnmpBEngineId::LoadOrCreate();
+        spec.boots = 1;
+        spec.seconds = 0;
+    }
+    else
+        spec.community = opts.community;
+
+    spec.notifyOid = opts.oids.first();
+    spec.generic = opts.generic;
+    spec.specific = opts.specific;
+    if (!opts.enterprise.trimmed().isEmpty())
+    {
+        const QString enterprise = ResolveCliOid(opts.enterprise, mibsLoaded);
+        if (enterprise.isEmpty())
+            return UsageError(QStringLiteral("unknown enterprise OID: %1")
+                                  .arg(opts.enterprise));
+        spec.enterprise = enterprise;
+    }
+    spec.timeoutSecs = opts.timeout;
+    spec.retries = opts.retries;
+
+    for (const QString &raw : opts.varbinds)
+    {
+        AgentSim::Varbind vb;
+        QString error;
+        if (!ParseVarbind(raw, mibsLoaded, &vb, &error))
+            return UsageError(error);
+        spec.payload.append(vb);
+    }
+
+    InformWait wait;
+    QString error;
+    struct snmp_session *session = AgentSimWire::OpenSendSession(
+        spec, &wait, &InformEvent, &error);
+    if (!session)
+        return ErrorResult(opts, error, QStringLiteral("open"));
+
+    struct snmp_pdu *pdu = AgentSim::BuildPdu(spec, &error);
+    if (!pdu)
+    {
+        AgentSimWire::CloseSendSession(session);
+        return ErrorResult(opts, error, QStringLiteral("build"));
+    }
+    if (!AgentSimWire::SendPdu(session, pdu, &error))
+    {
+        AgentSimWire::CloseSendSession(session);
+        return ErrorResult(opts, error, QStringLiteral("send"));
+    }
+
+    if (opts.command == QLatin1String("trap"))
+    {
+        AgentSimWire::CloseSendSession(session);
+        if (opts.json)
+        {
+            QJsonObject root;
+            root.insert(QStringLiteral("command"), QStringLiteral("trap"));
+            root.insert(QStringLiteral("oid"), opts.oids.first());
+            root.insert(QStringLiteral("status"), QStringLiteral("sent"));
+            PrintJson(root);
+        }
+        else
+            std::fprintf(stdout, "sent trap to %s:%d\n",
+                         opts.host.toUtf8().constData(), opts.port);
+        return 0;
+    }
+
+    const int limit = (opts.timeout + 1) * (opts.retries + 1) * 1000 + 1000;
+    QElapsedTimer timer;
+    timer.start();
+    while (!wait.done && timer.elapsed() < limit)
+    {
+        NetSnmpRuntime::Pump();
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        QThread::msleep(10);
+    }
+    AgentSimWire::CloseSendSession(session);
+
+    if (!wait.done ||
+        wait.event != AgentSimWire::SendEvent::Acknowledged)
+    {
+        const QString status =
+            wait.event == AgentSimWire::SendEvent::TimedOut
+                ? QStringLiteral("timeout")
+                : QStringLiteral("no-ack");
+        return ErrorResult(opts,
+                           QStringLiteral("inform was not acknowledged"),
+                           status);
+    }
+
+    if (opts.json)
+    {
+        QJsonObject root;
+        root.insert(QStringLiteral("command"), QStringLiteral("inform"));
+        root.insert(QStringLiteral("oid"), opts.oids.first());
+        root.insert(QStringLiteral("status"), QStringLiteral("acknowledged"));
+        PrintJson(root);
+    }
+    else
+        std::fprintf(stdout, "inform acknowledged by %s:%d\n",
+                     opts.host.toUtf8().constData(), opts.port);
+    return 0;
+}
+
 void PrintText(const QList<Value> &values)
 {
     for (const Value &value : values)
     {
-        const QString line = value.oid + QStringLiteral(" = ") + value.value;
+        const QString label = value.name.isEmpty()
+            ? value.oid
+            : value.name + QStringLiteral(" (") + value.oid + QLatin1Char(')');
+        const QString line = label + QStringLiteral(" = ") + value.value;
         std::fwrite(line.toUtf8().constData(), 1, size_t(line.toUtf8().size()),
                     stdout);
         std::fputc('\n', stdout);
@@ -292,7 +629,7 @@ void PrintJson(const QJsonObject &object)
 }
 
 int ErrorResult(const CliOptions &opts, const QString &message,
-                const QString &status = QString(), int code = 1)
+                const QString &status, int code)
 {
     if (opts.json)
     {
@@ -425,6 +762,72 @@ int RunSnmpCli(const QStringList &args)
         if (token == QLatin1String("--json"))
         {
             opts.json = true;
+            continue;
+        }
+        if (token == QLatin1String("--numeric"))
+        {
+            opts.numeric = true;
+            continue;
+        }
+        if (token == QLatin1String("--strict"))
+        {
+            opts.strict = true;
+            continue;
+        }
+        if (token == QLatin1String("--lenient"))
+        {
+            opts.strict = false;
+            continue;
+        }
+        if (token == QLatin1String("--syntax"))
+        {
+            opts.syntax = true;
+            continue;
+        }
+        if (token == QLatin1String("--mib-path"))
+        {
+            QString text;
+            if (!need(&text))
+                return UsageError(parseError);
+            opts.mibPaths << text;
+            continue;
+        }
+        if (token == QLatin1String("--file"))
+        {
+            if (!need(&opts.file))
+                return UsageError(parseError);
+            continue;
+        }
+        if (token == QLatin1String("--varbind"))
+        {
+            QString text;
+            if (!need(&text))
+                return UsageError(parseError);
+            opts.varbinds << text;
+            continue;
+        }
+        if (token == QLatin1String("--enterprise"))
+        {
+            if (!need(&opts.enterprise))
+                return UsageError(parseError);
+            continue;
+        }
+        if (token == QLatin1String("--generic"))
+        {
+            QString text;
+            if (!need(&text))
+                return UsageError(parseError);
+            if (!ParseInt(text, 0, 6, &opts.generic))
+                return UsageError(QStringLiteral("invalid generic trap type: %1").arg(text));
+            continue;
+        }
+        if (token == QLatin1String("--specific"))
+        {
+            QString text;
+            if (!need(&text))
+                return UsageError(parseError);
+            if (!ParseInt(text, 0, 2147483647, &opts.specific))
+                return UsageError(QStringLiteral("invalid specific trap code: %1").arg(text));
             continue;
         }
         if (token == QLatin1String("--to-end"))
@@ -641,8 +1044,13 @@ int RunSnmpCli(const QStringList &args)
         opts.command != QLatin1String("getbulk") &&
         opts.command != QLatin1String("walk") &&
         opts.command != QLatin1String("subtree") &&
-        opts.command != QLatin1String("set"))
+        opts.command != QLatin1String("set") &&
+        opts.command != QLatin1String("trap") &&
+        opts.command != QLatin1String("inform") &&
+        opts.command != QLatin1String("verify-mib"))
         return UsageError(QStringLiteral("unknown command: %1").arg(opts.command));
+    if (opts.command == QLatin1String("verify-mib"))
+        return RunVerifyMibCli(opts);
 
     if (opts.host.isEmpty())
         return UsageError(QStringLiteral("--host is required"));
@@ -653,6 +1061,17 @@ int RunSnmpCli(const QStringList &args)
     {
         if (opts.oids.size() != 1)
             return UsageError(QStringLiteral("walk takes one --oid"));
+    }
+    if (opts.command == QLatin1String("trap") ||
+        opts.command == QLatin1String("inform"))
+    {
+        if (opts.oids.size() != 1)
+            return UsageError(QStringLiteral("%1 takes one --oid")
+                                  .arg(opts.command));
+        if (!opts.types.isEmpty() || !opts.values.isEmpty())
+            return UsageError(QStringLiteral("--type and --value are only valid with set"));
+        if (opts.transport != QLatin1String("udp"))
+            return UsageError(QStringLiteral("trap and inform support udp only"));
     }
     if (opts.command == QLatin1String("set"))
     {
@@ -713,9 +1132,36 @@ int RunSnmpCli(const QStringList &args)
     if (opts.transport == QLatin1String("tls") &&
         version != SnmpB::EngineVersion::V3)
         return UsageError(QStringLiteral("TLS requires SNMPv3"));
+    bool mibsLoaded = false;
+    if (!opts.mibPaths.isEmpty())
+    {
+        QString mibError;
+        if (!LoadCliMibs(opts.mibPaths, &mibError))
+            return ErrorResult(opts, mibError, QStringLiteral("mib"));
+        mibsLoaded = true;
+    }
+    for (QString &oid : opts.oids)
+    {
+        const QString resolved = ResolveCliOid(oid, mibsLoaded);
+        if (resolved.isEmpty())
+            return UsageError(QStringLiteral("unknown OID: %1").arg(oid));
+        oid = resolved;
+    }
+
 
     if (opts.port == 0)
-        opts.port = opts.transport == QLatin1String("tls") ? 10161 : 161;
+    {
+        if (opts.command == QLatin1String("trap") ||
+            opts.command == QLatin1String("inform"))
+            opts.port = 162;
+        else
+            opts.port = opts.transport == QLatin1String("tls") ? 10161 : 161;
+    }
+
+    if (opts.command == QLatin1String("trap") ||
+        opts.command == QLatin1String("inform"))
+        return RunNotificationCli(opts, version, authId, privId,
+                                  securityLevel, mibsLoaded);
 
     SnmpB::EngineTarget target;
     target.addressText = opts.host + QLatin1Char('/') + QString::number(opts.port);
@@ -802,9 +1248,14 @@ int RunSnmpCli(const QStringList &args)
         return true;
     };
 
+    auto appendVb = [&](const SnmpB::EngineVb &vb) {
+        Value value = ToValue(vb);
+        value.name = CliNameForOid(vb.oid, mibsLoaded, opts.numeric);
+        values.append(value);
+    };
     auto appendPdu = [&](const SnmpB::EnginePdu &response) {
         for (const SnmpB::EngineVb &vb : response.vbs)
-            values.append(ToValue(vb));
+            appendVb(vb);
     };
 
     if (opts.command == QLatin1String("set"))
@@ -885,7 +1336,7 @@ int RunSnmpCli(const QStringList &args)
                 break;
             if (first.oid == current)
                 break;
-            values.append(ToValue(first));
+            appendVb(first);
             current = first.oid;
         }
     }
@@ -902,6 +1353,8 @@ int RunSnmpCli(const QStringList &args)
             object.insert(QStringLiteral("type"), value.type);
             object.insert(QStringLiteral("value"), value.value);
             object.insert(QStringLiteral("raw"), value.raw);
+            if (!value.name.isEmpty())
+                object.insert(QStringLiteral("name"), value.name);
             results.append(object);
         }
         QJsonObject root;
