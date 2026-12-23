@@ -29,6 +29,7 @@ private slots:
     void samplesAreCapped();
     void statsOverSamples();
     void statsOfNothingIsNothing();
+    void transformSamples();
     void numericValueIsTheRawScalar();
     void replaceKeepsSurvivingSamples();
     void roundTripsThroughSettings();
@@ -158,6 +159,37 @@ void TestPolls::statsOfNothingIsNothing()
 {
     PollSeriesStats stats;
     QVERIFY(!PollStore::statsFor({}, &stats));
+}
+
+void TestPolls::transformSamples()
+{
+    const QVector<PollSample> samples{
+        {1000, 10}, {2000, 14}, {3000, 20}, {4000, 20},
+        {5000, 15}, {7000, 19}};
+
+    QCOMPARE(PollStore::transformSamples(samples, PollTransform::Values).size(),
+             samples.size());
+
+    const QVector<PollSample> delta =
+        PollStore::transformSamples(samples, PollTransform::Delta);
+    QCOMPARE(delta.size(), 4);
+    QCOMPARE(delta.at(0).value, 4.0);
+    QCOMPARE(delta.at(1).value, 6.0);
+    QCOMPARE(delta.at(2).value, 0.0);
+    QCOMPARE(delta.at(3).value, 4.0);
+
+    const QVector<PollSample> rate =
+        PollStore::transformSamples(samples, PollTransform::RatePerSecond);
+    QCOMPARE(rate.size(), 4);
+    QCOMPARE(rate.at(0).value, 4.0);
+    QCOMPARE(rate.at(1).value, 6.0);
+    QCOMPARE(rate.at(2).value, 0.0);
+    QCOMPARE(rate.at(3).value, 2.0);
+
+    QVERIFY(PollStore::transformSamples({samples.first()},
+                                        PollTransform::Delta).isEmpty());
+    QVERIFY(PollStore::transformSamples({samples.first()},
+                                        PollTransform::RatePerSecond).isEmpty());
 }
 
 void TestPolls::numericValueIsTheRawScalar()

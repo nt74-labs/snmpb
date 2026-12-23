@@ -4459,6 +4459,26 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported graph to %1.</source>
         <translation>图表已导出到 %1。</translation>
     </message>
+    <message>
+        <source>Values</source>
+        <translation>数值</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>差值</translation>
+    </message>
+    <message>
+        <source>Rate / s</source>
+        <translation>速率 / 秒</translation>
+    </message>
+    <message>
+        <source>How the chart converts samples</source>
+        <translation>图表如何转换采样值</translation>
+    </message>
+    <message>
+        <source>Graph mode</source>
+        <translation>图表模式</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

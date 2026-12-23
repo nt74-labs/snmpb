@@ -4471,6 +4471,26 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
         <source>Exported graph to %1.</source>
         <translation>Exporterade grafen till %1.</translation>
     </message>
+    <message>
+        <source>Values</source>
+        <translation>Värden</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>Delta</translation>
+    </message>
+    <message>
+        <source>Rate / s</source>
+        <translation>Hastighet / s</translation>
+    </message>
+    <message>
+        <source>How the chart converts samples</source>
+        <translation>Hur diagrammet omvandlar prover</translation>
+    </message>
+    <message>
+        <source>Graph mode</source>
+        <translation>Diagramläge</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

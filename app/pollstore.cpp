@@ -182,6 +182,39 @@ bool PollStore::numericValue(const QString &raw, double *out)
     return ok;
 }
 
+QVector<PollSample> PollStore::transformSamples(const QVector<PollSample> &samples,
+                                                PollTransform mode)
+{
+    if (mode == PollTransform::Values)
+        return samples;
+
+    QVector<PollSample> out;
+    if (samples.size() < 2)
+        return out;
+    out.reserve(samples.size() - 1);
+    for (int i = 1; i < samples.size(); i++)
+    {
+        const PollSample &prev = samples.at(i - 1);
+        const PollSample &cur = samples.at(i);
+        const double delta = cur.value - prev.value;
+        if (delta < 0)
+            continue;
+        double value = delta;
+        if (mode == PollTransform::RatePerSecond)
+        {
+            const double seconds = double(cur.msec - prev.msec) / 1000.0;
+            if (seconds <= 0)
+                continue;
+            value = delta / seconds;
+        }
+        PollSample point;
+        point.msec = cur.msec;
+        point.value = value;
+        out.append(point);
+    }
+    return out;
+}
+
 void PollStore::load(QSettings &settings)
 {
     m_polls.clear();

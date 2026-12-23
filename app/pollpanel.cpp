@@ -15,6 +15,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPixmap>
+#include <QComboBox>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QSettings>
@@ -368,6 +369,12 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
     m_export_graph = new QPushButton(tr("Export PNG…"), this);
     m_export_graph->setToolTip(tr("Write the selected poll's graph to a PNG "
                                   "image"));
+    m_mode = new QComboBox(this);
+    m_mode->addItem(tr("Values"), int(PollTransform::Values));
+    m_mode->addItem(tr("Delta"), int(PollTransform::Delta));
+    m_mode->addItem(tr("Rate / s"), int(PollTransform::RatePerSecond));
+    m_mode->setToolTip(tr("How the chart converts samples"));
+    m_mode->setAccessibleName(tr("Graph mode"));
 
     m_list = new QTreeWidget(this);
     m_list->setColumnCount(4);
@@ -429,6 +436,7 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
     buttons->addWidget(m_remove);
     buttons->addWidget(m_export);
     buttons->addWidget(m_export_graph);
+    buttons->addWidget(m_mode);
     buttons->addStretch(1);
 
     auto *detail = new QSplitter(Qt::Vertical, this);
@@ -466,6 +474,8 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
     connect(m_export, &QPushButton::clicked, this, &PollPanel::exportSelected);
     connect(m_export_graph, &QPushButton::clicked, this,
             &PollPanel::exportGraph);
+    connect(m_mode, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &PollPanel::updateDetails);
 
     connect(m_list, &QTreeWidget::itemSelectionChanged, this,
             &PollPanel::selectionChanged);
@@ -833,16 +843,23 @@ void PollPanel::updateDetails()
     }
 
     const Poll &poll = m_store.polls().at(row);
+    const PollTransform mode = static_cast<PollTransform>(
+        m_mode->currentData().toInt());
+    QVector<QVector<PollSample>> transformed;
+    transformed.reserve(poll.series.size());
 
     QVector<TimeSeriesChart::Series> chart_series;
     chart_series.reserve(poll.series.size());
     for (int i = 0; i < poll.series.size(); i++)
     {
         const PollSeries &series = poll.series.at(i);
+        const QVector<PollSample> samples =
+            PollStore::transformSamples(series.samples, mode);
+        transformed.append(samples);
         TimeSeriesChart::Series cs;
         cs.label = SeriesLegend(series, poll.series.size());
         cs.color = TimeSeriesChart::seriesColor(i);
-        cs.samples = series.samples;
+        cs.samples = samples;
         chart_series.append(cs);
     }
     m_chart->setSeries(chart_series);
@@ -865,7 +882,7 @@ void PollPanel::updateDetails()
         m_stats->setItem(row_idx, 0, name);
 
         PollSeriesStats stats;
-        if (PollStore::statsFor(series.samples, &stats))
+        if (PollStore::statsFor(transformed.at(i), &stats))
         {
             total_current += stats.current;
             any_total = true;

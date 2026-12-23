@@ -56,6 +56,17 @@ struct Poll
     int indexOfSeries(const QString &profile, const QString &oid) const;
 };
 
+// How a graph turns the stored samples into plotted points.
+// Delta is the change since the previous sample; RatePerSecond divides that
+// change by the elapsed time. A decrease is skipped for both because a
+// counter reset would otherwise draw a huge negative spike.
+enum class PollTransform
+{
+    Values,
+    Delta,
+    RatePerSecond
+};
+
 // Per-series statistics over the samples of one session. `total` is the sum
 // of this series' samples — meaningful for gauges, and reported anyway so
 // the table never hides a column the reference browsers show.
@@ -109,6 +120,12 @@ public:
     // never becomes a float by accident. False for values that have no raw
     // form (hex, OID, text) or whose raw is not a number.
     static bool numericValue(const QString &raw, double *out);
+
+    // Converts samples for the selected graph mode. Values returns a copy;
+    // Delta and RatePerSecond produce one point per interval after the first
+    // and skip a decrease (counter reset). The first sample has no predecessor.
+    static QVector<PollSample> transformSamples(const QVector<PollSample> &samples,
+                                                PollTransform mode);
 
     // QSettings arrays: polls (name/interval/running) with a nested series
     // array (profile/oid). Samples are not written.

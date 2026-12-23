@@ -4471,6 +4471,26 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported graph to %1.</source>
         <translation>Gráfico exportado a %1.</translation>
     </message>
+    <message>
+        <source>Values</source>
+        <translation>Valores</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>Delta</translation>
+    </message>
+    <message>
+        <source>Rate / s</source>
+        <translation>Tasa / s</translation>
+    </message>
+    <message>
+        <source>How the chart converts samples</source>
+        <translation>Cómo el gráfico convierte las muestras</translation>
+    </message>
+    <message>
+        <source>Graph mode</source>
+        <translation>Modo del gráfico</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

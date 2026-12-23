@@ -4483,6 +4483,26 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported graph to %1.</source>
         <translation>Графік експортовано до %1.</translation>
     </message>
+    <message>
+        <source>Values</source>
+        <translation>Значення</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>Дельта</translation>
+    </message>
+    <message>
+        <source>Rate / s</source>
+        <translation>Швидкість / с</translation>
+    </message>
+    <message>
+        <source>How the chart converts samples</source>
+        <translation>Як графік перетворює відліки</translation>
+    </message>
+    <message>
+        <source>Graph mode</source>
+        <translation>Режим графіка</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

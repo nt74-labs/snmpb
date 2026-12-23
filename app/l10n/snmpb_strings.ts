@@ -4427,6 +4427,26 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported graph to %1.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Values</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rate / s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How the chart converts samples</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graph mode</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

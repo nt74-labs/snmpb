@@ -30,6 +30,7 @@
 
 class QLabel;
 class QListWidget;
+class QComboBox;
 class QPushButton;
 class QSpinBox;
 class QTableWidget;
@@ -87,6 +88,7 @@ private:
     QPushButton *m_remove;
     QPushButton *m_export;
     QPushButton *m_export_graph;
+    QComboBox *m_mode;
     TimeSeriesChart *m_chart;
     QTableWidget *m_stats;
     QLabel *m_status;

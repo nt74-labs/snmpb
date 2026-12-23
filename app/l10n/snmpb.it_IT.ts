@@ -4471,6 +4471,26 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
         <source>Exported graph to %1.</source>
         <translation>Grafico esportato in %1.</translation>
     </message>
+    <message>
+        <source>Values</source>
+        <translation>Valori</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>Delta</translation>
+    </message>
+    <message>
+        <source>Rate / s</source>
+        <translation>Velocità / s</translation>
+    </message>
+    <message>
+        <source>How the chart converts samples</source>
+        <translation>Come il grafico converte i campioni</translation>
+    </message>
+    <message>
+        <source>Graph mode</source>
+        <translation>Modalità grafico</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>

@@ -4471,6 +4471,26 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <source>Exported graph to %1.</source>
         <translation>Το γράφημα εξήχθη στο %1.</translation>
     </message>
+    <message>
+        <source>Values</source>
+        <translation>Τιμές</translation>
+    </message>
+    <message>
+        <source>Delta</source>
+        <translation>Δέλτα</translation>
+    </message>
+    <message>
+        <source>Rate / s</source>
+        <translation>Ρυθμός / s</translation>
+    </message>
+    <message>
+        <source>How the chart converts samples</source>
+        <translation>Πώς το γράφημα μετατρέπει τα δείγματα</translation>
+    </message>
+    <message>
+        <source>Graph mode</source>
+        <translation>Λειτουργία γραφήματος</translation>
+    </message>
 </context>
 <context>
     <name>Preferences</name>
