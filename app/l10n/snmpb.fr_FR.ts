@@ -1462,6 +1462,38 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
         <source>Preset name</source>
         <translation>Nom du préréglage</translation>
     </message>
+    <message>
+        <source>Run Scenario…</source>
+        <translation>Exécuter le scénario…</translation>
+    </message>
+    <message>
+        <source>Run a deterministic simulator scenario JSON</source>
+        <translation>Exécuter un scénario JSON déterministe du simulateur</translation>
+    </message>
+    <message>
+        <source>Select Simulator Scenario</source>
+        <translation>Sélectionner le scénario du simulateur</translation>
+    </message>
+    <message>
+        <source>Scenario JSON (*.json)</source>
+        <translation>Scénario JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Running scenario %1</source>
+        <translation>Exécution du scénario %1</translation>
+    </message>
+    <message>
+        <source>Could not start scenario: %1</source>
+        <translation>Impossible de démarrer le scénario : %1</translation>
+    </message>
+    <message>
+        <source>Scenario timed out.</source>
+        <translation>Le scénario a expiré.</translation>
+    </message>
+    <message>
+        <source>Scenario finished with status %1</source>
+        <translation>Scénario terminé avec le statut %1</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>

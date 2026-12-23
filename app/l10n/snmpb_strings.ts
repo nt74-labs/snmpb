@@ -1450,6 +1450,38 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Preset name</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Run Scenario…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run a deterministic simulator scenario JSON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select Simulator Scenario</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scenario JSON (*.json)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Running scenario %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start scenario: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scenario timed out.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scenario finished with status %1</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>

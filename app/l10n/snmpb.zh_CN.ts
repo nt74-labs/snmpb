@@ -1462,6 +1462,38 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Preset name</source>
         <translation>预设名称</translation>
     </message>
+    <message>
+        <source>Run Scenario…</source>
+        <translation>运行场景…</translation>
+    </message>
+    <message>
+        <source>Run a deterministic simulator scenario JSON</source>
+        <translation>运行确定性的模拟器 JSON 场景</translation>
+    </message>
+    <message>
+        <source>Select Simulator Scenario</source>
+        <translation>选择模拟器场景</translation>
+    </message>
+    <message>
+        <source>Scenario JSON (*.json)</source>
+        <translation>场景 JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Running scenario %1</source>
+        <translation>正在运行场景 %1</translation>
+    </message>
+    <message>
+        <source>Could not start scenario: %1</source>
+        <translation>无法启动场景：%1</translation>
+    </message>
+    <message>
+        <source>Scenario timed out.</source>
+        <translation>场景超时。</translation>
+    </message>
+    <message>
+        <source>Scenario finished with status %1</source>
+        <translation>场景已完成，状态为 %1</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>

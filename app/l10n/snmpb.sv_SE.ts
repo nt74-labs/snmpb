@@ -1462,6 +1462,38 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
         <source>Preset name</source>
         <translation>Namn på förval</translation>
     </message>
+    <message>
+        <source>Run Scenario…</source>
+        <translation>Kör scenario…</translation>
+    </message>
+    <message>
+        <source>Run a deterministic simulator scenario JSON</source>
+        <translation>Kör ett deterministiskt JSON-scenario för simulatorn</translation>
+    </message>
+    <message>
+        <source>Select Simulator Scenario</source>
+        <translation>Välj simulatorscenario</translation>
+    </message>
+    <message>
+        <source>Scenario JSON (*.json)</source>
+        <translation>Scenario JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Running scenario %1</source>
+        <translation>Kör scenario %1</translation>
+    </message>
+    <message>
+        <source>Could not start scenario: %1</source>
+        <translation>Kunde inte starta scenariot: %1</translation>
+    </message>
+    <message>
+        <source>Scenario timed out.</source>
+        <translation>Scenariot tog för lång tid.</translation>
+    </message>
+    <message>
+        <source>Scenario finished with status %1</source>
+        <translation>Scenariot avslutades med status %1</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>

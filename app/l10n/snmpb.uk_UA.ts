@@ -1462,6 +1462,38 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
         <source>Preset name</source>
         <translation>Назва шаблону</translation>
     </message>
+    <message>
+        <source>Run Scenario…</source>
+        <translation>Виконати сценарій…</translation>
+    </message>
+    <message>
+        <source>Run a deterministic simulator scenario JSON</source>
+        <translation>Виконати детермінований JSON-сценарій симулятора</translation>
+    </message>
+    <message>
+        <source>Select Simulator Scenario</source>
+        <translation>Вибрати сценарій симулятора</translation>
+    </message>
+    <message>
+        <source>Scenario JSON (*.json)</source>
+        <translation>Сценарій JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Running scenario %1</source>
+        <translation>Виконання сценарію %1</translation>
+    </message>
+    <message>
+        <source>Could not start scenario: %1</source>
+        <translation>Не вдалося запустити сценарій: %1</translation>
+    </message>
+    <message>
+        <source>Scenario timed out.</source>
+        <translation>Час виконання сценарію вичерпано.</translation>
+    </message>
+    <message>
+        <source>Scenario finished with status %1</source>
+        <translation>Сценарій завершено зі статусом %1</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>

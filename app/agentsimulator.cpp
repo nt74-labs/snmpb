@@ -9,6 +9,7 @@
 
 #include <QCheckBox>
 #include <QCoreApplication>
+#include <QProcess>
 #include <QInputDialog>
 #include <QSettings>
 #include <QSignalBlocker>
@@ -304,6 +305,41 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent,
                          "releases the ports."));
     connect(close, &QPushButton::clicked, this, &QDialog::close);
 
+    auto *run_scenario = new QPushButton(tr("Run Scenario…"), this);
+    run_scenario->setAutoDefault(false);
+    run_scenario->setDefault(false);
+    run_scenario->setToolTip(tr("Run a deterministic simulator scenario JSON"));
+    connect(run_scenario, &QPushButton::clicked, this, [this] {
+        const QString file = QFileDialog::getOpenFileName(
+            this, tr("Select Simulator Scenario"), QString(),
+            tr("Scenario JSON (*.json)"));
+        if (file.isEmpty())
+            return;
+        events_->appendPlainText(tr("Running scenario %1").arg(file));
+        QProcess process(this);
+        process.setProcessChannelMode(QProcess::MergedChannels);
+        process.start(QCoreApplication::applicationFilePath(),
+                      {QStringLiteral("--cli"), QStringLiteral("simulate"),
+                       QStringLiteral("--file"), file, QStringLiteral("--json")});
+        if (!process.waitForStarted(5000))
+        {
+            events_->appendPlainText(tr("Could not start scenario: %1")
+                                         .arg(process.errorString()));
+            return;
+        }
+        if (!process.waitForFinished(120000))
+        {
+            process.kill();
+            process.waitForFinished(1000);
+            events_->appendPlainText(tr("Scenario timed out."));
+            return;
+        }
+        const QString output = QString::fromLocal8Bit(process.readAll()).trimmed();
+        if (!output.isEmpty())
+            events_->appendPlainText(output);
+        events_->appendPlainText(tr("Scenario finished with status %1")
+                                     .arg(process.exitCode()));
+    });
     // --- The "Sends traps" section (ADR 0010 stage 2) ---------------
     // The destination and the credentials read like the agent profile
     // editor's; the notification presets carry the RFC 2578 standard
@@ -502,13 +538,18 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent,
     layout->addWidget(status_);
     layout->addWidget(counters_);
     layout->addWidget(events_);
-    layout->addWidget(close, 0, Qt::AlignRight);
+    auto *bottom = new QHBoxLayout;
+    bottom->addStretch(1);
+    bottom->addWidget(run_scenario);
+    bottom->addWidget(close);
+    layout->addLayout(bottom);
     if (sender_only_)
     {
         answer_group->setVisible(false);
         status_->setVisible(false);
         counters_->setVisible(false);
         close->setToolTip(QString());
+        run_scenario->setVisible(false);
     }
 
     // Changing the row count rebuilds the view; the knobs apply live.

@@ -1462,6 +1462,38 @@ Uma porta é um número entre 1 e 65535: o SNMP usa 161 para consultas e 162 par
         <source>Preset name</source>
         <translation>Nome da predefinição</translation>
     </message>
+    <message>
+        <source>Run Scenario…</source>
+        <translation>Executar cenário…</translation>
+    </message>
+    <message>
+        <source>Run a deterministic simulator scenario JSON</source>
+        <translation>Executar um cenário JSON determinístico do simulador</translation>
+    </message>
+    <message>
+        <source>Select Simulator Scenario</source>
+        <translation>Selecionar cenário do simulador</translation>
+    </message>
+    <message>
+        <source>Scenario JSON (*.json)</source>
+        <translation>Cenário JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Running scenario %1</source>
+        <translation>A executar cenário %1</translation>
+    </message>
+    <message>
+        <source>Could not start scenario: %1</source>
+        <translation>Não foi possível iniciar o cenário: %1</translation>
+    </message>
+    <message>
+        <source>Scenario timed out.</source>
+        <translation>O cenário excedeu o tempo limite.</translation>
+    </message>
+    <message>
+        <source>Scenario finished with status %1</source>
+        <translation>Cenário concluído com estado %1</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>

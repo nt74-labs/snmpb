@@ -1462,6 +1462,38 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
         <source>Preset name</source>
         <translation>Nome preimpostazione</translation>
     </message>
+    <message>
+        <source>Run Scenario…</source>
+        <translation>Esegui scenario…</translation>
+    </message>
+    <message>
+        <source>Run a deterministic simulator scenario JSON</source>
+        <translation>Esegui uno scenario JSON deterministico del simulatore</translation>
+    </message>
+    <message>
+        <source>Select Simulator Scenario</source>
+        <translation>Seleziona scenario del simulatore</translation>
+    </message>
+    <message>
+        <source>Scenario JSON (*.json)</source>
+        <translation>Scenario JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Running scenario %1</source>
+        <translation>Esecuzione scenario %1</translation>
+    </message>
+    <message>
+        <source>Could not start scenario: %1</source>
+        <translation>Impossibile avviare lo scenario: %1</translation>
+    </message>
+    <message>
+        <source>Scenario timed out.</source>
+        <translation>Scenario scaduto.</translation>
+    </message>
+    <message>
+        <source>Scenario finished with status %1</source>
+        <translation>Scenario terminato con stato %1</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>

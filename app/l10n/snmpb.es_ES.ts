@@ -1462,6 +1462,38 @@ Un puerto es un número entre 1 y 65535: SNMP usa el 161 para consultas y el 162
         <source>Preset name</source>
         <translation>Nombre del preajuste</translation>
     </message>
+    <message>
+        <source>Run Scenario…</source>
+        <translation>Ejecutar escenario…</translation>
+    </message>
+    <message>
+        <source>Run a deterministic simulator scenario JSON</source>
+        <translation>Ejecutar un escenario JSON determinista del simulador</translation>
+    </message>
+    <message>
+        <source>Select Simulator Scenario</source>
+        <translation>Seleccionar escenario del simulador</translation>
+    </message>
+    <message>
+        <source>Scenario JSON (*.json)</source>
+        <translation>Escenario JSON (*.json)</translation>
+    </message>
+    <message>
+        <source>Running scenario %1</source>
+        <translation>Ejecutando escenario %1</translation>
+    </message>
+    <message>
+        <source>Could not start scenario: %1</source>
+        <translation>No se pudo iniciar el escenario: %1</translation>
+    </message>
+    <message>
+        <source>Scenario timed out.</source>
+        <translation>El escenario agotó el tiempo de espera.</translation>
+    </message>
+    <message>
+        <source>Scenario finished with status %1</source>
+        <translation>El escenario terminó con estado %1</translation>
+    </message>
 </context>
 <context>
     <name>BasicMibView</name>
