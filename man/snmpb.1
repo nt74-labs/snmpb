@@ -6,6 +6,10 @@ snmpb \- SNMP MIB browser, editor and trap receiver
 .SH SYNOPSIS
 .B snmpb
 .RI [ file ]
+.br
+.B snmpb \-\-cli
+.I command
+.RI [ options ]
 .SH DESCRIPTION
 .B SnmpB
 is a graphical SNMP management application.  It compiles standard and private
@@ -26,6 +30,27 @@ Print a short usage summary and exit.
 .TP
 .B \-\-version
 Print the version and the build identifier and exit.
+.TP
+.B \-\-cli
+Run the headless SNMP client and exit without starting the graphical interface.
+.SH COMMAND-LINE MODE
+.B snmpb \-\-cli
+.I command \-\-host host \-\-oid oid
+.RI [ options ]
+.PP
+Commands are \fBget\fR, \fBgetnext\fR, \fBgetbulk\fR and \fBwalk\fR.
+The GET commands accept one or more \fB\-\-oid\fR arguments.  A walk is a
+bounded subtree walk and stops when GETNEXT leaves the starting OID;
+\fB\-\-to-end\fR continues to the end of the MIB view.
+.PP
+Transport and security options include \fB\-\-port\fR, \fB\-\-version\fR
+(1, 2c or 3), \fB\-\-community\fR, \fB\-\-timeout\fR, \fB\-\-retries\fR,
+\fB\-\-transport\fR (udp, tcp or tls), the SNMPv3 USM options
+(\fB\-\-user\fR, \fB\-\-auth\fR, \fB\-\-auth-pass\fR, \fB\-\-priv\fR,
+\fB\-\-priv-pass\fR, \fB\-\-security-level\fR, \fB\-\-context\fR), and the TLS
+options (\fB\-\-tls-cert\fR, \fB\-\-tls-key\fR, \fB\-\-tls-ca\fR,
+\fB\-\-tls-security-name\fR, \fB\-\-tls-identity\fR, \fB\-\-tls-pin\fR,
+\fB\-\-tls-min-version\fR).  \fB\-\-json\fR writes one JSON result object.
 .SH ENVIRONMENT
 .TP
 .B QT_QPA_PLATFORM
@@ -42,7 +67,9 @@ log settings and imported MIB packs.
 .I share/snmpb/mibs/
 MIB modules installed with the application.
 .SH EXIT STATUS
-0 on success, non-zero on failure to start.
+In command-line mode: 0 on success, 1 on an SNMP or transport error, and 2
+on a usage error.  The graphical application exits 0 on success and non-zero
+on failure to start.
 .SH SEE ALSO
 .BR snmpget (1),
 .BR snmpwalk (1),

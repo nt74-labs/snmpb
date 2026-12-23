@@ -469,6 +469,9 @@ if(Python3_Interpreter_FOUND)
         COMMAND ${Python3_EXECUTABLE} "${PROJECT_SOURCE_DIR}/tools/manual-parity.py"
         WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 endif()
+# Headless CLI smoke: the --cli branch must run before QApplication and
+# print its usage without needing a display or an agent.
+add_test(NAME cli-help COMMAND $<TARGET_FILE:snmpb> --cli help)
 # Why tests/tools has no CTest entry: mibdump is a manual instrument for
 # comparing whole-tree MIB dumps against tools/mib-golden-diff.py. It needs a
 # human reading the diff, so a CTest wiring would either flake on the runners

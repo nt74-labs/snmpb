@@ -23,6 +23,7 @@
 #include "mibverify.h"
 #include "uimetrics.h"
 #include "snmpbapp.h"
+#include "snmpcli.h"
 
 QString file_to_open;
 
@@ -35,6 +36,16 @@ int main( int argc, char ** argv )
     // needs. Windows sockets return WSAECONNRESET and have no SIGPIPE.
     std::signal(SIGPIPE, SIG_IGN);
 #endif
+
+    if (argc >= 2 && qstrcmp(argv[1], SnmpCliOption) == 0)
+    {
+#ifndef Q_OS_WIN
+        if (setgid(getgid()) != 0 || setuid(getuid()) != 0)
+            return 1;
+#endif
+        QCoreApplication worker(argc, argv);
+        return RunSnmpCli(worker.arguments().mid(2));
+    }
 
     if (argc >= 3 && qstrcmp(argv[1], MibVerifyOption) == 0)
     {

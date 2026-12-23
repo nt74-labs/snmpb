@@ -31,6 +31,8 @@ set(GUI_SOURCES
     logsnmpb.h
     main.cpp
     mainw.ui
+    snmpcli.cpp
+    snmpcli.h
     markerwidget.cpp
     markerwidget.h
     mibeditor.cpp
