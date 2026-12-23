@@ -39,7 +39,8 @@ Run the headless SNMP client and exit without starting the graphical interface.
 .RI [ options ]
 .PP
 Commands are \fBget\fR, \fBgetnext\fR, \fBgetbulk\fR, \fBset\fR,
-\fBwalk\fR, \fBtrap\fR, \fBinform\fR and \fBverify-mib\fR.  The GET commands
+\fBwalk\fR, \fBtrap\fR, \fBinform\fR, \fBverify-mib\fR and \fBsimulate\fR.
+The GET commands
 accept one or more \fB\-\-oid\fR arguments.  \fBset\fR requires a matching
 \fB\-\-type\fR and \fB\-\-value\fR for each \fB\-\-oid\fR; types are integer,
 string, oid, ipaddress, counter32, gauge32, timeticks, counter64 and bits.
@@ -56,6 +57,14 @@ the end of the MIB view.
 \fB\-\-file\fR plus optional \fB\-\-mib-path\fR and reports diagnostics;
 \fB\-\-strict\fR makes warnings fail, \fB\-\-lenient\fR is the default, and
 \fB\-\-syntax\fR includes informational syntax diagnostics.
+.PP
+\fBsimulate\fR takes a JSON scenario file with \fB\-\-file\fR and runs a
+deterministic agent simulator for \fBdurationMs\fR: it binds \fBbind\fR and
+\fBport\fR, applies typed \fBoverrides\fR, injects \fBfaults\fR (drop, loss,
+delay, outage, error status, reboot), sends scheduled \fBnotifications\fR
+(trap or inform), and evaluates \fBchecks\fR.  \fB\-\-report\fR writes a JSON
+report, \fB\-\-junit\fR writes JUnit XML, and the exit code is 0 when all
+checks pass, 1 when a check fails, and 2 for usage or file errors.
 .PP
 Transport and security options include \fB\-\-port\fR, \fB\-\-version\fR
 (1, 2c or 3), \fB\-\-community\fR, \fB\-\-timeout\fR, \fB\-\-retries\fR,

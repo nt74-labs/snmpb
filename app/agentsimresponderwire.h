@@ -57,7 +57,8 @@ void HandleRequest(const QByteArray &datagram,
                    int dropEvery, bool truncate, int requestNumber,
                    QByteArray *answer, QString *log, bool *answered,
                    const V3Context &v3 = V3Context(),
-                   AgentSim::HookEvent *hook = nullptr);
+                   AgentSim::HookEvent *hook = nullptr,
+                   int faultErrorStatus = 0, int faultErrorIndex = 0);
 
 }  // namespace AgentSimResponderWire
 

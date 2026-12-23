@@ -120,6 +120,8 @@ set(GUI_SOURCES
     varbindsdialog.h
     agentsimulator.cpp
     agentsimulator.h
+    agentsimscenario.cpp
+    agentsimscenario.h
     varbinds.ui
     )
 

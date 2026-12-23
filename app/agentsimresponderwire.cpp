@@ -110,7 +110,8 @@ void HandleRequest(const QByteArray &datagram,
                    quint64 now, int bulk_cap, const QString &community,
                    int dropEvery, bool truncate, int requestNumber,
                    QByteArray *answer, QString *log, bool *answered,
-                   const V3Context &v3, AgentSim::HookEvent *hook)
+                   const V3Context &v3, AgentSim::HookEvent *hook,
+                   int faultErrorStatus, int faultErrorIndex)
 {
     *answer = QByteArray();
     *log = QString();
@@ -259,8 +260,10 @@ void HandleRequest(const QByteArray &datagram,
     // may be a zero default the library stamped over.
     response->version = request->version;
     response->reqid = request->reqid;
-    response->errstat = answerPdu.errorStatus;
-    response->errindex = answerPdu.errorIndex;
+    response->errstat = faultErrorStatus > 0 ? faultErrorStatus
+                                             : answerPdu.errorStatus;
+    response->errindex = faultErrorStatus > 0 ? faultErrorIndex
+                                              : answerPdu.errorIndex;
     if (request->version == SNMP_VERSION_3)
     {
         // The v3 response carries the received message's security

@@ -219,6 +219,14 @@ target_link_libraries(tst_agentsimsender PRIVATE
 add_test(NAME unit-agentsimsender COMMAND tst_agentsimsender)
 add_test(NAME unit-agentsimulator COMMAND tst_agentsimulator)
 
+add_executable(tst_agentsimscenario unit/tst_agentsimscenario.cpp
+    ../app/agentsimscenario.cpp)
+target_include_directories(tst_agentsimscenario PRIVATE ../app)
+target_link_libraries(tst_agentsimscenario PRIVATE
+    Qt6::Test
+    SnmpB::warnings)
+add_test(NAME unit-agentsimscenario COMMAND tst_agentsimscenario)
+
 # The stage 3 round trip: the sender model (2b) fires v1/v2c traps and a
 # v2c inform at the trap receiver's net-snmp implementation; the
 # acknowledgement comes back to the sender's session.
