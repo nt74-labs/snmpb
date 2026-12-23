@@ -67,5 +67,5 @@ void TestMibRepair::nestedCommentOpenerIsFlattened()
              QStringLiteral(" -- - - a nested comment not supported when compiling MIB file\n"));
 }
 
-QTEST_APPLESS_MAIN(TestMibRepair)
+QTEST_GUILESS_MAIN(TestMibRepair)
 #include "tst_mibreparer.moc"

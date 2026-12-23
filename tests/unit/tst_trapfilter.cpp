@@ -96,5 +96,5 @@ void TestTrapFilter::pairMatchesOrRules()
                                   QStringLiteral("192.0.2.11"), {}).isEmpty());
 }
 
-QTEST_APPLESS_MAIN(TestTrapFilter)
+QTEST_GUILESS_MAIN(TestTrapFilter)
 #include "tst_trapfilter.moc"
