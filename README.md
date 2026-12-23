@@ -98,9 +98,19 @@ Release downloads and the issue tracker are on GitHub:
 - Releases: <https://github.com/nt74-labs/snmpb/releases>
 - Issues: <https://github.com/nt74-labs/snmpb/issues>
 
-The 2.0.6 DMG and MSI are not code-signed. On macOS, open the DMG with
-right-click → Open the first time; on Windows, SmartScreen may ask for
-confirmation before the installer runs.
+### Code signing policy
+
+Release builds produced by the workflow sign the macOS DMG with a Developer
+ID Application certificate, hardened runtime and Apple notarization, then
+staple the ticket. The Windows MSI is not currently Authenticode-signed (no
+signing service is configured); the Linux AppImage has no OS-level signature.
+All release files are covered by `SHA256SUMS-<version>.txt` and the GitHub
+Sigstore attestation. Older releases, including v2.0.6, predate signing:
+their DMG is ad-hoc signed (right-click -> Open the first time) and their
+MSI is unsigned (SmartScreen may ask for confirmation).
+
+See [docs/code-signing-policy.md](docs/code-signing-policy.md) for the
+complete code signing policy and roles.
 
 ## Build from source
 
@@ -124,7 +134,8 @@ Windows recipe also sets the dependency paths shown there.
 | [CHANGELOG.md](CHANGELOG.md) | release history |
 | [docs/architecture.md](docs/architecture.md) | layering: transport, PDU engine, MIB model, UI |
 | [docs/adr/](docs/adr/) | architecture decision records |
-| [docs/release.md](docs/release.md) | release checklist |
+| [docs/release.md](docs/release.md) | release checklist and signing configuration |
+| [docs/code-signing-policy.md](docs/code-signing-policy.md) | code signing policy and roles |
 | [docs/mib-tree-design.md](docs/mib-tree-design.md) | MIB tree icons, metrics and object-details pane |
 | [docs/keyboard-audit.md](docs/keyboard-audit.md) | keyboard accessibility harness and audit results |
 

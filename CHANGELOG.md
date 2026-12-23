@@ -25,6 +25,7 @@ Feature and operator-parity update for the 2.0.x line (2.0.7).
 - All new user-visible strings and manual edits are propagated to the nine localized catalogs and manual trees.
 - CLI and manual documentation updated for the new commands, options, address groups, hotkeys and raw-hex values.
 - README feature list and release/packaging notes updated for the current 2.0.x state.
+- macOS release DMG is Developer ID signed inside CPack staging, notarized by Apple and stapled; the workflow requires the Apple signing secrets.
 
 ### Fixed
 
@@ -32,6 +33,7 @@ Feature and operator-parity update for the 2.0.x line (2.0.7).
 - MIB files encoded as UTF-16 or ISO-8859-1 load correctly, with original paths preserved in module metadata.
 - Nested `-- --` comment openers in vendor MIBs are flattened by the repair tool so the line remains a comment.
 - Trap suppression/cancellation and delayed hook queues cancel correctly on acknowledgment and matching clearing rules.
+- macOS warnings-as-errors builds: the trap-filter and MIB-repair tests use `QTEST_GUILESS_MAIN` instead of `QTEST_APPLESS_MAIN`, avoiding the Qt 6.12 variadic macro diagnostic under Clang.
 
 ## [2.0.6] - 2026-12-22
 

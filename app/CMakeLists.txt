@@ -763,6 +763,7 @@ if(APPLE)
     endif()
     message(STATUS "OpenSSL provider modules .... ${SNMPB_OPENSSL_MODULES}")
 
+    set(SNMPB_MACOS_SIGN_APP "${PROJECT_SOURCE_DIR}/packaging/macos/sign-app.sh")
     configure_file(
         ${PROJECT_SOURCE_DIR}/cmake/macos_deploy.cmake.in
         ${CMAKE_BINARY_DIR}/macos_deploy.cmake @ONLY)

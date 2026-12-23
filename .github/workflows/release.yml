@@ -16,15 +16,14 @@
 # artefacts a release ships must be built and proven by this very run, not
 # by an earlier, different build.
 #
-# Signing is deliberately absent: no code-signing certificates are
-# configured as repository secrets, so every step that would use one is
-# skipped rather than faked.  The slot for it is between the artefact
-# download and the checksum step in the release job below; when secrets
-# exist, sign there (codesign against the CPack staging copy -- cpack
-# re-runs the install rules into _CPack_Packages, so signing anything
-# outside the staging tree does not reach the dmg -- and signtool on the
-# MSI), and note that the macOS bundle already carries macdeployqt's
-# ad-hoc signature.  See docs/release.md for the manual flow.
+# Release signing: the macOS DMG is mandatory Developer ID signed, notarized
+# by Apple, stapled and verified; the macos job fails if the Apple signing
+# secrets are missing.  The Windows MSI is not yet Authenticode-signed (no
+# signing service is configured); it ships with SHA256SUMS and the Sigstore
+# attestation.  The release job computes checksums and attestations over the
+# final files, opens a draft release, and only then is it published.  GitHub
+# releases are immutable once published: never replace an asset; fix the
+# pipeline and cut the next version.  See docs/release.md.
 
 name: release
 
@@ -423,13 +422,106 @@ jobs:
           cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
           ctest --preset ci-macos --output-on-failure
 
+      - name: Require macOS signing secrets
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          set -eu
+          missing=0
+          for name in MACOS_CERTIFICATE_P12 MACOS_CERTIFICATE_PASSWORD \
+                      APPLE_TEAM_ID APPSTORE_API_KEY_ID APPSTORE_API_ISSUER_ID \
+                      APPSTORE_API_PRIVATE_KEY; do
+            eval "value=\${$name:-}"
+            if [ -z "$value" ]; then
+              echo "missing repository secret: $name (see docs/release.md)" >&2
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ]
+
+      - name: Import Developer ID certificate and notary API key
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          signing_dir="$RUNNER_TEMP/snmpb-signing"
+          rm -rf "$signing_dir"
+          mkdir -m 700 "$signing_dir"
+          keychain="$signing_dir/signing.keychain-db"
+          keychain_password="$(openssl rand -hex 24)"
+          p12="$signing_dir/certificate.p12"
+          key="$signing_dir/AuthKey_${APPSTORE_API_KEY_ID}.p8"
+
+          printf '%s' "$MACOS_CERTIFICATE_P12" | base64 -d > "$p12"
+          printf '%s' "$APPSTORE_API_PRIVATE_KEY" | base64 -d > "$key"
+          chmod 600 "$p12" "$key"
+
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$p12" -P "$MACOS_CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$keychain_password" "$keychain" >/dev/null
+          old_keychains=()
+          while IFS= read -r entry; do
+            old_keychains+=("$entry")
+          done < <(security list-keychains -d user |
+            sed 's/^[[:space:]]*"//; s/"$//')
+          security list-keychains -d user -s "$keychain" "${old_keychains[@]}"
+
+          identity="$(security find-identity -v -p codesigning "$keychain" |
+            sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)"
+          if [ -z "$identity" ]; then
+            echo "no Developer ID Application identity after importing MACOS_CERTIFICATE_P12" >&2
+            exit 1
+          fi
+          case "$identity" in
+            *"($APPLE_TEAM_ID)"*) ;;
+            *)
+              echo "certificate identity '$identity' does not match APPLE_TEAM_ID=$APPLE_TEAM_ID" >&2
+              exit 1
+              ;;
+          esac
+          rm -f "$p12"
+          {
+            echo "MACOS_SIGN_IDENTITY=$identity"
+            echo "MACOS_SIGN_KEYCHAIN=$keychain"
+            echo "APPSTORE_API_KEY_PATH=$key"
+            echo "APPSTORE_API_KEY_ID=$APPSTORE_API_KEY_ID"
+            echo "APPSTORE_API_ISSUER_ID=$APPSTORE_API_ISSUER_ID"
+          } >> "$GITHUB_ENV"
+          echo "Imported $identity"
+
       - name: DMG package
         # cpack stages its own copy of the install tree (this is where
         # macdeployqt runs, inside _CPack_Packages) and cuts the dmg from
         # that; there is deliberately no `cmake --install` to a dist path
         # first -- anything deployed outside the staging tree never
-        # reaches the image (see docs/release.md).
+        # reaches the image (see docs/release.md).  With MACOS_SIGN_IDENTITY
+        # set, the staging install script Developer ID signs the app before
+        # the DMG is cut.
         run: cpack --preset macos-dmg-ci
+
+      - name: Sign, notarize, staple and verify DMG
+        run: |
+          set -eu
+          dmgs=(build/ci-macos/*.dmg)
+          if [ "${#dmgs[@]}" -ne 1 ] || [ ! -f "${dmgs[0]}" ]; then
+            echo "expected exactly one DMG in build/ci-macos" >&2
+            exit 1
+          fi
+          bash packaging/macos/notarize-dmg.sh "${dmgs[0]}"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -437,6 +529,16 @@ jobs:
           path: build/ci-macos/*.dmg
           if-no-files-found: error
           retention-days: 1
+
+      - name: Remove signing keychain
+        if: always()
+        run: |
+          set +e
+          keychain="${MACOS_SIGN_KEYCHAIN:-$RUNNER_TEMP/snmpb-signing/signing.keychain-db}"
+          if [ -f "$keychain" ]; then
+            security delete-keychain "$keychain"
+          fi
+          rm -rf "$RUNNER_TEMP/snmpb-signing"
 
   source:
     name: source archive
@@ -524,6 +626,15 @@ jobs:
           cd release
           sha256sum SnmpB-"$VERSION"* snmpb-"$VERSION"* > "SHA256SUMS-$VERSION.txt"
           printf '%s\n' "$NOTES" > notes.md
+          cat >> notes.md <<'EOF'
+
+          ## Code signing policy
+
+          - macOS DMG: Developer ID signed, notarized by Apple and stapled.
+          - Windows MSI: not Authenticode-signed; verify with SHA256SUMS and the GitHub attestation.
+          - Linux AppImage: not OS-signed; verify with SHA256SUMS and the GitHub attestation.
+          See [Code signing policy](https://github.com/nt74-labs/snmpb/blob/main/docs/code-signing-policy.md).
+          EOF
           ls -l
 
       - name: Attest the release artefacts
