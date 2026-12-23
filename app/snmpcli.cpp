@@ -90,6 +90,7 @@ struct CliOptions
     QString recording;
     int count = 4;
     int maxHops = 30;
+    QStringList hosts;
 };
 
 struct Value
@@ -128,7 +129,7 @@ void Usage(FILE *out)
         "  help     show this text\n"
         "\n"
         "Transport and security:\n"
-        "  --host <host>             agent address (required)\n"
+        "  --host <host>             agent address (repeatable for get/getnext/getbulk/set/walk)\n"
         "  --port <port>             UDP/TCP port (default 161; 162 for traps)\n"
         "  --version <1|2c|3>        SNMP version (default 2c)\n"
         "  --community <name>        v1/v2c community (default public)\n"
@@ -1504,6 +1505,90 @@ int RunNetToolCli(const CliOptions &opts)
            process.exitCode() == 0 ? 0 : 1;
 }
 
+int RunMultiHostCli(const QStringList &args, const CliOptions &opts)
+{
+    QStringList childArgs;
+    for (int i = 0; i < args.size(); ++i)
+    {
+        const QString token = args.at(i);
+        if (token == QLatin1String("--host"))
+        {
+            ++i;
+            continue;
+        }
+        if (token.startsWith(QLatin1String("--host=")))
+            continue;
+        childArgs << token;
+    }
+
+    QJsonArray agents;
+    bool anyError = false;
+    bool anyUsage = false;
+    for (const QString &host : opts.hosts)
+    {
+        QStringList runArgs = childArgs;
+        runArgs << QStringLiteral("--host") << host;
+        if (opts.json)
+            runArgs << QStringLiteral("--json");
+
+        QStringList processArgs;
+        processArgs << QStringLiteral("--cli") << runArgs;
+        QProcess process;
+        process.setProcessChannelMode(QProcess::SeparateChannels);
+        process.start(QCoreApplication::applicationFilePath(), processArgs);
+        bool started = process.waitForStarted(5000);
+        bool finished = false;
+        if (started)
+            finished = process.waitForFinished(-1);
+        if (!finished && started)
+        {
+            process.kill();
+            process.waitForFinished(1000);
+        }
+        const QByteArray out = process.readAllStandardOutput();
+        const QByteArray err = process.readAllStandardError();
+        const int code = process.exitCode();
+        if (!started || !finished || code != 0)
+            anyError = true;
+        if (code == 2)
+            anyUsage = true;
+
+        if (opts.json)
+        {
+            QJsonObject agent;
+            agent.insert(QStringLiteral("host"), host);
+            agent.insert(QStringLiteral("ok"), started && finished && code == 0);
+            agent.insert(QStringLiteral("exitCode"), code);
+            QJsonParseError parseError;
+            const QJsonDocument doc = QJsonDocument::fromJson(out, &parseError);
+            if (doc.isObject())
+                agent.insert(QStringLiteral("result"), doc.object());
+            else
+                agent.insert(QStringLiteral("output"), QString::fromLocal8Bit(out));
+            if (!err.isEmpty() && code != 0)
+                agent.insert(QStringLiteral("stderr"),
+                             QString::fromLocal8Bit(err).trimmed());
+            agents.append(agent);
+        }
+        else
+        {
+            std::fprintf(stdout, "=== %s ===\n", host.toUtf8().constData());
+            std::fwrite(out.constData(), 1, size_t(out.size()), stdout);
+            std::fwrite(err.constData(), 1, size_t(err.size()), stderr);
+            std::fflush(stdout);
+        }
+    }
+
+    if (opts.json)
+    {
+        QJsonObject root;
+        root.insert(QStringLiteral("command"), opts.command);
+        root.insert(QStringLiteral("agents"), agents);
+        PrintJson(root);
+    }
+    return anyUsage ? 2 : (anyError ? 1 : 0);
+}
+
 } // namespace
 
 int RunSnmpCli(const QStringList &args)
@@ -1669,8 +1754,12 @@ int RunSnmpCli(const QStringList &args)
         }
         if (token == QLatin1String("--host"))
         {
-            if (!need(&opts.host))
+            QString text;
+            if (!need(&text))
                 return UsageError(parseError);
+            opts.hosts << text;
+            if (opts.hosts.size() == 1)
+                opts.host = text;
             continue;
         }
         if (token == QLatin1String("--port"))
@@ -1886,6 +1975,21 @@ int RunSnmpCli(const QStringList &args)
         opts.command != QLatin1String("ping") &&
         opts.command != QLatin1String("traceroute"))
         return UsageError(QStringLiteral("unknown command: %1").arg(opts.command));
+    if (opts.hosts.size() > 1)
+    {
+        const bool bulk =
+            opts.command == QLatin1String("get") ||
+            opts.command == QLatin1String("getnext") ||
+            opts.command == QLatin1String("getbulk") ||
+            opts.command == QLatin1String("set") ||
+            opts.command == QLatin1String("walk") ||
+            opts.command == QLatin1String("subtree");
+        if (!bulk)
+            return UsageError(QStringLiteral(
+                "multiple --host values are only valid for get, getnext, "
+                "getbulk, set, walk and subtree"));
+        return RunMultiHostCli(args, opts);
+    }
     if (opts.command == QLatin1String("verify-mib"))
         return RunVerifyMibCli(opts);
     if (opts.command == QLatin1String("simulate"))

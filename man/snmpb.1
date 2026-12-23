@@ -50,7 +50,9 @@ port 162) with optional \fB\-\-varbind oid=type:value\fR bindings; v1 also
 accepts \fB\-\-enterprise\fR, \fB\-\-generic\fR and \fB\-\-specific\fR.
 \fBinform\fR waits for the acknowledgement.  A walk is a bounded subtree walk
 and stops when GETNEXT leaves the starting OID; \fB\-\-to-end\fR continues to
-the end of the MIB view.
+the end of the MIB view.  Repeating \fB\-\-host\fR for get, getnext,
+getbulk, set, walk or subtree runs the command against each address;
+\fB\-\-json\fR returns one entry per host in an \fBagents\fR array.
 .PP
 \fB\-\-mib-path\fR adds a MIB directory (repeatable), allowing OID names in
 \fB\-\-oid\fR and \fB\-\-varbind\fR and symbolic names in JSON output;
