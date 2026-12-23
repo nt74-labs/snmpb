@@ -227,6 +227,13 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
         // receive filter passes every message whose version matches the
         // session's OR the session's is the default (snmp_api.c).
         session.version = SNMP_DEFAULT_VERSION;
+        // The trap receiver is not authoritative for traps (the sender
+        // carries its own engine identity), but it is authoritative for
+        // INFORM discovery and timeliness. snmptrapd sets the same mode:
+        // with NONAUTHORITATIVE (snmp_sess_init's zero) a v3 discovery
+        // probe with an empty/unknown engine ID is accepted into the
+        // engine table instead of answered with an RFC 5343 REPORT.
+        session.isAuthoritative = SNMP_SESS_UNKNOWNAUTH;
         session.callback = &NetSnmpTrapReceiver::ReceiveCallback;
         session.callback_magic = this;
 

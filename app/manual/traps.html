@@ -22,13 +22,11 @@ same security code the request engine uses.</p>
     <li>The trap port and listen address are set in <a href="preferences.html">Preferences</a>
     (separate IPv4 and IPv6 ports; all interfaces by default, or one interface
     address). Ports below 1024 need a privilege on some operating systems.</li>
-    <li>For SNMPv3 INFORMs: the sending agent must know this
-    application's engine ID. The receiver does not answer RFC 5343
-    engine-discovery probes — configure the sender with this
-    application's engine ID (see Notes below for where it lives).
-    Traps need no
-    engine-ID configuration: the sender is the authoritative engine and
-    identifies itself in every message.</li>
+    <li>For SNMPv3 INFORMs: the sender learns this application's engine ID
+    from the receiver's RFC 5343 discovery REPORT; the receiver answers the
+    probe automatically, so no engine-ID preconfiguration is needed. Traps
+    need no engine-ID configuration either: the sender is the authoritative
+    engine and identifies itself in every message.</li>
 </ul>
 
 <h2>Procedure</h2>
@@ -52,7 +50,9 @@ udp6 port 162. Preferences -> Traps -> Listen address can select one
 local interface address instead; the receiver then binds only that
 address and uses the IPv4 or IPv6 port of its address family. The Trap
 tab title and status line show the full listener specification, for
-example udp:127.0.0.1:162 or udp6:[::1]:162.</p>
+example udp:127.0.0.1:162 or udp6:[::1]:162. A v3 INFORM discovery probe
+is answered with a REPORT carrying the receiver's engine ID and time and is
+not logged as a notification.</p>
 
 
 <h2>Notes</h2>

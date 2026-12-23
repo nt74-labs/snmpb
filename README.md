@@ -34,11 +34,10 @@ manager/browser: it does not implement an agent.
   duplicate OIDs from overlapping walks are collapsed into one row
 - Table view and agent discovery
 - Trap and inform reception on the standard ports, IPv4 and IPv6: v1, v2c, and
-  v3 traps at any security level (v3 *informs* are answered only when the
-  originator already knows SnmpB's engine ID — the receiver does not answer
-  engine-discovery probes). `Tools → Listen for Traps` stops and restarts the
-  listener, and a notification that cannot be decoded is shown with its reason
-  rather than dropped
+  v3 traps at any security level, plus v3 informs (the receiver answers RFC
+  5343 engine-discovery probes with its engine ID and time). `Tools -> Listen
+  for Traps` stops and restarts the listener, and a notification that cannot
+  be decoded is shown with its reason rather than dropped
 - Trap log export to CSV or JSON
 - Notification command hook: run a user command on each notification, with the
   notification JSON on standard input and no shell involved; one process at a

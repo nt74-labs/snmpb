@@ -115,6 +115,7 @@ private slots:
     void informIsAnsweredOnTheReceivedSession();
     void v3TrapArrivesWithItsSecurityFields();
     void v3InformIsAnsweredOnTheReceivedSession();
+    void v3InformDiscoversReceiverEngine();
     void cleanupTestCase();
 
 private:
@@ -511,6 +512,89 @@ void TestNetSnmpTrapReceive::v3InformIsAnsweredOnTheReceivedSession()
     QCOMPARE(sender.event.reqid, delivered.pdu.requestId);
 
     sender.Close();
+}
+
+void TestNetSnmpTrapReceive::v3InformDiscoversReceiverEngine()
+{
+    NetSnmpTrapReceiver receiver;
+    int notifications = 0;
+    QVERIFY(receiver.Listen({QStringLiteral("udp:0")}, TrapUsers(),
+                            [&](const EngineNotification &, void *)
+                            {
+                                notifications++;
+                            },
+                            nullptr, nullptr));
+    const auto ports = receiver.BoundPorts();
+    QCOMPARE(ports.size(), 1);
+
+    // RFC 5343 discovery probe: a noAuthNoPriv GET with an empty engine
+    // identity and the reportable flag (implied by GET). The receiver must
+    // answer with a REPORT carrying its engine ID and boots/time, without
+    // delivering the probe as a notification. Built directly because
+    // snmp_send on a normal v3 session runs the probe synchronously.
+    WireEvent event;
+    snmp_session probe;
+    snmp_sess_init(&probe);
+    probe.version = SNMP_VERSION_3;
+    const QByteArray peer =
+        QStringLiteral("127.0.0.1:%1").arg(ports.first()).toUtf8();
+    probe.peername = strdup(peer.constData());
+    probe.securityName = strdup("");
+    probe.securityNameLen = 0;
+    probe.securityLevel = SNMP_SEC_LEVEL_NOAUTH;
+    probe.securityModel = SNMP_SEC_MODEL_USM;
+    probe.contextName = strdup("");
+    probe.contextNameLen = 0;
+    probe.timeout = 1000000L;
+    probe.retries = 0;
+    probe.callback = &WireCallback;
+    probe.callback_magic = &event;
+
+    snmp_session *session = snmp_open(&probe);
+    free(probe.peername);
+    free(probe.securityName);
+    free(probe.contextName);
+    QVERIFY(session);
+
+    // Keep the raw probe asynchronous: snmp_open clears DONT_PROBE, and
+    // without the flag snmp_send would block in usm_discover_engineid.
+    session->flags |= SNMP_FLAGS_DONT_PROBE;
+
+    snmp_pdu *pdu = snmp_pdu_create(SNMP_MSG_GET);
+    QVERIFY(pdu);
+    pdu->version = SNMP_VERSION_3;
+    pdu->securityModel = SNMP_SEC_MODEL_USM;
+    pdu->securityLevel = SNMP_SEC_LEVEL_NOAUTH;
+    pdu->securityName = strdup("");
+    pdu->securityNameLen = 0;
+    pdu->contextName = strdup("");
+    pdu->contextNameLen = 0;
+
+    if (snmp_send(session, pdu) == 0)
+    {
+        const int err = session->s_snmp_errno;
+        snmp_free_pdu(pdu);
+        snmp_close(session);
+        QFAIL(qPrintable(QStringLiteral("snmp_send failed: %1")
+                             .arg(QString::fromLatin1(snmp_api_errstring(err)))));
+    }
+
+    QVERIFY2(PumpUntil([&] {
+                 return event.type != 0 || session->securityEngineIDLen > 0;
+             }, 3000),
+             "the receiver did not answer the discovery probe with a REPORT");
+    // The report callback runs twice: RECEIVED_MESSAGE, then SEC_ERROR
+    // after net-snmp has classified the REPORT. The last write wins.
+    QCOMPARE(event.op, NETSNMP_CALLBACK_OP_SEC_ERROR);
+    QCOMPARE(event.type, SNMP_MSG_REPORT);
+    QCOMPARE(notifications, 0);
+    QCOMPARE(QByteArray(reinterpret_cast<const char *>(
+                            session->securityEngineID),
+                        static_cast<int>(session->securityEngineIDLen)),
+             QByteArrayLiteral("\xff\x78\x00\x00\x01\x02"
+                               "\x03\x04\x05\x06"));
+
+    snmp_close(session);
 }
 
 void TestNetSnmpTrapReceive::cleanupTestCase()
