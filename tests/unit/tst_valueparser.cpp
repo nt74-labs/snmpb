@@ -79,6 +79,7 @@ private slots:
     void octetsRejectDisplayHintText();
     void bitsAcceptTheirNames();
     void bitsAcceptBitNumbers();
+    void bitsAcceptBracedSet();
     void bitsRejectUnknownNames();
     void bitsRejectHugeBitNumbers();
     void oidTakesDottedNumericOnly();
@@ -390,6 +391,27 @@ void TestValueParser::bitsAcceptBitNumbers()
     const Result result = Parse(Wire::Bits, QStringLiteral("bit0 3"), &type);
     QCOMPARE(result.form, Result::Form::Bytes);
     QCOMPARE(result.bytes, QByteArray("\x90", 1));
+}
+
+void TestValueParser::bitsAcceptBracedSet()
+{
+    FakeType type;
+    type.named = {{QStringLiteral("up"), 0},
+                  {QStringLiteral("down"), 3}};
+
+    const Result names = Parse(Wire::Bits, QStringLiteral("{up, 3}"), &type);
+    QCOMPARE(names.form, Result::Form::Bytes);
+    QCOMPARE(names.bytes, QByteArray("\x90", 1));
+
+    const Result numbers = Parse(Wire::Bits, QStringLiteral("{1, 3, 8}"),
+                                 nullptr);
+    QCOMPARE(numbers.form, Result::Form::Bytes);
+    QCOMPARE(numbers.bytes, QByteArray("\x50\x80", 2));
+
+    const Result empty = Parse(Wire::Bits, QStringLiteral("{}"), nullptr);
+    QCOMPARE(empty.form, Result::Form::Bytes);
+    QVERIFY(empty.bytes.isEmpty());
+    QVERIFY(empty.error.isEmpty());
 }
 
 void TestValueParser::bitsRejectUnknownNames()

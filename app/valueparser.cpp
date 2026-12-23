@@ -492,12 +492,18 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
         }
 
         // BITS also accepts the names this application renders,
-        // comma- or space-separated: labels, "bitN", or plain numbers.
+        // comma- or space-separated: labels, "bitN", or plain numbers,
+        // optionally wrapped in braces ({1, 3, 8}).
         if (syntax == Wire::Bits)
         {
+            QString bitText = text.trimmed();
+            const bool braced = bitText.startsWith(QLatin1Char('{')) &&
+                                bitText.endsWith(QLatin1Char('}'));
+            if (braced)
+                bitText = bitText.mid(1, bitText.size() - 2).trimmed();
             const QStringList parts =
-                text.split(QRegularExpression(QStringLiteral("[,\\s]+")),
-                           Qt::SkipEmptyParts);
+                bitText.split(QRegularExpression(QStringLiteral("[,\\s]+")),
+                              Qt::SkipEmptyParts);
 
             if (!parts.isEmpty())
             {
@@ -596,6 +602,12 @@ Result Parse(Wire syntax, const QString &text, const MibTypeInfo *type)
 
                 result.form = Form::Bytes;
                 result.bytes = bytes;
+                return result;
+            }
+            if (braced)
+            {
+                result.form = Form::Bytes;
+                result.bytes = QByteArray();
                 return result;
             }
         }
