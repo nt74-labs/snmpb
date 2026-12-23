@@ -41,6 +41,9 @@ public:
     void SetAddress();
     void SetAddress(QString a) {address = a;};
     QString GetAddress();
+    // Comma-separated addresses in one profile form an address group;
+    // single-address profiles return a one-element list.
+    QStringList GetAddresses() const;
     void SetPortNumber();
     QString GetPort();
     void SetTarget(QString a, QString p);

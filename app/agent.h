@@ -66,6 +66,18 @@ struct OperationContext
     QString walk_last_oid;  // continuation seed bookkeeping
     bool walk_last_valid = false;
 
+    // Address group state: one profile may carry several comma-separated
+    // addresses. The root operation cycles through them using groupTemplate
+    // (the first target's transport/TLS/USM settings) and groupRequest.
+    QStringList groupTargets;
+    int groupIndex = 0;
+    QString groupAgent;
+    QString groupPort;
+    SnmpB::EngineTarget groupTemplate;
+    SnmpB::EnginePdu groupRequest;
+    bool groupIsWalk = false;
+    bool groupIsSet = false;
+
     explicit OperationContext(Agent *a) : agent(a) {}
 };
 
@@ -436,6 +448,7 @@ private:
     // never resets what an older one still owns.
     std::vector<std::unique_ptr<OperationContext>> ops;
     OperationContext *NewOperation(int iswalk = 0);
+    bool ContinueGroup(OperationContext *ctx);
     void SnapshotResponseDelivered(SnmpB::EngineEvent event,
                                    const SnmpB::EnginePdu &pdu,
                                    const QString &detail, SnapshotContext *ctx);

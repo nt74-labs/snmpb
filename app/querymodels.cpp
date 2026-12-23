@@ -77,6 +77,8 @@ QVariant QueryResultModel::data(const QModelIndex &index, int role) const
             return entry.type.toHtmlEscaped();
         case StatusColumn:
             return entry.status.toHtmlEscaped();
+        case AgentColumn:
+            return entry.agent.toHtmlEscaped();
         case ValueColumn:
         {
             if (role != Qt::ToolTipRole)
@@ -169,6 +171,7 @@ QVariant QueryResultModel::headerData(int section, Qt::Orientation orientation,
     case TypeColumn:   return tr("Type");
     case StatusColumn: return tr("Status");
     case ValueColumn:  return tr("Value");
+    case AgentColumn:  return tr("Agent");
     default:           return QVariant();
     }
 }
@@ -199,9 +202,12 @@ int QueryResultModel::appendEntry(const QueryResultEntry &entry)
     QueryResultEntry normalised = entry;
     normalised.oid = normalizeOid(normalised.oid);
 
+    // The same OID from two group members is two rows, not a duplicate: the
+    // agent is part of the identity.
+    const QString key = normalised.agent + QLatin1Char('\n') + normalised.oid;
     const int existing = normalised.oid.isEmpty()
                              ? -1
-                             : m_rowByOid.value(normalised.oid, -1);
+                             : m_rowByOid.value(key, -1);
 
     if (existing >= 0)
     {
@@ -222,7 +228,7 @@ int QueryResultModel::appendEntry(const QueryResultEntry &entry)
     if (normalised.isError())
         m_errorCount++;
     if (!normalised.oid.isEmpty())
-        m_rowByOid.insert(normalised.oid, row);
+        m_rowByOid.insert(key, row);
     endInsertRows();
 
     return row;

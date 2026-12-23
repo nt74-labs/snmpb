@@ -370,7 +370,11 @@ SNMPv1 et v2c ne sont pas affectés ; les requêtes SNMPv3 échoueront tant que 
         <source>Snapshot failed.</source>
         <translation>Échec de l'instantané.</translation>
     </message>
-    </context>
+        <message>
+        <source>Could not send to %1: %2</source>
+        <translation>Impossible d'envoyer vers %1 : %2</translation>
+    </message>
+</context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -736,8 +740,8 @@ SNMPv1 et v2c ne sont pas affectés ; les requêtes SNMPv3 échoueront tant que 
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="257" />
-        <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net)</source>
-        <translation>Adresse IP, littéral IPv6 ([::1]) ou nom DNS (switch-01.example.net)</translation>
+        <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net); separate multiple addresses with commas for an address group</source>
+        <translation>Adresse IP, littéral IPv6 ([::1]) ou nom DNS (switch-01.example.net) ; séparez plusieurs adresses par des virgules pour un groupe d'adresses</translation>
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="464" />
@@ -5796,6 +5800,10 @@ Utilisez Ajouter pour choisir un répertoire ou saisissez le chemin complet (par
         <location filename="../querymodels.cpp" line="171" />
         <source>Value</source>
         <translation>Valeur</translation>
+    </message>
+    <message>
+        <source>Agent</source>
+        <translation>Agent</translation>
     </message>
 </context>
 <context>

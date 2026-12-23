@@ -22,6 +22,7 @@ private slots:
     void appendAddsRowPerBinding();
     void duplicateOidKeepsOneRow();
     void duplicateOidKeepsNewestValue();
+    void agentColumnSeparatesGroupRows();
     void emptyOidIsNeverMerged();
     void beginRunClearsPreviousResult();
 
@@ -121,6 +122,31 @@ void TestQueryModels::duplicateOidKeepsNewestValue()
     QCOMPARE(model.rowCount(), 1);
     QCOMPARE(model.data(model.index(0, QueryResultModel::ValueColumn)).toString(),
              QStringLiteral("2147483648"));
+}
+
+void TestQueryModels::agentColumnSeparatesGroupRows()
+{
+    QueryResultModel model;
+    QueryResultEntry first = entry("1.3.6.1.2.1.1.5.0", "sysName.0",
+                                   "DisplayString", "a");
+    first.agent = QStringLiteral("192.0.2.10/161");
+    QueryResultEntry second = first;
+    second.agent = QStringLiteral("192.0.2.11/161");
+    second.value = QStringLiteral("b");
+    model.appendEntry(first);
+    model.appendEntry(second);
+    QCOMPARE(model.rowCount(), 2);
+    QCOMPARE(model.duplicateCount(), 0);
+    QCOMPARE(model.data(model.index(0, QueryResultModel::AgentColumn)).toString(),
+             QStringLiteral("192.0.2.10/161"));
+    QCOMPARE(model.data(model.index(1, QueryResultModel::AgentColumn)).toString(),
+             QStringLiteral("192.0.2.11/161"));
+    QCOMPARE(model.headerData(QueryResultModel::AgentColumn,
+                              Qt::Horizontal).toString(),
+             QStringLiteral("Agent"));
+    model.appendEntry(first);
+    QCOMPARE(model.rowCount(), 2);
+    QCOMPARE(model.duplicateCount(), 1);
 }
 
 void TestQueryModels::emptyOidIsNeverMerged()

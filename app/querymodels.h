@@ -54,6 +54,10 @@ struct QueryResultEntry
     // exception or the PDU error that applies to it.
     QString status;
 
+    // Address group target that produced this row; empty for the historical
+    // single-target callers.
+    QString agent;
+
     // The value before elision (the cell shows `value`), its exact scalar,
     // the object's UNITS and the multi-line block the inspector shows. Keeping
     // all four means a copy, a sort and a "what were the bytes?" question do
@@ -132,6 +136,7 @@ public:
         TypeColumn,         // MIB type or wire syntax
         StatusColumn,       // exception / error, empty when normal
         ValueColumn,
+        AgentColumn,        // address group target, empty for single-target reads
         ColumnCount
     };
 

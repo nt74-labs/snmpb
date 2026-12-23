@@ -370,7 +370,11 @@ SNMPv1 и v2c не затронуты; запросы SNMPv3 будут заве
         <source>Snapshot failed.</source>
         <translation>Ошибка создания снимка.</translation>
     </message>
-    </context>
+        <message>
+        <source>Could not send to %1: %2</source>
+        <translation>Не удалось отправить в %1: %2</translation>
+    </message>
+</context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -736,8 +740,8 @@ SNMPv1 и v2c не затронуты; запросы SNMPv3 будут заве
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="257" />
-        <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net)</source>
-        <translation>IP-адрес, IPv6-литерал ([::1]) или DNS-имя (switch-01.example.net)</translation>
+        <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net); separate multiple addresses with commas for an address group</source>
+        <translation>IP-адрес, IPv6-литерал ([::1]) или DNS-имя (switch-01.example.net); разделяйте несколько адресов запятыми для группы адресов</translation>
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="464" />
@@ -5808,6 +5812,10 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <location filename="../querymodels.cpp" line="171" />
         <source>Value</source>
         <translation>Значение</translation>
+    </message>
+    <message>
+        <source>Agent</source>
+        <translation>Агент</translation>
     </message>
 </context>
 <context>

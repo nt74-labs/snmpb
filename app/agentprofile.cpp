@@ -251,11 +251,12 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     // message that names the profile -- a live validator cannot say "this name
     // does not resolve" without doing a DNS lookup on every keystroke.
     ap.Address->setValidator(new QRegularExpressionValidator(
-        QRegularExpression(QStringLiteral("^[A-Za-z0-9_.:%\\[\\]-]*$")),
+        QRegularExpression(QStringLiteral("^[A-Za-z0-9_.:%\\[\\] ,-]*$")),
         ap.Address));
     ap.Address->setToolTip(
         tr("IP address, IPv6 literal ([::1]), or DNS name "
-           "(switch-01.example.net)"));
+           "(switch-01.example.net); separate multiple addresses with "
+           "commas for an address group"));
     // The port is numeric by definition: catch a typo while typing instead
     // of at accept (the full 1..65535 check still runs on accept, and
     // privileged ports stay allowed -- binding them is the OS's business).
@@ -1026,17 +1027,21 @@ bool AgentProfileManager::ValidateProfiles(QString *error) const
                                  : profile->GetName();
 
         // A blank address is a template profile: allowed, just not queryable.
-        // A non-blank one must be something this machine can actually reach.
+        // A non-blank one must be something this machine can actually reach;
+        // a comma-separated group checks every member.
         const QString address = profile->GetAddress().trimmed();
         if (address.isEmpty())
             continue;
 
-        const QString problem = NetAddress::DescribeProblem(address);
-        if (!problem.isEmpty())
+        for (const QString &member : profile->GetAddresses())
         {
-            *error = tr("Profile \"%1\" cannot be used yet:\n\n%2")
-                         .arg(name, problem);
-            return false;
+            const QString problem = NetAddress::DescribeProblem(member);
+            if (!problem.isEmpty())
+            {
+                *error = tr("Profile \"%1\" cannot be used yet:\n\n%2")
+                             .arg(name, problem);
+                return false;
+            }
         }
 
         if (!NetAddress::IsValidPort(profile->GetPort()))
@@ -1382,12 +1387,35 @@ void AgentProfile::SetProfileName()
 
 void AgentProfile::SetAddress()
 {
-    address = NetAddress::Normalized(ap->Address->text());
+    QStringList cleaned;
+    for (const QString &part : ap->Address->text().split(QLatin1Char(','),
+                                                         Qt::SkipEmptyParts))
+    {
+        const QString trimmed = part.trimmed();
+        if (!trimmed.isEmpty())
+            cleaned << NetAddress::Normalized(trimmed);
+    }
+    address = cleaned.join(QStringLiteral(", "));
+    ap->Address->setText(address);
 }
 
 QString AgentProfile::GetAddress()
 {
     return address;
+}
+
+QStringList AgentProfile::GetAddresses() const
+{
+    QStringList result;
+    for (const QString &part : address.split(QLatin1Char(','), Qt::SkipEmptyParts))
+    {
+        const QString trimmed = part.trimmed();
+        if (!trimmed.isEmpty())
+            result << trimmed;
+    }
+    if (result.isEmpty())
+        result << QString();
+    return result;
 }
 
 void AgentProfile::SetPortNumber()

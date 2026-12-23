@@ -370,7 +370,11 @@ SNMPv1 och v2c påverkas inte; SNMPv3-förfrågningar misslyckas tills detta har
         <source>Snapshot failed.</source>
         <translation>Ögonblicksbilden misslyckades.</translation>
     </message>
-    </context>
+        <message>
+        <source>Could not send to %1: %2</source>
+        <translation>Kunde inte skicka till %1: %2</translation>
+    </message>
+</context>
 <context>
     <name>AgentProfile</name>
     <message>
@@ -736,8 +740,8 @@ SNMPv1 och v2c påverkas inte; SNMPv3-förfrågningar misslyckas tills detta har
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="257" />
-        <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net)</source>
-        <translation>IP-adress, IPv6-literal ([::1]) eller DNS-namn (switch-01.example.net)</translation>
+        <source>IP address, IPv6 literal ([::1]), or DNS name (switch-01.example.net); separate multiple addresses with commas for an address group</source>
+        <translation>IP-adress, IPv6-literal ([::1]) eller DNS-namn (switch-01.example.net); separera flera adresser med kommatecken för en adressgrupp</translation>
     </message>
     <message>
         <location filename="../agentprofile.cpp" line="464" />
@@ -5796,6 +5800,10 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
         <location filename="../querymodels.cpp" line="171" />
         <source>Value</source>
         <translation>Värde</translation>
+    </message>
+    <message>
+        <source>Agent</source>
+        <translation>Agent</translation>
     </message>
 </context>
 <context>

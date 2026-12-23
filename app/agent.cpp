@@ -820,7 +820,7 @@ bool Agent::SetupSingle(AgentProfile *ap, int proto, const QString &oid,
 
     // The profile mapped onto the engine-neutral target: the wire fields
     // only, the adapter builds its own objects from them.
-    target->addressText = NetAddress::Normalized(ap->GetAddress()) +
+    target->addressText = NetAddress::Normalized(ap->GetAddresses().value(0)) +
                           QLatin1Char('/') + ap->GetPort().trimmed();
     target->version = (proto == kProtoV3) ? SnmpB::EngineVersion::V3
                       : ((proto == kProtoV2c) ? SnmpB::EngineVersion::V2c
@@ -1458,7 +1458,9 @@ void Agent::AsyncCallbackSetEngine(SnmpB::EngineEvent event,
         else if (vb_error == 0x81)   // noSuchInstance
             last_error = tr("No Such Instance");
 
-        results->appendEntry(MakeResultEntry(vb, last_error));
+        QueryResultEntry entry = MakeResultEntry(vb, last_error);
+        entry.agent = ctx->groupAgent;
+        results->appendEntry(entry);
 
         if (!last_error.isEmpty())
             break;
@@ -1469,6 +1471,8 @@ void Agent::AsyncCallbackSetEngine(SnmpB::EngineEvent event,
     else
         results->setStatus(tr("Set failed: %1").arg(last_error), true);
 
+    if (!stop && last_error.isEmpty() && ContinueGroup(ctx))
+        return;
 cleanup:
     CleanupOperation(ctx);
 }
@@ -1574,7 +1578,8 @@ bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
                                               : tr("group"));
             }
         }
-        const QueryResultEntry entry = MakeResultEntry(vb, errorText);
+        QueryResultEntry entry = MakeResultEntry(vb, errorText);
+        entry.agent = ctx->groupAgent;
         results->appendEntry(entry);
 
         // An exception on a resolvable varbind ends the operation: for a walk
@@ -1653,6 +1658,8 @@ end:
         if (!results->statusIsError())
             results->setStatus(summary);
     }
+    if (!stop && !results->statusIsError() && ContinueGroup(ctx))
+        return false;
 cleanup:
     CleanupOperation(ctx);
     return false;
@@ -1837,6 +1844,16 @@ void Agent::WalkFrom(const QString& oid)
     ctx->timeout = qMax(1, target.timeout);
     ctx->retries = qMax(0, target.retries);
     ctx->policy = s->MibModuleObj()->LoadingPolicy();
+    AgentProfile *groupProfile = s->APManagerObj()->GetAgentProfile(
+        s->MainUI()->AgentProfile->currentText());
+    if (groupProfile)
+    {
+        ctx->groupTargets = groupProfile->GetAddresses();
+        ctx->groupPort = groupProfile->GetPort().trimmed();
+        ctx->groupTemplate = target;
+        ctx->groupAgent = target.addressText;
+        ctx->groupIsWalk = true;
+    }
     s->MibModuleObj()->SetLoadingPolicy(MibModule::AutomaticLoadingPolicy::None);
 
     // No mid-walk MIB loading: LoadBestModule() would put a modal question in
@@ -1867,6 +1884,7 @@ void Agent::WalkFrom(const QString& oid)
     SnmpB::EngineVb seed;
     seed.oid = oid;
     request.vbs.push_back(std::move(seed));
+    ctx->groupRequest = request;
 
     QString send_error;
     const bool queued = engine->SendAsync(request,
@@ -2016,6 +2034,17 @@ void Agent::SendRequest(const QString &oid,
     stop = false;
 
     SnmpB::EnginePdu request = MakeRequestPdu(op, request_oid, vbs);
+    AgentProfile *groupProfile = s->APManagerObj()->GetAgentProfile(
+        s->MainUI()->AgentProfile->currentText());
+    if (groupProfile)
+    {
+        ctx->groupTargets = groupProfile->GetAddresses();
+        ctx->groupPort = groupProfile->GetPort().trimmed();
+        ctx->groupTemplate = target;
+        ctx->groupAgent = target.addressText;
+        ctx->groupIsSet = (op == SnmpOp::Set);
+    }
+    ctx->groupRequest = request;
 
     QString send_error;
     const bool queued = engine->SendAsync(request,
@@ -2363,6 +2392,58 @@ void Agent::FinishSnapshot(SnapshotContext *ctx)
     emit SnapshotFinished(ok);
 }
 
+bool Agent::ContinueGroup(OperationContext *ctx)
+{
+    if (ctx->groupTargets.size() <= 1 ||
+        ctx->groupIndex + 1 >= ctx->groupTargets.size() || stop)
+        return false;
+
+    const int next = ctx->groupIndex + 1;
+    SnmpB::EngineTarget target = ctx->groupTemplate;
+    target.addressText = NetAddress::Normalized(ctx->groupTargets.at(next)) +
+                         QLatin1Char('/') + ctx->groupPort;
+    QString openError;
+    if (!engine->Open(target, &openError))
+    {
+        s->MainUI()->Query->results()->setStatus(
+            tr("Could not open %1: %2").arg(target.addressText, openError),
+            true);
+        return false;
+    }
+    ctx->groupIndex = next;
+    ctx->groupAgent = target.addressText;
+    ctx->requests = 0;
+    ctx->objects = 0;
+    ctx->walk_last_oid = ctx->root;
+    ctx->walk_last_valid = true;
+    ctx->progress_ms = 0;
+    ctx->started_ms = 0;
+
+    QString sendError;
+    const bool queued = engine->SendAsync(ctx->groupRequest,
+        [this](SnmpB::EngineEvent event, const SnmpB::EnginePdu &pdu,
+               const QString &detail, void *cbdata)
+        {
+            OperationContext *context = static_cast<OperationContext *>(cbdata);
+            if (context->groupIsWalk)
+                EngineResponseDelivered(event, pdu, detail, context);
+            else if (context->groupIsSet)
+                AsyncCallbackSetEngine(event, pdu, detail, context);
+            else
+                AsyncCallbackEngine(event, pdu, detail, context);
+        },
+        ctx, &sendError);
+    if (!queued)
+    {
+        s->MainUI()->Query->results()->setStatus(
+            tr("Could not send to %1: %2").arg(target.addressText, sendError),
+            true);
+        return false;
+    }
+    engine->RearmPump();
+    return true;
+}
+
 // The table view is a staged asynchronous walk (12.4 step 4c): each round
 // is one request whose callback comes back through the pump, so the UI
 // repaints and Stop works while a large or slow table fills. The machine
@@ -2459,6 +2540,15 @@ void Agent::TableViewFrom(const QString& oid)
         ? kProtoV3
         : target.version == SnmpB::EngineVersion::V2c ? kProtoV2c
                                                       : kProtoV1;
+    AgentProfile *groupProfile = s->APManagerObj()->GetAgentProfile(
+        s->MainUI()->AgentProfile->currentText());
+    if (groupProfile)
+    {
+        ctx->groupTargets = groupProfile->GetAddresses();
+        ctx->groupPort = groupProfile->GetPort().trimmed();
+        ctx->groupTemplate = target;
+        ctx->groupAgent = target.addressText;
+    }
     // No mid-walk MIB loading, same as a walk: a modal question must not
     // appear between the rounds of a running table.
     ctx->policy = s->MibModuleObj()->LoadingPolicy();
@@ -2821,8 +2911,13 @@ void Agent::AsyncCallbackTableEngine(SnmpB::EngineEvent event,
     }
 
 row_done:
-    table->appendRow(ctx->instance, ctx->cells, ctx->raws,
-                     ctx->cell_oids, ctx->cell_syntaxes, ctx->cell_raw);
+    {
+        const QString instanceLabel = ctx->groupTargets.size() > 1
+            ? ctx->groupAgent + QStringLiteral(" / ") + ctx->instance
+            : ctx->instance;
+        table->appendRow(instanceLabel, ctx->cells, ctx->raws,
+                         ctx->cell_oids, ctx->cell_syntaxes, ctx->cell_raw);
+    }
     ctx->rows++;
     /* Rows arrive one at a time here, so the count is the honest measure of
      * how far a large table has got. Same status line, same busy bar. */
@@ -2866,6 +2961,43 @@ stopped:
                          .arg(ctx->requests).arg(ctx->rows));
 
 tail:
+    if (!stop && ctx->stop_reason.isEmpty() &&
+        ctx->groupTargets.size() > 1 &&
+        ctx->groupIndex + 1 < ctx->groupTargets.size())
+    {
+        const int next = ctx->groupIndex + 1;
+        SnmpB::EngineTarget target = ctx->groupTemplate;
+        target.addressText = NetAddress::Normalized(ctx->groupTargets.at(next)) +
+                             QLatin1Char('/') + ctx->groupPort;
+        QString openError;
+        if (engine->Open(target, &openError))
+        {
+            ctx->groupIndex = next;
+            ctx->groupAgent = target.addressText;
+            ctx->state = TableWalkContext::State::Locator;
+            ctx->scope.clear();
+            ctx->row_seed = ctx->row_entry;
+            ctx->instance.clear();
+            ctx->cells.clear();
+            ctx->raws.clear();
+            ctx->cell_oids.clear();
+            ctx->cell_syntaxes.clear();
+            ctx->cell_raw.clear();
+            ctx->cell_i = 0;
+            ctx->requests = 0;
+            ctx->stop_reason.clear();
+            SnmpB::EnginePdu request;
+            request.type = SnmpB::EnginePduType::GetNext;
+            SnmpB::EngineVb seed;
+            seed.oid = ctx->row_entry;
+            request.vbs.push_back(std::move(seed));
+            if (ContinueTable(ctx, request, "the group locator request"))
+                return;
+        }
+        ctx->stop_reason = tr("Could not open %1: %2")
+                               .arg(target.addressText, openError);
+        table->setStatus(ctx->stop_reason, true);
+    }
     // The loading policy goes back whatever happened; the walk is over and
     // no callback will come for this context.
     s->MibModuleObj()->SetLoadingPolicy(ctx->policy);
