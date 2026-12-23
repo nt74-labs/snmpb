@@ -6,13 +6,13 @@
 </head>
 <body>
 <h1>The agent simulator</h1>
-<p class="purpose">A small read-only SNMP agent built into the
+<p class="purpose">A small SNMPv1/v2c agent built into the
 application, so you can try requests, transports and error handling
 against a well-behaved but mischievous target without touching a real
-device. It answers GET, GETNEXT and GETBULK for SNMPv1 and SNMPv2c over
-UDP, TCP and TLS, can be told to answer slowly, drop requests or
-truncate answers, and can send trap and inform notifications to a
-receiver of your choosing.</p>
+device. It answers GET, GETNEXT and GETBULK, accepts SET for
+sysContact.0 and sysLocation.0, runs over UDP, TCP and TLS, can be told
+to answer slowly, drop requests or truncate answers, and can send trap
+and inform notifications to a receiver of your choosing.</p>
 
 <p><img src="images/AgentSimulatorDialog.png" alt="The agent simulator dialog listening on its transports"></p>
 

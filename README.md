@@ -46,9 +46,10 @@ manager/browser: it does not implement an agent.
   and generic webhooks
 - MIB library groups modules by folder and can scan subfolders recursively
 - USM user management (VACM is agent-side and deliberately out of scope)
-- An agent simulator under <em>Tools</em>: a read-only SNMPv1/v2c responder
-  (Get, GetNext, GetBulk against a fixture table) with fault knobs —
-  delayed, dropped or truncated answers — and per-transport UDP, TCP and
+- An agent simulator under <em>Tools</em>: an SNMPv1/v2c responder (Get,
+  GetNext, GetBulk and SET against a fixture table; sysContact.0 and
+  sysLocation.0 are writable) with fault knobs - delayed, dropped or
+  truncated answers - trap-on-GET/SET hooks, and per-transport UDP, TCP and
   TLS listeners with a configurable server identity. It exists so the
   manager can be exercised against a peer that misbehaves on purpose
 
