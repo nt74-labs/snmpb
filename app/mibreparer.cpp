@@ -62,8 +62,31 @@ Result RepairText(const QString &input)
             comment = line.mid(commentStart);
 
         bool commentChanged = false;
+        bool nestedCommentChanged = false;
         if (hasComment)
         {
+            // A nested opener such as "-- -- text" is a line comment to
+            // net-snmp only until the second "--"; flatten that second opener
+            // so the rest of the line stays a comment.
+            int pos = 0;
+            while (pos < comment.size() &&
+                   (comment.at(pos) == QLatin1Char(' ') ||
+                    comment.at(pos) == QLatin1Char('\t')))
+                ++pos;
+            if (comment.mid(pos, 2) == QLatin1String("--"))
+            {
+                int next = pos + 2;
+                while (next < comment.size() &&
+                       (comment.at(next) == QLatin1Char(' ') ||
+                        comment.at(next) == QLatin1Char('\t')))
+                    ++next;
+                if (comment.mid(next, 2) == QLatin1String("--"))
+                {
+                    comment.replace(next, 2, QStringLiteral("- -"));
+                    nestedCommentChanged = true;
+                    commentChanged = true;
+                }
+            }
             QString repairedComment;
             for (int i = 0; i < comment.size();)
             {
@@ -96,7 +119,12 @@ Result RepairText(const QString &input)
                 "MibRepair",
                 "Line %1: underscores in identifiers replaced with hyphens")
                 .arg(lineIndex + 1);
-        if (commentChanged)
+        if (nestedCommentChanged)
+            result.changes << QCoreApplication::translate(
+                "MibRepair",
+                "Line %1: nested comment opener flattened")
+                .arg(lineIndex + 1);
+        if (commentChanged && !nestedCommentChanged)
             result.changes << QCoreApplication::translate(
                 "MibRepair",
                 "Line %1: odd comment dash run made even")

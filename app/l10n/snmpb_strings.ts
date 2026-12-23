@@ -3729,7 +3729,7 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
+        <source>Repair underscores, odd comment dashes and nested comment openers in a copy of the selected MIB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7012,6 +7012,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     </message>
     <message>
         <source>Line %1: odd comment dash run made even</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line %1: nested comment opener flattened</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

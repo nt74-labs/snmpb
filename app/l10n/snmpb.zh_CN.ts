@@ -3759,8 +3759,8 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <translation>修复…</translation>
     </message>
     <message>
-        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
-        <translation>在所选 MIB 的副本中修复标识符下划线和注释中的奇数连字符</translation>
+        <source>Repair underscores, odd comment dashes and nested comment openers in a copy of the selected MIB</source>
+        <translation>在所选 MIB 的副本中修复下划线、注释中的奇数连字符和嵌套注释开头</translation>
     </message>
     <message>
         <source>Loaded (repaired)</source>
@@ -7056,6 +7056,10 @@ SnmpB 退出时，配置文件、MIB 路径和窗口布局将丢失。请修复�
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>第 %1 行：注释中奇数个连续连字符已补齐为偶数</translation>
+    </message>
+    <message>
+        <source>Line %1: nested comment opener flattened</source>
+        <translation>第 %1 行：嵌套注释开头已扁平化</translation>
     </message>
 </context>
 <context>

@@ -3770,8 +3770,8 @@ Utilisez Décharger pour cesser de compiler un module, ou importez-en une copie 
         <translation>Réparer…</translation>
     </message>
     <message>
-        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
-        <translation>Réparer les traits de soulignement et les suites impaires de tirets dans les commentaires sur une copie du MIB sélectionné</translation>
+        <source>Repair underscores, odd comment dashes and nested comment openers in a copy of the selected MIB</source>
+        <translation>Réparer les traits de soulignement, les suites impaires de tirets et les ouvertures de commentaires imbriqués sur une copie du MIB sélectionné</translation>
     </message>
     <message>
         <source>Loaded (repaired)</source>
@@ -7068,6 +7068,10 @@ Les profils, chemins MIB et la disposition de la fenêtre seront perdus à la fe
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Ligne %1 : suite impaire de tirets dans un commentaire rendue paire</translation>
+    </message>
+    <message>
+        <source>Line %1: nested comment opener flattened</source>
+        <translation>Ligne %1 : ouverture de commentaire imbriqué aplatie</translation>
     </message>
 </context>
 <context>

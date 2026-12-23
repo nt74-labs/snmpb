@@ -3770,8 +3770,8 @@ Use Descarregar para parar de compilar um módulo, ou Importar uma cópia -- um 
         <translation>Reparar…</translation>
     </message>
     <message>
-        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
-        <translation>Reparar sublinhados e sequências ímpares de hífenes em comentários numa cópia do MIB selecionado</translation>
+        <source>Repair underscores, odd comment dashes and nested comment openers in a copy of the selected MIB</source>
+        <translation>Reparar sublinhados, sequências ímpares de hífenes e aberturas de comentários aninhados numa cópia do MIB selecionado</translation>
     </message>
     <message>
         <source>Loaded (repaired)</source>
@@ -7068,6 +7068,10 @@ Os perfis, os caminhos de MIB e a disposição da janela serão perdidos quando 
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Linha %1: sequência ímpar de hífenes em comentário tornada par</translation>
+    </message>
+    <message>
+        <source>Line %1: nested comment opener flattened</source>
+        <translation>Linha %1: abertura de comentário aninhado simplificada</translation>
     </message>
 </context>
 <context>

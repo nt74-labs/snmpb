@@ -14,6 +14,7 @@ private slots:
     void underscoresAreReplacedOutsideStrings();
     void leavesQuotedTextAndCommentsAlone();
     void unchangedTextReportsNoChanges();
+    void nestedCommentOpenerIsFlattened();
 };
 
 void TestMibRepair::oddCommentDashesAreMadeEven()
@@ -54,6 +55,16 @@ void TestMibRepair::unchangedTextReportsNoChanges()
     const MibRepair::Result result = MibRepair::RepairText(text);
     QVERIFY(result.changes.isEmpty());
     QCOMPARE(result.text, text);
+}
+
+void TestMibRepair::nestedCommentOpenerIsFlattened()
+{
+    const MibRepair::Result result = MibRepair::RepairText(
+        QStringLiteral(" -- -- a nested comment not supported when compiling MIB file\n"));
+    QCOMPARE(result.changes.size(), 1);
+    QVERIFY(result.changes.first().contains(QStringLiteral("nested")));
+    QCOMPARE(result.text,
+             QStringLiteral(" -- - - a nested comment not supported when compiling MIB file\n"));
 }
 
 QTEST_APPLESS_MAIN(TestMibRepair)

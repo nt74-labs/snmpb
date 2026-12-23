@@ -3770,8 +3770,8 @@ Usa Scarica per interrompere la compilazione di un modulo, oppure Importa una co
         <translation>Ripara…</translation>
     </message>
     <message>
-        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
-        <translation>Ripara underscore e sequenze dispari di trattini nei commenti su una copia del MIB selezionato</translation>
+        <source>Repair underscores, odd comment dashes and nested comment openers in a copy of the selected MIB</source>
+        <translation>Ripara underscore, sequenze dispari di trattini e aperture di commenti annidati su una copia del MIB selezionato</translation>
     </message>
     <message>
         <source>Loaded (repaired)</source>
@@ -7068,6 +7068,10 @@ I profili, i percorsi MIB e il layout della finestra andranno persi alla chiusur
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Riga %1: sequenza dispari di trattini nel commento resa pari</translation>
+    </message>
+    <message>
+        <source>Line %1: nested comment opener flattened</source>
+        <translation>Riga %1: apertura di commento annidato appiattita</translation>
     </message>
 </context>
 <context>

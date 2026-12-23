@@ -3781,8 +3781,8 @@ Use Unload to stop compiling a module, or Import a copy -- a file in your collec
         <translation>Исправить…</translation>
     </message>
     <message>
-        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
-        <translation>Исправить подчёркивания и нечётные последовательности дефисов в комментариях в копии выбранного MIB</translation>
+        <source>Repair underscores, odd comment dashes and nested comment openers in a copy of the selected MIB</source>
+        <translation>Исправить подчёркивания, нечётные последовательности дефисов и вложенные открывающие комментарии в копии выбранного MIB</translation>
     </message>
     <message>
         <source>Loaded (repaired)</source>
@@ -7080,6 +7080,10 @@ Profiles, MIB paths and the window layout will be lost when SnmpB exits. Fix the
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Строка %1: нечётная последовательность дефисов в комментарии выровнена</translation>
+    </message>
+    <message>
+        <source>Line %1: nested comment opener flattened</source>
+        <translation>Строка %1: вложенное начало комментария заменено</translation>
     </message>
 </context>
 <context>

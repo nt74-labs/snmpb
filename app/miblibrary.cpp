@@ -166,8 +166,8 @@ void MibLibrary::BuildUi()
     editButton = new QPushButton(tr("Edit"), this);
     editButton->setToolTip(tr("Open the module's file in the MIB editor"));
     repairButton = new QPushButton(tr("Repair…"), this);
-    repairButton->setToolTip(tr("Repair underscores and odd comment dash runs "
-                                "in a copy of the selected MIB"));
+    repairButton->setToolTip(tr("Repair underscores, odd comment dashes and nested comment "
+                                "openers in a copy of the selected MIB"));
     // "Show in Folder" (the browser/industry wording): the action opens
     // the containing directory in the system file manager -- it does not
     // select the file, so "Reveal" would promise more than it does.

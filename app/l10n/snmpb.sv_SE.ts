@@ -3770,8 +3770,8 @@ Använd Ladda ur för att sluta kompilera en modul, eller Importera en kopia -- 
         <translation>Reparera…</translation>
     </message>
     <message>
-        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
-        <translation>Reparera understreck och udda strecksekvenser i kommentarer i en kopia av den valda MIB:en</translation>
+        <source>Repair underscores, odd comment dashes and nested comment openers in a copy of the selected MIB</source>
+        <translation>Reparera understreck, udda strecksekvenser och nästlade kommentarsöppningar i en kopia av den valda MIB:en</translation>
     </message>
     <message>
         <source>Loaded (repaired)</source>
@@ -7068,6 +7068,10 @@ Profiler, MIB-sökvägar och fönsterlayouten går förlorade när SnmpB avsluta
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Rad %1: udda strecksekvens i kommentar jämnad ut</translation>
+    </message>
+    <message>
+        <source>Line %1: nested comment opener flattened</source>
+        <translation>Rad %1: nästlad kommentarsöppning förenklad</translation>
     </message>
 </context>
 <context>

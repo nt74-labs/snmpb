@@ -3770,8 +3770,8 @@ Use Descargar para dejar de compilar un módulo, o Importar una copia: un archiv
         <translation>Reparar…</translation>
     </message>
     <message>
-        <source>Repair underscores and odd comment dash runs in a copy of the selected MIB</source>
-        <translation>Reparar guiones bajos y secuencias impares de guiones en comentarios en una copia del MIB seleccionado</translation>
+        <source>Repair underscores, odd comment dashes and nested comment openers in a copy of the selected MIB</source>
+        <translation>Reparar guiones bajos, secuencias impares de guiones y aperturas de comentarios anidados en una copia del MIB seleccionado</translation>
     </message>
     <message>
         <source>Loaded (repaired)</source>
@@ -7068,6 +7068,10 @@ Los perfiles, las rutas de MIB y la disposición de la ventana se perderán al s
     <message>
         <source>Line %1: odd comment dash run made even</source>
         <translation>Línea %1: secuencia impar de guiones en comentario igualada</translation>
+    </message>
+    <message>
+        <source>Line %1: nested comment opener flattened</source>
+        <translation>Línea %1: apertura de comentario anidado simplificada</translation>
     </message>
 </context>
 <context>
