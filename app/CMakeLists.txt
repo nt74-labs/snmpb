@@ -502,6 +502,8 @@ if(TARGET Qt6::lupdate)
         endif()
         file(GLOB SNMPB_QTBASE_QM
             "${Qt6_DIR}/../../../translations/qtbase_${SNMPB_QTLANG}.qm"
+            # Homebrew keg layout: translations live under share/qt/translations
+            "${Qt6_DIR}/../../../share/qt/translations/qtbase_${SNMPB_QTLANG}.qm"
             "/usr/share/qt6/translations/qtbase_${SNMPB_QTLANG}.qm"
             "/usr/lib64/qt6/translations/qtbase_${SNMPB_QTLANG}.qm")
         if(SNMPB_QTBASE_QM)
