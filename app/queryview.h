@@ -115,6 +115,10 @@ private slots:
     // Double-click on a result row: the one-row inspector.
     void showDetails(const QModelIndex &index);
 
+    // Up/Down/Home/End arriving from the open detail window move the
+    // current result row in visible order.
+    void stepDetail(int delta);
+
 private:
     QTableView *currentView() const;
     QueryFilterProxy *currentProxy() const;

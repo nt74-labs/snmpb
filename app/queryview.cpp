@@ -289,10 +289,20 @@ QueryView::QueryView(QWidget *parent)
                 if (!source.isValid())
                     return;
                 emit oidSelected(m_results->entryAt(source.row()).oid);
+                // A plain click while the detail window is open moves it
+                // in place, without raising it away from the table.
+                if (m_detail && m_detail->isVisible())
+                    m_detail->showEntry(m_results->entryAt(source.row()), false);
             });
 
     connect(m_results, &QueryModelBase::statusChanged,
             this, &QueryView::statusChanged);
+    // A fresh result set invalidates whatever the detail window shows.
+    connect(m_results, &QAbstractItemModel::modelReset,
+            this, [this]() {
+                if (m_detail)
+                    m_detail->hide();
+            });
     connect(m_table, &QueryModelBase::statusChanged,
             this, &QueryView::statusChanged);
     connect(m_results, &QueryModelBase::progressChanged,
@@ -529,6 +539,8 @@ void QueryView::ensureDetailDialog()
             this, &QueryView::tableRequested);
     connect(m_detail, &QueryDetailDialog::setValueRequested,
             this, &QueryView::setValueRequested);
+    connect(m_detail, &QueryDetailDialog::stepRequested,
+            this, &QueryView::stepDetail);
 }
 
 void QueryView::showDetails(const QModelIndex &index)
@@ -542,6 +554,30 @@ void QueryView::showDetails(const QModelIndex &index)
 
     ensureDetailDialog();
     m_detail->showEntry(m_results->entryAt(source.row()));
+}
+
+void QueryView::stepDetail(int delta)
+{
+    // The detail window is a lens onto the result rows: stepping moves the
+    // table's current row, and the currentRowChanged hook rebinds the
+    // window through the same path as a mouse click. Focus stays in the
+    // detail window.
+    if (!m_detail || !m_detail->isVisible())
+        return;
+    const int rows = m_results_proxy->rowCount();
+    if (rows <= 0)
+        return;
+    const QModelIndex current = m_results_view->currentIndex();
+    const int target =
+        (delta == QueryDetailDialog::StepFirst) ? 0
+        : (delta == QueryDetailDialog::StepLast) ? (rows - 1)
+        : qBound(0, current.row() + delta, rows - 1);
+    if (target == current.row() && current.isValid())
+        return;
+    const QModelIndex index = m_results_proxy->index(target, 0);
+    m_results_view->selectionModel()->setCurrentIndex(
+        index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    m_results_view->scrollTo(index, QAbstractItemView::PositionAtCenter);
 }
 
 void QueryView::resizeTableColumns()

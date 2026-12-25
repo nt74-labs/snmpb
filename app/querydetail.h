@@ -33,10 +33,12 @@
 #define QUERYDETAIL_H
 
 #include <QDialog>
+#include <climits>
 
 #include "querymodels.h"
 
 class QCheckBox;
+class QKeyEvent;
 class QLabel;
 class QPushButton;
 class QTextEdit;
@@ -48,16 +50,31 @@ class QueryDetailDialog : public QDialog
 
 public:
     explicit QueryDetailDialog(QWidget *parent = nullptr);
+    ~QueryDetailDialog() override;
 
-    // Fills the window and shows it. The caller keeps ownership.
-    void showEntry(const QueryResultEntry &entry);
+    // Step deltas the key handler emits for Home/End; +/-1 are row steps.
+    static constexpr int StepFirst = INT_MIN;
+    static constexpr int StepLast  = INT_MAX;
+
+    // Fills the window. `present` shows and raises it; without it the
+    // content refreshes in place for a row click while it is open, so the
+    // results table keeps focus during a scan.
+    void showEntry(const QueryResultEntry &entry, bool present = true);
 
 protected:
+    // Up/Down/Home/End walk the result list while the window keeps focus.
+    // The application-level event filter below grabs them before any
+    // focused child (buttons eat Down for their own navigation, text
+    // areas scroll), so the keys work from anywhere inside the window.
+    void keyPressEvent(QKeyEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 signals:
     void getRequested(const QString &oid);
     void getNextRequested(const QString &oid);
     void walkRequested(const QString &oid);
     void tableRequested(const QString &oid);
+    void stepRequested(int delta);
     void setValueRequested(const QString &oid, int syntax,
                            const QString &value);
 

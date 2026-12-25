@@ -10,12 +10,14 @@
 #include "valueformatter.h"
 #include "windowpolicy.h"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QClipboard>
 #include <QFontDatabase>
 #include <QFrame>
 #include <QGridLayout>
 #include <QGuiApplication>
+#include <QKeyEvent>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -55,7 +57,12 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     setObjectName(QStringLiteral("QueryDetailDialog"));
     WindowPolicy::MakeTool(this);
     setSizeGripEnabled(true);
+    // Application-level so the stepping keys are caught before whichever
+    // child happens to hold keyboard focus; the filter checks that the
+    // key is actually headed into this window.
+    qApp->installEventFilter(this);
     resize(760, 620);
+
 
     const QColor muted = DetailStyle::Muted(palette());
 
@@ -346,6 +353,11 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     setTabOrder(copy_row, close);
 }
 
+QueryDetailDialog::~QueryDetailDialog()
+{
+    qApp->removeEventFilter(this);
+}
+
 QueryDetailDialog::Row QueryDetailDialog::AddRow(QGridLayout *grid, int row,
                                                  const QString &title,
                                                  bool monospace)
@@ -419,7 +431,7 @@ void QueryDetailDialog::UpdatePills()
     }
 }
 
-void QueryDetailDialog::showEntry(const QueryResultEntry &entry)
+void QueryDetailDialog::showEntry(const QueryResultEntry &entry, bool present)
 {
     m_entry = entry;
     m_hasRaw = !entry.raw.isEmpty();
@@ -548,11 +560,77 @@ void QueryDetailDialog::showEntry(const QueryResultEntry &entry)
     setWindowTitle(tr("%1 — Variable Binding")
                        .arg(entry.name.isEmpty() ? entry.oid : entry.name));
 
-    show();
-    raise();
-    activateWindow();
+    // A double click presents the window; a plain row selection while it
+    // is already open only refreshes the content, so scanning rows keeps
+    // the focus where the user is clicking.
+    if (present)
+    {
+        show();
+        raise();
+        activateWindow();
+    }
 }
 
+void QueryDetailDialog::keyPressEvent(QKeyEvent *event)
+{
+    int delta = 0;
+    switch (event->key())
+    {
+    case Qt::Key_Up:
+        delta = -1;
+        break;
+    case Qt::Key_Down:
+        delta = +1;
+        break;
+    case Qt::Key_Home:
+        delta = StepFirst;
+        break;
+    case Qt::Key_End:
+        delta = StepLast;
+        break;
+    default:
+        break;
+    }
+    if (delta != 0)
+    {
+        emit stepRequested(delta);
+        event->accept();
+        return;
+    }
+    QDialog::keyPressEvent(event);
+}
+
+bool QueryDetailDialog::eventFilter(QObject *watched, QEvent *event)
+{
+    // Steal only the list-stepping keys, and only while this window is
+    // visible and the key is headed for a widget inside it. Everything
+    // else passes through untouched.
+    if ((event->type() != QEvent::KeyPress) || !isVisible())
+        return QDialog::eventFilter(watched, event);
+    const QWidget *target = qobject_cast<QWidget *>(watched);
+    if (!target || ((target != this) && !isAncestorOf(target)))
+        return QDialog::eventFilter(watched, event);
+    int delta = 0;
+    switch (static_cast<QKeyEvent *>(event)->key())
+    {
+    case Qt::Key_Up:
+        delta = -1;
+        break;
+    case Qt::Key_Down:
+        delta = +1;
+        break;
+    case Qt::Key_Home:
+        delta = StepFirst;
+        break;
+    case Qt::Key_End:
+        delta = StepLast;
+        break;
+    default:
+        return QDialog::eventFilter(watched, event);
+    }
+    emit stepRequested(delta);
+    return true;
+}
 void QueryDetailDialog::UpdateValueDisplay()
 {
     const bool raw = m_hex->isChecked() && m_hasRaw;
