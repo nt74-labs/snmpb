@@ -8,6 +8,7 @@
 #include "export.h"
 #include "syntaxnames.h"
 #include "valueformatter.h"
+#include "windowpolicy.h"
 
 #include <QCheckBox>
 #include <QClipboard>
@@ -49,8 +50,10 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     // A tool window, not a document: it stays above its main window on
     // platforms that distinguish the two, and it never becomes the
     // application's last window.
-    setWindowFlag(Qt::Window, true);
-    setWindowModality(Qt::NonModal);
+    // Named for the F1 focus map; a programmatic dialog has no .ui
+    // file to set it.
+    setObjectName(QStringLiteral("QueryDetailDialog"));
+    WindowPolicy::MakeTool(this);
     setSizeGripEnabled(true);
     resize(760, 620);
 

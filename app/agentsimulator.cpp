@@ -6,6 +6,7 @@
 // for).
 
 #include "agentsimulator.h"
+#include "windowpolicy.h"
 
 #include <QCheckBox>
 #include <QCoreApplication>
@@ -108,7 +109,7 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent,
                                : QStringLiteral("AgentSimulatorDialog"));
     setWindowTitle(sender_only_ ? tr("SNMP Trap Sender")
                                 : tr("SnmpB Agent Simulator"));
-    setModal(false);
+    WindowPolicy::MakeTool(this);
 
     auto *form = new QFormLayout;
     rows_ = new QSpinBox(this);

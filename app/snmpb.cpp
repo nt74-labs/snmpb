@@ -9,6 +9,7 @@
 #include <QLabel>
 #include "miblibrary.h"
 #include "mibview.h"
+#include "windowpolicy.h"
 #include "objectdetails.h"
 #include <QTabWidget>
 #include <QTimer>
@@ -984,22 +985,19 @@ void Snmpb::ShowAgentSimulator()
         agentsim->adjustSize();
         agentsim->move(mainwin->geometry().center()
                        - agentsim->rect().center());
-        agentsim->show();
+        WindowPolicy::RaiseAndFocus(agentsim);
         return;
     }
     if (!agentsim)
         agentsim = new AgentSimulatorDialog(this, mainwin);
     if (agentsim->isMinimized())
-        agentsim->showNormal();
-    else if (!agentsim->isVisible())
+    if (!agentsim->isVisible())
     {
         agentsim->adjustSize();
         agentsim->move(mainwin->geometry().center()
                        - agentsim->rect().center());
-        agentsim->show();
     }
-    agentsim->raise();
-    agentsim->activateWindow();
+    WindowPolicy::RaiseAndFocus(agentsim);
 }
 
 void Snmpb::ShowTrapSender(const QString &oid)
@@ -1008,17 +1006,13 @@ void Snmpb::ShowTrapSender(const QString &oid)
         trapSender = new AgentSimulatorDialog(this, mainwin, true);
     if (!oid.isEmpty())
         trapSender->PrefillNotification(oid);
-    if (trapSender->isMinimized())
-        trapSender->showNormal();
-    else if (!trapSender->isVisible())
+    if (!trapSender->isVisible())
     {
         trapSender->adjustSize();
         trapSender->move(mainwin->geometry().center()
                          - trapSender->rect().center());
-        trapSender->show();
     }
-    trapSender->raise();
-    trapSender->activateWindow();
+    WindowPolicy::RaiseAndFocus(trapSender);
 }
 
 void Snmpb::TakeDeviceSnapshot()
@@ -1030,12 +1024,7 @@ void Snmpb::ShowSnapshotCompare()
 {
     if (!snapshotDialog)
         snapshotDialog = new SnapshotCompareDialog(mainwin);
-    if (snapshotDialog->isMinimized())
-        snapshotDialog->showNormal();
-    else if (!snapshotDialog->isVisible())
-        snapshotDialog->show();
-    snapshotDialog->raise();
-    snapshotDialog->activateWindow();
+    WindowPolicy::RaiseAndFocus(snapshotDialog);
 }
 
 void Snmpb::FindNext()

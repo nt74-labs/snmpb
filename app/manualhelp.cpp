@@ -4,6 +4,7 @@
 #include "manualhelp.h"
 
 #include "detailstyle.h"
+#include "windowpolicy.h"
 
 #include <QApplication>
 #include <QEvent>
@@ -70,6 +71,8 @@ const QHash<QString, QString> kFocusMap = {
     { "MibEditorWindow",   "mib-editor" },
     { "Varbinds",          "varbinds" },
     { "AgentSimulatorDialog", "agent-simulator" },
+    { "TrapSenderDialog",  "traps" },
+    { "SnapshotCompareDialog", "tables-and-walks" },
     { "MibImportDialog",   "mib-library" },
     { "MibImportReport",   "mib-library" },
     { "QueryDetailDialog", "tables-and-walks" },
@@ -184,9 +187,7 @@ void ShowManual(const QString &topicId)
         s_browser = new ManualBrowser(QApplication::activeWindow());
 
     s_browser->OpenTopic(topicId);
-    s_browser->show();
-    s_browser->raise();
-    s_browser->activateWindow();
+    WindowPolicy::RaiseAndFocus(s_browser);
 }
 } // namespace HelpTopics
 
@@ -217,7 +218,7 @@ ManualBrowser::ManualBrowser(QWidget *parent)
     setObjectName(QStringLiteral("ManualBrowser"));
     setWindowTitle(tr("SnmpB Manual"));
     setAttribute(Qt::WA_DeleteOnClose);
-    setModal(false);
+    WindowPolicy::MakeTool(this);
     resize(860, 620);
 
     contents_ = new QTreeWidget(this);

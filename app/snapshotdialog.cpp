@@ -4,6 +4,7 @@
 #include "snapshotdialog.h"
 
 #include "devicesnapshot.h"
+#include "windowpolicy.h"
 
 #include <QColor>
 #include <QFile>
@@ -62,6 +63,10 @@ QString ChangeSymbol(DeviceSnapshot::Change change)
 SnapshotCompareDialog::SnapshotCompareDialog(QWidget *parent)
     : QDialog(parent)
 {
+    // Named for the F1 focus map; a programmatic dialog has no .ui
+    // file to set it.
+    setObjectName(QStringLiteral("SnapshotCompareDialog"));
+    WindowPolicy::MakeTool(this);
     setWindowTitle(tr("Device Snapshot Compare"));
     resize(760, 480);
 

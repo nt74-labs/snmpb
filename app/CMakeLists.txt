@@ -130,6 +130,7 @@ set(GUI_SOURCES
     nettools.h
     snapshotdialog.cpp
     snapshotdialog.h
+    windowpolicy.h
     varbinds.ui
     )
 
