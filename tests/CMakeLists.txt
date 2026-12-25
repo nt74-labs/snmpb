@@ -8,8 +8,12 @@
 find_package(Qt6 QUIET COMPONENTS Test Gui Network Widgets)
 
 if(NOT TARGET Qt6::Test)
-    message(STATUS "Qt6::Test not found: unit tests will not be built")
-    return()
+    # CI fails on zero tests (ctest --no-tests=error), so a Qt installation
+    # without the Qt Test module must stop the configure with the real
+    # cause here, not build an app whose gate silently skips the suite.
+    message(FATAL_ERROR
+        "Qt6::Test not found: install a Qt build with the Test module; "
+        "the unit tests cannot be built without it.")
 endif()
 
 add_executable(tst_smoke unit/tst_smoke.cpp)
