@@ -83,6 +83,18 @@ jobs:
           grep -qF "SnmpB $base" man/snmpb.1 ||
             { echo "man/snmpb.1 does not name SnmpB $base" >&2; exit 1; }
 
+          cask_v=$(sed -n 's/^[[:space:]]*version "\(.*\)"/\1/p' \
+            packaging/homebrew/Casks/snmpb.rb | head -1)
+          [ -n "$cask_v" ] ||
+            { echo "cannot read the Homebrew cask version" >&2; exit 1; }
+          # The cask is finalised after the release exists, because it
+          # carries the published DMG's hash. At tag time it must therefore
+          # still be at an older version: claiming the tag version here
+          # means someone pre-bumped it against a DMG that cannot exist
+          # yet, and brew users would fail the sha256 check between the
+          # merge and the publish.
+          [ "$cask_v" != "$base" ] ||
+            { echo "cask already claims $base with a not-yet-existing DMG hash; bump it post-release" >&2; exit 1; }
           # A final tag needs its dated CHANGELOG section and must have
           # emptied [Unreleased]; an rc draft speaks from [Unreleased].
           if [ "$pre" = false ]; then
