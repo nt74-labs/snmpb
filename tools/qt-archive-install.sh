@@ -24,7 +24,7 @@
 # The Linux desktop archives are built on RHEL 9: their glibc requirement is
 # older than Debian 12's, which is what makes the CI AppImage job able to
 # install Qt 6.12 into a Debian 12 container at all (Debian 12 itself ships
-# Qt 6.4, older than the project's 6.8 floor).
+# Qt 6.4, older than the project's 6.12 floor).
 #
 # Every archive is verified against the SHA-256 manifest committed in
 # tools/qt-archive-sha256.txt before extraction; a missing entry or a

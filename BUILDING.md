@@ -18,9 +18,9 @@ Available presets: `linux-debug`, `linux-release`, `macos-debug`,
 
 | Component | Minimum | Notes |
 |---|---|---|
-| CMake | 3.21 | presets v6 need 3.25 to *use* them; 3.21 to build |
+| CMake | 3.25 | Qt 6.12 itself requires 3.25+; the presets need it too |
 | C++ | 17 | |
-| Qt | 6.8 | Widgets + Svg; LinguistTools optional (translations) |
+| Qt | 6.12 LTS | Widgets + Svg; LinguistTools optional (translations) |
 | OpenSSL | 3.0 | SNMPv3 USM crypto, TLS |
 | net-snmp | 5.9 | the single SNMP engine: MIB compiler, wire, traps (ADR 0001, ADR 0010) |
 | libsecret-1 (Linux, optional) | 0.20 | the Secret Service client behind the credential files; without it they fall back to plaintext, owner-only |
@@ -43,8 +43,8 @@ committed:
 ```bash
 sudo apt install build-essential cmake ninja-build pkg-config \
                  libssl-dev zlib1g-dev libsnmp-dev git
-# Qt 6.8 or newer is required. Ubuntu 24.04 and Debian 12 ship 6.4, so fetch
-# the Qt 6.12.1 desktop archive and put it on CMAKE_PREFIX_PATH:
+# Qt 6.12 LTS or newer is required. Ubuntu 24.04 and Debian 12 ship 6.4, so
+# fetch the Qt 6.12.1 desktop archive and put it on CMAKE_PREFIX_PATH:
 tools/qt-archive-install.sh \
   linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
   qtbase qtsvg icu --prefix /opt/qt-6.12.1
@@ -52,7 +52,7 @@ export CMAKE_PREFIX_PATH=/opt/qt-6.12.1
 ```
 
 The `qt6-tools-dev` package is only needed for Qt LinguistTools when using a
-distribution Qt 6.8 or newer; translations are skipped without it.
+distribution Qt; translations are skipped without it.
 
 `libsnmp-dev` provides net-snmp (the single engine); `pkg-config` finds it
 with no extra configuration.
@@ -92,7 +92,7 @@ Two supported toolchains:
 
 - **MSVC (the toolchain the audit brought up and `tools/` scripts target):**
   install Visual Studio 2022 Build Tools with the `VCTools` workload and
-  `Component.VC.CMake.Project`, Qt 6.8+ (MSVC edition), and vcpkg; then, from
+  `Component.VC.CMake.Project`, Qt 6.12 LTS (MSVC edition), and vcpkg; then, from
   a VS command prompt:
 
   ```bat
@@ -215,7 +215,7 @@ Uploads are kept for one day and nothing is cached, so the repository's
 Actions storage stays at a few megabytes between releases.
 
 `tools/qt-archive-install.sh` is also the script to use on a machine that
-needs Qt 6.8+ outside a package manager (the Windows hand-setup did the same
+needs Qt outside a package manager (the Windows hand-setup did the same
 two steps by URL before it existed):
 
 ```bash
