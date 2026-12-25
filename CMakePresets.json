@@ -111,7 +111,6 @@
       "name": "ci-windows",
       "displayName": "CI (Windows)",
       "inherits": ["windows-base", "ci"],
-      "binaryDir": "${sourceDir}/build/windows-release",
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
     {
@@ -211,6 +210,12 @@
       "name": "windows-msi",
       "displayName": "Windows MSI",
       "configurePreset": "windows-release",
+      "generators": ["WIX"]
+    },
+    {
+      "name": "windows-msi-ci",
+      "displayName": "Windows MSI (CI preset)",
+      "configurePreset": "ci-windows",
       "generators": ["WIX"]
     }
   ]

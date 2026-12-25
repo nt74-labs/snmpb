@@ -20,8 +20,9 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Off: it has already cancelled a main run mid-flight.
-  cancel-in-progress: false
+  # On since 2.0.8: a stale queued run once blocked the newer one on a
+  # release day; release.yml keeps its own non-cancelling group.
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -76,7 +77,7 @@ jobs:
         run: |
           cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT"
           cmake --build --preset ci-linux --parallel "$(nproc)"
-          ctest --preset ci-linux --timeout 180 --output-on-failure
+          ctest --preset ci-linux --timeout 180 --output-on-failure --no-tests=error
 
       - name: Keyboard audit
         env:
@@ -135,7 +136,7 @@ jobs:
         run: |
           cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT"
           cmake --build --preset ci-linux-asan --parallel "$(nproc)"
-          ctest --preset ci-linux-asan --timeout 180 --output-on-failure
+          ctest --preset ci-linux-asan --timeout 180 --output-on-failure --no-tests=error
 
   audits:
     name: audits (UI, manuals, translations, reuse)
@@ -258,10 +259,10 @@ jobs:
           rem the block at the first real failure.
           cmake --preset ci-windows -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=%SNMPB_DEPS_PREFIX%;%SNMPB_QT_ROOT%" || exit /b 1
           cmake --build --preset ci-windows --parallel || exit /b 1
-          if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
-          copy "%SNMPB_QT_ROOT%\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
+          if not exist "build\ci-windows\platforms" mkdir "build\ci-windows\platforms" || exit /b 1
+          copy "%SNMPB_QT_ROOT%\plugins\platforms\qoffscreen.dll" "build\ci-windows\platforms\" || exit /b 1
           set "PATH=%SNMPB_QT_ROOT%\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
-          ctest --preset ci-windows --timeout 180 --output-on-failure
+          ctest --preset ci-windows --timeout 180 --output-on-failure --no-tests=error
 
       - name: WiX 3.14 (installer toolset)
         shell: pwsh
@@ -283,7 +284,7 @@ jobs:
 
       - name: MSI package
         shell: cmd
-        run: cpack --preset windows-msi
+        run: cpack --preset windows-msi-ci
 
       - name: Installed-tree OpenSSL provider check
         shell: pwsh
@@ -297,7 +298,7 @@ jobs:
           # for the life of its host process, so it must not share this
           # process with the uninstaller: with the files open, the
           # installer's deletions fail with 1603.
-          $msi = (Get-ChildItem build/windows-release/*.msi | Select-Object -First 1).FullName
+          $msi = (Get-ChildItem build/ci-windows/*.msi | Select-Object -First 1).FullName
           $p = Start-Process msiexec -ArgumentList '/i', $msi, '/qn', '/norestart' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI install failed: $($p.ExitCode)" }
           & pwsh -NoProfile -File tools/windows/legacy-probe.ps1
@@ -311,7 +312,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         with:
           name: SnmpB-win64-msi
-          path: build/windows-release/*.msi
+          path: build/ci-windows/*.msi
           if-no-files-found: error
           retention-days: 7
 
@@ -345,13 +346,12 @@ jobs:
           # macos-15 is pinned, but Homebrew still bumps qt underneath it;
           # turn a silent bump into a loud failure at the documented floor.
           v="$(/opt/homebrew/opt/qt/bin/qmake -query QT_VERSION)"
-          case "$v" in
-            6.[89].*|6.1[0-9].*) ;;
-            *) echo "Homebrew qt is $v, expected >= 6.8" >&2; exit 1 ;;
-          esac
+          if [ "$(printf '%s\n6.12\n' "$v" | sort -V | head -n1)" != "6.12" ]; then
+            echo "Homebrew qt is $v, expected >= 6.12" >&2; exit 1
+          fi
 
       - name: Configure, build, test
         run: |
           cmake --preset ci-macos
           cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
-          ctest --preset ci-macos --timeout 180 --output-on-failure
+          ctest --preset ci-macos --timeout 180 --output-on-failure --no-tests=error

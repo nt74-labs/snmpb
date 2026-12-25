@@ -71,7 +71,7 @@ linux:
   script:
     - cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT"
     - cmake --build --preset ci-linux --parallel "$(nproc)"
-    - ctest --preset ci-linux --timeout 180 --output-on-failure
+    - ctest --preset ci-linux --timeout 180 --output-on-failure --no-tests=error
     # xvfb-run starts the server, waits for it and tears it down; no fixed
     # display number, no sleep-and-hope.
     - >
@@ -89,7 +89,7 @@ linux-asan:
     - apt-get install -y -qq --no-install-recommends g++-13
     - cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT"
     - cmake --build --preset ci-linux-asan --parallel "$(nproc)"
-    - ctest --preset ci-linux-asan --timeout 180 --output-on-failure
+    - ctest --preset ci-linux-asan --timeout 180 --output-on-failure --no-tests=error
 
 # The static gates need nothing but python3: they read the tree, so they
 # run in seconds and belong on every push.

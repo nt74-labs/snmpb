@@ -32,5 +32,5 @@ if ($LASTEXITCODE -ne 0) { throw "configure failed" }
 cmake --build --preset ci-windows --parallel
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
-ctest --preset ci-windows --timeout 180 --output-on-failure
+ctest --preset ci-windows --timeout 180 --output-on-failure --no-tests=error
 if ($LASTEXITCODE -ne 0) { throw "tests failed" }

@@ -173,7 +173,7 @@ jobs:
           cmake --preset ci-linux \
             -DCMAKE_PREFIX_PATH="$QT_PREFIX"
           cmake --build --preset ci-linux --parallel "$(nproc)"
-          ctest --preset ci-linux --output-on-failure
+          ctest --preset ci-linux --output-on-failure --no-tests=error
 
       - name: Install into the AppDir
         run: |
@@ -326,10 +326,10 @@ jobs:
           rem the block at the first real failure.
           cmake --preset ci-windows -DNETSNMP_ROOT=c:/netsnmp "-DCMAKE_PREFIX_PATH=%SNMPB_DEPS_PREFIX%;%SNMPB_QT_ROOT%" || exit /b 1
           cmake --build --preset ci-windows --parallel || exit /b 1
-          if not exist "build\windows-release\platforms" mkdir "build\windows-release\platforms"
-          copy "%SNMPB_QT_ROOT%\plugins\platforms\qoffscreen.dll" "build\windows-release\platforms\" || exit /b 1
+          if not exist "build\ci-windows\platforms" mkdir "build\ci-windows\platforms" || exit /b 1
+          copy "%SNMPB_QT_ROOT%\plugins\platforms\qoffscreen.dll" "build\ci-windows\platforms\" || exit /b 1
           set "PATH=%SNMPB_QT_ROOT%\bin;c:\netsnmp\bin;%CD%\vcpkg_installed\x64-windows\bin;%PATH%"
-          ctest --preset ci-windows --output-on-failure
+          ctest --preset ci-windows --output-on-failure --no-tests=error
 
       - name: WiX 3.14 (installer toolset)
         shell: pwsh
@@ -351,7 +351,7 @@ jobs:
 
       - name: MSI package
         shell: cmd
-        run: cpack --preset windows-msi
+        run: cpack --preset windows-msi-ci
 
       - name: Installed-tree OpenSSL provider check
         shell: pwsh
@@ -364,7 +364,7 @@ jobs:
           # libcrypto, and a native DLL stays mapped for the life of its host
           # process, so it must not share this process with the uninstaller:
           # with the files open, the installer's deletions fail with 1603.
-          $msi = (Get-ChildItem build/windows-release/*.msi | Select-Object -First 1).FullName
+          $msi = (Get-ChildItem build/ci-windows/*.msi | Select-Object -First 1).FullName
           $p = Start-Process msiexec -ArgumentList '/i', $msi, '/qn', '/norestart' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "MSI install failed: $($p.ExitCode)" }
           & pwsh -NoProfile -File tools/windows/legacy-probe.ps1
@@ -377,7 +377,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SnmpB-win64-msi
-          path: build/windows-release/*.msi
+          path: build/ci-windows/*.msi
           if-no-files-found: error
           retention-days: 1
 
@@ -412,15 +412,14 @@ jobs:
           # macos-15 is pinned, but Homebrew still bumps qt underneath it;
           # turn a silent bump into a loud failure at the documented floor.
           v="$(/opt/homebrew/opt/qt/bin/qmake -query QT_VERSION)"
-          case "$v" in
-            6.[89].*|6.1[0-9].*) ;;
-            *) echo "Homebrew qt is $v, expected >= 6.8" >&2; exit 1 ;;
-          esac
+          if [ "$(printf '%s\n6.12\n' "$v" | sort -V | head -n1)" != "6.12" ]; then
+            echo "Homebrew qt is $v, expected >= 6.12" >&2; exit 1
+          fi
       - name: Configure, build, test
         run: |
           cmake --preset ci-macos
           cmake --build --preset ci-macos --parallel "$(sysctl -n hw.ncpu)"
-          ctest --preset ci-macos --output-on-failure
+          ctest --preset ci-macos --output-on-failure --no-tests=error
 
       - name: Require macOS signing secrets
         env:
