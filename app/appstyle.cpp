@@ -11,6 +11,7 @@
 #include <QHeaderView>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPalette>
 #include <QProxyStyle>
 #include <QStyleOption>
 #include <QTreeView>
@@ -389,6 +390,29 @@ QString BuildStyleSheet(const QPalette &palette)
 // Rebuilds the stylesheet whenever the application palette changes (macOS
 // dark-mode auto switch), so the derived colours follow the theme instead of
 // freezing at whatever was active at startup.
+//
+// setStyleSheet() itself emits ApplicationPaletteChange while it repolishes
+// every widget. Reacting to those events unconditionally reapplies the same
+// stylesheet several times during the first show, and each pass costs a
+// re-polish of the whole window. Track what was last applied and skip events
+// that carry the same palette.
+bool g_applyingStyleSheet = false;
+QPalette g_lastAppliedPalette;
+bool g_haveAppliedPalette = false;
+
+void ApplyStyleSheet()
+{
+    if (g_applyingStyleSheet)
+        return;
+
+    g_applyingStyleSheet = true;
+    const QPalette palette = qApp->palette();
+    g_lastAppliedPalette = palette;
+    g_haveAppliedPalette = true;
+    qApp->setStyleSheet(BuildStyleSheet(palette));
+    g_applyingStyleSheet = false;
+}
+
 class PaletteWatcher : public QObject
 {
 public:
@@ -396,14 +420,19 @@ public:
 
     bool eventFilter(QObject *watched, QEvent *event) override
     {
-        if (event->type() == QEvent::ApplicationPaletteChange)
-            Apply();
+        if (event->type() == QEvent::ApplicationPaletteChange
+            && !g_applyingStyleSheet)
+        {
+            const QPalette palette = qApp->palette();
+            if (!g_haveAppliedPalette || palette != g_lastAppliedPalette)
+                ApplyStyleSheet();
+        }
         return QObject::eventFilter(watched, event);
     }
 
     static void Apply()
     {
-        qApp->setStyleSheet(BuildStyleSheet(qApp->palette()));
+        ApplyStyleSheet();
     }
 };
 
