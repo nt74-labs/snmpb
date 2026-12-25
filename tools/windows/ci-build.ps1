@@ -13,20 +13,38 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/ci-build.ps1
 $ErrorActionPreference = "Stop"
 
-$vcvars = "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
-if (-not (Test-Path $vcvars)) { throw "MSVC environment not found: $vcvars" }
+# Toolchain locations. The defaults are the build host's paths; the
+# SNMPB_* variables let another host reuse this script unchanged.
+$vcvars    = if ($env:SNMPB_VCVARS)        { $env:SNMPB_VCVARS }        else { "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" }
+$qtRoot    = if ($env:SNMPB_QT_ROOT)       { $env:SNMPB_QT_ROOT }       else { "C:\Qt\6.12.1\msvc2022_64" }
+$snmpRoot  = if ($env:SNMPB_NETSNMP_ROOT)  { $env:SNMPB_NETSNMP_ROOT }  else { "C:\netsnmp" }
+$depsPref  = if ($env:SNMPB_DEPS_PREFIX)   { $env:SNMPB_DEPS_PREFIX }   else { "C:\vcpkg\installed\x64-windows" }
+
+if (-not (Test-Path $vcvars))              { throw "MSVC environment not found: $vcvars" }
+if (-not (Test-Path "$qtRoot\bin"))        { throw "Qt not found: $qtRoot" }
+if (-not (Test-Path "$snmpRoot\bin"))      { throw "net-snmp not found: $snmpRoot" }
+if (-not (Test-Path "$depsPref\lib"))      { throw "dependency prefix not found: $depsPref" }
 
 # Import the MSVC environment into this shell: cmd prints it after the call.
 cmd /c "`"$vcvars`" >nul && set" | ForEach-Object {
     if ($_ -match '^([^=]+)=(.*)$') { Set-Item -Path "env:$($Matches[1])" -Value $Matches[2] }
 }
 
-$env:OPENSSL_ROOT_DIR = "C:\vcpkg\installed\x64-windows"
-$env:OPENSSL_SSL_LIBRARY = "C:/vcpkg/installed/x64-windows/lib/libssl.lib"
-$env:OPENSSL_CRYPTO_LIBRARY = "C:/vcpkg/installed/x64-windows/lib/libcrypto.lib"
-$env:PATH = "C:\Qt\6.12.1\msvc2022_64\bin;C:\netsnmp\bin;C:\vcpkg\installed\x64-windows\bin;$env:PATH"
+# CMake prefers forward slashes in -D paths; the GitHub windows job passes
+# the same variables, so both gates run one recipe.
+$depsFwd = $depsPref -replace '\\', '/'
+$snmpFwd = $snmpRoot -replace '\\', '/'
+$qtFwd   = $qtRoot   -replace '\\', '/'
 
-cmake --preset ci-windows
+$env:OPENSSL_ROOT_DIR = $depsFwd
+$env:OPENSSL_SSL_LIBRARY = "$depsFwd/lib/libssl.lib"
+$env:OPENSSL_CRYPTO_LIBRARY = "$depsFwd/lib/libcrypto.lib"
+$env:PATH = "$qtRoot\bin;$snmpRoot\bin;$depsPref\bin;$env:PATH"
+
+# The -D arguments must be quoted: Windows PowerShell 5.1 passes an
+# unquoted -DNAME=$var token to a native command with the variable
+# reference left literal.
+cmake --preset ci-windows "-DNETSNMP_ROOT=$snmpFwd" "-DCMAKE_PREFIX_PATH=$depsFwd;$qtFwd"
 if ($LASTEXITCODE -ne 0) { throw "configure failed" }
 
 cmake --build --preset ci-windows --parallel
