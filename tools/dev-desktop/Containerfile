@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# SnmpB development desktop: Ubuntu 24.04 with an XFCE desktop reachable
+# over VNC and noVNC (browser), the exact Qt 6.12.1 and net-snmp 5.9.5.2
+# that SnmpB builds against, and the debugging and auditing tools.
+#
+# Build from the repository root (the tools/ scripts are part of the
+# context and are baked into the image at /usr/local/share/snmpb):
+#
+#     podman build -t localhost/snmpb-dev:latest -f tools/dev-desktop/Containerfile .
+#
+# The source tree is NOT baked in; mount it at runtime (see README.md).
+
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    QT_QPA_PLATFORM=xcb \
+    CMAKE_PREFIX_PATH=/opt/qt-6.12.1
+
+# Build and debug toolchain: the compilers and libraries SnmpB links
+# against (libsecret is optional at configure time but wanted in the
+# development image), gdb/valgrind for debugging, the distro snmp CLI
+# tools for poking at test agents without involving SnmpB, and python3
+# for the repo's audit scripts (they are stdlib-only).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        build-essential cmake ninja-build pkg-config git file \
+        gdb valgrind \
+        python3 \
+        curl ca-certificates libarchive-tools \
+        libssl-dev \
+        libsecret-1-dev libglib2.0-dev \
+        libgl-dev libglx-dev libopengl-dev libegl-dev \
+        snmp \
+    && rm -rf /var/lib/apt/lists/*
+
+# Lightweight desktop: XFCE4 with a VNC server and a noVNC web client.
+# dbus-x11 carries the session bus XFCE needs inside a container;
+# adwaita icons give Qt widgets a complete icon theme to resolve.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        xfce4 xfce4-terminal dbus-x11 x11-utils x11-xserver-utils \
+        tigervnc-standalone-server x11vnc novnc websockify \
+        libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxkbcommon-x11-0 \
+        fonts-dejavu-core fonts-liberation adwaita-icon-theme \
+    && rm -rf /var/lib/apt/lists/*
+
+# Qt 6.12.1 from Qt's official SDK archives and the net-snmp 5.9.5.2
+# development tree, both installed with the repository's own scripts so
+# the container, the CI and a developer laptop all use the same recipe.
+# The component list must match tools/qt-archive-sha256.txt.
+COPY tools/qt-archive-install.sh tools/qt-archive-sha256.txt /usr/local/share/snmpb/
+COPY tools/netsnmp-build.sh /usr/local/share/snmpb/
+RUN /usr/local/share/snmpb/qt-archive-install.sh \
+        linux_x64/desktop/qt6_6121/qt6_6121/qt.qt6.6121.linux_gcc_64 \
+        qtbase qtsvg qtdeclarative qttools qttranslations icu \
+        --prefix /opt/qt-6.12.1 \
+    && /usr/local/share/snmpb/netsnmp-build.sh --prefix /opt/snmpb-deps
+
+COPY tools/dev-desktop/start.sh /usr/local/bin/snmpb-dev-start
+RUN chmod 0755 /usr/local/bin/snmpb-dev-start
+
+# VNC (5901) is for a native VNC client; 6080 serves noVNC in a browser.
+EXPOSE 5901 6080
+
+ENTRYPOINT ["/usr/local/bin/snmpb-dev-start"]
