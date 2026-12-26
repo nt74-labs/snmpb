@@ -48,9 +48,12 @@ en OID parad med dess värde: OID:n uppdelad i objekt och instans,
 MIB-modulen som definierar objektet (och eventuella andra moduler som definierar
 samma OID), syntaxen och bastypen, åtkomst, status, standardvärde,
 indexklausulerna i tabellen som den tillhör, råvärdet och dess byte.
-<em>Kopiera OID</em> lägger den numeriska instans-OID:n på urklipp, och
-<em>Get</em>/<em>Get Next</em> frågar agenten igen efter exakt den
-instansen.</p>
+<em>Kopiera OID</em> lägger den numeriska instans-OID:n på urklipp.
+<em>Get</em> läser exakt den instansen igen och uppdaterar dess rad på
+plats – walken du läser finns kvar på skärmen och fönstret förblir
+öppet. <em>Get Next</em> frågar nästa instans igen; precis som <em>Walk
+Subtree</em> och <em>Table View</em> startar den en ny operation som
+ersätter resultatlistan.</p>
 
 <h2>Walks som inte har något att gå igenom</h2>
 <table border="1" cellspacing="0" cellpadding="4">

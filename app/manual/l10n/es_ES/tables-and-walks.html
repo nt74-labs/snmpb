@@ -48,9 +48,12 @@ un OID emparejado con su valor: el OID dividido en objeto e instancia,
 el módulo MIB que define el objeto (y cualquier otro módulo que defina
 el mismo OID), sintaxis y tipo base, acceso, estado, valor predeterminado,
 las cláusulas de índice de la tabla a la que pertenece, el valor bruto y sus bytes.
-<em>Copiar OID</em> coloca el OID numérico de la instancia en el portapapeles y
-<em>Get</em>/<em>Get Next</em> vuelven a consultar al agente exactamente esa
-instancia.</p>
+<em>Copiar OID</em> coloca el OID numérico de la instancia en el portapapeles.
+<em>Get</em> lee de nuevo exactamente esa instancia y actualiza su fila
+en el sitio: el walk que se está leyendo permanece en pantalla y la
+ventana sigue abierta. <em>Get Next</em> vuelve a consultar la siguiente
+instancia; al igual que <em>Walk Subtree</em> y <em>Table View</em>, se
+inicia una nueva operación que reemplaza la lista de resultados.</p>
 
 <h2>Recorridos que no tienen nada que recorrer</h2>
 <table border="1" cellspacing="0" cellpadding="4">

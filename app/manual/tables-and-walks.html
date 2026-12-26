@@ -52,9 +52,12 @@ an OID paired with its value: the OID split into object and instance,
 the MIB module that defines the object (and any other modules that define
 the same OID), the syntax and base type, access, status, default value,
 the index clauses of the table it belongs to, the raw value and its bytes.
-<em>Copy OID</em> puts the numeric instance OID on the clipboard, and
-<em>Get</em>/<em>Get Next</em> re-query the agent for exactly that
-instance.</p>
+<em>Copy OID</em> puts the numeric instance OID on the clipboard.
+<em>Get</em> reads this exact instance again and refreshes its row in
+place — the walk you are reading stays on screen, and the window stays
+open. <em>Get Next</em> re-queries the next instance; like <em>Walk
+Subtree</em> and <em>Table View</em> it starts a new operation that
+replaces the result list.</p>
 
 <h2>Walks that have nothing to walk</h2>
 <table border="1" cellspacing="0" cellpadding="4">

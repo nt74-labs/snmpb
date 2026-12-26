@@ -48,9 +48,12 @@ un OID abbinato al suo valore: l'OID suddiviso in oggetto e istanza,
 il modulo MIB che definisce l'oggetto (e ogni altro modulo che definisce
 lo stesso OID), la sintassi e il tipo base, l'accesso, lo stato, il valore predefinito,
 le clausole di indice della tabella a cui appartiene, il valore grezzo e i suoi byte.
-<em>Copia OID</em> mette l'OID numerico dell'istanza negli appunti e
-<em>Get</em>/<em>Get Next</em> interrogano nuovamente l'agente per esattamente quella
-istanza.</p>
+<em>Copia OID</em> mette l'OID numerico dell'istanza negli appunti.
+<em>Get</em> rilegge esattamente quella istanza e aggiorna la sua riga
+sul posto: il walk che si sta leggendo resta sullo schermo e la
+finestra resta aperta. <em>Get Next</em> interroga di nuovo l'istanza
+successiva; come <em>Walk Subtree</em> e <em>Table View</em>, avvia una
+nuova operazione che sostituisce l'elenco dei risultati.</p>
 
 <h2>Walk che non hanno nulla da percorrere</h2>
 <table border="1" cellspacing="0" cellpadding="4">

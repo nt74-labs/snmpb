@@ -71,6 +71,9 @@ protected:
 
 signals:
     void getRequested(const QString &oid);
+    // Scoped refresh: unlike the full operations below, it keeps this
+    // window open and leaves the result list untouched.
+    void refreshRequested(const QString &oid);
     void getNextRequested(const QString &oid);
     void walkRequested(const QString &oid);
     void tableRequested(const QString &oid);

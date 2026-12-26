@@ -82,6 +82,8 @@ signals:
     // Operations requested from a row's detail window or its context menu.
     // The OID bar has its own signals; both end in the same Agent slots.
     void getRequested(const QString &oid);
+    // The scoped form: refresh one row without replacing the results.
+    void refreshRequested(const QString &oid);
     void getNextRequested(const QString &oid);
     void getBulkRequested(const QString &oid);
     void walkRequested(const QString &oid);

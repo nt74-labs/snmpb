@@ -368,6 +368,10 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect(w.Query, &QueryView::resultsActivated,
             this, &Snmpb::ShowQueryResults);
     WireOperations(w.Query);
+    // The scoped row refresh is QueryView-only: the OID bar has no row
+    // to stay inside of, so it lives outside the shared template.
+    connect(w.Query, &QueryView::refreshRequested,
+            agent, &Agent::RefreshOid);
     WireOperations(operations);
     connect(operations, &OperationBar::setRequested,
             agent, &Agent::SetFrom);

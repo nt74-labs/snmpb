@@ -1657,8 +1657,10 @@ end:
                            .arg(results->duplicateCount());
 
         // A walk that stalled on a non-increasing OID has already said
-        // so; a Finished summary must not paper over it.
-        if (!results->statusIsError())
+        // A scoped refresh never rewrites the status line: the summary on
+        // it belongs to the run the operator is still reading. The row
+        // itself already carries the refresh's outcome.
+        if (!results->statusIsError() && !ctx->scoped)
             results->setStatus(summary);
     }
     if (!stop && !results->statusIsError() && ContinueGroup(ctx))
@@ -1977,7 +1979,7 @@ SnmpB::EnginePdu Agent::MakeRequestPdu(SnmpOp op, const QString &oid,
 
 void Agent::SendRequest(const QString &oid,
                         const QVector<SnmpB::EngineVb> *vbs,
-                        SnmpOp op)
+                        SnmpOp op, bool scoped)
 {
     // A Get addresses one instance (RFC 2578 s7.1.13: a scalar OBJECT-TYPE
     // is instantiated as its OID plus ".0"; RFC 3416 carries the instance
@@ -2030,9 +2032,12 @@ void Agent::SendRequest(const QString &oid,
     ctx->root = request_oid;
     ctx->timeout = qMax(1, target.timeout);
     ctx->retries = qMax(0, target.retries);
+    ctx->scoped = scoped ? 1 : 0;
 
-    // Start a new result set ...
-    s->MainUI()->Query->results()->beginRun(tr("Query started"));
+    // A full operation starts a new result set; a scoped refresh patches
+    // the one on screen instead.
+    if (!scoped)
+        s->MainUI()->Query->results()->beginRun(tr("Query started"));
 
     stop = false;
 
@@ -2077,6 +2082,14 @@ void Agent::SendRequest(const QString &oid,
     engine->RearmPump();
 }
 
+
+void Agent::RefreshOid(const QString& oid)
+{
+    // The scoped form of a GET: same request on the wire, but the answer
+    // patches the row the operator is looking at instead of clearing the
+    // result set (see OperationContext::scoped).
+    SendRequest(oid, nullptr, SnmpOp::Get, /*scoped=*/true);
+}
 
 void Agent::Get(const QString& oid)
 {

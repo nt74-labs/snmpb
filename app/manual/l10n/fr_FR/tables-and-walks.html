@@ -48,9 +48,12 @@ un OID associé à sa valeur : l'OID divisé en objet et instance,
 le module MIB qui définit l'objet (et tout autre module qui définit
 le même OID), la syntaxe et le type de base, l'accès, le statut, la valeur par défaut,
 les clauses d'index de la table à laquelle il appartient, la valeur brute et ses octets.
-<em>Copier l'OID</em> place l'OID d'instance numérique dans le presse-papiers, et
-<em>Get</em>/<em>Get Next</em> réinterrogent l'agent pour exactement cette
-instance.</p>
+<em>Copier l'OID</em> place l'OID d'instance numérique dans le presse-papiers.
+<em>Get</em> relit exactement cette instance et actualise sa ligne en
+place : le walk en cours de lecture reste affiché et la fenêtre demeure
+ouverte. <em>Get Next</em> réinterroge l'instance suivante ; à l'instar
+de <em>Walk Subtree</em> et <em>Table View</em>, il démarre une nouvelle
+opération qui remplace la liste des résultats.</p>
 
 <h2>Parcours sans rien à parcourir</h2>
 <table border="1" cellspacing="0" cellpadding="4">

@@ -295,6 +295,23 @@ QueryView::QueryView(QWidget *parent)
                     m_detail->showEntry(m_results->entryAt(source.row()), false);
             });
 
+
+    // A scoped refresh rewrites rows in place (QueryResultModel keeps one
+    // row per OID): the detail window follows the new value without
+    // leaving the walk, exactly like a plain click rebinds it.
+    connect(m_results, &QAbstractItemModel::dataChanged,
+            this, [this](const QModelIndex &topLeft,
+                         const QModelIndex &bottomRight) {
+        if (!m_detail || !m_detail->isVisible())
+            return;
+        const QModelIndex current = m_results_view->currentIndex();
+        if (!current.isValid())
+            return;
+        const int row = m_results_proxy->mapToSource(current).row();
+        if ((row < topLeft.row()) || (row > bottomRight.row()))
+            return;
+        m_detail->showEntry(m_results->entryAt(row), false);
+    });
     connect(m_results, &QueryModelBase::statusChanged,
             this, &QueryView::statusChanged);
     // A fresh result set invalidates whatever the detail window shows.
@@ -529,6 +546,8 @@ void QueryView::ensureDetailDialog()
 
     m_detail = new QueryDetailDialog(this);
 
+    connect(m_detail, &QueryDetailDialog::refreshRequested,
+            this, &QueryView::refreshRequested);
     connect(m_detail, &QueryDetailDialog::getRequested,
             this, &QueryView::getRequested);
     connect(m_detail, &QueryDetailDialog::getNextRequested,

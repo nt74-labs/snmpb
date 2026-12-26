@@ -52,6 +52,9 @@ struct OperationContext
     int objects = 0;
     int totalRequests = 0;   // completed group members, for the summary
     int totalObjects = 0;
+    int scoped = 0;        // 1: results-replace suppressed - a row refresh
+                           // that patches the current run instead of a
+                           // beginRun() clearing it (see RefreshOid)
     // Progress readout: when the operation last refreshed the status line, in
     // milliseconds since the epoch (0 before the first page). See
     // Agent::WalkProgressText.
@@ -312,7 +315,8 @@ protected:
     // one shared shape (SendRequest).
     enum class SnmpOp { Get, GetNext, GetBulk, Set };
     void SendRequest(const QString &oid,
-                      const QVector<SnmpB::EngineVb> *vbs, SnmpOp op);
+                      const QVector<SnmpB::EngineVb> *vbs, SnmpOp op,
+                      bool scoped = false);
     // The neutral request PDU for one query operation: the command, the
     // varbinds (the GET family sends valueless ones named by the OID
     // text; the explicit-varbind forms keep theirs) and the GetBulk
@@ -394,6 +398,10 @@ public slots:
     void GetOid(const QString& oid) { GetFrom(oid, 0); }
     void GetNextOid(const QString& oid) { GetFrom(oid, 1); }
     void GetBulkOid(const QString& oid) { GetFrom(oid, 2); }
+    // A GET that stays inside the result set on screen: the reply updates
+    // the row it belongs to (QueryResultModel deduplicates by OID) instead
+    // of starting a new run that clears the walk the operator is reading.
+    void RefreshOid(const QString& oid);
     void SetFrom(const QString& oid);
     // SET with the value editor prefilled. Used by the result row inspector:
     // the value on screen is the one the user is about to change.

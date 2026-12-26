@@ -262,7 +262,7 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
     m_table = new QPushButton(tr("&Table View"), this);
     m_set = new QPushButton(tr("S&et…"), this);
 
-    m_get->setToolTip(tr("Read this exact instance again (GET)"));
+    m_get->setToolTip(tr("Read this exact instance again, refreshing its row without leaving the results"));
     m_get_next->setToolTip(tr("Read the next instance in the tree (GETNEXT)"));
     m_walk->setToolTip(tr("Walk every instance at or below this object"));
     m_table->setToolTip(tr("Open the MIB table this object belongs to"));
@@ -296,13 +296,14 @@ QueryDetailDialog::QueryDetailDialog(QWidget *parent)
             &QueryDetailDialog::copyRow);
     connect(close, &QPushButton::clicked, this, &QDialog::close);
 
-    // Each operation closes the window first: GET/WALK are asynchronous, but
-    // SET opens a modal value editor, and emitting it before closing would
-    // leave this window on screen behind that editor.
+    // Get is the one scoped operation: it refreshes the row this window
+    // shows, in place, without closing and without clearing the result
+    // list (see Agent::RefreshOid). Every other operation below answers a
+    // different question, so it closes the window and replaces the
+    // results: SET also opens a modal value editor, and emitting it after
+    // closing would be too late to matter.
     connect(m_get, &QPushButton::clicked, this, [this]() {
-        const QString oid = m_entry.oid;
-        QDialog::close();
-        emit getRequested(oid);
+        emit refreshRequested(m_entry.oid);
     });
     connect(m_get_next, &QPushButton::clicked, this, [this]() {
         const QString oid = m_entry.oid;
