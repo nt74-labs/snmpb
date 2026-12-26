@@ -5773,6 +5773,16 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>%1 byte(s) selected from 0x%2</source>
         <translation>%1 byte επιλεγμένα από 0x%2</translation>
     </message>
+    <message>
+        <location filename="../querydetail.cpp" line="616" />
+        <source>Add to Watches</source>
+        <translation>Προσθήκη στις παρακολουθήσεις</translation>
+    </message>
+    <message>
+        <location filename="../querydetail.cpp" line="617" />
+        <source>Find in MIB tree</source>
+        <translation>Εύρεση στο δέντρο MIB</translation>
+    </message>
 </context>
 <context>
     <name>QueryResultModel</name>
@@ -6029,6 +6039,12 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <source> s</source>
         <translation> δ</translation>
+    </message>
+    <message>
+        <location filename="../queryview.cpp" line="1049" />
+        <location filename="../queryview.cpp" line="1057" />
+        <source>Find in MIB tree</source>
+        <translation>Εύρεση στο δέντρο MIB</translation>
     </message>
 </context>
 <context>

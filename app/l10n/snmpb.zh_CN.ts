@@ -5761,6 +5761,16 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <source>%1 byte(s) selected from 0x%2</source>
         <translation>已从 0x%2 中选择 %1 字节</translation>
     </message>
+    <message>
+        <location filename="../querydetail.cpp" line="616" />
+        <source>Add to Watches</source>
+        <translation>添加到监视列表</translation>
+    </message>
+    <message>
+        <location filename="../querydetail.cpp" line="617" />
+        <source>Find in MIB tree</source>
+        <translation>在 MIB 树中查找</translation>
+    </message>
 </context>
 <context>
     <name>QueryResultModel</name>
@@ -6017,6 +6027,12 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <source> s</source>
         <translation> 秒</translation>
+    </message>
+    <message>
+        <location filename="../queryview.cpp" line="1049" />
+        <location filename="../queryview.cpp" line="1057" />
+        <source>Find in MIB tree</source>
+        <translation>在 MIB 树中查找</translation>
     </message>
 </context>
 <context>

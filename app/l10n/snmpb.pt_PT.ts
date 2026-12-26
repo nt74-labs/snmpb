@@ -5773,6 +5773,16 @@ Utilize Adicionar para escolher um diretório ou escreva o caminho completo (por
         <source>%1 byte(s) selected from 0x%2</source>
         <translation>%1 byte(s) selecionado(s) de 0x%2</translation>
     </message>
+    <message>
+        <location filename="../querydetail.cpp" line="616" />
+        <source>Add to Watches</source>
+        <translation>Adicionar a monitorizações</translation>
+    </message>
+    <message>
+        <location filename="../querydetail.cpp" line="617" />
+        <source>Find in MIB tree</source>
+        <translation>Localizar na árvore MIB</translation>
+    </message>
 </context>
 <context>
     <name>QueryResultModel</name>
@@ -6029,6 +6039,12 @@ Utilize Adicionar para escolher um diretório ou escreva o caminho completo (por
     <message>
         <source> s</source>
         <translation> s</translation>
+    </message>
+    <message>
+        <location filename="../queryview.cpp" line="1049" />
+        <location filename="../queryview.cpp" line="1057" />
+        <source>Find in MIB tree</source>
+        <translation>Localizar na árvore MIB</translation>
     </message>
 </context>
 <context>

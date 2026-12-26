@@ -19,7 +19,9 @@
 #include <QGuiApplication>
 #include <QKeyEvent>
 #include <QHBoxLayout>
+#include <QContextMenuEvent>
 #include <QLabel>
+#include <QMenu>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QStackedWidget>
@@ -599,6 +601,27 @@ void QueryDetailDialog::keyPressEvent(QKeyEvent *event)
         return;
     }
     QDialog::keyPressEvent(event);
+}
+
+
+void QueryDetailDialog::contextMenuEvent(QContextMenuEvent *event)
+{
+    if (m_entry.oid.isEmpty())
+    {
+        QDialog::contextMenuEvent(event);
+        return;
+    }
+
+    QMenu menu(this);
+    QAction *watch = menu.addAction(tr("Add to Watches"));
+    QAction *find = menu.addAction(tr("Find in MIB tree"));
+
+    QAction *chosen = menu.exec(event->globalPos());
+    if (chosen == watch)
+        emit watchRequested(m_entry.oid);
+    else if (chosen == find)
+        emit findInTreeRequested(m_entry.objectOid.isEmpty()
+                                     ? m_entry.oid : m_entry.objectOid);
 }
 
 bool QueryDetailDialog::eventFilter(QObject *watched, QEvent *event)

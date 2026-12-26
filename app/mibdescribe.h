@@ -96,6 +96,12 @@ struct MibObjectDetails
 // by the tree's tooltip, so the two can never disagree.
 QString AccessWord(MibAccess access);
 
+// Range constraints in the SMI's spelling: "0..255" for one range,
+// "0..9 | 11..42" for several. One format, so a constraint shown beside
+// a value (the SET editor's placeholder) says exactly what the details
+// pane says.
+QString RangeText(const QVector<MibRange> &ranges);
+
 // Reflow a MIB prose clause to its paragraphs, dropping the source file's
 // line breaks. Exposed for the details pane and for its test.
 QString ReflowProse(const QString &text);

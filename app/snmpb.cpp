@@ -456,6 +456,24 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     connect( w.MIBTree, &MibView::WatchFromOid,
              this, &Snmpb::ShowWatchesTab );
 
+    // "Find in MIB tree" from a result row, a table cell or the inspector:
+    // the same jump the Go to OID action makes, minus the input dialog.
+    // The failure message reuses the Go to OID strings so the catalogs
+    // gain no new entries for a rare corner (rows and cells come from
+    // loaded MIB nodes almost always).
+    connect( w.Query, &QueryView::findInTreeRequested, this,
+             [this](const QString &oid) {
+        ShowTreeTab();
+        QString resolved;
+        if (!w.MIBTree->GoToOid(oid, &resolved))
+        {
+            QMessageBox::information(
+                mainwin, tr("Go to OID"),
+                tr("No loaded MIB node matches OID %1. Load the module that "
+                   "defines it in Tools -> MIB Library.").arg(oid));
+        }
+    } );
+
     // Find is routed by focus: the MIB tree when the main window is active,
     // the editor when its window is -- the actions must never point at an
     // invisible widget.

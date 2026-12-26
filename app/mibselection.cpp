@@ -7,6 +7,7 @@
 #include <QHostAddress>
 
 #include "mibselection.h"
+#include "mibdescribe.h"
 #include "syntaxnames.h"
 #include "agent.h"
 #include "valueparser.h"
@@ -431,6 +432,25 @@ void MibSelection::SetOidInfoType(const QString& oid)
                 (access != MibAccess::ReadCreate) &&
                 (access != MibAccess::WriteOnly) && (flags & MibSelectionFlag::Set))
                 outinfo += tr("<br><b><font color=red>WARNING: object is not writable!</font></b>");
+
+            // A string object's SIZE constraint rides the value field as
+            // placeholder text, the same form the details pane shows.
+            // Integer ranges stay in the info label: a full-range
+            // integer constraint as placeholder text would be noise.
+            if (val_le)
+            {
+                if (thetype &&
+                    thetype->BaseType() == MibBaseType::OctetString &&
+                    !thetype->Ranges().isEmpty())
+                {
+                    val_le->setPlaceholderText(QStringLiteral("SIZE (%1)")
+                                      .arg(RangeText(thetype->Ranges())));
+                }
+                else
+                {
+                    val_le->setPlaceholderText(QString());
+                }
+            }
 
             type = thetype;
         }

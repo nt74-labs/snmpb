@@ -112,6 +112,11 @@ signals:
     // the address bar happens to hold when the menu opens.
     void watchRequested(const QString &oid);
 
+    // "Find in MIB tree" on a row or a table cell: the object OID without
+    // the instance (for rows), or the cell OID (the tree resolves to the
+    // column node). The main window selects and expands that node.
+    void findInTreeRequested(const QString &oid);
+
 private slots:
     void filterChanged(const QString &text);
     void hideErrorsChanged(bool hide);

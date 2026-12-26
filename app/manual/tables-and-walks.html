@@ -59,6 +59,12 @@ open. <em>Get Next</em> re-queries the next instance; like <em>Walk
 Subtree</em> and <em>Table View</em> it starts a new operation that
 replaces the result list.</p>
 
+<p>Right-click anywhere inside the inspector for two more actions:
+<em>Add to Watches</em> pins the shown instance in the watch list, and
+<em>Find in MIB tree</em> selects the object in the MIB tree. The same
+two actions are on the context menu of a result row and of a table
+cell.</p>
+
 
 <p>The same inspector serves the table view. Double-click a cell -- or
 right-click it and choose <em>Show Details…</em> -- to read that one
@@ -103,6 +109,11 @@ closing the window.</p>
 </ul>
 
 <p>The Table View page has Refresh and Rotate buttons. Refresh re-reads the current table from the agent; Rotate turns the table by 90 degrees, showing each column as a row and each instance as a column, with the column names in the row header. Rotate again to restore the normal layout. Select Auto-refresh to re-read the table every few seconds; the interval spinner sets the delay.</p>
+
+<p>While a table is on screen the results pane is titled
+"<em>&lt;agent&gt; - &lt;table&gt;</em>": the profile that answered and
+the table's name. A plain results run returns the pane to its usual
+"Query Results" title.</p>
 
 <p>Right-click a cell in Table View and choose Set… to change that cell's value through the normal SNMP SET dialog. The cell's OID and syntax come from the table read, and the dialog uses the same parser as a result row.</p>
 

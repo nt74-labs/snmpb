@@ -5,9 +5,10 @@
 //
 // A result row is one line in a table that can hold thousands of rows, and a
 // value such as a 4 kB octet string or a long OID has no room there. Network
-// tools solve this with a detail window per row: iReasoning shows the full
-// value and lets the same window start the next operation, MG-SOFT does the
-// same from its result grid. This is that window.
+// tools solve this with a detail window per row: one binding's full value,
+// readable at full size, with the operations that act on that instance one
+// click away, instead of a context-menu trip per value. This is that window
+// for SnmpB's result lists and table cells.
 //
 // It is modeless and reused: double-clicking another row replaces the content
 // instead of stacking windows, which is what makes comparing two rows in a
@@ -68,6 +69,11 @@ protected:
     // areas scroll), so the keys work from anywhere inside the window.
     void keyPressEvent(QKeyEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
+    // The two conveniences that need no button of their own: pin this
+    // instance in the watch list, or select its object in the MIB tree.
+    // The button row is full; the app-wide right-click idiom carries
+    // these instead of growing two more buttons.
+    void contextMenuEvent(QContextMenuEvent *event) override;
 
 signals:
     void getRequested(const QString &oid);
@@ -80,6 +86,10 @@ signals:
     void stepRequested(int delta);
     void setValueRequested(const QString &oid, int syntax,
                            const QString &value);
+    // Context-menu conveniences: this instance in the watch list, this
+    // object selected in the MIB tree.
+    void watchRequested(const QString &oid);
+    void findInTreeRequested(const QString &oid);
 
 private slots:
     void hexToggled(bool hex);

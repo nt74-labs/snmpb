@@ -5773,6 +5773,16 @@ Utilisez Ajouter pour choisir un répertoire ou saisissez le chemin complet (par
         <source>%1 byte(s) selected from 0x%2</source>
         <translation>%1 octet(s) sélectionné(s) à partir de 0x%2</translation>
     </message>
+    <message>
+        <location filename="../querydetail.cpp" line="616" />
+        <source>Add to Watches</source>
+        <translation>Ajouter aux surveillances</translation>
+    </message>
+    <message>
+        <location filename="../querydetail.cpp" line="617" />
+        <source>Find in MIB tree</source>
+        <translation>Rechercher dans l'arborescence MIB</translation>
+    </message>
 </context>
 <context>
     <name>QueryResultModel</name>
@@ -6029,6 +6039,12 @@ Utilisez Ajouter pour choisir un répertoire ou saisissez le chemin complet (par
     <message>
         <source> s</source>
         <translation> s</translation>
+    </message>
+    <message>
+        <location filename="../queryview.cpp" line="1049" />
+        <location filename="../queryview.cpp" line="1057" />
+        <source>Find in MIB tree</source>
+        <translation>Rechercher dans l'arborescence MIB</translation>
     </message>
 </context>
 <context>

@@ -5773,6 +5773,16 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
         <source>%1 byte(s) selected from 0x%2</source>
         <translation>%1 byte(s) selected from 0x%2</translation>
     </message>
+    <message>
+        <location filename="../querydetail.cpp" line="616" />
+        <source>Add to Watches</source>
+        <translation>Lägg till i bevakningar</translation>
+    </message>
+    <message>
+        <location filename="../querydetail.cpp" line="617" />
+        <source>Find in MIB tree</source>
+        <translation>Sök i MIB-trädet</translation>
+    </message>
 </context>
 <context>
     <name>QueryResultModel</name>
@@ -6029,6 +6039,12 @@ Använd Lägg till för att välja en katalog, eller skriv den fullständiga sö
     <message>
         <source> s</source>
         <translation> s</translation>
+    </message>
+    <message>
+        <location filename="../queryview.cpp" line="1049" />
+        <location filename="../queryview.cpp" line="1057" />
+        <source>Find in MIB tree</source>
+        <translation>Sök i MIB-trädet</translation>
     </message>
 </context>
 <context>

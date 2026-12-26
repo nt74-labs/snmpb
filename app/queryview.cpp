@@ -590,6 +590,13 @@ void QueryView::ensureDetailDialog()
             this, &QueryView::setValueRequested);
     connect(m_detail, &QueryDetailDialog::stepRequested,
             this, &QueryView::stepDetail);
+    // The inspector's context-menu conveniences ride the same signals
+    // the row and cell menus use, so every surface ends in the same
+    // slots.
+    connect(m_detail, &QueryDetailDialog::watchRequested,
+            this, &QueryView::watchRequested);
+    connect(m_detail, &QueryDetailDialog::findInTreeRequested,
+            this, &QueryView::findInTreeRequested);
 }
 
 void QueryView::showDetails(const QModelIndex &index)
@@ -1021,7 +1028,10 @@ void QueryView::tableContextMenu(const QPoint &position)
     QAction *table_oid = nullptr;
     QAction *set_oid = nullptr;
     QAction *watch_oid = nullptr;
+    QAction *find_oid = nullptr;
     QAction *table_set = nullptr;
+    QAction *cell_watch = nullptr;
+    QAction *cell_find = nullptr;
     QAction *cell_details = nullptr;
     QAction *create_row = nullptr;
     QAction *delete_row = nullptr;
@@ -1037,12 +1047,15 @@ void QueryView::tableContextMenu(const QPoint &position)
         table_oid->setEnabled(!entry.tableOid.isEmpty());
         set_oid = menu.addAction(tr("Set…"));
         watch_oid = menu.addAction(tr("Add to Watches"));
+        find_oid = menu.addAction(tr("Find in MIB tree"));
         menu.addSeparator();
     }
     else if (has_table_cell)
     {
         cell_details = menu.addAction(tr("Show Details…"));
         table_set = menu.addAction(tr("Set…"));
+        cell_watch = menu.addAction(tr("Add to Watches"));
+        cell_find = menu.addAction(tr("Find in MIB tree"));
         menu.addSeparator();
     }
     if (view == m_table_view && !m_table->rowStatusOid().isEmpty())
@@ -1140,6 +1153,15 @@ void QueryView::tableContextMenu(const QPoint &position)
     }
     else if (chosen == watch_oid)
         emit watchRequested(entry.oid);
+    else if (chosen == find_oid)
+        emit findInTreeRequested(entry.objectOid.isEmpty()
+                                     ? entry.oid : entry.objectOid);
+    else if (chosen == cell_watch)
+        emit watchRequested(cell_oid);
+    else if (chosen == cell_find)
+        // The tree's best-prefix match lands on the column node; the
+        // instance suffix is simply not a tree node.
+        emit findInTreeRequested(cell_oid);
     else if (chosen == copy_cell)
     {
         QString text = index.data(Qt::DisplayRole).toString();

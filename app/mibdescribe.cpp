@@ -147,6 +147,19 @@ QString ReflowProseImpl(const QString &text)
 
 }  // namespace
 
+// Range constraints in the SMI's spelling: "0..255" for one range,
+// "0..9 | 11..42" for several. Shared so a constraint shown beside a
+// value says exactly what the details pane says.
+QString RangeText(const QVector<MibRange> &ranges)
+{
+    QStringList parts;
+    parts.reserve(ranges.size());
+    for (const MibRange &range : ranges)
+        parts << QStringLiteral("%1..%2").arg(range.min).arg(range.max);
+
+    return parts.join(QStringLiteral(" | "));
+}
+
 QString AccessWord(MibAccess access)
 {
     switch (access)
@@ -220,15 +233,6 @@ QString EntryTypeName(const MibNodeInfo *row)
     return name;
 }
 
-QString RangeText(const QVector<MibRange> &ranges)
-{
-    QStringList parts;
-    parts.reserve(ranges.size());
-    for (const MibRange &range : ranges)
-        parts << QStringLiteral("%1..%2").arg(range.min).arg(range.max);
-
-    return parts.join(QStringLiteral(" | "));
-}
 
 // The SYNTAX clause, in the shape the SMI defines it.
 //

@@ -56,6 +56,13 @@ instancia; al igual que <em>Walk Subtree</em> y <em>Table View</em>, se
 inicia una nueva operación que reemplaza la lista de resultados.</p>
 
 
+<p>Haga clic con el botón derecho en cualquier parte del inspector
+para obtener dos acciones más: <em>Añadir a vigilancia</em> fija la
+instancia mostrada en la lista de vigilancia y <em>Buscar en el árbol
+MIB</em> selecciona el objeto en el árbol MIB. Las mismas dos acciones
+están también en el menú contextual de una fila de resultados y de una
+celda de tabla.</p>
+
 <p>El mismo inspector sirve a la vista de tabla. Haga doble clic en una
 celda -- o clic con el botón derecho y elija <em>Mostrar
 Detalles…</em> -- para leer ese enlace: el objeto de la columna, la
@@ -100,6 +107,11 @@ ventana.</p>
 </ul>
 
 <p>La página Vista de tabla tiene los botones Actualizar y Rotar. Actualizar vuelve a leer la tabla actual del agente; Rotar gira la tabla 90 grados, mostrando cada columna como una fila y cada instancia como una columna, con los nombres de columna en el encabezado de fila. Pulse Rotar de nuevo para restaurar el diseño normal. Seleccione Actualización automática para volver a leer la tabla cada pocos segundos; el selector de intervalo establece el retardo.</p>
+
+<p>Mientras una tabla está en pantalla, el panel de resultados se
+titula "<em>&lt;agent&gt; - &lt;table&gt;</em>": el perfil que respondió
+y el nombre de la tabla. Una ejecución de resultados normal devuelve el
+panel a su título habitual "Query Results".</p>
 
 <p>Haga clic con el botón derecho en una celda de Vista de tabla y elija Establecer… para cambiar el valor de esa celda mediante el diálogo SNMP SET normal. El OID y la sintaxis de la celda proceden de la lectura de la tabla, y el diálogo usa el mismo analizador que una fila de resultados.</p>
 

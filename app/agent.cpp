@@ -1851,6 +1851,10 @@ void Agent::WalkFrom(const QString& oid)
         return;
     // Start a new result set ...
     s->MainUI()->Query->results()->beginRun(tr("Query started"));
+    // Results replace any table surface: the pane goes back to its
+    // translated name.
+    s->MainUI()->QueryL->setText(
+        qApp->translate("MainW", "Query Results"));
 
     // One object with nothing below it (a scalar's instance, a table cell):
     // a GETBULK walk would return nothing at all. Answer with the value and
@@ -2098,7 +2102,13 @@ void Agent::SendRequest(const QString &oid,
     // A full operation starts a new result set; a scoped refresh patches
     // the one on screen instead.
     if (!scoped)
+    {
         s->MainUI()->Query->results()->beginRun(tr("Query started"));
+        // Results replace any table surface: the pane goes back to its
+        // translated name.
+        s->MainUI()->QueryL->setText(
+            qApp->translate("MainW", "Query Results"));
+    }
 
     stop = false;
 
@@ -2576,6 +2586,10 @@ void Agent::TableViewFrom(const QString& oid)
         return;
     }
 
+
+    /* The pane names the live surface. Capture the table's display name
+       before the descend to the row entry below replaces the pointer. */
+    const QString table_display_name = pnode->Name();
     /* If the oid is the table element, get the row entry element */
     QString row_entry_oid;
     if (pnode->Kind() == MibKind::Table)
@@ -2626,6 +2640,14 @@ void Agent::TableViewFrom(const QString& oid)
     table->setTableOid(oid);
     table->setRowStatusOid(row_status_oid);
     table->beginTable(tr("Instance"), columns);
+
+    /* "<agent> - <table>": the names are runtime values (profile and MIB
+       node), so no translation. A results run resets the label at its
+       beginRun call sites. */
+    s->MainUI()->QueryL->setText(
+        QStringLiteral("%1 - %2")
+            .arg(s->MainUI()->AgentProfile->currentText().trimmed(),
+                 table_display_name));
     table->setStatus(tr("Collecting table objects…"));
 
     ops.push_back(std::make_unique<TableWalkContext>(this));
