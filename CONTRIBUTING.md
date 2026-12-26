@@ -23,6 +23,10 @@ cmake --preset linux-debug && cmake --build --preset linux-debug && ctest --pres
   changing.
 - One logical change per commit.
 - New code needs a test. The harness lives in `tests/`.
+- Comments and docs describe the application, not the work process: no
+  milestone labels, roadmap references or paths that exist only outside
+  the repository. Compare with other SNMP tools in prose when it helps a
+  design decision, but code comments should stand on their own.
 
 ## Licence headers
 

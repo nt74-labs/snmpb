@@ -96,7 +96,7 @@ Recorded here because they change what a user sees. Full detail in
 The first four were known before the work started. The last two were found by
 this comparison and are recorded rather than fixed: the enum loss would need a
 textual-convention walk net-snmp does not offer, and deduplicating belongs in
-the tree model that M3 builds, not in the backend walk.
+the tree model, not in the backend walk.
 
 Two differences run the other way and are improvements, not losses: net-snmp
 supplies 473 DISPLAY-HINTs and 3 076 textual-convention names libsmi left blank,

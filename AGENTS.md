@@ -93,6 +93,9 @@ commit subject. Older history has very long subjects; do not copy that style.
   in `docs/adr/` (design of record) or the issue tracker.
 - Plain text: no emoji or decorative symbols in code, comments or docs.
 - English (US spelling) everywhere.
+- Comments and docs describe the application, not the work process: no
+  milestone labels, roadmap references or non-repository paths anywhere
+  in committed content.
 
 ## Handing work over
 
