@@ -372,6 +372,8 @@ void Snmpb::BindToGUI(QMainWindow* mw)
     // to stay inside of, so it lives outside the shared template.
     connect(w.Query, &QueryView::refreshRequested,
             agent, &Agent::RefreshOid);
+    connect(w.Query, &QueryView::cellDetailsRequested,
+            agent, &Agent::ShowCellDetails);
     WireOperations(operations);
     connect(operations, &OperationBar::setRequested,
             agent, &Agent::SetFrom);

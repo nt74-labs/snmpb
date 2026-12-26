@@ -31,6 +31,7 @@ class QueryFilterProxy;
 class QueryResultModel;
 class QueryTableModel;
 class QueryDetailDialog;
+struct QueryResultEntry;
 
 class QueryView : public QWidget
 {
@@ -45,6 +46,11 @@ public:
 
     // The instance x column matrix filled by "Table View".
     QueryTableModel *table() const { return m_table; }
+
+    // Presents an entry the agent rebuilt for a table-view cell
+    // (present), or quietly rebinds the open window when the answer
+    // belongs to the cell it is showing.
+    void showCellEntry(const QueryResultEntry &entry, bool present);
 
 public slots:
     void showResultsPage();
@@ -84,6 +90,11 @@ signals:
     void getRequested(const QString &oid);
     // The scoped form: refresh one row without replacing the results.
     void refreshRequested(const QString &oid);
+    // Inspect a table-view cell: the agent rebuilds the full entry from
+    // the stored metadata and answers through showCellEntry.
+    void cellDetailsRequested(const QString &oid, int syntax,
+                              const QByteArray &raw, const QString &value,
+                              bool present);
     void getNextRequested(const QString &oid);
     void getBulkRequested(const QString &oid);
     void walkRequested(const QString &oid);
@@ -120,6 +131,10 @@ private slots:
     // Up/Down/Home/End arriving from the open detail window move the
     // current result row in visible order.
     void stepDetail(int delta);
+
+    // Double-click on a table-view cell: the same inspector a result row
+    // has, built from the cell metadata the walk stored.
+    void showCellDetails(const QModelIndex &index, bool present);
 
 private:
     QTableView *currentView() const;
@@ -159,6 +174,13 @@ private:
     QLabel *m_status;
     QLabel *m_counts;
     QueryDetailDialog *m_detail;
+
+    // Which surface the open inspector is a lens onto: the result rows
+    // or a table-view cell. Stepping and the in-place rebind follow the
+    // binding; a Get typed elsewhere rebinds nothing.
+    enum class DetailBound { Results, Table };
+    DetailBound m_detail_bound = DetailBound::Results;
+    QString m_detail_cell_oid;
 };
 
 #endif /* QUERYVIEW_H */

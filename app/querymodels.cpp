@@ -441,6 +441,40 @@ QString QueryTableModel::cellOid(int row, int column) const
     return (cell >= 0 && cell < oids.size()) ? oids.at(cell) : QString();
 }
 
+bool QueryTableModel::patchCellByOid(const QueryResultEntry &entry)
+{
+    if (entry.oid.isEmpty())
+        return false;
+
+    for (int instance = 0; instance < m_cellOids.size(); ++instance)
+    {
+        const QStringList &oids = m_cellOids.at(instance);
+        for (int cell = 0; cell < oids.size(); ++cell)
+        {
+            if (oids.at(cell) != entry.oid)
+                continue;
+            if (!entry.isError())
+            {
+                // The parallel lists are ragged by design (a cell can have
+                // a value and no raw bytes); patch only what is there.
+                if (cell < m_rows.at(instance).size())
+                    m_rows[instance][cell] = entry.value;
+                if (cell < m_raws.at(instance).size())
+                    m_raws[instance][cell] = entry.valueRaw;
+                if (cell < m_cellRaw.at(instance).size())
+                    m_cellRaw[instance][cell] = entry.raw;
+            }
+            // The storage axes never rotate; the change must still be
+            // announced in the coordinates the view is showing.
+            const QModelIndex at = m_rotated
+                ? index(cell, instance) : index(instance, cell + 1);
+            emit dataChanged(at, at);
+            return true;
+        }
+    }
+    return false;
+}
+
 int QueryTableModel::cellSyntax(int row, int column) const
 {
     int instance = row;

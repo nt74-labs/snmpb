@@ -215,6 +215,11 @@ public:
                    const QVector<int> &syntaxes = QVector<int>(),
                    const QVector<QByteArray> &rawBytes = QVector<QByteArray>());
 
+    // Rewrites the one cell whose OID matches, in whichever orientation
+    // is current; an error entry leaves the shown value alone. True when
+    // a cell held the OID.
+    bool patchCellByOid(const QueryResultEntry &entry);
+
     // Cell metadata for operations started from a table cell (SET). The
     // row/column pair follows the model's current orientation, so the same
     // call works before and after Rotate. Empty/0 means no OID/value there.

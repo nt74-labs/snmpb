@@ -278,6 +278,13 @@ QueryView::QueryView(QWidget *parent)
     connect(m_results_view, &QTableView::doubleClicked,
             this, &QueryView::showDetails);
 
+    // The same inspector, on a table-view cell: double-click examines the
+    // binding the walk stored for that cell.
+    connect(m_table_view, &QTableView::doubleClicked,
+            this, [this](const QModelIndex &index) {
+                showCellDetails(index, true);
+            });
+
     // iReasoning updates the OID field from the selected result row. Without
     // it, acting on a row means retyping an OID that is already on screen.
     connect(m_results_view->selectionModel(),
@@ -290,9 +297,24 @@ QueryView::QueryView(QWidget *parent)
                     return;
                 emit oidSelected(m_results->entryAt(source.row()).oid);
                 // A plain click while the detail window is open moves it
-                // in place, without raising it away from the table.
-                if (m_detail && m_detail->isVisible())
+                // in place, without raising it away from the table. Only
+                // when the window is a lens onto these rows: one bound to
+                // a table cell keeps showing that cell.
+                if (m_detail && m_detail->isVisible() &&
+                    m_detail_bound == DetailBound::Results)
                     m_detail->showEntry(m_results->entryAt(source.row()), false);
+            });
+
+    // The table page's twin: while the window is bound to a cell, moving
+    // the current cell rebinds it quietly, like scanning result rows.
+    connect(m_table_view->selectionModel(),
+            &QItemSelectionModel::currentChanged,
+            this, [this](const QModelIndex &current, const QModelIndex &) {
+                if (!current.isValid() || !m_detail ||
+                    !m_detail->isVisible() ||
+                    m_detail_bound != DetailBound::Table)
+                    return;
+                showCellDetails(current, false);
             });
 
 
@@ -302,7 +324,8 @@ QueryView::QueryView(QWidget *parent)
     connect(m_results, &QAbstractItemModel::dataChanged,
             this, [this](const QModelIndex &topLeft,
                          const QModelIndex &bottomRight) {
-        if (!m_detail || !m_detail->isVisible())
+        if (!m_detail || !m_detail->isVisible() ||
+            m_detail_bound != DetailBound::Results)
             return;
         const QModelIndex current = m_results_view->currentIndex();
         if (!current.isValid())
@@ -314,10 +337,17 @@ QueryView::QueryView(QWidget *parent)
     });
     connect(m_results, &QueryModelBase::statusChanged,
             this, &QueryView::statusChanged);
-    // A fresh result set invalidates whatever the detail window shows.
+    // A fresh result set invalidates the rows, not a table cell the
+    // window may be bound to; each surface hides the inspector only
+    // when the window is its lens.
     connect(m_results, &QAbstractItemModel::modelReset,
             this, [this]() {
-                if (m_detail)
+                if (m_detail && m_detail_bound == DetailBound::Results)
+                    m_detail->hide();
+            });
+    connect(m_table, &QAbstractItemModel::modelReset,
+            this, [this]() {
+                if (m_detail && m_detail_bound == DetailBound::Table)
                     m_detail->hide();
             });
     connect(m_table, &QueryModelBase::statusChanged,
@@ -572,17 +602,92 @@ void QueryView::showDetails(const QModelIndex &index)
         return;
 
     ensureDetailDialog();
+    m_detail_bound = DetailBound::Results;
     m_detail->showEntry(m_results->entryAt(source.row()));
+}
+
+void QueryView::showCellDetails(const QModelIndex &index, bool present)
+{
+    if (!index.isValid())
+        return;
+
+    const QModelIndex source = m_table_proxy->mapToSource(index);
+    if (!source.isValid())
+        return;
+
+    const QString oid = m_table->cellOid(source.row(), source.column());
+    const int syntax = m_table->cellSyntax(source.row(), source.column());
+    if (oid.isEmpty() || syntax == 0)
+        return;
+
+    // Remember what the window is about to show, so the refresh answer
+    // arriving from the agent rebinds only the cell it belongs to.
+    m_detail_cell_oid = QueryResultModel::normalizeOid(oid);
+    emit cellDetailsRequested(oid, syntax,
+                              m_table->cellRaw(source.row(), source.column()),
+                              source.data(Qt::DisplayRole).toString(),
+                              present);
+}
+
+void QueryView::showCellEntry(const QueryResultEntry &entry, bool present)
+{
+    if (present)
+    {
+        ensureDetailDialog();
+        m_detail_bound = DetailBound::Table;
+    }
+    else
+    {
+        // The answer to a scoped refresh: it belongs to the cell the
+        // window shows or it arrived after the operator moved on.
+        if (!m_detail || !m_detail->isVisible() ||
+            m_detail_bound != DetailBound::Table ||
+            entry.oid != m_detail_cell_oid)
+            return;
+    }
+    m_detail->showEntry(entry, present);
 }
 
 void QueryView::stepDetail(int delta)
 {
-    // The detail window is a lens onto the result rows: stepping moves the
-    // table's current row, and the currentRowChanged hook rebinds the
+    // The detail window is a lens onto a surface: stepping moves that
+    // surface's current cell, and the currentChanged hook rebinds the
     // window through the same path as a mouse click. Focus stays in the
     // detail window.
     if (!m_detail || !m_detail->isVisible())
         return;
+
+    if (m_detail_bound == DetailBound::Table)
+    {
+        // Instances are rows in the table's normal orientation and
+        // columns after a rotation; stepping walks the instance axis.
+        const QModelIndex current = m_table_view->currentIndex();
+        if (!current.isValid())
+            return;
+        const int instances = m_table->isRotated()
+                                  ? m_table_proxy->columnCount()
+                                  : m_table_proxy->rowCount();
+        if (instances <= 0)
+            return;
+        const int at = m_table->isRotated() ? current.column()
+                                            : current.row();
+        const int target =
+            (delta == QueryDetailDialog::StepFirst) ? 0
+            : (delta == QueryDetailDialog::StepLast) ? (instances - 1)
+            : qBound(0, at + delta, instances - 1);
+        if (target == at)
+            return;
+        const QModelIndex index = m_table->isRotated()
+            ? m_table_proxy->index(current.row(), target)
+            : m_table_proxy->index(target, current.column());
+        if (!index.isValid())
+            return;
+        m_table_view->selectionModel()->setCurrentIndex(
+            index, QItemSelectionModel::ClearAndSelect);
+        m_table_view->scrollTo(index, QAbstractItemView::PositionAtCenter);
+        return;
+    }
+
     const int rows = m_results_proxy->rowCount();
     if (rows <= 0)
         return;
@@ -917,6 +1022,7 @@ void QueryView::tableContextMenu(const QPoint &position)
     QAction *set_oid = nullptr;
     QAction *watch_oid = nullptr;
     QAction *table_set = nullptr;
+    QAction *cell_details = nullptr;
     QAction *create_row = nullptr;
     QAction *delete_row = nullptr;
 
@@ -935,6 +1041,7 @@ void QueryView::tableContextMenu(const QPoint &position)
     }
     else if (has_table_cell)
     {
+        cell_details = menu.addAction(tr("Show Details…"));
         table_set = menu.addAction(tr("Set…"));
         menu.addSeparator();
     }
@@ -958,8 +1065,11 @@ void QueryView::tableContextMenu(const QPoint &position)
     if (chosen == details)
     {
         ensureDetailDialog();
+        m_detail_bound = DetailBound::Results;
         m_detail->showEntry(entry);
     }
+    else if (chosen == cell_details)
+        showCellDetails(index, true);
     else if (chosen == get_oid)
         emit getRequested(entry.oid);
     else if (chosen == get_next_oid)

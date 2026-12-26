@@ -341,6 +341,12 @@ private:
     QueryResultEntry MakeResultEntry(const SnmpB::EngineVb &vb,
                                      const QString &errorText);
 
+    // The MIB half of an entry, shared by MakeResultEntry and the
+    // table-cell inspector (ShowCellDetails).
+    void FillEntryMibDetails(QueryResultEntry *entry,
+                             const MibNodeInfo *node,
+                             const QString &oidString);
+
     // A v3 REPORT is not an answer: when authentication, privacy or the time
     // window fails, the engine completes the request with the agent's
     // usmStats* counter as the only varbind. Returns true (after setting the
@@ -402,6 +408,11 @@ public slots:
     // the row it belongs to (QueryResultModel deduplicates by OID) instead
     // of starting a new run that clears the walk the operator is reading.
     void RefreshOid(const QString& oid);
+    // An inspector for a table-view cell: the entry is rebuilt from the
+    // metadata the table walk stored, then handed to QueryView.
+    void ShowCellDetails(const QString &oid, int syntax,
+                         const QByteArray &raw, const QString &value,
+                         bool present);
     void SetFrom(const QString& oid);
     // SET with the value editor prefilled. Used by the result row inspector:
     // the value on screen is the one the user is about to change.

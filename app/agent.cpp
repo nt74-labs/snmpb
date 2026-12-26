@@ -1150,6 +1150,99 @@ bool Agent::AnswerInform(const SnmpB::EngineNotification &note,
 // status both count as "no answer".
 
 
+// The MIB half of an entry: symbolic name, the object's own OID, the
+// inspector's OBJECT-TYPE clauses and the type label. Shared by the
+// wire-built entries and the table-cell inspector, which starts from
+// the metadata a table walk stored instead of a live varbind.
+void Agent::FillEntryMibDetails(QueryResultEntry *entry,
+                                const MibNodeInfo *node,
+                                const QString &oidString)
+{
+    entry->name = MibNameWithInstance(node, oidString);
+    entry->objectOid = node->OidString();
+
+    // The object half of the inspector. Cached by object OID because a walk
+    // asks for the same column once per row; QString sharing makes every copy
+    // after the first one a pointer assignment, not a DESCRIPTION per row.
+    const QString objectOid = node->OidString();
+    auto cached = object_details.constFind(objectOid);
+    if (cached == object_details.constEnd())
+        cached = object_details.insert(objectOid, DescribeNode(node, Mib()));
+    entry->object = cached.value();
+
+    // A cell knows its table only by walking up the MIB: column -> row ->
+    // table. The row inspector uses it to offer Table View for a cell, which
+    // is the row a user actually clicked.
+    switch (node->Kind())
+    {
+    case MibKind::Column:
+    {
+        const MibNodeInfo *row = Mib()->Parent(node);
+        const MibNodeInfo *table = row ? Mib()->Parent(row) : nullptr;
+
+        if (table && (table->Kind() == MibKind::Table))
+            entry->tableOid = table->OidString();
+        break;
+    }
+    case MibKind::Row:
+    {
+        const MibNodeInfo *table = Mib()->Parent(node);
+
+        if (table && (table->Kind() == MibKind::Table))
+            entry->tableOid = table->OidString();
+        break;
+    }
+    default:
+        break;
+    }
+
+    // The textual convention is what a user recognizes ("DisplayString",
+    // "InterfaceIndex"); the wire syntax from above stays only when the MIB
+    // has no name for the type.
+    const MibTypeInfo *type = node->Type();
+    if (type && !type->Name().isEmpty())
+        entry->type = type->Name();
+}
+
+// An inspector opened on a table-view cell. The model kept the cell's
+// OID, wire syntax, raw octets and rendered text from the walk that
+// filled it; this rebuilds the full entry the inspector expects, with
+// the same MIB half a result row carries. No module loading happens
+// here: the cell exists because its module was already loaded for the
+// walk.
+void Agent::ShowCellDetails(const QString &oid, int syntax,
+                            const QByteArray &raw, const QString &value,
+                            bool present)
+{
+    QueryResultEntry entry;
+    entry.oid = QueryResultModel::normalizeOid(oid);
+    entry.syntax = syntax;
+    entry.type = SyntaxNames::Label(syntax);
+    entry.wireType = entry.type;
+    entry.value = value;
+    entry.valueFull = value;
+
+    // Keep the octets, same as a wire-built entry: the hex view is the
+    // only way to tell encodings apart.
+    switch (syntax)
+    {
+    case SyntaxTags::Octets:
+    case SyntaxTags::Opaque:
+    case SyntaxTags::IpAddress:
+        entry.raw = raw;
+        break;
+    default:
+        break;
+    }
+
+    const MibNodeInfo *node = GetNodeFromOid(entry.oid);
+    if (node)
+        FillEntryMibDetails(&entry, node, entry.oid);
+
+    s->MainUI()->Query->showCellEntry(entry, present);
+}
+
+
 // The neutral form: the same row assembly, reading the converted
 // varbind. Synchronous; this one is what
 // the engine-delivered replies run through.
@@ -1256,50 +1349,7 @@ QueryResultEntry Agent::MakeResultEntry(const SnmpB::EngineVb &evb,
         return entry;
     }
 
-    entry.name = MibNameWithInstance(node, oidString);
-    entry.objectOid = node->OidString();
-
-    // The object half of the inspector. Cached by object OID because a walk
-    // asks for the same column once per row; QString sharing makes every copy
-    // after the first one a pointer assignment, not a DESCRIPTION per row.
-    const QString objectOid = node->OidString();
-    auto cached = object_details.constFind(objectOid);
-    if (cached == object_details.constEnd())
-        cached = object_details.insert(objectOid, DescribeNode(node, Mib()));
-    entry.object = cached.value();
-
-    // A cell knows its table only by walking up the MIB: column -> row ->
-    // table. The row inspector uses it to offer Table View for a cell, which
-    // is the row a user actually clicked.
-    switch (node->Kind())
-    {
-    case MibKind::Column:
-    {
-        const MibNodeInfo *row = Mib()->Parent(node);
-        const MibNodeInfo *table = row ? Mib()->Parent(row) : nullptr;
-
-        if (table && (table->Kind() == MibKind::Table))
-            entry.tableOid = table->OidString();
-        break;
-    }
-    case MibKind::Row:
-    {
-        const MibNodeInfo *table = Mib()->Parent(node);
-
-        if (table && (table->Kind() == MibKind::Table))
-            entry.tableOid = table->OidString();
-        break;
-    }
-    default:
-        break;
-    }
-
-    // The textual convention is what a user recognizes ("DisplayString",
-    // "InterfaceIndex"); the wire syntax from above stays only when the MIB
-    // has no name for the type.
-    const MibTypeInfo *type = node->Type();
-    if (type && !type->Name().isEmpty())
-        entry.type = type->Name();
+    FillEntryMibDetails(&entry, node, oidString);
 
     // One rendering, kept whole: the cell takes the pretty line, the
     // tooltip and the inspector take the rest.
@@ -1582,6 +1632,17 @@ bool Agent::AsyncCallbackEngine(SnmpB::EngineEvent event,
         QueryResultEntry entry = MakeResultEntry(vb, errorText);
         entry.agent = ctx->groupAgent;
         results->appendEntry(entry);
+
+        // A scoped refresh answers the surface the operator is looking
+        // at. The table view rewrites the cell that holds this OID in
+        // place; the inspector follows through showCellEntry, which is a
+        // no-op unless it is bound to exactly this cell. An error answer
+        // reaches the inspector but leaves the shown value alone.
+        if (ctx->scoped)
+        {
+            s->MainUI()->Query->table()->patchCellByOid(entry);
+            s->MainUI()->Query->showCellEntry(entry, false);
+        }
 
         // An exception on a resolvable varbind ends the operation: for a walk
         // the agent has nothing further to serve, and for a GET the response is

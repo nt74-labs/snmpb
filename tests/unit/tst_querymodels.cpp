@@ -46,6 +46,7 @@ private slots:
     void tableModelCarriesRawPerCell();
     void tableModelRotates();
     void tableModelCarriesCellMetadata();
+    void tableModelPatchesCellByOid();
 
     void statusIsEmittedOnce();
 };
@@ -580,6 +581,57 @@ void TestQueryModels::tableModelCarriesCellMetadata()
     QCOMPARE(model.cellOid(1, 0), QStringLiteral("1.3.6.1.2.1.2.2.1.2.7"));
     QCOMPARE(model.cellSyntax(1, 0), 4);
     QCOMPARE(model.cellRaw(1, 0), QByteArray("GigabitEthernet0/7"));
+}
+
+void TestQueryModels::tableModelPatchesCellByOid()
+{
+    QueryTableModel model;
+    model.beginTable(QStringLiteral("Instance"),
+                     QStringList() << "ifIndex" << "ifDescr");
+    model.appendRow(
+        QStringLiteral("7"),
+        QStringList() << "7" << "GigabitEthernet0/7",
+        QStringList() << "7" << "GigabitEthernet0/7",
+        QStringList() << "1.3.6.1.2.1.2.2.1.1.7"
+                      << "1.3.6.1.2.1.2.2.1.2.7",
+        QVector<int>() << 2 << 4,
+        QVector<QByteArray>() << QByteArray("7")
+                              << QByteArray("GigabitEthernet0/7"));
+
+    // An OID the table does not hold: refused, nothing changes.
+    QueryResultEntry miss;
+    miss.oid = QStringLiteral("1.3.6.1.2.1.2.2.1.2.99");
+    miss.value = QStringLiteral("nowhere");
+    QVERIFY(!model.patchCellByOid(miss));
+    QCOMPARE(model.data(model.index(0, 2)).toString(),
+             QStringLiteral("GigabitEthernet0/7"));
+
+    // A refresh answer rewrites the cell that holds the OID.
+    QueryResultEntry patch;
+    patch.oid = QStringLiteral("1.3.6.1.2.1.2.2.1.2.7");
+    patch.value = QStringLiteral("Uplink 7");
+    patch.valueRaw = QStringLiteral("Uplink 7 (raw)");
+    patch.raw = QByteArray("Uplink 7");
+    QVERIFY(model.patchCellByOid(patch));
+    QCOMPARE(model.data(model.index(0, 2)).toString(),
+             QStringLiteral("Uplink 7"));
+    QCOMPARE(model.data(model.index(0, 2), QueryModelBase::RawRole).toString(),
+             QStringLiteral("Uplink 7 (raw)"));
+    QCOMPARE(model.cellRaw(0, 2), QByteArray("Uplink 7"));
+
+    // An error answer reaches the caller but leaves the shown value.
+    QueryResultEntry failure = patch;
+    failure.status = QStringLiteral("Timeout");
+    QVERIFY(model.patchCellByOid(failure));
+    QCOMPARE(model.data(model.index(0, 2)).toString(),
+             QStringLiteral("Uplink 7"));
+
+    // Rotated: the same cell, named in the other orientation.
+    model.setRotated(true);
+    patch.value = QStringLiteral("Rotated 7");
+    QVERIFY(model.patchCellByOid(patch));
+    QCOMPARE(model.data(model.index(1, 0)).toString(),
+             QStringLiteral("Rotated 7"));
 }
 
 void TestQueryModels::statusIsEmittedOnce()
