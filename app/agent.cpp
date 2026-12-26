@@ -3114,7 +3114,10 @@ int Agent::SelectTableInstance(const QString& oid, QString& outinstance)
 
     // The instance selection dialog: shown while the walk runs, one row
     // per instance found.
-    QDialog dlist(s->MainUI()->MIBTree, Qt::WindowTitleHint);
+    // Default dialog flags: Qt::WindowTitleHint alone strips the close
+    // button and system menu on Windows. Named for the F1 focus map.
+    QDialog dlist(s->MainUI()->MIBTree);
+    dlist.setObjectName(QStringLiteral("SelectInstanceDialog"));
     dlist.resize(220, 250);
     QGridLayout gl1(&dlist);
     QGridLayout gl2;
@@ -3236,7 +3239,9 @@ void Agent::GetFromPromptInstance(const QString& oid, int op)
 {
     int res;
 
-    QDialog dprompt(s->MainUI()->MIBTree, Qt::WindowTitleHint);
+    // Default dialog flags; see the instance list dialog above.
+    QDialog dprompt(s->MainUI()->MIBTree);
+    dprompt.setObjectName(QStringLiteral("TypeInstanceDialog"));
     dprompt.resize(370, 60);
     QGridLayout gl(&dprompt);
     QLabel label(tr("Type the table instance to query"), &dprompt);

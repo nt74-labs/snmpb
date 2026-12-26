@@ -96,7 +96,7 @@ ObjectDetails::ObjectDetails(QWidget *parent)
     m_scroll = new QScrollArea(this);
     m_scroll->setFrameShape(QFrame::NoFrame);
     m_scroll->setWidgetResizable(true);
-    m_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
     m_content = new QWidget(m_scroll);
     auto *contentLayout = new QVBoxLayout(m_content);

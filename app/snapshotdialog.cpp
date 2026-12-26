@@ -67,6 +67,7 @@ SnapshotCompareDialog::SnapshotCompareDialog(QWidget *parent)
     // file to set it.
     setObjectName(QStringLiteral("SnapshotCompareDialog"));
     WindowPolicy::MakeTool(this);
+    setSizeGripEnabled(true);
     setWindowTitle(tr("Device Snapshot Compare"));
     resize(760, 480);
 

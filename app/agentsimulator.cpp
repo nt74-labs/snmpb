@@ -110,6 +110,7 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent,
     setWindowTitle(sender_only_ ? tr("SNMP Trap Sender")
                                 : tr("SnmpB Agent Simulator"));
     WindowPolicy::MakeTool(this);
+    setSizeGripEnabled(true);
 
     auto *form = new QFormLayout;
     rows_ = new QSpinBox(this);

@@ -73,6 +73,8 @@ const QHash<QString, QString> kFocusMap = {
     { "AgentSimulatorDialog", "agent-simulator" },
     { "TrapSenderDialog",  "traps" },
     { "SnapshotCompareDialog", "tables-and-walks" },
+    { "SelectInstanceDialog", "tables-and-walks" },
+    { "TypeInstanceDialog",   "tables-and-walks" },
     { "MibImportDialog",   "mib-library" },
     { "MibImportReport",   "mib-library" },
     { "QueryDetailDialog", "tables-and-walks" },
@@ -219,6 +221,7 @@ ManualBrowser::ManualBrowser(QWidget *parent)
     setWindowTitle(tr("SnmpB Manual"));
     setAttribute(Qt::WA_DeleteOnClose);
     WindowPolicy::MakeTool(this);
+    setSizeGripEnabled(true);
     resize(860, 620);
 
     contents_ = new QTreeWidget(this);
