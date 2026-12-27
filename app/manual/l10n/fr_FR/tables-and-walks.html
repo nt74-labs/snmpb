@@ -31,6 +31,13 @@ voir <a href="first-get.html">Votre premier GET</a> et
     (RFC 4180).</li>
 </ol>
 
+<p>La façon dont la lecture parcourt l'arbre dépend de la version SNMP :
+en v2c et v3, chaque requête est un GET BULK dimensionné par les champs
+GET BULK du profil, donc jusqu'à dix objets arrivent par requête (les
+comptages de requêtes ci-dessus incluent chaque page) ; en v1, où GET
+BULK n'existe pas, chaque objet coûte un GETNEXT. Les lectures en
+arrière-plan de la commande snapshot font de même.</p>
+
 <h2>Résultat</h2>
 <p>La vue Résultat contient une ligne par objet renvoyé : l’index dans
 l’exécution, le nom de l’objet avec son instance, l’OID numérique, le type,

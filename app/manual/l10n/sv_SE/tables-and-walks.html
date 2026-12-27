@@ -31,6 +31,13 @@ se <a href="first-get.html">Din första GET</a> och
     (RFC 4180).</li>
 </ol>
 
+<p>Hur walken läser beror på SNMP-versionen: på v2c och v3 är varje
+förfrågan en GET BULK storleksatt av profilens GET BULK-fält, så upp
+till tio objekt kommer per förfrågan (antal förfrågningar ovan
+inkluderar varje sida); på v1, där GET BULK inte finns, kostar varje
+objekt en GETNEXT. Snapshot-kommandons bakgrundswalks läser på samma
+sätt.</p>
+
 <h2>Resultat</h2>
 <p>Resultatvyn innehåller en rad per returnerat objekt: indexet inom
 körningen, objektnamnet med dess instans, det numeriska OID:t, typen,

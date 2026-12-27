@@ -35,6 +35,13 @@ see <a href="first-get.html">Your first GET</a> and
     (RFC 4180).</li>
 </ol>
 
+
+<p>How the walk reads is a property of the SNMP version: on v2c and v3
+each request is a GET BULK sized by the profile's GET BULK fields, so
+up to ten objects arrive per request (the request counts above include
+every page); on v1, where GET BULK does not exist, every object costs
+one GETNEXT. The snapshot command's background walks read the same
+way.</p>
 <h2>Result</h2>
 <p>The result view holds one row per object returned: the index within the
 run, the object name with its instance, the numeric OID, the type, the

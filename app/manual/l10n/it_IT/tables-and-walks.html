@@ -31,6 +31,13 @@ vedi <a href="first-get.html">La tua prima GET</a> e
     (RFC 4180).</li>
 </ol>
 
+<p>Come la walk legge dipende dalla versione SNMP: su v2c e v3 ogni
+richiesta è un GET BULK dimensionato dai campi GET BULK del profilo,
+quindi arrivano fino a dieci oggetti per richiesta (i conteggi delle
+richieste sopra includono ogni pagina); su v1, dove il GET BULK non
+esiste, ogni oggetto costa un GETNEXT. Le walk in background del
+comando snapshot leggono allo stesso modo.</p>
+
 <h2>Risultato</h2>
 <p>La vista dei risultati contiene una riga per ogni oggetto restituito: l'indice all'interno
 dell'esecuzione, il nome dell'oggetto con la sua istanza, l'OID numerico, il tipo, il

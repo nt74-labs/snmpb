@@ -34,6 +34,24 @@ inline QString LastArc(const QString &oid)
     return dot < 0 ? clean : clean.mid(dot + 1);
 }
 
+// Ascending OID order, numeric arc by arc: ".9" sorts before ".10",
+// and a prefix sorts before its descendants ("1.3" < "1.3.1"). Walk
+// termination depends on this being numeric, not lexical.
+inline bool ArcLess(const QString &a, const QString &b)
+{
+    const QStringList as = a.split(QLatin1Char('.'));
+    const QStringList bs = b.split(QLatin1Char('.'));
+    const int shared = qMin(as.size(), bs.size());
+    for (int i = 0; i < shared; ++i)
+    {
+        const qlonglong x = as.at(i).toLongLong();
+        const qlonglong y = bs.at(i).toLongLong();
+        if (x != y)
+            return x < y;
+    }
+    return as.size() < bs.size();
+}
+
 // Tree row text. With showArc the last numeric arc follows the node name in
 // parentheses ("org(3)"), the notation other SNMP tools use; the full OID
 // stays in the tooltip and the object details pane.

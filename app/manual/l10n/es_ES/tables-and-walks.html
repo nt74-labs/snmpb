@@ -31,6 +31,13 @@ consulte <a href="first-get.html">Su primer GET</a> y
     (RFC 4180).</li>
 </ol>
 
+<p>Cómo lee la caminata es una propiedad de la versión de SNMP: en v2c y
+v3 cada petición es un GET BULK dimensionado por los campos GET BULK
+del perfil, de modo que llegan hasta diez objetos por petición (los
+conteos de peticiones de arriba incluyen cada página); en v1, donde no
+existe GET BULK, cada objeto cuesta un GETNEXT. Las caminatas de
+segundo plano de la orden snapshot leen igual.</p>
+
 <h2>Resultado</h2>
 <p>La vista de resultados contiene una fila por cada objeto devuelto: el índice dentro de la
 ejecución, el nombre del objeto con su instancia, el OID numérico, el tipo, el

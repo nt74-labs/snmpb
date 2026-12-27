@@ -44,6 +44,9 @@ struct OperationContext
     int retries = 0;
     int nonrepeaters = 0;      // walk start and continuation
     int maxrepetitions = 10;
+    // A v1 profile has no GETBULK PDU: its walk steps GETNEXT instead
+    // (the GUI walk pages GETBULK on v2c/v3).
+    bool walkv1 = false;
     // Loading policy in force before a walk started (see Agent::WalkFrom),
     // restored when the walk ends; non-walk operations restore Default.
     MibModule::AutomaticLoadingPolicy policy =

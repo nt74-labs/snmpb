@@ -3,6 +3,7 @@
 
 #include "snmpcli.h"
 
+#include "bulkwalk.h"
 #include "snmpengine.h"
 #include "agentsimsender.h"
 #include "agentsimsendwire.h"
@@ -161,7 +162,7 @@ void Usage(FILE *out)
         "                            counter32, gauge32, timeticks, counter64, bits)\n"
         "  --value <value>           SET value (repeat with --oid/--type)\n"
         "  --non-repeaters <n>       GETBULK non-repeaters (default 0)\n"
-        "  --max-repetitions <n>     GETBULK max-repetitions (default 10)\n"
+        "  --max-repetitions <n>     GETBULK and walk page size (default 10)\n"
         "  --numeric                 keep OIDs numeric (omit resolved names)\n"
         "  --mib-path <dir>          load MIBs from a directory (repeatable)\n"
         "  --varbind <oid=type:val>  notification payload binding (repeatable)\n"
@@ -2315,13 +2316,21 @@ int RunSnmpCli(const QStringList &args)
         }
 
         QMap<QString, DeviceSnapshot::Entry> objects;
+
+        // Snapshots walk bounded roots, so they read v2c/v3 agents in
+        // GETBULK pages with the same shared end rule as walk; v1 keeps
+        // one GETNEXT per object (no GETBULK PDU on that wire).
+        const bool bulkwalk = version != SnmpB::EngineVersion::V1;
         for (const QString &root : roots)
         {
             QString current = root;
             for (int step = 0; step < 100000; step++)
             {
                 SnmpB::EnginePdu request;
-                request.type = SnmpB::EnginePduType::GetNext;
+                request.type = bulkwalk ? SnmpB::EnginePduType::GetBulk
+                                        : SnmpB::EnginePduType::GetNext;
+                if (bulkwalk)
+                    request.maxrepetitions = qMax(1, opts.maxRepetitions);
                 SnmpB::EngineVb vb;
                 vb.oid = current;
                 request.vbs.push_back(vb);
@@ -2332,24 +2341,28 @@ int RunSnmpCli(const QStringList &args)
                     return ErrorResult(opts, error, status);
                 if (response.vbs.empty())
                     break;
-                const SnmpB::EngineVb &first = response.vbs.front();
-                if (first.syntax == SyntaxTags::EndOfMibView ||
-                    first.syntax == SyntaxTags::NoSuchObject ||
-                    first.syntax == SyntaxTags::NoSuchInstance)
+                const QString pageSeed = current;
+                bool ended = false;
+                for (const SnmpB::EngineVb &answer : response.vbs)
+                {
+                    if (SnmpBBulkWalk::TakeVb(answer, root, pageSeed,
+                                              false)
+                        != SnmpBBulkWalk::Take::Keep)
+                    {
+                        ended = true;
+                        break;
+                    }
+                    const Value value = ToValue(answer);
+                    DeviceSnapshot::Entry entry;
+                    entry.oid = value.oid;
+                    entry.type = value.type;
+                    entry.value = value.value;
+                    entry.raw = value.raw;
+                    objects.insert(entry.oid, entry);
+                    current = answer.oid;
+                }
+                if (ended)
                     break;
-                if (first.oid != root &&
-                    !first.oid.startsWith(root + QLatin1Char('.')))
-                    break;
-                if (first.oid == current)
-                    break;
-                const Value value = ToValue(first);
-                DeviceSnapshot::Entry entry;
-                entry.oid = value.oid;
-                entry.type = value.type;
-                entry.value = value.value;
-                entry.raw = value.raw;
-                objects.insert(entry.oid, entry);
-                current = first.oid;
             }
         }
 
@@ -2384,14 +2397,21 @@ int RunSnmpCli(const QStringList &args)
     }
     else
     {
-        // Walk is a bounded subtree walk: stop when GETNEXT leaves the
-        // starting OID. --to-end is the explicit unbounded form.
+        // Walk is a bounded subtree walk: stop when the answer leaves the
+        // starting OID. --to-end is the explicit unbounded form. v2c/v3
+        // read the subtree in GETBULK pages; the v1 wire has no GETBULK
+        // PDU, so v1 keeps one GETNEXT per object. Both forms end by the
+        // shared rule in bulkwalk.h.
         const QString root = opts.oids.first();
+        const bool bulkwalk = version != SnmpB::EngineVersion::V1;
         QString current = root;
         for (int step = 0; step < 100000; step++)
         {
             SnmpB::EnginePdu request;
-            request.type = SnmpB::EnginePduType::GetNext;
+            request.type = bulkwalk ? SnmpB::EnginePduType::GetBulk
+                                    : SnmpB::EnginePduType::GetNext;
+            if (bulkwalk)
+                request.maxrepetitions = qMax(1, opts.maxRepetitions);
             SnmpB::EngineVb vb;
             vb.oid = current;
             request.vbs.push_back(vb);
@@ -2402,18 +2422,24 @@ int RunSnmpCli(const QStringList &args)
                 return ErrorResult(opts, error, status);
             if (response.vbs.empty())
                 break;
-            const SnmpB::EngineVb &first = response.vbs.front();
-            if (first.syntax == SyntaxTags::EndOfMibView ||
-                first.syntax == SyntaxTags::NoSuchObject ||
-                first.syntax == SyntaxTags::NoSuchInstance)
+            // The page seed classifies the whole page: an answer at or
+            // before it, outside the root, or an exception ends the walk.
+            const QString pageSeed = current;
+            bool ended = false;
+            for (const SnmpB::EngineVb &answer : response.vbs)
+            {
+                if (SnmpBBulkWalk::TakeVb(answer, root, pageSeed,
+                                          opts.toEnd)
+                    != SnmpBBulkWalk::Take::Keep)
+                {
+                    ended = true;
+                    break;
+                }
+                appendVb(answer);
+                current = answer.oid;
+            }
+            if (ended)
                 break;
-            if (!opts.toEnd && first.oid != root &&
-                !first.oid.startsWith(root + QLatin1Char('.')))
-                break;
-            if (first.oid == current)
-                break;
-            appendVb(first);
-            current = first.oid;
         }
     }
 

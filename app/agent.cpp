@@ -1814,7 +1814,10 @@ void Agent::ContinueWalk(OperationContext *ctx)
     QueryResultModel *results = s->MainUI()->Query->results();
 
     SnmpB::EnginePdu request;
-    request.type = SnmpB::EnginePduType::GetBulk;
+    // v1 carries no GETBULK PDU: page GETBULK on v2c/v3, step GETNEXT
+    // on v1, same end rules either way.
+    request.type = ctx->walkv1 ? SnmpB::EnginePduType::GetNext
+                               : SnmpB::EnginePduType::GetBulk;
     request.nonrepeaters = ctx->nonrepeaters;
     request.maxrepetitions = ctx->maxrepetitions;
     SnmpB::EngineVb seed;
@@ -1936,6 +1939,7 @@ void Agent::WalkFrom(const QString& oid)
                         (s->MainUI()->AgentProfile->currentText());
     ctx->nonrepeaters = ap ? ap->GetNonRepeaters() : 0;
     ctx->maxrepetitions = ap ? ap->GetMaxRepetitions() : 10;
+    ctx->walkv1 = (target.version == SnmpB::EngineVersion::V1);
 
     stop = false;
     emit StartWalk(true);
@@ -1945,10 +1949,13 @@ void Agent::WalkFrom(const QString& oid)
     ctx->walk_last_valid = true;
     s->MainUI()->actionStop->setEnabled(true);
 
-    // Now do an async get_bulk, through the seam: the reply pages
-    // arrive through the pump and continue via EngineResponseDelivered.
+    // Now send the walk's first page through the seam: GETBULK on
+    // v2c/v3, a GETNEXT step on a v1 profile (same request the
+    // continuation sends). Reply pages arrive through the pump and
+    // continue via EngineResponseDelivered.
     SnmpB::EnginePdu request;
-    request.type = SnmpB::EnginePduType::GetBulk;
+    request.type = ctx->walkv1 ? SnmpB::EnginePduType::GetNext
+                               : SnmpB::EnginePduType::GetBulk;
     request.nonrepeaters = ctx->nonrepeaters;
     request.maxrepetitions = ctx->maxrepetitions;
     SnmpB::EngineVb seed;

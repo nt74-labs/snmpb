@@ -22,6 +22,7 @@
 
 #include "agentsimresponder.h"
 #include "agentsimresponderwire.h"
+#include "bulkwalk.h"
 #include "netsnmp_runtime.h"
 #include "snmpengine.h"
 #include "snmpengine_netsnmp.h"
@@ -280,6 +281,7 @@ class TestNetSnmpEngine final : public QObject
 private slots:
     void initTestCase();
     void parityGetsWalksAndSets();
+    void bulkWalkPagesSubtree();
     void v3GetRoundTripWithProfileUser();
     void tcpWalkRidesOneConnection();
     void tlsOpenValidatesItsMaterial();
@@ -456,6 +458,127 @@ void TestNetSnmpEngine::parityGetsWalksAndSets()
 
     NetSnmpEngine engine;
     Exercise(&engine, agent.port());
+}
+
+void TestNetSnmpEngine::bulkWalkPagesSubtree()
+{
+    // The GUI and CLI walks read v2c/v3 subtrees in GETBULK pages; the
+    // request count is the point (the parity test above proves the
+    // objects, this proves the economy). The simulator's table answers
+    // one column of ten rows: a ten-answer page collects it whole, and
+    // the shared rule in bulkwalk.h ends the walk on the first answer
+    // past the subtree.
+    FakeAgent agent;
+    QString error;
+    QVERIFY2(agent.Start(10, &error), qPrintable(error));
+
+    NetSnmpEngine engine;
+    EngineTarget target;
+    target.addressText = QStringLiteral("127.0.0.1/%1").arg(agent.port());
+    target.version = EngineVersion::V2c;
+    target.readCommunity = QStringLiteral("public");
+    target.writeCommunity = QStringLiteral("public");
+    target.timeout = 2;
+    QString openError;
+    QVERIFY2(engine.Open(target, &openError), qPrintable(openError));
+
+    const QString root = QStringLiteral("1.3.6.1.4.1.4711.1.1");
+
+    // The take rule decides per answer, without any agent: exceptions
+    // end the walk, answers outside the bounded root end it, and an
+    // answer that does not advance past the page seed ends it.
+    {
+        SnmpB::EngineVb vb;
+        vb.oid = QStringLiteral("1.3.6.1.4.1.4711.1.1.1");
+        vb.syntax = SyntaxTags::EndOfMibView;
+        QCOMPARE(SnmpBBulkWalk::TakeVb(vb, root, root, false),
+                 SnmpBBulkWalk::Take::EndWalk);
+        vb.syntax = SyntaxTags::Octets;
+        vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
+        QCOMPARE(SnmpBBulkWalk::TakeVb(vb, root, root, false),
+                 SnmpBBulkWalk::Take::EndWalk);
+        vb.oid = root;
+        QCOMPARE(SnmpBBulkWalk::TakeVb(vb, root, root, false),
+                 SnmpBBulkWalk::Take::EndWalk);
+        vb.oid = QStringLiteral("1.3.6.1.4.1.4711.1.1.1");
+        QCOMPARE(SnmpBBulkWalk::TakeVb(vb, root, root, false),
+                 SnmpBBulkWalk::Take::Keep);
+    }
+
+    // Paged GETBULK: ten answers collect the column, one more answer
+    // ends it. Two requests, ten objects.
+    int bulkRequests = 1;
+    {
+        QStringList seen;
+        QString seed = root;
+        for (int page = 0; page < 10; page++)
+        {
+            EnginePdu request;
+            request.type = EnginePduType::GetBulk;
+            request.nonrepeaters = 0;
+            request.maxrepetitions = 10;
+            EngineVb vb;
+            vb.oid = seed;
+            request.vbs.push_back(vb);
+            EnginePdu response;
+            EngineEvent event = EngineEvent::Failure;
+            QString roundTripError;
+            QVERIFY2(RoundTrip(&engine, request, &response, &event,
+                              &roundTripError), qPrintable(roundTripError));
+            QCOMPARE(event, EngineEvent::Response);
+            bulkRequests = page + 1;
+            const QString pageSeed = seed;
+            bool ended = false;
+            for (const SnmpB::EngineVb &answer : response.vbs)
+            {
+                if (SnmpBBulkWalk::TakeVb(answer, root, pageSeed, false)
+                    != SnmpBBulkWalk::Take::Keep)
+                {
+                    ended = true;
+                    break;
+                }
+                seen.append(answer.oid);
+                seed = answer.oid;
+            }
+            if (ended)
+                break;
+        }
+        QCOMPARE(seen.size(), 10);
+        QCOMPARE(seen.front(), QStringLiteral("1.3.6.1.4.1.4711.1.1.1"));
+        QCOMPARE(seen.back(), QStringLiteral("1.3.6.1.4.1.4711.1.1.10"));
+        QVERIFY(bulkRequests <= 2);
+    }
+
+    // The v1 shape, for contrast: one GETNEXT per object plus the
+    // boundary answer. Eleven requests for the same ten objects.
+    int nextRequests = 1;
+    {
+        QStringList seen;
+        QString seed = root;
+        for (int step = 0; step < 100; step++)
+        {
+            EnginePdu request;
+            request.type = EnginePduType::GetNext;
+            EngineVb vb;
+            vb.oid = seed;
+            request.vbs.push_back(vb);
+            EnginePdu response;
+            EngineEvent event = EngineEvent::Failure;
+            QString roundTripError;
+            QVERIFY2(RoundTrip(&engine, request, &response, &event,
+                               &roundTripError), qPrintable(roundTripError));
+            QCOMPARE(event, EngineEvent::Response);
+            nextRequests = step + 1;
+            const SnmpB::EngineVb &answer = response.vbs.front();
+            if (SnmpBBulkWalk::TakeVb(answer, root, seed, false)
+                != SnmpBBulkWalk::Take::Keep)
+                break;
+            seen.append(answer.oid);
+            seed = answer.oid;
+        }
+        QCOMPARE(seen.size(), 10);
+        QVERIFY(nextRequests > bulkRequests);
+    }
 }
 
 void TestNetSnmpEngine::v3GetRoundTripWithProfileUser()
