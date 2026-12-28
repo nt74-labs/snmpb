@@ -30,13 +30,12 @@ MibModule::MibModule(Snmpb *snmpb)
             s->AgentObj(), &Agent::StopTimer);
 
     InitLib(0);
-    // The index only: this constructor runs before the main window is shown,
-    // and compiling the preload set takes seconds on a real collection. The
-    // load itself is deferred (Snmpb::BindToGUI) so the window comes up
-    // immediately and the tree fills right after the first paint.
+    // Settings only: the constructor runs before the main window is shown,
+    // and scanning a real collection walks every search path, so the scan
+    // lives in ScanIndex(), called from the deferred startup step
+    // (Snmpb::BindToGUI) after the first paint. The preload compile that
+    // follows has the same property, and the tree fills in after both.
     ReadMibPaths();
-    index.Scan(Mib()->SearchPaths(), Recursive, AppPaths::MibCollectionDir());
-    index.CacheSave();
 }
 
 void MibModule::CompilerError(const MibError &error)
@@ -600,12 +599,17 @@ QString MibModule::LastLoadProblem(const QString &module) const
     return LoadProblems.value(module);
 }
 
-void MibModule::RescanPath()
+void MibModule::ScanIndex()
 {
     ReadMibPaths();
 
     index.Scan(Mib()->SearchPaths(), Recursive, AppPaths::MibCollectionDir());
     index.CacheSave();
+}
+
+void MibModule::RescanPath()
+{
+    ScanIndex();
 
     Refresh();
 }

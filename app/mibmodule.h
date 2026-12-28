@@ -80,6 +80,7 @@ signals:
 
 public slots:
     void Refresh();
+    void ScanIndex();
     void RescanPath();
 
     // A name or numeric dotted OID as numeric dotted form; empty when

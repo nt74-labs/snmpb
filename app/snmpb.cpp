@@ -531,6 +531,12 @@ void Snmpb::BindToGUI(QMainWindow* mw)
         QElapsedTimer startup;
         startup.start();
 
+        // Scan first: the compile resolves paths and error positions through
+        // the index, and MibModule's constructor no longer does it pre-paint.
+        // This is the cold-start collection walk; on a warm cache it is a
+        // few file-stat calls.
+        modules->ScanIndex();
+
         modules->Refresh();
 
         // A rebuild replaces every item, so the tree comes back fully
