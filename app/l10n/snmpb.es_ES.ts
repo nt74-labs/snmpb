@@ -2243,7 +2243,7 @@ Un puerto es un número entre 1 y 65535: SNMP usa el 161 para consultas y el 162
     <message>
         <location filename="../mainw.ui" line="1604" />
         <source>Trap &amp;Receiver</source>
-        <translation>&amp;Receptor de traps</translation>
+        <translation>Recep&amp;tor de traps</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1609" />
@@ -2519,7 +2519,7 @@ Un puerto es un número entre 1 y 65535: SNMP usa el 161 para consultas y el 162
     <message>
         <location filename="../mainw.ui" line="1704" />
         <source>Find in Res&amp;ults…</source>
-        <translation>Buscar en &amp;resultados…</translation>
+        <translation>Buscar en &amp;los resultados…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1734" />
@@ -2575,7 +2575,7 @@ Un puerto es un número entre 1 y 65535: SNMP usa el 161 para consultas y el 162
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>Tomar instantánea del dispositivo…</translation>
+        <translation>Tomar &amp;instantánea del dispositivo…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>

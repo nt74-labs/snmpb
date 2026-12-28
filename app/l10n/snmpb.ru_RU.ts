@@ -2238,7 +2238,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1599" />
         <source>&amp;Discovery</source>
-        <translation>&amp;Обнаружение</translation>
+        <translation>О&amp;бнаружение</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1604" />
@@ -2519,7 +2519,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1704" />
         <source>Find in Res&amp;ults…</source>
-        <translation>Найти в ре&amp;зультатах…</translation>
+        <translation>Найти в резу&amp;льтатах…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1734" />
@@ -2575,11 +2575,11 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>Создать снимок устройства…</translation>
+        <translation>Со&amp;здать снимок устройства…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>
-        <translation>&amp;Сравнить снимки…</translation>
+        <translation>Ср&amp;авнить снимки…</translation>
     </message>
     </context>
 <context>

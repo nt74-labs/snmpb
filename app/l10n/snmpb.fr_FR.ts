@@ -2258,12 +2258,12 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
     <message>
         <location filename="../mainw.ui" line="1644" />
         <source>E&amp;xpand All</source>
-        <translation>Tout &amp;développer</translation>
+        <translation>Tout dé&amp;velopper</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1649" />
         <source>&amp;Collapse All</source>
-        <translation>Tout &amp;replier</translation>
+        <translation>Tout re&amp;plier</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1654" />
@@ -2309,7 +2309,7 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
     <message>
         <location filename="../mainw.ui" line="1731" />
         <source>&amp;Replace…</source>
-        <translation>&amp;Remplacer…</translation>
+        <translation>Rem&amp;placer…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1739" />
@@ -2519,7 +2519,7 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
     <message>
         <location filename="../mainw.ui" line="1704" />
         <source>Find in Res&amp;ults…</source>
-        <translation>Rechercher dans les &amp;résultats…</translation>
+        <translation>Rechercher dans &amp;les résultats…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1734" />
@@ -2575,7 +2575,7 @@ Un port est un nombre entre 1 et 65535 : SNMP utilise 161 pour les requêtes et 
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>Prendre un instantané de l'appareil…</translation>
+        <translation>Prendre un &amp;instantané de l'appareil…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>

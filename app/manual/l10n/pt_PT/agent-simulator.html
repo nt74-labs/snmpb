@@ -103,6 +103,27 @@ receptor (a porta padrão de traps é 162), escolha a versão SNMP e pressione
     <li>São aceites portas de 1 a 65535. As portas abaixo de 1024 exigem um privilégio em alguns sistemas operativos; as
     predefinições (10161 para UDP e TCP, 10162 para TLS) não o exigem.</li>
 </ul>
-<p>Use Executar cenário… na janela do simulador para executar um ficheiro JSON de cenário determinístico; o resultado é adicionado ao registo de eventos.</p>
+<h2>Cenários, gravações e relatórios</h2>
+<p>Um ficheiro de cenário fixa uma execução determinística. O JSON nomeia
+as definições do ouvinte (endereço, porta, community, tamanho da tabela,
+teto do GETBULK), as overrides — valores de objetos que o agente servirá
+em vez dos sintéticos —, um plano de falhas, notificações a enviar e
+verificações: limiares sobre pedidos vistos, respostas enviadas, quedas,
+traps e informs que decidem se a execução passa. A semente fixa as
+escolhas aleatórias, por isso o mesmo ficheiro produz sempre o mesmo
+tráfego.</p>
+<ul>
+    <li>Na janela, <em>Executar cenário…</em> corre o ficheiro uma vez e
+    acrescenta o veredicto ao registo de eventos.</li>
+    <li>Na linha de comandos, <code>snmpb --cli simulate --file
+    <em>scenario.json</em></code> corre o mesmo ficheiro sem janela e
+    pode escrever o veredicto em JSON (<code>--report</code>) ou JUnit
+    XML (<code>--junit</code>) para um pipeline.</li>
+    <li>Uma gravação transforma tráfego real em overrides: uma exportação
+    de walk ou de tabela em CSV ou JSON, passada com
+    <code>--recording</code>, é servida pelo agente simulado como se o
+    dispositivo original tivesse respondido. Ver <a href="cli.html">a
+    linha de comandos</a> para o contrato completo das opções.</li>
+</ul>
 </body>
 </html>

@@ -76,5 +76,82 @@ for path in sorted(glob.glob("app/l10n/snmpb.*_*.ts")):
                 print(f"{path}: unfinished translation for {source!r}")
                 failed = True
 
-print("l10n audit:", "FAILED" if failed else "ok")
-sys.exit(1 if failed else 0)
+
+
+# --- Menu mnemonic audit ---------------------------------------------------
+#
+# Qt shows an accelerator only when a translated menu item carries an
+# ampersand, and two items in the same menu must not claim the same
+# letter (Qt matches case-insensitively).  The defects are silent: the
+# menu still opens, one item just stops reacting to its key.  So the
+# audit derives the menu layout from mainw.ui and, for every localized
+# catalog, checks that each item whose English source has a mnemonic
+# also has one in the translation, and that no two items of one menu
+# collide (case-folded).
+
+def _mnemonic_letters(text):
+    # Single & before a character; && is an escaped literal ampersand.
+    letters = []
+    i = 0
+    while i < len(text):
+        if text[i] == "&":
+            if i + 1 < len(text) and text[i + 1] != "&" and text[i + 1].strip():
+                letters.append(text[i + 1].casefold())
+            i += 2
+            continue
+        i += 1
+    return letters
+
+
+def check_mnemonics():
+    bad = False
+    ui = ET.parse("app/mainw.ui")
+    menu_actions = {}
+    for widget in ui.iter("widget"):
+        if widget.get("class") != "QMenu":
+            continue
+        acts = [a.get("name") for a in widget.iter("addaction")
+                if (a.get("name") or "").startswith("action")]
+        menu_actions[widget.get("name")] = acts
+    action_source = {}
+    for action in ui.iter("action"):
+        text = action.find("property[@name='text']/string")
+        if text is not None:
+            action_source[action.get("name")] = text.text or ""
+
+    for path in sorted(glob.glob("app/l10n/snmpb.*_*.ts")):
+        tree = ET.parse(path)
+        translated = {}
+        for msg in tree.getroot().iter("message"):
+            tr = msg.find("translation")
+            if tr is not None and tr.text:
+                translated[msg.findtext("source") or ""] = tr.text
+        for menu, acts in sorted(menu_actions.items()):
+            used = {}
+            for act in acts:
+                source = action_source.get(act)
+                if not source:
+                    continue
+                tr = translated.get(source)
+                if tr is None:
+                    continue
+                en = _mnemonic_letters(source)
+                loc = _mnemonic_letters(tr)
+                if en and not loc:
+                    print(f"{path}: [{menu}] no mnemonic for "
+                          f"{act} ({source[:40]!r})")
+                    bad = True
+                for letter in loc:
+                    used.setdefault(letter, []).append(act)
+            for letter, acts_seen in sorted(used.items()):
+                if len(acts_seen) > 1:
+                    print(f"{path}: [{menu}] duplicate mnemonic "
+                          f"'{letter}': {acts_seen}")
+                    bad = True
+    return bad
+
+
+mnemonic_failed = check_mnemonics()
+print("mnemonic audit:", "FAILED" if mnemonic_failed else "ok")
+print("l10n audit:", "FAILED" if (failed or mnemonic_failed) else "ok")
+sys.exit(1 if (failed or mnemonic_failed) else 0)

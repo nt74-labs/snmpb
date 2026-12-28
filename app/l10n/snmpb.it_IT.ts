@@ -2253,7 +2253,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1629" />
         <source>&amp;Polls</source>
-        <translation>&amp;Sondaggi</translation>
+        <translation>Sonda&amp;ggi</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1644" />
@@ -2309,7 +2309,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
     <message>
         <location filename="../mainw.ui" line="1731" />
         <source>&amp;Replace…</source>
-        <translation>&amp;Sostituisci…</translation>
+        <translation>S&amp;ostituisci…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1739" />
@@ -2575,7 +2575,7 @@ Una porta è un numero compreso tra 1 e 65535: SNMP usa 161 per le query e 162 p
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>Crea snapshot del dispositivo…</translation>
+        <translation>Crea s&amp;napshot del dispositivo…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>

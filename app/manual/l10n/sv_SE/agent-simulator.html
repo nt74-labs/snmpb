@@ -107,6 +107,26 @@ port (standardtrappporten är 162), välj SNMP-versionen och tryck på
     <li>Portar från 1 till 65535 accepteras. Portar under 1024 kräver en behörighet på vissa operativsystem; standardvärdena
     (10161 för UDP och TCP, 10162 för TLS) gör det inte.</li>
 </ul>
-<p>Använd Kör scenario… i simulatorfönstret för att köra en deterministisk JSON-scenariofil; resultatet läggs till i händelseloggen.</p>
+<h2>Scenarier, inspelningar och rapporter</h2>
+<p>En scenariofil fastslår en deterministisk körning. JSON-filen namnger
+lyssnarinställningarna (adress, port, community, tabellstorlek, tak för
+GETBULK), överskrivningar — objektvärden som agenten serverar i stället
+för sina syntetiska —, ett felpschemat, aviseringar att skicka och
+kontroller: trösklar på sedda förfrågningar, skickade svar, tappade
+paket, traps och informs som avgör om körningen godkänns. Fröet fixerar
+de slumpmässiga valen, så samma fil ger alltid samma trafik.</p>
+<ul>
+    <li>I fönstret kör <em>Kör scenario…</em> filen en gång och lägger
+    till utslaget i händelseloggen.</li>
+    <li>Från kommandoraden kör <code>snmpb --cli simulate --file
+    <em>scenario.json</em></code> samma fil utan fönster och kan skriva
+    utslaget som JSON (<code>--report</code>) eller JUnit XML
+    (<code>--junit</code>) för ett pipeline.</li>
+    <li>En inspelning förvandlar verklig trafik till överskrivningar: en
+    export av walk eller tabell i CSV eller JSON, given med
+    <code>--recording</code>, serveras av den simulerade agenten som om
+    den ursprungliga enheten hade svarat. Se <a href="cli.html">
+    kommandoraden</a> för det fullständiga flaggavtalet.</li>
+</ul>
 </body>
 </html>

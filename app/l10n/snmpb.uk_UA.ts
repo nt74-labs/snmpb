@@ -2218,7 +2218,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1579" />
         <source>&amp;Agent Profiles…</source>
-        <translation>&amp;Профілі агентів…</translation>
+        <translation>Проф&amp;ілі агентів…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1584" />
@@ -2309,7 +2309,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1731" />
         <source>&amp;Replace…</source>
-        <translation>&amp;Замінити…</translation>
+        <translation>Замі&amp;нити…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1739" />
@@ -2514,7 +2514,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1682" />
         <source>Listen for &amp;Traps</source>
-        <translation>Прослуховувати &amp;пастки</translation>
+        <translation>Прослуховувати пас&amp;тки</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1704" />
@@ -2575,11 +2575,11 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>Створити знімок пристрою…</translation>
+        <translation>Створ&amp;ити знімок пристрою…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>
-        <translation>&amp;Порівняти знімки…</translation>
+        <translation>П&amp;орівняти знімки…</translation>
     </message>
     </context>
 <context>

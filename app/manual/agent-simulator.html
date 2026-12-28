@@ -111,6 +111,26 @@ port (the standard trap port is 162), pick the SNMP version, and press
     privilege on some operating systems; the defaults (10161 for UDP and
     TCP, 10162 for TLS) do not.</li>
 </ul>
-<p>Use Run Scenario… in the simulator window to run a deterministic scenario JSON file; the result is appended to the event log.</p>
+<h2>Scenarios, recordings and reports</h2>
+<p>A scenario file pins down one deterministic run. The JSON names the
+listener settings (address, port, community, table size, GETBULK cap),
+overrides — object values the agent will serve instead of its synthetic
+ones — a fault schedule, notifications to send, and checks: thresholds
+on requests seen, answers sent, drops, traps and informs that decide
+whether the run passes. The seed fixes the random choices, so the same
+file always produces the same traffic.</p>
+<ul>
+    <li>In the window, <em>Run Scenario…</em> runs the file once and
+    appends the verdict to the event log.</li>
+    <li>From the command line, <code>snmpb --cli simulate --file
+    <em>scenario.json</em></code> runs the same file headless and can
+    write the verdict as JSON (<code>--report</code>) or JUnit XML
+    (<code>--junit</code>) for a pipeline.</li>
+    <li>A recording turns real traffic into overrides: a walk or table
+    export in CSV or JSON, passed with <code>--recording</code>, is
+    served by the simulated agent as if the original device had answered.
+    See <a href="cli.html">the command line</a> for the full option
+    contract.</li>
+</ul>
 </body>
 </html>

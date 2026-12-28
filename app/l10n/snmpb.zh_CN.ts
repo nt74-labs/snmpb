@@ -2575,7 +2575,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>创建设备快照…</translation>
+        <translation>创建设备快照(&amp;P)…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>

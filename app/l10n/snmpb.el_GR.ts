@@ -2218,7 +2218,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1579" />
         <source>&amp;Agent Profiles…</source>
-        <translation>&amp;Προφίλ πράκτορα…</translation>
+        <translation>Π&amp;ροφίλ πράκτορα…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1584" />
@@ -2243,7 +2243,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1604" />
         <source>Trap &amp;Receiver</source>
-        <translation>&amp;Δέκτης Trap</translation>
+        <translation>Δέκ&amp;της Trap</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1609" />
@@ -2253,7 +2253,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1629" />
         <source>&amp;Polls</source>
-        <translation>&amp;Δειγματοληψίες</translation>
+        <translation>Δει&amp;γματοληψίες</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1644" />
@@ -2314,7 +2314,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1739" />
         <source>Find &amp;Next</source>
-        <translation>Εύρεση &amp;επόμενου</translation>
+        <translation>Εύρεση επόμε&amp;νου</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1742" />
@@ -2499,7 +2499,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1639" />
         <source>&amp;Manage Polls…</source>
-        <translation>&amp;Διαχείριση περιοδικών ερωτημάτων…</translation>
+        <translation>Δ&amp;ιαχείριση περιοδικών ερωτημάτων…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1659" />
@@ -2514,12 +2514,12 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../mainw.ui" line="1682" />
         <source>Listen for &amp;Traps</source>
-        <translation>Ακρόαση για &amp;παγίδες</translation>
+        <translation>Ακρόαση για πα&amp;γίδες</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1704" />
         <source>Find in Res&amp;ults…</source>
-        <translation>Εύρεση στα αποτελέσ&amp;ματα…</translation>
+        <translation>Εύρεση στα α&amp;ποτελέσματα…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1734" />
@@ -2575,7 +2575,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>Λήψη στιγμιότυπου συσκευής…</translation>
+        <translation>&amp;Λήψη στιγμιότυπου συσκευής…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>
@@ -6092,7 +6092,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <location filename="../replace.ui" line="165" />
         <source>Find &amp;Next</source>
-        <translation>Εύρεση &amp;επόμενου</translation>
+        <translation>Εύρεση επόμε&amp;νου</translation>
     </message>
     <message>
         <location filename="../replace.ui" line="196" />

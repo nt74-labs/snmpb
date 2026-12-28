@@ -2243,7 +2243,7 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
     <message>
         <location filename="../mainw.ui" line="1604" />
         <source>Trap &amp;Receiver</source>
-        <translation>Trap-&amp;mottagare</translation>
+        <translation>Trap-mott&amp;agare</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1609" />
@@ -2558,7 +2558,7 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
     </message>
     <message>
         <source>Trap Sende&amp;r…</source>
-        <translation>Trap&amp;sändare…</translation>
+        <translation>Trapsända&amp;re…</translation>
     </message>
     <message>
         <source>Severity</source>
@@ -2575,7 +2575,7 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>Ta enhetsögonblicksbild…</translation>
+        <translation>Ta enhets&amp;ögonblicksbild…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>

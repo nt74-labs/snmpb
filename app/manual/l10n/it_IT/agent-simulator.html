@@ -112,6 +112,27 @@ scegli la versione SNMP e premi <em>Invia</em>.</p>
     <li>Sono accettate porte da 1 a 65535. Le porte sotto 1024 richiedono privilegi su alcuni sistemi operativi; i
     valori predefiniti (10161 per UDP e TCP, 10162 per TLS) no.</li>
 </ul>
-<p>Usa Esegui scenario… nella finestra del simulatore per eseguire un file JSON di scenario deterministico; il risultato viene aggiunto al registro eventi.</p>
+<h2>Scenari, registrazioni e rapporti</h2>
+<p>Un file di scenario fissa un'esecuzione deterministica. Il JSON nomina
+le impostazioni dell'ascoltatore (indirizzo, porta, community, dimensione
+della tabella, tetto GETBULK), gli override — valori di oggetti che
+l'agente servirà al posto di quelli sintetici —, un piano di guasti, le
+notifiche da inviare e i controlli: soglie su richieste viste, risposte
+inviate, perdite, trap e informs che decidono se l'esecuzione passa. Il
+seme fissa le scelte casuali, quindi lo stesso file produce sempre lo
+stesso traffico.</p>
+<ul>
+    <li>Nella finestra, <em>Esegui scenario…</em> esegue il file una
+    volta e aggiunge il verdetto al registro eventi.</li>
+    <li>Dalla riga di comando, <code>snmpb --cli simulate --file
+    <em>scenario.json</em></code> esegue lo stesso file senza finestra e
+    può scrivere il verdetto in JSON (<code>--report</code>) o JUnit XML
+    (<code>--junit</code>) per una pipeline.</li>
+    <li>Una registrazione trasforma traffico reale in override: un
+    esportazione di walk o di tabella in CSV o JSON, passata con
+    <code>--recording</code>, viene servita dall'agente simulato come se
+    avesse risposto il dispositivo originale. Vedere <a href="cli.html">
+    la riga di comando</a> per il contratto completo delle opzioni.</li>
+</ul>
 </body>
 </html>

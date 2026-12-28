@@ -111,6 +111,27 @@ versión SNMP y pulse <em>Send</em>.</p>
     <li>Se aceptan puertos de 1 a 65535. Los puertos inferiores a 1024 necesitan un privilegio en algunos sistemas operativos; los
     valores predeterminados (10161 para UDP y TCP, 10162 para TLS) no.</li>
 </ul>
-<p>Use Ejecutar escenario… en la ventana del simulador para ejecutar un archivo JSON de escenario determinista; el resultado se añade al registro de eventos.</p>
+<h2>Escenarios, grabaciones e informes</h2>
+<p>Un archivo de escenario fija una ejecución determinista. El JSON nombra
+los ajustes del receptor (dirección, puerto, comunidad, tamaño de tabla,
+tope de GETBULK), los overrides — valores de objetos que el agente
+servirá en lugar de los sintéticos —, un plan de fallos, notificaciones
+que enviar y comprobaciones: umbrales sobre peticiones vistas, respuestas
+enviadas, caídas, traps e informs que deciden si la ejecución pasa. La
+semilla fija las elecciones aleatorias, así que el mismo archivo produce
+siempre el mismo tráfico.</p>
+<ul>
+    <li>En la ventana, <em>Ejecutar escenario…</em> ejecuta el archivo
+    una vez y añade el veredicto al registro de eventos.</li>
+    <li>Desde la línea de comandos, <code>snmpb --cli simulate --file
+    <em>scenario.json</em></code> ejecuta el mismo archivo sin ventana y
+    puede escribir el veredicto como JSON (<code>--report</code>) o
+    JUnit XML (<code>--junit</code>) para un pipeline.</li>
+    <li>Una grabación convierte tráfico real en overrides: una exportación
+    de walk o de tabla en CSV o JSON, pasada con <code>--recording</code>,
+    la sirve el agente simulado como si hubiera respondido el dispositivo
+    original. Vea <a href="cli.html">la línea de comandos</a> para el
+    contrato completo de opciones.</li>
+</ul>
 </body>
 </html>

@@ -45,7 +45,9 @@ application: texts the running session has already built (query rows,
 trap rows, log lines) keep their old language until the widgets are
 rebuilt, and the restart applies the choice everywhere. This manual
 follows the interface language too; a topic with no translation in that
-language falls back to English.</p>
+language falls back to English. Qt's own standard dialogs follow the
+interface language where Qt ships a catalog for it; on Greek they stay
+English, since Qt has no Greek catalog for those strings.</p>
 <h2>Notification command</h2>
 <p>The Traps page can run a program of your choice for each notification.
 The hook is off by default. Enable <em>Run a command when a notification

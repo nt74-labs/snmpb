@@ -2243,7 +2243,7 @@ Uma porta é um número entre 1 e 65535: o SNMP usa 161 para consultas e 162 par
     <message>
         <location filename="../mainw.ui" line="1604" />
         <source>Trap &amp;Receiver</source>
-        <translation>&amp;Receptor de traps</translation>
+        <translation>Recep&amp;tor de traps</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1609" />
@@ -2263,7 +2263,7 @@ Uma porta é um número entre 1 e 65535: o SNMP usa 161 para consultas e 162 par
     <message>
         <location filename="../mainw.ui" line="1649" />
         <source>&amp;Collapse All</source>
-        <translation>&amp;Recolher tudo</translation>
+        <translation>Recol&amp;her tudo</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1654" />
@@ -2309,7 +2309,7 @@ Uma porta é um número entre 1 e 65535: o SNMP usa 161 para consultas e 162 par
     <message>
         <location filename="../mainw.ui" line="1731" />
         <source>&amp;Replace…</source>
-        <translation>&amp;Substituir…</translation>
+        <translation>Su&amp;bstituir…</translation>
     </message>
     <message>
         <location filename="../mainw.ui" line="1739" />
@@ -2575,7 +2575,7 @@ Uma porta é um número entre 1 e 65535: o SNMP usa 161 para consultas e 162 par
 
     <message>
         <source>Take Device S&amp;napshot…</source>
-        <translation>Criar instantâneo do dispositivo…</translation>
+        <translation>Criar &amp;instantâneo do dispositivo…</translation>
     </message>
     <message>
         <source>&amp;Compare Snapshots…</source>
