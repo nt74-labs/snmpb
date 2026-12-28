@@ -19,8 +19,11 @@
 #include <net-snmp/library/system.h>
 #include <net-snmp/library/snmpv3.h>
 #include <net-snmp/library/lcd_time.h>
+#include <net-snmp/library/read_config.h>
 
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QtGlobal>
 
 namespace NetSnmpRuntime {
@@ -35,6 +38,43 @@ static OSSL_PROVIDER *legacy_provider_ = nullptr;
 
 namespace {
 bool initialized = false;
+
+void RemoveStagingRootCertIndex()
+{
+    // Index files live in <persistent>/cert_indexes/<n>; the first line
+    // names the scanned directory ("DIR <path>"), the rest remember its
+    // certificates and keys. Only files whose directory lies under the
+    // staging root are removed; other directories' indexes are not ours
+    // to touch.
+    const QString root = SnmpB::TlsClient::StagingRoot();
+    if (root.isEmpty())
+        return;
+
+    const QDir indexDir(QString::fromLocal8Bit(get_persistent_directory())
+                        + QStringLiteral("/cert_indexes"));
+    if (!indexDir.exists())
+        return;
+
+    const QLatin1String marker("DIR ");
+    for (const QFileInfo &entry :
+         indexDir.entryInfoList(QDir::Files | QDir::Readable))
+    {
+        QFile file(entry.absoluteFilePath());
+        if (!file.open(QIODevice::ReadOnly))
+            continue;
+        const QByteArray first = file.readLine();
+        file.close();
+        const QString recorded =
+            QString::fromLocal8Bit(first).remove(QLatin1Char('\n'))
+                                          .remove(QLatin1Char('\r'));
+        if (!recorded.startsWith(marker + root))
+            continue;
+        if (recorded != marker + root &&
+            !recorded.startsWith(marker + root + QLatin1Char('/')))
+            continue;
+        QFile::remove(entry.absoluteFilePath());
+    }
+}
 
 }
 
@@ -74,6 +114,16 @@ void Init()
         qWarning("SnmpB: %s", qPrintable(tls_config_error));
     netsnmp_ds_set_boolean(NETSNMP_DS_LIBRARY_ID,
                            NETSNMP_DS_LIB_ALARM_DONT_USE_SIG, 1);
+
+    // net-snmp persists a certificate index for every directory it scans,
+    // ours included. The staged certificates are deleted after their TLS
+    // session ends, so that index describes files that no longer exist:
+    // on POSIX the directory-mtime staleness check skips it, but that
+    // check is compiled out on Windows, where a CLI run would log one
+    // "could  not stat" per remembered key. Remove the index for the
+    // staging tree before init_snmp reads it; a session that stages
+    // certificates again re-indexes them itself.
+    RemoveStagingRootCertIndex();
 
 
     // Single-DES privacy lives in OpenSSL 3's legacy provider. Load it

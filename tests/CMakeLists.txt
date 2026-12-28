@@ -199,6 +199,18 @@ target_link_libraries(tst_netsnmpengine PRIVATE
     SnmpB::warnings)
 add_test(NAME unit-netsnmpengine COMMAND tst_netsnmpengine)
 
+# Runtime set-up contract with net-snmp: the certificate index persisted
+# for the transient TLS staging tree must be discarded at startup.
+add_executable(tst_netsnmpruntime unit/tst_netsnmpruntime.cpp)
+target_link_libraries(tst_netsnmpruntime PRIVATE
+    Qt6::Test
+    SnmpB::netsnmp
+    SnmpB::warnings)
+add_dependencies(tst_netsnmpruntime snmpb)
+target_compile_definitions(tst_netsnmpruntime PRIVATE
+    SNMPB_TEST_APPLICATION="$<TARGET_FILE:snmpb>")
+add_test(NAME unit-netsnmpruntime COMMAND tst_netsnmpruntime)
+
 # TLS client preparation against a local openssl s_server: pin, minimum
 # version and key passphrase handling. Skips when the openssl CLI is
 # absent.
