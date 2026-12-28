@@ -543,6 +543,18 @@ add_test(NAME cli-help COMMAND $<TARGET_FILE:snmpb> --cli help)
 add_test(NAME cli-verify-mib COMMAND $<TARGET_FILE:snmpb> --cli verify-mib
     --file ${PROJECT_SOURCE_DIR}/mibs/ietf/SNMPv2-MIB
     --mib-path ${PROJECT_SOURCE_DIR}/mibs/ietf --json)
+# --strict reports every net-snmp warning but fails only parse and import
+# errors: the bundled SNMPv2-MIB parses clean with warnings, so it must
+# exit 0 (this is the severity-mapping regression test).
+add_test(NAME cli-verify-mib-strict COMMAND $<TARGET_FILE:snmpb> --cli verify-mib
+    --strict --file ${PROJECT_SOURCE_DIR}/mibs/ietf/SNMPv2-MIB
+    --mib-path ${PROJECT_SOURCE_DIR}/mibs/ietf --json)
+# A module that does not parse still fails under --strict.
+add_test(NAME cli-verify-mib-strict-missing
+    COMMAND $<TARGET_FILE:snmpb> --cli verify-mib --strict
+    --file ${PROJECT_SOURCE_DIR}/mibs/ietf/NO-SUCH-MODULE
+    --mib-path ${PROJECT_SOURCE_DIR}/mibs/ietf --json)
+set_tests_properties(cli-verify-mib-strict-missing PROPERTIES WILL_FAIL TRUE)
 # Why tests/tools has no CTest entry: mibdump is a manual instrument for
 # comparing whole-tree MIB dumps against tools/mib-golden-diff.py. It needs a
 # human reading the diff, so a CTest wiring would either flake on the runners

@@ -1005,11 +1005,18 @@ public:
             const int errors = get_mib_parse_error_count() - before;
             if (handler_ && !reportedError_ && errors > 0)
             {
+                // The counter below counts every net-snmp complaint,
+                // warnings included. By this point reportedError_ says no
+                // error-band diagnostic was delivered for this load, so
+                // what the counter saw cannot be more severe than a
+                // warning; real parse errors arrive as their own messages
+                // and never reach this branch.
                 MibError error;
                 error.path = originalPath;
+                error.severity = 4;
                 error.message =
-                    QStringLiteral("The MIB compiler reported %1 parse "
-                                   "error(s) reading this file.").arg(errors);
+                    QStringLiteral("The MIB compiler reported %1 warning(s) "
+                                   "reading this file.").arg(errors);
                 Deliver(error);
             }
             loadingPath_.clear();
@@ -1390,15 +1397,19 @@ private:
         // warning, 6-9 informational (see MibError in mibbackend.h). net-snmp
         // speaks syslog priorities, which do not line up with them: mapping
         // LOG_WARNING to 2 would render every warning as an error in the MIB
-        // editor.
+        // editor. net-snmp's print_error() also logs genuine parse warnings
+        // ("Warning: ...") at LOG_ERR, so the message prefix, not the
+        // priority, is what keeps them out of the error band.
+        QString messageText = QString::fromUtf8(message).trimmed();
         int severity = 6;
         if (priority <= LOG_ERR)
             severity = 0;
         else if (priority <= LOG_WARNING)
             severity = 4;
+        if (severity < 4 && messageText.startsWith(QLatin1String("Warning: ")))
+            severity = 4;
 
         error.severity = severity;
-        QString messageText = QString::fromUtf8(message).trimmed();
         if (!loadingParsePath_.isEmpty() &&
             loadingParsePath_ != loadingPath_)
             messageText.replace(loadingParsePath_, loadingPath_);

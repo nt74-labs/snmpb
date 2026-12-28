@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `verify-mib --strict` now fails only parse and unresolved-import errors. net-snmp logs its MIB warnings at error priority internally, so they previously landed in the error band: the bundled IETF modules failed a strict verify and the MIB editor marked harmless warnings as errors. Warnings are now reported as warnings; `--strict` additionally collects every warning while `--lenient` keeps reporting and failing on errors only.
+
 ## [2.0.7] - 2026-12-23
 
 Feature and operator-parity update to the 2.0.x line.

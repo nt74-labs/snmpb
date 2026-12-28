@@ -659,6 +659,28 @@ void TestMibBackend::verifyReadsEditsAndKeepsLiveNodes()
     QVERIFY(save(definition));
     verify();
     QVERIFY(seen.isEmpty());
+
+    // A quoted string beyond net-snmp's token limit is a print_error warning:
+    // those arrive at LOG_ERR with a "Warning: " prefix, and the mapping in
+    // OnLog must keep them in the warning band.
+    {
+        const QByteArray longText(5000, 'x');
+        const QByteArray body = "snmpbLong OBJECT-TYPE\n"
+            "    SYNTAX Integer32\n"
+            "    MAX-ACCESS read-only\n"
+            "    STATUS current\n"
+            "    DESCRIPTION \"" + longText + "\"\n"
+            "    ::= { iso 347 }\n";
+        QVERIFY(save(body));
+        verify();
+        QVERIFY(std::any_of(seen.cbegin(), seen.cend(), [&](const MibError &error) {
+            return error.severity == 4 &&
+                   error.message.startsWith(QStringLiteral("Warning: string too long"));
+        }));
+        QVERIFY(save(definition));
+        verify();
+        QVERIFY(seen.isEmpty());
+    }
 }
 
 void TestMibBackend::renderOctetString()

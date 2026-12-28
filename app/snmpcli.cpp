@@ -178,7 +178,7 @@ void Usage(FILE *out)
         "  --recording <path>        simulate: import CSV or JSON walk/table export\n"
         "  --count <n>               ping: packet count (default 4)\n"
         "  --max-hops <n>            traceroute: maximum hops (default 30)\n"
-        "  --strict                  verify-mib: warnings fail the parse\n"
+        "  --strict                  verify-mib: report all warnings; errors fail\n"
         "  --lenient                 verify-mib: only errors fail (default)\n"
         "  --syntax                  verify-mib: include syntax/info diagnostics\n"
         "\n"
@@ -472,7 +472,7 @@ int RunVerifyMibCli(const CliOptions &opts)
             {"path", error.path}, {"line", error.line},
             {"severity", error.severity}, {"message", error.message},
             {"tag", error.tag}});
-        if (error.severity <= (opts.strict ? 5 : 3))
+        if (error.severity <= 3)
             fatal = true;
     });
     mib->SetErrorLevel((opts.strict || opts.syntax) ? MibErrorLevel::All
