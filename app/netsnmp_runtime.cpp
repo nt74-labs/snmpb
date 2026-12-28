@@ -19,7 +19,6 @@
 #include <net-snmp/library/system.h>
 #include <net-snmp/library/snmpv3.h>
 #include <net-snmp/library/lcd_time.h>
-#include <net-snmp/library/read_config.h>
 
 #include <QDir>
 #include <QFile>
@@ -50,8 +49,13 @@ void RemoveStagingRootCertIndex()
     if (root.isEmpty())
         return;
 
-    const QDir indexDir(QString::fromLocal8Bit(get_persistent_directory())
-                        + QStringLiteral("/cert_indexes"));
+    // get_persistent_directory() is not exported by the Windows build of
+    // net-snmp, so its resolution is mirrored here: the environment
+    // override first, then the compile-time default.
+    QString persistent = qEnvironmentVariable("SNMP_PERSISTENT_DIR");
+    if (persistent.isEmpty())
+        persistent = QString::fromLatin1(NETSNMP_PERSISTENT_DIRECTORY);
+    const QDir indexDir(persistent + QStringLiteral("/cert_indexes"));
     if (!indexDir.exists())
         return;
 

@@ -4,7 +4,6 @@
 #include <QtTest>
 
 #include <net-snmp/net-snmp-config.h>
-#include <net-snmp/library/read_config.h>
 
 #include <QCoreApplication>
 #include <QDir>
@@ -50,9 +49,12 @@ private slots:
         const QString stagingRoot = QDir(base).filePath(
             QStringLiteral("snmpb-tlsconf"));
 
-        const QString indexes = QString::fromLocal8Bit(
-                                    get_persistent_directory())
-            + QStringLiteral("/cert_indexes");
+        // Mirrors the runtime's persistent-directory resolution (the
+        // Windows net-snmp library does not export the function).
+        QString persistent = qEnvironmentVariable("SNMP_PERSISTENT_DIR");
+        if (persistent.isEmpty())
+            persistent = QString::fromLatin1(NETSNMP_PERSISTENT_DIRECTORY);
+        const QString indexes = persistent + QStringLiteral("/cert_indexes");
         QVERIFY(QDir().mkpath(indexes));
 
         // A ghost index: net-snmp remembered a key from an earlier TLS
