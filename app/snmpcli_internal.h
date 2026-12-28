@@ -13,6 +13,7 @@
 
 #include "tlsclient.h"
 #include "agentsimsender.h"
+#include "snmpengine.h"
 
 #include <QJsonObject>
 #include <QString>
@@ -85,5 +86,14 @@ bool BuildSetVb(const QString &oid, const QString &type,
                 QString *error);
 
 int RunScenarioCli(const CliOptions &opts);
+int RunNotificationCli(const CliOptions &opts, SnmpB::EngineVersion version,
+                       int authId, int privId, int securityLevel,
+                       bool mibsLoaded);
+QString ResolveCliOid(const QString &text, bool mibsLoaded);
+int RunCompareCli(const CliOptions &opts);
+int RunNetToolCli(const CliOptions &opts);
+bool LoadCliMibs(const QStringList &paths, QString *error);
+QString CliNameForOid(const QString &oid, bool mibsLoaded, bool numeric);
+int RunVerifyMibCli(const CliOptions &opts);
 
 #endif // SNMPCLI_INTERNAL_H

@@ -35,6 +35,10 @@ set(GUI_SOURCES
     snmpcli.h
     snmpcli_internal.h
     snmpcli_scenario.cpp
+    snmpcli_nettools.cpp
+    snmpcli_notify.cpp
+    snmpcli_snapshot.cpp
+    snmpcli_mib.cpp
     markerwidget.cpp
     markerwidget.h
     mibeditor.cpp
