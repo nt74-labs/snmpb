@@ -355,7 +355,7 @@ void BasicMibView::SelectFromOid(const QString& oid)
     // Loop thru tree items and break if item is found
     while ( (cur = *it++) != nullptr)
     {
-        MibNode* mn = (MibNode*)cur;
+        MibNode* mn = static_cast<MibNode*>(cur);
         if ((mn->GetOid() == oid) ||
             (oid.startsWith(mn->GetOid()) && 
              (mn->GetKind() == MibType::Column)))
@@ -458,7 +458,7 @@ void BasicMibView::CollapseNode( QTreeWidgetItem * item)
 
 void BasicMibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem *)
 {
-    MibNode *node = (MibNode*)item;
+    MibNode *node = static_cast<MibNode*>(item);
     
     if (node)
         emit SelectedOid(node->GetOid());
@@ -582,7 +582,7 @@ void MibView::WalkFromNode()
     if ((start = currentItem()) == nullptr)
         return;
 
-    emit WalkFromOid(((MibNode*)start)->GetOid());
+    emit WalkFromOid(static_cast<MibNode*>(start)->GetOid());
 }
 
 void MibView::GetFromNode(int op)
@@ -591,7 +591,7 @@ void MibView::GetFromNode(int op)
     if (start == nullptr)
         return;
 
-    QString oid(((MibNode*)start)->GetOid());
+    QString oid(static_cast<MibNode*>(start)->GetOid());
     oid += ".0";
     emit GetFromOid(oid, op);
 }
@@ -602,7 +602,7 @@ void MibView::GetFromNodePromptInstance(int op)
     if (start == nullptr)
         return;
 
-    QString oid(((MibNode*)start)->GetOid());
+    QString oid(static_cast<MibNode*>(start)->GetOid());
     emit GetFromOidPromptInstance(oid, op);
 }
 
@@ -612,7 +612,7 @@ void MibView::GetFromNodeSelectInstance(int op)
     if (start == nullptr)
         return;
 
-    QString oid(((MibNode*)start)->GetOid());
+    QString oid(static_cast<MibNode*>(start)->GetOid());
     emit GetFromOidSelectInstance(oid, op);
 }
 
@@ -623,7 +623,7 @@ void MibView::SetFromNode()
     if ((start = currentItem()) == nullptr)
         return;
     
-    emit SetFromOid(((MibNode*)start)->GetOid());
+    emit SetFromOid(static_cast<MibNode*>(start)->GetOid());
 }
 
 void MibView::StopNode()
@@ -643,7 +643,7 @@ void MibView::TableViewFromNode()
     if ((start = currentItem()) == nullptr)
         return;
     
-    emit TableViewFromOid(((MibNode*)start)->GetOid());
+    emit TableViewFromOid(static_cast<MibNode*>(start)->GetOid());
 }
 
 void MibView::WatchFromNode()
@@ -655,8 +655,8 @@ void MibView::WatchFromNode()
 
     // A watch is read with a GET, and only an instance answers one: a
     // scalar's is ".0", exactly what the address bar would carry.
-    QString oid(((MibNode*)start)->GetOid());
-    if (((MibNode*)start)->GetKind() == MibType::Scalar)
+    QString oid(static_cast<MibNode*>(start)->GetOid());
+    if (static_cast<MibNode*>(start)->GetKind() == MibType::Scalar)
         oid += QLatin1String(".0");
 
     emit WatchFromOid(oid);
@@ -677,7 +677,7 @@ void MibView::VarbindsFromNode()
     if ((start = currentItem()) == nullptr)
         return;
     
-    QString oid(((MibNode*)start)->GetOid());
+    QString oid(static_cast<MibNode*>(start)->GetOid());
     emit VarbindsFromOid(oid);
 }
 
@@ -685,7 +685,7 @@ void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old)
 {
     BasicMibView::SelectedNode(item, old);
 
-    MibNode *node = (MibNode*)item;
+    MibNode *node = static_cast<MibNode*>(item);
 
     if (node)
     {
@@ -712,7 +712,7 @@ void MibView::SelectedNode( QTreeWidgetItem * item, QTreeWidgetItem * old)
 
 MibType MibView::CurrentKind()
 {
-    return currentItem() ? ((MibNode*)currentItem())->GetKind()
+    return currentItem() ? static_cast<MibNode*>(currentItem())->GetKind()
                          : MibType::Node;
 }
 
