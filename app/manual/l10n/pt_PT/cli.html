@@ -20,12 +20,12 @@ termina quando o comando acaba. Um pedido que falha imprime o seu erro
 no stderr e termina com um código não nulo, para que os scripts possam
 decidir com base no resultado.</p>
 <p>Os nomes MIB resolvem-se quando existe um índice MIB disponível:
-passe <code>--mib-path</code> uma ou mais vezes com uma pasta cujos
-ficheiros de módulo estão diretamente dentro dela (por exemplo
-<code>…/mibs/ietf</code>); as subpastas ainda não são pesquisadas, por
-isso indique a pasta final. Sem ele, os OID são impressos em forma
-numérica — <code>--numeric</code> força isso mesmo quando existem
-nomes.</p>
+passe <code>--mib-path</code> uma ou mais vezes com uma pasta; as
+subpastas também são pesquisadas, por isso serve tanto a raiz de uma
+coleção (por exemplo <code>…/mibs</code>) como uma pasta final
+(por exemplo <code>…/mibs/ietf</code>). Sem ele, os OID são impressos
+em forma numérica — <code>--numeric</code> força isso mesmo quando
+existem nomes.</p>
 
 <h2>Comandos e opções</h2>
 <p>O contrato completo, exatamente como o <code>snmpb --cli help</code>

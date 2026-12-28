@@ -20,11 +20,12 @@ termina cuando el comando acaba. Una petición que falla imprime su
 error en stderr y termina con un código distinto de cero, de modo que
 los guiones pueden bifurcar según el resultado.</p>
 <p>Los nombres MIB se resuelven cuando hay un índice MIB disponible:
-pase <code>--mib-path</code> una o más veces con un directorio cuyos
-archivos de módulo están directamente dentro (por ejemplo
-<code>…/mibs/ietf</code>); las subcarpetas aún no se buscan, así que
-nombre el directorio final. Sin él, los OID se imprimen numéricamente
-— <code>--numeric</code> lo fuerza incluso cuando hay nombres.</p>
+pase <code>--mib-path</code> una o más veces con un directorio; las
+subcarpetas también se buscan, así que sirve tanto la raíz de una
+colección (por ejemplo <code>…/mibs</code>) como un directorio final
+(por ejemplo <code>…/mibs/ietf</code>). Sin él, los OID se imprimen
+numéricamente — <code>--numeric</code> lo fuerza incluso cuando hay
+nombres.</p>
 
 <h2>Comandos y opciones</h2>
 <p>El contrato completo, exactamente como lo imprime

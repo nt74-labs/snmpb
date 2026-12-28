@@ -25,6 +25,7 @@
 #include <QDateTime>
 #include <QProcess>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QMap>
 #include <QJsonArray>
@@ -350,12 +351,37 @@ bool BuildSetVb(const QString &oid, const QString &type,
     return true;
 }
 
+// net-snmp registers search paths one directory at a time and never
+// descends into subdirectories, so --mib-path pointing at a collection
+// root (the packaged mibs/ directory with the ietf and iana packs
+// inside it) resolved none of its modules. Expand every path with its
+// subdirectories; the MIB index scan already recurses on its own.
+QStringList ExpandMibPathsForNetSnmp(const QStringList &paths)
+{
+    QStringList expanded;
+    for (const QString &path : paths)
+    {
+        if (!expanded.contains(path))
+            expanded << path;
+        QDirIterator it(path,
+                        QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks,
+                        QDirIterator::Subdirectories);
+        while (it.hasNext())
+        {
+            const QString dir = QDir::cleanPath(it.next());
+            if (!expanded.contains(dir))
+                expanded << dir;
+        }
+    }
+    return expanded;
+}
+
 bool LoadCliMibs(const QStringList &paths, QString *error)
 {
     if (paths.isEmpty())
         return true;
     MibBackend *mib = Mib();
-    if (!mib->Init(paths))
+    if (!mib->Init(ExpandMibPathsForNetSnmp(paths)))
     {
         *error = QStringLiteral("could not initialise the MIB compiler");
         return false;
@@ -482,7 +508,7 @@ int RunVerifyMibCli(const CliOptions &opts)
     if (paths.isEmpty())
         paths << QFileInfo(opts.file).absolutePath();
     QString module;
-    if (mib->Init(paths))
+    if (mib->Init(ExpandMibPathsForNetSnmp(paths)))
         module = mib->LoadModule(QFileInfo(opts.file).absoluteFilePath());
     mib->SetErrorHandler({});
 

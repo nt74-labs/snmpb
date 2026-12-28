@@ -19,12 +19,12 @@ de la session fenêtrée et se termine quand la commande est finie. Une
 requête qui échoue imprime son erreur sur stderr et sort avec un code
 non nul, pour que les scripts puissent brancher sur le résultat.</p>
 <p>Les noms MIB se résolvent quand un index MIB est disponible :
-passez <code>--mib-path</code> une ou plusieurs fois avec un répertoire
-dont les fichiers de module se trouvent directement dedans (par exemple
-<code>…/mibs/ietf</code>) ; les sous-dossiers ne sont pas encore
-explorés, nommez donc le répertoire terminal. Sans lui, les OID
-s'impriment numériquement — <code>--numeric</code> l'impose même quand
-des noms existent.</p>
+passez <code>--mib-path</code> une ou plusieurs fois avec un répertoire ;
+les sous-dossiers sont explorés eux aussi, donc la racine d'une
+collection (par exemple <code>…/mibs</code>) convient aussi bien qu'un
+répertoire terminal (par exemple <code>…/mibs/ietf</code>). Sans lui,
+les OID s'impriment numériquement — <code>--numeric</code> l'impose
+même quand des noms existent.</p>
 
 <h2>Commandes et options</h2>
 <p>Le contrat complet, exactement comme l'imprime

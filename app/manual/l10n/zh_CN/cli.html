@@ -14,8 +14,9 @@
 …</code>）；在
 Linux 和 macOS 上，从 shell 运行 <code>snmpb --cli …</code>。命令行不打开窗口、不读取窗口会话的状态，并在命令结束时退出。失败的请求会将其错误打印到
 stderr 并以非零代码退出，脚本可以据此对结果进行分支处理。</p>
-<p>当 MIB 索引可用时即可解析 MIB 名称：将 <code>--mib-path</code> 传入一个模块文件直接位于其中的目录（例如
-<code>…/mibs/ietf</code>），可多次传入；目前尚未搜索子文件夹，因此请指定最底层的目录。若不指定，OID
+<p>当 MIB 索引可用时即可解析 MIB 名称：将 <code>--mib-path</code> 传入一个目录（例如
+<code>…/mibs</code>），可多次传入；子文件夹也会被搜索，因此集合根目录和最底层的目录
+（例如 <code>…/mibs/ietf</code>）都可以。若不指定，OID
 将以数字形式打印 —— 即使名称可用，<code>--numeric</code> 也会强制这样做。</p>
 
 <h2>命令与选项</h2>

@@ -19,12 +19,12 @@ sessione grafica e termina quando il comando finisce. Una richiesta che
 fallisce stampa il proprio errore su stderr ed esce con un codice non
 nullo, così gli script possono diramarsi sul risultato.</p>
 <p>I nomi MIB si risolvono quando è disponibile un indice MIB:
-passate <code>--mib-path</code> una o più volte con una directory i cui
-file di modulo si trovano direttamente dentro (per esempio
-<code>…/mibs/ietf</code>); le sottocartelle non vengono ancora cercate,
-quindi indicate la directory finale. Senza, gli OID si stampano in
-forma numerica — <code>--numeric</code> lo impone anche quando i nomi
-esistono.</p>
+passate <code>--mib-path</code> una o più volte con una directory; le
+sottocartelle vengono cercate anch'esse, quindi va bene sia la radice
+di una raccolta (per esempio <code>…/mibs</code>) sia una directory
+finale (per esempio <code>…/mibs/ietf</code>). Senza, gli OID si
+stampano in forma numerica — <code>--numeric</code> lo impone anche
+quando i nomi esistono.</p>
 
 <h2>Comandi e opzioni</h2>
 <p>Il contratto completo, esattamente come lo stampa

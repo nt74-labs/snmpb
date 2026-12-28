@@ -10,6 +10,10 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 - `verify-mib --strict` now fails only parse and unresolved-import errors. net-snmp logs its MIB warnings at error priority internally, so they previously landed in the error band: the bundled IETF modules failed a strict verify and the MIB editor marked harmless warnings as errors. Warnings are now reported as warnings; `--strict` additionally collects every warning while `--lenient` keeps reporting and failing on errors only.
 
+### Changed
+
+- `--mib-path` directories are now scanned recursively, so a collection root such as the packaged `mibs` directory works the same as naming a leaf directory like `mibs/ietf`; the manual no longer warns about subfolders.
+
 ## [2.0.7] - 2026-12-23
 
 Feature and operator-parity update to the 2.0.x line.

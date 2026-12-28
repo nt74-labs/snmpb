@@ -19,11 +19,11 @@ windowed session's state, and exits when the command finishes. A
 request that fails prints its error on stderr and exits with a
 non-zero code, so scripts can branch on the result.</p>
 <p>MIB names resolve when a MIB index is available: pass
-<code>--mib-path</code> once or more with a directory whose module
-files sit directly inside it (for example <code>…/mibs/ietf</code>);
-subfolders are not searched yet, so name the leaf directory. Without
-it, OIDs print numerically — <code>--numeric</code> forces that even
-when names are available.</p>
+<code>--mib-path</code> once or more with a directory; subfolders are
+searched too, so a collection root (for example <code>…/mibs</code>)
+works as well as a leaf directory (for example <code>…/mibs/ietf</code>).
+Without it, OIDs print numerically — <code>--numeric</code> forces that
+even when names are available.</p>
 
 <h2>Commands and options</h2>
 <p>The full contract, exactly as <code>snmpb --cli help</code> prints

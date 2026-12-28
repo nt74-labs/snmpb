@@ -555,6 +555,12 @@ add_test(NAME cli-verify-mib-strict-missing
     --file ${PROJECT_SOURCE_DIR}/mibs/ietf/NO-SUCH-MODULE
     --mib-path ${PROJECT_SOURCE_DIR}/mibs/ietf --json)
 set_tests_properties(cli-verify-mib-strict-missing PROPERTIES WILL_FAIL TRUE)
+# The bundled collection root contains ietf/ and the other packs as
+# subdirectories; --mib-path must resolve imports from it recursively.
+add_test(NAME cli-verify-mib-root-path
+    COMMAND $<TARGET_FILE:snmpb> --cli verify-mib
+    --file ${PROJECT_SOURCE_DIR}/mibs/ietf/SNMPv2-MIB
+    --mib-path ${PROJECT_SOURCE_DIR}/mibs --json)
 # Why tests/tools has no CTest entry: mibdump is a manual instrument for
 # comparing whole-tree MIB dumps against tools/mib-golden-diff.py. It needs a
 # human reading the diff, so a CTest wiring would either flake on the runners

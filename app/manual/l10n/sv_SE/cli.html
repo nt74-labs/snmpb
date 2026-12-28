@@ -19,11 +19,11 @@ tillstånd och avslutas när kommandot är klart. En förfrågan som
 misslyckas skriver sitt fel på stderr och avslutar med en kod som inte
 är noll, så skript kan förgrena sig på resultatet.</p>
 <p>MIB-namn löses när ett MIB-index finns tillgängligt: ge
-<code>--mib-path</code> en eller flera gånger med en katalog vars
-modulfiler ligger direkt i den (till exempel <code>…/mibs/ietf</code>);
-undermappar söks inte ännu, så namnge den innersta katalogen. Utan den
-skrivs OID:er numeriskt — <code>--numeric</code> tvingar fram det även
-när namn finns.</p>
+<code>--mib-path</code> en eller flera gånger med en katalog;
+undermappar söks också, så både roten på en samling (till exempel
+<code>…/mibs</code>) och en innersta katalog (till exempel
+<code>…/mibs/ietf</code>) fungerar. Utan den skrivs OID:er numeriskt —
+<code>--numeric</code> tvingar fram det även när namn finns.</p>
 
 <h2>Kommandon och flaggor</h2>
 <p>Det fullständiga avtalet, exakt som <code>snmpb --cli help</code>
