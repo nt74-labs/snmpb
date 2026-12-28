@@ -11,6 +11,7 @@
 #include <QFile>
 #include <QProcess>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 
 // Startup contract with net-snmp's certificate machinery: the TLS staging
 // tree under the cache directory is transient, so any certificate index
@@ -30,6 +31,15 @@ private slots:
         QCoreApplication::setOrganizationName(QStringLiteral("SnmpB"));
         QCoreApplication::setApplicationName(QStringLiteral("SnmpB"));
 
+        // net-snmp's persistent directory defaults to a compile-time system
+        // location (/var/net-snmp and its platform equivalents), which an
+        // unprivileged test runner cannot write. Both this process and the
+        // spawned CLI resolve SNMP_PERSISTENT_DIR first, so the test steers
+        // both to a directory it owns.
+        QTemporaryDir persistence;
+        QVERIFY(persistence.isValid());
+        qputenv("SNMP_PERSISTENT_DIR", persistence.filePath(
+                    QStringLiteral("persistence")).toLocal8Bit());
         // Mirrors TlsClient::StagingRoot (app/tlsclient.cpp); linking the
         // whole TLS client into this test would drag in OpenSSL set-up the
         // certificate-index contract does not need.
