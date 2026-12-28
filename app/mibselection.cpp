@@ -17,6 +17,10 @@ MibSelection::MibSelection(Snmpb *snmpb, QWidget *parent, QString title,
 {
     s = snmpb;
 
+    // Named for the F1 focus map; a programmatic dialog has no .ui
+    // objectName.
+    setObjectName(QLatin1String("MibSelection"));
+
     validator = nullptr;
     validator64 = nullptr;
     val_cb = nullptr;

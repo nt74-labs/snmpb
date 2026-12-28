@@ -18,7 +18,7 @@ les sauvegardes, les scripts de déploiement et les questions d'assistance.</p>
         <td><code>~/Library/Preferences/org.snmpb.SnmpB.plist</code></td>
         <td><code>~/.config/SnmpB/SnmpB.ini</code></td></tr>
     <tr><td>Dossier de données</td>
-        <td><code>%APPDATA%\SnmpB</code></td>
+        <td><code>%LOCALAPPDATA%\SnmpB</code></td>
         <td><code>~/Library/Application Support/SnmpB</code></td>
         <td><code>~/.local/share/SnmpB</code></td></tr>
     <tr><td>Profils d'agent (<code>agents.ini</code>)</td>
@@ -32,8 +32,10 @@ les sauvegardes, les scripts de déploiement et les questions d'assistance.</p>
     <tr><td>Collection de MIB</td>
         <td colspan="3">dans le dossier de données, sous <code>mibs</code></td></tr>
     <tr><td>Packs MIB installés (lecture seule)</td>
-        <td colspan="3">à côté de l'application, sous
-        <code>share/snmpb/mibs</code></td></tr>
+        <td><code>C:\Program Files\SnmpB\mibs</code></td>
+        <td><code>&lt;SnmpB.app&gt;/Contents/Resources/mibs</code></td>
+        <td><code>&lt;prefix&gt;/share/snmpb/mibs</code></td></tr>
+
 </table>
 
 <h2>Remarques</h2>

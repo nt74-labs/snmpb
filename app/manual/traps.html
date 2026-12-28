@@ -39,8 +39,8 @@ local interface address instead; the receiver then binds only that
 address and uses the IPv4 or IPv6 port of its address family. The Trap
 tab title and status line show the full listener specification, for
 example udp:127.0.0.1:162 or udp6:[::1]:162. A v3 INFORM discovery probe
-is answered with a REPORT carrying the receiver's engine ID and time and is
-not logged as a notification. A v3 INFORM discovery probe is answered with a REPORT carrying the receiver's engine ID and time and is not logged as a notification.</p>
+is answered with a REPORT carrying the receiver's engine ID and time and
+is not logged as a notification.</p>
 
 
 <h2>Notes</h2>
@@ -57,7 +57,7 @@ not logged as a notification. A v3 INFORM discovery probe is answered with a REP
     installations therefore never present themselves as the same
     engine. An engine boots once per start; the counter lives in
     <code>boot_counter.dat</code> (see <a
-    href="files.html">Where configuration and data live</a>) and must
+    href="files.html">Where SnmpB keeps files</a>) and must
     move with any copy of the data folder <em>together with the
     settings</em>, or agents that remember this engine answer
     <em>Message not in TimeWindow</em> until they relearn it.</li>

@@ -355,6 +355,9 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
     : QWidget(parent)
     , s(snmpb)
 {
+    // Named for the F1 focus map; a programmatic pane has no .ui
+    // objectName.
+    setObjectName(QLatin1String("PollPanel"));
     m_new = new QPushButton(tr("&New…"), this);
     m_new->setToolTip(tr("Create a new poll"));
     m_edit = new QPushButton(tr("&Edit…"), this);

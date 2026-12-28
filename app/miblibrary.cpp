@@ -87,6 +87,9 @@ MibLibrary::MibLibrary(Snmpb *snmpb, QWidget *parent)
     : QWidget(parent)
     , s(snmpb)
 {
+    // Named for the F1 focus map; a programmatic pane has no .ui
+    // objectName.
+    setObjectName(QLatin1String("MibLibrary"));
     BuildUi();
 
     connect(s->MibModuleObj(), &MibModule::ModulesChanged,

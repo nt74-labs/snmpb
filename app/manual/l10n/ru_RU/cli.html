@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Командная строка</title>
+</head>
+<body>
+<h1>Командная строка</h1>
+<p class="purpose">Все, что оконное приложение делает в сети, умеет и
+командная строка или сценарий: передайте <code>--cli</code>
+исполняемому файлу и назовите команду.</p>
+
+<h2>Основы</h2>
+<p>В Windows исполняемый файл называется <code>snmpb.exe</code> (в
+командной строке: <code>"C:\Program Files\SnmpB\snmpb.exe" --cli
+…</code>); в Linux и macOS — <code>snmpb --cli …</code> из оболочки.
+Командная строка не открывает окно, не читает состояние оконного сеанса
+и завершается, когда команда выполнена. Неудавшийся запрос печатает
+свою ошибку в stderr и завершается с ненулевым кодом, так что сценарии
+могут ветвиться по результату.</p>
+<p>Имена MIB разрешаются, когда доступен MIB-индекс: передайте
+<code>--mib-path</code> один или несколько раз с каталогом, файлы
+модулей которого лежат прямо в нем (например <code>…/mibs/ietf</code>);
+подкаталоги пока не просматриваются, поэтому укажите конечный каталог.
+Без него OID печатаются числами — <code>--numeric</code> заставляет это
+даже когда имена доступны.</p>
+
+<h2>Команды и параметры</h2>
+<p>Полный контракт ровно в том виде, в каком его печатает
+<code>snmpb --cli help</code>:</p>
+<pre>Usage: snmpb --cli &lt;command&gt; --host &lt;host&gt; --oid &lt;oid&gt; [options]
+
+Commands:
+  get      read one or more OIDs
+  getnext  read the next OID for each --oid
+  getbulk  read a GETBULK range
+  set      change one or more object values
+  trap     send an unconfirmed notification
+  inform   send a confirmed notification and wait for its ACK
+  verify-mib  parse one MIB file and report diagnostics
+  simulate    run a deterministic agent-simulator scenario
+  snapshot    collect the standard groups into a JSON snapshot
+  compare     compare two snapshot files with CSV/HTML output
+  ping        run the system ping for --host
+  traceroute  run the system traceroute for --host
+  walk     bounded subtree walk (use --to-end for the full MIB)
+  subtree  alias of walk (same bounded subtree walk)
+  help     show this text
+
+Transport and security:
+  --host &lt;host&gt;             agent address (repeatable for get/getnext/getbulk/set/walk)
+  --port &lt;port&gt;             UDP/TCP port (default 161; 162 for traps)
+  --version &lt;1|2c|3&gt;        SNMP version (default 2c)
+  --community &lt;name&gt;        v1/v2c community (default public)
+  --timeout &lt;seconds&gt;       request timeout (default 1)
+  --retries &lt;count&gt;         retries (default 1)
+  --transport &lt;udp|tcp|tls&gt; transport (default udp)
+  --user &lt;name&gt;             SNMPv3 USM user
+  --auth &lt;md5|sha1|sha224|sha256|sha384|sha512|none&gt;
+  --auth-pass &lt;pass&gt;        SNMPv3 authentication passphrase
+  --priv &lt;des|aes128|aes192|aes256|none&gt;
+  --priv-pass &lt;pass&gt;        SNMPv3 privacy passphrase
+  --security-level &lt;noauth|auth|priv&gt;
+  --context &lt;name&gt;          SNMPv3 context name
+  --tls-cert &lt;file&gt;         TLS certificate (transport tls)
+  --tls-key &lt;file&gt;          TLS private key (default: in cert)
+  --tls-passphrase &lt;pass&gt;   TLS key passphrase
+  --tls-ca &lt;file|dir&gt;       TLS trust store
+  --tls-security-name &lt;name&gt; TLS tmSecurityName
+  --tls-identity &lt;name&gt;     expected server identity
+  --tls-pin &lt;sha256&gt;        pinned server certificate fingerprint
+  --tls-min-version &lt;12|13&gt; minimum TLS version
+
+Output and walk:
+  --oid &lt;oid&gt;               repeatable for get/getnext/getbulk
+  --json                    JSON output (one object on stdout)
+  --to-end                  walk past the initial subtree
+  --type &lt;type&gt;             SET value type (integer, string, oid, ipaddress,
+                            counter32, gauge32, timeticks, counter64, bits)
+  --value &lt;value&gt;           SET value (repeat with --oid/--type)
+  --non-repeaters &lt;n&gt;       GETBULK non-repeaters (default 0)
+  --max-repetitions &lt;n&gt;     GETBULK and walk page size (default 10)
+  --numeric                 keep OIDs numeric (omit resolved names)
+  --mib-path &lt;dir&gt;          load MIBs from a directory (repeatable)
+  --varbind &lt;oid=type:val&gt;  notification payload binding (repeatable)
+  --enterprise &lt;oid&gt;        v1 trap enterprise OID
+  --generic &lt;n&gt;            v1 generic trap type (default 6)
+  --specific &lt;n&gt;            v1 specific trap code (default 0)
+  --file &lt;path&gt;             MIB file (verify-mib) or scenario JSON (simulate)
+  --report &lt;path&gt;           simulate: write JSON report
+  --junit &lt;path&gt;            simulate: write JUnit XML report
+  --after &lt;path&gt;            compare: second snapshot JSON
+  --csv &lt;path&gt;              compare: write CSV report
+  --html &lt;path&gt;             compare: write HTML report
+  --recording &lt;path&gt;        simulate: import CSV or JSON walk/table export
+  --count &lt;n&gt;               ping: packet count (default 4)
+  --max-hops &lt;n&gt;            traceroute: maximum hops (default 30)
+  --strict                  verify-mib: warnings fail the parse
+  --lenient                 verify-mib: only errors fail (default)
+  --syntax                  verify-mib: include syntax/info diagnostics
+
+Exit codes: 0 success, 1 SNMP/transport error, 2 usage error.</pre>
+
+<h2>Коды завершения и отчеты</h2>
+<p><code>0</code> — команда выполнена; <code>1</code> — ошибка SNMP
+или транспорта; <code>2</code> — ошибка использования. Форма
+<code>--json</code> пишет один объект в stdout с теми же полями, что
+показывает текстовая форма, так что сценарии читают результаты без
+разбора прозы. Команда <code>simulate</code> дополнительно пишет отчет
+по сценарию в JSON (<code>--report</code>) или JUnit XML
+(<code>--junit</code>), а <code>compare</code> пишет CSV
+(<code>--csv</code>) или HTML (<code>--html</code>) вместе со своим
+вердиктом.</p>
+
+<h2>Несколько агентов сразу</h2>
+<p><code>--host</code> повторяется для <code>get</code>,
+<code>getnext</code>, <code>getbulk</code>, <code>set</code> и
+<code>walk</code>: команда выполняется по разу на адрес и собирает
+результаты в один JSON-объект на каждый запуск с <code>--json</code>;
+проверка целого парка — один вызов.</p>
+
+<h2>Английский -- сознательно</h2>
+<p>Вывод командной строки остается английским при любом языке
+интерфейса. Структура <code>--json</code> — стабильный машинный
+контракт для сценариев; переведенные слова внутри сломали бы каждого
+потребителя. Эта страница руководства — переводимая поверхность. Смена
+языка интерфейса действует на окна и руководство, но не на строки
+CLI.</p>
+
+<h2>См. также</h2>
+<ul>
+    <li><a href="agent-simulator.html">Симулятор агентов</a> —
+    сценарии, записи, отчеты JSON и JUnit.</li>
+    <li><a href="networking.html">Как путешествуют запросы</a> —
+    транспорт и модели безопасности, стоящие за параметрами.</li>
+    <li><a href="shortcuts.html">Горячие клавиши</a> — интерактивная
+    пара.</li>
+</ul>
+</body>
+</html>

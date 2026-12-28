@@ -80,6 +80,8 @@ what failed⟩</code> — agentens egen REPORT, aldrig renderad som data:</p>
     name does not exist on the agent</td></tr>
 </table>
 
+<p>Ett v3-fall till ligger utanför tabellen: nycklarna för AES-192, AES-256 och 3DES kan härledas på två sätt. Det här programmet och net-snmp använder nyckelexpansionen från RFC 3414; några mycket gamla agenter föredrar som standard en äldre, kortare härledning (en "java-aktig" per-block-omlokalisering). Symtomet är en authPriv-session som autentiseras men inte kan dekryptera - svaren kommer som rapporter eller trasiga varbind. Inget att ställa in på den här sidan: rätta agenten. iReasoning-agenter visar omställaren som <code>keyExpansionWithEngineID</code>; ställ den på <code>true</code> eller uppgradera agenten. AES-128-sessioner påverkas inte - den härledningen har alltid haft en enda definition.</p>
+
 <h2>TLS</h2>
 <p>Local material is validated before a connection is attempted; the
 message names the profile and the file (<code>⟨field⟩ does not exist:
@@ -123,6 +125,8 @@ failed:</p>
     library: …</code></td><td>en modul vars importer saknas kan inte
     kompileras; importera även de saknade, eller Lokalisera… dem</td></tr>
 </table>
+
+<p>Den första starten efter installationen, eller efter byte till en ny körbar fil, är medvetet långsammare än de senare: varje MIB-fil tolkas en gång för att bygga indexet på disk, och - särskilt pa Windows - antivirusens forsta-kontroll av filerna körs. Senare starter läser indexcachen. Ge den första starten det enda passaget; en Övergångsvis långsamhet efteråt hör hemma i loggen, inte här.</p>
 
 <h2>Lokalt tillstånd och uppstart</h2>
 <table border="1" cellspacing="0" cellpadding="4">

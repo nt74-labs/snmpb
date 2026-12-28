@@ -75,6 +75,8 @@ what failed⟩</code> — 代理自身的 REPORT，绝不会作为数据呈现�
     名称在代理上不存在</td></tr>
 </table>
 
+<p>表格外还有一个 v3 案例：AES-192、AES-256 和 3DES 的隐私密钥有两种派生方式。本应用程序和 net-snmp 使用 RFC 3414 的密钥扩展；一些非常老的代理默认使用较短的旧式派生（按块的「java 式」重定位）。症状是 authPriv 会话能通过认证但无法解密——应答以报告或乱码 varbind 的形式到达。这一侧无需任何配置：请修复代理。iReasoning 代理将该开关暴露为 <code>keyExpansionWithEngineID</code>；将其设为 <code>true</code> 或升级代理。AES-128 会话不受影响——该派生方式从始至终只有一种定义。</p>
+
 <h2>TLS</h2>
 <p>尝试连接前会先验证本地材料；
 消息会指明配置文件和文件 (<code>⟨field⟩ does not exist:
@@ -118,6 +120,8 @@ certificates: ⟨path⟩</code>,…). 运行时消息会说明哪个阶段
     library: …</code></td><td>导入项缺失的模块无法
     编译；请一并导入缺失项，或用“定位…”找到它们</td></tr>
 </table>
+
+<p>安装后或更换新可执行文件后的首次启动刻意比后续启动慢：每个 MIB 文件都会被解析一次以在磁盘上构建索引，而且（尤其在 Windows 上）杀毒软件会对文件执行首次访问检查。后续启动会读取索引缓存。请给首次启动留出这一次的过程；之后的短暂缓慢属于日志范畴，而非本页。</p>
 
 <h2>本地状态和启动</h2>
 <table border="1" cellspacing="0" cellpadding="4">

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>A linha de comandos</title>
+</head>
+<body>
+<h1>A linha de comandos</h1>
+<p class="purpose">Tudo o que a aplicação com janelas faz na rede
+também corre a partir de um terminal ou de um script: passe
+<code>--cli</code> ao executável e indique um comando.</p>
+
+<h2>O básico</h2>
+<p>No Windows o executável é <code>snmpb.exe</code> (numa consola:
+<code>"C:\Program Files\SnmpB\snmpb.exe" --cli
+…</code>); em Linux e
+macOS, <code>snmpb --cli …</code> a partir de um shell. A linha de
+comandos não abre janelas, não lê o estado da sessão com janelas e
+termina quando o comando acaba. Um pedido que falha imprime o seu erro
+no stderr e termina com um código não nulo, para que os scripts possam
+decidir com base no resultado.</p>
+<p>Os nomes MIB resolvem-se quando existe um índice MIB disponível:
+passe <code>--mib-path</code> uma ou mais vezes com uma pasta cujos
+ficheiros de módulo estão diretamente dentro dela (por exemplo
+<code>…/mibs/ietf</code>); as subpastas ainda não são pesquisadas, por
+isso indique a pasta final. Sem ele, os OID são impressos em forma
+numérica — <code>--numeric</code> força isso mesmo quando existem
+nomes.</p>
+
+<h2>Comandos e opções</h2>
+<p>O contrato completo, exatamente como o <code>snmpb --cli help</code>
+o imprime:</p>
+<pre>Usage: snmpb --cli &lt;command&gt; --host &lt;host&gt; --oid &lt;oid&gt; [options]
+
+Commands:
+  get      read one or more OIDs
+  getnext  read the next OID for each --oid
+  getbulk  read a GETBULK range
+  set      change one or more object values
+  trap     send an unconfirmed notification
+  inform   send a confirmed notification and wait for its ACK
+  verify-mib  parse one MIB file and report diagnostics
+  simulate    run a deterministic agent-simulator scenario
+  snapshot    collect the standard groups into a JSON snapshot
+  compare     compare two snapshot files with CSV/HTML output
+  ping        run the system ping for --host
+  traceroute  run the system traceroute for --host
+  walk     bounded subtree walk (use --to-end for the full MIB)
+  subtree  alias of walk (same bounded subtree walk)
+  help     show this text
+
+Transport and security:
+  --host &lt;host&gt;             agent address (repeatable for get/getnext/getbulk/set/walk)
+  --port &lt;port&gt;             UDP/TCP port (default 161; 162 for traps)
+  --version &lt;1|2c|3&gt;        SNMP version (default 2c)
+  --community &lt;name&gt;        v1/v2c community (default public)
+  --timeout &lt;seconds&gt;       request timeout (default 1)
+  --retries &lt;count&gt;         retries (default 1)
+  --transport &lt;udp|tcp|tls&gt; transport (default udp)
+  --user &lt;name&gt;             SNMPv3 USM user
+  --auth &lt;md5|sha1|sha224|sha256|sha384|sha512|none&gt;
+  --auth-pass &lt;pass&gt;        SNMPv3 authentication passphrase
+  --priv &lt;des|aes128|aes192|aes256|none&gt;
+  --priv-pass &lt;pass&gt;        SNMPv3 privacy passphrase
+  --security-level &lt;noauth|auth|priv&gt;
+  --context &lt;name&gt;          SNMPv3 context name
+  --tls-cert &lt;file&gt;         TLS certificate (transport tls)
+  --tls-key &lt;file&gt;          TLS private key (default: in cert)
+  --tls-passphrase &lt;pass&gt;   TLS key passphrase
+  --tls-ca &lt;file|dir&gt;       TLS trust store
+  --tls-security-name &lt;name&gt; TLS tmSecurityName
+  --tls-identity &lt;name&gt;     expected server identity
+  --tls-pin &lt;sha256&gt;        pinned server certificate fingerprint
+  --tls-min-version &lt;12|13&gt; minimum TLS version
+
+Output and walk:
+  --oid &lt;oid&gt;               repeatable for get/getnext/getbulk
+  --json                    JSON output (one object on stdout)
+  --to-end                  walk past the initial subtree
+  --type &lt;type&gt;             SET value type (integer, string, oid, ipaddress,
+                            counter32, gauge32, timeticks, counter64, bits)
+  --value &lt;value&gt;           SET value (repeat with --oid/--type)
+  --non-repeaters &lt;n&gt;       GETBULK non-repeaters (default 0)
+  --max-repetitions &lt;n&gt;     GETBULK and walk page size (default 10)
+  --numeric                 keep OIDs numeric (omit resolved names)
+  --mib-path &lt;dir&gt;          load MIBs from a directory (repeatable)
+  --varbind &lt;oid=type:val&gt;  notification payload binding (repeatable)
+  --enterprise &lt;oid&gt;        v1 trap enterprise OID
+  --generic &lt;n&gt;            v1 generic trap type (default 6)
+  --specific &lt;n&gt;            v1 specific trap code (default 0)
+  --file &lt;path&gt;             MIB file (verify-mib) or scenario JSON (simulate)
+  --report &lt;path&gt;           simulate: write JSON report
+  --junit &lt;path&gt;            simulate: write JUnit XML report
+  --after &lt;path&gt;            compare: second snapshot JSON
+  --csv &lt;path&gt;              compare: write CSV report
+  --html &lt;path&gt;             compare: write HTML report
+  --recording &lt;path&gt;        simulate: import CSV or JSON walk/table export
+  --count &lt;n&gt;               ping: packet count (default 4)
+  --max-hops &lt;n&gt;            traceroute: maximum hops (default 30)
+  --strict                  verify-mib: warnings fail the parse
+  --lenient                 verify-mib: only errors fail (default)
+  --syntax                  verify-mib: include syntax/info diagnostics
+
+Exit codes: 0 success, 1 SNMP/transport error, 2 usage error.</pre>
+
+<h2>Códigos de saída e relatórios</h2>
+<p><code>0</code> significa que o comando terminou; <code>1</code> um
+erro de SNMP ou de transporte; <code>2</code> um erro de utilização. A
+forma <code>--json</code> escreve um objeto no stdout com os mesmos
+campos que a forma de texto mostra, para que os scripts consumam os
+resultados sem interpretar prosa. O comando <code>simulate</code>
+escreve além disso um relatório de cenário em JSON
+(<code>--report</code>) ou JUnit XML (<code>--junit</code>), e
+<code>compare</code> escreve CSV (<code>--csv</code>) ou HTML
+(<code>--html</code>) junto do seu veredicto.</p>
+
+<h2>Vários agentes ao mesmo tempo</h2>
+<p><code>--host</code> repete-se para <code>get</code>,
+<code>getnext</code>, <code>getbulk</code>, <code>set</code> e
+<code>walk</code>: o comando corre uma vez por endereço e reúne os
+resultados num objeto JSON por cada passagem <code>--json</code>;
+verificar uma frota inteira é uma única invocação.</p>
+
+<h2>Inglês por escolha</h2>
+<p>A saída da linha de comandos permanece em inglês seja qual for o
+idioma da interface. A disposição do <code>--json</code> é um contrato
+de máquina estável para scripts; palavras traduzidas lá dentro
+partiriam todos os consumidores. Esta página do manual é a superfície
+traduzível — a mudança de idioma da interface afeta janelas e manual,
+não as cadeias do CLI.</p>
+
+<h2>Ver também</h2>
+<ul>
+    <li><a href="agent-simulator.html">O simulador de agentes</a> —
+    cenários, gravações, relatórios JSON e JUnit.</li>
+    <li><a href="networking.html">Como viajam os pedidos</a> — os
+    transportes e modelos de segurança por detrás das opções.</li>
+    <li><a href="shortcuts.html">Atalhos de teclado</a> — a
+    contraparte interativa.</li>
+</ul>
+</body>
+</html>

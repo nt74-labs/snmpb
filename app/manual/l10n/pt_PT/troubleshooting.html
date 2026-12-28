@@ -80,6 +80,8 @@ what failed⟩</code> — o próprio REPORT do agente, nunca apresentado como da
     name does not exist on the agent</td></tr>
 </table>
 
+<p>Mais um caso v3 fica fora da tabela: as chaves de privacidade AES-192, AES-256 e 3DES podem ser derivadas de duas maneiras. Esta aplicação e o net-snmp usam a expansão de chave do RFC 3414; alguns agentes muito antigos usam por omissão uma derivação legada mais curta (uma relocalização «estilo java» por bloco). O sintoma é uma sessão authPriv que autentica mas não consegue decifrar — as respostas chegam como relatórios ou varbinds corrompidos. Não há nada a configurar deste lado: corrija o agente. Os agentes iReasoning expõem o interruptor como <code>keyExpansionWithEngineID</code>; defina-o como <code>true</code> ou atualize o agente. As sessões AES-128 não são afetadas — essa derivação sempre teve uma única definição.</p>
+
 <h2>TLS</h2>
 <p>Local material is validated before a connection is attempted; the
 message names the profile and the file (<code>⟨field⟩ does not exist:
@@ -123,6 +125,8 @@ failed:</p>
     library: …</code></td><td>um módulo cujas importações estão em falta não pode
     ser compilado; importe também as que faltam, ou use Localizar… para as encontrar</td></tr>
 </table>
+
+<p>O primeiro arranque após a instalação, ou depois de mudar para um executável novo, é deliberadamente mais lento do que os seguintes: cada ficheiro MIB é analisado uma vez para construir o índice em disco e — sobretudo no Windows — o antivírus executa as verificações de primeiro acesso sobre os ficheiros. Os arranques seguintes leem a cache do índice. Dé ao primeiro arranque essa única passagem; uma lentidão passageira depois pertence ao registo, não aqui.</p>
 
 <h2>Estado local e arranque</h2>
 <table border="1" cellspacing="0" cellpadding="4">

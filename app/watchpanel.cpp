@@ -25,6 +25,9 @@ WatchPanel::WatchPanel(Snmpb *snmpb, QWidget *parent)
     : QWidget(parent)
     , s(snmpb)
 {
+    // Named for the F1 focus map; a programmatic pane has no .ui
+    // objectName.
+    setObjectName(QLatin1String("WatchPanel"));
     m_add = new QPushButton(tr("Add Current"), this);
     m_add->setToolTip(tr("Pin the OID currently shown in the address bar"));
     m_add->setAccessibleName(tr("Add watch"));

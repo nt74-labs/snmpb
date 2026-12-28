@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Kommandoraden</title>
+</head>
+<body>
+<h1>Kommandoraden</h1>
+<p class="purpose">Allt som fönsterprogrammet gör över nätverket kan
+också köras från en terminal eller ett skript: ge
+<code>--cli</code> till programmet och ange ett kommando.</p>
+
+<h2>Grunder</h2>
+<p>I Windows heter programmet <code>snmpb.exe</code> (i en
+kommandotolk: <code>"C:\Program Files\SnmpB\snmpb.exe" --cli
+…</code>); i Linux och macOS körs <code>snmpb --cli …</code> från ett
+skal. Kommandoraden öppnar inget fönster, läser inte fönstersessionens
+tillstånd och avslutas när kommandot är klart. En förfrågan som
+misslyckas skriver sitt fel på stderr och avslutar med en kod som inte
+är noll, så skript kan förgrena sig på resultatet.</p>
+<p>MIB-namn löses när ett MIB-index finns tillgängligt: ge
+<code>--mib-path</code> en eller flera gånger med en katalog vars
+modulfiler ligger direkt i den (till exempel <code>…/mibs/ietf</code>);
+undermappar söks inte ännu, så namnge den innersta katalogen. Utan den
+skrivs OID:er numeriskt — <code>--numeric</code> tvingar fram det även
+när namn finns.</p>
+
+<h2>Kommandon och flaggor</h2>
+<p>Det fullständiga avtalet, exakt som <code>snmpb --cli help</code>
+skriver ut det:</p>
+<pre>Usage: snmpb --cli &lt;command&gt; --host &lt;host&gt; --oid &lt;oid&gt; [options]
+
+Commands:
+  get      read one or more OIDs
+  getnext  read the next OID for each --oid
+  getbulk  read a GETBULK range
+  set      change one or more object values
+  trap     send an unconfirmed notification
+  inform   send a confirmed notification and wait for its ACK
+  verify-mib  parse one MIB file and report diagnostics
+  simulate    run a deterministic agent-simulator scenario
+  snapshot    collect the standard groups into a JSON snapshot
+  compare     compare two snapshot files with CSV/HTML output
+  ping        run the system ping for --host
+  traceroute  run the system traceroute for --host
+  walk     bounded subtree walk (use --to-end for the full MIB)
+  subtree  alias of walk (same bounded subtree walk)
+  help     show this text
+
+Transport and security:
+  --host &lt;host&gt;             agent address (repeatable for get/getnext/getbulk/set/walk)
+  --port &lt;port&gt;             UDP/TCP port (default 161; 162 for traps)
+  --version &lt;1|2c|3&gt;        SNMP version (default 2c)
+  --community &lt;name&gt;        v1/v2c community (default public)
+  --timeout &lt;seconds&gt;       request timeout (default 1)
+  --retries &lt;count&gt;         retries (default 1)
+  --transport &lt;udp|tcp|tls&gt; transport (default udp)
+  --user &lt;name&gt;             SNMPv3 USM user
+  --auth &lt;md5|sha1|sha224|sha256|sha384|sha512|none&gt;
+  --auth-pass &lt;pass&gt;        SNMPv3 authentication passphrase
+  --priv &lt;des|aes128|aes192|aes256|none&gt;
+  --priv-pass &lt;pass&gt;        SNMPv3 privacy passphrase
+  --security-level &lt;noauth|auth|priv&gt;
+  --context &lt;name&gt;          SNMPv3 context name
+  --tls-cert &lt;file&gt;         TLS certificate (transport tls)
+  --tls-key &lt;file&gt;          TLS private key (default: in cert)
+  --tls-passphrase &lt;pass&gt;   TLS key passphrase
+  --tls-ca &lt;file|dir&gt;       TLS trust store
+  --tls-security-name &lt;name&gt; TLS tmSecurityName
+  --tls-identity &lt;name&gt;     expected server identity
+  --tls-pin &lt;sha256&gt;        pinned server certificate fingerprint
+  --tls-min-version &lt;12|13&gt; minimum TLS version
+
+Output and walk:
+  --oid &lt;oid&gt;               repeatable for get/getnext/getbulk
+  --json                    JSON output (one object on stdout)
+  --to-end                  walk past the initial subtree
+  --type &lt;type&gt;             SET value type (integer, string, oid, ipaddress,
+                            counter32, gauge32, timeticks, counter64, bits)
+  --value &lt;value&gt;           SET value (repeat with --oid/--type)
+  --non-repeaters &lt;n&gt;       GETBULK non-repeaters (default 0)
+  --max-repetitions &lt;n&gt;     GETBULK and walk page size (default 10)
+  --numeric                 keep OIDs numeric (omit resolved names)
+  --mib-path &lt;dir&gt;          load MIBs from a directory (repeatable)
+  --varbind &lt;oid=type:val&gt;  notification payload binding (repeatable)
+  --enterprise &lt;oid&gt;        v1 trap enterprise OID
+  --generic &lt;n&gt;            v1 generic trap type (default 6)
+  --specific &lt;n&gt;            v1 specific trap code (default 0)
+  --file &lt;path&gt;             MIB file (verify-mib) or scenario JSON (simulate)
+  --report &lt;path&gt;           simulate: write JSON report
+  --junit &lt;path&gt;            simulate: write JUnit XML report
+  --after &lt;path&gt;            compare: second snapshot JSON
+  --csv &lt;path&gt;              compare: write CSV report
+  --html &lt;path&gt;             compare: write HTML report
+  --recording &lt;path&gt;        simulate: import CSV or JSON walk/table export
+  --count &lt;n&gt;               ping: packet count (default 4)
+  --max-hops &lt;n&gt;            traceroute: maximum hops (default 30)
+  --strict                  verify-mib: warnings fail the parse
+  --lenient                 verify-mib: only errors fail (default)
+  --syntax                  verify-mib: include syntax/info diagnostics
+
+Exit codes: 0 success, 1 SNMP/transport error, 2 usage error.</pre>
+
+<h2>Slutkoder och rapporter</h2>
+<p><code>0</code> betyder att kommandot slutfördes; <code>1</code> ett
+SNMP- eller transportfel; <code>2</code> ett användningsfel. Formen
+<code>--json</code> skriver ett objekt på stdout med samma fält som
+textformen visar, så skript kan läsa resultaten utan att tolka prosa.
+Kommandot <code>simulate</code> skriver dessutom en scenariorapport som
+JSON (<code>--report</code>) eller JUnit XML (<code>--junit</code>), och
+<code>compare</code> skriver CSV (<code>--csv</code>) eller HTML
+(<code>--html</code>) bredvid sitt utslag.</p>
+
+<h2>Flera agenter samtidigt</h2>
+<p><code>--host</code> kan upprepas för <code>get</code>,
+<code>getnext</code>, <code>getbulk</code>, <code>set</code> och
+<code>walk</code>: kommandot körs en gång per adress och samlar
+resultaten i ett JSON-objekt per <code>--json</code>-körning, så en
+kontroll av hela parken blir ett enda anrop.</p>
+
+<h2>Engelska medvetet</h2>
+<p>Kommandoradens utdata förblir engelsk oavsett
+gränssnittsspråk. Layouten för <code>--json</code> är ett stabilt
+maskinavtal för skript; översatta ord inuti den skulle bryta varje
+konsument. Denna manualsida är den översättningsbara ytan — valet av
+gränssnittsspråk påverkar fönster och manual, inte CLI-strängar.</p>
+
+<h2>Se även</h2>
+<ul>
+    <li><a href="agent-simulator.html">Agentsimulatorn</a> —
+    scenarier, inspelningar, JSON- och JUnit-rapporter.</li>
+    <li><a href="networking.html">Hur förfrågningar färdas</a> — de
+    transportsätt och säkerhetsmodeller som står bakom flaggorna.</li>
+    <li><a href="shortcuts.html">Tangentbordsgenvägar</a> — den
+    interaktiva motsvarigheten.</li>
+</ul>
+</body>
+</html>

@@ -80,6 +80,17 @@ what failed⟩</code> — the agent's own REPORT, never rendered as data:</p>
     name does not exist on the agent</td></tr>
 </table>
 
+<p>One more v3 case sits outside the table: AES-192, AES-256 and 3DES
+privacy keys can be derived two ways. This application and net-snmp use
+the RFC 3414 key expansion; some very old agents default to a legacy
+shorter derivation (a "java-style" per-block re-localization). The
+symptom is an authPriv session that authenticates but cannot decrypt —
+answers arrive as reports or garbled varbinds. There is nothing to
+configure on this side: fix the agent. iReasoning agents expose the
+switch as <code>keyExpansionWithEngineID</code>; set it to
+<code>true</code> or upgrade the agent. AES-128 sessions are unaffected
+— that derivation has always been single-defined.</p>
+
 <h2>TLS</h2>
 <p>Local material is validated before a connection is attempted; the
 message names the profile and the file (<code>⟨field⟩ does not exist:
@@ -125,6 +136,13 @@ failed:</p>
 </table>
 
 <h2>Local state and startup</h2>
+<p>The first launch after installation, or after switching to a new
+executable, is deliberately slower than later ones: every MIB file is
+parsed once to build the on-disk index, and — on Windows especially —
+antivirus first-touch checks run on the files. Later launches read the
+cached index instead. Give the first start that one pass; transient
+slowness afterwards belongs in the log, not here.</p>
+
 <table border="1" cellspacing="0" cellpadding="4">
     <tr><th width="46%">You see</th><th width="54%">Meaning and remedy</th></tr>
     <tr><td><code>Settings cannot be saved: ⟨dir⟩ is not
