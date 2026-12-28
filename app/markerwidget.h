@@ -9,6 +9,8 @@
 #include <QWidget>
 
 class QTextEdit;
+class QMouseEvent;
+class QPaintEvent;
 
 // The gutter: line numbers, a marker for the line the last verification
 // pointed at, and one dot per line the linter has something to say about.

@@ -1,7 +1,17 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include <QtGui>
+#include <QAbstractSlider>
+#include <QColor>
+#include <QFont>
+#include <QFontMetrics>
+#include <QMouseEvent>
+#include <QPaintEvent>
+#include <QPalette>
+#include <QPoint>
+#include <QRect>
+#include <QTextCursor>
+#include <QTextDocument>
 #include <QScrollBar>
 #include <QTextBlock>
 #include <QTextEdit>

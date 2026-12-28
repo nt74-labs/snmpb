@@ -1,6 +1,14 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include <QtGui>
+#include <QAction>
+#include <QDialog>
+#include <QDir>
+#include <QIcon>
+#include <QKeySequence>
+#include <QListWidget>
+#include <QPushButton>
+#include <QStackedWidget>
+#include <QTextStream>
 #include <QRegularExpression>
 #include <QScrollBar>
 #include <QFileDialog>

@@ -4,7 +4,13 @@
 #include <cerrno>
 #include <cstring>
 #include <QElapsedTimer>
-#include <QtGui>
+#include <QAction>
+#include <QActionGroup>
+#include <QApplication>
+#include <QDate>
+#include <QFont>
+#include <QPalette>
+#include <QSettings>
 #include <QDockWidget>
 #include <QLabel>
 #include "miblibrary.h"

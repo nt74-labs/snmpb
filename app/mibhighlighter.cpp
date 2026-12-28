@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
 // SPDX-License-Identifier: GPL-2.0-or-later
-#include <QtGui>
+#include <QFont>
+#include <QStringList>
+#include <QTextDocument>
 #include "mibhighlighter.h"
 
 MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent)
