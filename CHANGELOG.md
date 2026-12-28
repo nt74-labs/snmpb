@@ -15,6 +15,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - `--mib-path` directories are now scanned recursively, so a collection root such as the packaged `mibs` directory works the same as naming a leaf directory like `mibs/ietf`; the manual no longer warns about subfolders.
+- Building now requires CMake 3.25 or later - the floor Qt 6.12 and the build presets already had, now stated by the project itself instead of a 3.21...3.31 range that needed cap bumps for every CMake release.
 
 ## [2.0.7] - 2026-12-23
 

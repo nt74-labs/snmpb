@@ -2,7 +2,10 @@
 # SPDX-FileCopyrightText: 2026 SnmpB contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-cmake_minimum_required(VERSION 3.21...3.31)
+# Qt 6.12 and the presets both require CMake 3.25 (see BUILDING.md), so the
+# floor matches them; no upper bound keeps future CMake releases usable
+# without a cap bump.
+cmake_minimum_required(VERSION 3.25)
 
 project(SnmpB
     VERSION 2.0.7
