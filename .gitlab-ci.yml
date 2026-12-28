@@ -81,12 +81,21 @@ linux:
 
 linux-asan:
   extends: .linux-gate
-  # The shared runner hosting this job wedges on large ASan compiles
-  # (job_execution_timeout at 40 minutes, in-flight since 2026-12; the
-  # same tree passes the identical lane on GitHub Actions and in the
-  # local dev container). Kept running but non-blocking so a red mark
-  # here means the known runner fault, not a defect in the tree.
+  # The shared runner pool intermittently wedges on large ASan compiles
+  # (the build stalls mid-compile, zero progress until the job timeout;
+  # in-flight since 2026-12; the same tree passes the identical lane on
+  # GitHub Actions and in the local dev container, and a healthy shared
+  # runner finishes it in under 5 minutes). Kept running but non-blocking
+  # so a red mark here means the known runner fault, not a defect in the
+  # tree. A healthy run needs ~5 minutes, so anything past this short
+  # timeout is a wedge: kill it early and let the rescheduled retry land
+  # on a healthy node. Only job_execution_timeout retriggers - a genuine
+  # ASan finding fails as script_failure and stays red.
   allow_failure: true
+  timeout: 20m
+  retry:
+    max: 2
+    when: [job_execution_timeout]
   variables:
     # The path must be absolute: ctest runs each test from the build
     # directory, so a relative suppressions path is silently not loaded.
