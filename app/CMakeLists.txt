@@ -33,6 +33,8 @@ set(GUI_SOURCES
     mainw.ui
     snmpcli.cpp
     snmpcli.h
+    snmpcli_internal.h
+    snmpcli_scenario.cpp
     markerwidget.cpp
     markerwidget.h
     mibeditor.cpp
