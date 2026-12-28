@@ -21,8 +21,9 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # Build and debug toolchain: the compilers and libraries SnmpB links
 # against (libsecret is optional at configure time but wanted in the
 # development image), gdb/valgrind for debugging, the distro snmp CLI
-# tools for poking at test agents without involving SnmpB, and python3
-# for the repo's audit scripts (they are stdlib-only).
+# tools for poking at test agents without involving SnmpB, python3 for
+# the repo's audit scripts (they are stdlib-only), and ping/traceroute
+# for the net-tool CLI commands and their JSON contract test.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential cmake ninja-build pkg-config git file \
@@ -33,7 +34,13 @@ RUN apt-get update \
         libsecret-1-dev libglib2.0-dev \
         libgl-dev libglx-dev libopengl-dev libegl-dev \
         snmp \
+        iputils-ping traceroute libcap2-bin \
     && rm -rf /var/lib/apt/lists/*
+
+# iputils-ping ships with cap_net_raw=ep; a container without CAP_NET_RAW
+# in its bounding set refuses to exec such a binary outright, so the
+# capability is stripped and ping falls back to unprivileged ping sockets.
+RUN setcap -r /usr/bin/ping
 
 # Lightweight desktop: XFCE4 with a VNC server and a noVNC web client.
 # dbus-x11 carries the session bus XFCE needs inside a container;

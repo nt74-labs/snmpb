@@ -561,6 +561,11 @@ add_test(NAME cli-verify-mib-root-path
     COMMAND $<TARGET_FILE:snmpb> --cli verify-mib
     --file ${PROJECT_SOURCE_DIR}/mibs/ietf/SNMPv2-MIB
     --mib-path ${PROJECT_SOURCE_DIR}/mibs --json)
+# Every --json run prints exactly one document; the net-tool commands get
+# that contract checked end to end against a loopback target.
+add_test(NAME cli-ping-json
+    COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/cli-json-contract.py
+        $<TARGET_FILE:snmpb> ping --host 127.0.0.1 --json)
 # Why tests/tools has no CTest entry: mibdump is a manual instrument for
 # comparing whole-tree MIB dumps against tools/mib-golden-diff.py. It needs a
 # human reading the diff, so a CTest wiring would either flake on the runners

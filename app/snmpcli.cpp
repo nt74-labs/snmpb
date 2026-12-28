@@ -493,7 +493,7 @@ int RunVerifyMibCli(const CliOptions &opts)
     QJsonArray diagnostics;
     MibBackend *mib = Mib();
     bool fatal = false;
-    mib->SetErrorHandler([&diagnostics, &fatal, &opts](const MibError &error) {
+    mib->SetErrorHandler([&diagnostics, &fatal](const MibError &error) {
         diagnostics.append(QJsonObject{
             {"path", error.path}, {"line", error.line},
             {"severity", error.severity}, {"message", error.message},
@@ -1557,8 +1557,15 @@ int RunNetToolCli(const CliOptions &opts)
         std::fflush(stdout);
     }
     if (!finished)
-        return ErrorResult(opts, QStringLiteral("command timed out"),
-                           QStringLiteral("timeout"), 1);
+    if (!finished)
+    {
+        // The JSON document above already carries timedOut=true; a second
+        // error object here would hand one-document-per-run consumers two
+        // documents on the same stdout.
+        if (!opts.json)
+            std::fprintf(stderr, "snmpb: command timed out\n");
+        return 1;
+    }
     return process.exitStatus() == QProcess::NormalExit &&
            process.exitCode() == 0 ? 0 : 1;
 }
