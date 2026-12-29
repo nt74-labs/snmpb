@@ -122,6 +122,7 @@ audits:
     - python3 tools/audit-ui.py
     - python3 tools/manual-parity.py
     - python3 tools/ts-audit.py
+    - python3 tools/color-audit.py
     - python3 -m pip install --no-cache-dir reuse==6.3.0
     - reuse lint
     # The language gate: reads .codespellrc for the skip list and the
