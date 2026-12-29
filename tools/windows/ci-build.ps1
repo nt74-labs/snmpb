@@ -11,6 +11,12 @@
 #
 # Run it by hand on the Windows build host with the same command the job uses:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows/ci-build.ps1
+#
+# The preinstalled C:\netsnmp is a build-host responsibility: the GitHub
+# lane rebuilds its own prefix whenever tools/netsnmp-build.cmd or the
+# net-snmp patches change, but nothing here detects a stale prefix on
+# this host. After any change to the net-snmp recipe, re-provision
+# C:\netsnmp on the runner before trusting its lanes.
 $ErrorActionPreference = "Stop"
 
 # Toolchain locations. The defaults are the build host's paths; the
