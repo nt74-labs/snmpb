@@ -71,6 +71,42 @@ QColor OkText(const QPalette &palette)
     return dark ? QColor(0x81, 0xc9, 0x95) : QColor(0x1a, 0x7f, 0x37);
 }
 
+// Info-blue for editor status underlines and inline hints: the same
+// hue as the query-result info line, but with its own per-theme value
+// because it is rendered on slightly different backgrounds.
+QColor InfoText(const QPalette &palette)
+{
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightness() < 128;
+    return dark ? QColor(0x8a, 0xb4, 0xf8) : QColor(0x17, 0x4e, 0xa6);
+}
+
+// Diff tints: per-theme fills for the snapshot compare table rows.
+// Light: the traditional pastels, which contrast dark text well.
+// Dark: darker, desaturated versions of the same that keep the theme
+// text (white-ish) readable. Color is never the only carrier; the
+// snapshot compare adds +, - and ~ text markers to every row.
+QColor DiffAdded(const QPalette &palette)
+{
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightness() < 128;
+    return dark ? QColor(0x1e, 0x3a, 0x1e) : QColor(0xcf, 0xe8, 0xcf);
+}
+
+QColor DiffRemoved(const QPalette &palette)
+{
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightness() < 128;
+    return dark ? QColor(0x3a, 0x1e, 0x1e) : QColor(0xf4, 0xc7, 0xc3);
+}
+
+QColor DiffChanged(const QPalette &palette)
+{
+    const bool dark =
+        palette.color(QPalette::Active, QPalette::Base).lightness() < 128;
+    return dark ? QColor(0x3a, 0x32, 0x1e) : QColor(0xfc, 0xe8, 0xb2);
+}
+
 QColor FocusLine(const QPalette &palette)
 {
     const QColor accent = Accent(palette);

@@ -51,6 +51,7 @@
 
 #include "agentsimresponder.h"
 #include "agentsimresponderwire.h"
+#include "detailstyle.h"
 #include "engineid.h"
 #include "mibmodule.h"
 #include "netsnmp_runtime.h"
@@ -617,14 +618,16 @@ void AgentSimulatorDialog::RestartListener()
     const QString community = community_->text();
     if (community.isEmpty())
     {
-        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+        status_->setStyleSheet(QString("color: %1; font-weight: bold;")
+                                   .arg(DetailStyle::Error(palette()).name()));
         status_->setText(tr("Not listening: the community must not be "
                             "empty (RFC 3584 bounds it at 1..255)."));
         return;
     }
     if (community.toUtf8().size() > 255)
     {
-        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+        status_->setStyleSheet(QString("color: %1; font-weight: bold;")
+                                   .arg(DetailStyle::Error(palette()).name()));
         status_->setText(tr("Not listening: the community is %1 bytes on"
                             " the wire, over RFC 3584's 255 (non-ASCII"
                             " characters count more than one byte"
@@ -677,10 +680,12 @@ void AgentSimulatorDialog::RestartListener()
     // The status row is the agent's LED: every enabled transport is
     // listed with its port, green when bound, red with the reason when
     // not -- so a conflict never hides the transports that do work.
-    const auto span = [](bool ok, const QString &text)
+    const QColor ok_color = DetailStyle::OkText(palette());
+    const QColor err_color = DetailStyle::Error(palette());
+    const auto span = [&ok_color, &err_color](bool ok, const QString &text)
     {
         return QStringLiteral("<span style=\"color:%1;\">%2</span>")
-            .arg(ok ? "#2e7d32" : "#b71c1c", text.toHtmlEscaped());
+            .arg((ok ? ok_color : err_color).name(), text.toHtmlEscaped());
     };
     QStringList parts;
     if (udp_on_->isChecked())
@@ -729,7 +734,8 @@ void AgentSimulatorDialog::RestartListener()
     {
         // Every transport checkbox is off: nothing is listening, and the
         // all-ok computation below would call that success.
-        status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+        status_->setStyleSheet(QString("color: %1; font-weight: bold;")
+                                   .arg(DetailStyle::Error(palette()).name()));
         status_->setText(tr("Not listening: no transport is enabled."));
         MirrorToFixtureLog(status_->text());
         return;
@@ -741,7 +747,8 @@ void AgentSimulatorDialog::RestartListener()
                         (!v6 || !tcp_on_->isChecked() || tcp6_ok) &&
                         (!v6 || !tls_on_->isChecked() || tls6_ok);
     status_->setStyleSheet(all_ok
-        ? "color: #2e7d32; font-weight: bold;"
+        ? QString("color: %1; font-weight: bold;")
+              .arg(DetailStyle::OkText(palette()).name())
         : "font-weight: bold;");
     status_->setText(tr("Listening on %1, community \"%2\"")
                          .arg(parts.join(", "))
@@ -789,7 +796,8 @@ void AgentSimulatorDialog::hideEvent(QHideEvent *)
         socket->close();
     tcp_buf_.clear();
     CloseHookSession();
-    status_->setStyleSheet("color: #b71c1c; font-weight: bold;");
+    status_->setStyleSheet(QString("color: %1; font-weight: bold;")
+                                   .arg(DetailStyle::Error(palette()).name()));
     status_->setText(tr("Not listening: the dialog is closed; the "
                         "ports are released."));
 }

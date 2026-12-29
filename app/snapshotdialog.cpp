@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "snapshotdialog.h"
+#include "detailstyle.h"
 
 #include "devicesnapshot.h"
 #include "windowpolicy.h"
@@ -172,13 +173,14 @@ void SnapshotCompareDialog::updateTable()
         auto *changeItem = new QTableWidgetItem(ChangeSymbol(item.change));
         auto *oidItem = new QTableWidgetItem(oid);
         auto *valueItem = new QTableWidgetItem(value);
+        const QPalette pal = palette();
         QColor colour;
         if (item.change == DeviceSnapshot::Change::Added)
-            colour = QColor(0xcf, 0xe8, 0xcf);
+            colour = DetailStyle::DiffAdded(pal);
         else if (item.change == DeviceSnapshot::Change::Removed)
-            colour = QColor(0xf4, 0xc7, 0xc3);
+            colour = DetailStyle::DiffRemoved(pal);
         else if (item.change == DeviceSnapshot::Change::Changed)
-            colour = QColor(0xfc, 0xe8, 0xb2);
+            colour = DetailStyle::DiffChanged(pal);
         if (colour.isValid())
         {
             changeItem->setBackground(colour);

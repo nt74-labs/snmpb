@@ -12,6 +12,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - `ping` and `traceroute` print exactly one JSON document when a `--json` run times out: the timeout is reported inside the document (`timedOut: true`) instead of a second, trailing error object.
 - Windows CLI runs no longer print net-snmp's "could not stat" noise for TLS keys used by earlier sessions: the certificate index net-snmp persists for the transient staging directory only ever describes deleted files, so it is now discarded at startup.
 - F1 now opens the right manual page from the bookmark, manage-bookmarks and poll dialogs: they were entries of the help focus map that had never actually been named, so the resolver walked past them to whatever page the parent chain answered with.
+- Status and severity colors in the Agent Simulator, the MIB editor's inline diagnostics, the Snapshot Compare rows, and the log pane header are now palette-aware: every semantic color carries per-theme values from the shared token module, so all ten WCAG text-contrast failures are fixed in both the light and the dark theme. Color is never the sole information carrier: the snapshot compare always shows its +, -, and ~ text markers, and the severity underlines always coexist with their text prefixes.
 
 ### Changed
 

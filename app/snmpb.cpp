@@ -15,6 +15,7 @@
 #include <QLabel>
 #include "miblibrary.h"
 #include "mibview.h"
+#include "detailstyle.h"
 #include "windowpolicy.h"
 #include "objectdetails.h"
 #include <QTabWidget>
@@ -611,11 +612,7 @@ void Snmpb::BuildWorkspace(QMainWindow *mw)
         font.setWeight(QFont::DemiBold);
         header->setFont(font);
 
-        QColor muted = mw->palette().color(QPalette::Text);
-        const QColor base = mw->palette().color(QPalette::Base);
-        muted = QColor((muted.red() + base.red()) / 2,
-                       (muted.green() + base.green()) / 2,
-                       (muted.blue() + base.blue()) / 2);
+        const QColor muted = DetailStyle::Muted(mw->palette());
         header->setStyleSheet(QStringLiteral("color: rgb(%1,%2,%3);")
                                   .arg(muted.red())
                                   .arg(muted.green())

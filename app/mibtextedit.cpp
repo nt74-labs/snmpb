@@ -27,16 +27,20 @@
 
 #include "miblint.h"
 #include "mibtextedit.h"
+#include "detailstyle.h"
 
 namespace
 {
 QColor SeverityColor(int severity)
 {
+    // Palette-aware severity colors from the shared token module. The
+    // editor already knows its palette through its widget parent.
+    const QPalette pal = qApp->palette();
     switch (severity)
     {
-    case 0: return QColor(0xd9, 0x30, 0x25);   // error
-    case 1: return QColor(0xb2, 0x6a, 0x00);   // warning
-    default: return QColor(0x1a, 0x73, 0xe8);  // info
+    case 0: return DetailStyle::Error(pal);
+    case 1: return DetailStyle::Warning(pal);
+    default: return DetailStyle::InfoText(pal);
     }
 }
 

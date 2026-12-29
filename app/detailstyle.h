@@ -49,6 +49,10 @@ QColor Accent(const QPalette &palette);
 QColor Error(const QPalette &palette);   // errors, failing rows
 QColor Warning(const QPalette &palette); // deprecated / obsolete
 QColor OkText(const QPalette &palette);  // "lint: no problems"
+QColor InfoText(const QPalette &palette); // editor status, hints
+QColor DiffAdded(const QPalette &palette);
+QColor DiffRemoved(const QPalette &palette);
+QColor DiffChanged(const QPalette &palette);
 // A line colour for focus borders and the selected-tab underline: the accent
 // does not reach 3:1 against a dark GTK base, so on dark it is pulled toward
 // the text colour until it does (light keeps the accent).
