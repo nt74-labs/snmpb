@@ -11,6 +11,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - `verify-mib --strict` now fails only parse and unresolved-import errors. net-snmp logs its MIB warnings at error priority internally, so they previously landed in the error band: the bundled IETF modules failed a strict verify and the MIB editor marked harmless warnings as errors. Warnings are now reported as warnings; `--strict` additionally collects every warning while `--lenient` keeps reporting and failing on errors only.
 - `ping` and `traceroute` print exactly one JSON document when a `--json` run times out: the timeout is reported inside the document (`timedOut: true`) instead of a second, trailing error object.
 - Windows CLI runs no longer print net-snmp's "could not stat" noise for TLS keys used by earlier sessions: the certificate index net-snmp persists for the transient staging directory only ever describes deleted files, so it is now discarded at startup.
+- F1 now opens the right manual page from the bookmark, manage-bookmarks and poll dialogs: they were entries of the help focus map that had never actually been named, so the resolver walked past them to whatever page the parent chain answered with.
 
 ### Changed
 

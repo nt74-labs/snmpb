@@ -46,6 +46,9 @@ public:
                    const QString &currentProfile, QWidget *parent)
         : QDialog(parent)
     {
+        // Named for the F1 focus map; a programmatic dialog has no .ui
+        // objectName.
+        setObjectName(QLatin1String("BookmarkDialog"));
         setWindowTitle(QObject::tr("Bookmark This OID"));
         setModal(true);
 
@@ -124,6 +127,9 @@ public:
     ManageDialog(const QVector<Bookmark> &entries, QWidget *parent)
         : QDialog(parent)
     {
+        // Named for the F1 focus map; a programmatic dialog has no .ui
+        // objectName.
+        setObjectName(QLatin1String("ManageDialog"));
         setWindowTitle(QObject::tr("Manage Bookmarks"));
         setModal(true);
 

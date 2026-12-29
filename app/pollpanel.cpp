@@ -121,6 +121,9 @@ public:
         : QDialog(parent)
         , m_existing(existingForValidation)
     {
+        // Named for the F1 focus map; a programmatic dialog has no .ui
+        // objectName.
+        setObjectName(QLatin1String("PollDialog"));
         setWindowTitle(editMode ? QObject::tr("Edit Poll")
                                 : QObject::tr("Create Poll"));
         setModal(true);
