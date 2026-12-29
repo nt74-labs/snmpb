@@ -17,7 +17,6 @@
 #include <QRegularExpression>
 #include <QIntValidator>
 #include <QRegularExpressionValidator>
-#include <QFileInfo>
 
 #include "protectedstore.h"
 #if defined(Q_OS_WIN)

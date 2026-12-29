@@ -36,7 +36,6 @@
 #include <QThread>
 
 #include <cstdlib>
-#include <cstring>
 #include <functional>
 
 using namespace AgentSim;

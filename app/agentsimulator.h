@@ -47,7 +47,6 @@ class QTcpSocket;
 // The responder lives in agentsimresponder.h: widget-free, linked
 // into the unit test without this dialog.
 #include "agentsimresponder.h"
-#include "agentsimresponder.h"
 
 class Snmpb;
 class AgentSimulatorDialog : public QDialog

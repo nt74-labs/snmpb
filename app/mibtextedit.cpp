@@ -21,7 +21,6 @@
 #include <QStringListModel>
 #include <QToolTip>
 #include <QFileInfo>
-#include <QMessageBox>
 
 #include <algorithm>
 

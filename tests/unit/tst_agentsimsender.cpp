@@ -21,7 +21,6 @@
 #include <net-snmp/library/system.h>
 #include <net-snmp/library/snmp_api.h>
 #include <net-snmp/library/snmpusm.h>
-#include <net-snmp/library/keytools.h>
 #include <net-snmp/library/tools.h>
 
 #include "agentsimsender.h"

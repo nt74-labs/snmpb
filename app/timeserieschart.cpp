@@ -8,7 +8,6 @@
 #include <QPainter>
 #include <QtMath>
 #include <QDateTime>
-#include <QDateTime>
 
 namespace
 {

@@ -15,7 +15,6 @@
 #include "snmpb.h"
 
 #include <QDialog>
-#include <QDialog>
 #include <QMessageBox>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>

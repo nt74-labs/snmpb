@@ -9,7 +9,6 @@
 #include "snmpb.h"
 
 #include "snmpengine.h"
-#include "snmpengine.h"
 
 class TrapHook;
 

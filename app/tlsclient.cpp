@@ -38,7 +38,6 @@
 #include <net-snmp/library/cert_util.h>
 #include <net-snmp/library/snmp_transport.h>
 
-#include <QCoreApplication>
 #include <QDateTime>
 #include <cerrno>
 #include <cstring>

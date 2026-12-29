@@ -41,12 +41,10 @@
 #include <QThread>
 #include <QEventLoop>
 #include <cstdio>
-#include <QEventLoop>
 #include <QHostAddress>
 #include <QRandomGenerator>
 #include <QUdpSocket>
 #include <QXmlStreamWriter>
-#include <cstdio>
 #include <memory>
 
 void Usage(FILE *out)
