@@ -5,6 +5,7 @@
 
 #include <QFontMetrics>
 #include <QLocale>
+#include <QGuiApplication>
 #include <QPainter>
 #include <QtMath>
 #include <QDateTime>
@@ -54,7 +55,10 @@ TimeSeriesChart::TimeSeriesChart(QWidget *parent)
 
 QColor TimeSeriesChart::seriesColor(int index)
 {
-    const bool dark = palette().color(QPalette::Active, QPalette::Base)
+    // qApp: seriesColor is a static member, so it cannot call the
+    // instance's palette(); the application palette is the same palette.
+    const bool dark = QGuiApplication::palette()
+                          .color(QPalette::Active, QPalette::Base)
                           .lightnessF() < 0.5;
     return (dark ? kPaletteDark : kPaletteLight)[qAbs(index) % 8];
 }
