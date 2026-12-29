@@ -1,0 +1,16 @@
+# codespell reads this file automatically. The language gate runs in the
+# audits CI lane; keep these exclusions in sync with reality:
+#
+# - mibs/, patches/ and packaging/licenses/ are pinned upstream content:
+#   their spelling is not ours to edit.
+# - app/l10n/ and app/manual/l10n/ hold the translated catalogs and the
+#   localized manual; English-dictionary checks misfire on real words in
+#   the other nine languages.
+# - the ignore words are deliberate: identifiers (toLen, copyIn),
+#   SNMP-term possessives (GET's), the corrupted-MIB fixture in
+#   tst_mibbackend, the UTF-8 test string in tst_mibencoding, the
+#   ui-file object name GeneralL, and "unparseable", which is accepted
+#   computing usage.
+[codespell]
+skip = ./.git/*,./build/*,./mibs/*,./patches/*,./packaging/licenses/*,*l10n*
+ignore-words-list = caf,toLen,copyIn,GET's,enterpris,GeneralL,unparseable

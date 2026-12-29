@@ -124,6 +124,10 @@ audits:
     - python3 tools/ts-audit.py
     - python3 -m pip install --no-cache-dir reuse==6.3.0
     - reuse lint
+    # The language gate: reads .codespellrc for the skip list and the
+    # deliberate ignore words.
+    - python3 -m pip install --no-cache-dir codespell==2.4.3
+    - codespell
 
 # Windows has no container equivalent: it needs MSVC, the Qt the app links,
 # and the net-snmp build the engine runs on, so it runs on a self-hosted

@@ -188,6 +188,10 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/reuse-venv"
           "$RUNNER_TEMP/reuse-venv/bin/pip" install --no-cache-dir reuse==6.3.0
           "$RUNNER_TEMP/reuse-venv/bin/reuse" lint
+          # The language gate: reads .codespellrc for the skip list and
+          # the deliberate ignore words.
+          "$RUNNER_TEMP/reuse-venv/bin/pip" install --no-cache-dir codespell==2.4.3
+          "$RUNNER_TEMP/reuse-venv/bin/codespell"
 
   windows:
     name: windows (MSVC 2022, Qt 6.12, warnings-as-errors)
