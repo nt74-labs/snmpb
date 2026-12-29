@@ -7,6 +7,7 @@
 
 #include <QMessageBox>
 #include <QTemporaryDir>
+#include <QTemporaryFile>
 #include <QFile>
 #include <QTextStream>
 
@@ -57,6 +58,25 @@ int PrivUiIndexForProto(int proto)
 QByteArray HexDecode(const QString &hex)
 {
     return QByteArray::fromHex(hex.toLatin1());
+}
+
+// Read the USM users through the decryption path: an encrypted store
+// file is materialized into a temporary plaintext copy for the read;
+// a plaintext file is read as-is. Callers never need to know whether
+// the store is encrypted.
+QVector<USMProfileState> ReadUsers(const QString &path)
+{
+    QTemporaryFile plain;
+    QString plainPath;
+    switch (ProtectedStore::MaterializeForRead(
+                path, UsmCredentialPurpose, &plain, &plainPath))
+    {
+    case ProtectedStore::Read::PlainPath:
+    case ProtectedStore::Read::TempPath:
+        return ReadStoreUsers(plainPath);
+    default:
+        return {};
+    }
 }
 
 QVector<USMProfileState> ReadStoreUsers(const QString &path)
@@ -186,7 +206,7 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
     currentprofile = nullptr;
 
     int numusers = 0;
-    for (const USMProfileState &state : ReadStoreUsers(
+    for (const USMProfileState &state : ReadUsers(
              s->GetUsmUsersConfigFile()))
     {
         QString name = state.name;
@@ -337,7 +357,7 @@ QStringList USMProfileManager::EngineUserNames()
 {
     QStringList names;
     for (const USMProfileState &state :
-         ReadStoreUsers(s->GetUsmUsersConfigFile()))
+         ReadUsers(s->GetUsmUsersConfigFile()))
         names.append(state.name);
     return names;
 }
@@ -346,7 +366,7 @@ QVector<USMProfileManager::EngineUsmRow> USMProfileManager::EngineUsmTable()
 {
     QVector<EngineUsmRow> rows;
     for (const USMProfileState &state :
-         ReadStoreUsers(s->GetUsmUsersConfigFile()))
+         ReadUsers(s->GetUsmUsersConfigFile()))
     {
         EngineUsmRow row;
         row.name = state.name;
