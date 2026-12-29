@@ -11,6 +11,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileInfo>
+#include <QFrame>
 #include <QHeaderView>
 #include <QLabel>
 #include <QSet>
@@ -39,6 +40,7 @@ MibSummaryDialog::MibSummaryDialog(Snmpb *snmpb, QWidget *parent)
 
     m_tree = new QTreeWidget(this);
     m_tree->setObjectName(QStringLiteral("MibSummaryTree"));
+    m_tree->setFrameShape(QFrame::NoFrame);
     m_tree->setRootIsDecorated(false);
     m_tree->setAlternatingRowColors(true);
     m_tree->setSelectionBehavior(QAbstractItemView::SelectRows);

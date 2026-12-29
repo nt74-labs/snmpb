@@ -21,7 +21,7 @@
 #ifndef OBJECTDETAILS_H
 #define OBJECTDETAILS_H
 
-#include <QWidget>
+#include <QFrame>
 
 #include "mibdescribe.h"
 
@@ -30,7 +30,7 @@ class QLabel;
 class QScrollArea;
 class QToolButton;
 
-class ObjectDetails : public QWidget
+class ObjectDetails : public QFrame
 {
     Q_OBJECT
 

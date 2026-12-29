@@ -12,6 +12,7 @@
 #include <QFileDialog>
 #include <QSaveFile>
 #include <QFileInfo>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QHash>
 #include <QMap>
@@ -92,6 +93,7 @@ MibImportDialog::MibImportDialog(Snmpb *snmpb, QWidget *parent)
 
     files = new QListWidget(this);
     files->setObjectName(QLatin1String("ImportFiles"));
+    files->setFrameShape(QFrame::NoFrame);
     files->setSelectionMode(QAbstractItemView::ExtendedSelection);
     outer->addWidget(files, 1);
 
@@ -480,6 +482,7 @@ void MibImportDialog::ShowReport(const QString &text)
     QVBoxLayout *layout = new QVBoxLayout(&report);
 
     QPlainTextEdit *view = new QPlainTextEdit(&report);
+    view->setFrameShape(QFrame::NoFrame);
     view->setReadOnly(true);
     view->setPlainText(text);
     view->setLineWrapMode(QPlainTextEdit::NoWrap);

@@ -19,10 +19,11 @@
 
 
 ObjectDetails::ObjectDetails(QWidget *parent)
-    : QWidget(parent)
+    : QFrame(parent)
 {
     setObjectName(QStringLiteral("ObjectDetails"));
     setAutoFillBackground(false);
+    setAttribute(Qt::WA_StyledBackground, true);
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(10, 8, 10, 8);

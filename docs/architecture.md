@@ -115,11 +115,18 @@ Two rules keep it from fighting itself:
   saw. `SelectionFill` therefore returns the accent blended to opacity over
   the pane's base; a second paint of the same colour is a no-op, and the text
   contrast is computed against exactly the colour on screen.
-- **Reading surfaces are frameless.** The old `WinPanel`/`Sunken` frames came
-  out white on a dark GTK palette (the platform theme leaves the Light role
-  light) and are pure 1990s chrome. The tree and the result grid were already
-  frameless; the trap log, trap content, discovery results, MIB import log and
-  the varbind list joined them.
+- **One layout scale and one card frame.** Every workspace page and dialogue
+  uses the same outer margin and section spacing (`UiMetrics::PageMargin()` and
+  `PageSpacing()`, matching `DialogMargin()` and `DialogSpacing()`), with a
+  single control spacing (`ControlSpacing()`) inside toolbars and form rows.
+  Group boxes, data surfaces (tables, trees, lists and text panes), and the
+  navigation lists in dialogues all use the same hairline, 6 px rounded card
+  frame; a pane does not invent its own `WinPanel` or `Sunken` border. The
+  frame colour is `DetailStyle::Line()`, derived from the palette at build
+  time, so the same rule works in light and dark. Section headings share
+  `AppStyle::StyleSectionHeader()`. This is ISO 9241-110 consistency applied
+  to the page shell: the Query Results, MIB Library, Log and dialog surfaces
+  are variations of one frame vocabulary, not separate designs.
 
 Fusion is the base because it renders identically on every platform; a
 modernisation that depends on the host theme is a lottery, not a design.

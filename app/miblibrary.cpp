@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFileDialog>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
@@ -101,10 +102,11 @@ MibLibrary::MibLibrary(Snmpb *snmpb, QWidget *parent)
 void MibLibrary::BuildUi()
 {
     QVBoxLayout *outer = new QVBoxLayout(this);
-    outer->setContentsMargins(6, 6, 6, 6);
-    outer->setSpacing(6);
+    UiMetrics::ApplyPageLayout(outer);
 
     QHBoxLayout *filterRow = new QHBoxLayout();
+    filterRow->setContentsMargins(0, 0, 0, 0);
+    filterRow->setSpacing(UiMetrics::ControlSpacing());
     search = new QLineEdit(this);
     search->setPlaceholderText(tr("Filter by module, file or path…"));
     search->setClearButtonEnabled(true);
@@ -119,6 +121,7 @@ void MibLibrary::BuildUi()
 
     modules = new QTreeWidget(splitter);
     modules->setObjectName(QLatin1String("MibLibraryTree"));
+    modules->setFrameShape(QFrame::NoFrame);
     modules->setRootIsDecorated(true);
     modules->setAlternatingRowColors(true);
     modules->setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -143,6 +146,7 @@ void MibLibrary::BuildUi()
 
     details = new QTextBrowser(splitter);
     details->setObjectName(QLatin1String("MibLibraryDetails"));
+    details->setFrameShape(QFrame::NoFrame);
     details->setOpenExternalLinks(true);
 
     splitter->addWidget(modules);
@@ -152,6 +156,8 @@ void MibLibrary::BuildUi()
     outer->addWidget(splitter, 1);
 
     QHBoxLayout *buttons = new QHBoxLayout();
+    buttons->setContentsMargins(0, 0, 0, 0);
+    buttons->setSpacing(UiMetrics::ControlSpacing());
 
     newButton = new QPushButton(tr("New…"), this);
     newButton->setToolTip(tr("Create a new MIB module in the MIB editor"));

@@ -24,6 +24,7 @@
 #include <QUdpSocket>
 #include <QFileDialog>
 #include <QFormLayout>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPlainTextEdit>
@@ -291,6 +292,7 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent,
     status_->setTextFormat(Qt::RichText);
     counters_ = new QLabel(this);
     events_ = new QPlainTextEdit(this);
+    events_->setFrameShape(QFrame::NoFrame);
     events_->setReadOnly(true);
     events_->setMaximumBlockCount(200);
     // The expands-by-default plain-text view is what pushed the old
@@ -433,6 +435,7 @@ AgentSimulatorDialog::AgentSimulatorDialog(Snmpb *snmpb, QWidget *parent,
     send_form->addRow(QCoreApplication::translate("AgentProfile", "Retries"),
                       send_retries_);
     send_payload_ = new QPlainTextEdit(this);
+    send_payload_->setFrameShape(QFrame::NoFrame);
     send_payload_->setMaximumHeight(72);
     send_payload_->setPlaceholderText(
         QStringLiteral("1.3.6.1.2.1.1.5.0=s:edge-router"));

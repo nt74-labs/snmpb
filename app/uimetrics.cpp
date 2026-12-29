@@ -26,6 +26,9 @@ namespace
 constexpr int kMinimumControlHeight = 28;
 constexpr int kDialogMargin = 12;
 constexpr int kDialogSpacing = 8;
+constexpr int kPageMargin = 12;
+constexpr int kPageSpacing = 8;
+constexpr int kControlSpacing = 6;
 
 int g_control_height = kMinimumControlHeight;
 
@@ -158,6 +161,30 @@ int DialogMargin()
 int DialogSpacing()
 {
     return kDialogSpacing;
+}
+
+int PageMargin()
+{
+    return kPageMargin;
+}
+
+int PageSpacing()
+{
+    return kPageSpacing;
+}
+
+int ControlSpacing()
+{
+    return kControlSpacing;
+}
+
+void ApplyPageLayout(QLayout *layout)
+{
+    if (!layout)
+        return;
+    layout->setContentsMargins(kPageMargin, kPageMargin,
+                               kPageMargin, kPageMargin);
+    layout->setSpacing(kPageSpacing);
 }
 
 void Install(QApplication &app)

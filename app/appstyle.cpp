@@ -8,7 +8,9 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QEvent>
+#include <QFont>
 #include <QHeaderView>
+#include <QLabel>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPalette>
@@ -238,11 +240,7 @@ private:
 
 QString Hairline(const QPalette &palette)
 {
-    // A separator that reads on both themes: the text colour pulled most of
-    // the way back to the base. A fixed grey is invisible on one of the two.
-    return DetailStyle::Rgba(DetailStyle::Blend(
-        palette.color(QPalette::Active, QPalette::Text),
-        palette.color(QPalette::Active, QPalette::Base), 0.82));
+    return DetailStyle::Rgba(DetailStyle::Line(palette));
 }
 
 QString HoverFill(const QPalette &palette)
@@ -318,14 +316,20 @@ QString BuildStyleSheet(const QPalette &palette)
         "QTabBar::tab:hover { color: %ACCENT_TEXT%; }"
         "QTabBar::tab:selected { color: %TEXT%; border-bottom: 2px solid %FOCUS%; }"
 
-        // Group boxes become quiet cards: hairline, rounded, and a title that
-        // does not shout.
+        // Group boxes and data surfaces share one card frame: hairline,
+        // rounded 6 px, transparent window colour for groups and the pane's
+        // own base for reading surfaces. A page therefore has one frame
+        // vocabulary, whether the group holds controls or records.
         "QGroupBox { border: 1px solid %LINE%; border-radius: 6px; margin-top: 8px; padding: 10px 6px 4px 6px; background: transparent; font-weight: 600; }"
         "QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 8px; padding: 0 4px; color: %MUTED%; background: transparent; }"
+        "ObjectDetails { border: 1px solid %LINE%; border-radius: 6px; background: %BASE%; }"
+        "QTableView, QTreeView, QListView, QTextBrowser, QPlainTextEdit, QTextEdit { border: 1px solid %LINE%; border-radius: 6px; background: %BASE%; }"
+        "QComboBox QAbstractItemView { border: none; border-radius: 0; background: %BASE%; }"
 
         // Inputs: hairline, rounded, focus ring that clears 3:1 on both
         // themes (FocusLine, not the raw accent).
-        "QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QComboBox { border: 1px solid %LINE%; border-radius: 4px; padding: 2px 6px; background: %BASE%; selection-background-color: %ACCENT%; selection-color: %ACCENT_TEXT%; }"
+        "QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox { border: 1px solid %LINE%; border-radius: 4px; padding: 2px 6px; background: %BASE%; selection-background-color: %ACCENT%; selection-color: %ACCENT_TEXT%; }"
+        "QPlainTextEdit, QTextEdit { padding: 4px 6px; selection-background-color: %ACCENT%; selection-color: %ACCENT_TEXT%; }"
         "QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: %FOCUS%; }"
 
         // No QSpinBox::up-button/down-button rules here on purpose: styling
@@ -437,6 +441,20 @@ public:
 };
 
 }  // namespace
+
+void StyleSectionHeader(QLabel *label)
+{
+    if (!label)
+        return;
+    QFont font = label->font();
+    if (font.pointSizeF() > 0)
+        font.setPointSizeF(qMax(7.5, font.pointSizeF() - 0.5));
+    font.setWeight(QFont::DemiBold);
+    label->setFont(font);
+    label->setStyleSheet(
+        QStringLiteral("color: %1;")
+            .arg(DetailStyle::Rgba(DetailStyle::Muted(label->palette()))));
+}
 
 void Install(QApplication &app)
 {

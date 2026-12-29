@@ -31,6 +31,7 @@ class QApplication;
 class QDialog;
 class QFont;
 class QHeaderView;
+class QLayout;
 
 namespace UiMetrics
 {
@@ -46,6 +47,16 @@ int ControlHeight();
 // Content margin and spacing used by every dialogue.
 int DialogMargin();
 int DialogSpacing();
+
+// One layout scale for every workspace page and every dialogue. Keeping the
+// page shell and the dialog shell on the same numbers is what makes the
+// windows read as one application rather than a collection of panes.
+int PageMargin();
+int PageSpacing();
+int ControlSpacing();
+
+// Applies the page shell margins and spacing to a top-level page layout.
+void ApplyPageLayout(QLayout *layout);
 
 // Applies the dialogue metrics. Called by the tuner on show; safe to call
 // twice, and idempotent for a given dialogue.

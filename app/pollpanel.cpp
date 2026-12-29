@@ -435,7 +435,7 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
 
     auto *buttons = new QHBoxLayout;
     buttons->setContentsMargins(0, 0, 0, 0);
-    buttons->setSpacing(6);
+    buttons->setSpacing(UiMetrics::ControlSpacing());
     buttons->addWidget(m_new);
     buttons->addWidget(m_edit);
     buttons->addWidget(m_startstop);
@@ -453,7 +453,7 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
 
     auto *side = new QVBoxLayout;
     side->setContentsMargins(0, 0, 0, 0);
-    side->setSpacing(4);
+    side->setSpacing(UiMetrics::ControlSpacing());
     side->addLayout(buttons);
     side->addWidget(m_list, 1);
 
@@ -467,8 +467,7 @@ PollPanel::PollPanel(Snmpb *snmpb, QWidget *parent)
     split->setStretchFactor(1, 3);
 
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(4);
+    UiMetrics::ApplyPageLayout(layout);
     layout->addWidget(split, 1);
     layout->addWidget(m_status);
 

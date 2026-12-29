@@ -42,6 +42,12 @@ QColor Faint(const QPalette &palette)
                  palette.color(QPalette::Active, QPalette::Base), 0.46);
 }
 
+QColor Line(const QPalette &palette)
+{
+    return Blend(Text(palette),
+                 palette.color(QPalette::Active, QPalette::Base), 0.82);
+}
+
 QColor Accent(const QPalette &palette)
 {
     const QColor accent = palette.color(QPalette::Active, QPalette::Highlight);

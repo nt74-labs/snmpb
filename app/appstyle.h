@@ -32,6 +32,7 @@
 #define APPSTYLE_H
 
 class QApplication;
+class QLabel;
 
 namespace AppStyle
 {
@@ -39,6 +40,10 @@ namespace AppStyle
 // Installs the base style, the proxy and the stylesheet. Call once, after
 // QApplication exists and before any widget is constructed.
 void Install(QApplication &app);
+
+// Applies the one section-heading voice used by page, dock and pane labels:
+// a small DemiBold muted label, so headings do not compete with content.
+void StyleSectionHeader(QLabel *label);
 
 }  // namespace AppStyle
 
