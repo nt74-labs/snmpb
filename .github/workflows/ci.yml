@@ -35,6 +35,11 @@ jobs:
     env:
       DEBIAN_FRONTEND: noninteractive
       QT_ROOT: ${{ github.workspace }}/qt-6.12.1
+      # The net-snmp built from source below is the same 5.9.5.2 the
+      # release artefacts carry; it wins over any distro copy because
+      # pkg-config searches this prefix first.
+      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
+      PKG_CONFIG_PATH: ${{ github.workspace }}/deps/lib/pkgconfig
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -43,7 +48,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
             build-essential cmake ninja-build pkg-config \
-            libsnmp-dev libssl-dev zlib1g-dev openssl \
+            libssl-dev zlib1g-dev openssl \
             libarchive-tools curl python3 ca-certificates git file appstream \
             libsecret-1-0 libsecret-1-dev \
             xvfb xdotool x11-utils xauth \
@@ -71,11 +76,23 @@ jobs:
             qtbase qtsvg qtdeclarative qttools qttranslations icu \
             --prefix "$QT_ROOT"
 
+      - name: Cache net-snmp 5.9.5.2 (linux, source-built)
+        id: cache-netsnmp
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: deps
+          key: netsnmp-5.9.5.2-linux-${{ hashFiles('tools/netsnmp-build.sh', 'patches/net-snmp/*.patch', '.github/workflows/ci.yml') }}
+
+      - name: net-snmp 5.9.5.2 (source, same as MSI and AppImage)
+        if: steps.cache-netsnmp.outputs.cache-hit != 'true'
+        run: |
+          tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
+
       - name: Configure, build, test
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
         run: |
-          cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT"
+          cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT" -DNETSNMP_ROOT="$SNMPB_DEPS_PREFIX"
           cmake --build --preset ci-linux --parallel "$(nproc)"
           ctest --preset ci-linux --timeout 180 --output-on-failure --no-tests=error
 
@@ -94,6 +111,10 @@ jobs:
     env:
       DEBIAN_FRONTEND: noninteractive
       QT_ROOT: ${{ github.workspace }}/qt-6.12.1
+      # Same engine as the releases: source-built 5.9.5.2, not the
+      # distro's older net-snmp (see the linux job).
+      SNMPB_DEPS_PREFIX: ${{ github.workspace }}/deps
+      PKG_CONFIG_PATH: ${{ github.workspace }}/deps/lib/pkgconfig
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -102,7 +123,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
             build-essential g++-13 cmake ninja-build pkg-config \
-            libsnmp-dev libssl-dev zlib1g-dev openssl \
+            libssl-dev zlib1g-dev openssl \
             libarchive-tools curl python3 ca-certificates git file appstream \
             libsecret-1-0 libsecret-1-dev \
             libgl-dev libegl1 libfontconfig1 \
@@ -129,12 +150,24 @@ jobs:
             qtbase qtsvg qtdeclarative qttools qttranslations icu \
             --prefix "$QT_ROOT"
 
+      - name: Cache net-snmp 5.9.5.2 (linux, source-built)
+        id: cache-netsnmp
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: deps
+          key: netsnmp-5.9.5.2-linux-${{ hashFiles('tools/netsnmp-build.sh', 'patches/net-snmp/*.patch', '.github/workflows/ci.yml') }}
+
+      - name: net-snmp 5.9.5.2 (source, same as MSI and AppImage)
+        if: steps.cache-netsnmp.outputs.cache-hit != 'true'
+        run: |
+          tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
+
       - name: Configure, build, test
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
         run: |
-          cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT"
+          cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT" -DNETSNMP_ROOT="$SNMPB_DEPS_PREFIX"
           cmake --build --preset ci-linux-asan --parallel "$(nproc)"
           ctest --preset ci-linux-asan --timeout 180 --output-on-failure --no-tests=error
 
@@ -316,6 +349,11 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Capacity policy: hosted macos runners queue unpredictably; a lane
+  # cancelled for hunger is re-run by hand and never blocks a merge on
+  # its own (the other four lanes carry the gate). The lane is
+  # load-bearing only for the release tag build, where the DMG job must
+  # eventually land a runner.
   macos:
     name: macos (Homebrew Qt 6.12, build and tests)
     runs-on: macos-15
