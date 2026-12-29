@@ -8,7 +8,10 @@
 #include <QPainter>
 #include <QtMath>
 #include <QDateTime>
+#include <QDateTime>
 
+namespace
+{
 // The Okabe–Ito colour-blind-safe palette, minus black. Two sets, because
 // the same values cannot pass the WCAG 3:1 non-text minimum on both a
 // white and a dark background. On light, orange/sky/yellow need darker
