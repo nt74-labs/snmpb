@@ -64,6 +64,8 @@ QByteArray HexDecode(const QString &hex)
 // file is materialized into a temporary plaintext copy for the read;
 // a plaintext file is read as-is. Callers never need to know whether
 // the store is encrypted.
+QVector<USMProfileState> ReadStoreUsers(const QString &path);
+
 QVector<USMProfileState> ReadUsers(const QString &path)
 {
     QTemporaryFile plain;
@@ -168,10 +170,10 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
     up.ProfileTree->header()->hide();
     up.ProfileTree->setSortingEnabled( false );
     up.ProfileTree->header()->setSortIndicatorShown( false );
-    up.ProfileTree->setLineWidth( 2 );
     up.ProfileTree->setAllColumnsShowFocus( false );
-    up.ProfileTree->setFrameShape(QFrame::WinPanel);
-    up.ProfileTree->setFrameShadow(QFrame::Plain);
+    // Reading surfaces are framed by the shared card stylesheet, not by a
+    // per-dialog legacy WinPanel.
+    up.ProfileTree->setFrameShape(QFrame::NoFrame);
     up.ProfileTree->setRootIsDecorated( true );
 
     // Create context menu actions

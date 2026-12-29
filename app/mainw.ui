@@ -94,19 +94,19 @@
            <widget class="QWidget" name="MIBTreeLayout">
             <layout class="QVBoxLayout">
              <property name="spacing">
-              <number>0</number>
+              <number>6</number>
              </property>
              <property name="leftMargin">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="topMargin">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="rightMargin">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="bottomMargin">
-              <number>0</number>
+              <number>8</number>
              </property>
              <item>
               <widget class="QGroupBox" name="AgentProperties">
@@ -241,19 +241,19 @@
            <widget class="QWidget" name="NodeInfoLayout">
             <layout class="QVBoxLayout">
              <property name="spacing">
-              <number>0</number>
+              <number>6</number>
              </property>
              <property name="leftMargin">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="topMargin">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="rightMargin">
-              <number>0</number>
+              <number>8</number>
              </property>
              <property name="bottomMargin">
-              <number>0</number>
+              <number>8</number>
              </property>
              <item>
               <widget class="QLabel" name="NodeInfoL">
@@ -275,19 +275,19 @@
           <widget class="QWidget" name="QueryLayout">
            <layout class="QVBoxLayout">
             <property name="spacing">
-             <number>0</number>
+             <number>8</number>
             </property>
             <property name="leftMargin">
-             <number>0</number>
+             <number>12</number>
             </property>
             <property name="topMargin">
-             <number>0</number>
+             <number>12</number>
             </property>
             <property name="rightMargin">
-             <number>0</number>
+             <number>12</number>
             </property>
             <property name="bottomMargin">
-             <number>0</number>
+             <number>12</number>
             </property>
             <item>
              <widget class="QLabel" name="QueryL">
@@ -316,19 +316,19 @@
        </attribute>
        <layout class="QGridLayout">
         <property name="leftMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="topMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="rightMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="bottomMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="spacing">
-         <number>6</number>
+         <number>8</number>
         </property>
         <item row="0" column="0">
          <widget class="QSplitter" name="MIBSplitter">
@@ -338,7 +338,7 @@
           <widget class="QWidget" name="MIBFileLayout">
            <layout class="QVBoxLayout">
             <property name="spacing">
-             <number>0</number>
+             <number>6</number>
             </property>
             <property name="leftMargin">
              <number>0</number>
@@ -422,7 +422,7 @@
           <widget class="QWidget" name="MIBLogLayout">
            <layout class="QVBoxLayout">
             <property name="spacing">
-             <number>0</number>
+             <number>6</number>
             </property>
             <property name="leftMargin">
              <number>0</number>
@@ -472,19 +472,19 @@
        </attribute>
        <layout class="QGridLayout">
         <property name="leftMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="topMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="rightMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="bottomMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="spacing">
-         <number>6</number>
+         <number>8</number>
         </property>
         <item row="1" column="1" rowspan="2">
          <widget class="QGroupBox" name="DiscoveryOptions">
@@ -916,19 +916,19 @@
        </attribute>
        <layout class="QGridLayout">
         <property name="leftMargin">
-         <number>0</number>
+         <number>12</number>
         </property>
         <property name="topMargin">
-         <number>0</number>
+         <number>12</number>
         </property>
         <property name="rightMargin">
-         <number>0</number>
+         <number>12</number>
         </property>
         <property name="bottomMargin">
-         <number>0</number>
+         <number>12</number>
         </property>
         <property name="spacing">
-         <number>6</number>
+         <number>8</number>
         </property>
         <item row="0" column="0">
          <widget class="QSplitter" name="TrapLogSplitter">
@@ -938,7 +938,7 @@
           <widget class="QWidget" name="TrapLogLayout">
            <layout class="QVBoxLayout">
             <property name="spacing">
-             <number>0</number>
+             <number>6</number>
             </property>
             <property name="leftMargin">
              <number>0</number>
@@ -1050,7 +1050,7 @@
            <widget class="QWidget" name="TrapContentLayout">
             <layout class="QVBoxLayout">
              <property name="spacing">
-              <number>0</number>
+              <number>6</number>
              </property>
              <property name="leftMargin">
               <number>0</number>
@@ -1096,7 +1096,7 @@
            <widget class="QWidget" name="TrapInfoLayout">
             <layout class="QVBoxLayout">
              <property name="spacing">
-              <number>0</number>
+              <number>6</number>
              </property>
              <property name="leftMargin">
               <number>0</number>
@@ -1153,19 +1153,19 @@
        </attribute>
        <layout class="QVBoxLayout">
         <property name="spacing">
-         <number>6</number>
+         <number>8</number>
         </property>
         <property name="leftMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="topMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="rightMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <property name="bottomMargin">
-         <number>9</number>
+         <number>12</number>
         </property>
         <item>
          <layout class="QHBoxLayout">
@@ -1289,6 +1289,9 @@
          <widget class="QPlainTextEdit" name="LogOutput">
           <property name="enabled">
            <bool>false</bool>
+          </property>
+          <property name="frameShape">
+           <enum>QFrame::NoFrame</enum>
           </property>
           <property name="readOnly">
            <bool>true</bool>

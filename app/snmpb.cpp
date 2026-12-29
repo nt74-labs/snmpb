@@ -16,6 +16,7 @@
 #include "miblibrary.h"
 #include "mibview.h"
 #include "detailstyle.h"
+#include "appstyle.h"
 #include "windowpolicy.h"
 #include "objectdetails.h"
 #include <QTabWidget>
@@ -604,20 +605,10 @@ void Snmpb::BuildWorkspace(QMainWindow *mw)
 
     // Section headers, in the same voice as the labels inside the details
     // pane: quiet, small, and not competing with the content.
-    for (QLabel *header : {w.MIBTreeL, w.NodeInfoL})
-    {
-        QFont font = header->font();
-        if (font.pointSizeF() > 0)
-            font.setPointSizeF(qMax(7.5, font.pointSizeF() - 0.5));
-        font.setWeight(QFont::DemiBold);
-        header->setFont(font);
-
-        const QColor muted = DetailStyle::Muted(mw->palette());
-        header->setStyleSheet(QStringLiteral("color: rgb(%1,%2,%3);")
-                                  .arg(muted.red())
-                                  .arg(muted.green())
-                                  .arg(muted.blue()));
-    }
+    for (QLabel *header : {w.MIBTreeL, w.NodeInfoL, w.QueryL, w.TrapLogL,
+                           w.TrapContentL, w.TrapInfoL, w.MIBFileL,
+                           w.MIBLogL})
+        AppStyle::StyleSectionHeader(header);
 
     mw->addDockWidget(Qt::LeftDockWidgetArea, explorerDock);
 

@@ -3,10 +3,13 @@
 
 #include "timeserieschart.h"
 
+#include "detailstyle.h"
+
 #include <QFontMetrics>
 #include <QLocale>
 #include <QGuiApplication>
 #include <QPainter>
+#include <QPainterPath>
 #include <QtMath>
 #include <QDateTime>
 
@@ -83,6 +86,23 @@ void TimeSeriesChart::paintEvent(QPaintEvent *)
     const QRect area = rect();
     const QPalette pal = palette();
 
+    // One card surface, matching the group boxes and data views: clipped
+    // panel background first, border last, so the plot never paints over
+    // the frame and the empty state has the same bounds as a filled chart.
+    auto finishCard = [this, &painter, &pal]() {
+        painter.restore();
+        painter.setClipping(false);
+        painter.setPen(QPen(DetailStyle::Line(pal), 1));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5),
+                                6, 6);
+    };
+    QPainterPath clip;
+    clip.addRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 6, 6);
+    painter.save();
+    painter.setClipPath(clip);
+    painter.fillRect(rect(), pal.color(QPalette::Base));
+
     // The data range across every series; a poll with one flat series still
     // gets a sensible window instead of a division by zero.
     double vmin = 0, vmax = 0;
@@ -112,6 +132,7 @@ void TimeSeriesChart::paintEvent(QPaintEvent *)
     {
         painter.setPen(pal.color(QPalette::Text));
         painter.drawText(rect(), Qt::AlignCenter, m_empty);
+        finishCard();
         return;
     }
 
@@ -257,4 +278,5 @@ void TimeSeriesChart::paintEvent(QPaintEvent *)
                          fm.elidedText(m_series.at(i).label, Qt::ElideMiddle,
                                        col_w - 22));
     }
+    finishCard();
 }

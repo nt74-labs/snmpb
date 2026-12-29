@@ -11,6 +11,7 @@
 #include <QHeaderView>
 #include <QStringList>
 #include <QTreeWidget>
+#include <QVBoxLayout>
 
 #include "uimetrics.h"
 
@@ -23,6 +24,7 @@ private slots:
     void sizesShortColumnsToContent();
     void oneSectionIsElastic();
     void minimumSectionSizeIsRespected();
+    void pageAndDialogUseOneScale();
 };
 
 void TestUiMetrics::widthCoversHeaderAndSample()
@@ -98,6 +100,24 @@ void TestUiMetrics::minimumSectionSizeIsRespected()
 
     QCOMPARE(tree.header()->minimumSectionSize(), 80);
     QCOMPARE(tree.header()->sectionSize(0), 80);
+}
+
+void TestUiMetrics::pageAndDialogUseOneScale()
+{
+    // One spacing scale is what makes workspace pages and dialogs read as
+    // the same application. The page shell applies it to the outer layout.
+    QCOMPARE(UiMetrics::PageMargin(), UiMetrics::DialogMargin());
+    QCOMPARE(UiMetrics::PageSpacing(), UiMetrics::DialogSpacing());
+    QVERIFY(UiMetrics::ControlSpacing() < UiMetrics::PageSpacing());
+
+    QWidget page;
+    auto *layout = new QVBoxLayout(&page);
+    UiMetrics::ApplyPageLayout(layout);
+    QCOMPARE(layout->contentsMargins().left(), UiMetrics::PageMargin());
+    QCOMPARE(layout->contentsMargins().top(), UiMetrics::PageMargin());
+    QCOMPARE(layout->contentsMargins().right(), UiMetrics::PageMargin());
+    QCOMPARE(layout->contentsMargins().bottom(), UiMetrics::PageMargin());
+    QCOMPARE(layout->spacing(), UiMetrics::PageSpacing());
 }
 
 QTEST_MAIN(TestUiMetrics)

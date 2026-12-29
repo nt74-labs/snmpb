@@ -213,10 +213,10 @@ AgentProfileManager::AgentProfileManager(Snmpb *snmpb)
     ap.ProfileTree->header()->hide();
     ap.ProfileTree->setSortingEnabled( false );
     ap.ProfileTree->header()->setSortIndicatorShown( false );
-    ap.ProfileTree->setLineWidth( 2 );
     ap.ProfileTree->setAllColumnsShowFocus( false );
-    ap.ProfileTree->setFrameShape(QFrame::WinPanel);
-    ap.ProfileTree->setFrameShadow(QFrame::Plain);
+    // Reading surfaces are framed by the shared card stylesheet, not by a
+    // per-dialog legacy WinPanel.
+    ap.ProfileTree->setFrameShape(QFrame::NoFrame);
     ap.ProfileTree->setRootIsDecorated( true );
 
     // Create context menu actions

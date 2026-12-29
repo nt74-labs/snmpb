@@ -116,15 +116,14 @@ WatchPanel::WatchPanel(Snmpb *snmpb, QWidget *parent)
 
     auto *toolbar = new QHBoxLayout;
     toolbar->setContentsMargins(0, 0, 0, 0);
-    toolbar->setSpacing(6);
+    toolbar->setSpacing(UiMetrics::ControlSpacing());
     toolbar->addWidget(m_add);
     toolbar->addWidget(m_remove);
     toolbar->addWidget(m_refresh);
     toolbar->addStretch(1);
 
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(4);
+    UiMetrics::ApplyPageLayout(layout);
     layout->addLayout(toolbar);
     layout->addWidget(m_view, 1);
     layout->addWidget(m_status);

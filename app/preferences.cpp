@@ -8,6 +8,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileDialog>
+#include <QFrame>
 #include <QGuiApplication>
 #include <QScreen>
 #include <QNetworkInterface>
@@ -115,11 +116,12 @@ void Preferences::Init()
     p->PreferencesTree->header()->hide();
     p->PreferencesTree->setSortingEnabled( false );
     p->PreferencesTree->header()->setSortIndicatorShown( false );
-    p->PreferencesTree->setLineWidth( 2 );
     p->PreferencesTree->setAllColumnsShowFocus( false );
-    p->PreferencesTree->setFrameShape(QFrame::WinPanel);
-    p->PreferencesTree->setFrameShadow(QFrame::Plain);
+    // Reading surfaces are framed by the shared card stylesheet, not by a
+    // per-dialog legacy WinPanel.
+    p->PreferencesTree->setFrameShape(QFrame::NoFrame);
     p->PreferencesTree->setRootIsDecorated( true );
+    p->ModulePaths->setFrameShape(QFrame::NoFrame);
 
     transport = new QTreeWidgetItem(p->PreferencesTree);
     transport->setText(0, tr("Transport"));

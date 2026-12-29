@@ -10,6 +10,7 @@
 #include <QEvent>
 #include <QFile>
 #include <QFileInfo>
+#include <QFrame>
 #include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -234,6 +235,7 @@ ManualBrowser::ManualBrowser(QWidget *parent)
 
     contents_ = new QTreeWidget(this);
     contents_->setObjectName(QStringLiteral("ManualContents"));
+    contents_->setFrameShape(QFrame::NoFrame);
     contents_->setHeaderHidden(true);
     contents_->setRootIsDecorated(true);
 

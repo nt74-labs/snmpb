@@ -41,6 +41,9 @@ QColor Text(const QPalette &palette);
 QColor Muted(const QPalette &palette);   // labels
 QColor Faint(const QPalette &palette);   // quiet values
 QColor Accent(const QPalette &palette);
+// Hairline used by every card frame and separator: the text colour pulled
+// most of the way back to the base, so it stays visible in both themes.
+QColor Line(const QPalette &palette);
 
 // Semantic colours. All are theme-picked: one red that reads on dark and a
 // different one that reads on light (the same rule the query result errors

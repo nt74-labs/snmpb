@@ -204,7 +204,7 @@ QueryView::QueryView(QWidget *parent)
 
     auto *toolbar = new QHBoxLayout;
     toolbar->setContentsMargins(0, 0, 0, 0);
-    toolbar->setSpacing(6);
+    toolbar->setSpacing(UiMetrics::ControlSpacing());
     toolbar->addWidget(m_filter, 1);
     toolbar->addWidget(m_hide_errors);
     toolbar->addWidget(m_copy);
@@ -235,13 +235,14 @@ QueryView::QueryView(QWidget *parent)
 
     auto *footer = new QHBoxLayout;
     footer->setContentsMargins(0, 0, 0, 0);
+    footer->setSpacing(UiMetrics::ControlSpacing());
     footer->addWidget(m_busy);
     footer->addWidget(m_status, 1);
     footer->addWidget(m_counts);
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(4);
+    layout->setSpacing(UiMetrics::PageSpacing());
     layout->addLayout(toolbar);
     layout->addWidget(m_stack, 1);
     layout->addLayout(footer);
