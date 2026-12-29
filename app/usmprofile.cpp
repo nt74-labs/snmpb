@@ -59,6 +59,8 @@ QByteArray HexDecode(const QString &hex)
 {
     return QByteArray::fromHex(hex.toLatin1());
 }
+// Used by ReadUsers below; declared here so the file compiles in order.
+QVector<USMProfileState> ReadStoreUsers(const QString &);
 
 // Read the USM users through the decryption path: an encrypted store
 // file is materialized into a temporary plaintext copy for the read;

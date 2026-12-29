@@ -57,10 +57,13 @@ QColor TimeSeriesChart::seriesColor(int index)
 {
     // qApp: seriesColor is a static member, so it cannot call the
     // instance's palette(); the application palette is the same palette.
-    const bool dark = QGuiApplication::palette()
-                          .color(QPalette::Active, QPalette::Base)
-                          .lightnessF() < 0.5;
-    return (dark ? kPaletteDark : kPaletteLight)[qAbs(index) % 8];
+    // Named intermediates keep GCC's -Wmaybe-uninitialized analyzer
+    // happy under -fsanitize=undefined.
+    const QPalette pal = QGuiApplication::palette();
+    const QColor base = pal.color(QPalette::Active, QPalette::Base);
+    const bool dark = base.lightnessF() < 0.5;
+    const QColor *palette = dark ? kPaletteDark : kPaletteLight;
+    return palette[qAbs(index) % 8];
 }
 
 void TimeSeriesChart::setSeries(const QVector<Series> &series)
