@@ -16,6 +16,7 @@ Also, across files:
     (app/manualhelp.cpp) — F1 must answer every dialog (ISO 26514)
 """
 import glob
+import os
 import io
 import re
 import sys
@@ -170,6 +171,81 @@ for path in sorted(glob.glob("app/*.ui")):
 if unmapped:
     for u in unmapped:
         print("  -", u)
+    failed = True
+else:
+    print("  ok")
+
+# --- help map integrity ----------------------------------------------------
+# The F1 chain must resolve end to end:
+#   * every topic the registry claims has a manual page on disk;
+#   * every focus-map entry points at a registered topic;
+#   * every mapped name is a real surface (some .ui widget or a
+#     setObjectName literal), so refactors cannot leave dead keys;
+#   * every window-named object the code creates (the WindowPolicy tool
+#     windows and the docks/tabs/panels) is mapped, so a new
+#     programmatic window cannot ship with an F1 that opens nothing;
+#   * dialogs are never constructed without a parent.
+parentless = []
+def source_block(text, marker):
+    start = text.find(marker)
+    if start < 0:
+        return ""
+    start = text.find("{", start)
+    end = text.find("};", start)
+    return text[start:end] if end > 0 else ""
+
+registry_src = source_block(helper, "kRegistry")
+map_src = source_block(helper, "kFocusMap")
+registry = set(re.findall(r'\{\s*"([\w-]+)"', registry_src))
+mapped_topics = set(re.findall(r'",\s*"([\w-]+)"\s*\}', map_src))
+
+# Every widget name every .ui file declares, plus every setObjectName
+# literal in the C++ sources: the universe of real surfaces. The call can
+# span lines (a sender-only ternary picks between two names), so spans
+# are taken from the call to its semicolon, not by line.
+ui_names = set()
+for path in sorted(glob.glob("app/*.ui")):
+    ui_names.update(re.findall(r'name="(\w+)"',
+                               io.open(path, encoding="utf-8").read()))
+code_names = set()
+window_like = []
+for path in sorted(glob.glob("app/*.cpp")):
+    src = io.open(path, encoding="utf-8", errors="replace").read()
+    for span in re.finditer(r'setObjectName\(.*?;', src, re.S):
+        for m in re.finditer(r'(?:QStringLiteral|QLatin1String)\("(\w+)"\)',
+                             span.group(0)):
+            code_names.add(m.group(1))
+            if re.search(r'(Dialog|Dock|Tab|Panel|Browser|Window)$', m.group(1)):
+                window_like.append((path, span.start(), m.group(1)))
+    for n, line in enumerate(src.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith(("//", "*", "/*")):
+            continue
+        if re.search(r'new\s+\w*Dialog\(\s*\)', line):
+            parentless.append(f"{path}:{n}: parentless dialog construction")
+print("\nhelp map integrity")
+problems = list(parentless)
+for topic in sorted(registry):
+    if not os.path.exists(f"app/manual/{topic}.html"):
+        problems.append(f"registry topic '{topic}' has no app/manual page")
+for topic in sorted(mapped_topics - registry):
+    problems.append(f"focus map points at unregistered topic '{topic}'")
+map_keys = set(re.findall(r'\{\s*"(\w+)",', map_src))
+for key in sorted(map_keys - ui_names - code_names):
+    problems.append(f"focus-map key '{key}' matches no .ui widget and "
+                    f"no setObjectName call")
+for path_comp, n, name in window_like:
+    if name == "ManualBrowser":
+        # The help window itself: F1 anywhere raises it (manualhelp.cpp),
+        # and inside it the resolver falls back to the contents page,
+        # which is the designed answer for the reader window.
+        continue
+    if name not in map_keys:
+        problems.append(f"{path_comp}: window '{name}' has no topic in "
+                        f"app/manualhelp.cpp")
+if problems:
+    for p in problems:
+        print("  -", p)
     failed = True
 else:
     print("  ok")
