@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 SnmpB contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
 # codespell reads this file automatically. The language gate runs in the
 # audits CI lane; keep these exclusions in sync with reality:
 #
