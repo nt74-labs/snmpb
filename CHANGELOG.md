@@ -14,6 +14,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - F1 now opens the right manual page from the bookmark, manage-bookmarks and poll dialogs: they were entries of the help focus map that had never actually been named, so the resolver walked past them to whatever page the parent chain answered with.
 - Status and severity colors in the Agent Simulator, the MIB editor's inline diagnostics, the Snapshot Compare rows, and the log pane header are now palette-aware: every semantic color carries per-theme values from the shared token module, so all ten WCAG text-contrast failures are fixed in both the light and the dark theme. Color is never the sole information carrier: the snapshot compare always shows its +, -, and ~ text markers, and the severity underlines always coexist with their text prefixes.
 - MIB tree icons and poll-chart series are now theme-aware: the tree's teal and amber hues darken for light backgrounds (they measured 2.18:1 and 2.50:1 against white), and the chart's orange, sky-blue and yellow series use darker values on light (the dark-theme values measured 1.32-2.31:1).
+- The command-line help text now describes the `--auth`, `--priv` and `--security-level` options (previously they listed their values but said nothing about what they controlled), and `subtree` no longer restates its alias in parentheses.
 
 ### Changed
 

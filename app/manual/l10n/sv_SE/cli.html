@@ -44,7 +44,7 @@ Commands:
   ping        run the system ping for --host
   traceroute  run the system traceroute for --host
   walk     bounded subtree walk (use --to-end for the full MIB)
-  subtree  alias of walk (same bounded subtree walk)
+  subtree  alias of walk
   help     show this text
 
 Transport and security:
@@ -56,11 +56,11 @@ Transport and security:
   --retries &lt;count&gt;         retries (default 1)
   --transport &lt;udp|tcp|tls&gt; transport (default udp)
   --user &lt;name&gt;             SNMPv3 USM user
-  --auth &lt;md5|sha1|sha224|sha256|sha384|sha512|none&gt;
+  --auth &lt;md5|sha1|sha224|sha256|sha384|sha512|none&gt;  SNMPv3 auth protocol
   --auth-pass &lt;pass&gt;        SNMPv3 authentication passphrase
-  --priv &lt;des|aes128|aes192|aes256|none&gt;
+  --priv &lt;des|aes128|aes192|aes256|none&gt;  SNMPv3 privacy protocol
   --priv-pass &lt;pass&gt;        SNMPv3 privacy passphrase
-  --security-level &lt;noauth|auth|priv&gt;
+  --security-level &lt;noauth|auth|priv&gt;  SNMPv3 security level
   --context &lt;name&gt;          SNMPv3 context name
   --tls-cert &lt;file&gt;         TLS certificate (transport tls)
   --tls-key &lt;file&gt;          TLS private key (default: in cert)
