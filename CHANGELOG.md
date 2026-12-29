@@ -20,6 +20,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 - `--mib-path` directories are now scanned recursively, so a collection root such as the packaged `mibs` directory works the same as naming a leaf directory like `mibs/ietf`; the manual no longer warns about subfolders.
 - Building now requires CMake 3.25 or later - the floor Qt 6.12 and the build presets already had, now stated by the project itself instead of a 3.21...3.31 range that needed cap bumps for every CMake release.
+- Release builds now carry OpenSSL 3.5 LTS (3.5.10, supported to 2030) instead of the end-of-life 3.0 that Ubuntu and Debian ship: the Linux CI lanes and the AppImage builder compile OpenSSL 3.5 from source (`tools/openssl-build.sh`), and the Windows vcpkg dependency is version-constrained to the 3.x line that net-snmp 5.9.5.2 requires. The macOS lane already used 3.5 via Homebrew.
 
 ## [2.0.7] - 2026-12-23
 

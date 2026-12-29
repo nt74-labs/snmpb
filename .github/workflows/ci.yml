@@ -76,23 +76,35 @@ jobs:
             qtbase qtsvg qtdeclarative qttools qttranslations icu \
             --prefix "$QT_ROOT"
 
+      - name: Cache OpenSSL 3.5.10 (linux, source-built)
+        id: cache-openssl
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: deps-openssl
+          key: openssl-3.5.10-linux-${{ hashFiles('tools/openssl-build.sh') }}
+
+      - name: OpenSSL 3.5.10 (LTS, replaces the EOL system 3.0)
+        if: steps.cache-openssl.outputs.cache-hit != 'true'
+        run: |
+          tools/openssl-build.sh --prefix "${{ github.workspace }}/deps-openssl"
+
       - name: Cache net-snmp 5.9.5.2 (linux, source-built)
         id: cache-netsnmp
         uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
         with:
           path: deps
-          key: netsnmp-5.9.5.2-linux-${{ hashFiles('tools/netsnmp-build.sh', 'patches/net-snmp/*.patch', '.github/workflows/ci.yml') }}
+          key: netsnmp-5.9.5.2-linux-ssl35-${{ hashFiles('tools/netsnmp-build.sh', 'tools/openssl-build.sh', 'patches/net-snmp/*.patch', '.github/workflows/ci.yml') }}
 
       - name: net-snmp 5.9.5.2 (source, same as MSI and AppImage)
         if: steps.cache-netsnmp.outputs.cache-hit != 'true'
         run: |
-          tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
+          OPENSSL_PREFIX="${{ github.workspace }}/deps-openssl" tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
 
       - name: Configure, build, test
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
         run: |
-          cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT" -DNETSNMP_ROOT="$SNMPB_DEPS_PREFIX"
+          cmake --preset ci-linux -DCMAKE_PREFIX_PATH="$QT_ROOT" -DNETSNMP_ROOT="$SNMPB_DEPS_PREFIX" -DOPENSSL_ROOT_DIR="${{ github.workspace }}/deps-openssl"
           cmake --build --preset ci-linux --parallel "$(nproc)"
           ctest --preset ci-linux --timeout 180 --output-on-failure --no-tests=error
 
@@ -150,24 +162,36 @@ jobs:
             qtbase qtsvg qtdeclarative qttools qttranslations icu \
             --prefix "$QT_ROOT"
 
+
+      - name: Cache OpenSSL 3.5.10 (linux, source-built)
+        id: cache-openssl
+        uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
+        with:
+          path: deps-openssl
+          key: openssl-3.5.10-linux-${{ hashFiles('tools/openssl-build.sh') }}
+
+      - name: OpenSSL 3.5.10 (LTS, replaces the EOL system 3.0)
+        if: steps.cache-openssl.outputs.cache-hit != 'true'
+        run: |
+          tools/openssl-build.sh --prefix "${{ github.workspace }}/deps-openssl"
       - name: Cache net-snmp 5.9.5.2 (linux, source-built)
         id: cache-netsnmp
         uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4
         with:
           path: deps
-          key: netsnmp-5.9.5.2-linux-${{ hashFiles('tools/netsnmp-build.sh', 'patches/net-snmp/*.patch', '.github/workflows/ci.yml') }}
+          key: netsnmp-5.9.5.2-linux-ssl35-${{ hashFiles('tools/netsnmp-build.sh', 'tools/openssl-build.sh', 'patches/net-snmp/*.patch', '.github/workflows/ci.yml') }}
 
       - name: net-snmp 5.9.5.2 (source, same as MSI and AppImage)
         if: steps.cache-netsnmp.outputs.cache-hit != 'true'
         run: |
-          tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
+          OPENSSL_PREFIX="${{ github.workspace }}/deps-openssl" tools/netsnmp-build.sh --prefix "$SNMPB_DEPS_PREFIX"
 
       - name: Configure, build, test
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/qt-6.12.1/lib
           LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
         run: |
-          cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT" -DNETSNMP_ROOT="$SNMPB_DEPS_PREFIX"
+          cmake --preset ci-linux-asan -DCMAKE_PREFIX_PATH="$QT_ROOT" -DNETSNMP_ROOT="$SNMPB_DEPS_PREFIX" -DOPENSSL_ROOT_DIR="${{ github.workspace }}/deps-openssl"
           cmake --build --preset ci-linux-asan --parallel "$(nproc)"
           ctest --preset ci-linux-asan --timeout 180 --output-on-failure --no-tests=error
 
