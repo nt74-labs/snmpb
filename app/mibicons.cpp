@@ -28,16 +28,21 @@ bool IsWritable(MibAccess access)
 
 // The 2026 hue table: one duotone hue per object family, so a column of
 // glyphs reads by colour before the shapes are parsed at all. The hues are
-// mid-luminance on purpose -- the same set stays readable on a light and a
-// dark base -- and the stroke is nudged toward the theme's contrast corner
-// (a touch darker on light, lighter on dark) without leaving the family.
-QColor KindHue(MibKind kind)
+// mid-luminance for dark bases; the two that fail the WCAG 3:1 non-text
+// minimum on light (teal 2.18:1, amber 2.50:1) carry per-theme values
+// here so their light-theme stroke clears the bar. The other colors
+// already pass both themes at mid-luminance.
+QColor KindHue(MibKind kind, bool dark)
 {
     switch (kind)
     {
-    case MibKind::Scalar:            return QColor(0x2f, 0xc2, 0xc2);  // teal
+    case MibKind::Scalar:
+        return dark ? QColor(0x2f, 0xc2, 0xc2)
+                    : QColor(0x0e, 0x7c, 0x7c);   // teal, darkened for light
     case MibKind::Table:             return QColor(0x2f, 0xa8, 0x66);  // emerald
-    case MibKind::Row:               return QColor(0xd2, 0x9a, 0x2f);  // amber
+    case MibKind::Row:
+        return dark ? QColor(0xd2, 0x9a, 0x2f)
+                    : QColor(0x8a, 0x5a, 0x00);   // amber, darkened for light
     case MibKind::Column:            return QColor(0x9a, 0x7a, 0xde);  // violet
     case MibKind::Notification:      return QColor(0xe0, 0x70, 0x4f);  // coral
     case MibKind::Group:
@@ -66,7 +71,7 @@ KindInk Inks(const QPalette &palette, MibKind kind, MibAccess access)
 {
     const bool dark =
         palette.color(QPalette::Active, QPalette::Base).lightnessF() < 0.5;
-    const QColor hue = KindHue(kind);
+    const QColor hue = KindHue(kind, dark);
     const QColor base = palette.color(QPalette::Active, QPalette::Base);
 
     // Access is a property of variables. Containers -- a table, a row, a

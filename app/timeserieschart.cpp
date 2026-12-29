@@ -9,11 +9,22 @@
 #include <QtMath>
 #include <QDateTime>
 
-// The Okabe–Ito colour-blind-safe palette, minus black (invisible on the
-// dark theme); a mid grey stands in for it and reads on both themes.
-namespace
-{
-const QColor kPalette[8] = {
+// The Okabe–Ito colour-blind-safe palette, minus black. Two sets, because
+// the same values cannot pass the WCAG 3:1 non-text minimum on both a
+// white and a dark background. On light, orange/sky/yellow need darker
+// values (the dark-theme values measured 1.32-2.31:1 against white);
+// the other five hues already clear the bar on both bases.
+const QColor kPaletteLight[8] = {
+    QColor(0xA0, 0x6B, 0x00),  // orange, darkened for light
+    QColor(0x3A, 0x87, 0xC4),  // sky blue, darkened for light
+    QColor(0x00, 0x9E, 0x73),  // bluish green
+    QColor(0xD5, 0x5E, 0x00),  // vermilion
+    QColor(0xCC, 0x79, 0xA7),  // reddish purple
+    QColor(0xAA, 0x88, 0x00),  // yellow, darkened for light
+    QColor(0x00, 0x72, 0xB2),  // blue
+    QColor(0x8C, 0x8C, 0x8C),  // grey
+};
+const QColor kPaletteDark[8] = {
     QColor(0xE6, 0x9F, 0x00),  // orange
     QColor(0x56, 0xB4, 0xE9),  // sky blue
     QColor(0x00, 0x9E, 0x73),  // bluish green
@@ -41,7 +52,9 @@ TimeSeriesChart::TimeSeriesChart(QWidget *parent)
 
 QColor TimeSeriesChart::seriesColor(int index)
 {
-    return kPalette[qAbs(index) % 8];
+    const bool dark = palette().color(QPalette::Active, QPalette::Base)
+                          .lightnessF() < 0.5;
+    return (dark ? kPaletteDark : kPaletteLight)[qAbs(index) % 8];
 }
 
 void TimeSeriesChart::setSeries(const QVector<Series> &series)
