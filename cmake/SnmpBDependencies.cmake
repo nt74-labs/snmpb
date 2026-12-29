@@ -16,7 +16,7 @@ include_guard(GLOBAL)
 # configuration rewrites CMAKE_PREFIX_PATH while it is being found, so by the
 # time we get here the value CMake started with may no longer be in the list --
 # which used to make a fresh clone fail to find locally built dependencies
-# unless each `_DIR` hint was passed by hand. Re-declare them here, once,
+# unless each `_DIR` hint was passed by hand. Redeclare them here, once,
 # before anything is looked up.
 if(DEFINED ENV{SNMPB_DEPS_PREFIX} AND NOT "$ENV{SNMPB_DEPS_PREFIX}" STREQUAL "")
     list(APPEND CMAKE_PREFIX_PATH "$ENV{SNMPB_DEPS_PREFIX}")

@@ -1301,7 +1301,7 @@ void MibEditor::ExtractMIBfromRFC()
             else
             {
                 // Finish skipping, if we find a non-empty line, but not before
-                // we have skipped four lines. remember the miminum of lines
+                // we have skipped four lines. remember the minimum of lines
                 // we have ever skipped to keep empty lines in a modules that
                 // appear near the top of a page.
                 if ((skipped >= 4) && (blank_regexp.match(line).hasMatch()))

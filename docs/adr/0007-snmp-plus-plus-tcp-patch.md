@@ -56,7 +56,7 @@ patch discipline and is an upstream candidate" (ADR 0006). This is that case.
      error as a transport failure;
    - closes the stream on EOF, so the next request reconnects after an agent
      restart;
-   - makes `close()` re-usable by opening a fresh socket on the next send.
+   - makes `close()` reusable by opening a fresh socket on the next send.
 2. Build snmp++ with `tools/snmppp-build.sh`: pinned URL and SHA-256, patches
    applied in name order, static, no `Snmp_pp` namespace, select loop. The
    script is the reproducible answer to "which snmp++ is this build using".

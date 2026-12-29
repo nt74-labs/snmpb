@@ -108,7 +108,7 @@ protected slots:
     void Delete();
     void ContextMenu ( const QPoint & );
 
-    // Convertion utilities
+    // Conversion utilities
 
 private:
     // USM profiles are edited in place by the dialog's setters, exactly like

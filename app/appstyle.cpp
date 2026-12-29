@@ -329,7 +329,7 @@ QString BuildStyleSheet(const QPalette &palette)
         "QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border-color: %FOCUS%; }"
 
         // No QSpinBox::up-button/down-button rules here on purpose: styling
-        // that subcontrol without re-declaring its position/size resets the
+        // that subcontrol without redeclaring its position/size resets the
         // stepper geometry and the buttons vanish. The arrows themselves are
         // painted by the proxy style (ink from the palette), which also
         // brightens them on hover, so a QSS hover fill would add nothing.
