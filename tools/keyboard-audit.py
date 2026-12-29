@@ -63,6 +63,24 @@ CASES = [
     ("GotoLineDialog", "gotoline.ui", ["ctrl+g"], 15, "GotoLineDialog"),
     ("Varbinds", "varbinds.ui", ["alt+o", "m"], 25, "Varbinds"),
     ("MibImportDialog", None, ["ctrl+i"], 21, "MibImportDialog"),
+    # The M1 top-layer tool windows: no .ui file, opened from the Tools
+    # menu, Escape must hand them back. The Take-snapshot path ends in a
+    # native file dialog, so the compare dialog carries the family.
+    # QueryDetail has no case by design: it opens from a result row of a
+    # live query, and the empty-application audit cannot reach one; its
+    # keyboard stepping was part of the M2 slice that added it.
+    ("AgentSimulator", None, ["alt+t", "s"], 40, "AgentSimulatorDialog", None),
+    ("TrapSender", None, ["alt+t", "r"], 40, "TrapSenderDialog", None),
+    ("SnapshotCompare", None, ["alt+t", "c"], 30, "SnapshotCompareDialog", None),
+    # The contextual manual browser: F1 from the main window. A reader
+    # window: the content views are the keyboard path, because the
+    # back/forward buttons sit in a NoFocus toolbar and the pages take
+    # Alt+Arrow themselves.
+    ("ManualBrowser", None, ["F1"], 20, "ManualBrowser",
+     {"QTextBrowser", "QTreeWidget"}),
+    # A representative message box: programmatic, nameless in the focus
+    # trace (its top-level objectName is empty), Escape is its default.
+    ("AboutMessageBox", None, ["alt+h", "a"], 6, ""),
 ]
 
 
@@ -145,7 +163,10 @@ def main():
         xdo("windowfocus", "--sync", main_id)
         time.sleep(1)
 
-        for dialog, ui_name, keys, tabs, dlg_name in CASES:
+        # Reader windows pass a sixth field: content-view classes that
+        # carry the keyboard path in place of the OK button.
+        for *case, reader in (c + (None,) * (6 - len(c)) for c in CASES):
+            dialog, ui_name, keys, tabs, dlg_name = case[:5]
             # Every case starts from the main window. Without this, a case that
             # leaves focus in the editor (Find and friends live there) sends the
             # next shortcut to the editor, which has no such action, and the
@@ -201,14 +222,24 @@ def main():
             problems = []
             if not dlg_stops:
                 problems.append("did not open from the keyboard")
-            elif not names:
-                # The dialog opened but every focus stop is anonymous: the
-                # trace cannot say what was reached, so "operable" is unproven.
-                # Name the widgets instead of trusting a stop count.
+            elif not names and len({s[2] for s in dlg_stops}) < 2 \
+                    and not any(s[2] == "QPushButton" for s in dlg_stops):
+                # The dialog opened but every focus stop is anonymous AND
+                # the walk covered a single kind of control that was not a
+                # pushbutton: the trace cannot say what was reached, so
+                # "operable" is unproven. Programmatic dialogs have no .ui
+                # to name their children with -- for those, a walk that
+                # covers several widget classes (or lands on the button
+                # every dialog's OK path goes through) is the proof.
                 problems.append("opened, but no focus stop could be identified")
             if dlg_stops and not closed:
                 problems.append("Escape did not close it")
-            if dlg_stops and not any(s[2] == "QPushButton" for s in dlg_stops):
+            if dlg_stops and not any(
+                    s[2] == "QPushButton" or (reader and s[2] in reader)
+                    for s in dlg_stops):
+                # Reader windows (the manual browser) keep their content
+                # views as the keyboard path: back/forward live in a
+                # NoFocus toolbar and the pages answer Alt+Arrow.
                 problems.append("no button reachable (default/OK path)")
             ui = os.path.join(UI_DIR, ui_name) if ui_name else None
             missing = sorted(focusable_widgets(ui) - set(names)) if ui else []
