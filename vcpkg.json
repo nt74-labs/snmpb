@@ -5,9 +5,6 @@
   "description": "SNMP MIB browser, editor and trap receiver. Windows dependencies that vcpkg serves; net-snmp (the MIB compiler and wire engine) has no vcpkg port and is built from its pinned source by tools/netsnmp-build.cmd.",
   "builtin-baseline": "ba33ef1a2fb3c6519e819cd767bb8fd1677f1323",
   "dependencies": [
-    {
-      "name": "openssl",
-      "version>=": "3.0.0"
-    }
+    "openssl"
   ]
 }
