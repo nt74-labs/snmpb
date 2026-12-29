@@ -115,11 +115,11 @@
     },
     {
       "name": "ci-linux-asan",
-      "displayName": "CI (Linux, AddressSanitizer)",
+      "displayName": "CI (Linux, ASan + UBSan)",
       "inherits": "ci-linux",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SNMPB_SANITIZER": "address"
+        "SNMPB_SANITIZER": "address,undefined"
       }
     }
   ],

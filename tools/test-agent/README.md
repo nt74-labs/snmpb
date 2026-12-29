@@ -10,6 +10,13 @@ supported authentication/privacy pair, TCP, UDP, and SNMPv3 over TLS with TSM.
 This is a lab tool. Its credentials and certificates are deliberately fixed
 and public; never expose it outside a test network.
 
+
+## Status in CI
+
+Not a CI gate. The agent needs a running SNMP daemon and the CI containers
+do not run one; the protocol tests that need a live agent run on the lab
+host against this container. This is a deliberate decision, not a TODO.
+
 ## Build
 
 ```sh

@@ -117,7 +117,7 @@ jobs:
             tools/keyboard-audit.py
 
   linux-asan:
-    name: linux-asan (g++-13, AddressSanitizer)
+    name: linux-asan (g++-13, ASan + UBSan)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
