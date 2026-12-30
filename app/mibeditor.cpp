@@ -25,6 +25,7 @@
 #include "mibeditor.h"
 #include "apppaths.h"
 #include "detailstyle.h"
+#include <QGuiApplication>
 #include "mibencoding.h"
 #include "mibverify.h"
 #include "mibindex.h"
@@ -824,13 +825,13 @@ void MibEditor::ErrorHandler(const MibError &error)
         case 3:
             message += tr("Error ");
             num_error++;
-            item_brush.setColor(Qt::red);
+            item_brush.setColor(DetailStyle::Error(QGuiApplication::palette()));
             break;
         case 4:
         case 5:
             message += tr("Warning ");
             num_warning++;
-            item_brush.setColor(Qt::darkYellow);
+            item_brush.setColor(DetailStyle::Warning(QGuiApplication::palette()));
             break;
         case 6:
         case 7:
@@ -838,7 +839,7 @@ void MibEditor::ErrorHandler(const MibError &error)
         case 9:
             message += tr("Info ");
             num_info++;
-            item_brush.setColor(Qt::blue);
+            item_brush.setColor(DetailStyle::InfoText(QGuiApplication::palette()));
             break;
     }
 
@@ -1107,10 +1108,11 @@ void MibEditor::CheckSyntax()
             tr("%1, line %2: %3").arg(label).arg(issue.line).arg(issue.message),
             log);
 
-        item->setForeground(issue.severity == MibLintIssue::Error ? QBrush(Qt::red)
+        item->setForeground(issue.severity == MibLintIssue::Error
+                            ? QBrush(DetailStyle::Error(QGuiApplication::palette()))
                             : issue.severity == MibLintIssue::Warning
-                                  ? QBrush(Qt::darkYellow)
-                                  : QBrush(Qt::blue));
+                                  ? QBrush(DetailStyle::Warning(QGuiApplication::palette()))
+                                  : QBrush(DetailStyle::InfoText(QGuiApplication::palette())));
     }
 
     log->addItem(new QListWidgetItem(

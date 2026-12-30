@@ -1,15 +1,48 @@
 // SPDX-FileCopyrightText: 2004-2011 Martin Jolicoeur
+// SPDX-FileCopyrightText: 2026 SnmpB contributors
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include <QFont>
+#include <QGuiApplication>
+#include <QPalette>
 #include <QStringList>
 #include <QTextDocument>
 #include "mibhighlighter.h"
+
+namespace
+{
+// One per-theme set for all seven syntax categories, so the editor stays
+// readable on both a light and a dark base. Light keeps the Qt colors
+// that pass WCAG AA on white (the audit confirmed darkBlue, blue,
+// darkRed and darkGreen read clearly); the ones that fail -- darkYellow
+// (4.2:1), red (4.0:1) and magenta (3.1:1) -- carry darker light-theme
+// values. Dark values: lighter hues that keep every slot colour-distinct.
+QColor SyntaxHue(const char *slot)
+{
+    const bool dark = QGuiApplication::palette()
+                          .color(QPalette::Active, QPalette::Base)
+                          .lightnessF() < 0.5;
+    struct { const char *name; QColor light; QColor dark_value; } table[] = {
+        { "reserved",  QColor(Qt::darkBlue),  QColor(0x7c, 0xab, 0xf7) },
+        { "keyword",   QColor(0x66, 0x66, 0), QColor(0xff, 0xd9, 0x3)  },
+        { "number",    QColor(Qt::darkRed),   QColor(0xff, 0x6b, 0x6b) },
+        { "comment",   QColor(0xa4, 0x00, 0x22), QColor(0xff, 0x4d, 0x4d) },
+        { "character", QColor(0x8b, 0x00, 0x8b), QColor(0xe5, 0x99, 0xf7) },
+        { "enum",      QColor(Qt::blue),      QColor(0x56, 0xb4, 0xe9) },
+        { "string",    QColor(Qt::darkGreen), QColor(0x4e, 0xcd, 0xc4) },
+    };
+    for (const auto &e : table)
+        if (qstrcmp(e.name, slot) == 0)
+            return dark ? e.dark_value : e.light;
+    return QColor();
+}
+} // namespace
+
 
 MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent)
 {
     MibHighlightingRule rule;
 
-    reserved_word.setForeground(Qt::darkBlue);
+    reserved_word.setForeground(SyntaxHue("reserved"));
     reserved_word.setFontWeight(QFont::Bold);
     QStringList reserved_words;
     reserved_words 
@@ -90,7 +123,7 @@ MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent
         rules.append(rule);
     }
 
-    keyword.setForeground(Qt::darkYellow);
+    keyword.setForeground(SyntaxHue("keyword"));
     keyword.setFontWeight(QFont::Bold);
     QStringList keywords;
     keywords 
@@ -134,28 +167,28 @@ MibHighlighter::MibHighlighter(QTextDocument *parent): QSyntaxHighlighter(parent
         rules.append(rule);
     }
 
-    number.setForeground(Qt::darkRed);
+    number.setForeground(SyntaxHue("number"));
     rule.pattern = QRegularExpression("\\b([1-9][0-9]*|0)\\b");
     rule.format = number;
     rules.append(rule);
 
     comment.setFontItalic(true);
-    comment.setForeground(Qt::red);
+    comment.setForeground(SyntaxHue("comment"));
     rule.pattern = QRegularExpression("--[^\n]*");
     rule.format = comment;
     rules.append(rule);
 
-    character.setForeground(Qt::magenta);
+    character.setForeground(SyntaxHue("character"));
     rule.pattern = QRegularExpression("'.*'");
     rule.format = character;
     rules.append(rule);
 
-    enumeration.setForeground(Qt::blue);
+    enumeration.setForeground(SyntaxHue("enum"));
     rule.pattern = QRegularExpression("\\b[A-Za-z0-9_]+(?=\\()");
     rule.format = enumeration;
     rules.append(rule);
 
-    string.setForeground(Qt::darkGreen);
+    string.setForeground(SyntaxHue("string"));
     string_start = QString("\"");
     string_end = QString("\"");
 }

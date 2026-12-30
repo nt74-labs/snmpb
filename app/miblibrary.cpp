@@ -540,7 +540,9 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
         for (const QString &name : entry->imports)
         {
             if (missing.contains(name))
-                imports << QStringLiteral("<span style='color:#c00;'>%1</span>").arg(name.toHtmlEscaped());
+                imports << QStringLiteral("<span style='color:%1;'>%2</span>")
+                            .arg(DetailStyle::Error(palette()).name(),
+                                 name.toHtmlEscaped());
             else
                 imports << name.toHtmlEscaped();
         }
@@ -549,8 +551,9 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
 
     if (!missing.isEmpty())
     {
-        html += QStringLiteral("<p style='color:#c00;'>%1</p>")
-                    .arg(tr("Missing imports: %1. The module cannot compile until they are in the library; use Import to add them.")
+                html += QStringLiteral("<p style='color:%1;'>%2</p>")
+                    .arg(DetailStyle::Error(palette()).name(),
+                         tr("Missing imports: %1. The module cannot compile until they are in the library; use Import to add them.")
                              .arg(missing.join(QStringLiteral(", ")).toHtmlEscaped()));
     }
 
@@ -564,8 +567,10 @@ void MibLibrary::SetDetails(const MibIndexEntry *entry)
     {
         if (!info->Description().isEmpty())
         {
-            html += QStringLiteral("<p><b>Description:</b></p><p style='color:#444;'>%1</p>")
-                        .arg(info->Description().toHtmlEscaped().replace(QLatin1Char('\n'), QLatin1String("<br>")));
+            html += QStringLiteral("<p><b>%1</b></p><p style='color:%2;'>%3</p>")
+                        .arg(tr("Description:"),
+                             DetailStyle::Muted(palette()).name(),
+                             info->Description().toHtmlEscaped().replace(QLatin1Char('\n'), QLatin1String("<br>")));
         }
     }
     else if (entry->isValid())

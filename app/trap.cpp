@@ -5,6 +5,7 @@
 #include "vbview.h"
 #include "agent.h"
 #include "detailstyle.h"
+#include <QGuiApplication>
 #include "syntaxnames.h"
 #include "preferences.h"
 #include "apppaths.h"
@@ -127,8 +128,10 @@ void TrapItem::PrintProperties(QString& text)
     if (Node)
     {
     // Add the name
-    text += tr("<tr><td><b>Name:</b></td><td><font color=#009000><b>%1</b></font></td>")
-            .arg(Node->Name().toHtmlEscaped());
+    text += QStringLiteral("<tr><td><b>%1</b></td><td><font color=%2><b>%3</b></font></td>")
+                .arg(tr("Name:"),
+                     DetailStyle::OkText(QGuiApplication::palette()).name(),
+                     Node->Name().toHtmlEscaped());
 
     // Add the full Oid
     text += tr("<tr><td><b>Oid:</b></td><td>%1</td></tr>")
@@ -147,13 +150,17 @@ void TrapItem::PrintProperties(QString& text)
     // Add the reference
     if (!Node->Reference().isEmpty())
     {
-        text += tr("<tr><td><b>Reference:</b></td><td><font face=fixed color=blue>");
+        text += QStringLiteral("<tr><td><b>%1</b></td><td><font face=fixed color=%2>")
+                    .arg(tr("Reference:"),
+                         DetailStyle::InfoText(QGuiApplication::palette()).name());
         text += Qt::convertFromPlainText (Node->Reference());
         text += tr("</font></td></tr>");
     }
 
     // Add the description
-    text += tr("<tr><td><b>Description:</b></td><td><font face=fixed color=blue>");
+    text += QStringLiteral("<tr><td><b>%1</b></td><td><font face=fixed color=%2>")
+                .arg(tr("Description:"),
+                     DetailStyle::InfoText(QGuiApplication::palette()).name());
     text += Qt::convertFromPlainText (Node->Description());
     text += tr("</font></td></tr>");
     }
