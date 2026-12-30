@@ -158,7 +158,9 @@ jobs:
       - name: System dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends \
+          # cli-ping-json exercises --cli ping, which wraps the system
+          # ping binary; the base container image ships without it.
+          apt-get install -y --no-install-recommends iputils-ping \
             build-essential cmake ninja-build pkg-config \
             libssl-dev openssl zlib1g-dev \
             libarchive-tools curl python3 ca-certificates git file appstream \
