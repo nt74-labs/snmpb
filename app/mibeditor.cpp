@@ -1046,7 +1046,7 @@ void MibEditor::UpdateSyntaxStatus()
                             (lintIssues.isEmpty()
                                  ? QString()
                                  : QLatin1Char('\n') +
-                                       tr("%n note(s) -- press F7 to list them.",
+                                       tr("%n note(s) -- press Ctrl+Shift+V to list them.",
                                           "", lintIssues.size())));
         return;
     }

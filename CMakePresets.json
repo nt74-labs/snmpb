@@ -60,13 +60,13 @@
       "name": "macos-debug",
       "displayName": "macOS debug",
       "inherits": "macos-base",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "OPENSSL_ROOT_DIR": "/opt/homebrew/opt/openssl@3" }
     },
     {
       "name": "macos-release",
       "displayName": "macOS release",
       "inherits": "macos-base",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "OPENSSL_ROOT_DIR": "/opt/homebrew/opt/openssl@3" }
     },
 
     {
