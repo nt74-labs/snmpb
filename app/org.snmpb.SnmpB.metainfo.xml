@@ -62,6 +62,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.0.8" date="2026-12-30">
+      <description>
+        <p>Performance and accessibility update. MIB index scanning is deferred to after the first window paint (cold start 13.0 to 9.4 s, warm 1.4 to 0.8 s); every semantic color is palette-aware in both light and dark themes (WCAG-verified 10 contrast fixes plus MIB tree icons, chart series, syntax highlighting, trap info and library details); SNMPv3 USM users are now read through the decryption path; the CLI is one module per command family; OpenSSL moves to the 3.5 LTS line; the manual is checked for real translated prose; and the keyboard, color, structure and F1 help-map audits are permanent CI gates.</p>
+      </description>
+    </release>
     <release version="2.0.7" date="2026-12-23">
       <description>
         <p>Feature and operator update. Adds headless CLI notification, snapshot/compare, MIB verification and simulator scenario tools; a persistent trap log with filtering and delayed hooks; writable simulator table cells, in-dialog scenarios and Trap Sender; address groups, keyboard shortcuts, MIB Library repair and richer poll charts. The macOS DMG is Developer ID signed, notarized and stapled, and a protocol test agent covers the USM, TLS/TSM, trap and INFORM matrix including Windows clients.</p>
