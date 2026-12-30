@@ -123,25 +123,25 @@ void TestVbView::ipAddressRendersAsDottedQuad()
              "IP-MIB must load");
 
     const MibNodeInfo *node =
-        VbNodeFromOid(QStringLiteral("1.3.6.1.2.1.4.20.1.1.192.168.72.11"));
+        VbNodeFromOid(QStringLiteral("1.3.6.1.2.1.4.20.1.1.192.0.2.11"));
     QVERIFY(node);
 
     SnmpB::EngineVb vb;
-    vb.oid = QStringLiteral("1.3.6.1.2.1.4.20.1.1.192.168.72.11");
+    vb.oid = QStringLiteral("1.3.6.1.2.1.4.20.1.1.192.0.2.11");
     vb.syntax = SyntaxTags::IpAddress;
-    vb.bytes = QByteArray::fromHex("c0a8480b");
+    vb.bytes = QByteArray::fromHex("c000020b");
     // The net-snmp adapter's printable form for ASN_IPADDRESS is hex; the
     // view must render the four bytes as a dotted quad instead of showing it.
-    vb.printable = QStringLiteral("c0a8480b");
+    vb.printable = QStringLiteral("c000020b");
 
     const ValueFormatting::View view = VbValueView(node, vb);
     QCOMPARE(view.kind, ValueFormatting::Kind::Address);
-    QCOMPARE(view.pretty, QStringLiteral("192.168.72.11"));
-    QCOMPARE(view.raw, QStringLiteral("192.168.72.11"));
+    QCOMPARE(view.pretty, QStringLiteral("192.0.2.11"));
+    QCOMPARE(view.raw, QStringLiteral("192.0.2.11"));
 
     // An unresolved OID still knows an IpAddress from the wire tag.
     const ValueFormatting::View unknown = VbValueView(nullptr, vb);
-    QCOMPARE(unknown.pretty, QStringLiteral("192.168.72.11"));
+    QCOMPARE(unknown.pretty, QStringLiteral("192.0.2.11"));
 }
 
 void TestVbView::timeTicksRendersAsADuration()

@@ -73,7 +73,7 @@ void TestNetAddress::rejectsImpossibleStrings()
              NetAddress::Kind::Empty);
     QCOMPARE(NetAddress::Classify(QStringLiteral("a b")),
              NetAddress::Kind::Invalid);
-    QCOMPARE(NetAddress::Classify(QStringLiteral("10.0.0.1/161")),
+    QCOMPARE(NetAddress::Classify(QStringLiteral("192.0.2.1/161")),
              NetAddress::Kind::Invalid);
     QCOMPARE(NetAddress::Classify(QStringLiteral("host!")),
              NetAddress::Kind::Invalid);
@@ -85,8 +85,8 @@ void TestNetAddress::normalizesBracketedIpv6()
 {
     QCOMPARE(NetAddress::Normalized(QStringLiteral("  [::1]  ")),
              QStringLiteral("::1"));
-    QCOMPARE(NetAddress::Normalized(QStringLiteral("10.0.0.1")),
-             QStringLiteral("10.0.0.1"));
+    QCOMPARE(NetAddress::Normalized(QStringLiteral("192.0.2.1")),
+             QStringLiteral("192.0.2.1"));
 }
 
 void TestNetAddress::portMustBeDecimalInRange()
@@ -113,7 +113,7 @@ void TestNetAddress::problemNamesTheCause()
     QVERIFY(spaces.contains(QStringLiteral("space")));
 
     const QString slash =
-        NetAddress::DescribeProblem(QStringLiteral("10.0.0.1/161"));
+        NetAddress::DescribeProblem(QStringLiteral("192.0.2.1/161"));
     QVERIFY(slash.contains(QStringLiteral("/")));
     QVERIFY(slash.contains(QStringLiteral("port"), Qt::CaseInsensitive));
 

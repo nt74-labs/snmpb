@@ -2,15 +2,15 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 param(
     [string]$Exe = 'C:\Program Files\SnmpB\bin\snmpb.exe',
-    [string]$HostAddress = '10.20.39.109',
+    [string]$HostAddress = '192.0.2.109',
     [int]$Port = 1161,
     [int]$TlsPort = 1163,
     [int]$TrapPort = 1162,
-    [string]$CertDir = 'C:\Users\snmpbtest\snmpb-test-agent'
+    [string]$CertDir = 'C:\Users\snmpb\snmpb-test-agent'
 )
 
 $ErrorActionPreference = 'Stop'
-$agentText = 'SnmpB protocol test agent on stomcrdev02'
+$agentText = 'SnmpB protocol test agent on snmpb-test-agent'
 $script:Pass = 0
 $script:Fail = 0
 $script:Failures = New-Object System.Collections.Generic.List[string]

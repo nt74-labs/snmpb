@@ -271,9 +271,9 @@ void TestQueryModels::proxyIsCaseInsensitive()
     proxy.setSourceModel(&model);
 
     model.appendEntry(entry("1.3.6.1.2.1.1.5.0", "sysName.0", "DisplayString",
-                            "Snmp-Test-01"));
+                            "Snmp-Agent-01"));
 
-    proxy.setFilterText(QStringLiteral("SNMP-TEST"));
+    proxy.setFilterText(QStringLiteral("SNMP-AGENT"));
     QCOMPARE(proxy.rowCount(), 1);
 }
 

@@ -331,13 +331,13 @@ void TestValue::inetAddressValuesRenderNatively()
     QCOMPARE(prefix.pretty, QStringLiteral("2001:db8::"));
 
     const auto v4z = ValueFormatting::AddressForType(
-        QByteArray::fromHex("c0a8480b00000002"),
+        QByteArray::fromHex("c000020b00000002"),
         QStringLiteral("InetAddressIPv4z"));
-    QCOMPARE(v4z.pretty, QStringLiteral("192.168.72.11%2"));
+    QCOMPARE(v4z.pretty, QStringLiteral("192.0.2.11%2"));
 
     const auto genericV4 = ValueFormatting::AddressForType(
-        QByteArray::fromHex("c0a8480b"), QStringLiteral("InetAddress"));
-    QCOMPARE(genericV4.pretty, QStringLiteral("192.168.72.11"));
+        QByteArray::fromHex("c000020b"), QStringLiteral("InetAddress"));
+    QCOMPARE(genericV4.pretty, QStringLiteral("192.0.2.11"));
 
     QVERIFY(ValueFormatting::AddressForType(
                 v6, QStringLiteral("DisplayString")).pretty.isEmpty());

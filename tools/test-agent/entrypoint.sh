@@ -27,11 +27,11 @@ generate_pki() {
 basicConstraints=critical,CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
-subjectAltName=DNS:stomcrdev02,DNS:stomcrdev02.svt.se,DNS:localhost,IP:10.20.39.109,IP:192.168.122.1,IP:127.0.0.1
+subjectAltName=DNS:snmpb-test-agent,DNS:snmpb-test-agent.example.com,DNS:localhost,IP:192.0.2.109,IP:192.0.2.1,IP:127.0.0.1
 EOF
     openssl req -newkey rsa:2048 -nodes \
         -keyout "$PKI/server.key" -out "$PKI/server.csr" \
-        -subj "/CN=stomcrdev02.svt.se" >/dev/null 2>&1
+        -subj "/CN=snmpb-test-agent.example.com" >/dev/null 2>&1
     openssl x509 -req -in "$PKI/server.csr" -days 3650 -sha256 \
         -CA "$PKI/ca.crt" -CAkey "$PKI/ca.key" -CAcreateserial \
         -extfile "$PKI/server.ext" -out "$PKI/server.crt" >/dev/null 2>&1

@@ -7,7 +7,7 @@ A self-contained net-snmp 5.9.5.2 agent and trap/INFORM receiver for testing
 SnmpB and other clients across the protocol matrix: v1/v2c, v3 USM with every
 supported authentication/privacy pair, TCP, UDP, and SNMPv3 over TLS with TSM.
 
-This is a lab tool. Its credentials and certificates are deliberately fixed
+This is a test tool. Its credentials and certificates are deliberately fixed
 and public; never expose it outside a test network.
 
 
@@ -28,22 +28,22 @@ Blumenthal AES-192/256, TLSTCP/DTLSUDP and the USM+TSM security modules. The
 distribution net-snmp package disables DES, so the source build is required
 for the v3 DES rows.
 
-## Run on stomcrdev02
+## Run on the test host
 
 ```sh
-mkdir -p /home/nito02/snmpb-test-agent/pki /home/nito02/snmpb-test-agent/state
+mkdir -p "$HOME/snmpb-test-agent/pki" "$HOME/snmpb-test-agent/state"
 podman rm -f snmpb-test-agent >/dev/null 2>&1 || true
 podman run -d --name snmpb-test-agent \
     --security-opt label=disable \
     -p 1161:1161/udp -p 1161:1161/tcp \
     -p 1162:1162/udp \
     -p 1163:1163/tcp \
-    -v /home/nito02/snmpb-test-agent/pki:/pki:Z \
-    -v /home/nito02/snmpb-test-agent/state:/var/lib/net-snmp:Z \
+    -v "$HOME/snmpb-test-agent/pki:/pki:Z" \
+    -v "$HOME/snmpb-test-agent/state:/var/lib/net-snmp:Z" \
     localhost/snmpb-test-agent:latest
 ```
 
-First start creates the PKI in `/home/nito02/snmpb-test-agent/pki`:
+First start creates the PKI in `$HOME/snmpb-test-agent/pki`:
 
 - `ca.crt`: CA certificate clients trust
 - `client.crt`, `client.key`: client certificate and key
@@ -61,23 +61,21 @@ container restarts. Logs: `podman logs snmpb-test-agent`.
 | 1163 | TCP (TLS) | v3 TLS/TSM |
 | 1162 | UDP | traps and INFORMs (v2c, v3 INFORM discovery) |
 
-Host addresses from the lab: `10.20.39.109` (LAN) and `192.168.122.1`
-(libvirt bridge). The server certificate SAN includes both plus
-`stomcrdev02.svt.se`, `stomcrdev02` and `localhost`.
+Example host addresses (documentation ranges): `192.0.2.109` and
+`192.0.2.1`. The server certificate SAN includes both plus
+`snmpb-test-agent.example.com`, `snmpb-test-agent` and `localhost`.
 
-Host firewall: both the FedoraServer zone and the libvirt zone (the Windows
-VM bridge, which has a default reject rule) have `1161/tcp`, `1161/udp`,
-`1162/udp` and `1163/tcp` opened for this test agent:
+Host firewall: if the host firewall blocks the agent, allow `1161/tcp`,
+`1161/udp`, `1162/udp` and `1163/tcp` in the active zone (and in any bridge
+zone with a default reject rule):
 
 ```sh
-sudo firewall-cmd --permanent --zone=FedoraServer \
-    --add-port=1161/tcp --add-port=1161/udp --add-port=1162/udp --add-port=1163/tcp
-sudo firewall-cmd --permanent --zone=libvirt \
+sudo firewall-cmd --permanent \
     --add-port=1161/tcp --add-port=1161/udp --add-port=1162/udp --add-port=1163/tcp
 sudo firewall-cmd --reload
 ```
 
-On the Windows test VM, outbound traffic is allowed by default and the SnmpB MSI
+On the Windows test client, outbound traffic is allowed by default and the SnmpB MSI
 installs an inbound allow rule for `snmpb.exe`; no manual Windows firewall
 rule was needed. The container trap receiver runs with `-n` so it does not
 block on reverse DNS before acknowledging an INFORM.
@@ -107,7 +105,7 @@ privacy, and `u_md5_des` uses MD5 and DES. Every USM user is read-write, so
 SET tests work with the same credentials.
 
 TLS/TSM: the client certificate maps to security name `snmpb-client`; the
-server identity is `stomcrdev02.svt.se` (or `10.20.39.109`). The agent trusts
+server identity is `snmpb-test-agent.example.com` (or `192.0.2.109`). The agent trusts
 `ca.crt`, and `snmpb-client` has read-write access.
 
 The container system objects start writable: `sysLocation.0`, `sysContact.0`
@@ -115,12 +113,12 @@ and `snmpEnableAuthenTraps.0` work with the write community/users and with TSM.
 
 ## Windows client examples
 
-Copy `ca.crt` and `client-bundle.pem` from the lab's
-`/home/nito02/snmpb-test-agent/pki` to the Windows VM.
+Copy `ca.crt` and `client-bundle.pem` from the test host's
+`$HOME/snmpb-test-agent/pki` to the Windows test client.
 
 ```powershell
 $exe = 'C:\Program Files\SnmpB\bin\snmpb.exe'
-$hostip = '10.20.39.109'
+$hostip = '192.0.2.109'
 
 # v2c over UDP
 & $exe --cli get --host $hostip --port 1161 --version 2c --community public `
@@ -144,9 +142,9 @@ $hostip = '10.20.39.109'
 
 # v3 TLS/TSM
 & $exe --cli get --host $hostip --port 1163 --version 3 --transport tls `
-    --tls-ca C:\Users\snmpbtest\snmpb-test-agent\ca.crt `
-    --tls-cert C:\Users\snmpbtest\snmpb-test-agent\client-bundle.pem `
-    --tls-security-name snmpb-client --tls-identity 10.20.39.109 `
+    --tls-ca C:\Users\snmpb\snmpb-test-agent\ca.crt `
+    --tls-cert C:\Users\snmpb\snmpb-test-agent\client-bundle.pem `
+    --tls-security-name snmpb-client --tls-identity 192.0.2.109 `
     --oid 1.3.6.1.2.1.1.1.0 --json
 
 # Write then read back a scalar (v2c and any v3 mode)
@@ -164,7 +162,7 @@ GUI profile equivalents:
   phrases, security level; port 1161 UDP or TCP.
 - v3 TLS/TSM: Transport TLS, port 1163, CA file `ca.crt`, client certificate
   bundle `client-bundle.pem`, security name `snmpb-client`, expected identity
-  `stomcrdev02.svt.se` (or `10.20.39.109`).
+  `snmpb-test-agent.example.com` (or `192.0.2.109`).
 
 ## Trap and INFORM examples
 
@@ -172,11 +170,11 @@ The receiver listens on UDP 1162. v2c traps and v3 INFORMs are accepted.
 
 ```powershell
 # v2c trap (coldStart)
-& $exe --cli trap --host 10.20.39.109 --port 1162 --community public `
+& $exe --cli trap --host 192.0.2.109 --port 1162 --community public `
     --oid 1.3.6.1.6.3.1.1.5.1 --varbind 1.3.6.1.2.1.1.5.0=s:snmpb-test-agent --json
 
 # v3 INFORM with USM (coldStart)
-& $exe --cli inform --host 10.20.39.109 --port 1162 --version 3 `
+& $exe --cli inform --host 192.0.2.109 --port 1162 --version 3 `
     --security-level priv --user u_sha256_aes128 `
     --auth sha256 --auth-pass authpass1 --priv aes128 --priv-pass privpass1 `
     --oid 1.3.6.1.6.3.1.1.5.1 --varbind 1.3.6.1.2.1.1.5.0=s:snmpb-test-agent --json
@@ -191,28 +189,28 @@ v1/v2c UDP and TCP, v3 noAuthNoPriv, every authentication-only protocol, all 24
 authPriv authentication/privacy combinations over UDP and TCP, TLS/TSM
 GET/WALK/SET readback, and the v2c trap, v2c INFORM and v3 INFORM paths.
 
-Copy the script to the Windows VM and run it against the lab address:
+Copy the script to the Windows test client and run it against the test host address:
 
 ```powershell
-Copy-Item <repo>\tools\test-agent\windows-matrix.ps1 C:\Users\snmpbtest\
-powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\snmpbtest\windows-matrix.ps1
+Copy-Item <repo>\tools\test-agent\windows-matrix.ps1 C:\Users\snmpb\
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\snmpb\windows-matrix.ps1
 ```
 
 Optional parameters: `-HostAddress`, `-Port`, `-TlsPort`, `-TrapPort`,
 `-CertDir`, `-Exe`. The default certificate directory is
-`C:\Users\snmpbtest\snmpb-test-agent` with `ca.crt` and
-`client-bundle.pem` copied from the lab's `/home/nito02/snmpb-test-agent/pki`.
+`C:\Users\snmpb\snmpb-test-agent` with `ca.crt` and
+`client-bundle.pem` copied from the test host's `$HOME/snmpb-test-agent/pki`.
 
 ## Quick self-test
 
-From the lab host or inside the container with the image's `snmpget`:
+From the test host or inside the container with the image's `snmpget`:
 
 ```sh
-snmpget -On -v2c -c public 10.20.39.109:1161 1.3.6.1.2.1.1.1.0
+snmpget -On -v2c -c public 192.0.2.109:1161 1.3.6.1.2.1.1.1.0
 snmpget -On -v3 -l authPriv -u u_sha256_aes256 -a SHA-256 -A authpass1 \
-    -x AES-256 -X privpass1 10.20.39.109:1161 1.3.6.1.2.1.1.1.0
+    -x AES-256 -X privpass1 192.0.2.109:1161 1.3.6.1.2.1.1.1.0
 snmpget -On -v3 -l authPriv -u u_md5_des -a MD5 -A authpass1 \
-    -x DES -X privpass1 tcp:10.20.39.109:1161 1.3.6.1.2.1.1.1.0
+    -x DES -X privpass1 tcp:192.0.2.109:1161 1.3.6.1.2.1.1.1.0
 ```
 
 Use the SnmpB CLI or GUI commands above for the TLS/TSM row.

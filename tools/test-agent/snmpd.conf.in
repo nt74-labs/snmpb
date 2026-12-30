@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # SnmpB test agent configuration. Rendered by entrypoint.sh.
 
-sysDescr SnmpB protocol test agent on stomcrdev02
+sysDescr SnmpB protocol test agent on snmpb-test-agent
 sysObjectID .1.3.6.1.4.1.8072.3.2.10
 sysServices 72
 

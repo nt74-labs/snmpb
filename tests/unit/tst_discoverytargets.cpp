@@ -101,7 +101,7 @@ void TestDiscoveryTargets::subnetRejectsWhatIsTooLargeOrNotIPv4()
     // 65 534 host addresses: above the 4 096 limit of a typed-in range.
     bool tooLarge = false;
     QVERIFY(DiscoveryTargets::SubnetHosts(
-                Entry(QStringLiteral("10.1.2.3"), 16), &tooLarge).isEmpty());
+                Entry(QStringLiteral("192.0.2.3"), 16), &tooLarge).isEmpty());
     QVERIFY(tooLarge);
     QVERIFY(DiscoveryTargets::SubnetHosts(
                 Entry(QStringLiteral("2001:db8::1"), 64)).isEmpty());
@@ -139,7 +139,7 @@ void TestDiscoveryTargets::localIPv4SweepsTheOwnSubnets()
 void TestDiscoveryTargets::localIPv4FallsBackToBroadcastWhenTooLarge()
 {
     QList<Link> links;
-    links << Ethernet(5, Entry(QStringLiteral("10.1.2.3"), 20))
+    links << Ethernet(5, Entry(QStringLiteral("198.51.100.3"), 20))
           << Ethernet(6, Entry(QStringLiteral("192.0.2.10"), 24));
     FallbackReason fallback = FallbackReason::None;
 
@@ -155,7 +155,7 @@ void TestDiscoveryTargets::localIPv4FallsBackWhenOneSubnetIsTooLarge()
     // A /16 cannot be swept host by host, but its presence must still force
     // the broadcast fallback even when another interface has a small subnet.
     QList<Link> links;
-    links << Ethernet(5, Entry(QStringLiteral("10.1.2.3"), 16))
+    links << Ethernet(5, Entry(QStringLiteral("198.51.100.3"), 16))
           << Ethernet(6, Entry(QStringLiteral("192.0.2.10"), 24));
     FallbackReason fallback = FallbackReason::None;
 
@@ -216,7 +216,7 @@ void TestDiscoveryTargets::tunnelsAndLoopbackAreSkipped()
     tunnel.index = 9;
     tunnel.flags = Up() | QNetworkInterface::IsPointToPoint;
     tunnel.has_ipv6 = true;
-    tunnel.entries << Entry(QStringLiteral("10.9.0.1"), 24);
+    tunnel.entries << Entry(QStringLiteral("198.51.100.1"), 24);
 
     Link loopback;
     loopback.index = 1;

@@ -10,7 +10,7 @@ valgrind for debugging, the distro snmp CLI tools for poking at test
 agents, and python3 for the repository's audit scripts. The source tree
 is mounted at runtime, never baked in.
 
-This is a lab tool: the VNC password is deliberately trivial. Do not
+This is a test tool: the VNC password is deliberately trivial. Do not
 expose it outside a trusted network.
 
 ## Build (from the repository root)
@@ -19,27 +19,27 @@ expose it outside a trusted network.
 podman build -t localhost/snmpb-dev:latest -f tools/dev-desktop/Containerfile .
 ```
 
-## Run on stomcrdev02
+## Run on the container host
 
 ```sh
-mkdir -p /home/nito02/snmpb-dev/src
-# Copy or extract a source tree into /home/nito02/snmpb-dev/src first.
+mkdir -p "$HOME/snmpb-dev/src"
+# Copy or extract a source tree into "$HOME/snmpb-dev/src" first.
 podman rm -f snmpb-dev >/dev/null 2>&1 || true
 podman run -d --name snmpb-dev \
     --security-opt label=disable \
     -p 6091:6080 \
-    -v /home/nito02/snmpb-dev/src:/src:Z \
+    -v "$HOME/snmpb-dev/src:/src:Z" \
     localhost/snmpb-dev:latest
 ```
 
-Then open `http://stomcrdev02:6091/vnc.html` (password from `VNC_PW`,
+Then open `http://<host>:6091/vnc.html` (password from `VNC_PW`,
 default `snmpb`).
 
 A thrown-away shell in the same image, with no desktop:
 
 ```sh
 podman run --rm -it \
-    -v /home/nito02/snmpb-dev/src:/src:Z \
+    -v "$HOME/snmpb-dev/src:/src:Z" \
     --entrypoint bash \
     localhost/snmpb-dev:latest
 ```
