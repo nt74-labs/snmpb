@@ -118,9 +118,19 @@ void TrapItem::PrintProperties(QString& text)
 
     // A notification whose module is not loaded would blank this pane,
     // hiding exactly what arrived. The OID itself, and a v1 trap's
-    // enterprise, are still honest facts worth the space.
+    // enterprise, are still honest facts worth the space. (The comment
+    // said this from the start; the code only did it for v1.)
     if (!Node && _enterprise.isEmpty())
+    {
+        text = QStringLiteral(
+            "<table border=\"1\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\">"
+            "<tr><td><b>%1</b></td><td>%2</td></tr>"
+            "<tr><td><b>%3</b></td><td>%4</td></tr>"
+            "</table>")
+            .arg(tr("OID:"), oid,
+                 tr("Type:"), tr("SNMPv2c notification (MIB module not loaded)"));
         return;
+    }
 
     // Create a table and add elements ...
     text = QString("<table border=\"1\" cellpadding=\"0\" cellspacing=\"0\" align=\"left\">");

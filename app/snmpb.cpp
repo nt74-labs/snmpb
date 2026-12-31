@@ -816,8 +816,15 @@ bool Snmpb::ChangeLanguage(const QString &locale, const QString &name)
         agent->ReleaseTrapReceiverForRestart();
     QProcess::startDetached(QCoreApplication::applicationFilePath(),
                             QCoreApplication::arguments().mid(1));
-    QCoreApplication::quit();
-    return true;
+    // Hard exit: quit() only schedules a return from the event loop, so
+    // the old process would keep running while the replacement starts
+    // and races for the ports the old instance still holds (the trap
+    // listener was the one we could reproduce: the replacement reported
+    // "could not bind" while the old instance was still alive and
+    // receiving). The settings are already synced and the trap socket
+    // is released above, so there is nothing left to run; exit(0)
+    // skips the destructors and the kernel reclaims everything.
+    ::exit(0);
 }
 
 void Snmpb::ManagePreferences(bool)
