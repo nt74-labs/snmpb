@@ -200,3 +200,4 @@ for archive in "${ARCHIVES[@]}"; do
 done
 
 echo "installed $(basename "$REPO") (${COMPONENTS[*]}) into $PREFIX"
+# Cache key refresh 2026-12-31: clears the poisoned Qt cache that broke CMake configure.

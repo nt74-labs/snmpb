@@ -83,6 +83,7 @@
 #include <net-snmp/library/oid.h>
 #include <net-snmp/library/snmp_impl.h>
 #include <net-snmp/library/snmp_logging.h>
+#include <net-snmp/library/default_store.h>
 #include <net-snmp/mib_api.h>
 
 #include <QDir>
@@ -1023,6 +1024,16 @@ public:
 
             loadingPath_ = originalPath;
             loadingParsePath_ = parsePath == originalPath ? QString() : parsePath;
+            // net-snmp suppresses its duplicate-OID warning ("X.Y is
+            // both A and B") at warnings level 0, which is what
+            // MibErrorLevel::Errors configures. Bump it for the duration
+            // of the load so the MIB Library surfaces module collisions
+            // (two modules defining children at the same OID) as
+            // warning-band diagnostics; restore after.
+            const int restoreWarnings = netsnmp_ds_get_int(
+                NETSNMP_DS_LIBRARY_ID, NETSNMP_DS_LIB_MIB_WARNINGS);
+            if (restoreWarnings == 0)
+                snmp_set_mib_warnings(1);
             const int before = get_mib_parse_error_count();
             const bool ok = read_mib(
                 QFile::encodeName(parsePath).constData()) != nullptr;
@@ -1043,6 +1054,9 @@ public:
                                    "reading this file.").arg(errors);
                 Deliver(error);
             }
+            // Restore the caller's warnings level (see the bump above).
+            if (restoreWarnings == 0)
+                snmp_set_mib_warnings(0);
             loadingPath_.clear();
             loadingParsePath_.clear();
             if (!ok)
