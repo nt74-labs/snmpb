@@ -53,7 +53,9 @@ Transport and security:
   --host &lt;host&gt;             agent address (repeatable for get/getnext/getbulk/set/walk)
   --port &lt;port&gt;             UDP/TCP port (default 161; 162 for traps)
   --version &lt;1|2c|3&gt;        SNMP version (default 2c)
-  --community &lt;name&gt;        v1/v2c community (default public)
+  --community &lt;name&gt;        v1/v2c community (default public; set
+                            usually needs the agent's write
+                            community, often "private")
   --timeout &lt;seconds&gt;       request timeout (default 1)
   --retries &lt;count&gt;         retries (default 1)
   --transport &lt;udp|tcp|tls&gt; transport (default udp)

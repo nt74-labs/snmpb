@@ -43,6 +43,12 @@ versioning follows [Semantic Versioning](https://semver.org/).
   the USM dialog and the v3 CLI offer; an agent's usmUserTable browsed
   without it shows unnamed SHA-2 columns) and IANA-RTPROTO-MIB (names
   the ipRouteProto values a walk prints).
+- A v1/v2c SET that silently times out now says why at the failure point:
+  most agents drop a SET that does not carry their WRITE community, so
+  the message points at --community private. The --community help line
+  and the profile dialog's read/write community fields carry the same
+  guidance as tooltips (read community "public", write community
+  "private" is the convention most devices ship with).
 
 ## [2.0.8] - 2026-12-30
 

@@ -73,7 +73,9 @@ void Usage(FILE *out)
         "  --host <host>             agent address (repeatable for get/getnext/getbulk/set/walk)\n"
         "  --port <port>             UDP/TCP port (default 161; 162 for traps)\n"
         "  --version <1|2c|3>        SNMP version (default 2c)\n"
-        "  --community <name>        v1/v2c community (default public)\n"
+        "  --community <name>        v1/v2c community (default public; set\n"
+        "                            usually needs the agent's write\n"
+        "                            community, often \"private\")\n"
         "  --timeout <seconds>       request timeout (default 1)\n"
         "  --retries <count>         retries (default 1)\n"
         "  --transport <udp|tcp|tls> transport (default udp)\n"
@@ -1155,6 +1157,20 @@ int RunSnmpCli(const QStringList &args)
         if (result != SnmpB::EngineStatus::Answered)
         {
             *error = statusText;
+            // A v1/v2c SET that hears nothing is usually a dropped
+            // write: most agents accept reads with the "public" read
+            // community but silently discard SETs that do not carry
+            // their write community. Say so at the failure point.
+            if (result == SnmpB::EngineStatus::Timeout &&
+                opts.command == QLatin1String("set") &&
+                version != SnmpB::EngineVersion::V3)
+            {
+                *error += QStringLiteral(
+                    "\nA silent SET timeout is how most agents refuse "
+                    "the read community: set requests usually need the "
+                    "agent's WRITE community, often \"private\" "
+                    "(--community private).");
+            }
             *status = StatusName(result);
             return false;
         }

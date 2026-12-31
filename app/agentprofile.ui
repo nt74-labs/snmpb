@@ -444,6 +444,9 @@
           </property>
           <item row="0" column="1">
            <widget class="QLineEdit" name="ReadComm">
+            <property name="toolTip">
+             <string>The community string for GET, GETNEXT, GETBULK and WALK requests. Most agents ship with &quot;public&quot; as their read community.</string>
+            </property>
             <property name="text">
              <string/>
             </property>
@@ -465,6 +468,9 @@
           </item>
           <item row="1" column="1">
            <widget class="QLineEdit" name="WriteComm">
+            <property name="toolTip">
+             <string>The community string for SET requests. Devices commonly separate it from the read community; the usual default is &quot;private&quot;. A SET sent with the read community is silently dropped by most agents and shows up as a timeout.</string>
+            </property>
             <property name="text">
              <string/>
             </property>
