@@ -48,6 +48,9 @@ variables:
       build-essential cmake ninja-build pkg-config
       libsnmp-dev libssl-dev zlib1g-dev openssl
       libarchive-tools curl python3 ca-certificates git file appstream
+      # cli-ping-json wraps the system ping binary; runner images ship
+      # without it (same gap as the AppImage release container).
+      iputils-ping
       libsecret-1-0 libsecret-1-dev
       xvfb xdotool x11-utils xauth
       libgl-dev libegl1 libfontconfig1
