@@ -51,6 +51,26 @@ public:
             return;
         }
 
+        if (element == PE_IndicatorCheckBox)
+        {
+            // Windows dark mode: Fusion fills unchecked checkboxes with
+            // the system accent color, making them look checked. Paint
+            // the unchecked box with the base (window) color instead;
+            // the checkmark stays the only "on" indicator.
+            QStyleOptionButton adjusted(
+                *qstyleoption_cast<const QStyleOptionButton *>(option));
+            if (adjusted.state & QStyle::State_Enabled &&
+                !(adjusted.state & QStyle::State_On) &&
+                adjusted.palette.color(QPalette::Window).lightnessF() < 0.5)
+            {
+                adjusted.palette.setColor(
+                    QPalette::Button,
+                    adjusted.palette.color(QPalette::Base));
+            }
+            QProxyStyle::drawPrimitive(element, &adjusted, painter, widget);
+            return;
+        }
+
         if (element == PE_IndicatorSpinUp || element == PE_IndicatorSpinDown)
         {
             DrawSpinArrow(element == PE_IndicatorSpinUp, option, painter);

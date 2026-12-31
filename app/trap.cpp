@@ -303,6 +303,10 @@ Trap::Trap(Snmpb *snmpb)
                 << QStringLiteral("Yes");
     UiMetrics::SizeColumns(s->MainUI()->TrapLog->header(), trapsamples, 10);
 
+    // Elide-right on every column: the full OID would clip at the
+    // window edge with no hint that more text exists; the dots say
+    // "keep reading, resize or use the details pane below".
+    s->MainUI()->TrapLog->setTextElideMode(Qt::ElideRight);
     // Remember the widths the user dragged, like any list view. The trap log is
     // not part of a document, so the state belongs to the application, not to a
     // session file; it is written while the widgets still exist.

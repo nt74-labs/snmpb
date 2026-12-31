@@ -954,6 +954,9 @@
             </property>
             <item>
              <widget class="QLabel" name="TrapLogL">
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
               <property name="text">
                <string>Trap log</string>
               </property>
