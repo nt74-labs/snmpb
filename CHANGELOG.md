@@ -34,6 +34,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
 - `getbulk` with `--version 1` is rejected at the argument layer with the
   remedy in the message ("SNMPv1 has no GETBULK") instead of a mid-request
   engine failure.
+- The first-run MIB preload no longer includes IPV6-MIB: RFC 8096
+  reclassified the IPv6-specific modules Historic, and the modern
+  IP/TCP/UDP tables carry IPv6 through InetAddressType. The
+  module and IPV6-TC stay bundled for browsing legacy v6-only agents.
+- Two modules joined the bundled, closure-verified set: SNMP-USM-HMAC-
+  SHA2-MIB (RFC 7630 -- names the HMAC-SHA-2 authentication protocols
+  the USM dialog and the v3 CLI offer; an agent's usmUserTable browsed
+  without it shows unnamed SHA-2 columns) and IANA-RTPROTO-MIB (names
+  the ipRouteProto values a walk prints).
 
 ## [2.0.8] - 2026-12-30
 

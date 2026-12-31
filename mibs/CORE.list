@@ -34,20 +34,31 @@ SNMP-TARGET-MIB
 SNMP-NOTIFICATION-MIB
 SNMP-PROXY-MIB
 SNMP-COMMUNITY-MIB
+# The HMAC-SHA-2 authentication protocols (RFC 7630) the USM dialog and
+# the v3 CLI offer: without this module the SHA-2 columns of an agent's
+# usmUserTable browse without names.
+SNMP-USM-HMAC-SHA2-MIB
 
 # --- Interfaces and the IP/TCP/UDP stack (RFC 2863, 4293, 4022, 4113) ---
 IF-MIB
 IANAifType-MIB
 IP-MIB
+# Names the ipRouteProto columns a walk prints (IANA route protocol
+# registry, per RFC 1213's ipRouteProto).
+IANA-RTPROTO-MIB
 IP-FORWARD-MIB
 TCP-MIB
 UDP-MIB
+# IPv6-specific modules: reclassified Historic by RFC 8096 -- the
+# 2005-2006 IP/TCP/UDP/IP-FORWARD revisions carry IPv4 and IPv6 in the
+# same InetAddressType/InetAddress tables. Kept bundled and closure-
+# verified for browsing legacy v6-only agents, but NOT part of the
+# first-run preload skeleton (see mibpreloads.h).
 IPV6-MIB
 IPV6-TC
 INET-ADDRESS-MIB
 IANA-ADDRESS-FAMILY-NUMBERS-MIB
 BRIDGE-MIB
-
 # --- Host, hardware inventory and sensors (RFC 2790, 6933, 3433, 4268) ---
 HOST-RESOURCES-MIB
 HOST-RESOURCES-TYPES

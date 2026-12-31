@@ -13,9 +13,12 @@
 // ReadMibPreloads() therefore seeds the preload list on the first run
 // with the modules below. The set mirrors mibs/CORE.list -- the root set
 // the closure test guarantees present and parseable on every platform --
-// minus the modules the net-snmp backend already carries compiled into
-// its binary (SNMPv2-SMI/TC/CONF/MIB, RFC1155/1213 and the SNMPv3
-// framework core; see the builtins table in miblint.cpp for that list).
+// minus two exclusions: the modules the net-snmp backend already carries
+// compiled into its binary (SNMPv2-SMI/TC/CONF/MIB, RFC1155/1213 and the
+// SNMPv3 framework core; see the builtins table in miblint.cpp for that
+// list), and any module reclassified Historic (RFC 8096 moved the
+// IPv6-specific modules there -- bundled for legacy agents, never a
+// new user's default).
 //
 // The seed applies only while no preload array has ever been saved: a
 // stored list is the user's choice, trimmed or not, and stays made.
@@ -42,7 +45,10 @@ inline QStringList Skeleton()
         QStringLiteral("IP-FORWARD-MIB"),
         QStringLiteral("TCP-MIB"),
         QStringLiteral("UDP-MIB"),
-        QStringLiteral("IPV6-MIB"),
+        // IPV6-MIB is deliberately absent: RFC 8096 reclassified the
+        // IPv6-specific modules Historic; the modern IP/TCP/UDP tables
+        // carry IPv6 through InetAddressType. The file stays bundled
+        // for legacy v6-only agents.
         QStringLiteral("INET-ADDRESS-MIB"),
         QStringLiteral("IANA-ADDRESS-FAMILY-NUMBERS-MIB"),
         QStringLiteral("BRIDGE-MIB"),

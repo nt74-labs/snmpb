@@ -38,10 +38,10 @@ void TestMibPreloads::skeletonMirrorsTheCoreListMinusBackendBuiltins()
     // a broken one, but the set is curated and stays exact.
     QCOMPARE(skeleton.size(), QSet<QString>(skeleton.cbegin(),
                                             skeleton.cend()).size());
-    QCOMPARE(skeleton.size(), 21);
+    QCOMPARE(skeleton.size(), 20);
 
     // The skeleton IS mibs/CORE.list minus the modules the net-snmp
-    // backend compiles into its binary on every platform we ship.
+    // backend compiles in and minus Historic modules (see below).
     QVERIFY(skeleton.contains("IF-MIB"));
     QVERIFY(skeleton.contains("IP-MIB"));
     QVERIFY(skeleton.contains("TCP-MIB"));
@@ -70,7 +70,10 @@ void TestMibPreloads::skeletonMirrorsTheCoreListMinusBackendBuiltins()
     QVERIFY(!skeleton.contains("SNMP-TARGET-MIB"));
     QVERIFY(!skeleton.contains("SNMP-NOTIFICATION-MIB"));
     QVERIFY(!skeleton.contains("IPV6-TC"));
-
+    // RFC 8096 reclassified the IPv6-specific modules Historic:
+    // bundled for legacy v6-only agents, never a first-run default.
+    // The modern IP/TCP/UDP tables carry IPv6 via InetAddressType.
+    QVERIFY(!skeleton.contains("IPV6-MIB"));
 }
 
 void TestMibPreloads::nothingStoredSeedsTheSkeleton()
