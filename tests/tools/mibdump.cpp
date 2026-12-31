@@ -375,8 +375,9 @@ int main(int argc, char **argv)
         // whole vendor subtrees went missing from --all dumps that way.
         MibIndex index;
         index.Scan(paths, false);
-        const QStringList modules = index.LoadOrder(index.ModuleNames());
-        for (const QString &module : modules)
+        // Not "modules": that name would shadow the --modules list below.
+        const QStringList ordered = index.LoadOrder(index.ModuleNames());
+        for (const QString &module : ordered)
         {
             const MibIndexEntry *entry = index.Entry(module);
             if (entry && entry->isValid())
