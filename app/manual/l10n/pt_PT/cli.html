@@ -88,9 +88,11 @@ Output and walk:
   --enterprise &lt;oid&gt;        v1 trap enterprise OID
   --generic &lt;n&gt;            v1 generic trap type (default 6)
   --specific &lt;n&gt;            v1 specific trap code (default 0)
-  --file &lt;path&gt;             MIB file (verify-mib) or scenario JSON (simulate)
+  --file &lt;path&gt;             MIB file (verify-mib), scenario JSON (simulate)
+                            or first snapshot (compare)
   --report &lt;path&gt;           simulate: write JSON report
   --junit &lt;path&gt;            simulate: write JUnit XML report
+  --before &lt;path&gt;           compare: first snapshot (alias of --file)
   --after &lt;path&gt;            compare: second snapshot JSON
   --csv &lt;path&gt;              compare: write CSV report
   --html &lt;path&gt;             compare: write HTML report

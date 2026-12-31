@@ -94,4 +94,10 @@ inline QString CsvField(int syntax)
 
 } // namespace SyntaxNames
 
+// The agent's error-status words, 0..18 per RFC 3416 / RFC 2576, in the
+// spelling the status lines and log tabs have always shown. The CLI error
+// sentences use the same table, so a command-line run and the GUI log
+// describe one agent answer with one sentence.
+QString ErrorStatusText(int status);
+
 #endif // SYNTAXNAMES_H

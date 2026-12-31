@@ -63,6 +63,7 @@ struct CliOptions
     QString report;
     QString junit;
     QString after;
+    QString before;   // compare: first snapshot (--before, alias of --file)
     QString csv;
     QString html;
     QString recording;

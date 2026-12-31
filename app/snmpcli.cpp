@@ -108,9 +108,11 @@ void Usage(FILE *out)
         "  --enterprise <oid>        v1 trap enterprise OID\n"
         "  --generic <n>             v1 generic trap type (default 6)\n"
         "  --specific <n>            v1 specific trap code (default 0)\n"
-        "  --file <path>             MIB file (verify-mib) or scenario JSON (simulate)\n"
+        "  --file <path>             MIB file (verify-mib), scenario JSON (simulate)\n"
+        "                            or first snapshot (compare)\n"
         "  --report <path>           simulate: write JSON report\n"
         "  --junit <path>            simulate: write JUnit XML report\n"
+        "  --before <path>           compare: first snapshot (alias of --file)\n"
         "  --after <path>            compare: second snapshot JSON\n"
         "  --csv <path>              compare: write CSV report\n"
         "  --html <path>             compare: write HTML report\n"
@@ -623,6 +625,12 @@ int RunSnmpCli(const QStringList &args)
                 return UsageError(parseError);
             continue;
         }
+        if (token == QLatin1String("--before"))
+        {
+            if (!need(&opts.before))
+                return UsageError(parseError);
+            continue;
+        }
         if (token == QLatin1String("--csv"))
         {
             if (!need(&opts.csv))
@@ -995,6 +1003,15 @@ int RunSnmpCli(const QStringList &args)
     else
         return UsageError(QStringLiteral("invalid SNMP version: %1").arg(opts.version));
 
+    // GETBULK is a v2c/v3 PDU: RFC 3416 has no GETBULK in SNMPv1. The
+    // engine would reject the combination mid-request with a library
+    // phrasing; saying it at the argument layer makes the remedy
+    // actionable.
+    if (opts.command == QLatin1String("getbulk") && version == SnmpB::EngineVersion::V1)
+        return UsageError(QStringLiteral("getbulk needs SNMPv2c or v3 "
+                                         "(--version 2c or 3); SNMPv1 has "
+                                         "no GETBULK"));
+
     int authId = 0;
     int privId = 0;
     int securityLevel = 0;
@@ -1149,8 +1166,12 @@ int RunSnmpCli(const QStringList &args)
         }
         if (response->errorStatus != 0)
         {
-            *error = QStringLiteral("agent error-status %1 (index %2)")
-                         .arg(response->errorStatus).arg(response->errorIndex);
+            // The same table the GUI status lines quote (ErrorStatusText),
+            // with the numeric status kept for scripts and log grepping.
+            *error = QStringLiteral("%1 (status %2, varbind %3)")
+                         .arg(ErrorStatusText(response->errorStatus),
+                              QString::number(response->errorStatus),
+                              QString::number(response->errorIndex));
             *status = QStringLiteral("agent-error");
             return false;
         }

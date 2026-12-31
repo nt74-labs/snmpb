@@ -18,6 +18,23 @@ versioning follows [Semantic Versioning](https://semver.org/).
   code does (`print_range_value`), so the dialog shows the true
   0..4294967295 range for Unsigned32, Gauge32/UInteger32 and OCTET STRING
   SIZE constraints. Integer family ranges keep their sign.
+
+### Added
+
+- `compare` accepts `--before` as the flag for the first snapshot (alias of
+  `--file`; exactly one of the two, so a diff never silently reads from an
+  ambiguous path).
+
+### Changed
+
+- CLI agent errors spell out the RFC 3416 status: "SNMP: Variable does not
+  exist (status 2, varbind 1)" instead of "agent error-status 2 (index 1)".
+  The same word table the GUI status lines quote, with the numbers kept for
+  scripts and log searching.
+- `getbulk` with `--version 1` is rejected at the argument layer with the
+  remedy in the message ("SNMPv1 has no GETBULK") instead of a mid-request
+  engine failure.
+
 ## [2.0.8] - 2026-12-30
 
 ### Fixed

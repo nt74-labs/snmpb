@@ -41,12 +41,25 @@ bool ReadSnapshotFile(const QString &path, DeviceSnapshot::Snapshot *snapshot,
 
 int RunCompareCli(const CliOptions &opts)
 {
-    if (opts.file.isEmpty() || opts.after.isEmpty())
-        return UsageError(QStringLiteral("compare requires --file and --after"));
+    // --before is the alias most people reach for; --file is the original
+    // carrier of the first snapshot. Both accepted, exactly one required:
+    // two different paths would hide which one the diff reads from.
+    QString first = opts.file;
+    if (!opts.before.isEmpty())
+    {
+        if (!opts.file.isEmpty() && opts.file != opts.before)
+            return UsageError(QStringLiteral("compare takes one first "
+                                             "snapshot: --file or --before, "
+                                             "not both"));
+        first = opts.before;
+    }
+    if (first.isEmpty() || opts.after.isEmpty())
+        return UsageError(QStringLiteral("compare requires a first snapshot "
+                                         "(--file or --before) and --after"));
     DeviceSnapshot::Snapshot before;
     DeviceSnapshot::Snapshot after;
     QString error;
-    if (!ReadSnapshotFile(opts.file, &before, &error))
+    if (!ReadSnapshotFile(first, &before, &error))
         return ErrorResult(opts, error, QStringLiteral("snapshot"), 2);
     if (!ReadSnapshotFile(opts.after, &after, &error))
         return ErrorResult(opts, error, QStringLiteral("snapshot"), 2);
