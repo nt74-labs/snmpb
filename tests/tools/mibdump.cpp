@@ -28,6 +28,7 @@
 #include <functional>
 
 #include "mibbackend.h"
+#include "mibindex.h"
 
 namespace
 {
@@ -367,16 +368,19 @@ int main(int argc, char **argv)
 
     if (loadAll)
     {
-        for (const QString &dir : paths)
+        // Index and order by module imports, exactly as the application
+        // loads a MIB directory (CLI --mib-path and the library). A naive
+        // per-file loop in directory order would parse a module whose
+        // parent chain is not linked yet, and net-snmp never re-links:
+        // whole vendor subtrees went missing from --all dumps that way.
+        MibIndex index;
+        index.Scan(paths, false);
+        const QStringList modules = index.LoadOrder(index.ModuleNames());
+        for (const QString &module : modules)
         {
-            const QFileInfoList files =
-                QDir(dir).entryInfoList(QDir::Files, QDir::Name);
-            for (const QFileInfo &file : files)
-            {
-                if (file.fileName().startsWith(QLatin1Char('.')))
-                    continue;
-                mib->LoadModule(file.fileName());
-            }
+            const MibIndexEntry *entry = index.Entry(module);
+            if (entry && entry->isValid())
+                mib->LoadModule(module);
         }
     }
 

@@ -587,7 +587,11 @@ add_test(NAME cli-ping-json
 # Whole-tree dump used to diff two MIB compilers against each other.  Not a
 # test: it is the input to tools/mib-golden-diff.py, which is what decides
 # whether the replacement backend is actually equivalent.
-add_executable(mibdump tools/mibdump.cpp)
+add_executable(mibdump tools/mibdump.cpp
+    # --all orders modules through the importer exactly as the
+    # application loads a MIB directory; mibindex/miblint are GUI-side
+    # sources, compiled in directly the same way tst_mibindex does it.
+    ../app/mibindex.cpp ../app/miblint.cpp)
 target_link_libraries(mibdump PRIVATE
     Qt6::Core
     snmpb_mib
