@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+
+## [Unreleased]
+
+### Fixed
+
+- Set now accepts values in full-width unsigned MIB ranges: net-snmp stores
+  range bounds in 32-bit signed fields (`snmplib/parse.c parse_ranges`), so a
+  constraint such as `Unsigned32 (0..4294967295)` -- the shape several vendor
+  MIBs, among them MediaKind's `Uint32`, use -- arrived sign-wrapped as
+  0..-1 and the Set dialog rejected every value for such an OID. The backend
+  now recasts the unsigned-family bounds the same way net-snmp's own display
+  code does (`print_range_value`), so the dialog shows the true
+  0..4294967295 range for Unsigned32, Gauge32/UInteger32 and OCTET STRING
+  SIZE constraints. Integer family ranges keep their sign.
 ## [2.0.8] - 2026-12-30
 
 ### Fixed

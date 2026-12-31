@@ -75,6 +75,7 @@ private slots:
     void indexColumnsOfRow();
 
     void typeOfIntegerColumn();
+    void typeOfUnsignedRangeBoundsRecoverTheSignWrap();
     void typeOfEnumerationHasNamedNumbers();
     void typeOfTextualConventionResolvesName();
     void defaultValueOfObjectType();
@@ -299,6 +300,59 @@ void TestMibBackend::typeOfIntegerColumn()
     // InterfaceIndex is a textual convention over Integer32.
     QCOMPARE(type->Name(), QStringLiteral("InterfaceIndex"));
     QVERIFY(type->IsImplicit() == false);
+}
+
+void TestMibBackend::typeOfUnsignedRangeBoundsRecoverTheSignWrap()
+{
+    // net-snmp parses range bounds with strtoul into `int` fields
+    // (snmplib/parse.c parse_ranges), so Unsigned32 (0..4294967295)
+    // arrives sign-wrapped as {0, -1}; net-snmp's own display path
+    // recasts (print_range_value), and so must the backend. This is
+    // the shape the MediaKind vendor MIBs use (Uint32), and without
+    // the recast the Set dialog rejects every value for such an OID.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = dir.filePath(QStringLiteral("snmpb-urange.mib"));
+    QFile file(path);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+    file.write(
+        "SNMPB-URANGE-TEST-MIB DEFINITIONS ::= BEGIN\n"
+        "IMPORTS enterprises, OBJECT-TYPE FROM RFC1155-SMI;\n"
+        "snmpbDword OBJECT-TYPE\n"
+        "    SYNTAX Unsigned32 (0..4294967295)\n"
+        "    MAX-ACCESS read-write\n"
+        "    STATUS current\n"
+        "    DESCRIPTION \"full-width unsigned range\"\n"
+        "    ::= { enterprises 99907 }\n"
+        "snmpbSigned OBJECT-TYPE\n"
+        "    SYNTAX Integer32 (-5..20)\n"
+        "    MAX-ACCESS read-write\n"
+        "    STATUS current\n"
+        "    DESCRIPTION \"negative signed range\"\n"
+        "    ::= { enterprises 99908 }\n"
+        "END\n");
+    file.close();
+
+    const QString loaded = mib->LoadModule(path);
+    QCOMPARE(loaded, QStringLiteral("SNMPB-URANGE-TEST-MIB"));
+
+    const MibNodeInfo *dword =
+        mib->NodeByName(QStringLiteral("snmpbDword"), loaded);
+    QVERIFY(dword);
+    const QVector<MibRange> unsignedRange = dword->Type()->Ranges();
+    QCOMPARE(unsignedRange.size(), 1);
+    QCOMPARE(unsignedRange.at(0).min, Q_INT64_C(0));
+    QCOMPARE(unsignedRange.at(0).max, Q_INT64_C(4294967295));
+
+    // Integer-family bounds keep their sign: the recast must not turn a
+    // real signed value into a large unsigned one.
+    const MibNodeInfo *signedNode =
+        mib->NodeByName(QStringLiteral("snmpbSigned"), loaded);
+    QVERIFY(signedNode);
+    const QVector<MibRange> signedRange = signedNode->Type()->Ranges();
+    QCOMPARE(signedRange.size(), 1);
+    QCOMPARE(signedRange.at(0).min, Q_INT64_C(-5));
+    QCOMPARE(signedRange.at(0).max, Q_INT64_C(20));
 }
 
 void TestMibBackend::typeOfEnumerationHasNamedNumbers()

@@ -26,9 +26,12 @@
 // Known losses against libsmi, both documented in
 // docs/adr/0001-net-snmp-mib-backend.md:
 //
-//  * struct range_list stores `int low, high`, so a constraint above 2^31-1
-//    (Unsigned32, Counter32, OCTET STRING SIZE, Counter64) is truncated. The
-//    value types themselves are unaffected.
+//  * struct range_list stores `int low, high`, so a constraint bound above
+//    2^31-1 parses sign-wrapped. Unsigned-family bounds up to 2^32-1 are
+//    recovered with the same (unsigned) recast net-snmp's own
+//    print_range_value applies (see MibTypeImpl::Ranges); bounds above
+//    2^32-1 cannot exist in those 32-bit fields. The value types
+//    themselves are unaffected.
 //  * struct index_list records only a label and an implied flag, so SPARSE and
 //    EXPAND indexes cannot be told apart from a plain INDEX. AUGMENTS is a
 //    separate field and is reported correctly.
@@ -423,11 +426,32 @@ public:
         QVector<MibRange> ranges;
 
         // struct range_list is 32-bit; see the note at the top of this file.
+        // net-snmp parses range bounds with strtoul into those plain `int`
+        // fields (snmplib/parse.c parse_ranges), so an unsigned bound above
+        // 2^31-1 travels sign-wrapped: Unsigned32 (0..4294967295) arrives as
+        // {0, -1}. net-snmp's own display path recovers it by casting back
+        // (print_range_value prints `(unsigned)rp->high` for the unsigned
+        // families), and this backend follows the same convention: for
+        // Unsigned32, Gauge/UInteger and OCTET STRING (SIZE) the 32-bit
+        // fields carry the unsigned value's bits, not a signed number.
+        const bool unsignedBounds =
+            node_->type == TYPE_UNSIGNED32 ||
+            node_->type == TYPE_GAUGE ||
+            node_->type == TYPE_UINTEGER ||
+            node_->type == TYPE_OCTETSTR;
         for (const struct range_list *r = node_->ranges; r; r = r->next)
         {
             MibRange range;
-            range.min = r->low;
-            range.max = r->high;
+            if (unsignedBounds)
+            {
+                range.min = qint64(quint32(r->low));
+                range.max = qint64(quint32(r->high));
+            }
+            else
+            {
+                range.min = qint64(r->low);
+                range.max = qint64(r->high);
+            }
             ranges.append(range);
         }
 
