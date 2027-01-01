@@ -25,11 +25,19 @@ $vcvars    = if ($env:SNMPB_VCVARS)        { $env:SNMPB_VCVARS }        else { "
 $qtRoot    = if ($env:SNMPB_QT_ROOT)       { $env:SNMPB_QT_ROOT }       else { "C:\Qt\6.12.1\msvc2022_64" }
 $snmpRoot  = if ($env:SNMPB_NETSNMP_ROOT)  { $env:SNMPB_NETSNMP_ROOT }  else { "C:\netsnmp" }
 $depsPref  = if ($env:SNMPB_DEPS_PREFIX)   { $env:SNMPB_DEPS_PREFIX }   else { "C:\vcpkg\installed\x64-windows" }
+# Python 3 runs the ctest harness scripts (mib closure, catalog audit,
+# manual parity, JSON contract). A PATH search for it is a moving
+# target: runner versions rebuild the job environment and per-user
+# installs put it outside the search paths, while find_package's QUIET
+# mode turned every miss into three silently skipped tests. Pin it like
+# every other build-host dependency and fail loudly when it is missing.
+$pyExe     = if ($env:SNMPB_PYTHON)        { $env:SNMPB_PYTHON }        else { "C:\Python312\python.exe" }
 
 if (-not (Test-Path $vcvars))              { throw "MSVC environment not found: $vcvars" }
 if (-not (Test-Path "$qtRoot\bin"))        { throw "Qt not found: $qtRoot" }
 if (-not (Test-Path "$snmpRoot\bin"))      { throw "net-snmp not found: $snmpRoot" }
 if (-not (Test-Path "$depsPref\lib"))      { throw "dependency prefix not found: $depsPref" }
+if (-not (Test-Path $pyExe))               { throw "Python 3 not found: $pyExe" }
 
 # Import the MSVC environment into this shell: cmd prints it after the call.
 cmd /c "`"$vcvars`" >nul && set" | ForEach-Object {
@@ -49,8 +57,8 @@ $env:PATH = "$qtRoot\bin;$snmpRoot\bin;$depsPref\bin;$env:PATH"
 
 # The -D arguments must be quoted: Windows PowerShell 5.1 passes an
 # unquoted -DNAME=$var token to a native command with the variable
-# reference left literal.
-cmake --preset ci-windows "-DNETSNMP_ROOT=$snmpFwd" "-DCMAKE_PREFIX_PATH=$depsFwd;$qtFwd"
+$pyFwd = $pyExe -replace '\\', '/'
+cmake --preset ci-windows "-DNETSNMP_ROOT=$snmpFwd" "-DCMAKE_PREFIX_PATH=$depsFwd;$qtFwd" "-DPython3_EXECUTABLE=$pyFwd"
 if ($LASTEXITCODE -ne 0) { throw "configure failed" }
 
 cmake --build --preset ci-windows --parallel
