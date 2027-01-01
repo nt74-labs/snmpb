@@ -62,6 +62,11 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="2.0.9" date="2027-01-01">
+      <description>
+        <p>MIB correctness and localization update. Set accepts full-width unsigned ranges (the sign-wrapped 0..-1 constraint several vendor MIBs use is recovered); the MIB Library warns when two loaded modules claim the same OID; CLI errors name the RFC 3416 status and v1 getbulk is rejected up front; the first-run MIB preload follows RFC 8096 and bundles the SHA-2 USM and IANA routing modules; silent SET timeouts explain the write-community convention; trap columns elide and unloaded-module notifications render their raw OID; and the operation verbs read consistently in all nine locales.</p>
+      </description>
+    </release>
     <release version="2.0.8" date="2026-12-30">
       <description>
         <p>Performance and accessibility update. MIB index scanning is deferred to after the first window paint (cold start 13.0 to 9.4 s, warm 1.4 to 0.8 s); every semantic color is palette-aware in both light and dark themes (WCAG-verified 10 contrast fixes plus MIB tree icons, chart series, syntax highlighting, trap info and library details); SNMPv3 USM users are now read through the decryption path; the CLI is one module per command family; OpenSSL moves to the 3.5 LTS line; the manual is checked for real translated prose; and the keyboard, color, structure and F1 help-map audits are permanent CI gates.</p>

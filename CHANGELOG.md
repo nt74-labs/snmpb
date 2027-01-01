@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
 
-## [Unreleased]
+## [2.0.9] - 2027-01-01
 
 ### Fixed
 
@@ -66,6 +66,16 @@ versioning follows [Semantic Versioning](https://semver.org/).
   and the profile dialog's read/write community fields carry the same
   guidance as tooltips (read community "public", write community
   "private" is the convention most devices ship with).
+
+### Known issues
+
+- macOS: an accessibility client scanning the MIB Library tree while its
+  filter runs can crash the app through a Qt 6.12.1 Cocoa accessibility
+  defect (an Objective-C NSRangeException from a removed row's cell
+  interface). Fixed upstream in Qt 6.12.2 (scheduled 2027-01-14; also in
+  Qt 6.13.0-beta1); Qt 6.12.1 is affected. Workaround: let the filter
+  finish before the accessibility tool reads the tree, or browse large
+  MIB libraries without an accessibility client attached.
 
 ## [2.0.8] - 2026-12-30
 
