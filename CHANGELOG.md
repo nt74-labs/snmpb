@@ -21,6 +21,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The MIB Library now warns when a loaded module registers a symbol at an
+  OID another loaded module already claims with a different label:
+  `OID .<parent>.<arc> is already claimed by '<other>' (<module>); this
+  MIB's '<label>' declaration conflicts with it`. net-snmp links both
+  nodes but its tree view shows only one label, and it emits nothing when
+  the two claims come from different modules -- the conflict was fully
+  silent before. The diagnostic names both claimants and the declaring
+  file's line.
+
 - `compare` accepts `--before` as the flag for the first snapshot (alias of
   `--file`; exactly one of the two, so a diff never silently reads from an
   ambiguous path).

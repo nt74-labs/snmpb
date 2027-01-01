@@ -145,6 +145,7 @@ blaming the connection:
 | import found the module already present | Import report | `kept the copy already in the collection (⟨path⟩)` | Answer `Replace` in the prompt if the new copy should win. |
 | imports a module the library does not have | Modal before import | `These modules are imported but not in the MIB library:` + the list | Import the missing module too, or **Locate…** it. A module that imports a missing one cannot compile. |
 | directory on the MIB search path is unreadable | MIB Log | `Warning (level 4), line 0: [mibdir] MIB directory is not readable: ⟨path⟩` | Fix permissions or remove the path in Preferences → Modules. |
+| two loaded modules register different labels at one OID | MIB Log, on module load | `Warning (level 4), line ⟨n⟩: OID .⟨parent⟩.⟨arc⟩ is already claimed by '⟨other⟩' (⟨module⟩); this MIB's '⟨label⟩' declaration conflicts with it` | The position is genuinely claimed twice: net-snmp links both nodes but shows only one label, and it reports nothing when the claims come from different modules. Check which module's subtree the device actually serves and drop the module you do not query with. |
 
 ## 5. Local state
 

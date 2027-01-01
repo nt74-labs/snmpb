@@ -822,6 +822,104 @@ private:
 };
 
 // ---------------------------------------------------------------------------
+// Module-claim collision scan
+// ---------------------------------------------------------------------------
+
+// One OID-registration clause from a MIB file's text:
+//     name <production> ... ::= { parent subid }
+// The label is anchored to the SMI production keyword that opens a
+// value assignment (OBJECT-TYPE, MODULE-IDENTITY, ...); taking the
+// token nearest "::=" instead would capture the keyword itself
+// (e.g. "IDENTIFIER" in "x OBJECT IDENTIFIER ::= { ... }") and
+// report phantom claims on every reload. Only the two-arc
+// (symbol, number) form is collected: a full numeric registration
+// cannot clash with an imported symbol, while "{ parent n }" is
+// exactly where two modules meet.
+struct DeclaredOid
+{
+    QString label;
+    QString parent;
+    unsigned long subid = 0;
+    int line = 0;
+};
+
+QVector<DeclaredOid> ScanDeclaredOids(const QString &text)
+{
+    // Blank out IMPORTS blocks first: an import list juxtaposes module
+    // names with production keywords ("FROM SOME-VENDOR-MIB\n
+    // MODULE-IDENTITY, ..."), which binds a phantom "symbol" to a real
+    // OID clause further down. The whole IMPORTS clause ends at its
+    // one semicolon and contains no other, so a lazy span is exact.
+    // Blanking (not deleting) keeps every offset and line number.
+    QString body = text;
+    {
+        static const QRegularExpression importsRe(
+            QStringLiteral("\\bIMPORTS\\b[\\s\\S]*?;"));
+        QRegularExpressionMatchIterator it = importsRe.globalMatch(body);
+        while (it.hasNext())
+        {
+            const QRegularExpressionMatch m = it.next();
+            for (int i = m.capturedStart(); i < m.capturedEnd(); ++i)
+                if (body.at(i) != QLatin1Char('\n'))
+                    body[i] = QLatin1Char(' ');
+        }
+    }
+    // Production keywords that open a value assignment. The lazy gap
+    // from the keyword to "::=" is the same one MibIndex's identity
+    // scan uses: it stops at the clause's own assignment, so an
+    // OBJECT-TYPE tail (SYNTAX/ACCESS/DESCRIPTION ...) spans it
+    // without binding a later clause's OID.
+    static const QRegularExpression re(
+        QStringLiteral(
+            "\\b([A-Za-z][A-Za-z0-9_-]*)\\s+"
+            "(?:OBJECT\\s+IDENTIFIER|OBJECT-IDENTITY|OBJECT-TYPE|"
+            "MODULE-IDENTITY|NOTIFICATION-TYPE|MODULE-COMPLIANCE|"
+            "AGENT-CAPABILITIES|OBJECT-GROUP|NOTIFICATION-GROUP|"
+            "TRAP-TYPE)\\b[\\s\\S]*?::=\\s*\\{\\s*"
+            "([A-Za-z][A-Za-z0-9_-]*)\\s*(?:\\(\\s*\\d+\\s*\\))?\\s+"
+            "(\\d+)\\s*\\}"));
+    QVector<DeclaredOid> out;
+    QRegularExpressionMatchIterator it = re.globalMatch(body);
+    while (it.hasNext())
+    {
+        const QRegularExpressionMatch m = it.next();
+        DeclaredOid oid;
+        oid.label = m.captured(1);
+        oid.parent = m.captured(2);
+        oid.subid = m.captured(3).toULong();
+        oid.line =
+            body.left(m.capturedStart()).count(QLatin1Char('\n')) + 1;
+        out.append(oid);
+    }
+    return out;
+}
+
+// All labels registered at parent[subid]. net-snmp keeps several
+// nodes at one subid as next_peer siblings when modules disagree;
+// display code (and snmptranslate) shows only the first, so a
+// claim conflict must be judged on this full list.
+struct TreeClaim
+{
+    QString label;
+    QString module;
+};
+
+QVector<TreeClaim> ClaimsAt(const struct tree *parent, unsigned long subid)
+{
+    QVector<TreeClaim> out;
+    for (const struct tree *c = parent->child_list; c; c = c->next_peer)
+        if (c->subid == subid && c->label && *c->label)
+        {
+            TreeClaim claim;
+            claim.label = QString::fromLatin1(c->label);
+            if (const struct module *m = find_module(c->modid))
+                claim.module = QString::fromLatin1(m->name);
+            out.append(claim);
+        }
+    return out;
+}
+
+// ---------------------------------------------------------------------------
 // Backend
 // ---------------------------------------------------------------------------
 
@@ -1055,8 +1153,61 @@ public:
                 Deliver(error);
             }
             // Restore the caller's warnings level (see the bump above).
+            // Restore the caller's warnings level (see the bump above).
             if (restoreWarnings == 0)
                 snmp_set_mib_warnings(0);
+            // Post-load collision check. net-snmp resolves a module-claim
+            // conflict (two modules registering different labels at the same
+            // OID) silently: the first-loaded label stays in the tree and the
+            // later declaration is simply not linked, with no diagnostic at
+            // any warnings level. Respect that upstream behaviour and report
+            // it from our side: rescan the file's registration clauses and
+            // flag the ones the tree resolved to a different label.
+            if (ok && handler_)
+            {
+                const QString module = ModuleNameForFile(parsePath);
+                const QString text = MibEncoding::ToUtf8(raw);
+                const QVector<DeclaredOid> declared = ScanDeclaredOids(text);
+                int collisions = 0;
+                for (const DeclaredOid &oid : declared)
+                {
+                    const struct tree *parent = find_node(
+                        oid.parent.toLatin1().constData(), get_tree_head());
+                    if (!parent)
+                    if (!parent)
+                        continue; // unresolved parent is the compiler's report
+                    const QVector<TreeClaim> claims =
+                        ClaimsAt(parent, oid.subid);
+                    for (const TreeClaim &claim : claims)
+                    {
+                        if (claim.label == oid.label)
+                            continue; // our own registration, linked or merged
+                        if (claim.module == module)
+                            continue; // same-file duplicate: the compiler
+                                      // reports it ("is both A and B")
+                        MibError error;
+                        error.path = originalPath;
+                        error.line = oid.line;
+                        error.severity = 4;
+                        error.message = QStringLiteral(
+                                            "OID .%1.%2 is already claimed "
+                                            "by '%3' (%4); this MIB's '%5' "
+                                            "declaration conflicts with it")
+                                            .arg(QString::fromLatin1(
+                                                     parent->label ?
+                                                     parent->label : "?"),
+                                                 QString::number(oid.subid),
+                                                 claim.label,
+                                                 claim.module,
+                                                 oid.label);
+                        Deliver(error);
+                        if (++collisions == 5)
+                            break; // one shifted root can flood with repeats
+                    }
+                    if (collisions == 5)
+                        break;
+                }
+            }
             loadingPath_.clear();
             loadingParsePath_.clear();
             if (!ok)

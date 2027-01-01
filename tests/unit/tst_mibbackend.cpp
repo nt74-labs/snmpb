@@ -88,6 +88,7 @@ private slots:
     void tablesAndRowsCarryTheirSequenceType();
     void moduleNamesItsDocument();
     void duplicateDefinitionsAreReported();
+    void loadCollidingModulesEmitsWarning();
     void columnDerivesItsIndexFromTheRow();
 
     // The parse diagnostics contract: a file the compiler cannot turn into a
@@ -1025,5 +1026,68 @@ void TestMibBackend::restartIsRepeatable()
     }
 }
 
+
+void TestMibBackend::loadCollidingModulesEmitsWarning()
+{
+    // Two modules both register a different label at the same OID.
+    // net-snmp links both nodes as same-subid siblings but shows only
+    // one in the tree, and it emits no diagnostic when the claims come
+    // from different modules -- only the same-file case gets its own
+    // "is both A and B" warning. The backend's post-load scan must
+    // report the cross-module conflict itself.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString first = dir.filePath(QStringLiteral("col-a.mib"));
+    const QString second = dir.filePath(QStringLiteral("col-b.mib"));
+
+    QFile f1(first);
+    QVERIFY(f1.open(QIODevice::WriteOnly | QIODevice::Text));
+    f1.write(
+        "SNMPB-COL-A-MIB DEFINITIONS ::= BEGIN\n"
+        "IMPORTS enterprises, OBJECT IDENTIFIER FROM RFC1155-SMI;\n"
+        "colRoot OBJECT IDENTIFIER ::= { enterprises 99991 }\n"
+        "colA OBJECT IDENTIFIER ::= { colRoot 1 }\n"
+        "END\n");
+    f1.close();
+
+    QFile f2(second);
+    QVERIFY(f2.open(QIODevice::WriteOnly | QIODevice::Text));
+    f2.write(
+        "SNMPB-COL-B-MIB DEFINITIONS ::= BEGIN\n"
+        "IMPORTS enterprises, OBJECT IDENTIFIER FROM RFC1155-SMI;\n"
+        "colAlt OBJECT IDENTIFIER ::= { enterprises 99991 }\n"
+        "colB OBJECT IDENTIFIER ::= { colAlt 1 }\n"
+        "END\n");
+    f2.close();
+
+    QCOMPARE(mib->LoadModule(first),
+             QStringLiteral("SNMPB-COL-A-MIB"));
+
+    QVector<MibError> delivered;
+    mib->SetErrorHandler(
+        [&delivered](const MibError &error) { delivered.append(error); });
+
+    QCOMPARE(mib->LoadModule(second),
+             QStringLiteral("SNMPB-COL-B-MIB"));
+
+    // The load of col-b must deliver a warning naming both claimants
+    // (col-b's colAlt and the existing colRoot from col-a).
+    bool hasCollision = false;
+    for (const MibError &e : delivered)
+    {
+        if (e.path == second && e.severity >= 4 &&
+            e.message.contains(QLatin1String("already claimed by")) &&
+            e.message.contains(QLatin1String("colAlt")) &&
+            e.message.contains(QLatin1String("colRoot")))
+            hasCollision = true;
+    }
+    QVERIFY2(hasCollision,
+             "no module-collision warning delivered; the backend's "
+             "post-load scan should report that col-b's colAlt "
+             "declaration conflicts with col-a's colRoot claim on "
+             "enterprises.99991");
+
+    mib->SetErrorHandler({});
+}
 QTEST_GUILESS_MAIN(TestMibBackend)
 #include "tst_mibbackend.moc"
