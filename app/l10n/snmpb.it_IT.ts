@@ -4146,13 +4146,13 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../mibview.cpp" line="487"/>
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Attraversa</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="492"/>
         <location filename="../mibview.cpp" line="775"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Ottieni</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="494"/>
@@ -4170,7 +4170,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../mibview.cpp" line="519"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Imposta…</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="526"/>
@@ -4213,7 +4213,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
         <location filename="../mibview.cpp" line="501"/>
         <location filename="../mibview.cpp" line="779"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Ottieni successivo</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="521"/>
@@ -4391,7 +4391,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="28"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Ottieni</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="29"/>
@@ -4401,7 +4401,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="31"/>
         <source>Next</source>
-        <translation>Next</translation>
+        <translation>Successivo</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="32"/>
@@ -4411,7 +4411,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="34"/>
         <source>Bulk</source>
-        <translation>Bulk</translation>
+        <translation>In blocco</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="35"/>
@@ -4421,7 +4421,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="37"/>
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Attraversa</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="38"/>
@@ -4431,7 +4431,7 @@ Tentare di caricare il modulo MIB %2 in cui è definito questo OID?</translation
     <message>
         <location filename="../operationbar.cpp" line="40"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Imposta…</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="41"/>
@@ -6067,12 +6067,12 @@ Usa Aggiungi per scegliere una directory, oppure scrivi il percorso completo (ad
     <message>
         <location filename="../queryview.cpp" line="1044"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Ottieni</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1045"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Ottieni successivo</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1046"/>

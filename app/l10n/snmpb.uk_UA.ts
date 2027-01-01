@@ -6080,12 +6080,12 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <location filename="../queryview.cpp" line="1044"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Отримати</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1045"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Отримати наступний</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1046"/>
@@ -6101,7 +6101,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <location filename="../queryview.cpp" line="1049"/>
         <location filename="../queryview.cpp" line="1057"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Встановити…</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1050"/>

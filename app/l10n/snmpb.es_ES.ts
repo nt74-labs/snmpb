@@ -4411,7 +4411,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="34"/>
         <source>Bulk</source>
-        <translation>Bulk</translation>
+        <translation>Masivo</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="35"/>
@@ -4431,7 +4431,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="40"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Establecer…</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="41"/>
@@ -6067,12 +6067,12 @@ Use Añadir para elegir un directorio o escriba la ruta completa (por ejemplo, /
     <message>
         <location filename="../queryview.cpp" line="1044"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Obtener</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1045"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Obtener siguiente</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1046"/>
@@ -6088,7 +6088,7 @@ Use Añadir para elegir un directorio o escriba la ruta completa (por ejemplo, /
         <location filename="../queryview.cpp" line="1049"/>
         <location filename="../queryview.cpp" line="1057"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Establecer…</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1050"/>

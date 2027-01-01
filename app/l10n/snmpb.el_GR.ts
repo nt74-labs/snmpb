@@ -4391,7 +4391,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="28"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Λήψη</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="29"/>
@@ -4401,7 +4401,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="31"/>
         <source>Next</source>
-        <translation>Next</translation>
+        <translation>Επόμενο</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="32"/>
@@ -4411,7 +4411,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="34"/>
         <source>Bulk</source>
-        <translation>Bulk</translation>
+        <translation>Μαζικά</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="35"/>
@@ -4421,7 +4421,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="37"/>
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Περιήγηση</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="38"/>
@@ -4431,7 +4431,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="40"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Ορισμός…</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="41"/>
@@ -6067,12 +6067,12 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <location filename="../queryview.cpp" line="1044"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Λήψη</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1045"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Επόμενο</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1046"/>
@@ -6088,7 +6088,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <location filename="../queryview.cpp" line="1049"/>
         <location filename="../queryview.cpp" line="1057"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Ορισμός…</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1050"/>

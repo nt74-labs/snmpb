@@ -4411,7 +4411,7 @@ Tentar carregar o módulo MIB %2 onde este OID está definido?</translation>
     <message>
         <location filename="../operationbar.cpp" line="34"/>
         <source>Bulk</source>
-        <translation>Bulk</translation>
+        <translation>Em massa</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="35"/>
@@ -6067,12 +6067,12 @@ Utilize Adicionar para escolher um diretório ou escreva o caminho completo (por
     <message>
         <location filename="../queryview.cpp" line="1044"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Obter</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1045"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Obter seguinte</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1046"/>
@@ -6088,7 +6088,7 @@ Utilize Adicionar para escolher um diretório ou escreva o caminho completo (por
         <location filename="../queryview.cpp" line="1049"/>
         <location filename="../queryview.cpp" line="1057"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Definir…</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1050"/>

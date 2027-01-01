@@ -1452,7 +1452,7 @@ En port är ett tal mellan 1 och 65535: SNMP använder 161 för förfrågningar 
     <message>
         <location filename="../agentsimulator.cpp" line="1391"/>
         <source>Stop</source>
-        <translation>Stopp</translation>
+        <translation>Stoppa</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="1401"/>
@@ -4146,7 +4146,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../mibview.cpp" line="487"/>
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Traversera</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="492"/>
@@ -4170,7 +4170,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../mibview.cpp" line="519"/>
         <source>Set…</source>
-        <translation>Sätt…</translation>
+        <translation>Ange…</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="526"/>
@@ -4391,7 +4391,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../operationbar.cpp" line="28"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Hämta</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="29"/>
@@ -4401,7 +4401,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../operationbar.cpp" line="31"/>
         <source>Next</source>
-        <translation>Next</translation>
+        <translation>Nästa</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="32"/>
@@ -4411,7 +4411,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../operationbar.cpp" line="34"/>
         <source>Bulk</source>
-        <translation>Bulk</translation>
+        <translation>Massvis</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="35"/>
@@ -4421,7 +4421,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../operationbar.cpp" line="37"/>
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Traversera</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="38"/>
@@ -4431,7 +4431,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../operationbar.cpp" line="40"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Ange…</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="41"/>
@@ -4451,7 +4451,7 @@ Försök läsa in MIB-modulen %2 där detta OID är definierat?</translation>
     <message>
         <location filename="../operationbar.cpp" line="46"/>
         <source>Stop</source>
-        <translation>Stopp</translation>
+        <translation>Stoppa</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="47"/>

@@ -1452,7 +1452,7 @@ A port is a number between 1 and 65535: SNMP uses 161 for queries and 162 for no
     <message>
         <location filename="../agentsimulator.cpp" line="1391"/>
         <source>Stop</source>
-        <translation>Остановить</translation>
+        <translation>Стоп</translation>
     </message>
     <message>
         <location filename="../agentsimulator.cpp" line="1401"/>
@@ -4165,7 +4165,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location filename="../mibview.cpp" line="492"/>
         <location filename="../mibview.cpp" line="775"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Получить</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="494"/>
@@ -4183,7 +4183,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../mibview.cpp" line="519"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Установить…</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="526"/>
@@ -4226,7 +4226,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location filename="../mibview.cpp" line="501"/>
         <location filename="../mibview.cpp" line="779"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Получить следующий</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="521"/>
@@ -4424,7 +4424,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="34"/>
         <source>Bulk</source>
-        <translation>Bulk</translation>
+        <translation>Пакетно</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="35"/>
@@ -6080,12 +6080,12 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
     <message>
         <location filename="../queryview.cpp" line="1044"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Получить</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1045"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Получить следующий</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1046"/>
@@ -6101,7 +6101,7 @@ Use Add to choose a directory, or write the complete path (for example /usr/shar
         <location filename="../queryview.cpp" line="1049"/>
         <location filename="../queryview.cpp" line="1057"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Установить…</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1050"/>

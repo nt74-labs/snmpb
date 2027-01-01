@@ -4152,7 +4152,7 @@ Tenter de charger le module MIB %2 où cet OID est défini ?</translation>
         <location filename="../mibview.cpp" line="492"/>
         <location filename="../mibview.cpp" line="775"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Obtenir</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="494"/>
@@ -4170,7 +4170,7 @@ Tenter de charger le module MIB %2 où cet OID est défini ?</translation>
     <message>
         <location filename="../mibview.cpp" line="519"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Définir…</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="526"/>
@@ -4213,7 +4213,7 @@ Tenter de charger le module MIB %2 où cet OID est défini ?</translation>
         <location filename="../mibview.cpp" line="501"/>
         <location filename="../mibview.cpp" line="779"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Obtenir suivant</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="521"/>
@@ -4391,7 +4391,7 @@ Tenter de charger le module MIB %2 où cet OID est défini ?</translation>
     <message>
         <location filename="../operationbar.cpp" line="28"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Obtenir</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="29"/>
@@ -4401,7 +4401,7 @@ Tenter de charger le module MIB %2 où cet OID est défini ?</translation>
     <message>
         <location filename="../operationbar.cpp" line="31"/>
         <source>Next</source>
-        <translation>Next</translation>
+        <translation>Suivant</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="32"/>
@@ -4411,7 +4411,7 @@ Tenter de charger le module MIB %2 où cet OID est défini ?</translation>
     <message>
         <location filename="../operationbar.cpp" line="34"/>
         <source>Bulk</source>
-        <translation>Bulk</translation>
+        <translation>En bloc</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="35"/>
@@ -4421,7 +4421,7 @@ Tenter de charger le module MIB %2 où cet OID est défini ?</translation>
     <message>
         <location filename="../operationbar.cpp" line="37"/>
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>Parcours</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="38"/>
@@ -4431,7 +4431,7 @@ Tenter de charger le module MIB %2 où cet OID est défini ?</translation>
     <message>
         <location filename="../operationbar.cpp" line="40"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Définir…</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="41"/>
@@ -6067,12 +6067,12 @@ Utilisez Ajouter pour choisir un répertoire ou saisissez le chemin complet (par
     <message>
         <location filename="../queryview.cpp" line="1044"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>Obtenir</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1045"/>
         <source>Get Next</source>
-        <translation>Get Next</translation>
+        <translation>Obtenir suivant</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1046"/>
@@ -6088,7 +6088,7 @@ Utilisez Ajouter pour choisir un répertoire ou saisissez le chemin complet (par
         <location filename="../queryview.cpp" line="1049"/>
         <location filename="../queryview.cpp" line="1057"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>Définir…</translation>
     </message>
     <message>
         <location filename="../queryview.cpp" line="1050"/>

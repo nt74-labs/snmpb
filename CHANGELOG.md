@@ -40,6 +40,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   exist (status 2, varbind 1)" instead of "agent error-status 2 (index 1)".
   The same word table the GUI status lines quote, with the numbers kept for
   scripts and log searching.
+- The operation verbs are now translated consistently in all nine locale
+  catalogs. Get, Next, Bulk, Walk, Set and Stop previously appeared in
+  English in some contexts of a locale while other contexts of the same
+  locale were translated (French and Italian carried English buttons,
+  Russian mixed one translated Get with two English ones, the Swedish
+  and Greek operation bars switched language mid-row). Each locale now
+  uses a single translation per verb across the operation bar, the tree
+  menu and the context menu.
 - `getbulk` with `--version 1` is rejected at the argument layer with the
   remedy in the message ("SNMPv1 has no GETBULK") instead of a mid-request
   engine failure.

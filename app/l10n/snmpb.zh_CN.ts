@@ -4200,7 +4200,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
         <location filename="../mibview.cpp" line="501"/>
         <location filename="../mibview.cpp" line="779"/>
         <source>Get Next</source>
-        <translation>获取下一个</translation>
+        <translation>获取下一项</translation>
     </message>
     <message>
         <location filename="../mibview.cpp" line="521"/>
@@ -4378,7 +4378,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="28"/>
         <source>Get</source>
-        <translation>Get</translation>
+        <translation>获取</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="29"/>
@@ -4388,7 +4388,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="31"/>
         <source>Next</source>
-        <translation>Next</translation>
+        <translation>下一个</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="32"/>
@@ -4398,7 +4398,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="34"/>
         <source>Bulk</source>
-        <translation>Bulk</translation>
+        <translation>批量</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="35"/>
@@ -4408,7 +4408,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="37"/>
         <source>Walk</source>
-        <translation>Walk</translation>
+        <translation>遍历</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="38"/>
@@ -4418,7 +4418,7 @@ Attempt to load MIB module %2 where this OID is defined?</source>
     <message>
         <location filename="../operationbar.cpp" line="40"/>
         <source>Set…</source>
-        <translation>Set…</translation>
+        <translation>设置…</translation>
     </message>
     <message>
         <location filename="../operationbar.cpp" line="41"/>
