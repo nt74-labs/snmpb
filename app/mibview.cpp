@@ -344,27 +344,16 @@ start_find:
 
 void BasicMibView::SelectFromOid(const QString& oid)
 {
-    QTreeWidgetItem *start = nullptr, *cur = nullptr;
-
-    // Determine begin of tree 
-    start = itemFromIndex(model()->index(0, 0, QModelIndex()));
- 
-    // Create iterator
-    QTreeWidgetItemIterator it( start );
-
-    // Loop thru tree items and break if item is found
-    while ( (cur = *it++) != nullptr)
-    {
-        MibNode* mn = static_cast<MibNode*>(cur);
-        if ((mn->GetOid() == oid) ||
-            (oid.startsWith(mn->GetOid()) && 
-             (mn->GetKind() == MibType::Column)))
-        {
-            // Found item
-            setCurrentItem(cur);
-            break;
-        }
-    }
+    // Select the item that OWNS the OID. GoToOid is the owning-node
+    // lookup: it normalizes the input, picks the deepest node whose OID
+    // is a true arc prefix of the seed -- instance suffixes on either
+    // side count for nothing -- and selects it expanded and visible.
+    // The local string-prefix walk this replaced failed both ways: every
+    // OID under the root string-prefixes the root, so a Column-qualified
+    // seed selected the root; and a scalar instance seed (the Set opened
+    // from a result row names node.0) matched nothing at all, leaving
+    // the operation dialog without a tree selection.
+    GoToOid(oid);
 }
 
 void BasicMibView::SelectAndRevealFromOid(const QString& oid)
