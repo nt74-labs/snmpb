@@ -14,8 +14,9 @@
       builds from the tag.
 - [ ] `ctest` green, including the integration suite
 - [ ] no new compiler warnings with `SNMPB_WARNINGS_AS_ERRORS=ON`
-- [ ] manual smoke test: launch, load IF-MIB, walk `system`, open a table,
-      receive a trap
+- [ ] the pre-release final audit (docs/pre-release-audit.md) has been run
+      on the artifacts this tag produced, per platform, with every section
+      PASS or N-A in the closeout notes
 - [ ] macOS signing secrets are present on the GitHub repository (see
       "Signing configuration"); the workflow fails without them
 - [ ] `docs/code-signing-policy.md` describes the signing state truthfully
