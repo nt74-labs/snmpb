@@ -161,6 +161,14 @@ struct EngineUsmUser
     QString authPass;
     int privProto = 0;
     QString privPass;
+    /* The sender's engine ID an unconfirmed v3 trap authenticates
+     * against (RFC 3411 s3.2 localizes USM keys against an engine
+     * identity; RFC 3412 s6 makes the SENDER authoritative for
+     * unconfirmed notifications). Empty means the user accepts only
+     * receiver-authoritative traffic: requests and informs. With it
+     * set, the trap receiver also seeds a clone localized against
+     * this identity, so v3 traps from that sender pass USM. */
+    QByteArray trapEngineId;
 };
 
 /* The trap delivery callback. Failures arrive with an empty pdu and

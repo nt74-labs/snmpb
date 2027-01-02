@@ -35,6 +35,12 @@ public:
     void SetPrivPass();
     QString GetPrivPass();
     void SetSecurity(int aprot, QString apass, int pprot, QString ppass);
+    // The optional trap-sender engine binding; an empty string clears
+    // it. The line edit speaks "0x<hex>", the state holds raw bytes.
+    void SetTrapEngineId(const QString &text);
+    QString GetTrapEngineId() const;
+    QByteArray GetTrapEngineIdBytes() const;
+    void SetTrapEngineIdBytes(const QByteArray &bytes);
 
 protected:
     Ui_USMProfile *up;
@@ -46,6 +52,7 @@ protected:
     QString authpass;
     int privproto;
     QString privpass;
+    QByteArray trapengineid;
 };
 
 // The USM user fields the dialog can change, copied before it opens. A
@@ -58,6 +65,10 @@ struct USMProfileState
     QString authpass;
     int privproto = 0;
     QString privpass;
+    // Raw bytes of the sender engine ID (no 0x prefix). Empty: the
+    // user has no trap-sender binding and works for requests and
+    // informs only.
+    QByteArray trapEngineId;
 };
 
 class USMProfileManager: public QObject
@@ -102,6 +113,7 @@ protected slots:
     void SetAuthPass();
     void SetPrivProto();
     void SetPrivPass();
+    void SetTrapEngineId();
     void SelectedUSMProfile( QTreeWidgetItem * item, QTreeWidgetItem * old);
     void USMSecNameChange(QTreeWidgetItem * item, int column);
     void Add();

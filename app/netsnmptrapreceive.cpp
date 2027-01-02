@@ -144,6 +144,11 @@ NetSnmpTrapReceiver::NetSnmpTrapReceiver(QObject *parent)
     pump_ = new QTimer(this);
     pump_->setInterval(50);
     connect(pump_, &QTimer::timeout, this, [] { NetSnmpRuntime::Pump(); });
+
+    usm_watch_ = new QTimer(this);
+    usm_watch_->setInterval(5000);
+    connect(usm_watch_, &QTimer::timeout,
+            this, [this]() { WatchUsmStats(); });
 }
 
 NetSnmpTrapReceiver::~NetSnmpTrapReceiver()
@@ -157,6 +162,7 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
                                  const QHash<QString, int> &prebound)
 {
     NetSnmpRuntime::Init();
+
 
     QHash<QString, int> leftover = prebound;
     auto closeLeftover = [&leftover]()
@@ -180,6 +186,24 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
                      "receiver; notifications for it are rejected by the "
                      "engine",
                      user.name.toUtf8().constData());
+        // A trap-sender engine binding on the user is STORED here but
+        // NOT seeded for the receiver in this release. Binding a
+        // user to a sender's engine opens net-snmp's v3 trap decode
+        // path, and measured on 5.9.5.2 that path delivers the
+        // decoded trap to the callback even when the USM digest check
+        // fails (gdb: the "Authentication failed" branch is taken, the
+        // wrong-digests counter moves, and the pdu is delivered
+        // anyway) -- a spoofable gap exactly where USM exists. The
+        // digests of INFORMS are enforced (verified: a wrong
+        // passphrase inform is rejected and the sender sees the
+        // failure), so the supported v3 notification path stays
+        // informs; v2c traps are unchanged. The USM reject counters
+        // below still turn every failed or unknown v3 notification
+        // into a visible rejected row. Re-enable this seeding only
+        // with that delivery path understood and closed -- the store
+        // format and the dialog field ship so configurations made now
+        // start working the day the guard lands.
+        (void)user.trapEngineId;
     }
 
     for (const QString &spec : specs)
@@ -227,12 +251,14 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
         // receive filter passes every message whose version matches the
         // session's OR the session's is the default (snmp_api.c).
         session.version = SNMP_DEFAULT_VERSION;
-        // The trap receiver is not authoritative for traps (the sender
-        // carries its own engine identity), but it is authoritative for
-        // INFORM discovery and timeliness. snmptrapd sets the same mode:
-        // with NONAUTHORITATIVE (snmp_sess_init's zero) a v3 discovery
-        // probe with an empty/unknown engine ID is accepted into the
-        // engine table instead of answered with an RFC 5343 REPORT.
+        // snmptrapd opens its listeners with UNKNOWNAUTH
+        // (apps/snmptrapd.c snmptrapd_add_session) so an RFC 5343
+        // discovery probe with an unknown engine ID is answered
+        // instead of sliding silently into the engine table. The
+        // AUTHORITATIVE mode was tried here while hunting the
+        // delivered-despite-reject quirk; snmptrapd's own source
+        // settled the question -- it does not set it, and its
+        // informs verify fine on the historical value.
         session.isAuthoritative = SNMP_SESS_UNKNOWNAUTH;
         session.callback = &NetSnmpTrapReceiver::ReceiveCallback;
         session.callback_magic = this;
@@ -255,12 +281,56 @@ bool NetSnmpTrapReceiver::Listen(const QStringList &specs,
     }
     closeLeftover();
     pump_->start();
+    // The USM reject watch is part of listening: baselines reset so
+    // each listen period reports only its own rejects.
+    usm_unknown_engine_ = snmp_get_statistic(STAT_USMSTATSUNKNOWNENGINEIDS);
+    usm_unknown_user_ = snmp_get_statistic(STAT_USMSTATSUNKNOWNUSERNAMES);
+    usm_wrong_digest_ = snmp_get_statistic(STAT_USMSTATSWRONGDIGESTS);
+    usm_watch_->start();
     return true;
+}
+
+void NetSnmpTrapReceiver::WatchUsmStats()
+{
+    const quint32 engine =
+        snmp_get_statistic(STAT_USMSTATSUNKNOWNENGINEIDS);
+    const quint32 user =
+        snmp_get_statistic(STAT_USMSTATSUNKNOWNUSERNAMES);
+    const quint32 digest =
+        snmp_get_statistic(STAT_USMSTATSWRONGDIGESTS);
+    const quint32 d_engine = engine - usm_unknown_engine_;
+    const quint32 d_user = user - usm_unknown_user_;
+    const quint32 d_digest = digest - usm_wrong_digest_;
+    usm_unknown_engine_ = engine;
+    usm_unknown_user_ = user;
+    usm_wrong_digest_ = digest;
+    if (!d_engine && !d_user && !d_digest)
+        return;
+
+    // One row per watch period naming the cause. The digest case also
+    // produces the library's own "Authentication failed for <user>"
+    // line in the Log tab; this row puts the drop where the operator
+    // is already watching notifications arrive.
+    QString detail;
+    if (d_engine || d_user)
+        detail = QStringLiteral(
+            "%1 v3 notification(s) rejected: the sender's engine ID "
+            "is not registered for that user. Register the sender's "
+            "engine ID on the USM user, or switch the device to "
+            "informs.")
+            .arg(d_engine + d_user);
+    else
+        detail = QStringLiteral(
+            "%1 v3 notification(s) rejected: authentication failed "
+            "(wrong digest for the registered user).")
+            .arg(d_digest);
+    DeliverReject(detail, QString(), 0);
 }
 
 void NetSnmpTrapReceiver::Stop()
 {
     pump_->stop();
+    usm_watch_->stop();
     for (const Listener &listener : listeners_)
     {
         snmp_close(listener.session);

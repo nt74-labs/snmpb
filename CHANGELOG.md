@@ -39,6 +39,16 @@ versioning follows [Semantic Versioning](https://semver.org/).
   resolve through the owning-node lookup, with the tree expanded to
   the selection.
 
+- v3 notifications that fail USM verification are no longer silent.
+  The trap receiver watches net-snmp's own reject counters (unknown
+  engine, unknown user, wrong digest) and turns drops into a visible
+  "Rejected" row naming the cause, and the library's
+  "Authentication failed for <user>" line now lands in the Log tab.
+  An operator who wonders why a device's notifications never appear
+  can now see that they arrive and are being refused, and why. This
+  is diagnostic only: a failed message was and still is never
+  delivered.
+
 ### Added
 
 - The MIB Library now warns when a loaded module registers a symbol at an

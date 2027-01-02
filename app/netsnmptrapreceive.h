@@ -54,6 +54,9 @@ public:
                 const QHash<QString, int> &prebound = QHash<QString, int>());
     void Stop();
     bool IsRunning() const;
+    // Turns net-snmp's USM reject counters into rejected trap rows;
+    // called by the usm_watch_ timer while listening.
+    void WatchUsmStats();
     /* The bound listeners, comma-joined ("udp:162, udp6:162"). */
     QString Describe() const;
     /* The ports actually bound, in spec order (an ephemeral "udp:0"
@@ -97,6 +100,16 @@ private:
     void *trap_cbdata_ = nullptr;
     RememberedInform remembered_;
     QTimer *pump_;
+    // v3 USM rejects happen inside net-snmp's decode, before any
+    // callback: only the library's own counters see them. A slow
+    // timer reads those counters and turns a delta into a rejected
+    // row, so an operator sees that notifications are being dropped
+    // and why (unknown engine, unknown user, wrong digest) instead
+    // of silence.
+    QTimer *usm_watch_ = nullptr;
+    quint32 usm_unknown_engine_ = 0;
+    quint32 usm_unknown_user_ = 0;
+    quint32 usm_wrong_digest_ = 0;
 };
 
 }  // namespace SnmpB

@@ -336,6 +336,12 @@ public:
     virtual void SetErrorHandler(ErrorHandler handler) = 0;
 
     virtual void SetErrorLevel(MibErrorLevel level) = 0;
+    // Runtime (non-MIB-loading) sink for net-snmp's rare snmp_log
+    // warning-and-worse output -- the trap receiver's silent v3 USM
+    // drops are the subclass that needs a surface. Empty discards,
+    // the historical behavior.
+    virtual void SetRuntimeLogHandler(
+        std::function<void(const QString &)> handler) = 0;
 
     // Read a module by name or by file name. Returns the module name, or an
     // empty string on failure.

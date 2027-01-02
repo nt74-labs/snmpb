@@ -37,7 +37,20 @@ if (-not (Test-Path $vcvars))              { throw "MSVC environment not found: 
 if (-not (Test-Path "$qtRoot\bin"))        { throw "Qt not found: $qtRoot" }
 if (-not (Test-Path "$snmpRoot\bin"))      { throw "net-snmp not found: $snmpRoot" }
 if (-not (Test-Path "$depsPref\lib"))      { throw "dependency prefix not found: $depsPref" }
-if (-not (Test-Path $pyExe))               { throw "Python 3 not found: $pyExe" }
+if (-not (Test-Path $pyExe)) {
+    # A missing build-host dependency is a broken host, and the job's
+    # own filesystem view is the first thing its diagnosis needs:
+    # dump it once, then fail loudly.
+    Write-Output "diag: user=$([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) computer=$env:COMPUTERNAME"
+    Write-Output "diag: C:\ content:"
+    Get-ChildItem C:\ -ErrorAction SilentlyContinue |
+        ForEach-Object { Write-Output "  $($_.Name) [$($_.LinkType)]" }
+    Write-Output "diag: Test-Path C:\Python312 = $(Test-Path C:\Python312)"
+    Write-Output "diag: C:\Python312 content:"
+    Get-ChildItem C:\Python312 -ErrorAction SilentlyContinue |
+        Select-Object -First 5 | ForEach-Object { Write-Output "  $($_.Name)" }
+    throw "Python 3 not found: $pyExe"
+}
 
 # Import the MSVC environment into this shell: cmd prints it after the call.
 cmd /c "`"$vcvars`" >nul && set" | ForEach-Object {

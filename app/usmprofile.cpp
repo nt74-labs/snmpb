@@ -82,6 +82,17 @@ QVector<USMProfileState> ReadUsers(const QString &path)
     }
 }
 
+
+// The optional seventh store line a user record may carry: the
+// trap-sender engine binding. "-" means none; "0x" plus hex bytes is
+// the sender's engine ID. Bare-hex name lines can never match either
+// shape, so a seven-line file and a six-line file are told apart
+// without a version marker.
+bool IsBindingLine(const QString &line)
+{
+    const QString t = line.trimmed();
+    return t == QLatin1String("-") || t.startsWith(QLatin1String("0x"));
+}
 QVector<USMProfileState> ReadStoreUsers(const QString &path)
 {
     QVector<USMProfileState> states;
@@ -103,7 +114,26 @@ QVector<USMProfileState> ReadStoreUsers(const QString &path)
         state.privproto = kStorePrivIds.indexOf(lines.at(i + 5).trimmed());
         state.privpass = QString::fromUtf8(HexDecode(lines.at(i + 3)));
         if (state.authproto < 0 || state.privproto < 0)
-            continue;   // a record the parse cannot honor is skipped
+        {
+            // A record the parse cannot honor is skipped -- including
+            // its optional binding line, if the writer that produced
+            // it was this version.
+            i += (i + 6 < lines.size() && IsBindingLine(lines.at(i + 6)))
+                ? 1 : 0;
+            continue;
+        }
+        // The optional seventh line: "-" (no binding) or "0x<hex>".
+        // Older files stop at six lines per record; the next line then
+        // belongs to the next record and never starts with "0x" or
+        // equals "-", because name lines are bare hex.
+        if (i + 6 < lines.size() && IsBindingLine(lines.at(i + 6)))
+        {
+            const QString binding = lines.at(i + 6).trimmed();
+            if (binding != QLatin1String("-"))
+                state.trapEngineId = QByteArray::fromHex(
+                    binding.mid(2).toLatin1());
+            i += 1;
+        }
         states.append(state);
     }
     return states;
@@ -118,12 +148,21 @@ bool WriteStoreUsers(const QString &path,
     QTextStream stream(&file);
     for (const USMProfileState &state : states)
     {
+        // The seventh line is the trap-sender engine binding: "-" for
+        // none, "0x" plus hex bytes for the sender's engine ID. The
+        // "0x" prefix is what ReadStoreUsers keys on -- name lines are
+        // bare hex and can never match it.
+        const QString binding = state.trapEngineId.isEmpty()
+            ? QStringLiteral("-")
+            : QStringLiteral("0x") +
+                  QString::fromLatin1(state.trapEngineId.toHex());
         stream << state.name.toUtf8().toHex() << "\n"
                << state.name.toUtf8().toHex() << "\n"
                << state.authpass.toUtf8().toHex() << "\n"
                << state.privpass.toUtf8().toHex() << "\n"
                << kStoreAuthIds.value(state.authproto) << "\n"
-               << kStorePrivIds.value(state.privproto) << "\n";
+               << kStorePrivIds.value(state.privproto) << "\n"
+               << binding << "\n";
     }
     return true;
 }
@@ -200,6 +239,8 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
             this, &USMProfileManager::SetPrivProto);
     connect(up.PrivPass, &QLineEdit::editingFinished,
             this, &USMProfileManager::SetPrivPass);
+    connect(up.TrapEngineId, &QLineEdit::editingFinished,
+            this, &USMProfileManager::SetTrapEngineId);
 
     // Loop & load all stored USM profiles. The store's records are the
     // source of truth (stage 6a-4): the dialog reads the same
@@ -218,6 +259,7 @@ USMProfileManager::USMProfileManager(Snmpb *snmpb)
         // decode here is the write's mirror.
         newuser->SetSecurity(state.authproto, state.authpass,
                              state.privproto, state.privpass);
+        newuser->SetTrapEngineIdBytes(state.trapEngineId);
         users.append(newuser);
         numusers++;
     }
@@ -400,6 +442,9 @@ QVector<USMProfileState> USMProfileManager::SnapshotUsers() const
         state.authpass = user->GetAuthPass();
         state.privproto = user->GetPrivProto();
         state.privpass = user->GetPrivPass();
+        // Raw bytes: the state is the store's shape, so the dialog's
+        // "0x" text form never leaks in here.
+        state.trapEngineId = user->GetTrapEngineIdBytes();
         states.append(state);
     }
 
@@ -423,6 +468,7 @@ void USMProfileManager::RestoreUsers(const QVector<USMProfileState> &states,
             user->SetSecurity(state.authproto, state.authpass,
                               state.privproto, state.privpass);
             user->SetName(state.name);
+            user->SetTrapEngineIdBytes(state.trapEngineId);
             users.append(user);
         }
     }
@@ -473,6 +519,12 @@ void USMProfileManager::SetPrivPass()
 {
     if (currentprofile)
         currentprofile->SetPrivPass();
+}
+
+void USMProfileManager::SetTrapEngineId()
+{
+    if (currentprofile)
+        currentprofile->SetTrapEngineId(up.TrapEngineId->text());
 }
 
 void USMProfileManager::ContextMenu ( const QPoint &pos )
@@ -603,7 +655,11 @@ int USMProfile::SelectUSMProfile(QTreeWidgetItem * item)
         up->AuthPass->setText(authpass);
         up->PrivProtocol->setCurrentIndex(PrivUiIndexForProto(privproto));
         up->PrivPass->setText(privpass);
-
+        up->TrapEngineId->setText(
+            trapengineid.isEmpty()
+                ? QString()
+                : QStringLiteral("0x") +
+                      QString::fromLatin1(trapengineid.toHex()));
         return 1;
     }
 
@@ -711,5 +767,55 @@ void USMProfile::SetSecurity(int aprot, QString apass, int pprot, QString ppass)
     authpass = apass;
     privproto = pprot;
     privpass = ppass;
+}
+
+// The trap-sender engine binding dialog form: "0x" plus hex bytes, or
+// empty. RFC 3411 s3.2.1 caps an engine ID at 128 octets. A violation
+// reverts the field to the value in force -- the same contract SetPass
+// applies to passphrases.
+void USMProfile::SetTrapEngineId(const QString &text)
+{
+    const QString t = text.trimmed().toLower();
+    if (t.isEmpty())
+    {
+        trapengineid.clear();
+        up->TrapEngineId->setText(QString());
+        return;
+    }
+    const bool reject = !t.startsWith(QLatin1String("0x")) ||
+                        t.size() < 3 || t.size() > 2 + 2 * 128;
+    const QByteArray bytes =
+        reject ? QByteArray()
+               : QByteArray::fromHex(t.mid(2).toLatin1());
+    if (reject || bytes.isEmpty() || bytes.size() > 128)
+    {
+        up->TrapEngineId->setText(
+            trapengineid.isEmpty()
+                ? QString()
+                : QStringLiteral("0x") +
+                      QString::fromLatin1(trapengineid.toHex()));
+        return;
+    }
+    trapengineid = bytes;
+    // Canonical lowercase hex, so the stored and shown forms agree.
+    up->TrapEngineId->setText(
+        QStringLiteral("0x") + QString::fromLatin1(bytes.toHex()));
+}
+
+QString USMProfile::GetTrapEngineId() const
+{
+    return trapengineid.isEmpty()
+        ? QString()
+        : QStringLiteral("0x") + QString::fromLatin1(trapengineid.toHex());
+}
+
+QByteArray USMProfile::GetTrapEngineIdBytes() const
+{
+    return trapengineid;
+}
+
+void USMProfile::SetTrapEngineIdBytes(const QByteArray &bytes)
+{
+    trapengineid = bytes;
 }
 

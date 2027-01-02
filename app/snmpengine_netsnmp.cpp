@@ -879,6 +879,17 @@ bool NetSnmpEngine::BootCounterSave(const QString &path,
     return true;
 }
 
+
+/* The optional seventh store line a user record may carry: the
+ * trap-sender engine binding. "-" is none; "0x" plus hex bytes is
+ * the sender's engine ID. Bare-hex name lines never match either
+ * shape, so seven-line and six-line records coexist without a
+ * version marker. */
+static bool IsUserBindingLine(const QString &line)
+{
+    const QString t = line.trimmed();
+    return t == QLatin1String("-") || t.startsWith(QLatin1String("0x"));
+}
 bool NetSnmpEngine::SeedUsers(const QString &path, QString *error)
 {
     /* The stored user file is the snmp++ USM name table's format (the
@@ -926,6 +937,10 @@ bool NetSnmpEngine::SeedUsers(const QString &path, QString *error)
         if (authProto < 0 || privProto < 0)
         {
             failures++;
+            // Skip this record's optional binding line too, if the
+            // writer that produced it was this version.
+            i += (i + 6 < lines.size() && IsUserBindingLine(lines.at(i + 6)))
+                ? 1 : 0;
             continue;
         }
         EngineUsmUser user;
@@ -934,6 +949,19 @@ bool NetSnmpEngine::SeedUsers(const QString &path, QString *error)
         user.authPass = QString::fromUtf8(authPass);
         user.privProto = privProto;
         user.privPass = QString::fromUtf8(privPass);
+        // The optional seventh line mirrors the profile store's
+        // format: "-" (no trap-sender binding) or "0x<hex>" (the
+        // sender's engine ID an unconfirmed v3 trap authenticates
+        // against). Six-line records from older writers parse
+        // unchanged: name lines are bare hex and never match.
+        if (i + 6 < lines.size() && IsUserBindingLine(lines.at(i + 6)))
+        {
+            const QString binding = lines.at(i + 6).trimmed();
+            if (binding != QLatin1String("-"))
+                user.trapEngineId =
+                    QByteArray::fromHex(binding.mid(2).toLatin1());
+            i += 1;
+        }
         parsed.append(user);
     }
 

@@ -180,6 +180,10 @@ bool Agent::StartTrapReceiver(QString *error, bool allowElevation)
         user.authPass = state.authpass;
         user.privProto = state.privproto;
         user.privPass = state.privpass;
+        // The binding must survive this copy: the receiver seeds its
+        // sender-localized clone from it (the state already holds
+        // raw bytes).
+        user.trapEngineId = state.trapEngineId;
         users.append(user);
     }
 

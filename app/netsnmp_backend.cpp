@@ -1064,6 +1064,12 @@ public:
         handler_ = std::move(handler);
     }
 
+    void SetRuntimeLogHandler(
+        std::function<void(const QString &)> handler) override
+    {
+        runtime_log_ = std::move(handler);
+    }
+
     void SetErrorLevel(MibErrorLevel level) override
     {
         level_ = level;
@@ -1569,9 +1575,25 @@ private:
 
     void OnLog(int priority, const char *message)
     {
-        // Only MIB parsing is interesting here; anything else net-snmp logs in
-        // this process would be noise from a library we do not use for I/O.
-        if (!loading_ || !handler_ || !message)
+        if (!message)
+            return;
+
+        // Outside MIB loading, net-snmp still speaks: rare but real
+        // events where nothing else in the UI explains them. The one
+        // that matters is the trap receiver dropping an authenticated
+        // v3 notification -- net-snmp logs the digest mismatch as
+        // "Authentication failed for <user>" (snmpusm.c) and nothing
+        // reaches the trap callback for it. Route warning-and-worse to
+        // the runtime sink; the request engine's own statuses never use
+        // snmp_log, so this stays quiet in normal traffic.
+        if (!loading_)
+        {
+            if (priority <= LOG_WARNING && runtime_log_)
+                runtime_log_(QString::fromUtf8(message).trimmed());
+            return;
+        }
+
+        if (!handler_)
             return;
 
         MibError error;
@@ -1932,6 +1954,7 @@ private:
     bool loading_ = false;
 
     bool reportedError_ = false;
+    std::function<void(const QString &)> runtime_log_;
     QString loadingPath_;
     QString loadingParsePath_;
     QHash<QString, QString> path_aliases_;

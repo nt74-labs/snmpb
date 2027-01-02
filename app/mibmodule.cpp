@@ -28,6 +28,11 @@ MibModule::MibModule(Snmpb *snmpb)
             s->MainUI()->LogOutput, &QPlainTextEdit::appendPlainText);
     connect(this, &MibModule::StopAgentTimer,
             s->AgentObj(), &Agent::StopTimer);
+    // Runtime net-snmp events -- the trap receiver's silent v3 USM
+    // rejects ("Authentication failed for <user>" from the library)
+    // land in the Log tab beside the load-time ones.
+    Mib()->SetRuntimeLogHandler(
+        [this](const QString &line) { emit LogError(line); });
 
     InitLib(0);
     // Settings only: the constructor runs before the main window is shown,
