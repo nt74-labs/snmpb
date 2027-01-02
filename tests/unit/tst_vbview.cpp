@@ -48,6 +48,7 @@ private slots:
     void initTestCase();
     void nodeFromOidResolvesLoadedModules();
     void nodeFromOidResolvesToAncestor();
+    void instantiatedOidGuardsTheInstanceSuffix();
     void octetStringRendersThroughTheMibType();
     void ipAddressRendersAsDottedQuad();
     void timeTicksRendersAsADuration();
@@ -102,6 +103,38 @@ void TestVbView::nodeFromOidResolvesToAncestor()
              QStringLiteral(".99999.1.1"));
 }
 
+void TestVbView::instantiatedOidGuardsTheInstanceSuffix()
+{
+    // The scalar instance rule every request builder shares. A bare
+    // scalar node gains ".0" (RFC 2578 s7.1.13). An instance seed --
+    // what a Set taken from a result row carries -- must pass through
+    // verbatim: the Set dialog used to append the instance
+    // unconditionally and sent sysName.0.0, which agents reject with a
+    // confusing notWritable (a device was reported answering exactly
+    // that when its reset scalar was Set from a result table row).
+    const MibNodeInfo *node =
+        VbNodeFromOid(QStringLiteral("1.3.6.1.2.1.1.5"));
+    QVERIFY2(node != nullptr, "sysName must resolve once SNMPv2-MIB is loaded");
+    QCOMPARE(node->Kind(), MibKind::Scalar);
+
+    // A bare node seed gains the instance.
+    QCOMPARE(MibInstantiatedOid(node, QStringLiteral("1.3.6.1.2.1.1.5")),
+             QStringLiteral("1.3.6.1.2.1.1.5.0"));
+
+    // THE REGRESSION: an instance seed passes through verbatim instead
+    // of gaining a second ".0".
+    QCOMPARE(MibInstantiatedOid(node, QStringLiteral("1.3.6.1.2.1.1.5.0")),
+             QStringLiteral("1.3.6.1.2.1.1.5.0"));
+
+    // Non-scalars and unknown nodes pass through untouched.
+    QCOMPARE(MibInstantiatedOid(nullptr, QStringLiteral("1.3.6.1.2.1.1.5")),
+             QStringLiteral("1.3.6.1.2.1.1.5"));
+    const MibNodeInfo *group = VbNodeFromOid(QStringLiteral("1.3.6.1.2.1.1"));
+    QVERIFY(group);
+    QCOMPARE(MibInstantiatedOid(group, QStringLiteral("1.3.6.1.2.1.1")),
+             QStringLiteral("1.3.6.1.2.1.1"));
+}
+
 void TestVbView::octetStringRendersThroughTheMibType()
 {
     const MibNodeInfo *node =
@@ -111,10 +144,10 @@ void TestVbView::octetStringRendersThroughTheMibType()
     SnmpB::EngineVb vb;
     vb.oid = QStringLiteral("1.3.6.1.2.1.1.5.0");
     vb.syntax = SyntaxTags::Octets;
-    vb.bytes = "DESKTOP-4COR2U9";
+    vb.bytes = "RECEIVER-RX-01";
 
     const ValueFormatting::View view = VbValueView(node, vb);
-    QCOMPARE(view.pretty, QStringLiteral("DESKTOP-4COR2U9"));
+    QCOMPARE(view.pretty, QStringLiteral("RECEIVER-RX-01"));
 }
 
 void TestVbView::ipAddressRendersAsDottedQuad()

@@ -869,7 +869,14 @@ Agent::SingleResult Agent::SingleGet(const SnmpB::EngineTarget &target,
     SnmpB::EnginePdu request;
     request.type = SnmpB::EnginePduType::Get;
     SnmpB::EngineVb request_vb;
-    request_vb.oid = oid;
+    // The shared scalar-instance rule, not a verbatim relay: this path is
+    // the silent background consumers (poll ticks, watch refreshes), whose
+    // seed OIDs come from stored definitions rather than a dialog the user
+    // can correct when the agent complains. A poll or watch named with the
+    // bare scalar node used to send the node verbatim and record a
+    // noSuchName every tick; it now names the instance, and an explicit
+    // instance seed still passes through untouched.
+    request_vb.oid = MibInstantiatedOid(MibNodeForOid(oid), oid);
     request.vbs.push_back(request_vb);
 
     SnmpB::EnginePdu response;
@@ -2062,12 +2069,7 @@ void Agent::SendRequest(const QString &oid,
     // the OID verbatim: a node is a legal seed for all three.
     QString request_oid = oid;
     if (op == SnmpOp::Get)
-    {
-        const MibNodeInfo *node = GetNodeFromOid(oid);
-        if (node && node->Kind() == MibKind::Scalar &&
-            MibInstanceSuffix(node, oid).isEmpty())
-            request_oid = oid + QStringLiteral(".0");
-    }
+        request_oid = MibInstantiatedOid(GetNodeFromOid(oid), oid);
 
     // The explicit-varbind forms (Set Value, Multiple Varbinds) name
     // their own OIDs: the empty `oid` is not a request OID, so validate

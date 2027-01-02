@@ -19,6 +19,26 @@ versioning follows [Semantic Versioning](https://semver.org/).
   0..4294967295 range for Unsigned32, Gauge32/UInteger32 and OCTET STRING
   SIZE constraints. Integer family ranges keep their sign.
 
+- A SET seeded from a result table row -- or from the row's detail
+  window -- named the instance (node.0), and the Set dialog appended a
+  second ".0" and sent node.0.0 to the agent. Agents answer a bogus
+  instance in surprising ways (one receiver answers notWritable, which
+  reads like a permissions problem), so the failure looked unrelated.
+  Every request builder now carries one shared instance rule: a bare
+  scalar gains its ".0", an instance seed passes through verbatim.
+  This covers the Set dialog, the Get path, the set command, and the
+  silent background paths -- poll ticks and watch refreshes -- which
+  previously sent their stored OIDs verbatim and recorded a
+  noSuchName every tick when the poll was named with the bare node.
+- The MIB selection dialogs now select the owning tree node for every
+  seed shape. The old tree lookup matched string prefixes and failed
+  two ways: a table-column seed selected the root (its OID prefixes
+  everything), and a scalar instance seed selected nothing at all --
+  which is why a Set opened from a result row looked different from
+  the Set opened from the tree. Dialog seeds and the goto field now
+  resolve through the owning-node lookup, with the tree expanded to
+  the selection.
+
 ### Added
 
 - The MIB Library now warns when a loaded module registers a symbol at an

@@ -646,13 +646,11 @@ bool MibSelection::run(const QString& init_oid, int init_syntax, const QString& 
     // Show the gui to the user. If OK is pressed, construct and send the packet
     if (dprompt->exec())
     {
-        QString tmpoid;
-        if (node && (node->Kind() == MibKind::Scalar))
-            tmpoid = result_oid + ".0";
-        else
-            tmpoid = result_oid;
-
-        evb.oid = tmpoid;
+        // One rule for the appended instance, shared with the Get path:
+        // a scalar seed without an instance gains ".0"; a seed that
+        // already names the instance (a Set taken from a result row)
+        // passes through verbatim instead of becoming node.0.0.
+        evb.oid = MibInstantiatedOid(node, result_oid);
 
         status = true;
     }
@@ -674,12 +672,7 @@ void MibSelection::bgrun(const QString& oid)
     evb = SnmpB::EngineVb();
     OKButtonPressed();
 
-    QString tmpoid;
-    if (node && (node->Kind() == MibKind::Scalar))
-        tmpoid = result_oid + ".0";
-    else
-        tmpoid = result_oid;
-
-    evb.oid = tmpoid;
+    // Same shared instance rule as the exec() path above.
+    evb.oid = MibInstantiatedOid(node, result_oid);
 }
 

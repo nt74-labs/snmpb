@@ -1065,15 +1065,20 @@ int RunSnmpCli(const QStringList &args)
             return UsageError(QStringLiteral("unknown OID: %1").arg(oid));
         oid = resolved;
     }
-    if (opts.command == QLatin1String("get") && mibsLoaded)
+    // The scalar instance rule, shared with the GUI request builders: a
+    // scalar named without its instance is instantiated to node.0 for
+    // get AND set. An explicit-instance set must never gain a second
+    // ".0" (a Set-from-row once sent node.0.0 and the agent answered a
+    // misleading notWritable); and a bare-node scalar set used to reach
+    // the agent untranslated, where a lax device stores the value on
+    // the node position instead of rejecting it. Table columns and
+    // other seeds pass through verbatim: their instance is the
+    // caller's to name.
+    if ((opts.command == QLatin1String("get") ||
+         opts.command == QLatin1String("set")) && mibsLoaded)
     {
         for (QString &oid : opts.oids)
-        {
-            const MibNodeInfo *node = MibNodeForOid(oid);
-            if (node && node->Kind() == MibKind::Scalar &&
-                MibInstanceSuffix(node, oid).isEmpty())
-                oid += QStringLiteral(".0");
-        }
+            oid = MibInstantiatedOid(MibNodeForOid(oid), oid);
     }
 
 

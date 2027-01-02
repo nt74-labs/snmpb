@@ -410,6 +410,14 @@ QString MibNameWithInstance(const MibNodeInfo *node, const QString &fullOid);
 // the OID is the node itself or does not extend it.
 QString MibInstanceSuffix(const MibNodeInfo *node, const QString &fullOid);
 
+// The scalar instance rule: the request OID for a scalar is its node OID
+// plus ".0", appended only when the given OID does not already carry an
+// instance (RFC 2578 s7.1.13). The Get request path and the Set dialog
+// build their OID through this one function, so an instance seed taken
+// from a result row passes through verbatim instead of gaining a second
+// ".0".
+QString MibInstantiatedOid(const MibNodeInfo *node, const QString &oid);
+
 // The label for a dotted instance OID, resolved against the loaded modules:
 // "1.3.6.1.2.1.1.5.0" -> "sysName.0". Empty when no module defines the object
 // or the text is not a numeric OID. The watch panel and the bookmark dialog

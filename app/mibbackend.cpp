@@ -49,6 +49,21 @@ QString MibInstanceSuffix(const MibNodeInfo *node, const QString &fullOid)
     return suffix.startsWith(QLatin1Char('.')) ? suffix : QString();
 }
 
+
+// The scalar instance rule, shared by every request builder: a scalar
+// OBJECT-TYPE is instantiated as its node OID plus ".0" (RFC 2578
+// s7.1.13), and the instance is appended only when the seed names the
+// bare node. A seed that already carries an instance (a result row, a
+// pasted sysName.0) passes through verbatim; appending again sent
+// node.0.0 to the agent, which no device answers sensibly.
+QString MibInstantiatedOid(const MibNodeInfo *node, const QString &oid)
+{
+    if (node && node->Kind() == MibKind::Scalar &&
+        MibInstanceSuffix(node, oid).isEmpty())
+        return oid + QStringLiteral(".0");
+    return oid;
+}
+
 QString MibNameWithInstance(const MibNodeInfo *node, const QString &fullOid)
 {
     if (!node)
